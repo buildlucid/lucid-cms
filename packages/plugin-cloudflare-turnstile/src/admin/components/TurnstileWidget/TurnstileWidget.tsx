@@ -10,6 +10,33 @@ import {
 import { SCRIPT_URL } from "../../../constants.js";
 import type { TurnstileClientOptions } from "../../../types.js";
 
+type Turnstile = {
+	render: (
+		container: HTMLElement,
+		options: {
+			sitekey: string;
+			action: string;
+			theme: "light" | "dark";
+			language: "auto";
+			size: TurnstileClientOptions["size"];
+			appearance: TurnstileClientOptions["appearance"];
+			retry: "never";
+			callback: (token: string) => void;
+			"expired-callback": () => void;
+			"timeout-callback": () => void;
+			"error-callback": () => void;
+		},
+	) => string | undefined;
+	reset: (widgetId: string) => void;
+	remove: (widgetId: string) => void;
+};
+
+declare global {
+	interface Window {
+		turnstile?: Turnstile;
+	}
+}
+
 /** Renders Cloudflare Turnstile and hands its tokens to the protected form. */
 const TurnstileWidget: Component<
 	CaptchaWidgetProps<undefined, TurnstileClientOptions>

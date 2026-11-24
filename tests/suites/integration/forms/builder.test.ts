@@ -91,7 +91,7 @@ describe("forms editors build", () => {
 		const sent = await submitForm(lucid, key, { email, plan: "paid" });
 
 		expect(refused.status).toBe(400);
-		expect(refused.body.errors?.values).toMatchObject({
+		expect(refused.body.errors).toMatchObject({
 			plan: { code: "not_an_option" },
 		});
 		expect(sent.status).toBe(200);

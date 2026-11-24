@@ -1,7 +1,7 @@
-import { spam } from "../constants.js";
+import { spam, uploads } from "../constants.js";
 import type { FormField, Form } from "../types.js";
+import captchaAttributes from "./captcha-attributes.js";
 import escapeHtml from "./escape-html.js";
-import formScript from "./form-script.js";
 import readAccept from "./read-accept.js";
 import readNumber from "./read-number.js";
 import readOptions from "./read-options.js";
@@ -14,21 +14,21 @@ export type FormAttributes = Record<
 
 /**
  * The pieces of a field's built-in markup, for a renderer of your own to arrange. Keep `error`
- * and give the control `id` and `describedBy`, so the label, help, errors and the form's script
- * still find it.
+ * and the `data-form--field` attributes in `wrapper`, and give the control `id`, so the label,
+ * errors and a script such as `@lucidclient/forms` still find it.
  */
 export type FormFieldParts = {
 	/** The control's id, which the label's `for` names. */
 	id: string;
-	/** For the control's `aria-describedby`: the help text's id, then the error's. */
-	describedBy: string;
-	/** The field's attributes, such as `data-field` and `data-width`, written out for its outer element. */
+	/** The help text's id, for the control's `aria-describedby`, when the field has help. */
+	describedBy: string | undefined;
+	/** The field's attributes, such as `data-form--field` and `data-form--width`, written out for its outer element. */
 	wrapper: string;
 	/** The label's text, escaped, with the required mark. */
 	label: string;
 	/** The help text's element, or an empty string. */
 	help: string;
-	/** The element the form's script writes the field's error into. */
+	/** The element a script writes the field's errors into. */
 	error: string;
 	/** The field's built-in markup, to wrap or adjust. */
 	html: () => string;
@@ -63,20 +63,9 @@ export type RenderFormOptions = {
 	 * then only say which site a post came from. Defaults to the page the post names.
 	 */
 	returnUrl?: string;
-	/**
-	 * Adds the small inline script that sends the form in place, with errors beside their fields,
-	 * and the captcha widget. Defaults to true. Turn it off to send the form with your own
-	 * script, or allow the scripts' hashes in your Content Security Policy, as each is the same for
-	 * every form.
-	 */
-	script?: boolean;
 	/** Extra attributes for a part of the form, such as your own classes. */
 	attributes?: (part: FormPart) => FormAttributes | undefined;
-	/**
-	 * Markup of your own for fields, by field type key, such as `rating` or the built-in `select`.
-	 * Field types with a `render` of their own use it where Lucid draws the form, so only pass
-	 * these to change a field's markup on your website.
-	 */
+	/** Markup of your own for fields, by field type key, such as `rating` or the built-in `select`. */
 	fields?: Readonly<Record<string, FormFieldRenderer>>;
 };
 
@@ -109,7 +98,7 @@ export const formId = (key: string) => `form-${key}`;
 const renderControl = (
 	formField: FormField,
 	id: string,
-	describedBy: string,
+	describedBy: string | undefined,
 ): string => {
 	const { settings } = formField;
 	const shared: FormAttributes = {
@@ -138,14 +127,21 @@ const renderControl = (
 			return `<select${attrs(shared)}><option value="">${escapeHtml(formField.placeholder ?? formField.label)}</option>${options}</select>`;
 		}
 		case "file": {
-			const multiple = (readNumber(settings, "maxFiles") ?? 1) > 1;
+			const maxFiles = readNumber(settings, "maxFiles") ?? uploads.maxFiles;
+			const maxSizeMb = readNumber(settings, "maxSizeMb");
 			return `<input${attrs({
 				...shared,
 				type: "file",
 				accept: readAccept(settings)
 					.map((extension) => `.${extension}`)
 					.join(","),
-				multiple,
+				multiple: maxFiles > 1,
+				//* the limits the server checks, so a script can check them before sending
+				"data-form--max-files": maxFiles > 1 ? maxFiles : undefined,
+				"data-form--max-size":
+					maxSizeMb !== undefined && maxSizeMb > 0
+						? Math.floor(maxSizeMb * uploads.bytesPerMb)
+						: undefined,
 			})}>`;
 		}
 		default:
@@ -175,16 +171,16 @@ const fieldParts = (
 	const id = `${form.key}-${formField.name}`;
 
 	const help = formField.help
-		? `<p${attrs({ id: `${id}-help`, "data-help": true, ...extra({ part: "help", field: formField }) })}>${escapeHtml(formField.help)}</p>`
+		? `<p${attrs({ id: `${id}-help`, "data-form--help": true, ...extra({ part: "help", field: formField }) })}>${escapeHtml(formField.help)}</p>`
 		: "";
-	const error = `<p${attrs({ id: `${id}-error`, "data-error": formField.name, hidden: true })}></p>`;
-	const describedBy = `${formField.help ? `${id}-help ` : ""}${id}-error`;
+	const error = `<p${attrs({ id: `${id}-error`, "data-form--error": formField.name, hidden: true })}></p>`;
 	const wrapper = attrs({
-		"data-field": formField.name,
-		"data-control": formField.control,
+		"data-form--field": formField.name,
+		"data-form--control": formField.control,
 		//* how many of 12 columns the field asks for
-		"data-width": formField.width,
-		"data-required": formField.required,
+		"data-form--width": formField.width,
+		"data-form--min-checked":
+			formField.control === "checkboxes" && formField.required ? 1 : undefined,
 		...extra({ part: "field", field: formField }),
 	});
 	const labelAttrs = extra({ part: "label", field: formField });
@@ -195,7 +191,7 @@ const fieldParts = (
 
 	return {
 		id,
-		describedBy,
+		describedBy: formField.help ? `${id}-help` : undefined,
 		wrapper,
 		label: `${text}${requiredMark(formField)}`,
 		help,
@@ -236,10 +232,10 @@ const renderBuiltInField = (
 					type,
 					name: formField.name,
 					value: option.value,
-					//* a group of checkboxes can't be marked required in HTML without requiring every box
+					//* required checkbox groups use `data-form--min-checked`, as `required` would require every box
 					required: formField.required && type === "radio",
 				})}>`;
-				return `<label${attrs({ for: `${id}-${index}`, "data-option": option.value })}>${input} ${escapeHtml(option.label)}</label>`;
+				return `<label${attrs({ for: `${id}-${index}`, "data-form--option": option.value })}>${input} ${escapeHtml(option.label)}</label>`;
 			})
 			.join("");
 		return `<fieldset${wrapper}${attrs({ "aria-describedby": describedBy })}><legend>${label}</legend>${options}${help}${error}</fieldset>`;
@@ -262,16 +258,17 @@ const renderField = (
 };
 
 /**
- * Writes a form as plain, accessible HTML with no styles, and a small inline script that sends it
- * in place. Without the script, the browser checks required fields and types, posts the form
- * itself and is sent back to the page. Everything from the form
- * is escaped. Data attributes say what each part is, for your own styles and scripts:
- * `data-form` (the form's key), `data-fields`, `data-field` (a field's name, with its
- * `data-control`, `data-width` out of 12 columns and `data-required`), `data-option`,
- * `data-help`, `data-error`, `data-status`, `data-honeypot`, `data-captcha` and `data-submit`.
- * Required fields have a `*` in their label, hidden from screen readers, which read `required`.
- * A form that checks a captcha gets its widget with the script. Without it, draw a widget
- * yourself, writing its token to a `_captcha` input.
+ * Writes a form as plain, accessible HTML with no styles or scripts, marked up for
+ * `@lucidclient/forms`, which sends it in place with errors beside their fields once you call
+ * `forms.init()`. Without a script, the browser checks required fields and types, posts the form
+ * itself and is sent back to the page. Everything from the form is escaped.
+ *
+ * Data attributes say what each part is, for your own styles and scripts: `data-form` (the
+ * form's key), `data-form--fields`, `data-form--field` (a field's name, with its
+ * `data-form--control` and `data-form--width` out of 12 columns), `data-form--option`,
+ * `data-form--help`, `data-form--error`, `data-form--status`, `data-form--honeypot`,
+ * `data-form--captcha` and `data-form--sent`, the message shown once the form is sent. Required
+ * fields have a `*` in their label, hidden from screen readers, which read `required`.
  *
  * @example
  * ```ts
@@ -281,8 +278,9 @@ const renderField = (
  */
 const renderForm = (form: Form, options: RenderFormOptions = {}): string => {
 	const extra = options.attributes ?? (() => undefined);
-	if (options.status === "sent" && form.confirmation.type === "message") {
-		return `<div${attrs({ id: formId(form.key), "data-form": form.key, "data-sent": true, role: "status", tabindex: -1 })}><p>${escapeHtml(form.confirmation.message)}</p></div>`;
+	const { confirmation } = form;
+	if (options.status === "sent" && confirmation.type === "message") {
+		return `<div${attrs({ id: formId(form.key), "data-form--sent": true, role: "status", tabindex: -1 })}><p>${escapeHtml(confirmation.message)}</p></div>`;
 	}
 
 	const hasFiles = form.fields.some(
@@ -291,19 +289,25 @@ const renderForm = (form: Form, options: RenderFormOptions = {}): string => {
 	//* on the page from the start, as screen readers only announce changes to live regions they already know of
 	const status =
 		options.status === "error"
-			? `<div role="alert" data-status>${escapeHtml(options.errorMessage ?? "Something went wrong. Check your answers and try again.")}</div>`
-			: '<div role="status" data-status></div>';
-	const script = options.script !== false;
-	const captcha = script && form.captcha ? form.captcha.widget : "";
+			? `<div role="alert" data-form--status>${escapeHtml(options.errorMessage ?? "Something went wrong. Check your answers and try again.")}</div>`
+			: '<div role="status" data-form--status></div>';
 	const honeypot =
 		form.honeypot === null
 			? ""
-			: `<div data-honeypot hidden><label>Leave this field empty <input${attrs({ type: "text", name: form.honeypot, tabindex: -1, autocomplete: "off" })}></label></div>`;
-
+			: `<div data-form--honeypot hidden><label>Leave this field empty <input${attrs({ type: "text", name: form.honeypot, tabindex: -1, autocomplete: "off" })}></label></div>`;
 	const returnTo =
 		options.returnUrl === undefined
 			? ""
 			: `<input${attrs({ type: "hidden", name: spam.returnField, value: options.returnUrl })}>`;
+	const widget = form.captcha ? captchaAttributes(form.captcha) : null;
+	const captcha =
+		form.captcha && widget
+			? `<div${attrs(widget)}></div><p${attrs({ "data-form--error": form.captcha.field, hidden: true })}></p>`
+			: "";
+	const sent =
+		confirmation.type === "message"
+			? `<div data-form--sent hidden><p>${escapeHtml(confirmation.message)}</p></div>`
+			: "";
 
 	return `<form${attrs({
 		method: "post",
@@ -311,11 +315,13 @@ const renderForm = (form: Form, options: RenderFormOptions = {}): string => {
 		enctype: hasFiles ? "multipart/form-data" : undefined,
 		id: formId(form.key),
 		"data-form": form.key,
-	})}>${status}<div data-fields>${form.fields
+		"data-form--redirect":
+			confirmation.type === "redirect" ? confirmation.url : undefined,
+	})}>${status}<div data-form--fields>${form.fields
 		.map((formField) => renderField(form, formField, options, extra))
 		.join(
 			"",
-		)}</div>${honeypot}${returnTo}${captcha}<button${attrs({ type: "submit", "data-submit": true, ...extra({ part: "submit" }) })}>${escapeHtml(form.submitLabel)}</button></form>${script ? `<script>${formScript}</script>` : ""}`;
+		)}</div>${honeypot}${returnTo}${captcha}<button${attrs({ type: "submit", ...extra({ part: "submit" }) })}>${escapeHtml(form.submitLabel)}</button>${sent}</form>`;
 };
 
 export default renderForm;

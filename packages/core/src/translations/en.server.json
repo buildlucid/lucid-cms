@@ -47,8 +47,6 @@
 	"core.toolkit.auth.status.error.name": "Authentication Toolkit Error",
 	"core.toolkit.captcha.get-settings.error.message": "Lucid toolkit could not read the captcha settings.",
 	"core.toolkit.captcha.get-settings.error.name": "Captcha Toolkit Error",
-	"core.toolkit.captcha.render-widget.error.message": "Lucid toolkit could not draw the captcha widget.",
-	"core.toolkit.captcha.render-widget.error.name": "Captcha Toolkit Error",
 	"core.toolkit.captcha.verify.error.message": "Lucid toolkit could not check the captcha token.",
 	"core.toolkit.captcha.verify.error.name": "Captcha Toolkit Error",
 	"core.toolkit.collections.get-schema.error.message": "Lucid toolkit could not read the collection schema.",

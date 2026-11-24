@@ -43,6 +43,9 @@ describe("a form's captcha", () => {
 
 		expect(missing.status).toBe(400);
 		expect(failed.status).toBe(403);
+		//* under the token's field, so a script shows it beside the widget
+		expect(missing.body.errors?._captcha?.code).toBe("captcha_required");
+		expect(failed.body.errors?._captcha?.code).toBe("captcha_invalid");
 		expect(
 			await findSubmission(admin, answers.email as string),
 		).toBeUndefined();
@@ -77,6 +80,6 @@ describe("a form's captcha", () => {
 		);
 
 		expect(refused.status).toBe(400);
-		expect(refused.body.errors?.values?.email?.code).toBe("format");
+		expect(refused.body.errors?.email?.code).toBe("format");
 	});
 });

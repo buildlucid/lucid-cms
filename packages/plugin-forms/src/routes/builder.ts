@@ -12,8 +12,8 @@ import { FORMS_READ_PERMISSION, routes } from "../constants.js";
 import { controllerSchemas } from "../schema/forms.js";
 import readPreviewForm from "../services/forms/read-preview-form.js";
 import renderPreviewPage from "../services/forms/render-preview-page.js";
-import typeRenderers from "../services/forms/type-renderers.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
+import renderForm from "../shared/render-form.js";
 import { createFormsToolkit } from "../toolkit/index.js";
 
 /**
@@ -57,7 +57,6 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 			return hono.html(
 				renderPreviewPage(
 					preview.data,
-					typeRenderers(options.fieldTypes),
 					locale ?? context.config.localization.defaultLocale ?? "en",
 				),
 				200,
@@ -95,15 +94,17 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 			}),
 		},
 		handler: async ({ hono, context, input }) => {
-			const html = await createFormsToolkit(context, options).render({
+			const form = await createFormsToolkit(context, options).get({
 				key: input.query.form,
 				locale: input.query.locale,
 				version: input.query.version,
 			});
-			if (html.error) throw new LucidError(html.error);
-			if (html.data === null) throw notFound();
+			if (form.error) throw new LucidError(form.error);
+			if (form.data === null) throw notFound();
 
-			return hono.json(formatAPIResponse(hono, { data: { html: html.data } }));
+			return hono.json(
+				formatAPIResponse(hono, { data: { html: renderForm(form.data) } }),
+			);
 		},
 	}),
 ];

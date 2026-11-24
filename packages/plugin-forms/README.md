@@ -94,7 +94,7 @@ forms({ fieldTypes: [rating] });
 
 Websites read a form at `/api/v1/content/e/forms/<key>` and post it to `/api/v1/content/e/forms/<key>/submit`. Both routes are public. The form a website gets leaves out recipients and everything else it shouldn't see. On the server, `toolkit.forms.get({ key })` returns the same.
 
-A form is plain, accessible HTML with no styles, followed by a small inline script that sends it in place and shows errors beside their fields. With the site plugin, add the forms extension and call `form()` in a template, which draws the form in the page's locale:
+A form is plain, accessible HTML with no styles or scripts, marked up for [`@lucidclient/forms`](https://www.npmjs.com/package/@lucidclient/forms) **v0.1.0 or later**. With the site plugin, add the forms extension and call `form()` in a template, which draws the form in the page's locale:
 
 ```typescript
 import { formsSite } from "@lucidcms/forms/site";
@@ -106,38 +106,45 @@ site({ kiln: { extensions: [formsSite()] } });
 {{ form("contact") }}
 ```
 
-On your own server, `toolkit.forms.render` writes the same HTML. In the browser, or from a form you fetched, use `renderForm`:
-
-```typescript
-const html = await toolkit.forms.render({ key: "contact", locale: "fr" });
-```
+Anywhere else, draw a form you read with `renderForm`:
 
 ```typescript
 import { renderForm } from "@lucidcms/forms/browser";
 
-const html = renderForm(form);
+const { data: form } = await toolkit.forms.get({
+  key: "contact",
+  locale: "fr",
+});
+const html = form ? renderForm(form) : "";
 ```
 
-Without the script, the browser posts the form itself and is sent back to the page with `?form=<key>&status=sent`, or `status=error`, which `renderForm` takes as its `status` option. When your website and CMS are on different origins, give `renderForm` the page as `returnUrl`.
+To send forms in place, with errors beside their fields, start `@lucidclient/forms` in your site's browser script. Add `turnstile` or `recaptcha` for forms that check a captcha.
 
-Style the form through its data attributes, such as `data-field`, `data-width` (out of 12 columns) and `data-error`. The script is the same for every form, so a Content Security Policy needs one hash for it. To use your own instead, pass `script: false` and post the form with `Accept: application/json`. Refused answers come back in `errors.values`, keyed by field name. Browsers posting from another origin need it in your config's `http.security.cors.origin`. In the builder, a form's preview toolbar shows its markup with an example script.
+```typescript
+import forms from "@lucidclient/forms";
+import { turnstile } from "@lucidclient/forms/turnstile";
+
+forms.init({ extensions: [turnstile] });
+```
+
+Once sent, the form shows its message in `data-form--sent` and keeps its fields. To hide them, add the CSS from the `@lucidclient/forms` README.
+
+Without a script, the browser posts the form itself and is sent back to the page with `?form=<key>&status=sent`, or `status=error`, which `renderForm` takes as its `status` option. When your website and CMS are on different origins, give `renderForm` the page as `returnUrl`.
+
+To use your own script, post the form with `Accept: application/json`. Refused answers come back in `errors`, keyed by field name. Browsers posting from another origin need it in your config's `http.security.cors.origin`. Style the form through its data attributes, such as `data-form--field`, `data-form--width` (out of 12 columns) and `data-form--error`. In the builder, a form's preview toolbar shows its markup and how to send it.
 
 ## Your own field markup
 
-Give a field type a `render` to draw its fields your own way. It gets the field and the pieces of its built-in markup: ids, the label with its required mark, help and error elements, and the built-in markup itself to wrap. Keep `error` and the ids, so the label and the script still find the field.
+Pass renderers by field type key in `fields`, to `renderForm` or `formsSite({ fields })`, to draw a field type your own way, such as your own `rating` type or the built-in `select`. Each gets the field and the pieces of its built-in markup: ids, the label with its required mark, help and error elements, and the built-in markup itself to wrap. Keep `wrapper`, `error` and the ids, so the label and scripts still find the field.
 
 ```typescript
-const rating = defineFormFieldType({
-  key: "rating",
-  label: "Rating",
-  control: "number",
-  schema: () => z.coerce.number().int().min(1).max(5),
-  render: (field, parts) =>
-    `<fieldset${parts.wrapper}><legend>${parts.label}</legend>…${parts.error}</fieldset>`,
+formsSite({
+  fields: {
+    rating: (field, parts) =>
+      `<fieldset${parts.wrapper}><legend>${parts.label}</legend>…${parts.error}</fieldset>`,
+  },
 });
 ```
-
-`form()`, `toolkit.forms.render` and the builder use it. With `renderForm`, or to change a built-in type such as `select`, pass renderers by type key in `fields`, which `formsSite({ fields })` takes too.
 
 ## Environments
 
@@ -161,7 +168,7 @@ Lucid keeps sent emails in its email log. For a form with `store: false` the ans
 
 ## Spam protection
 
-Every form has a honeypot field, unless it sets `honeypot: false`, such as a form behind a login. The submit route is rate limited per IP address, which needs a KV adapter to count with. When your project has a captcha adapter, forms check a token too, unless a form sets `captcha: false`. With the script, forms draw the captcha adapter's widget from `toolkit.captcha.renderWidget`, so add your website's hostname to the captcha key's domains and allow the provider in your Content Security Policy. With `script: false`, draw a widget yourself and have it write its token to a `_captcha` input, such as Turnstile's `data-response-field-name="_captcha"`.
+Every form has a honeypot field, unless it sets `honeypot: false`, such as a form behind a login. The submit route is rate limited per IP address, which needs a KV adapter to count with. When your project has a captcha adapter, forms check a token too, unless a form sets `captcha: false`. For the Turnstile and reCAPTCHA plugins, `renderForm` marks a widget that the `@lucidclient/forms` extension of the same name draws, so add your website's hostname to the captcha key's domains and allow the provider in your Content Security Policy. Otherwise, draw a widget yourself from `form.captcha` and have it write its token to a `_captcha` input, or send it in the `Lucid-Captcha-Token` header.
 
 ## File uploads
 

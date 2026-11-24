@@ -1,7 +1,11 @@
 import cookieController from "@lucidclient/cookie-controller";
+import forms from "@lucidclient/forms";
+import { turnstile } from "@lucidclient/forms/turnstile";
 import { readCookieConfig, recordConsent } from "@lucidcms/cookies/browser";
 
 document.documentElement.dataset.ready = "true";
+
+forms.init({ extensions: [turnstile] });
 
 const cookieConfig = readCookieConfig();
 

@@ -43,7 +43,6 @@ describe("renderForm", () => {
 					}),
 				],
 			}),
-			{ script: false },
 		);
 
 		expect(html).not.toContain("<script>");
@@ -60,15 +59,17 @@ describe("renderForm", () => {
 					field({ name: "email", control: "email", width: 6 }),
 				],
 			}),
-			{ script: false },
 		);
 
 		expect(html).not.toMatch(/<style|<script|class=|style=/);
 		expect(html).toContain(
-			'<div data-field="first" data-control="text" data-width="6" data-required>',
+			'<div data-form--field="first" data-form--control="text" data-form--width="6">',
 		);
 		expect(html).toContain(
-			'<input id="contact-first" name="first" required aria-describedby="contact-first-error" type="text">',
+			'<input id="contact-first" name="first" required type="text">',
+		);
+		expect(html).toContain(
+			'<p id="contact-first-error" data-form--error="first" hidden></p>',
 		);
 		//* shown to sighted people, while screen readers read `required`
 		expect(html).toContain('first <span aria-hidden="true">*</span></label>');
@@ -114,6 +115,33 @@ describe("renderForm", () => {
 		expect(html).toContain('accept=".pdf,.png" multiple');
 	});
 
+	test("writes the limits the server checks, for a script to check before sending", () => {
+		const html = renderForm(
+			form({
+				fields: [
+					field({
+						name: "topics",
+						control: "checkboxes",
+						required: true,
+						settings: { options: [{ label: "Sales", value: "sales" }] },
+					}),
+					field({
+						name: "cv",
+						control: "file",
+						settings: { maxFiles: 3, maxSizeMb: 2 },
+					}),
+				],
+			}),
+		);
+
+		expect(html).toContain(
+			'<fieldset data-form--field="topics" data-form--control="checkboxes" data-form--width="12" data-form--min-checked="1">',
+		);
+		expect(html).toContain(
+			'multiple data-form--max-files="3" data-form--max-size="2097152">',
+		);
+	});
+
 	test("keeps hidden fields out of the layout, and hides the honeypot", () => {
 		const html = renderForm(
 			form({
@@ -124,8 +152,8 @@ describe("renderForm", () => {
 		);
 
 		expect(html).toContain('<input type="hidden" name="source" value="ad">');
-		expect(html).not.toContain('data-field="source"');
-		expect(html).toContain("<div data-honeypot hidden>");
+		expect(html).not.toContain('data-form--field="source"');
+		expect(html).toContain("<div data-form--honeypot hidden>");
 		expect(html).toContain('name="_gotcha" tabindex="-1" autocomplete="off"');
 	});
 
@@ -135,47 +163,70 @@ describe("renderForm", () => {
 			{ attributes: (part) => ({ "data-part": part.part }) },
 		);
 
-		expect(html).toContain('data-width="12" data-part="field"');
+		expect(html).toContain('data-form--width="12" data-part="field"');
 		expect(html).toContain(
 			'<label for="contact-first"><span data-part="label">first</span></label>',
 		);
-		expect(html).toContain('data-help data-part="help"');
-		expect(html).toContain('data-submit data-part="submit"');
+		expect(html).toContain('data-form--help data-part="help"');
+		expect(html).toContain('<button type="submit" data-part="submit">');
 	});
 
 	test("shows the form's message in its place once it is sent", () => {
 		const html = renderForm(form(), { status: "sent" });
 
 		expect(html).toBe(
-			'<div id="form-contact" data-form="contact" data-sent role="status" tabindex="-1"><p>Thanks</p></div>',
+			'<div id="form-contact" data-form--sent role="status" tabindex="-1"><p>Thanks</p></div>',
 		);
 	});
 
-	test("sends itself with one inline script, the same for every form", () => {
-		const script = (html: string) =>
-			html.match(/<script>[\s\S]*<\/script>$/)?.[0];
-		const contact = script(renderForm(form()));
-		const other = script(renderForm(form({ key: "other", submitLabel: "Go" })));
+	test("holds its confirmation for a script to show once it is sent", () => {
+		const redirect = renderForm(
+			form({
+				confirmation: { type: "redirect", url: "https://example.com/thanks" },
+			}),
+		);
 
-		expect(contact).toBeDefined();
-		expect(contact).toBe(other);
+		expect(renderForm(form())).toMatch(
+			/<\/button><div data-form--sent hidden><p>Thanks<\/p><\/div><\/form>$/,
+		);
+		expect(redirect).toContain(
+			'data-form="contact" data-form--redirect="https://example.com/thanks">',
+		);
+		expect(redirect).not.toContain("data-form--sent");
 	});
 
-	test("adds the captcha widget with its script, unless the script is off", () => {
-		const widget = '<div data-captcha="test"><script>draw()</script></div>';
-		const captcha = form({
-			captcha: {
-				adapter: "test",
-				client: {},
-				action: "form_submit",
-				field: "_captcha",
-				widget,
-			},
-		});
+	test("marks the captcha widget for the adapters it knows, by their public values", () => {
+		const captcha = (adapter: string, client: Record<string, string>) =>
+			renderForm(
+				form({
+					captcha: {
+						adapter,
+						client,
+						action: "form_submit",
+						field: "_captcha",
+					},
+				}),
+			);
 
-		expect(renderForm(captcha)).toContain(`${widget}<button`);
-		expect(renderForm(captcha, { script: false })).not.toContain(
-			"data-captcha",
+		expect(
+			captcha("cloudflare-turnstile", {
+				siteKey: "key",
+				size: "flexible",
+				appearance: "always",
+			}),
+		).toContain(
+			'<div data-form--captcha="turnstile" data-sitekey="key" data-action="form_submit" data-response-field-name="_captcha" data-size="flexible" data-appearance="always"></div><p data-form--error="_captcha" hidden></p><button',
+		);
+		expect(
+			captcha("google-recaptcha", { siteKey: "key", mode: "score" }),
+		).toContain(
+			'<div data-form--captcha="recaptcha" data-sitekey="key" data-action="form_submit" data-response-field-name="_captcha" data-enterprise data-score></div>',
+		);
+		expect(
+			captcha("google-recaptcha", { siteKey: "key", mode: "checkbox" }),
+		).not.toContain("data-score");
+		expect(captcha("other", { siteKey: "key" })).not.toContain(
+			"data-form--captcha",
 		);
 	});
 
@@ -188,7 +239,6 @@ describe("renderForm", () => {
 				],
 			}),
 			{
-				script: false,
 				fields: {
 					rating: (_field, parts) =>
 						`<div${parts.wrapper}><span id="${parts.id}">${parts.label}</span>${parts.error}</div>`,
@@ -198,9 +248,9 @@ describe("renderForm", () => {
 		);
 
 		expect(html).toContain(
-			'<div data-field="stars" data-control="number" data-width="12"><span id="contact-stars">stars</span><p id="contact-stars-error" data-error="stars" hidden></p></div>',
+			'<div data-form--field="stars" data-form--control="number" data-form--width="12"><span id="contact-stars">stars</span><p id="contact-stars-error" data-form--error="stars" hidden></p></div>',
 		);
-		expect(html).toContain('<section><div data-field="first"');
+		expect(html).toContain('<section><div data-form--field="first"');
 	});
 
 	test("prompts with the label when a dropdown has no placeholder", () => {

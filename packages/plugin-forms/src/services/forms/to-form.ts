@@ -1,7 +1,7 @@
-import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
-import { routes, spam } from "../../constants.js";
+import { routes, spam, uploads } from "../../constants.js";
 import type { FormSettings, Form } from "../../types.js";
+import resolveMaxBytes from "../submissions/resolve-max-bytes.js";
 
 /**
  * Keeps the parts of a form a website needs to draw and send it, leaving out recipients and what
@@ -22,31 +22,37 @@ const toForm: ServiceFn<
 	if (data.version !== undefined && form.source === "collection") {
 		action.searchParams.set("version", data.version);
 	}
-	let captcha: Form["captcha"] = null;
-
-	if (form.captcha) {
-		const widget = await createToolkit(context).captcha.renderWidget({
-			action: spam.captchaAction,
-			field: spam.captchaField,
-		});
-		if (widget.error) return widget;
-		if (widget.data !== null && context.captcha) {
-			captcha = {
-				adapter: context.captcha.key,
-				client: context.captcha.client ?? {},
-				action: spam.captchaAction,
-				field: spam.captchaField,
-				widget: widget.data,
-			};
-		}
-	}
+	const captcha: Form["captcha"] =
+		form.captcha && context.captcha
+			? {
+					adapter: context.captcha.key,
+					client: context.captcha.client ?? {},
+					action: spam.captchaAction,
+					field: spam.captchaField,
+				}
+			: null;
 
 	return {
 		error: undefined,
 		data: {
 			key: form.key,
 			name: form.name,
-			fields: form.fields,
+			//* Cap file field limits at the configured upload limit.
+			fields: form.fields.map((formField) =>
+				formField.control === "file"
+					? {
+							...formField,
+							settings: {
+								...formField.settings,
+								maxSizeMb:
+									resolveMaxBytes(
+										formField,
+										context.config.media.limits.uploadBytes,
+									) / uploads.bytesPerMb,
+							},
+						}
+					: formField,
+			),
 			submitLabel: form.submitLabel,
 			confirmation: form.confirmation,
 			action: action.toString(),

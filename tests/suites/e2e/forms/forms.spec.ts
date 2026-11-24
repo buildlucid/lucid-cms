@@ -1,3 +1,5 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { renderForm } from "@lucidcms/forms";
 import { expect, requires, test } from "#harness/playwright";
 import { CONTACT_FORM_KEY } from "#shared/config/fragments/forms";
@@ -70,9 +72,9 @@ test.describe("forms in the admin", () => {
 		await expect(preview.getByLabel("Plan")).toContainText("PAID");
 		await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
 		//* each field is marked as the brick it comes from, which is what lets the page pick and move it
-		await expect(preview.locator("[data-field][data-lucid-edit]")).toHaveCount(
-			2,
-		);
+		await expect(
+			preview.locator("[data-form--field][data-lucid-edit]"),
+		).toHaveCount(2);
 	});
 
 	test("shows the markup websites get for a form", async ({ page, lucid }) => {
@@ -98,36 +100,52 @@ test.describe("forms in the admin", () => {
 		await expect(modal.locator("[data-code-block]")).toContainText(
 			`data-form="${key}"`,
 		);
-		await modal.getByRole("tab", { name: "Your own script" }).click();
+		await modal.getByRole("tab", { name: "Send it" }).click();
 		await expect(modal.locator("[data-code-block]")).toContainText(
-			"new FormData(form)",
+			"forms.init();",
 		);
 	});
 
-	test("sends itself in place with its inline script", async ({
+	test("sends in place with @lucidclient/forms, showing the server's refusals beside their fields", async ({
 		page,
 		lucid,
 	}) => {
 		const read = await lucid
 			.session()
 			.request<FormResponse>({ path: formPath(CONTACT_FORM_KEY) });
+		//* the package's built files, served beside the page so its module imports resolve
+		const client = path.dirname(
+			fileURLToPath(import.meta.resolve("@lucidclient/forms")),
+		);
+		await page.route("**/__forms/**", (route) =>
+			route.fulfill({
+				path: path.join(
+					client,
+					path.basename(new URL(route.request().url()).pathname),
+				),
+			}),
+		);
 		//* on the CMS's origin, which the form posts to
 		await page.goto(formPath(CONTACT_FORM_KEY));
 		await page.setContent(
 			renderForm(read.body.data as Parameters<typeof renderForm>[0]),
 		);
-		//* past the browser's own checks, to reach the server's
-		await page.locator("form").evaluate((form) => {
-			form.setAttribute("novalidate", "");
+		//* past the library's own checks, to reach the server's
+		await page.locator("[required]").evaluateAll((controls) => {
+			for (const control of controls) control.removeAttribute("required");
 		});
+		await page.addScriptTag({
+			type: "module",
+			content: 'import forms from "/__forms/index.js"; forms.init();',
+		});
+		await expect(page.locator("form")).toHaveAttribute("data-form--ready", "");
 
 		await page.getByRole("button", { name: "Send" }).click();
-		await expect(page.locator('[data-error="name"]')).toBeVisible();
+		await expect(page.locator('[data-form--error="name"]')).toBeVisible();
 		await expect(page.locator("#contact-name")).toHaveAttribute(
 			"aria-invalid",
 			"true",
 		);
-		await expect(page.locator("#contact-name")).toBeFocused();
 
 		await page.locator("#contact-name").fill("Ada Lovelace");
 		await page
@@ -137,52 +155,7 @@ test.describe("forms in the admin", () => {
 		await page.locator("#contact-terms").check();
 		await page.getByRole("button", { name: "Send" }).click();
 
-		await expect(page.locator("[data-sent]")).toBeFocused();
-		await expect(page.locator("form")).toHaveCount(0);
-	});
-
-	test("waits for its captcha widget's token, and resets it after a failed send", async ({
-		page,
-		lucid,
-	}) => {
-		const read = await lucid
-			.session()
-			.request<FormResponse>({ path: formPath(CONTACT_FORM_KEY) });
-		//* a widget that writes a new token each time it is asked, and counts its resets
-		const widget = `
-			const slot = document.currentScript.parentElement;
-			const input = Object.assign(document.createElement("input"), { type: "hidden", name: "_captcha" });
-			slot.append(input);
-			let tokens = 0;
-			slot.addEventListener("captcha:token", (event) => event.detail(
-				new Promise((resolve) => setTimeout(() => { input.value = "token-" + ++tokens; resolve(); }, 50)),
-			));
-			slot.addEventListener("captcha:reset", () => { slot.dataset.resets = String(Number(slot.dataset.resets ?? 0) + 1); });
-		`;
-		await page.goto(formPath(CONTACT_FORM_KEY));
-		await page.setContent(
-			renderForm({
-				...(read.body.data as Parameters<typeof renderForm>[0]),
-				captcha: {
-					adapter: "test",
-					client: {},
-					action: "form_submit",
-					field: "_captcha",
-					widget: `<div data-captcha="test"><script>${widget}</script></div>`,
-				},
-			}),
-		);
-		await page.locator("form").evaluate((form) => {
-			form.setAttribute("novalidate", "");
-		});
-
-		const sent = page.waitForRequest((request) => request.method() === "POST");
-		await page.getByRole("button", { name: "Send" }).click();
-
-		expect((await sent).postData()).toContain("token-1");
-		await expect(page.locator("[data-captcha]")).toHaveAttribute(
-			"data-resets",
-			"1",
-		);
+		await expect(page.locator("[data-form--sent]")).toBeVisible();
+		await expect(page.locator("[data-form--sent]")).toBeFocused();
 	});
 });

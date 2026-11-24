@@ -1,7 +1,6 @@
 import { copy, z } from "@lucidcms/core";
 import { resolveCollectionLocalization } from "@lucidcms/core/extension";
-import { createToolkit } from "@lucidcms/core/toolkit";
-import type { ServiceFn } from "@lucidcms/core/types";
+import type { ServiceFn, Toolkit } from "@lucidcms/core/types";
 import {
 	confirmationTypes,
 	FORMS_COLLECTION_KEY,
@@ -62,6 +61,7 @@ const readCollectionForm: ServiceFn<
 			key: string;
 			locale?: string;
 			version?: string;
+			documents: Toolkit["documents"];
 		},
 	],
 	FormSettings | null
@@ -95,7 +95,7 @@ const readCollectionForm: ServiceFn<
 					collection,
 				}).defaultLocale
 			: context.config.localization.defaultLocale) ?? undefined;
-	const documentRes = await createToolkit(context).documents.getSingle({
+	const documentRes = await data.documents.getSingle({
 		collectionKey: FORMS_COLLECTION_KEY,
 		version,
 		//* a locale makes the read return each field's one value, the default locale's when none is asked for

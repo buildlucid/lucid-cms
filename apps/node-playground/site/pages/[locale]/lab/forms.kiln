@@ -6,7 +6,7 @@
 
 {% block content %}
 	<h1>Forms</h1>
-	<p class="lead">Forms from the forms plugin. Plain HTML with no styles, and a small inline script that sends each in place.</p>
+	<p class="lead">Forms from the forms plugin. Plain HTML with no styles, sent in place by <code>@lucidclient/forms</code> from the site script.</p>
 
 	<h2>Contact</h2>
 	<p>Defined in code.</p>

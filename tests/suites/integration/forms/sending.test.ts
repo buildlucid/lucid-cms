@@ -139,14 +139,14 @@ describe("sending a form", () => {
 		);
 
 		expect(sent.status).toBe(400);
-		expect(sent.body.errors?.values).toMatchObject({
+		expect(sent.body.errors).toMatchObject({
 			name: { code: "required" },
 			email: { code: "format" },
 			topic: { code: "not_an_option" },
 			seats: { code: "too_large" },
 			terms: { code: "required" },
 		});
-		expect(sent.body.errors?.values?.message).toBeUndefined();
+		expect(sent.body.errors?.message).toBeUndefined();
 	});
 
 	test("refuses a body that isn't a form, rather than storing an empty one", async ({

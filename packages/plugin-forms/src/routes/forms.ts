@@ -97,7 +97,7 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 			],
 			openAPI: {
 				description:
-					"Sends a form, as JSON or as a posted form with any files. Scripts get the confirmation back, with refused answers in `errors.values` by field name. Browsers posting the form themselves are redirected.",
+					"Sends a form, as JSON or as a posted form with any files. Scripts get the confirmation back, with refused answers in `errors` by field name. Browsers posting the form themselves are redirected.",
 				tags: ["forms-plugin"],
 				summary: "Submit Form",
 			},

@@ -151,11 +151,11 @@ describe("a form's uploaded files", () => {
 		const tooLarge = await send([files.sized(1024 * 1024 + 1)]);
 		const empty = await send([files.text("", "empty.txt")]);
 
-		expect(missing.body.errors?.values?.cv?.code).toBe("required");
-		expect(wrongType.body.errors?.values?.cv?.code).toBe("file_type");
-		expect(tooMany.body.errors?.values?.cv?.code).toBe("too_many");
-		expect(tooLarge.body.errors?.values?.cv?.code).toBe("file_size");
-		expect(empty.body.errors?.values?.cv?.code).toBe("file_empty");
+		expect(missing.body.errors?.cv?.code).toBe("required");
+		expect(wrongType.body.errors?.cv?.code).toBe("file_type");
+		expect(tooMany.body.errors?.cv?.code).toBe("too_many");
+		expect(tooLarge.body.errors?.cv?.code).toBe("file_size");
+		expect(empty.body.errors?.cv?.code).toBe("file_empty");
 		expect(
 			[missing, wrongType, tooMany, tooLarge, empty].map((sent) => sent.status),
 		).toEqual([400, 400, 400, 400, 400]);

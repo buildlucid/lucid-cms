@@ -13,10 +13,7 @@ import type formMarkupConfig from "./config.js";
 
 type View = "html" | "draw" | "send";
 
-/**
- * A preview toolbar button that shows the HTML websites get for the open form, as last saved, with
- * examples of drawing it and of sending it from a site's own script.
- */
+/** Shows the saved form's HTML and examples for rendering and submitting it. */
 const FormMarkup: SlotComponent<ReturnType<typeof formMarkupConfig>> = () => {
 	// ----------------------------------
 	// State & Hooks
@@ -36,10 +33,8 @@ const FormMarkup: SlotComponent<ReturnType<typeof formMarkupConfig>> = () => {
 	// Queries
 	//* the environment being viewed, or the one websites are given by default
 	const query = createMemo(() => {
-		const params = new URLSearchParams({
-			form: key(),
-			locale: editor.locale.current,
-		});
+		const params = new URLSearchParams({ form: key() });
+		if (editor.locale.current) params.set("locale", editor.locale.current);
 		if (editor.environment) params.set("version", editor.environment);
 		return params.toString();
 	});
@@ -68,7 +63,9 @@ const FormMarkup: SlotComponent<ReturnType<typeof formMarkupConfig>> = () => {
 				case "draw":
 					return { value: drawExample(key()), language: "typescript" };
 				case "send":
-					return { value: sendExample(key()), language: "typescript" };
+					return markup.data
+						? { value: sendExample(markup.data.html), language: "typescript" }
+						: undefined;
 			}
 		},
 	);

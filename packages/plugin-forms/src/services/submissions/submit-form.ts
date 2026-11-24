@@ -24,6 +24,7 @@ const submitForm: ServiceFn<
 	const formRes = await getFormSettings(context, {
 		options,
 		input: { key: input.key, locale: input.locale, version: input.version },
+		documents: createToolkit(context).documents,
 	});
 	if (formRes.error) return formRes;
 	if (formRes.data === null) {
@@ -60,14 +61,12 @@ const submitForm: ServiceFn<
 				type: "validation",
 				status: 400,
 				message: copy("server:plugin.forms.submit.invalid"),
-				errors: {
-					values: Object.fromEntries(
-						Object.entries(fieldErrors).map(([name, error]) => [
-							name,
-							{ code: error.code, message: copy.literal(error.message) },
-						]),
-					),
-				},
+				errors: Object.fromEntries(
+					Object.entries(fieldErrors).map(([name, error]) => [
+						name,
+						{ code: error.code, message: copy.literal(error.message) },
+					]),
+				),
 			},
 			data: undefined,
 		};
@@ -78,7 +77,21 @@ const submitForm: ServiceFn<
 			token: input.captchaToken,
 			action: spam.captchaAction,
 		});
-		if (verified.error) return verified;
+		if (verified.error) {
+			//* Attach the error to the captcha field so it appears beside the widget.
+			return {
+				error: {
+					...verified.error,
+					errors: {
+						[spam.captchaField]: {
+							code: verified.error.code,
+							message: verified.error.message,
+						},
+					},
+				},
+				data: undefined,
+			};
+		}
 	}
 
 	const before = await hookEvents.execute(context, "beforeSubmit", {

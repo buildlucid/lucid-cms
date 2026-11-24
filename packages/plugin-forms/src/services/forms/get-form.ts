@@ -1,4 +1,4 @@
-import type { ServiceFn } from "@lucidcms/core/types";
+import type { ServiceFn, Toolkit } from "@lucidcms/core/types";
 import type { FormReadInput, Form } from "../../types.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 import getFormSettings from "./get-form-settings.js";
@@ -6,7 +6,13 @@ import toForm from "./to-form.js";
 
 /** Finds a form by its key and keeps what a website may be given. Null when no form has the key. */
 const getForm: ServiceFn<
-	[{ options: FormsPluginOptionsInternal; input: FormReadInput }],
+	[
+		{
+			options: FormsPluginOptionsInternal;
+			input: FormReadInput;
+			documents: Toolkit["documents"];
+		},
+	],
 	Form | null
 > = async (context, data) => {
 	const form = await getFormSettings(context, data);

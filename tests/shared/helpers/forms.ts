@@ -27,7 +27,6 @@ export type FormResponse = {
 			adapter: string;
 			action: string;
 			field: string;
-			widget: string;
 		} | null;
 		fields: Array<{
 			type: string;
@@ -44,7 +43,7 @@ export type FormResponse = {
 export type SubmitResponse = {
 	data?: { confirmation: FormResponse["data"]["confirmation"] };
 	message?: string;
-	errors?: { values?: Record<string, { code: string; message: string }> };
+	errors?: Record<string, { code: string; message: string }>;
 };
 
 /** Answers the code-defined contact form accepts, with any changes on top. */

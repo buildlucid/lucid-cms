@@ -8,7 +8,6 @@ import type {
 	ContentFieldNode,
 } from "@lucidcms/core/types";
 import type { fieldWidths, submissionStatuses } from "./constants.js";
-import type { FormFieldRenderer } from "./shared/render-form.js";
 
 /** How many of the form's 12 columns a field takes. Fields flow onto the next row when a row is full. */
 export type FormFieldWidth = (typeof fieldWidths)[number];
@@ -134,15 +133,14 @@ export type Form = Pick<
 	honeypot: string | null;
 	/** What a captcha widget needs, or null when the form doesn't check one. */
 	captcha: {
-		/** The captcha adapter's key, which picks the widget. */
+		/** The captcha adapter's key, which says which widget to draw. */
 		adapter: string;
+		/** The adapter's public values, such as its site key. */
 		client: CaptchaClientOptions;
 		/** The action the widget must be given. */
 		action: string;
 		/** The body field the token is sent in. */
 		field: string;
-		/** The widget's HTML from `toolkit.captcha.renderWidget`, with its script, which `renderForm` adds with its own. */
-		widget: string;
 	} | null;
 };
 
@@ -213,12 +211,6 @@ type FormFieldTypeBase = {
 	 * Their values reach the field's `settings` by field key. Repeaters arrive as arrays of their items' fields.
 	 */
 	settings?: readonly ContentFieldNode[];
-	/**
-	 * Markup of its own for fields of this type, in place of its control's. Used wherever Lucid draws
-	 * the form: `form()` in site templates, `toolkit.forms.render`, and the builder's preview and
-	 * markup. Websites drawing with `renderForm` pass it in its `fields` option.
-	 */
-	render?: FormFieldRenderer;
 	/** Shared builder fields to leave out for this type. */
 	without?: ReadonlyArray<
 		"placeholder" | "defaultValue" | "required" | "width" | "help"

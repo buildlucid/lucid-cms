@@ -1,4 +1,4 @@
-import type { ServiceFn } from "@lucidcms/core/types";
+import type { ServiceFn, Toolkit } from "@lucidcms/core/types";
 import type { FormSettings, FormReadInput } from "../../types.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 import readCollectionForm from "./read-collection-form.js";
@@ -25,7 +25,14 @@ const applyStorage = (form: FormSettings, stores: boolean): FormSettings => {
  * recipients and storage settings, so it stays on the server. Null when neither has the key.
  */
 const getFormSettings: ServiceFn<
-	[{ options: FormsPluginOptionsInternal; input: FormReadInput }],
+	[
+		{
+			options: FormsPluginOptionsInternal;
+			input: FormReadInput;
+			/** Reads a builder form's document, such as a site's, whose page cache then tracks it. */
+			documents: Toolkit["documents"];
+		},
+	],
 	FormSettings | null
 > = async (context, data) => {
 	const { options, input } = data;
@@ -46,6 +53,7 @@ const getFormSettings: ServiceFn<
 		key: input.key,
 		locale: input.locale,
 		version: input.version,
+		documents: data.documents,
 	});
 	if (built.error) return built;
 	if (built.data === null) return built;

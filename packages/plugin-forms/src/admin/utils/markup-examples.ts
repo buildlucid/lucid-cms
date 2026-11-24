@@ -4,45 +4,30 @@ export const drawExample = (key: string) =>
 // In a site plugin template, with formsSite() in its kiln.extensions
 {{ form("${key}") }}
 
-// Anywhere else on the server. Pass { script: false } to send it with your own script
-const { data: html } = await toolkit.forms.render({ key: "${key}" });
+// Anywhere else, from the form toolkit.forms.get or the content API returns
+import { renderForm } from "@lucidcms/forms/browser";
+
+const { data: form } = await toolkit.forms.get({ key: "${key}" });
+const html = form ? renderForm(form) : "";
 `.trim();
 
-/** How a site's own script sends the form in place, which the form's markup doesn't do by itself. */
-export const sendExample = (key: string) =>
-	`
-const form = document.querySelector<HTMLFormElement>(
-	'[data-form="${key}"]',
-);
+const extensionMarkers = {
+	turnstile: 'data-form--captcha="turnstile"',
+	recaptcha: 'data-form--captcha="recaptcha"',
+};
 
-form?.addEventListener("submit", async (event) => {
-	event.preventDefault();
+/** Generates a `@lucidclient/forms` setup example with the required captcha extensions. */
+export const sendExample = (html: string) => {
+	const needed = Object.entries(extensionMarkers)
+		.filter(([, marker]) => html.includes(marker))
+		.map(([name]) => name);
+	const imports = needed.map(
+		(name) => `import { ${name} } from "@lucidclient/forms/${name}";\n`,
+	);
+	const init =
+		needed.length > 0
+			? `forms.init({ extensions: [${needed.join(", ")}] });`
+			: "forms.init();";
 
-	const response = await fetch(form.getAttribute("action") ?? "", {
-		method: "POST",
-		body: new FormData(form),
-		// asks for JSON back, rather than a redirect to the page
-		headers: { Accept: "application/json" },
-	});
-	const body = await response.json();
-
-	if (response.ok) {
-		// { type: "message", message } or { type: "redirect", url }
-		const { confirmation } = body.data;
-		if (confirmation.type === "redirect") location.assign(confirmation.url);
-		else form.replaceChildren(confirmation.message);
-		return;
-	}
-
-	// answers the server refused, by field name
-	const errors: Record<string, { message: string }> = body.errors?.values ?? {};
-	for (const [name, error] of Object.entries(errors)) {
-		const element = form.querySelector<HTMLElement>(
-			\`[data-error="\${name}"]\`,
-		);
-		if (!element) continue;
-		element.textContent = error.message;
-		element.hidden = false;
-	}
-});
-`.trim();
+	return `import forms from "@lucidclient/forms";\n${imports.join("")}\n${init}`;
+};
