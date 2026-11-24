@@ -1,6 +1,7 @@
 // import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
 // import { redis } from "@lucidcms/redis";
 // import { cloudflareKV } from "@lucidcms/cloudflare-kv";
+import { cookies } from "@lucidcms/cookies";
 import { defineConfig, lucidAgent, mcpTools, z } from "@lucidcms/core";
 // import { cloudflareTurnstile } from "@lucidcms/cloudflare-turnstile";
 import { filesystem } from "@lucidcms/filesystem";
@@ -376,6 +377,7 @@ export default defineConfig({
 				transporter: transporter,
 			}),
 			forms({ definitions: [contactForm] }),
+			cookies({ recording: true }),
 			site(siteConfig(env)),
 			// redis({
 			// 	connection: env.REDIS_CONNECTION,

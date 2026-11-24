@@ -49,7 +49,7 @@ export const CollectionPseudoBrick: Component<CollectionPseudoBrickProps> = (
 	return (
 		<Show when={collectionPseudoBrick() !== undefined}>
 			<div
-				class={classNames("p-4 md:p-6", {
+				class={classNames("group/collection-fields p-4 md:p-6", {
 					"border-b border-border": props.hasFollowingSection,
 				})}
 			>
@@ -62,7 +62,7 @@ export const CollectionPseudoBrick: Component<CollectionPseudoBrickProps> = (
 					missingFieldColumns={missingFieldColumns()}
 					collectionKey={props.collectionKey}
 					documentId={props.documentId}
-					options={{}}
+					options={{ edgeTabs: true }}
 				/>
 			</div>
 		</Show>

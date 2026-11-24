@@ -1,0 +1,9 @@
+{
+	"plugin.cookies.toolkit.error.name": "Cookie settings error",
+	"plugin.cookies.toolkit.error.message": "Could not read the cookie settings.",
+	"plugin.cookies.version.unknown": "This cookie settings environment is unavailable.",
+	"plugin.cookies.category.duplicate": "Each cookie category needs a unique key.",
+	"plugin.cookies.settings.invalid": "The cookie settings are incomplete or invalid.",
+	"plugin.cookies.record.invalid": "The decision does not match the cookie settings shown.",
+	"plugin.cookies.record.too-large": "The consent record is too large."
+}

@@ -1,3 +1,4 @@
+import { cookiesSite } from "@lucidcms/cookies/site";
 import { formsSite } from "@lucidcms/forms/site";
 import type { SiteMode, SitePluginOptions } from "@lucidcms/site";
 import { react } from "@lucidcms/site-react";
@@ -22,7 +23,7 @@ const siteConfig = (env: { SITE_URL: string; SITE_MODE: SiteMode }) =>
 		kiln: {
 			timeZone: "Europe/London",
 			functions,
-			extensions: [formsSite()],
+			extensions: [formsSite(), cookiesSite()],
 			globals: { siteUrl: env.SITE_URL },
 		},
 		ui: [react(), solid({ include: ["ui/solid/**"] }), vue(), svelte()],

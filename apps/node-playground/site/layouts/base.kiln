@@ -24,6 +24,11 @@
 				{% block content %}{% endblock %}
 			</main>
 		</div>
+		{{ cookieController() }}
+		{# The cookie controller runs this once analytics is allowed. #}
+		<script type="text/plain" data-cookie--category="analytics">
+			console.info("[cookies] analytics script ran");
+		</script>
 		{{ footer() }}
 	</body>
 </html>

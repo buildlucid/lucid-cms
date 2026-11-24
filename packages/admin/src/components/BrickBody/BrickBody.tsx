@@ -54,6 +54,8 @@ interface BrickProps {
 	options: {
 		padding?: "16" | "24";
 		bleedTop?: boolean;
+		/** Runs tabs to the edges of a `group/collection-fields` parent, like page tabs. */
+		edgeTabs?: boolean;
 	};
 }
 
@@ -243,19 +245,20 @@ export const BrickBody: Component<BrickProps> = (props) => {
 									contentLocale={contentLocale()}
 								>
 									<div class="@container/fields grid grid-cols-12 gap-3">
-										{/* Tabs */}
 										<Show when={allTabs().length > 0}>
 											<TabField
 												tabs={allTabs()}
 												setActiveTab={setActiveTab}
 												getActiveTab={getActiveTab}
 												fieldErrors={props.fieldErrors}
-												class={classNames("col-span-12 shadow-inner", {
+												class={classNames("col-span-12", {
+													"shadow-inner": !props.options.edgeTabs,
 													"-mt-4": props.options.bleedTop,
+													"-mx-4 h-11 w-auto! rounded-none! border-x-0 px-4! md:-mx-6 md:px-6! group-first/collection-fields:-mt-4 group-first/collection-fields:border-t-0 md:group-first/collection-fields:-mt-6":
+														props.options.edgeTabs,
 												})}
 											/>
 										</Show>
-										{/* Body */}
 										<Index each={configFields()}>
 											{(config) => (
 												<DynamicField

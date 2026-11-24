@@ -316,7 +316,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 										<div
 											inert={!activeTab()}
 											class={classNames(
-												"transition-opacity duration-200 ease-in-out @container/fields grid grid-cols-12 gap-3",
+												"transition-opacity duration-200 ease-in-out grid grid-cols-12 gap-3",
 												{
 													"visible h-full opacity-100": activeTab(),
 													"invisible h-0 overflow-hidden opacity-0":

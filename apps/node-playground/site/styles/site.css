@@ -513,3 +513,62 @@ figcaption {
 	gap: 0.5rem;
 	padding-left: 1.25rem;
 }
+
+/* Cookie controller from the cookies plugin. It draws unstyled markup, so the site places it. */
+
+[data-cookie--banner] {
+	background: var(--panel);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	bottom: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	left: 1rem;
+	max-width: 32rem;
+	padding: 1.25rem;
+	position: fixed;
+	z-index: 10;
+}
+
+[data-cookie--banner][hidden] {
+	display: none;
+}
+
+[data-cookie--banner] h2,
+[data-cookie--banner] p {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+[data-cookie--banner] a {
+	align-self: center;
+	margin-left: auto;
+}
+
+[data-cookie--details] {
+	background: var(--background);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	color: var(--text);
+	max-width: 36rem;
+	padding: 1.5rem;
+}
+
+[data-cookie--details]::backdrop {
+	background: rgb(0 0 0 / 0.4);
+}
+
+[data-cookie--details] > ul {
+	display: grid;
+	gap: 1rem;
+	list-style: none;
+	padding: 0;
+}
+
+[data-cookie--purpose] p,
+[data-cookie--purpose] li {
+	color: var(--muted);
+	font-size: 0.875rem;
+	margin: 0.25rem 0 0;
+}

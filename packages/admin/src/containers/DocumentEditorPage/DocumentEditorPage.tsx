@@ -971,7 +971,7 @@ const DocumentEditorPage: Component<{
 										/>
 									</Show>
 									<Show when={showNotices()}>
-										<div class="pointer-events-none sticky bottom-6 z-30 my-6 flex flex-wrap justify-center gap-4 px-4">
+										<div class="pointer-events-none sticky bottom-6 z-30 mt-auto mb-6 flex flex-wrap justify-center gap-4 px-4 pt-6">
 											<Show when={!editors.noticeOpen() && editors.holder()}>
 												{(holder) => (
 													<Alert

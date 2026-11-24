@@ -193,7 +193,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 			}
 			onDragOver={(e) => props.dragDrop.onDragOver(e)}
 		>
-			{/* Group Header */}
 			<div
 				id={previewTriggerId()}
 				data-preview-focus-open={groupOpen()}
@@ -293,7 +292,6 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 					</Button>
 				</div>
 			</div>
-			{/* Group Body */}
 			<div
 				id={`accordion-content-${ref()}`}
 				class={classNames(
@@ -316,7 +314,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 						access: repeaterAccess,
 					}}
 				>
-					<div class="border-t border-border p-3 md:p-4 @container/fields grid grid-cols-12 gap-3">
+					<div class="border-t border-border p-3 md:p-4 grid grid-cols-12 gap-3">
 						<Index each={childrenMounted() ? configChildrenFields() : []}>
 							{(config) => (
 								<props.renderField
