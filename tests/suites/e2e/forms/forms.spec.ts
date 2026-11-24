@@ -77,6 +77,38 @@ test.describe("forms in the admin", () => {
 		).toHaveCount(2);
 	});
 
+	test("previews in the admin's theme, following it when it changes", async ({
+		page,
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const build = formBuilder(lucid);
+		const id = await createDocument(
+			admin,
+			FORMS_KEY,
+			build.form({
+				key: uniqueFormKey("themed"),
+				bricks: [
+					build.field(0, "text", { name: "first", label: "First name" }),
+				],
+			}),
+		);
+
+		//* the admin follows the device's theme until someone picks one
+		await page.emulateMedia({ colorScheme: "light" });
+		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
+		await page.getByTitle(/^Preview/).click();
+
+		const preview = page.frameLocator('iframe[name="lucid-preview"]');
+		await expect(preview.locator("html")).toHaveAttribute(
+			"data-theme",
+			"light",
+		);
+		await page.emulateMedia({ colorScheme: "dark" });
+		await expect(preview.locator("html")).toHaveAttribute("data-theme", "dark");
+		await expect(preview.getByLabel("First name")).toBeVisible();
+	});
+
 	test("shows the markup websites get for a form", async ({ page, lucid }) => {
 		const admin = await lucid.admin();
 		const build = formBuilder(lucid);

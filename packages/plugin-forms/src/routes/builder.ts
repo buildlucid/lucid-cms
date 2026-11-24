@@ -54,11 +54,12 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 			if (preview.error) throw new LucidError(preview.error);
 			if (preview.data === null) throw notFound();
 
+			const theme = hono.req.query(previewParams.theme);
 			return hono.html(
-				renderPreviewPage(
-					preview.data,
-					locale ?? context.config.localization.defaultLocale ?? "en",
-				),
+				renderPreviewPage(preview.data, {
+					locale: locale ?? context.config.localization.defaultLocale ?? "en",
+					theme: theme === "light" || theme === "dark" ? theme : null,
+				}),
 				200,
 				{
 					"Cache-Control": "private, no-store",

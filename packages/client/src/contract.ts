@@ -10,10 +10,14 @@ export {
  * by admin and core.
  */
 
-/** Query parameters on preview URLs: the token, and the builder's mark on the URLs it frames. */
+/**
+ * Query parameters on preview URLs: the token, and on the URLs the builder frames, its mark and
+ * the admin's theme (`light` or `dark`), for pages that want to match it.
+ */
 export const previewParams = {
 	token: "preview",
 	context: "previewContext",
+	theme: "previewTheme",
 } as const;
 
 export const builderPreviewContext = "builder";

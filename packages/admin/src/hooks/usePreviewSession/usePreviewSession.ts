@@ -15,6 +15,7 @@ import type { PreviewBridge } from "@/components/DocumentPreview/utils/preview-b
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type { BuilderPreview } from "@/hooks/useBuilderPreview/useBuilderPreview";
 import api from "@/services/api";
+import themeStore from "@/store/themeStore/themeStore";
 import T from "@/translations";
 import brickHelpers from "@/utils/brick-helpers";
 import { LucidError } from "@/utils/error-handling";
@@ -97,6 +98,7 @@ export const usePreviewSession = (props: {
 
 		const builderUrl = new URL(previewUrl);
 		builderUrl.searchParams.set(previewParams.context, builderPreviewContext);
+		builderUrl.searchParams.set(previewParams.theme, themeStore.resolved());
 		return { url: builderUrl.toString(), expiresAt };
 	};
 	/** Changes whenever the editor's content or saved snapshot does. */
@@ -300,6 +302,8 @@ export const usePreviewSession = (props: {
 					props.preview.locale(),
 					routeKey(),
 					props.preview.restarts(),
+					//* the theme is in the page's URL, so a change loads it again in the new one
+					themeStore.resolved(),
 				] as const,
 			([open, collectionKey, documentId], previous) => {
 				if (!open) return;
