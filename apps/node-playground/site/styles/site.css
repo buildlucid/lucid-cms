@@ -514,7 +514,7 @@ figcaption {
 	padding-left: 1.25rem;
 }
 
-/* Cookie controller from the cookies plugin. It draws unstyled markup, so the site places it. */
+/* Cookie banner from components/cookie-banner, drawn from the cookies plugin's settings. */
 
 [data-cookie--banner] {
 	background: var(--panel);
@@ -541,9 +541,33 @@ figcaption {
 	margin: 0;
 }
 
+[data-cookie--banner] > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
 [data-cookie--banner] a {
 	align-self: center;
 	margin-left: auto;
+}
+
+/* Says what the visitor chose once the banner closes. */
+[data-cookie--status] {
+	background: var(--panel);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	bottom: 1rem;
+	left: 1rem;
+	margin: 0;
+	max-width: 32rem;
+	padding: 0.75rem 1.25rem;
+	position: fixed;
+	z-index: 10;
+}
+
+[data-cookie--status]:empty {
+	display: none;
 }
 
 [data-cookie--details] {
@@ -566,8 +590,8 @@ figcaption {
 	padding: 0;
 }
 
-[data-cookie--purpose] p,
-[data-cookie--purpose] li {
+[data-cookie--details] > ul > li p,
+[data-cookie--details] > ul > li li {
 	color: var(--muted);
 	font-size: 0.875rem;
 	margin: 0.25rem 0 0;

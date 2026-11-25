@@ -20,9 +20,9 @@ import uploadFiles from "./upload-files.js";
 import type { AcceptedFiles } from "./validate-files.js";
 
 /**
- * Stores validated files and submission data, queues emails, notifies recipients and runs
- * `afterSubmit`. Run transactionally to roll back failures and avoid sending emails for unsaved
- * submissions.
+ * Stores validated files and submission data, queues emails and records them on the submission,
+ * notifies recipients and runs `afterSubmit`. Run transactionally to roll back failures and avoid
+ * sending emails for unsaved submissions.
  */
 const storeSubmission: ServiceFn<
 	[{ form: FormSettings; values: FormValues; accepted: AcceptedFiles[] }],
@@ -46,9 +46,6 @@ const storeSubmission: ServiceFn<
 				: formatAnswer(formField, values[formField.name] ?? null);
 	}
 	const summary = buildSummary(form, answers);
-
-	const emailsRes = await sendEmails(context, { form, answers });
-	if (emailsRes.error) return emailsRes;
 
 	let submissionId: number | null = null;
 	if (form.store) {
@@ -74,7 +71,6 @@ const storeSubmission: ServiceFn<
 						})),
 						files,
 					} satisfies SubmissionValues,
-					[submissionFields.emails]: emailsRes.data,
 				},
 			},
 		});
@@ -88,10 +84,32 @@ const storeSubmission: ServiceFn<
 		if (linked.error) return linked;
 	}
 
+	//* queued once the submission has an ID, which their link to it needs
+	const emailsRes = await sendEmails(context, {
+		form,
+		answers,
+		files,
+		submissionId,
+	});
+	if (emailsRes.error) return emailsRes;
+	if (submissionId !== null && emailsRes.data.length > 0) {
+		const updated = await toolkit.documents.updateSingle({
+			collectionKey: SUBMISSIONS_COLLECTION_KEY,
+			id: submissionId,
+			actor: { type: "system" },
+			data: { fields: { [submissionFields.emails]: emailsRes.data } },
+		});
+		if (updated.error) return updated;
+	}
+
 	if (form.notify) {
 		const notified = await toolkit.notifications.send({
 			type: submissionReceived,
-			data: { formName: form.name, summary, submissionId },
+			data: {
+				formName: form.name,
+				summary: form.store ? summary : null,
+				submissionId,
+			},
 		});
 		if (notified.error) return notified;
 	}

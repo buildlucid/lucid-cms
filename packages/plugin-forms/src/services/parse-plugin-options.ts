@@ -20,6 +20,8 @@ const retentionDays = z
 	.union([z.literal(false), z.number().int().positive()])
 	.default(false);
 
+const localizedText = z.union([z.string(), z.record(z.string(), z.string())]);
+
 const optionsSchema = z.strictObject({
 	definitions: z
 		.array(
@@ -69,6 +71,18 @@ const optionsSchema = z.strictObject({
 			}),
 		])
 		.default({ limit: spam.rateLimit, windowMs: spam.rateLimitWindowMs }),
+	emails: z
+		.array(
+			z.strictObject({
+				to: z.string().trim().min(1),
+				subject: localizedText,
+				message: localizedText.optional(),
+				replyTo: z.string().optional(),
+				submissionLink: z.boolean().optional(),
+			}),
+		)
+		.default([]),
+	messages: z.record(z.string(), localizedText).default({}),
 });
 
 type ParsedOptions = z.output<typeof optionsSchema>;
@@ -102,6 +116,10 @@ export type FormsPluginOptionsInternal = {
 	builder: false | FormsBuilderOptionsInternal;
 	submissions: false | FormsSubmissionsOptionsInternal;
 	rateLimit: ParsedOptions["rateLimit"];
+	/** Emails sent for every form's submissions, beside the form's own. */
+	emails: ParsedOptions["emails"];
+	/** The project's own wording for refused answers, by error code. */
+	messages: ParsedOptions["messages"];
 };
 
 const resolveBuilder = (
@@ -193,6 +211,8 @@ const parsePluginOptions = (
 		builder: resolveBuilder(parsed.data.builder),
 		submissions,
 		rateLimit: parsed.data.rateLimit,
+		emails: parsed.data.emails,
+		messages: parsed.data.messages,
 	};
 };
 

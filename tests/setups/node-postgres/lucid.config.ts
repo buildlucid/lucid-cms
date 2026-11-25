@@ -5,7 +5,10 @@ import { postgres } from "@lucidcms/postgres";
 import { workerQueues } from "@lucidcms/worker-queues";
 import { harnessEnv } from "#harness/config";
 import { getDatabaseUrl } from "../../shared/config/config.ts";
-import { formsPlugin } from "../../shared/config/fragments/forms.ts";
+import {
+	FORMS_EMAIL_TEMPLATES,
+	formsPlugin,
+} from "../../shared/config/fragments/forms.ts";
 import {
 	ArticleCollection,
 	GuideCollection,
@@ -24,6 +27,7 @@ export default defineConfig({
 		nodeHarnessConfig(env, {
 			localization,
 			collections: [ArticleCollection, GuideCollection, LandingPageCollection],
+			sources: { emails: [FORMS_EMAIL_TEMPLATES] },
 			plugins: [
 				pages({ collections: [{ key: LandingPageCollection.key }] }),
 				formsPlugin({ localized: true }),

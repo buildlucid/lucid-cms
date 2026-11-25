@@ -19,6 +19,8 @@
 		"types": ["node"],
 		"rootDir": "./src",
 		"outDir": "./dist",
+		"jsx": "preserve",
+		"jsxImportSource": "solid-js",
 		"noEmit": true
 	},
 	"exclude": ["./dist", "./node_modules", "./.turbo", "./src/**/*.test.ts"]

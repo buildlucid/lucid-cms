@@ -28,6 +28,7 @@ import isLucidPath from "../utils/is-lucid-path.js";
 import normalizePath from "../utils/normalize-path.js";
 import createDevErrorPage from "./create-dev-error-page.js";
 import findCanonicalPath from "./find-canonical-path.js";
+import readPageQuery from "./read-page-query.js";
 import readRequestLocale from "./read-request-locale.js";
 import renderIsland from "./render-island.js";
 import renderPage from "./render-page.js";
@@ -150,6 +151,10 @@ const registerSiteRoute =
 				// Caches must keep a copy per value of whatever chose the locale.
 				if (vary.length > 0)
 					hono.header("Vary", vary.join(", "), { append: true });
+				// Only pages rendered for each request read it: stored and static pages are shared, and previews match them.
+				const perRequest =
+					options.mode !== "static" &&
+					(match?.data.mode ?? options.mode) === "ssr";
 				const state: SiteState = {
 					toolkit,
 					context,
@@ -157,6 +162,7 @@ const registerSiteRoute =
 					locale,
 					preview,
 					version: site.config.getVersion,
+					query: perRequest ? readPageQuery(search) : null,
 				};
 				pageMarkup.set(state, {
 					...createSiteMarkup(preview),

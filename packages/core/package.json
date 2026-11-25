@@ -82,7 +82,7 @@
 		"@lucidcms/client": "0.19.0-alpha.0",
 		"@lucidcms/richtext": "0.19.0-alpha.0",
 		"@lucidcms/types": "0.19.0-alpha.0",
-		"@lucidkiln/core": "^1.7.1",
+		"@lucidkiln/core": "^1.9.0",
 		"@modelcontextprotocol/server": "^2.4.0",
 		"@scalar/hono-api-reference": "^0.12.17",
 		"@simplewebauthn/server": "^14.0.3",

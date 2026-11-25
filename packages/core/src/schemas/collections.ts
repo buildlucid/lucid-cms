@@ -168,6 +168,11 @@ const collectionResponseSchema = z.object({
 	}),
 	preview: z
 		.object({
+			mode: z.enum(["site", "illustration"]).meta({
+				description:
+					"Whether the preview is the document's page on the website, or an illustration of its content",
+				example: "site",
+			}),
 			breakpoints: z.array(
 				z.object({
 					key: z.string().meta({

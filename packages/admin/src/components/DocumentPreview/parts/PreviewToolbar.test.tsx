@@ -56,9 +56,9 @@ test("places plugin items among the built-in items the mounted parts add", () =>
 			component: Inspect,
 		},
 	];
-	//* the toolbar only reads the collection from the preview
+	//* the toolbar and its provider only read the collection, and whether its preview is an illustration
 	const preview = {
-		document: { collectionKey: () => "page" },
+		document: { collectionKey: () => "page", illustration: () => false },
 	} as unknown as BuilderPreview;
 	const [mounted, setMounted] = createSignal(true);
 	const container = document.createElement("div");

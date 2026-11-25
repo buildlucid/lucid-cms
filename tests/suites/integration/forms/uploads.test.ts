@@ -1,12 +1,16 @@
 import type { Lucid } from "#harness/client";
 import { describe, expect, requires, test } from "#harness/vitest";
-import { UPLOAD_FORM_KEY } from "#shared/config/fragments/forms";
+import {
+	FORMS_EVERY_EMAIL,
+	UPLOAD_FORM_KEY,
+} from "#shared/config/fragments/forms";
 import { saveDocument } from "#shared/helpers/documents";
 import {
 	findSubmission,
 	formPath,
 	SUBMISSIONS_KEY,
 	type SubmitResponse,
+	waitForFormEmail,
 } from "#shared/helpers/forms";
 import {
 	files,
@@ -15,16 +19,21 @@ import {
 	uploadMedia,
 } from "#shared/helpers/media";
 
-/** Posts the code-defined application form as a browser does, with its files. */
-const apply = (lucid: Lucid, name: string, attached: MediaFile[]) => {
+/** Posts the code-defined application form as a browser does, with its private files and an optional public sample. */
+const apply = (
+	lucid: Lucid,
+	name: string,
+	attached: MediaFile[],
+	sample?: MediaFile,
+) => {
+	const toFile = (file: MediaFile) =>
+		new File([file.bytes.slice()], file.name, { type: file.mimeType });
 	const body = new FormData();
 	body.set("name", name);
 	for (const file of attached) {
-		body.append(
-			"cv",
-			new File([file.bytes.slice()], file.name, { type: file.mimeType }),
-		);
+		body.append("cv", toFile(file));
 	}
+	if (sample) body.append("sample", toFile(sample));
 
 	return lucid.session().fetch(`${formPath(UPLOAD_FORM_KEY)}/submit`, {
 		method: "POST",
@@ -185,5 +194,46 @@ describe("a form's uploaded files", () => {
 		});
 		expect(deleted.status).toBe(204);
 		expect((await media()).status).toBe(404);
+	});
+});
+
+describe("a form's uploaded files in its emails", () => {
+	requires("plugin:forms", "feature:mediaStorage", "harness:outbox");
+
+	test("are linked in emails when their field is public, and only named when it is private", async ({
+		lucid,
+	}) => {
+		const name = uniqueName();
+
+		const sent = await apply(
+			lucid,
+			name,
+			[files.text("My CV\n", "cv.txt")],
+			files.text("A sample\n", "sample.txt"),
+		);
+
+		expect(sent.status).toBe(200);
+		const email = await waitForFormEmail(
+			lucid,
+			{ to: FORMS_EVERY_EMAIL, template: "forms-submission" },
+			(sentEmail) => JSON.stringify(sentEmail.data.rows).includes(name),
+		);
+		const rows = email.data.rows as Array<{
+			label: string;
+			value: string;
+			links: Array<{ name: string; url: string }>;
+		}>;
+		expect(rows.find((row) => row.label === "CV")).toEqual({
+			label: "CV",
+			value: "cv.txt",
+			links: [],
+		});
+		const sample = rows.find((row) => row.label === "Sample");
+		expect(sample?.links).toMatchObject([{ name: "sample.txt" }]);
+		//* anyone with the email can read it, without signing in
+		const url = new URL(sample?.links[0]?.url ?? "");
+		expect(url.origin).toBe(new URL(lucid.url).origin);
+		const served = await lucid.session().fetch(url.pathname + url.search);
+		expect(await served.text()).toBe("A sample\n");
 	});
 });

@@ -39,6 +39,7 @@ export const formFields = {
 	emailSubject: "subject",
 	emailMessage: "message",
 	emailReplyTo: "replyTo",
+	emailSubmissionLink: "submissionLink",
 } as const;
 
 /**
@@ -81,8 +82,8 @@ export const routes = {
 	preview: "/api/v1/forms/preview",
 	/** The script that page starts Lucid's preview with. */
 	previewScript: "/api/v1/forms/preview.js",
-	/** Admin route a form's markup is read from, as websites get it. */
-	markup: "/api/v1/forms/markup",
+	/** Admin route the recipients of the plugin's own emails are read from. */
+	emails: "/api/v1/forms/emails",
 	/** Admin route a form's submissions are exported from, as CSV. */
 	export: "/api/v1/forms/submissions/export",
 	/** Admin route prefix a submission's file download URLs are made at, as `<prefix>/<id>/files/<mediaId>/download`. */
@@ -159,5 +160,11 @@ export const submissions = {
 	exportRateLimitWindowMs: 15 * 60 * 1000,
 } as const;
 
-/** The email template submissions are sent with, from the plugin's `emails` folder. */
+/**
+ * The email template submissions are sent with, from the plugin's `emails` folder. A project's
+ * own `forms-submission-<key>` template is used for that form instead.
+ */
 export const EMAIL_TEMPLATE = "forms-submission";
+
+/** The token every email can use for its form's name, unless the form has a field of that name. */
+export const FORM_NAME_TOKEN = "form";

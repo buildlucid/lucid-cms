@@ -281,7 +281,7 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 					},
 				)}
 			>
-				<div class="flex min-w-0 flex-1 items-center gap-2">
+				<div class="flex min-w-0 items-center gap-2">
 					<Tooltip
 						content={T()("common.change.order")}
 						class="text-muted hover:text-primary-hover transition-colors cursor-grab active:cursor-grabbing focus-ring disabled:hover:text-icon! disabled:opacity-50 disabled:cursor-not-allowed"
@@ -317,10 +317,9 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 						</span>
 					</h3>
 				</div>
-				<div class="flex items-center gap-2">
+				<div class="flex min-w-0 flex-1 items-center justify-end gap-2">
 					<BrickSlots
 						header
-						headerClass="mr-1"
 						open={brickOpen()}
 						brick={props.brick}
 						config={config()}
@@ -328,6 +327,8 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 						collectionKey={props.collectionKey}
 						contentLocale={localization.contentLocale() ?? ""}
 					/>
+				</div>
+				<div class="flex shrink-0 items-center gap-2">
 					<FieldErrorBadge count={errorCount()} class="mr-1" />
 					<DeleteDebounceButton
 						callback={() => {

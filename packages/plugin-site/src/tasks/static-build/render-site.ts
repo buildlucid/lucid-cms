@@ -66,6 +66,7 @@ const renderSite = (options: SitePluginOptionsInternal) =>
 				locale: resolvePathLocale(site.config, routePath),
 				preview: null,
 				version: site.config.getVersion,
+				query: null,
 			});
 
 			const warnings: StaticBuild["warnings"] = [];

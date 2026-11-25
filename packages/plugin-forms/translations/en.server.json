@@ -12,6 +12,8 @@
 	"plugin.forms.key.defined.in.code": "A form defined in the project's code already uses this key.",
 	"plugin.forms.field.name.duplicate": "Another field of this form is already named {{name}}.",
 	"plugin.forms.files.need.storage": "This form takes files, so it must store its submissions.",
+	"plugin.forms.settings.max.invalid": "The maximum must be the minimum or more.",
+	"plugin.forms.settings.options.invalid": "Each choice needs a value of its own.",
 	"plugin.forms.export.error.name": "Export Error",
 	"plugin.forms.export.error.message": "The submissions could not be exported.",
 	"plugin.forms.file.error.name": "File Error",

@@ -24,7 +24,7 @@ const resolveRedirectsConfig = (
 		options.environments,
 		pagesCollections,
 	),
-	navigationGroup: options.navigationGroup?.trim() || undefined,
+	group: options.group,
 	locales: localization.locales.map((locale) => ({
 		code: locale.code,
 		label: locale.label,

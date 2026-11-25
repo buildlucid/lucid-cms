@@ -10,15 +10,20 @@ import type { FormsPluginOptionsInternal } from "../services/parse-plugin-option
 import submitForm from "../services/submissions/submit-form.js";
 import type { FormReadInput, FormSubmitInput } from "../types.js";
 
+/**
+ * Forms helpers bound to a context and the plugin's options. Server code may read a builder form
+ * from any version. The public routes read through it too, with `publicOnly` on.
+ */
 const createFormsToolkit = (
 	context: ToolkitContext,
 	options: FormsPluginOptionsInternal,
+	publicOnly = false,
 ) => ({
 	/**
 	 * Reads a form by its key, as websites draw and send it: its fields, where it posts and what a
-	 * captcha widget needs, in the locale and environment asked for. Leaves out recipients and
-	 * other settings, so it is safe to send to a browser. Returns null when no form has the key.
-	 * Pass the site's `documents` so its page cache tracks the read.
+	 * captcha widget needs, in the locale and version asked for. Leaves out recipients and other
+	 * settings, so it is safe to send to a browser. Returns null when no form has the key. Pass the
+	 * site's `documents` so its page cache tracks the read.
 	 *
 	 * @example
 	 * ```ts
@@ -29,7 +34,8 @@ const createFormsToolkit = (
 		runToolkitService({
 			schema: formReadInputSchema,
 			input,
-			handler: (read) => getForm(context, { options, input: read, documents }),
+			handler: (read) =>
+				getForm(context, { options, input: read, publicOnly, documents }),
 			name: { key: "plugin.forms.toolkit.error.name" },
 			message: { key: "plugin.forms.toolkit.get.error.message" },
 		}),
@@ -52,7 +58,7 @@ const createFormsToolkit = (
 			schema: formSubmitInputSchema,
 			input,
 			handler: (submission) =>
-				submitForm(context, { options, input: submission }),
+				submitForm(context, { options, input: submission, publicOnly }),
 			name: { key: "plugin.forms.toolkit.error.name" },
 			message: { key: "plugin.forms.toolkit.submit.error.message" },
 		}),

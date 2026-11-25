@@ -1,6 +1,10 @@
 import { describe, expect, requires, test } from "#harness/vitest";
 import { CONTACT_FORM_KEY } from "#shared/config/fragments/forms";
-import { createDocument, publishDocument } from "#shared/helpers/documents";
+import {
+	createDocument,
+	type FieldInput,
+	publishDocument,
+} from "#shared/helpers/documents";
 import {
 	FORMS_KEY,
 	findSubmission,
@@ -61,7 +65,7 @@ describe("forms editors build", () => {
 			{ name: "email", control: "email", width: 6, required: true },
 			{ name: "plan", control: "radio", width: 12, required: false },
 		]);
-		expect(read.body.data.fields[2]?.settings.options).toEqual([
+		expect(read.body.data.fields[2]?.options).toEqual([
 			{ label: "FREE", value: "free" },
 			{ label: "PAID", value: "paid" },
 		]);
@@ -118,6 +122,42 @@ describe("forms editors build", () => {
 		});
 
 		expect(created.status).toBe(400);
+	});
+
+	test("can't have a number field no answer can meet, or choices that share a value", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const build = formBuilder(lucid);
+		const create = (type: string, settings: FieldInput[]) =>
+			admin.request({
+				method: "POST",
+				path: `/api/v1/documents/${FORMS_KEY}`,
+				body: build.form({
+					key: uniqueFormKey("settings"),
+					bricks: [build.field(0, type, { name: "answer", settings })],
+				}),
+			});
+		const range = (min: number, max: number): FieldInput[] => [
+			{ key: "min", type: "number", value: min },
+			{ key: "max", type: "number", value: max },
+		];
+		const sameValue: FieldInput = {
+			key: "options",
+			type: "repeater",
+			groups: ["first", "second"].map((ref, order) => ({
+				ref,
+				order,
+				fields: [
+					build.text("label", ref),
+					{ key: "value", type: "text", value: "plan" },
+				],
+			})),
+		};
+
+		expect((await create("number", range(5, 1))).status).toBe(400);
+		expect((await create("number", range(1, 5))).status).toBe(201);
+		expect((await create("radio", [sameValue])).status).toBe(400);
 	});
 
 	test("can't take another form's key, or a code-defined form's", async ({
@@ -245,7 +285,8 @@ describe("localized forms", () => {
 				})
 			).body.data;
 
-		expect((await read()).fields[0]?.label).toBe("Name");
+		const english = await read();
+		expect(english.fields[0]?.label).toBe("Name");
 		const french = await read("fr");
 		expect(french.fields[0]?.label).toBe("Nom");
 

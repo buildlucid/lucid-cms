@@ -17,6 +17,7 @@ import head from "../functions/head.js";
 import isEditing from "../functions/is-editing.js";
 import isPreview from "../functions/is-preview.js";
 import notFound from "../functions/not-found.js";
+import query from "../functions/query.js";
 import redirect from "../functions/redirect.js";
 import richText from "../functions/rich-text.js";
 import { getSiteFunctionSource } from "../functions/site-function-source.js";
@@ -66,6 +67,7 @@ const createSiteKiln = (props: {
 		editable,
 		isPreview,
 		isEditing,
+		query,
 		head,
 		footer,
 		notFound,

@@ -1,6 +1,7 @@
 import { describe, expect, requires, test } from "#harness/vitest";
 import {
 	CONTACT_FORM_KEY,
+	FORMS_EVERY_EMAIL,
 	FORMS_TEAM_EMAIL,
 	UNSTORED_FORM_KEY,
 } from "#shared/config/fragments/forms";
@@ -14,8 +15,10 @@ import {
 	listSubmissions,
 	type FormResponse,
 	readSubmission,
+	SUBMISSIONS_KEY,
 	submitForm,
 	uniqueFormKey,
+	waitForFormEmail,
 } from "#shared/helpers/forms";
 
 describe("reading a form", () => {
@@ -49,6 +52,11 @@ describe("reading a form", () => {
 		);
 		expect(JSON.stringify(read.body)).not.toContain(FORMS_TEAM_EMAIL);
 		expect(form).not.toHaveProperty("emails");
+		//* each field carries what its control needs, so websites never read its settings
+		expect(form.fields[2]?.options).toEqual([
+			{ label: "Sales", value: "sales" },
+			{ label: "Support", value: "support" },
+		]);
 	});
 
 	test("answers 404 for a key no form has", async ({ lucid }) => {
@@ -203,11 +211,11 @@ describe("sending a form", () => {
 
 		expect(sent.status).toBe(303);
 		expect(sent.headers.get("location")).toBe(
-			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=sent#form-${CONTACT_FORM_KEY}`,
+			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=sent`,
 		);
 		expect(refused.status).toBe(303);
 		expect(refused.headers.get("location")).toBe(
-			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=error#form-${CONTACT_FORM_KEY}`,
+			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=error`,
 		);
 	});
 
@@ -231,10 +239,10 @@ describe("sending a form", () => {
 		const elsewhere = await post("https://other.example/contact");
 
 		expect(named.headers.get("location")).toBe(
-			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=error#form-${CONTACT_FORM_KEY}`,
+			`https://site.example/contact?utm=1&form=${CONTACT_FORM_KEY}&status=error`,
 		);
 		expect(elsewhere.headers.get("location")).toBe(
-			`https://site.example/?form=${CONTACT_FORM_KEY}&status=error#form-${CONTACT_FORM_KEY}`,
+			`https://site.example/?form=${CONTACT_FORM_KEY}&status=error`,
 		);
 	});
 
@@ -287,11 +295,66 @@ describe("a submission's emails", () => {
 		expect(team?.data.rows).toContainEqual({
 			label: "Email",
 			value: answers.email,
+			links: [],
 		});
 		const stored = await findSubmission(admin, answers.email as string);
 		expect(stored).toBeDefined();
+		//* the form's two, and the plugin's own
 		const submission = await readSubmission(admin, stored?.id ?? 0);
-		expect(submission.emails).toHaveLength(2);
+		expect(submission.emails).toHaveLength(3);
+	});
+
+	test("include the plugin's own for every form, linking the stored submission only where asked", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const answers = contactAnswers({ name: "Dorothy" });
+
+		await submitForm(lucid, CONTACT_FORM_KEY, answers);
+
+		const reply = await lucid.email({
+			to: answers.email as string,
+			template: "forms-submission",
+		});
+		const every = await waitForFormEmail(
+			lucid,
+			{ to: FORMS_EVERY_EMAIL, template: "forms-submission" },
+			(email) =>
+				JSON.stringify(email.data.rows).includes(answers.email as string),
+		);
+		const stored = await findSubmission(admin, answers.email as string);
+		expect(every.subject).toBe("New Contact submission");
+		expect(every.data.submissionLink).toBe(
+			`${lucid.url}/admin/collections/${SUBMISSIONS_KEY}/latest/${stored?.id}`,
+		);
+		expect(reply.data).not.toHaveProperty("submissionLink");
+	});
+
+	test("use a form's own template when the project has one, without a link to a submission that isn't kept", async ({
+		lucid,
+	}) => {
+		//* told apart from other tests' calls by its number
+		const phone = `+44 ${Date.now()}`;
+
+		const sent = await submitForm(lucid, UNSTORED_FORM_KEY, { phone });
+
+		expect(sent.status).toBe(200);
+
+		const sentWith = (email: { data: Record<string, unknown> }) =>
+			JSON.stringify(email.data.rows).includes(phone);
+		const team = await waitForFormEmail(
+			lucid,
+			{ to: FORMS_TEAM_EMAIL, template: "forms-submission-callback" },
+			sentWith,
+		);
+		expect(team.subject).toBe(`Call ${phone}`);
+		const every = await waitForFormEmail(
+			lucid,
+			{ to: FORMS_EVERY_EMAIL, template: "forms-submission-callback" },
+			sentWith,
+		);
+		expect(every.subject).toBe("New Callback submission");
+		expect(every.data).not.toHaveProperty("submissionLink");
 	});
 
 	test("go only to the addresses an editor's entry comes out as, one each", async ({

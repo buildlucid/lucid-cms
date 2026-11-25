@@ -132,6 +132,7 @@ const CollectionConfigSchema = z
 				z.boolean(),
 				z.strictObject({
 					enabled: z.boolean().optional(),
+					mode: z.enum(["site", "illustration"]).optional(),
 					url: z.function().optional(),
 					expiresInSeconds: z
 						.number()

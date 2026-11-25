@@ -12,6 +12,7 @@
 - Fields and bricks can now have their own read and update permissions, so you can control who sees or edits them, with `update: "system"` for values only code changes. ([f28e928](https://github.com/buildlucid/lucid-cms/commit/f28e9283e8f165c0329bea0eccd1964cd65094a5))
 - Added `actions: { create: false }` to collections, for documents only code adds, such as a plugin's own records.
 - Added `details.labels.addBrick` to collections, to reword the builder's add button.
+- Added `preview.mode: "illustration"` to collections, for previews that show a document's content without the website's design, such as a plugin's own.
 - Added notifications in the admin and by email. ([8b02c5e](https://github.com/buildlucid/lucid-cms/commit/8b02c5ec47d9b621ef10b0b3efe25acedec9c2e0))
 - Added document import and export, with their media, to move content between Lucid sites, plus `toolkit.transfer` and `defineTransfer` for scripts and plugins. ([0308676](https://github.com/buildlucid/lucid-cms/commit/03086762f322458d13f57f25d5cc30921119de31))
 - Added `toolkit.redirects.resolve()` and a content API route for finding where a missing page moved, with `redirects` in config for plugins to answer from. ([7bf2931](https://github.com/buildlucid/lucid-cms/commit/7bf2931ba82ab48a3e6dd0dd41d5c69b1de084de))

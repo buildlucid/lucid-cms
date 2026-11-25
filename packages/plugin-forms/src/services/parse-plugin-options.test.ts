@@ -143,8 +143,59 @@ describe("forms plugin options", () => {
 				submissions: false,
 			},
 		],
+		[
+			"a number field whose minimum is above its maximum",
+			{
+				definitions: [
+					defineForm({
+						key: "a",
+						fields: [formField.number("seats", { min: 5, max: 1 })],
+					}),
+				],
+			},
+		],
+		[
+			"choices that share a value",
+			{
+				definitions: [
+					defineForm({
+						key: "a",
+						fields: [
+							formField.radio("plan", {
+								options: [
+									{ label: "Free", value: "plan" },
+									{ label: "Paid", value: "plan" },
+								],
+							}),
+						],
+					}),
+				],
+			},
+		],
 	] as const)("refuse %s", ([, given]) => {
 		expect(() => parsePluginOptions(given)).toThrow();
+	});
+
+	test("leave field types of your own free to use `min` and `max` their own way", () => {
+		const essay = defineFormFieldType({
+			key: "essay",
+			label: "Essay",
+			control: "textarea",
+			schema: () => z.string(),
+		});
+
+		//* only a number's range is checked, as here the two count different things
+		expect(() =>
+			parsePluginOptions({
+				fieldTypes: [essay],
+				definitions: [
+					defineForm({
+						key: "a",
+						fields: [formField.custom("essay", "story", { min: 500, max: 10 })],
+					}),
+				],
+			}),
+		).not.toThrow();
 	});
 
 	test("reads code-defined forms' text in the locale asked for, or the default", () => {
@@ -185,5 +236,23 @@ describe("forms plugin options", () => {
 		//* a locale the text doesn't have falls back to the default one's
 		expect(read("de")?.submitLabel).toBe("Send");
 		expect(options.readCodeForm("missing", {})).toBeNull();
+	});
+
+	test("take emails for every form, and refuse ones without a recipient", () => {
+		const options = parsePluginOptions({
+			emails: [
+				{
+					to: "team@example.com",
+					subject: { en: "New {{form}} submission", fr: "Nouvel envoi" },
+					submissionLink: true,
+				},
+			],
+		});
+
+		expect(options.emails).toHaveLength(1);
+		expect(parsePluginOptions().emails).toEqual([]);
+		expect(() =>
+			parsePluginOptions({ emails: [{ to: " ", subject: "New" }] }),
+		).toThrow("Invalid forms plugin options");
 	});
 });

@@ -9,10 +9,11 @@ import {
 	formFields,
 } from "../../constants.js";
 import readText from "../../shared/read-text.js";
-import type { FormPartAttributes } from "../../shared/render-form.js";
+import type { HtmlAttributes } from "../../shared/write-attributes.js";
 import type { FormField, Form } from "../../types.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 import readBrickField from "./read-brick-field.js";
+import resolveBuilderLocale from "./resolve-builder-locale.js";
 
 const values = z.record(z.string(), z.unknown());
 
@@ -25,9 +26,15 @@ const documentSchema = z.looseObject({
 });
 
 export type PreviewForm = {
-	form: Form;
+	form: Pick<Form, "key" | "name" | "fields" | "submitLabel">;
 	/** Marks each part with the brick or field it comes from, so the builder can pick, edit and move it. */
-	attributes: FormPartAttributes;
+	marks: {
+		field: (field: FormField) => HtmlAttributes;
+		/** The label's text alone, so inline editing leaves the input and required mark alone. */
+		label: (field: FormField) => HtmlAttributes;
+		help: (field: FormField) => HtmlAttributes;
+		submit: HtmlAttributes;
+	};
 };
 
 /**
@@ -46,7 +53,7 @@ const readPreviewForm: ServiceFn<
 		return { error: undefined, data: null };
 	}
 
-	const defaultLocale = context.config.localization.defaultLocale ?? undefined;
+	const defaultLocale = resolveBuilderLocale(context, data.locale).default;
 	const documentRes = await toolkit.documents.getSingle({
 		collectionKey: FORMS_COLLECTION_KEY,
 		version: "latest",
@@ -82,19 +89,10 @@ const readPreviewForm: ServiceFn<
 				submitLabel:
 					readText(document.fields[formFields.submitLabel]) ??
 					formDefaults.submitLabel,
-				confirmation: {
-					type: "message",
-					message: formDefaults.confirmationMessage,
-				},
-				//* the preview can't be sent, so it needs nowhere to post and no captcha
-				action: "",
-				honeypot: null,
-				captcha: null,
 			},
-			attributes: {
+			marks: {
 				field: (field) => ({ ...editable(bricks.get(field)) }),
-				//* Limit inline editing to label text.
-				labelText: (field) => ({
+				label: (field) => ({
 					...editable(bricks.get(field), brickFields.label),
 				}),
 				help: (field) => ({

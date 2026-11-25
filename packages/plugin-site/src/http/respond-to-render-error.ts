@@ -5,6 +5,7 @@ import { errorPages, PLUGIN_KEY } from "../constants.js";
 import { SiteNotFoundError, SiteRedirectError } from "../errors.js";
 import type { Site } from "../site/create-site-loader.js";
 import type { SiteState } from "../types.js";
+import carryQueryString from "./carry-query-string.js";
 import createDevErrorPage from "./create-dev-error-page.js";
 import redirectNotFound from "./redirect-not-found.js";
 import renderErrorPage from "./render-error-page.js";
@@ -22,7 +23,11 @@ const respondToRenderError = async (props: {
 	const cause = error instanceof KilnRenderError ? error.cause : error;
 
 	if (cause instanceof SiteRedirectError) {
-		return hono.redirect(cause.location, cause.status);
+		// The query string, such as a preview token or a form's status, must survive the redirect.
+		return hono.redirect(
+			carryQueryString(cause.location, new URL(hono.req.url).search),
+			cause.status,
+		);
 	}
 	if (cause instanceof SiteNotFoundError) {
 		const redirect = await redirectNotFound({ hono, site, state });

@@ -63,6 +63,8 @@ const createApp = async (pages = templates) => {
 	const app = new Hono<LucidHonoGeneric>();
 	app.use(async (c, next) => {
 		c.set("config", config);
+		// No store, so ISR pages render for each request, as without a KV plugin.
+		c.set("kv", { key: "passthrough" } as never);
 		c.set("runtimeContext", {
 			compiled: true,
 			getConnectionInfo: () => ({ address: null }),
@@ -136,5 +138,36 @@ describe("registerSiteRoute", () => {
 			status: 200,
 			body: "Site page",
 		});
+	});
+
+	test("gives SSR pages their query string without Lucid's preview parameters, and ISR pages none", async () => {
+		const pages = {
+			...templates,
+			"pages/search.kiln": `{{ query("q") ?? "none" }}|{{ query("preview") ?? "none" }}`,
+			"pages/listing.kiln": `{% export mode = "isr" %}{{ query("q") ?? "none" }}`,
+		};
+		expect(await read("/search?q=kiln&preview=token", pages)).toEqual({
+			status: 200,
+			body: "kiln|none",
+		});
+		expect(await read("/listing?q=kiln", pages)).toEqual({
+			status: 200,
+			body: "none",
+		});
+	});
+
+	test("keeps the query string on a template's redirect, unless the location has its own", async () => {
+		const app = await createApp({
+			...templates,
+			"pages/old.kiln": `{{ redirect("/new") }}`,
+			"pages/moved.kiln": `{{ redirect("/new?tab=2") }}`,
+		});
+		const location = async (path: string) =>
+			(await app.request(path)).headers.get("location");
+
+		expect(await location("/old?form=contact&status=sent")).toBe(
+			"/new?form=contact&status=sent",
+		);
+		expect(await location("/moved?form=contact")).toBe("/new?tab=2");
 	});
 });

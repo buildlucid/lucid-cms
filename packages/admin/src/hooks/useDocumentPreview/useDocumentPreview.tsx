@@ -56,9 +56,11 @@ export const DocumentPreviewProvider: ParentComponent<{
 	// Memos
 	const editMode = createMemo(
 		() =>
-			userPreferencesStore.getCollectionPreviewEditing(
+			document.illustration() ||
+			(userPreferencesStore.getCollectionPreviewEditing(
 				document.collectionKey(),
-			) ?? true,
+			) ??
+				true),
 	);
 
 	// ----------------------------------------

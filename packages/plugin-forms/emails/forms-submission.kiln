@@ -1,4 +1,4 @@
-{% props title: string, paragraphs = [], rows = [] %}
+{% props title: string, paragraphs = [], rows = [], submissionLink: string = "" %}
 <!doctype html>
 <html lang="und" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
   <head>
@@ -56,6 +56,11 @@
     <style type="text/css">
 .answer {
         white-space: pre-wrap;
+      }
+
+      .file-link {
+        color: #F1F1F1 !important;
+        text-decoration: underline;
       }
     </style>
     
@@ -166,7 +171,19 @@
     
                 </td>
               </tr>
-            
+            {% if row.links %}
+              <tr>
+                <td
+                   align="left" style="font-size:0px;padding:0;word-break:break-word;"
+                >
+                  
+      <div
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#F1F1F1;"
+      >{% for link in row.links %}<a href="{{ link.url }}" class="file-link">{{ link.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
+    
+                </td>
+              </tr>
+            {% else %}
               <tr>
                 <td
                    align="left" class="answer" style="font-size:0px;padding:0;word-break:break-word;"
@@ -178,7 +195,33 @@
     
                 </td>
               </tr>
-            {% endfor %}
+            {% endif %}{% endfor %}{% if submissionLink %}
+              <tr>
+                <td
+                   align="center" style="font-size:0px;padding:32px 0 0 0;word-break:break-word;"
+                >
+                  
+      <table
+         border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;"
+      >
+        <tbody>
+          <tr>
+            <td
+               align="center" bgcolor="#E5E5E5" role="presentation" style="border:none;border-radius:8px;cursor:auto;mso-padding-alt:12px 24px;background:#E5E5E5;" valign="middle"
+            >
+              <a
+                 href="{{ submissionLink }}" style="display:inline-block;background:#E5E5E5;color:#171717;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:14px;font-weight:500;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:12px 24px;mso-padding-alt:0px;border-radius:8px;" target="_blank"
+              >
+                View submission
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    
+                </td>
+              </tr>
+            {% endif %}
         </tbody>
       </table>
     

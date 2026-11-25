@@ -8,7 +8,7 @@ import { settingsInputSchema } from "../schema/settings.js";
 import getSettings from "../services/get-settings.js";
 import type { ResolvedCookieOptions } from "../services/parse-plugin-options.js";
 
-/** The public route other frontends read the banner's settings from. */
+/** The public route other frontends read the banner's settings from, in the versions websites are given. */
 const settingsRoute = (options: ResolvedCookieOptions) =>
 	defineContentApiRoute({
 		method: "get",
@@ -23,6 +23,7 @@ const settingsRoute = (options: ResolvedCookieOptions) =>
 			const settings = await getSettings(context, {
 				options,
 				input: input.query,
+				publicOnly: true,
 				documents: toolkit.documents,
 			});
 			if (settings.error) throw new LucidError(settings.error);

@@ -90,11 +90,22 @@ export type CollectionPreviewBreakpoint = {
 	width: number;
 };
 
+/**
+ * A `site` preview shows the website page. An `illustration` preview shows content using the
+ * collection's own presentation.
+ */
+export type CollectionPreviewMode = "site" | "illustration";
+
 export type CollectionPreviewOptions<
 	TCollectionKey extends string = CollectionDocumentKey,
 > = {
 	/** Whether previews are available for this collection. Defaults to true when preview options are supplied. */
 	enabled?: boolean;
+	/**
+	 * What the preview shows. Defaults to `site`. With `illustration`, the builder leaves out
+	 * preview links and the refresh, open and edit controls.
+	 */
+	mode?: CollectionPreviewMode;
 	/**
 	 * Builds the website URL used to preview a document. When omitted, Lucid uses
 	 * the document route on the same host. Return null if the document cannot be
@@ -305,6 +316,7 @@ export type CollectionData = {
 		field: string;
 	} | null;
 	preview: {
+		mode: CollectionPreviewMode;
 		breakpoints: CollectionPreviewBreakpoint[];
 	} | null;
 };

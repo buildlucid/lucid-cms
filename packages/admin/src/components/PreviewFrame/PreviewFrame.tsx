@@ -7,6 +7,7 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
+	createRenderEffect,
 	createSignal,
 	on,
 	onCleanup,
@@ -280,10 +281,14 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 		),
 	);
 
+	//* an illustration isn't a page of the site, so there is nothing to refresh, open or stop editing on
+	createRenderEffect(() => {
+		if (!document.illustration()) context.addToolbarItems(pageItems);
+	});
+
 	// ----------------------------------------
 	// Lifecycle
 	context.showPage(page);
-	context.addToolbarItems(pageItems);
 	onCleanup(() => {
 		unmounted = true;
 		runWaitingReads();

@@ -38,18 +38,15 @@ export const controllerSchemas = {
 	submit: {
 		body: undefined,
 		params,
-		query,
+		//* forms server code read from a version websites aren't given post with a token
+		query: query.extend({ token: z.string().optional() }),
 		response: undefined,
 	} satisfies RouteSchema,
-	markup: {
+	pluginEmails: {
 		body: undefined,
 		params: undefined,
-		query: z.object({
-			form: keySchema,
-			locale: localeSchema,
-			version: versionSchema,
-		}),
-		response: z.object({ html: z.string() }),
+		query: undefined,
+		response: z.object({ recipients: z.array(z.string()) }),
 	} satisfies RouteSchema,
 	exportSubmissions: {
 		body: undefined,

@@ -54,7 +54,7 @@
 	"dependencies": {
 		"@lucidcms/client": "0.19.0-alpha.0",
 		"@lucidcms/richtext": "0.19.0-alpha.0",
-		"@lucidkiln/core": "^1.7.1",
+		"@lucidkiln/core": "^1.9.0",
 		"hono": "^4.13.14",
 		"rou3": "^1.0.0",
 		"unrouting": "^0.3.1"

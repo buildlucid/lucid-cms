@@ -228,6 +228,7 @@ test("collection preview configuration exposes normalized breakpoints without pr
 		},
 		preview: {
 			enabled: true,
+			mode: "illustration",
 			url: preview,
 			expiresInSeconds: 120,
 			breakpoints: [
@@ -246,6 +247,7 @@ test("collection preview configuration exposes normalized breakpoints without pr
 	});
 
 	expect(collection.getData.preview).toEqual({
+		mode: "illustration",
 		breakpoints: [
 			{
 				key: "mobile",
@@ -276,6 +278,7 @@ test("collection preview configuration exposes normalized breakpoints without pr
 	});
 	expect(adminCollection.capabilities.preview).toBe(true);
 	expect(adminCollection.preview).toEqual({
+		mode: "illustration",
 		breakpoints: [
 			{
 				key: "mobile",
@@ -317,7 +320,7 @@ test("collection preview configuration exposes normalized breakpoints without pr
 				defaultLocale: "en",
 			},
 		}).preview,
-	).toEqual({ breakpoints: [] });
+	).toEqual({ mode: "site", breakpoints: [] });
 
 	const shorthandCollection = defineCollection({
 		key: "shorthand",
@@ -331,7 +334,10 @@ test("collection preview configuration exposes normalized breakpoints without pr
 		preview: true,
 	});
 	expect(shorthandCollection.resolvedPreviewConfig).toEqual({ enabled: true });
-	expect(shorthandCollection.getData.preview).toEqual({ breakpoints: [] });
+	expect(shorthandCollection.getData.preview).toEqual({
+		mode: "site",
+		breakpoints: [],
+	});
 
 	const disabledCollection = defineCollection({
 		key: "disabled",

@@ -783,6 +783,9 @@ export interface CollectionPreviewBreakpoint {
 	width: number;
 }
 
+/** Whether a preview is the document's page on the website, or a stand-in that shows its content without the website's design. */
+export type CollectionPreviewMode = "site" | "illustration";
+
 export type CollectionPermissionAction =
 	| "read"
 	| "create"
@@ -874,6 +877,7 @@ export interface Collection {
 		}[];
 	};
 	preview: {
+		mode: CollectionPreviewMode;
 		breakpoints: CollectionPreviewBreakpoint[];
 	} | null;
 	capabilities: {

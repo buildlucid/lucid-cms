@@ -1,75 +1,106 @@
-# @lucidcms/cookies
+# Lucid CMS - Cookies Plugin
 
-Manage the cookie banner, preferences and declared cookies in Lucid. The plugin renders plain HTML and uses the standalone cookie controller in the browser.
+> The official cookie consent plugin for Lucid
 
-## Add the plugin
+> **Experimental:** this package is new and may have breaking changes in any release, including minor ones. Check the changelog before you upgrade.
 
-```ts
+Manage your website's cookie banner, preferences and declared cookies in Lucid, and keep a record of each visitor's decision.
+
+## Installation
+
+```bash
+npm install @lucidcms/cookies
+```
+
+## Setup
+
+Add the plugin to your Lucid config.
+
+```typescript
 import { cookies } from "@lucidcms/cookies";
+import { defineConfig } from "@lucidcms/core";
+import { node } from "@lucidcms/node";
+import { sqlite } from "@lucidcms/sqlite";
 
 export default defineConfig({
-  // ...
+  runtime: node,
+  db: sqlite,
   config: () => ({
-    // ...
+    url: "https://cms.example.com",
     plugins: [cookies()],
   }),
 });
 ```
 
-Run your project's migrations and fill in **Cookie Consent**, under **Privacy** in the navigation (pass `group` to `cookies()` to move it). Use stable category keys like `analytics`, and `essential` for cookies that are always active. Under each category, list the cookies, who sets them, what they do and how long they last. Editors can translate the copy and declarations in each project locale.
+Run `lucidcms migrate`, then fill in **Cookie Consent** in the admin. Its preview shows the banner and preferences as you edit them.
 
-Increment **Consent version** when changing the purposes or providers that visitors agreed to. The browser asks for a fresh decision and keeps optional categories off until then. You can correct copy while keeping the same consent version. If your site uses publishing environments, pass `publishing` to `cookies()` as you would to a collection.
+## Configuration
 
-## Add the controller to your site
+| Property                  | Type                                           | Description                                                               |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `localized`               | `CollectionLocalizationConfig`                 | Translate the banner's text and the cookie list. Defaults to `false`.     |
+| `publishing`              | `CollectionPublishingOptions`                  | Environments, review and workflow for the settings, as on any collection. |
+| `group`                   | `CollectionGroupOptions`                       | Navigation group. Defaults to a Privacy group.                            |
+| `recording`               | `boolean \| object`                            | Records visitors' decisions. Off by default.                              |
+| `recording.enabled`       | `boolean`                                      | `false` stops new records while existing ones still expire and export.    |
+| `recording.retentionDays` | `number`                                       | Days to keep records. Defaults to 180.                                    |
+| `recording.rateLimit`     | `false \| { limit: number; windowMs: number }` | Records per IP address. Defaults to 30 a minute. Needs a KV adapter.      |
 
-Use `@lucidclient/cookie-controller` **v1.2.0 or later**.
+## Cookies and consent
 
-```ts
-import { cookiesSite } from "@lucidcms/cookies/site";
+Editors list the cookies your site sets under categories. Your site's code reads each category's key, such as `analytics`, and the key `essential` marks cookies that are always active. Raise **Consent version** when the cookies or their purposes change, and returning visitors are asked to choose again.
 
-site({ kiln: { extensions: [cookiesSite()] } });
-```
+## Showing the banner
 
-Call `{{ cookieController() }}` once in the base layout. It uses the page's locale and the site's environment. Place the controller wherever it suits your design and style its `data-cookie--*` attributes with your own CSS. The layout also gets a button to reopen preferences. To place your own button, pass `cookiesSite({ trigger: false })` and add a button with `data-cookie--action="details"`.
+The settings are data, and your website writes the banner's markup. Read them with `toolkit.cookies.get({ locale })` on your server, or `GET /api/v1/content/e/cookies/settings?locale=<locale>` from anywhere. `policy` holds the banner's text and each category with its cookies, and `recording` holds what a decision is recorded with.
 
-In your site's browser entry, which can be a Vite TypeScript module, start the controller with the settings the page was drawn with. `readCookieConfig` returns `null` when the page has no controller, such as in previews.
+[`@lucidclient/cookie-controller`](https://www.npmjs.com/package/@lucidclient/cookie-controller) shows a banner and preferences from your own markup, and holds back scripts until visitors consent. Hand your browser script the settings the page was drawn with, such as in a JSON script tag, then start the controller and post each decision to `recording.endpoint`:
 
-```ts
+```typescript
 import cookieController from "@lucidclient/cookie-controller";
-import { readCookieConfig, recordConsent } from "@lucidcms/cookies/browser";
 
-const config = readCookieConfig();
+const { policy, recording } = settings;
 
-if (config) {
-  cookieController.init({
-    policyVersion: config.policyVersion,
-    cookies: config.cookies,
-    onConsentChange: (decision) => {
-      recordConsent(config, decision).catch(console.error);
-
-      const consent = cookieController.getConsent();
-      setAnalyticsEnabled(consent.analytics === true);
-    },
-  });
-}
+cookieController.init({
+  policyVersion: policy.consentVersion,
+  cookies: Object.fromEntries(
+    policy.categories.map(({ key, cookies }) => [
+      key,
+      cookies.map(({ name }) => name),
+    ]),
+  ),
+  onConsentChange: (decision) => {
+    if (!recording || decision.type === "load") return;
+    fetch(recording.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventId: crypto.randomUUID(),
+        consentId: decision.uuid,
+        action: decision.type,
+        categories: Object.fromEntries(
+          decision.categories.map(({ category, consented }) => [
+            category,
+            consented,
+          ]),
+        ),
+        token: recording.token,
+      }),
+    }).catch(console.error);
+  },
+});
 ```
 
-The callback runs on load and after Accept, Reject, Save or a category button. Use it to start optional integrations only when their category is allowed and to stop and clear them when permission is withdrawn. The cookie list describes the cookies your integrations use. Your integration code controls when it sets and removes them. Keep Accept and Reject equally easy to find when styling the banner. The controller keeps preferences for 180 days by default. Pass `storage` to change the lifetime or scope.
+## Recording decisions
 
-The controller's category buttons and consent-gated scripts and media work with this markup, using the same category keys. For example, `<script type="text/plain" data-cookie--category="analytics" src="…"></script>` only runs once analytics is allowed.
+Set `recording: true` to keep a record of each decision, with the policy the visitor saw. Records hold no IP addresses or user agents, and are deleted after `retentionDays`. Export them as CSV from the Cookie Consent sidebar.
 
-If you publish a separate browser module, `cookiesSite({ script: "/cookie-banner.js" })` adds its URL through the site asset helper. Start the controller in that module.
+The settings' `recording` then holds an `endpoint` and a `token`. Post each decision there as JSON, and a stored one returns 204:
 
-For other frontends, read the same settings through `toolkit.cookies.get({ locale, version })` or `GET /api/v1/content/e/cookies/settings`. Pass the returned `data` to `renderCookieController` from `@lucidcms/cookies/browser`. For custom markup, use `cookieConfigAttributes(settings)` on the banner element and keep the controller's `data-cookie--details`, `data-cookie--category` and `data-cookie--action` attributes. Draw every optional category as a checkbox with its stable key. Keep a native `dialog` for keyboard navigation and focus management.
-
-## Record decisions
-
-Enable recording explicitly. This example retains records for 180 days.
-
-```ts
-cookies({ recording: { retentionDays: 180 } });
-```
-
-Run migrations after enabling recording. The route limits requests per IP using the configured KV adapter, and logs a warning at startup when there isn't one. Set `recording.rateLimit` to `false` if you apply the limit at your proxy. For a site on another origin, allow the site origin in the CMS CORS settings. Give the runtime a job scheduler so the daily retention job runs.
-
-The browser posts committed choices to `POST /api/v1/content/e/cookies/records`. The private `plugin_cookies_consent_records` table stores a random consent ID, a server timestamp, the choices and a signed policy snapshot verified at submission. Its rows contain no IP addresses or user agents. The snapshot preserves the language and wording shown on the page even after editors publish new copy. `recordConsent` does nothing on load or when recording is off. When a record isn't stored, its promise rejects and the saved preference stays active.
+| Field        | Value                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `eventId`    | A new UUID for each decision. A decision sent twice with the same ID is stored once.      |
+| `consentId`  | A UUID kept for the visitor, shared by all their decisions.                               |
+| `action`     | `accept`, `reject`, `save` or `update`.                                                   |
+| `categories` | Every category's key, plus `essential` (always true), with whether the visitor consented. |
+| `token`      | `recording.token` as given. It holds the signed policy the page showed.                   |

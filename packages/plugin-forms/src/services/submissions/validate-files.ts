@@ -1,12 +1,13 @@
 import { uploads } from "../../constants.js";
-import readAccept from "../../shared/read-accept.js";
-import readNumber from "../../shared/read-number.js";
 import type { FormSettings, FormField } from "../../types.js";
 import resolveMaxBytes from "./resolve-max-bytes.js";
 import type { FieldErrors } from "./types.js";
 
 /** A file field's files, once they passed its checks. */
-export type AcceptedFiles = { field: FormField; files: File[] };
+export type AcceptedFiles = {
+	field: Extract<FormField, { control: "file" }>;
+	files: File[];
+};
 
 const extensionOf = (fileName: string) => {
 	const dot = fileName.lastIndexOf(".");
@@ -42,10 +43,7 @@ const validateFiles = (
 			continue;
 		}
 
-		const maxFiles = Math.max(
-			1,
-			readNumber(formField.settings, "maxFiles") ?? uploads.maxFiles,
-		);
+		const { maxFiles } = formField;
 		if (files.length > maxFiles) {
 			errors[formField.name] = {
 				code: "too_many",
@@ -65,7 +63,7 @@ const validateFiles = (
 			continue;
 		}
 
-		const accept = readAccept(formField.settings);
+		const { accept } = formField;
 		if (files.some((file) => !accept.includes(extensionOf(file.name)))) {
 			errors[formField.name] = {
 				code: "file_type",

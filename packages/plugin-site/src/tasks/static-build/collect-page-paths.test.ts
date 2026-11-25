@@ -69,6 +69,7 @@ const collect = async (templates: Record<string, string>, warn = vi.fn()) =>
 			locale: "en",
 			preview: null,
 			version: siteConfig.getVersion,
+			query: null,
 		},
 		warn,
 	});

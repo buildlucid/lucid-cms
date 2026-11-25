@@ -594,7 +594,7 @@ export const PageBuilderHeader: Component<{
 			props.state.documentID() !== undefined &&
 			(!requiresVersionId || props.versionId?.() !== undefined) &&
 			props.state.document()?.isDeleted !== true &&
-			props.state.collection()?.capabilities.preview === true
+			props.state.collection()?.preview?.mode === "site"
 		);
 	});
 	const liveDocumentUrl = createMemo(() => {
@@ -884,7 +884,6 @@ export const PageBuilderHeader: Component<{
 				<Show
 					when={props.mode !== undefined && props.state.ui.isDocumentLocked()}
 				>
-					{/* the same box as the request link, so the icons match and keep clear of the locale button */}
 					<span
 						role="img"
 						class="flex size-7 shrink-0 items-center justify-center text-muted"
@@ -943,7 +942,6 @@ export const PageBuilderHeader: Component<{
 				fallback={
 					<Show when={displayLocale()}>
 						{(locale) => (
-							//* the shared tooltip, so it sits where the icon buttons' tooltips do
 							<Tooltip
 								as="span"
 								tabIndex={0}
@@ -1181,7 +1179,6 @@ export const PageBuilderHeader: Component<{
 									? "flex min-w-0 flex-1 items-center"
 									: "flex min-w-0 basis-full flex-col justify-center @3xl/builder-header:flex-1 @3xl/builder-header:basis-auto"
 							}
-							//* Offset the title block to keep it centred as the subtitle collapses.
 							style={
 								condensing()
 									? { "margin-top": `${-6 * (1 - condense())}px` }
@@ -1190,7 +1187,6 @@ export const PageBuilderHeader: Component<{
 						>
 							{title()}
 							<Show when={condensing()}>
-								{/* tucked up under the title, then gone as it condenses, so the title ends up centred */}
 								<p
 									class="truncate text-xs text-muted"
 									style={{
@@ -1231,7 +1227,6 @@ export const PageBuilderHeader: Component<{
 						>
 							<Show when={!props.previewBar && props.view}>{divider()}</Show>
 							{viewSwitch()}
-							{/* the same space each side of the menu, as the save button also sits ps-1 away */}
 							<div class="ps-1 empty:hidden">{actions()}</div>
 							<div
 								class={

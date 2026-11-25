@@ -34,6 +34,18 @@
 	</section>
 
 	<section class="section">
+		<h2>Query strings</h2>
+		<p>
+			A stored ISR page is shared by every visitor, so only its islands can read the query string. Add
+			<code>?colour=red</code> to this page's address. The page read <strong>{{ query("colour") ?? "nothing" }}</strong>,
+			which stays "nothing" unless it renders for each request. The island below reads it either way.
+		</p>
+		{% island "islands/query-string" %}
+			<p>Loading the island's query string…</p>
+		{% endisland %}
+	</section>
+
+	<section class="section">
 		<h2>A slow island</h2>
 		<p>Waits two seconds, so its fallback shows while it loads or streams.</p>
 		{% island "islands/slow" with { milliseconds: 2000 } %}

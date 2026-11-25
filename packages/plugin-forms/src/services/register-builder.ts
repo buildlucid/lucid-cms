@@ -1,7 +1,8 @@
 import { LucidError } from "@lucidcms/core";
 import type { ResolvedLucidConfig } from "@lucidcms/core/types";
 import exportSubmissionsConfig from "../admin/components/ExportSubmissions/config.js";
-import formMarkupConfig from "../admin/components/FormMarkup/config.js";
+import fieldSummaryConfig from "../admin/components/FieldSummary/config.js";
+import pluginEmailsConfig from "../admin/components/PluginEmails/config.js";
 import { FORMS_COLLECTION_KEY, formFields, PLUGIN_KEY } from "../constants.js";
 import builderRoutes from "../routes/builder.js";
 import createFormsCollection from "./collections/create-forms-collection.js";
@@ -14,8 +15,8 @@ import type {
 } from "./parse-plugin-options.js";
 
 /**
- * Adds the collection editors build forms in, its checks on saving, publishing and restoring,
- * the page its preview frames and the toolbar button that shows a form's markup. Forms that store submissions also get the export section in their sidebar.
+ * Registers the forms collection, lifecycle checks, preview and admin slots. The export section
+ * requires submission storage.
  */
 const registerBuilder = (
 	draft: ResolvedLucidConfig,
@@ -57,7 +58,10 @@ const registerBuilder = (
 		},
 	);
 	draft.http.routes.push(...builderRoutes(options));
-	draft.admin.slots.push(formMarkupConfig());
+	draft.admin.slots.push(fieldSummaryConfig());
+	if (options.emails.length > 0) {
+		draft.admin.slots.push(pluginEmailsConfig());
+	}
 	if (options.submissions !== false) {
 		draft.admin.slots.push(
 			exportSubmissionsConfig(FORMS_COLLECTION_KEY, formFields.key),

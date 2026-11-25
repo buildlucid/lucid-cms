@@ -4,4 +4,4 @@
 
 ### Features:
 
-- Added cookie consent settings, unstyled site markup and optional consent recording with automatic retention.
+- Added cookie consent settings that websites read through the toolkit or a public route, and optional consent recording with automatic retention.

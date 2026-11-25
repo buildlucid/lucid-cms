@@ -1,13 +1,20 @@
 import { copy, LucidError, z } from "@lucidcms/core";
 import type {
 	CollectionGroupOptions,
+	CollectionLocalizationConfig,
 	CollectionPublishingOptions,
 } from "@lucidcms/core/types";
-import { PLUGIN_KEY } from "../constants.js";
-import type { CookiePluginOptions } from "../types.js";
+import { DEFAULT_RETENTION_DAYS, PLUGIN_KEY } from "../constants.js";
+import type { CookiesPluginOptions } from "../types.js";
 
 const recordingSchema = z.strictObject({
-	retentionDays: z.number().int().min(1).max(3650).default(180),
+	enabled: z.boolean().default(true),
+	retentionDays: z
+		.number()
+		.int()
+		.min(1)
+		.max(3650)
+		.default(DEFAULT_RETENTION_DAYS),
 	rateLimit: z
 		.union([
 			z.literal(false),
@@ -20,8 +27,9 @@ const recordingSchema = z.strictObject({
 });
 
 const optionsSchema = z.strictObject({
-	group: z.custom<CollectionGroupOptions>().optional(),
+	localized: z.custom<CollectionLocalizationConfig>().optional(),
 	publishing: z.custom<CollectionPublishingOptions>().optional(),
+	group: z.custom<CollectionGroupOptions>().optional(),
 	recording: z.union([z.boolean(), recordingSchema]).default(false),
 });
 
@@ -34,16 +42,17 @@ const defaultGroup: CollectionGroupOptions = {
 };
 
 export type ResolvedCookieOptions = {
-	group: CollectionGroupOptions;
+	localized: CollectionLocalizationConfig;
 	publishing: CollectionPublishingOptions | undefined;
+	group: CollectionGroupOptions;
 	recording: false | RecordingOptions;
-	/** Environments the settings can be read from. The last one is the default. */
+	/** Versions websites are given the settings from. The last one is the default. */
 	environments: string[];
 };
 
 /** Checks the options when the plugin is created and fills in the recording defaults. */
 const parsePluginOptions = (
-	given: CookiePluginOptions = {},
+	given: CookiesPluginOptions = {},
 ): ResolvedCookieOptions => {
 	const parsed = optionsSchema.safeParse(given);
 	if (!parsed.success) {
@@ -53,12 +62,13 @@ const parsePluginOptions = (
 		});
 	}
 
-	const { group, publishing, recording } = parsed.data;
+	const { localized, publishing, group, recording } = parsed.data;
 	const environments = publishing?.environments?.map(({ key }) => key) ?? [];
 
 	return {
-		group: group ?? defaultGroup,
+		localized: localized ?? false,
 		publishing,
+		group: group ?? defaultGroup,
 		recording: recording === true ? recordingSchema.parse({}) : recording,
 		environments: environments.length > 0 ? environments : ["latest"],
 	};

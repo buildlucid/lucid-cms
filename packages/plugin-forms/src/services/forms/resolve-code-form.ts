@@ -9,6 +9,8 @@ import type {
 	FormSettings,
 	LocalizedText,
 } from "../../types.js";
+import checkFieldSettings from "./check-field-settings.js";
+import localizeEmails from "./localize-emails.js";
 import localizeText, { type FormLocale } from "./localize-text.js";
 import resolveField from "./resolve-field.js";
 
@@ -34,7 +36,7 @@ const localizeOptions = (value: unknown, locale: FormLocale): unknown =>
 /**
  * Checks a code-defined form and fills in its defaults, with its text in the locale asked for, so
  * it reads the same as a builder form. Throws for keys and names that can't be used, unknown field
- * types and repeated names.
+ * types, repeated names and settings no answer can meet.
  */
 const resolveCodeForm = (
 	definition: FormDefinition,
@@ -76,6 +78,17 @@ const resolveCodeForm = (
 			});
 		}
 		names.add(input.name);
+
+		const invalid = checkFieldSettings(type.control, input.options ?? {});
+		if (invalid !== null) {
+			throw new LucidError({
+				scope: PLUGIN_KEY,
+				message:
+					invalid === "max"
+						? `Field '${input.name}' on form '${definition.key}' has a 'min' above its 'max'.`
+						: `Field '${input.name}' on form '${definition.key}' has more than one option with the same value.`,
+			});
+		}
 
 		const {
 			label,
@@ -164,14 +177,7 @@ const resolveCodeForm = (
 		notify: definition.notify ?? true,
 		captcha: definition.captcha ?? true,
 		honeypot: definition.honeypot ?? true,
-		emails: (definition.emails ?? []).map((email) => ({
-			...email,
-			subject: localizeText(email.subject, props.locale),
-			message:
-				email.message === undefined
-					? undefined
-					: localizeText(email.message, props.locale),
-		})),
+		emails: localizeEmails(definition.emails ?? [], props.locale),
 	};
 };
 

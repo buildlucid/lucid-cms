@@ -1,0 +1,87 @@
+{# One field of `components/form`, drawn by its control. `id` is the control's, which its label names. #}
+{% props field: hash, id: string %}
+{% macro mark(field) %}{% if field.required %} <span aria-hidden="true">*</span>{% endif %}{% endmacro %}
+{% macro details(field, id) %}
+	{% if field.help %}
+		<p id="{{ id }}-help">{{ field.help }}</p>
+	{% endif %}
+	<p data-form--error="{{ field.name }}" hidden></p>
+{% endmacro %}
+{% set help = field.help ? id ~ "-help" : null %}
+{% if field.control == "hidden" %}
+	<input{{ attrs({ type: "hidden", name: field.name, value: field.defaultValue }) }}>
+{% elseif field.control == "radio" or field.control == "checkboxes" %}
+	{# a required group of checkboxes needs one ticked, as `required` on each would need every one #}
+	<fieldset{{ attrs({
+		"data-form--field": field.name,
+		"data-form--min-checked": field.control == "checkboxes" and field.required ? 1 : null,
+		"aria-describedby": help,
+	}) }}>
+		<legend>{{ field.label }}{{ mark(field) }}</legend>
+		{% for option in field.options %}
+			<label for="{{ id }}-{{ loop.index0 }}"><input{{ attrs({
+				id: id ~ "-" ~ loop.index0,
+				type: field.control == "radio" ? "radio" : "checkbox",
+				name: field.name,
+				value: option.value,
+				required: field.required and field.control == "radio",
+			}) }}> {{ option.label }}</label>
+		{% endfor %}
+		{{ details(field, id) }}
+	</fieldset>
+{% else %}
+	<div data-form--field="{{ field.name }}">
+		{% if field.control == "checkbox" %}
+			<label for="{{ id }}"><input{{ attrs({ id, type: "checkbox", name: field.name, value: "on", required: field.required, "aria-describedby": help }) }}> {{ field.label }}{{ mark(field) }}</label>
+		{% else %}
+			<label for="{{ id }}">{{ field.label }}{{ mark(field) }}</label>
+			{% if field.control == "textarea" %}
+				<textarea{{ attrs({
+					id,
+					name: field.name,
+					required: field.required,
+					"aria-describedby": help,
+					rows: field.rows ?? 5,
+					maxlength: field.maxLength,
+					placeholder: field.placeholder,
+				}) }}>{{ field.defaultValue ?? "" }}</textarea>
+			{% elseif field.control == "select" %}
+				<select{{ attrs({ id, name: field.name, required: field.required, "aria-describedby": help }) }}>
+					<option value="">{{ field.placeholder ?? field.label }}</option>
+					{% for option in field.options %}
+						<option value="{{ option.value }}">{{ option.label }}</option>
+					{% endfor %}
+				</select>
+			{% elseif field.control == "file" %}
+				<input{{ attrs({
+					id,
+					type: "file",
+					name: field.name,
+					required: field.required,
+					"aria-describedby": help,
+					accept: field.accept|map(extension => "." ~ extension)|join(","),
+					multiple: field.maxFiles > 1,
+					"data-form--max-files": field.maxFiles > 1 ? field.maxFiles : null,
+					"data-form--max-size": field.maxBytes,
+				}) }}>
+			{% else %}
+				{# a number input without a step only takes whole numbers, which the server doesn't ask for #}
+				<input{{ attrs({
+					id,
+					type: field.control,
+					name: field.name,
+					value: field.defaultValue,
+					required: field.required,
+					"aria-describedby": help,
+					autocomplete: field.control in ["email", "tel", "url"] ? field.control : null,
+					placeholder: field.placeholder,
+					maxlength: field.maxLength ?? null,
+					min: field.min ?? null,
+					max: field.max ?? null,
+					step: field.control == "number" ? (field.step ?? "any") : null,
+				}) }}>
+			{% endif %}
+		{% endif %}
+		{{ details(field, id) }}
+	</div>
+{% endif %}

@@ -1,5 +1,4 @@
 import { copy, z } from "@lucidcms/core";
-import { resolveCollectionLocalization } from "@lucidcms/core/extension";
 import type { ServiceFn, Toolkit } from "@lucidcms/core/types";
 import {
 	confirmationTypes,
@@ -13,7 +12,9 @@ import type {
 	FormsBuilderOptionsInternal,
 	FormsPluginOptionsInternal,
 } from "../parse-plugin-options.js";
+import isPublicVersion from "./is-public-version.js";
 import readBrickField from "./read-brick-field.js";
+import resolveBuilderLocale from "./resolve-builder-locale.js";
 
 const values = z.record(z.string(), z.unknown());
 
@@ -42,16 +43,16 @@ const readEmails = (value: unknown): FormEmail[] => {
 				subject,
 				message: trimmedText(item[formFields.emailMessage]) ?? undefined,
 				replyTo: trimmedText(item[formFields.emailReplyTo]) ?? undefined,
+				submissionLink: item[formFields.emailSubmissionLink] === true,
 			},
 		];
 	});
 };
 
 /**
- * Reads a form editors built, by its key, from the environment asked for or else the version
- * websites are given. Bricks of field
- * types the config no longer has, and ones without a usable name, are left out. Null when no form
- * has the key.
+ * Reads a form editors built, by its key, from the version asked for or else the one websites are
+ * given. Bricks of field types the config no longer has, and ones without a usable name, are left
+ * out. Null when no form has the key.
  */
 const readCollectionForm: ServiceFn<
 	[
@@ -61,6 +62,8 @@ const readCollectionForm: ServiceFn<
 			key: string;
 			locale?: string;
 			version?: string;
+			/** Refuse versions websites aren't given, as the public routes do. */
+			publicOnly: boolean;
 			documents: Toolkit["documents"];
 		},
 	],
@@ -70,8 +73,8 @@ const readCollectionForm: ServiceFn<
 		(environment) => environment.key,
 	);
 	const version = data.version ?? data.builder.version;
-	//* only what websites may be given, so a public read can't reach unpublished forms in latest
-	if (version !== data.builder.version && !environments.includes(version)) {
+	//* so a public read can't reach unpublished forms in latest
+	if (data.publicOnly && !isPublicVersion(data.builder, version)) {
 		return {
 			error: {
 				type: "basic",
@@ -84,17 +87,7 @@ const readCollectionForm: ServiceFn<
 		};
 	}
 
-	const collection = context.config.collections.find(
-		(item) => item.key === FORMS_COLLECTION_KEY,
-	);
-	//* the collection's own default when it sets one, which may differ from the project's
-	const defaultLocale =
-		(collection
-			? resolveCollectionLocalization({
-					localization: context.config.localization,
-					collection,
-				}).defaultLocale
-			: context.config.localization.defaultLocale) ?? undefined;
+	const defaultLocale = resolveBuilderLocale(context, data.locale).default;
 	const documentRes = await data.documents.getSingle({
 		collectionKey: FORMS_COLLECTION_KEY,
 		version,

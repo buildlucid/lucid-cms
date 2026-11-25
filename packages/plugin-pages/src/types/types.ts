@@ -1,5 +1,6 @@
 import type {
 	CollectionEnvironmentOptions,
+	CollectionGroupOptions,
 	DocumentVersionType,
 	FieldPlacement,
 	FieldWidth,
@@ -36,8 +37,8 @@ export interface RedirectsOptions {
 	 * search engines are sent to its current path. Defaults to true.
 	 */
 	trackPathChanges?: boolean;
-	/** Admin navigation group key for the redirects collection. Defaults to `redirects`. */
-	navigationGroup?: string;
+	/** Navigation group for the redirects collection. Defaults to a "Redirects" group. */
+	group?: CollectionGroupOptions;
 	/** Redirect environments. Defaults to every pages collection's environments, merged. */
 	environments?: CollectionEnvironmentOptions[];
 }
@@ -89,7 +90,7 @@ export type RedirectsConfig = {
 	/** Pages collections redirects can point at. */
 	collections: RedirectTargetCollection[];
 	environments: CollectionEnvironmentOptions[];
-	navigationGroup?: string;
+	group?: CollectionGroupOptions;
 	locales: Array<{ code: string; label: string }>;
 	defaultLocale: string | null;
 	/** Redirects pick a language when the site has more than one. */

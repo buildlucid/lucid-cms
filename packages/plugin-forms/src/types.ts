@@ -45,16 +45,15 @@ export type FormValue = string | number | boolean | string[] | null;
 export type FormValues = Record<string, FormValue>;
 
 /**
- * A field's own settings, such as a select's `options`. The renderer reads `options`, `min`,
- * `max`, `step`, `maxLength`, `rows`, `accept` and `maxFiles`, and ignores the rest.
+ * Every setting a field was given, by key, such as a field type of your own's. The ones the
+ * built-in controls use are also read onto the field itself, such as `options` and `maxBytes`.
  */
 export type FormFieldSettings = Record<string, unknown>;
 
-/** A field as forms are read, drawn and checked, whether the form came from code or the builder. */
-export type FormField = {
+/** What every field has, whatever its control. */
+type FormFieldBase = {
 	/** The field type's key, such as `text` or a project's own. */
 	type: string;
-	control: FormFieldControl;
 	/** The answer's key in submissions, and its `{{name}}` token in emails. */
 	name: string;
 	label: string;
@@ -65,6 +64,47 @@ export type FormField = {
 	defaultValue: string | null;
 	settings: FormFieldSettings;
 };
+
+/**
+ * What a control adds to its fields: the limits and choices read from their settings, for an
+ * input's attributes. Null when the field sets none. Controls not listed add nothing.
+ */
+type FormFieldControlProperties = {
+	text: { maxLength: number | null };
+	email: { maxLength: number | null };
+	tel: { maxLength: number | null };
+	url: { maxLength: number | null };
+	textarea: { maxLength: number | null; rows: number | null };
+	/** A number input without a `step` takes only whole numbers, so write `step="any"` for null. */
+	number: { min: number | null; max: number | null; step: number | null };
+	select: { options: FormFieldOption[] };
+	radio: { options: FormFieldOption[] };
+	checkboxes: { options: FormFieldOption[] };
+	file: {
+		/** File extensions the field takes, lowercase and without dots, such as `pdf`. */
+		accept: string[];
+		maxFiles: number;
+		/** The largest file in bytes. Websites are always given one, capped by Lucid's upload limit. */
+		maxBytes: number | null;
+	};
+};
+
+/**
+ * A field as forms are read, drawn and checked, whether the form came from code or the builder.
+ * Narrow on `control` for what that control adds, such as a select's `options`.
+ *
+ * @example
+ * ```ts
+ * if (field.control === "select") field.options.map((option) => option.label);
+ * ```
+ */
+export type FormField = {
+	[Control in FormFieldControl]: FormFieldBase & {
+		control: Control;
+	} & (Control extends keyof FormFieldControlProperties
+			? FormFieldControlProperties[Control]
+			: unknown);
+}[FormFieldControl];
 
 /** What visitors see once a form is sent: a message in place of the form, or another page. */
 export type FormConfirmation =
@@ -82,6 +122,11 @@ export type FormEmail = {
 	/** Text above the answers. Line breaks are kept. */
 	message?: string;
 	replyTo?: string;
+	/**
+	 * Add a button that opens the stored submission in the admin. Defaults to false, and is left
+	 * out when the form doesn't store its submissions.
+	 */
+	submissionLink?: boolean;
 };
 
 /** A choice of a form defined in code, whose label can be given per locale. */
@@ -122,12 +167,15 @@ export type FormSettings = {
 	emails: FormEmail[];
 };
 
-/** What a website needs to draw a form and send it. Safe to send to a browser. */
+/**
+ * What a website needs to draw a form and send it. Safe to send to a browser. Post it to `action`
+ * as JSON or as a form, with the honeypot left empty and the captcha's token in `captcha.field`.
+ */
 export type Form = Pick<
 	FormSettings,
 	"key" | "name" | "fields" | "submitLabel" | "confirmation"
 > & {
-	/** The URL the form posts to. */
+	/** The URL the form posts to, with the locale and version it was read in. */
 	action: string;
 	/** Name of the hidden input that must stay empty, or null when the form has none. */
 	honeypot: string | null;
@@ -177,7 +225,7 @@ export type FormSubmitInput = {
 	captchaToken?: string | null;
 	/** The content locale to read a builder form's labels in. Defaults to the collection's default. */
 	locale?: string;
-	/** The builder form's environment, as the form was read in. Defaults to the plugin's `builder.version`. */
+	/** The builder form's version, as the form was read in. Defaults to the plugin's `builder.version`. */
 	version?: string;
 };
 
@@ -193,9 +241,9 @@ export type FormReadInput = {
 	/** The content locale to read a builder form's labels in. Defaults to the collection's default. */
 	locale?: string;
 	/**
-	 * The environment to read a builder form from, such as a staging site's. Defaults to the
-	 * plugin's `builder.version`. Only the forms collection's environments and that default are
-	 * read, so unpublished forms stay private.
+	 * The version to read a builder form from, such as a staging site's environment. Defaults to
+	 * the plugin's `builder.version`. The public routes only read that default and the forms
+	 * collection's environments, so unpublished forms stay private.
 	 */
 	version?: string;
 };
@@ -208,7 +256,8 @@ type FormFieldTypeBase = {
 	description?: AdminCopyInput;
 	/**
 	 * Extra builder fields editors fill in, beyond the label, name, width and other shared ones.
-	 * Their values reach the field's `settings` by field key. Repeaters arrive as arrays of their items' fields.
+	 * Their values reach the field's `settings` by field key. Repeaters arrive as arrays of their
+	 * items' fields. Websites are given every setting, so keep anything private out of them.
 	 */
 	settings?: readonly ContentFieldNode[];
 	/** Shared builder fields to leave out for this type. */
@@ -323,4 +372,24 @@ export type FormsPluginOptions = {
 	 * adapter to count with. Set to false when something in front of Lucid limits them.
 	 */
 	rateLimit?: false | { limit: number; windowMs: number };
+	/**
+	 * Emails sent for every form's submissions, beside the form's own. Use `{{form}}` for the
+	 * form's name.
+	 *
+	 * @example
+	 * ```ts
+	 * emails: [{ to: "team@example.com", subject: "New {{form}} submission", submissionLink: true }]
+	 * ```
+	 */
+	emails?: readonly FormEmailInput[];
+	/**
+	 * Your own wording for refused answers, by error code, such as `required` or `format`. Give
+	 * one string, or one per content locale. Codes without any keep Lucid's English message.
+	 *
+	 * @example
+	 * ```ts
+	 * messages: { required: { en: "Please fill this in.", fr: "Veuillez remplir ce champ." } }
+	 * ```
+	 */
+	messages?: Readonly<Record<string, LocalizedText>>;
 };

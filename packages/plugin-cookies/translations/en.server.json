@@ -5,5 +5,12 @@
 	"plugin.cookies.category.duplicate": "Each cookie category needs a unique key.",
 	"plugin.cookies.settings.invalid": "The cookie settings are incomplete or invalid.",
 	"plugin.cookies.record.invalid": "The decision does not match the cookie settings shown.",
-	"plugin.cookies.record.too-large": "The consent record is too large."
+	"plugin.cookies.record.too-large": "The consent record is too large.",
+	"plugin.cookies.preview.banner": "Banner",
+	"plugin.cookies.preview.details": "Preferences",
+	"plugin.cookies.preview.trigger": "Button that reopens preferences",
+	"plugin.cookies.preview.messages": "Confirmation messages",
+	"plugin.cookies.export.error.name": "Export Error",
+	"plugin.cookies.export.error.message": "The consent records could not be exported.",
+	"plugin.cookies.export.too-many": "This period has more than {{limit}} records, which is too many to export at once. Choose a shorter one."
 }

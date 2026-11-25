@@ -1,4 +1,4 @@
-{% props title: string, paragraphs = [], rows = [] %}
+{% props title: string, paragraphs = [], rows = [], submissionLink: string = "" %}
 <mjml>
   <mj-head>
     <mj-title>{{ title }}</mj-title>
@@ -11,6 +11,11 @@
     <mj-style>
       .answer {
         white-space: pre-wrap;
+      }
+
+      .file-link {
+        color: #F1F1F1 !important;
+        text-decoration: underline;
       }
     </mj-style>
   </mj-head>
@@ -31,10 +36,21 @@
         <mj-text font-size="13px" font-weight="600" color="#6b6b6b" padding-bottom="4px">
           {{ row.label }}
         </mj-text>
+        <mj-raw>{% if row.links %}</mj-raw>
+        <mj-text color="#F1F1F1">
+          {% for link in row.links %}<a href="{{ link.url }}" class="file-link">{{ link.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        </mj-text>
+        <mj-raw>{% else %}</mj-raw>
         <mj-text css-class="answer" color="#F1F1F1">
           {{ row.value }}
         </mj-text>
+        <mj-raw>{% endif %}</mj-raw>
         <mj-raw>{% endfor %}</mj-raw>
+        <mj-raw>{% if submissionLink %}</mj-raw>
+        <mj-button href="{{ submissionLink }}" background-color="#E5E5E5" color="#171717" font-size="14px" font-weight="500" border-radius="8px" padding="32px 0 0 0" inner-padding="12px 24px">
+          View submission
+        </mj-button>
+        <mj-raw>{% endif %}</mj-raw>
       </mj-column>
     </mj-section>
     <mj-raw>{% if context.brand.name %}</mj-raw>

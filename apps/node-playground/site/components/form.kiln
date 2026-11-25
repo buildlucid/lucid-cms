@@ -1,0 +1,48 @@
+{#
+	A form from the forms plugin, marked up for `@lucidclient/forms`, which the site script starts. Without a script,
+	the browser posts it and comes back with `?form=<key>&status=sent` or `status=error`, which `query()` reads on pages
+	rendered for each request. Draws nothing without a form.
+#}
+{% props form: hash | null %}
+{% set returned = form and query("form") == form.key ? query("status") : null %}
+{% if form and returned == "sent" and form.confirmation.type == "message" %}
+	<div{{ attrs({ id: "form-" ~ form.key, role: "status", tabindex: -1 }) }}><p>{{ form.confirmation.message }}</p></div>
+{% elseif form %}
+	<form{{ attrs({
+		id: "form-" ~ form.key,
+		method: "post",
+		action: form.action,
+		enctype: form.fields|find(field => field.control == "file") ? "multipart/form-data" : null,
+		"data-form": form.key,
+		"data-form--redirect": form.confirmation.type == "redirect" ? form.confirmation.url : null,
+	}) }}>
+		{% if returned == "error" %}
+			<div role="alert" data-form--status>Something went wrong. Check your answers and try again.</div>
+		{% else %}
+			<div role="status" data-form--status></div>
+		{% endif %}
+		<div>
+			{% for field in form.fields %}
+				{% include "components/form-field" with { field, id: form.key ~ "-" ~ field.name } %}
+			{% endfor %}
+		</div>
+		{% if form.honeypot %}
+			<div data-form--honeypot hidden>
+				<label>Leave this field empty <input{{ attrs({ type: "text", name: form.honeypot, tabindex: -1, autocomplete: "off" }) }}></label>
+			</div>
+		{% endif %}
+		{% if form.captcha?.adapter == "cloudflare-turnstile" %}
+			<div{{ attrs({
+				"data-form--captcha": "turnstile",
+				"data-sitekey": form.captcha.client.siteKey ?? null,
+				"data-action": form.captcha.action,
+				"data-response-field-name": form.captcha.field,
+			}) }}></div>
+			<p data-form--error="{{ form.captcha.field }}" hidden></p>
+		{% endif %}
+		<button type="submit">{{ form.submitLabel }}</button>
+		{% if form.confirmation.type == "message" %}
+			<div data-form--sent hidden><p>{{ form.confirmation.message }}</p></div>
+		{% endif %}
+	</form>
+{% endif %}

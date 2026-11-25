@@ -1,4 +1,4 @@
-import type { AllHooks } from "@lucidcms/core/types";
+import type { AllHooks, CollectionDefinition } from "@lucidcms/core/types";
 import { describe, expect, test } from "vitest";
 import {
 	FORMS_COLLECTION_KEY,
@@ -22,6 +22,14 @@ const configure = (options?: FormsPluginOptions) => {
 	forms(options).configure?.(draft as never);
 	return draft;
 };
+
+/** The keys of the field bricks editors can add to a form. */
+const brickKeys = (draft: ReturnType<typeof configure>) =>
+	(
+		draft.collections.find(
+			(collection) => collection.key === FORMS_COLLECTION_KEY,
+		) as CollectionDefinition | undefined
+	)?.builderBricks.map((brick) => brick.key) ?? [];
 
 describe("forms plugin", () => {
 	test("adds both collections, with the submissions' notification, job and table", () => {
@@ -50,12 +58,15 @@ describe("forms plugin", () => {
 		expect(draft.notifications).toEqual([]);
 		expect(draft.jobs).toEqual([]);
 		expect(draft.migrations).toEqual([]);
+		//* files are kept with stored submissions, so editors aren't offered file fields
+		expect(brickKeys(draft)).not.toContain("form-upload");
+		expect(brickKeys(configure())).toContain("form-upload");
 		expect(draft.http.routes.map((route) => route.path)).toEqual([
 			"/forms/:key",
 			"/forms/:key/submit",
 			"/api/v1/forms/preview",
 			"/api/v1/forms/preview.js",
-			"/api/v1/forms/markup",
+			"/api/v1/forms/emails",
 		]);
 	});
 
@@ -66,5 +77,18 @@ describe("forms plugin", () => {
 			SUBMISSIONS_COLLECTION_KEY,
 		]);
 		expect(draft.hooks.map((hook) => hook.event)).toEqual(["beforeDelete"]);
+	});
+
+	test("says above a form's emails who the plugin's own go to, when it has any", () => {
+		const draft = configure({
+			emails: [{ to: "team@example.com", subject: "New {{form}} submission" }],
+		});
+		const slotKeys = (given: ReturnType<typeof configure>) =>
+			given.admin.slots.map((slot) => slot.key);
+
+		expect(slotKeys(draft)).toContain("@lucidcms/forms:plugin-emails");
+		expect(slotKeys(configure())).not.toContain(
+			"@lucidcms/forms:plugin-emails",
+		);
 	});
 });

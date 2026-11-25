@@ -1,4 +1,5 @@
 import { z } from "@lucidcms/core";
+import type { RouteSchema } from "@lucidcms/core/types";
 import { categoryKeySchema } from "./settings.js";
 
 /** Room for the signed policy snapshot each decision carries. */
@@ -16,3 +17,11 @@ export const decisionInputSchema = z.strictObject({
 });
 
 export type DecisionInput = z.output<typeof decisionInputSchema>;
+
+/** The export route's input and output: how many days back to read, and the file it returns. */
+export const exportRecordsSchema = {
+	body: undefined,
+	params: undefined,
+	query: z.object({ days: z.coerce.number().int().min(1).max(3650) }),
+	response: z.object({ fileName: z.string(), csv: z.string() }),
+} satisfies RouteSchema;

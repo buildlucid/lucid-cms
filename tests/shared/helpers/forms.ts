@@ -1,4 +1,4 @@
-import type { ApiResponse, Lucid, Session } from "#harness/client";
+import type { ApiResponse, Lucid, OutboxEmail, Session } from "#harness/client";
 import { CONTACT_FORM_KEY } from "../config/fragments/forms.ts";
 import {
 	type BrickInput,
@@ -36,6 +36,10 @@ export type FormResponse = {
 			required: boolean;
 			width: number;
 			settings: Record<string, unknown>;
+			options?: Array<{ label: string; value: string }>;
+			accept?: string[];
+			maxFiles?: number;
+			maxBytes?: number | null;
 		}>;
 	};
 };
@@ -157,6 +161,23 @@ export const findSubmission = async (
 	form: string = CONTACT_FORM_KEY,
 ): Promise<Submission | undefined> =>
 	(await listSubmissions(admin, form)).find((item) => item.summary === summary);
+
+/**
+ * Waits for an email to a recipient many submissions email, such as the plugin's own, and returns
+ * the one `picks` chooses. `lucid.email()` only returns the newest, which may be another test's.
+ */
+export const waitForFormEmail = async (
+	lucid: Lucid,
+	match: { to: string; template: string },
+	picks: (email: OutboxEmail) => boolean,
+): Promise<OutboxEmail> => {
+	for (let attempt = 0; attempt < 100; attempt++) {
+		const email = (await lucid.emails(match)).find(picks);
+		if (email) return email;
+		await new Promise((resolve) => setTimeout(resolve, 100));
+	}
+	throw new Error(`No "${match.template}" email to ${match.to} was picked.`);
+};
 
 const text = (key: string, value: string): FieldInput => ({
 	key,

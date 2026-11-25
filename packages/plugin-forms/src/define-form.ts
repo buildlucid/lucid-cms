@@ -1,7 +1,7 @@
 import type { FormDefinition, FormDefinitionInput } from "./types.js";
 
 /**
- * Defines a form in code. Add it to the forms plugin's `forms`. Websites read it at
+ * Defines a form in code. Add it to the forms plugin's `definitions`. Websites read it at
  * `/api/v1/content/e/forms/<key>` and post to `/api/v1/content/e/forms/<key>/submit`.
  *
  * @example

@@ -1,4 +1,3 @@
-import readOptions from "../../shared/read-options.js";
 import type { FormField, FormValue } from "../../types.js";
 
 /**
@@ -10,7 +9,7 @@ const formatAnswer = (formField: FormField, value: FormValue): string => {
 	if (typeof value === "boolean") return value ? "Yes" : "No";
 	if (typeof value === "number") return String(value);
 
-	const options = readOptions(formField.settings);
+	const options = "options" in formField ? formField.options : [];
 	const label = (item: string) =>
 		options.find((option) => option.value === item)?.label ?? item;
 

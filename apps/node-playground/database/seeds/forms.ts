@@ -6,21 +6,27 @@ import type {
 
 type FormData = ToolkitDocumentsCreateSingleInput<"forms">["data"];
 
+/** Text in each of the site's locales, as the translated forms collection stores it. */
+type Translated = { en: string; fr: string };
+
 /** A choice field's options, from each value and its label. */
-const choices = (labels: Record<string, string>) =>
+const choices = (labels: Record<string, Translated>) =>
 	Object.entries(labels).map(([value, label]) => ({
 		fields: { label, value },
 	}));
 
-/** Forms for trying the builder, the lab page and submissions. Each is skipped once its key exists. */
+/** Forms for trying the builder, the lab page and submissions, in English and French. Each is skipped once its key exists. */
 const forms: FormData[] = [
 	{
 		fields: {
 			name: "Newsletter",
 			key: "newsletter",
-			submitLabel: "Subscribe",
+			submitLabel: { en: "Subscribe", fr: "S'abonner" },
 			confirmationType: "message",
-			confirmationMessage: "You're on the list.",
+			confirmationMessage: {
+				en: "You're on the list.",
+				fr: "Votre inscription est confirmée.",
+			},
 			notify: false,
 		},
 		bricks: {
@@ -29,17 +35,17 @@ const forms: FormData[] = [
 					key: "form-email",
 					fields: {
 						fieldName: "email",
-						fieldLabel: "Email address",
+						fieldLabel: { en: "Email address", fr: "Adresse e-mail" },
 						fieldRequired: true,
 						fieldWidth: "8",
-						fieldPlaceholder: "you@example.com",
+						fieldPlaceholder: { en: "you@example.com", fr: "vous@exemple.fr" },
 					},
 				},
 				{
 					key: "form-text",
 					fields: {
 						fieldName: "firstName",
-						fieldLabel: "First name",
+						fieldLabel: { en: "First name", fr: "Prénom" },
 						fieldWidth: "4",
 					},
 				},
@@ -47,16 +53,22 @@ const forms: FormData[] = [
 					key: "form-checkbox",
 					fields: {
 						fieldName: "consent",
-						fieldLabel: "Send me the monthly newsletter",
+						fieldLabel: {
+							en: "Send me the monthly newsletter",
+							fr: "Envoyez-moi la newsletter mensuelle",
+						},
 						fieldRequired: true,
-						fieldHelp: "You can unsubscribe at any time.",
+						fieldHelp: {
+							en: "You can unsubscribe at any time.",
+							fr: "Vous pouvez vous désabonner à tout moment.",
+						},
 					},
 				},
 				{
 					key: "form-hidden",
 					fields: {
 						fieldName: "source",
-						fieldLabel: "Source",
+						fieldLabel: { en: "Source", fr: "Source" },
 						fieldDefaultValue: "lab-page",
 					},
 				},
@@ -67,24 +79,39 @@ const forms: FormData[] = [
 		fields: {
 			name: "Job application",
 			key: "job-application",
-			submitLabel: "Apply",
+			submitLabel: { en: "Apply", fr: "Postuler" },
 			confirmationType: "message",
-			confirmationMessage: "Thanks for applying. We'll reply within a week.",
+			confirmationMessage: {
+				en: "Thanks for applying. We'll reply within a week.",
+				fr: "Merci pour votre candidature. Nous vous répondrons sous une semaine.",
+			},
 			retentionDays: 90,
 			emails: [
 				{
 					fields: {
 						to: "jobs@example.com",
 						replyTo: "{{email}}",
-						subject: "Application from {{name}} for {{role}}",
-						message: "A new application came in through the website.",
+						subject: {
+							en: "Application from {{name}} for {{role}}",
+							fr: "Candidature de {{name}} pour {{role}}",
+						},
+						message: {
+							en: "A new application came in through the website.",
+							fr: "Une nouvelle candidature est arrivée par le site.",
+						},
 					},
 				},
 				{
 					fields: {
 						to: "{{email}}",
-						subject: "We have your application",
-						message: "Thanks {{name}}, here is a copy of what you sent.",
+						subject: {
+							en: "We have your application",
+							fr: "Nous avons bien reçu votre candidature",
+						},
+						message: {
+							en: "Thanks {{name}}, here is a copy of what you sent.",
+							fr: "Merci {{name}}, voici une copie de ce que vous avez envoyé.",
+						},
 					},
 				},
 			],
@@ -95,7 +122,7 @@ const forms: FormData[] = [
 					key: "form-text",
 					fields: {
 						fieldName: "name",
-						fieldLabel: "Full name",
+						fieldLabel: { en: "Full name", fr: "Nom complet" },
 						fieldRequired: true,
 						fieldWidth: "6",
 					},
@@ -104,7 +131,7 @@ const forms: FormData[] = [
 					key: "form-email",
 					fields: {
 						fieldName: "email",
-						fieldLabel: "Email",
+						fieldLabel: { en: "Email", fr: "E-mail" },
 						fieldRequired: true,
 						fieldWidth: "6",
 					},
@@ -113,7 +140,7 @@ const forms: FormData[] = [
 					key: "form-phone",
 					fields: {
 						fieldName: "phone",
-						fieldLabel: "Phone",
+						fieldLabel: { en: "Phone", fr: "Téléphone" },
 						fieldWidth: "6",
 					},
 				},
@@ -121,14 +148,17 @@ const forms: FormData[] = [
 					key: "form-select",
 					fields: {
 						fieldName: "role",
-						fieldLabel: "Role",
+						fieldLabel: { en: "Role", fr: "Poste" },
 						fieldRequired: true,
 						fieldWidth: "6",
-						fieldPlaceholder: "Choose a role",
+						fieldPlaceholder: {
+							en: "Choose a role",
+							fr: "Choisissez un poste",
+						},
 						options: choices({
-							engineer: "Engineer",
-							designer: "Designer",
-							writer: "Technical writer",
+							engineer: { en: "Engineer", fr: "Ingénierie" },
+							designer: { en: "Designer", fr: "Design" },
+							writer: { en: "Technical writer", fr: "Rédaction technique" },
 						}),
 					},
 				},
@@ -136,7 +166,10 @@ const forms: FormData[] = [
 					key: "form-date",
 					fields: {
 						fieldName: "startDate",
-						fieldLabel: "Earliest start date",
+						fieldLabel: {
+							en: "Earliest start date",
+							fr: "Date de début au plus tôt",
+						},
 						fieldWidth: "6",
 					},
 				},
@@ -144,18 +177,21 @@ const forms: FormData[] = [
 					key: "form-url",
 					fields: {
 						fieldName: "portfolio",
-						fieldLabel: "Portfolio",
+						fieldLabel: { en: "Portfolio", fr: "Portfolio" },
 						fieldWidth: "6",
-						fieldPlaceholder: "https://",
+						fieldPlaceholder: { en: "https://", fr: "https://" },
 					},
 				},
 				{
 					key: "form-textarea",
 					fields: {
 						fieldName: "coverLetter",
-						fieldLabel: "Cover letter",
+						fieldLabel: { en: "Cover letter", fr: "Lettre de motivation" },
 						fieldRequired: true,
-						fieldHelp: "A few paragraphs is plenty.",
+						fieldHelp: {
+							en: "A few paragraphs is plenty.",
+							fr: "Quelques paragraphes suffisent.",
+						},
 						rows: 6,
 						maxLength: 2000,
 					},
@@ -164,9 +200,12 @@ const forms: FormData[] = [
 					key: "form-upload",
 					fields: {
 						fieldName: "cv",
-						fieldLabel: "CV",
+						fieldLabel: { en: "CV", fr: "CV" },
 						fieldRequired: true,
-						fieldHelp: "PDF or Word, up to 5 MB.",
+						fieldHelp: {
+							en: "PDF or Word, up to 5 MB.",
+							fr: "PDF ou Word, 5 Mo maximum.",
+						},
 						accept: "pdf, doc, docx",
 						maxFiles: 1,
 						maxSizeMb: 5,
@@ -179,15 +218,18 @@ const forms: FormData[] = [
 		fields: {
 			name: "Event booking",
 			key: "event-booking",
-			submitLabel: "Book",
+			submitLabel: { en: "Book", fr: "Réserver" },
 			confirmationType: "redirect",
-			redirectUrl: "/en/lab",
+			redirectUrl: { en: "/en/lab", fr: "/fr/lab" },
 			emails: [
 				{
 					fields: {
 						to: "events@example.com",
 						replyTo: "{{email}}",
-						subject: "{{tickets}} tickets for {{name}}",
+						subject: {
+							en: "{{tickets}} tickets for {{name}}",
+							fr: "{{tickets}} billets pour {{name}}",
+						},
 					},
 				},
 			],
@@ -198,7 +240,7 @@ const forms: FormData[] = [
 					key: "form-text",
 					fields: {
 						fieldName: "name",
-						fieldLabel: "Name",
+						fieldLabel: { en: "Name", fr: "Nom" },
 						fieldRequired: true,
 						fieldWidth: "6",
 					},
@@ -207,7 +249,7 @@ const forms: FormData[] = [
 					key: "form-email",
 					fields: {
 						fieldName: "email",
-						fieldLabel: "Email",
+						fieldLabel: { en: "Email", fr: "E-mail" },
 						fieldRequired: true,
 						fieldWidth: "6",
 					},
@@ -216,7 +258,7 @@ const forms: FormData[] = [
 					key: "form-number",
 					fields: {
 						fieldName: "tickets",
-						fieldLabel: "Tickets",
+						fieldLabel: { en: "Tickets", fr: "Billets" },
 						fieldRequired: true,
 						fieldWidth: "4",
 						fieldDefaultValue: "1",
@@ -229,22 +271,28 @@ const forms: FormData[] = [
 					key: "form-radio",
 					fields: {
 						fieldName: "day",
-						fieldLabel: "Day",
+						fieldLabel: { en: "Day", fr: "Jour" },
 						fieldRequired: true,
 						fieldWidth: "8",
-						options: choices({ friday: "Friday", saturday: "Saturday" }),
+						options: choices({
+							friday: { en: "Friday", fr: "Vendredi" },
+							saturday: { en: "Saturday", fr: "Samedi" },
+						}),
 					},
 				},
 				{
 					key: "form-checkboxes",
 					fields: {
 						fieldName: "sessions",
-						fieldLabel: "Sessions",
-						fieldHelp: "Pick any that interest you.",
+						fieldLabel: { en: "Sessions", fr: "Sessions" },
+						fieldHelp: {
+							en: "Pick any that interest you.",
+							fr: "Choisissez celles qui vous intéressent.",
+						},
 						options: choices({
-							keynote: "Keynote",
-							workshop: "Workshop",
-							social: "Evening social",
+							keynote: { en: "Keynote", fr: "Conférence d'ouverture" },
+							workshop: { en: "Workshop", fr: "Atelier" },
+							social: { en: "Evening social", fr: "Soirée conviviale" },
 						}),
 					},
 				},
@@ -252,8 +300,14 @@ const forms: FormData[] = [
 					key: "form-textarea",
 					fields: {
 						fieldName: "notes",
-						fieldLabel: "Anything we should know?",
-						fieldPlaceholder: "Access needs, dietary requirements",
+						fieldLabel: {
+							en: "Anything we should know?",
+							fr: "Quelque chose à nous signaler ?",
+						},
+						fieldPlaceholder: {
+							en: "Access needs, dietary requirements",
+							fr: "Besoins d'accessibilité, régime alimentaire",
+						},
 					},
 				},
 			],

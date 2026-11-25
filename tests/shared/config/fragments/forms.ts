@@ -2,12 +2,23 @@ import { defineForm, formField, forms } from "@lucidcms/forms";
 
 /** Where the code-defined contact form sends its emails. */
 export const FORMS_TEAM_EMAIL = "forms-team@example.com";
+/** Where the plugin's own email goes, for every form. */
+export const FORMS_EVERY_EMAIL = "forms-every@example.com";
+
+/**
+ * The folder holding the callback form's own email template, relative to a setup's folder. Setups
+ * with the forms plugin list it in `sources.emails`.
+ */
+export const FORMS_EMAIL_TEMPLATES = "../../shared/config/emails";
 
 /** A code-defined form with a field of most kinds, a team email and a reply to the visitor. */
 export const CONTACT_FORM_KEY = "contact";
-/** A code-defined form that sends its email without keeping the submission. */
+/**
+ * A code-defined form that sends its email without keeping the submission, in a template of its
+ * own from `FORMS_EMAIL_TEMPLATES`.
+ */
 export const UNSTORED_FORM_KEY = "callback";
-/** A code-defined form that takes one PDF or text file. */
+/** A code-defined form that takes one private PDF or text file, and one public text file. */
 export const UPLOAD_FORM_KEY = "application";
 
 const contact = defineForm({
@@ -67,12 +78,18 @@ const application = defineForm({
 			accept: ["pdf", "txt"],
 			maxSizeMb: 1,
 		}),
+		formField.upload("sample", {
+			label: "Sample",
+			accept: ["txt"],
+			public: true,
+		}),
 	],
 });
 
 /**
- * The forms plugin with its builder and submissions collections and three code-defined forms.
- * Gives `plugin:forms`. `localized` translates builder forms, for setups with locales.
+ * The forms plugin with its builder and submissions collections, three code-defined forms and an
+ * email of its own for every form, with a link to the submission. Gives `plugin:forms`.
+ * `localized` translates builder forms, for setups with locales.
  */
 export const formsPlugin = (options: { localized?: boolean } = {}) =>
 	forms({
@@ -86,6 +103,13 @@ export const formsPlugin = (options: { localized?: boolean } = {}) =>
 			version: "latest",
 		},
 		submissions: true,
+		emails: [
+			{
+				to: FORMS_EVERY_EMAIL,
+				subject: "New {{form}} submission",
+				submissionLink: true,
+			},
+		],
 		//* tests post from many visitors, each with their own address
 		rateLimit: { limit: 5, windowMs: 60_000 },
 	});

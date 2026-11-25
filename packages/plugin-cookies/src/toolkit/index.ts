@@ -14,8 +14,9 @@ const createCookiesToolkit = (
 	options: ResolvedCookieOptions,
 ) => ({
 	/**
-	 * Returns the policy a site can show and what it needs to record a decision. Null until
-	 * editors save the settings. Pass the site's `documents` so its page cache tracks the read.
+	 * Returns the policy a site can show and what it needs to record a decision, in the locale
+	 * and version asked for. Null until editors save the settings. Pass the site's `documents`
+	 * so its page cache tracks the read.
 	 *
 	 * @example
 	 * ```ts
@@ -30,12 +31,18 @@ const createCookiesToolkit = (
 			schema: settingsInputSchema,
 			input,
 			handler: (read) =>
-				getSettings(context, { options, input: read, documents }),
+				getSettings(context, {
+					options,
+					input: read,
+					publicOnly: false,
+					documents,
+				}),
 			name: { key: "plugin.cookies.toolkit.error.name" },
 			message: { key: "plugin.cookies.toolkit.error.message" },
 		}),
 });
 
+/** Cookie helpers available on `toolkit.cookies` when the cookies plugin is configured. */
 export type CookiesToolkit = ReturnType<typeof createCookiesToolkit>;
 
 declare module "@lucidcms/core/types" {

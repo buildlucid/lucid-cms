@@ -13,10 +13,8 @@ type SubmissionBody = {
 };
 
 /**
- * Reads a submission from a JSON object or a posted form, splitting a form's files, captcha token
- * and return page from its answers. The token comes from the `Lucid-Captcha-Token` header, or
- * else the body. Throws for a body that is neither, or that can't be parsed, so nothing is ever
- * stored from one.
+ * Reads JSON or form data, separating files and reserved fields from answers. Prefers the
+ * `Lucid-Captcha-Token` header over the body token. Throws on unsupported or malformed input.
  */
 const readSubmissionBody = async (
 	hono: LucidHonoContext,

@@ -13,8 +13,6 @@ import { controllerSchemas } from "../schema/forms.js";
 import readPreviewForm from "../services/forms/read-preview-form.js";
 import renderPreviewPage from "../services/forms/render-preview-page.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
-import renderForm from "../shared/render-form.js";
-import { createFormsToolkit } from "../toolkit/index.js";
 
 /**
  * Starts Lucid's preview script on the preview page, updating the form in place as it changes,
@@ -36,9 +34,8 @@ const notFound = () =>
 	});
 
 /**
- * Routes for the collection editors build forms in: the page its preview frames, that page's
- * script, and a form's markup for the admin to show. The page is read with the preview's token,
- * which only the builder holds, so it needs no login.
+ * Serves the builder preview, its script and plugin email recipients. The preview page uses the
+ * builder token for access.
  */
 const builderRoutes = (options: FormsPluginOptionsInternal) => [
 	defineRoute({
@@ -79,34 +76,28 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 	}),
 	defineRoute({
 		method: "get",
-		path: routes.markup,
-		schema: controllerSchemas.markup,
+		path: routes.emails,
+		schema: controllerSchemas.pluginEmails,
 		middleware: [
 			middleware.authenticate(),
 			middleware.permissions([FORMS_READ_PERMISSION]),
 		],
 		openAPI: {
 			description:
-				"Returns the HTML websites get for a form, as `renderForm` writes it.",
+				"Returns who the plugin's own emails go to, which are sent for every form.",
 			tags: ["forms-plugin"],
-			summary: "Get Form Markup",
+			summary: "Get Plugin Email Recipients",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.markup.response),
+				dataSchema: z.toJSONSchema(controllerSchemas.pluginEmails.response),
 			}),
 		},
-		handler: async ({ hono, context, input }) => {
-			const form = await createFormsToolkit(context, options).get({
-				key: input.query.form,
-				locale: input.query.locale,
-				version: input.query.version,
-			});
-			if (form.error) throw new LucidError(form.error);
-			if (form.data === null) throw notFound();
-
-			return hono.json(
-				formatAPIResponse(hono, { data: { html: renderForm(form.data) } }),
-			);
-		},
+		//* read here rather than sent with the admin's scripts, which are served before anyone signs in
+		handler: async ({ hono }) =>
+			hono.json(
+				formatAPIResponse(hono, {
+					data: { recipients: options.emails.map((email) => email.to) },
+				}),
+			),
 	}),
 ];
 

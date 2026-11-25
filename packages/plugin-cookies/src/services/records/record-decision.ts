@@ -1,8 +1,8 @@
 import { copy } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
 import { RECORDS_TABLE } from "../../constants.js";
+import { ESSENTIAL_CATEGORY } from "../../constants.js";
 import type { DecisionInput } from "../../schema/records.js";
-import { ESSENTIAL_CATEGORY } from "../../shared/controller-config.js";
 import { readPolicy } from "../policy-token.js";
 import type { ConsentRecordsTables } from "./tables.js";
 
@@ -15,7 +15,7 @@ const recordDecision: ServiceFn<[DecisionInput], undefined> = async (
 	input,
 ) => {
 	const policy = readPolicy(context, input.token);
-	//* the controller always sends `essential`, even when the policy doesn't declare it
+	//* `@lucidclient/cookie-controller` always sends `essential`, even when the policy doesn't declare it
 	const keys = new Set([
 		ESSENTIAL_CATEGORY,
 		...(policy?.categories.map(({ key }) => key) ?? []),

@@ -1,7 +1,9 @@
 import { copy, defineCollection, field } from "@lucidcms/core";
+import type { ContentFieldNode } from "@lucidcms/core/types";
 import {
 	MAX_CATEGORIES,
 	MAX_COOKIES_PER_CATEGORY,
+	PREVIEW_PATH,
 	policyDefaults,
 	SETTINGS_COLLECTION_KEY,
 } from "../constants.js";
@@ -15,15 +17,52 @@ import {
 } from "../schema/settings.js";
 import type { ResolvedCookieOptions } from "../services/parse-plugin-options.js";
 
+/** A closed group of the messages that confirm a visitor's choice, as their defaults suit most sites. */
+const messages = (key: string, fields: ContentFieldNode[]) =>
+	field.collapsible(key, {
+		//* inline, so the messages stay top-level fields
+		output: "inline",
+		defaultOpen: false,
+		details: {
+			label: copy("admin:plugin.cookies.groups.messages"),
+			description: copy("admin:plugin.cookies.messages.description"),
+		},
+		fields,
+	});
+
+/** A message that confirms a visitor's choice, with its default as the placeholder. */
+const message = (
+	key:
+		| "acceptedMessage"
+		| "rejectedMessage"
+		| "savedMessage"
+		| "updatedMessage",
+) =>
+	field.text(key, {
+		details: {
+			label: copy(`admin:plugin.cookies.fields.${key}`),
+			placeholder: policyDefaults[key],
+		},
+		localized: true,
+		validation: { zod: mediumTextSchema },
+		ui: { width: 6 },
+	});
+
 /**
- * Localized singleton for banner copy and declared cookies, organized into banner, preferences and
- * cookie-list tabs.
+ * Singleton for banner copy and declared cookies, organized into banner, preferences and
+ * cookie-list tabs, with a preview that shows the banner and preferences as they change.
  */
-const settingsCollection = (options: ResolvedCookieOptions) =>
+const settingsCollection = (
+	options: ResolvedCookieOptions,
+	features: {
+		/** The CMS's address, which serves the page the builder's preview frames. */
+		url: string;
+	},
+) =>
 	defineCollection({
 		key: SETTINGS_COLLECTION_KEY,
 		mode: "single",
-		localized: true,
+		localized: options.localized,
 		revisions: true,
 		publishing: options.publishing,
 		group: options.group,
@@ -33,6 +72,19 @@ const settingsCollection = (options: ResolvedCookieOptions) =>
 				plural: copy("admin:plugin.cookies.collection.label"),
 			},
 			description: copy("admin:plugin.cookies.collection.description"),
+		},
+		ai: {
+			instructions:
+				"The website's cookie banner and preferences dialog, and the cookies it declares. Empty text fields use the defaults shown as their placeholders. The website's code reads category keys, so don't rename them, and the key `essential` marks cookies that are always active. Only raise `consentVersion` when the cookies or their purposes change, as it asks every returning visitor to choose again.",
+		},
+		preview: {
+			//* the page shows the wording, as each website draws the banner its own way
+			mode: "illustration",
+			url: ({ locale }) => {
+				const page = new URL(PREVIEW_PATH, features.url);
+				if (locale !== null) page.searchParams.set("locale", locale);
+				return page;
+			},
 		},
 		fields: [
 			field.tab("banner", {
@@ -104,6 +156,10 @@ const settingsCollection = (options: ResolvedCookieOptions) =>
 							}),
 						],
 					}),
+					messages("bannerMessages", [
+						message("acceptedMessage"),
+						message("rejectedMessage"),
+					]),
 				],
 			}),
 			field.tab("preferences", {
@@ -159,6 +215,10 @@ const settingsCollection = (options: ResolvedCookieOptions) =>
 							}),
 						],
 					}),
+					messages("preferencesMessages", [
+						message("savedMessage"),
+						message("updatedMessage"),
+					]),
 				],
 			}),
 			field.tab("declarations", {

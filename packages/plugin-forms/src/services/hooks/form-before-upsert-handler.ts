@@ -6,13 +6,13 @@ import {
 	FORMS_COLLECTION_KEY,
 	formFields,
 } from "../../constants.js";
+import checkFieldSettings from "../forms/check-field-settings.js";
 import checkKeyUniqueness from "../forms/check-key-uniqueness.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 
 /**
- * Checks a form editors built before it is saved: its key isn't a code-defined form's or another
- * form's, its field names don't repeat, and it stores submissions when it takes files, as files
- * need a submission to belong to.
+ * Validates form keys, field names and settings before saving. File fields require submission
+ * storage.
  */
 const formBeforeUpsertHandler =
 	(
@@ -79,6 +79,41 @@ const formBeforeUpsertHandler =
 				});
 			}
 			names.add(name.trim());
+		}
+
+		for (const brick of bricks) {
+			const type = options.fieldTypes.get(
+				brick.key.slice(FIELD_BRICK_PREFIX.length),
+			);
+			if (!type) continue;
+
+			const setting = (key: string) =>
+				brick.fields?.find((item) => item.key === key);
+			const invalid = checkFieldSettings(type.control, {
+				min: setting("min")?.value,
+				max: setting("max")?.value,
+				options: setting("options")?.groups?.map((group) => ({
+					value: group.fields.find((item) => item.key === "value")?.value,
+				})),
+			});
+			if (invalid === null) continue;
+
+			const message = copy(`server:plugin.forms.settings.${invalid}.invalid`);
+			throw new LucidError({
+				type: "basic",
+				status: 400,
+				message,
+				errors: {
+					bricks: [
+						{
+							ref: brick.ref,
+							key: brick.key,
+							order: brick.order,
+							fields: [{ key: invalid, localeCode: null, message }],
+						},
+					],
+				},
+			});
 		}
 
 		const takesFiles = bricks.some(

@@ -1,5 +1,4 @@
 import type { LucidHonoContext } from "@lucidcms/core/types";
-import { formId } from "../shared/render-form.js";
 import type { FormConfirmation } from "../types.js";
 
 const parse = (value: string | undefined, base?: string): URL | null => {
@@ -11,9 +10,8 @@ const parse = (value: string | undefined, base?: string): URL | null => {
 };
 
 /**
- * The page a browser posted the form from. Browsers posting to another origin only say which
- * site they came from, so the form's own `_return` names the page. It is only used when it is on
- * that site, so a form can't send people anywhere else.
+ * Uses a same-origin `_return` URL, including its fragment, to recover the referring page when
+ * cross-origin submissions only send an origin. Falls back to the referrer.
  */
 const readReturnPage = (
 	hono: LucidHonoContext,
@@ -30,10 +28,8 @@ const readReturnPage = (
 };
 
 /**
- * Where a browser that posted the form itself goes next: the form's redirect, read against the
- * page it came from, or back to the form on that page with `?form=<key>&status=sent` for the
- * site to show the message. Failures go back with `status=error`. Null when the request doesn't say where it
- * came from.
+ * Resolves the configured success redirect against the return page, or adds the form key and
+ * sent/error status to that page. Returns null when no destination can be resolved.
  */
 const resolveReturnUrl = (
 	hono: LucidHonoContext,
@@ -54,8 +50,6 @@ const resolveReturnUrl = (
 
 	page.searchParams.set("form", props.key);
 	page.searchParams.set("status", "error" in outcome ? "error" : "sent");
-	//* back to the form, rather than the top of the page
-	page.hash = formId(props.key);
 	return page.toString();
 };
 

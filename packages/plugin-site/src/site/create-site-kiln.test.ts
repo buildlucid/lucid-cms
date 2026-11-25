@@ -247,6 +247,7 @@ const siteState = (state: Partial<SiteState> = {}): SiteState => ({
 	locale: "en",
 	preview: null,
 	version: siteConfig.getVersion,
+	query: null,
 	...state,
 });
 
@@ -513,6 +514,29 @@ describe("site kiln options", () => {
 		await expect(
 			site.render("count.kiln", {}, renderOptions(state)),
 		).resolves.toBe("1!:token");
+	});
+
+	test("query() and site functions read the page's query string, but not inside cached sections", async () => {
+		const status = defineSiteFunction(
+			({ query }) => query?.get("status") ?? "none",
+		);
+		const site = createSiteKiln({
+			config: siteConfig,
+			options: { kiln: { functions: { status } } },
+			data: built,
+			lookupTranslation: () => undefined,
+			cache: { get: () => null, set: () => {} },
+			loader: memoryLoader({
+				"status.kiln": `{{ query("status") ?? "none" }}|{{ status() }}|{% cache "status" %}{{ query("status") ?? "none" }}|{{ status() }}{% endcache %}`,
+			}),
+		});
+		const read = (query: URLSearchParams | null) =>
+			site.render("status.kiln", {}, renderOptions(siteState({ query })));
+
+		await expect(read(new URLSearchParams("status=sent"))).resolves.toBe(
+			"sent|sent|none|none",
+		);
+		await expect(read(null)).resolves.toBe("none|none|none|none");
 	});
 
 	test("site functions add browser files beside their markup, which whole pages move into the head once", async () => {

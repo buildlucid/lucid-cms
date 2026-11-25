@@ -225,6 +225,7 @@ class CollectionDefinition<
 			routing: this.config.routing ? { ...this.config.routing } : null,
 			preview: preview?.enabled
 				? {
+						mode: preview.mode ?? "site",
 						breakpoints:
 							preview.breakpoints?.map((breakpoint) => ({
 								...breakpoint,

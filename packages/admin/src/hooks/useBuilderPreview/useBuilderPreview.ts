@@ -61,6 +61,8 @@ export const useBuilderPreview = (props: {
 		/** The saved route, which the preview URL is built from. */
 		route: () => props.document()?.route,
 		breakpoints: () => props.collection()?.preview?.breakpoints ?? [],
+		/** Whether the preview stands in for the website's page, showing the content without its design. */
+		illustration: () => props.collection()?.preview?.mode === "illustration",
 		dirty: props.dirty,
 	};
 	const focus = usePreviewFocus({

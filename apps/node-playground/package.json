@@ -25,8 +25,8 @@
 		"job:check-storage": "lucidcms jobs:run core:check-storage"
 	},
 	"dependencies": {
-		"@lucidclient/cookie-controller": "^1.2.0",
-		"@lucidclient/forms": "^0.1.0",
+		"@lucidclient/cookie-controller": "^1.2.1",
+		"@lucidclient/forms": "^0.2.0",
 		"@lucidcms/cloudflare": "*",
 		"@lucidcms/cloudflare-kv": "*",
 		"@lucidcms/cloudflare-queues": "*",
@@ -56,7 +56,7 @@
 		"@lucidcms/sqlite": "*",
 		"@lucidcms/typesense": "*",
 		"@lucidcms/worker-queues": "*",
-		"@lucidkiln/core": "^1.7.1",
+		"@lucidkiln/core": "^1.9.0",
 		"nodemailer": "^10.3.1",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",

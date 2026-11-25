@@ -75,6 +75,8 @@ const createFormsCollection = (
 		revisions: true,
 		publishing: builder.publishing,
 		preview: {
+			//* the page shows the fields, as each website draws the form its own way
+			mode: "illustration",
 			url: ({ locale }) => {
 				const page = new URL(routes.preview, features.url);
 				if (locale !== null) page.searchParams.set("locale", locale);
@@ -82,7 +84,12 @@ const createFormsCollection = (
 			},
 		},
 		bricks: {
-			builder: [...options.fieldTypes.values()].map(createFieldBrick),
+			builder: [...options.fieldTypes.values()]
+				//* files are kept with stored submissions, so file fields need the submissions collection
+				.filter(
+					(type) => options.submissions !== false || type.control !== "file",
+				)
+				.map(createFieldBrick),
 		},
 		fields: [
 			field.tab("details", {
@@ -223,6 +230,22 @@ const createFormsCollection = (
 								},
 								localized: true,
 							}),
+							//* the link opens a stored submission, so it needs the submissions collection
+							...(options.submissions === false
+								? []
+								: [
+										field.checkbox(formFields.emailSubmissionLink, {
+											details: {
+												label: copy(
+													"admin:plugin.forms.fields.emails.submission.link.label",
+												),
+												description: copy(
+													"admin:plugin.forms.fields.emails.submission.link.description",
+												),
+											},
+											default: false,
+										}),
+									]),
 						],
 					}),
 				],

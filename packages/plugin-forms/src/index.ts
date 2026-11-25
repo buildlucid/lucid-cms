@@ -7,15 +7,6 @@ export type {
 	FormsSubmitHookMeta,
 } from "./hook-events/index.js";
 export { default as forms } from "./plugin.js";
-export {
-	default as renderForm,
-	type FormAttributes,
-	type FormFieldParts,
-	type FormFieldPartAttributes,
-	type FormFieldRenderer,
-	type FormPartAttributes,
-	type RenderFormOptions,
-} from "./shared/render-form.js";
 export type { FormsToolkit } from "./toolkit/index.js";
 export type {
 	FormSettings,

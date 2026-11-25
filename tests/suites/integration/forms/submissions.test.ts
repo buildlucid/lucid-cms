@@ -40,6 +40,37 @@ describe("stored submissions", () => {
 		);
 	});
 
+	test("keep answers out of the notification when their form doesn't store them", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const build = formBuilder(lucid);
+		const key = uniqueFormKey("unstored");
+		await createDocument(
+			admin,
+			FORMS_KEY,
+			build.form({
+				key,
+				bricks: [build.field(0, "email", { name: "email", required: true })],
+				fields: [{ key: "store", type: "checkbox", value: false }],
+			}),
+		);
+
+		await submitForm(lucid, key, { email: `${key}@example.com` });
+
+		const listed = await admin.request<{ data: Notification[] }>({
+			path: "/api/v1/notifications",
+			query: { "filter[type]": "forms:submission-received", perPage: 100 },
+		});
+		expect(listed.body.data).toContainEqual(
+			expect.objectContaining({
+				title: `New ${key} submission`,
+				body: null,
+				href: null,
+			}),
+		);
+	});
+
 	test("export as CSV with a column per field, safe to open in a spreadsheet", async ({
 		lucid,
 	}) => {

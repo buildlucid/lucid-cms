@@ -142,7 +142,7 @@ pages({
   collections: [{ key: "page" }],
   redirects: {
     trackPathChanges: true,
-    navigationGroup: "website",
+    group: "website",
   },
 });
 ```
@@ -150,7 +150,7 @@ pages({
 | Property           | Type                             | Default     | Description                                                                                        |
 | ------------------ | -------------------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
 | `trackPathChanges` | `boolean`                        | `true`      | Redirects a page's old published paths to its current one                                          |
-| `navigationGroup`  | `string`                         | `redirects` | The admin navigation group for the redirects collection                                            |
+| `group`            | `CollectionGroupOptions`         | `redirects` | The admin navigation group for the redirects collection, as on any collection                      |
 | `environments`     | `CollectionEnvironmentOptions[]` | -           | The redirects collection's environments. Defaults to every pages collection's environments, merged |
 
 - **Editors' redirects** send an old path to a page or another web address. A redirect to a page follows it when its path changes.

@@ -4,7 +4,10 @@ import type { ConsentRecordsTables } from "../services/records/tables.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Deletes consent records older than the retention period, once a day. */
+/**
+ * Deletes consent records older than the retention period, once a day. Still runs while
+ * recording is paused with `enabled: false`, so records already made expire as promised.
+ */
 const pruneRecords = (retentionDays: number) =>
 	defineJob({
 		key: "cookies:prune-records",

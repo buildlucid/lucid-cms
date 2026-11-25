@@ -650,7 +650,7 @@ export const DocumentsList: Component<{
 										show:
 											!props.state.showingDeleted() &&
 											!props.state.showingRequests() &&
-											props.state.collection?.capabilities.preview === true,
+											props.state.collection?.preview?.mode === "site",
 										actions: [
 											{
 												label: T()("preview.copy.scoped"),

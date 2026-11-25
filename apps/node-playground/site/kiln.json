@@ -2,7 +2,7 @@
 	"root": ".",
 	"strict": true,
 	"functions": [
-		"cookieController",
+		"cookieSettings",
 		"document",
 		"documentList",
 		"documentPaths",
@@ -19,6 +19,7 @@
 		"mediaUrl",
 		"notFound",
 		"pageGreeting",
+		"query",
 		"redirect",
 		"richText",
 		"translate",

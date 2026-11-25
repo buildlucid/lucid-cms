@@ -2,7 +2,7 @@ import { defineConfig } from "tsdown";
 
 export default defineConfig([
 	{
-		entry: { index: "src/index.ts", site: "src/site.ts" },
+		entry: { index: "src/index.ts" },
 		outDir: "dist/server",
 		dts: true,
 		format: "esm",
@@ -13,11 +13,10 @@ export default defineConfig([
 		deps: { onlyBundle: false },
 	},
 	{
-		entry: { index: "src/browser.ts" },
-		outDir: "dist/browser",
-		dts: true,
+		entry: { components: "src/admin/components/index.ts" },
+		outDir: "dist/admin",
 		format: "esm",
-		sourcemap: true,
+		dts: { emitDtsOnly: true },
 		clean: true,
 	},
 ]);

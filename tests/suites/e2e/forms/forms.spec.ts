@@ -1,8 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderForm } from "@lucidcms/forms";
 import { expect, requires, test } from "#harness/playwright";
-import { CONTACT_FORM_KEY } from "#shared/config/fragments/forms";
+import {
+	CONTACT_FORM_KEY,
+	FORMS_EVERY_EMAIL,
+} from "#shared/config/fragments/forms";
 import { createDocument } from "#shared/helpers/documents";
 import {
 	contactAnswers,
@@ -65,16 +67,23 @@ test.describe("forms in the admin", () => {
 
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 		await expect(page.getByRole("button", { name: "Add Field" })).toBeVisible();
+		//* closed bricks say which field they are, rather than only its type
+		await expect(page.getByTestId("form-field-summary")).toHaveText([
+			"First name",
+			"Plan",
+		]);
 		await page.getByTitle(/^Preview/).click();
 
+		//* the page stands in for the website's own form, so the builder offers no link to it
+		await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(0);
 		const preview = page.frameLocator('iframe[name="lucid-preview"]');
 		await expect(preview.getByLabel("First name")).toBeVisible();
 		await expect(preview.getByLabel("Plan")).toContainText("PAID");
 		await expect(preview.getByRole("button", { name: "Send" })).toBeVisible();
 		//* each field is marked as the brick it comes from, which is what lets the page pick and move it
-		await expect(
-			preview.locator("[data-form--field][data-lucid-edit]"),
-		).toHaveCount(2);
+		await expect(preview.locator("[data-field][data-lucid-edit]")).toHaveCount(
+			2,
+		);
 	});
 
 	test("previews in the admin's theme, following it when it changes", async ({
@@ -109,33 +118,50 @@ test.describe("forms in the admin", () => {
 		await expect(preview.getByLabel("First name")).toBeVisible();
 	});
 
-	test("shows the markup websites get for a form", async ({ page, lucid }) => {
+	test("says in a form's sidebar who the config also emails, and offers a submission link per email", async ({
+		page,
+		lucid,
+	}) => {
 		const admin = await lucid.admin();
 		const build = formBuilder(lucid);
-		const key = uniqueFormKey("markup");
 		const id = await createDocument(
 			admin,
 			FORMS_KEY,
 			build.form({
-				key,
-				bricks: [
-					build.field(0, "text", { name: "first", label: "First name" }),
+				key: uniqueFormKey("emailed"),
+				bricks: [build.field(0, "email", { name: "email", required: true })],
+				fields: [
+					{
+						key: "emails",
+						type: "repeater",
+						groups: [
+							{
+								ref: "email-0",
+								order: 0,
+								fields: [
+									{ key: "to", type: "text", value: "team@example.com" },
+									build.text("subject", "New enquiry"),
+								],
+							},
+						],
+					},
 				],
 			}),
 		);
 
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
-		await page.getByTitle(/^Preview/).click();
-		await page.getByRole("button", { name: "Form markup" }).click();
 
-		const modal = page.getByRole("dialog");
-		await expect(modal.locator("[data-code-block]")).toContainText(
-			`data-form="${key}"`,
+		//* the sidebar gives way to the preview, which forms open with
+		await page.getByTitle("Fields Only").click();
+		await page.getByRole("tab", { name: "Emails" }).click();
+
+		await expect(page.getByTestId("form-plugin-emails")).toHaveText(
+			FORMS_EVERY_EMAIL,
 		);
-		await modal.getByRole("tab", { name: "Send it" }).click();
-		await expect(modal.locator("[data-code-block]")).toContainText(
-			"forms.init();",
-		);
+		await page.getByRole("button", { name: "Expand", exact: true }).click();
+		await expect(
+			page.getByText("Include a link to the submission"),
+		).toBeVisible();
 	});
 
 	test("sends in place with @lucidclient/forms, showing the server's refusals beside their fields", async ({
@@ -157,15 +183,31 @@ test.describe("forms in the admin", () => {
 				),
 			}),
 		);
+		const form = read.body.data;
+		const field = (name: string, label: string, control: string) =>
+			`<div data-form--field="${name}"><label for="contact-${name}">${label}</label>${control}<p data-form--error="${name}"></p></div>`;
 		//* on the CMS's origin, which the form posts to
 		await page.goto(formPath(CONTACT_FORM_KEY));
+		//* a website's own markup, without `required`, so the server's checks answer rather than the library's
 		await page.setContent(
-			renderForm(read.body.data as Parameters<typeof renderForm>[0]),
+			`<form data-form="${form.key}" action="${form.action}" method="post"><div data-form--status></div>${field(
+				"name",
+				"Your name",
+				'<input id="contact-name" name="name">',
+			)}${field(
+				"email",
+				"Email",
+				'<input id="contact-email" name="email" type="email">',
+			)}${field(
+				"message",
+				"Message",
+				'<textarea id="contact-message" name="message"></textarea>',
+			)}${field(
+				"terms",
+				"I agree",
+				'<input id="contact-terms" name="terms" type="checkbox">',
+			)}<input type="hidden" name="${form.honeypot}"><button>Send</button><div data-form--sent hidden><p>Sent</p></div></form>`,
 		);
-		//* past the library's own checks, to reach the server's
-		await page.locator("[required]").evaluateAll((controls) => {
-			for (const control of controls) control.removeAttribute("required");
-		});
 		await page.addScriptTag({
 			type: "module",
 			content: 'import forms from "/__forms/index.js"; forms.init();',

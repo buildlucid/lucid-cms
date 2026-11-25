@@ -8,6 +8,7 @@ import { storeKeys } from "../constants.js";
 import type { Site } from "../site/create-site-loader.js";
 import renderOptions from "../site/render-options.js";
 import type { SiteState } from "../types.js";
+import readPageQuery from "./read-page-query.js";
 
 const renderIsland = async (props: {
 	hono: LucidHonoContext;
@@ -23,16 +24,19 @@ const renderIsland = async (props: {
 	});
 	if (!entry) return hono.text("Not found", 404);
 
+	const url = new URL(hono.req.url);
 	const state: SiteState = {
 		toolkit: props.toolkit,
 		context,
-		path: new URL(hono.req.url).pathname,
+		path: url.pathname,
 		// The page that deferred the island read this locale; one the site no longer has falls back.
 		locale: props.site.config.locales.has(entry.locale)
 			? entry.locale
 			: props.site.config.defaultLocale,
 		preview: null,
 		version: props.site.config.getVersion,
+		// The `<kiln-island>` element sends its page's query string after the island's id.
+		query: readPageQuery(url.search),
 	};
 	const html = await props.site.kiln.render(entry.template, entry.props, {
 		...renderOptions(state),

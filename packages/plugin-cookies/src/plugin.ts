@@ -1,18 +1,25 @@
 import { definePlugin, logger } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
+import exportRecordsConfig from "./admin/components/ExportRecords/config.js";
 import settingsBeforeUpsert from "./collections/settings-before-upsert.js";
 import settingsCollection from "./collections/settings.js";
 import { PACKAGE_INFO, PLUGIN_KEY } from "./constants.js";
 import pruneRecords from "./jobs/prune-records.js";
 import recordsMigration from "./migrations/1789300000000-cookies-consent-records.js";
+import exportRoute from "./routes/export.js";
+import previewRoutes from "./routes/preview.js";
 import recordsRoute from "./routes/records.js";
 import settingsRoute from "./routes/settings.js";
 import parsePluginOptions from "./services/parse-plugin-options.js";
 import cookiesToolkit from "./toolkit/index.js";
-import type { CookiePluginOptions } from "./types.js";
+import type { CookiesPluginOptions } from "./types.js";
 
-/** Adds a cookie settings singleton and, optionally, a private consent log. */
-const cookies = (given?: CookiePluginOptions): LucidPluginDefinition => {
+/**
+ * Adds the cookie settings editors fill in, with a preview of the banner and preferences, the
+ * routes and toolkit websites read them from and, optionally, a private consent log people can
+ * export.
+ */
+const cookies = (given?: CookiesPluginOptions): LucidPluginDefinition => {
 	const options = parsePluginOptions(given);
 
 	return definePlugin({
@@ -25,6 +32,7 @@ const cookies = (given?: CookiePluginOptions): LucidPluginDefinition => {
 			//* limits count in the KV store, and the default one counts nothing
 			if (
 				recording !== false &&
+				recording.enabled &&
 				recording.rateLimit !== false &&
 				!config.kv?.adapter
 			) {
@@ -36,21 +44,28 @@ const cookies = (given?: CookiePluginOptions): LucidPluginDefinition => {
 			}
 		},
 		configure: (draft) => {
-			draft.collections.push(settingsCollection(options));
+			const { recording } = options;
+
+			draft.collections.push(settingsCollection(options, { url: draft.url }));
 			draft.hooks.push({
 				service: "documents",
 				event: "beforeUpsert",
 				handler: settingsBeforeUpsert,
 			});
-			draft.http.routes.push(settingsRoute(options));
+			draft.http.routes.push(settingsRoute(options), ...previewRoutes());
 
-			if (options.recording !== false) {
+			if (recording !== false) {
 				draft.migrations.push({
 					name: "1789300000000-cookies-consent-records",
 					migration: recordsMigration,
 				});
-				draft.jobs.push(pruneRecords(options.recording.retentionDays));
-				draft.http.routes.push(recordsRoute(options.recording));
+				//* kept with `enabled: false`, so records already made still expire and export
+				draft.jobs.push(pruneRecords(recording.retentionDays));
+				draft.http.routes.push(exportRoute());
+				draft.admin.slots.push(exportRecordsConfig(recording.retentionDays));
+				if (recording.enabled) {
+					draft.http.routes.push(recordsRoute(recording));
+				}
 			}
 		},
 	});

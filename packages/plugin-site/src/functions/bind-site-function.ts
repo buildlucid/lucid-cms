@@ -22,6 +22,11 @@ const bindSiteFunction = (
 				version: render.state.version,
 				path: render.state.path,
 				locale: render.state.locale,
+				// A copy, so one function's changes never reach another's.
+				query:
+					render.cached || !render.state.query
+						? null
+						: new URLSearchParams(render.state.query),
 				tagCache: (...tags) => render.tagCache(...tags),
 				assets,
 				functions: {

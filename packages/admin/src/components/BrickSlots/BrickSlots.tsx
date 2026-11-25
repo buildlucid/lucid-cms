@@ -1,5 +1,4 @@
 import type { FieldError } from "@types";
-import classNames from "classnames";
 import {
 	type Component,
 	children,
@@ -29,8 +28,6 @@ const BrickSlots: Component<{
 	children?: JSX.Element;
 	open: boolean;
 	header?: boolean;
-	/** Extra classes for each header slot, for aligning with the header's own actions. */
-	headerClass?: string;
 	config?: CollectionBrickConfig;
 	errors?: FieldError[];
 	brick: BrickData;
@@ -119,11 +116,7 @@ const BrickSlots: Component<{
 						return (
 							<Show when={hasRenderedContent(content.toArray())}>
 								<div
-									class={
-										props.header
-											? classNames("min-w-0", props.headerClass)
-											: "col-span-12"
-									}
+									class={props.header ? "min-w-0" : "col-span-12"}
 									data-admin-slot={entry.key}
 								>
 									{content()}

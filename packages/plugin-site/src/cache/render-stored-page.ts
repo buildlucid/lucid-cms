@@ -16,7 +16,8 @@ const renderStoredPage = async (props: {
 	state: SiteState;
 }): Promise<StoredPage> => {
 	const tracked = await trackContentReads(props.state.toolkit, props.context);
-	const islands = deferIslands({ url: ISLANDS_URL });
+	// Islands render for each visitor, so they get the page's query string that the stored page can't use.
+	const islands = deferIslands({ url: ISLANDS_URL, query: true });
 
 	const rendered = await props.site.freshKiln.render(
 		props.page.template,

@@ -376,8 +376,8 @@ export default defineConfig({
 			nodemailer({
 				transporter: transporter,
 			}),
-			forms({ definitions: [contactForm] }),
-			cookies({ recording: true }),
+			forms({ definitions: [contactForm], builder: { localized: true } }),
+			cookies({ localized: true, recording: true }),
 			site(siteConfig(env)),
 			// redis({
 			// 	connection: env.REDIS_CONNECTION,

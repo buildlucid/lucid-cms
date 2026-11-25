@@ -10,6 +10,8 @@ const getForm: ServiceFn<
 		{
 			options: FormsPluginOptionsInternal;
 			input: FormReadInput;
+			/** Refuse versions websites aren't given, as the public routes do. */
+			publicOnly: boolean;
 			documents: Toolkit["documents"];
 		},
 	],
@@ -20,6 +22,7 @@ const getForm: ServiceFn<
 	if (form.data === null) return { error: undefined, data: null };
 
 	return toForm(context, {
+		options: data.options,
 		form: form.data,
 		locale: data.input.locale,
 		version: data.input.version,

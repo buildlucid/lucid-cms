@@ -24,8 +24,7 @@
 				{% block content %}{% endblock %}
 			</main>
 		</div>
-		{{ cookieController() }}
-		{# The cookie controller runs this once analytics is allowed. #}
+		{% include "components/cookie-banner" with { settings: cookieSettings() } %}
 		<script type="text/plain" data-cookie--category="analytics">
 			console.info("[cookies] analytics script ran");
 		</script>

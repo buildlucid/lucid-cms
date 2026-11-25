@@ -63,6 +63,7 @@ export type {
 	CollectionPreviewBreakpoint,
 	CollectionPreviewBreakpointConfig,
 	CollectionPreviewConfig,
+	CollectionPreviewMode,
 	CollectionPreviewOptions,
 	CollectionPreviewURLResolver,
 	CollectionPreviewURLResolverProps,

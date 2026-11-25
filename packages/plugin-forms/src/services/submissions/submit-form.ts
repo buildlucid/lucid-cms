@@ -5,18 +5,27 @@ import { spam } from "../../constants.js";
 import hookEvents from "../../hook-events/index.js";
 import type { FormSubmitInput, FormSubmitResult } from "../../types.js";
 import getFormSettings from "../forms/get-form-settings.js";
+import resolveFormLocale from "../forms/resolve-form-locale.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 import isEmpty from "./is-empty.js";
 import storeSubmission from "./store-submission.js";
 import validateFiles from "./validate-files.js";
 import validateValues from "./validate-values.js";
+import wordError from "./word-error.js";
 
 /**
  * Checks honeypot, values and then single-use captcha tokens before `beforeSubmit` and storage.
  * Returns success for honeypot submissions without storing them.
  */
 const submitForm: ServiceFn<
-	[{ options: FormsPluginOptionsInternal; input: FormSubmitInput }],
+	[
+		{
+			options: FormsPluginOptionsInternal;
+			input: FormSubmitInput;
+			/** Refuse versions websites aren't given, as the public routes do. */
+			publicOnly: boolean;
+		},
+	],
 	FormSubmitResult
 > = async (context, data) => {
 	const { options, input } = data;
@@ -24,6 +33,7 @@ const submitForm: ServiceFn<
 	const formRes = await getFormSettings(context, {
 		options,
 		input: { key: input.key, locale: input.locale, version: input.version },
+		publicOnly: data.publicOnly,
 		documents: createToolkit(context).documents,
 	});
 	if (formRes.error) return formRes;
@@ -56,6 +66,9 @@ const submitForm: ServiceFn<
 	);
 	const fieldErrors = { ...checked.errors, ...files.errors };
 	if (Object.keys(fieldErrors).length > 0) {
+		//* worded in the locale the form was read in, falling back as its own text does
+		const locale = resolveFormLocale(context, form.source, input.locale);
+
 		return {
 			error: {
 				type: "validation",
@@ -64,7 +77,10 @@ const submitForm: ServiceFn<
 				errors: Object.fromEntries(
 					Object.entries(fieldErrors).map(([name, error]) => [
 						name,
-						{ code: error.code, message: copy.literal(error.message) },
+						{
+							code: error.code,
+							message: copy.literal(wordError(error, options.messages, locale)),
+						},
 					]),
 				),
 			},

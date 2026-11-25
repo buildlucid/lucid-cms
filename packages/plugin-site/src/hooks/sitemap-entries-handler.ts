@@ -49,6 +49,7 @@ const sitemapEntriesHandler =
 					path: "",
 					preview: null,
 					version: site.config.getVersion,
+					query: null,
 				},
 				siteUrl,
 				defaultLocale: context.config.localization.defaultLocale,

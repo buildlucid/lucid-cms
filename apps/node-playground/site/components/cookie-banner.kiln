@@ -1,0 +1,63 @@
+{# The cookie banner, the line that confirms a choice, the preferences and the button that reopens them, from the cookies plugin's settings and marked up for `@lucidclient/cookie-controller`. The site script starts it with the settings written beside it. Draws nothing without settings. #}
+{% props settings: hash | null %}
+{% if settings %}
+	{% set policy = settings.policy %}
+	<section data-cookie--banner="false" aria-labelledby="cookie-banner-title" hidden>
+		<h2 id="cookie-banner-title">{{ policy.bannerTitle }}</h2>
+		{% if policy.bannerDescription %}
+			<p>{{ policy.bannerDescription }}</p>
+		{% endif %}
+		<div>
+			<button type="button" data-cookie--action="accept">{{ policy.acceptLabel }}</button>
+			<button type="button" data-cookie--action="reject">{{ policy.rejectLabel }}</button>
+			<button type="button" data-cookie--action="details">{{ policy.detailsLabel }}</button>
+		</div>
+		{% if policy.policyUrl %}
+			<a href="{{ policy.policyUrl }}">{{ policy.policyLabel }}</a>
+		{% endif %}
+	</section>
+	{# the controller writes the message for each choice here, and moves focus to it when the banner closes #}
+	<p data-cookie--status></p>
+	<dialog data-cookie--details="false" aria-labelledby="cookie-details-title" hidden>
+		<h2 id="cookie-details-title">{{ policy.detailsTitle }}</h2>
+		{% if policy.detailsDescription %}
+			<p>{{ policy.detailsDescription }}</p>
+		{% endif %}
+		<ul>
+			{% for category in policy.categories %}
+				<li>
+					{% if category.key == "essential" %}
+						<span>{{ category.label }}</span> <span>{{ policy.essentialLabel }}</span>
+					{% else %}
+						<input id="cookie-category-{{ category.key }}" type="checkbox" data-cookie--category="{{ category.key }}">
+						<label for="cookie-category-{{ category.key }}">{{ category.label }}</label>
+					{% endif %}
+					{% if category.description %}
+						<p>{{ category.description }}</p>
+					{% endif %}
+					{% if category.cookies is not empty %}
+						<ul>
+							{% for cookie in category.cookies %}
+								<li>
+									<strong>{{ cookie.name }}</strong>
+									{% for text in [cookie.provider, cookie.purpose, cookie.duration]|filter(text => text) %}
+										<p>{{ text }}</p>
+									{% endfor %}
+								</li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				</li>
+			{% endfor %}
+		</ul>
+		<div>
+			<button type="button" data-cookie--action="save">{{ policy.saveLabel }}</button>
+			<button type="button" data-cookie--action="dismiss">{{ policy.closeLabel }}</button>
+		</div>
+		{% if policy.policyUrl %}
+			<a href="{{ policy.policyUrl }}">{{ policy.policyLabel }}</a>
+		{% endif %}
+	</dialog>
+	<button type="button" data-cookie--action="details">{{ policy.detailsLabel }}</button>
+	<script type="application/json" id="cookie-settings">{{ settings|json|raw }}</script>
+{% endif %}

@@ -14,6 +14,7 @@ import { routes, uploads } from "../constants.js";
 import readSubmissionBody from "../http/read-submission-body.js";
 import resolveReturnUrl from "../http/resolve-return-url.js";
 import { controllerSchemas } from "../schema/forms.js";
+import { isVersionToken } from "../services/forms/version-token.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
 import { createFormsToolkit } from "../toolkit/index.js";
 
@@ -24,9 +25,8 @@ const wantsJson = (hono: LucidHonoContext) =>
 	);
 
 /**
- * The content API routes websites read forms from and post them to, at
- * `/api/v1/content/e/forms/<key>`. Both are public: forms are meant for visitors, and hold nothing
- * private once recipients are left out. Posting is rate limited per IP address.
+ * Public form reads and rate-limited submissions. Only public versions are available unless a
+ * submission carries a token for the version read by server code.
  */
 const formsRoutes = (options: FormsPluginOptionsInternal) => {
 	const submitMiddleware: LucidRouteMiddleware[] = [];
@@ -54,7 +54,7 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 				summary: "Get Form",
 			},
 			handler: async ({ hono, context, input }) => {
-				const form = await createFormsToolkit(context, options).get({
+				const form = await createFormsToolkit(context, options, true).get({
 					key: input.params.key,
 					locale: input.query.locale,
 					version: input.query.version,
@@ -103,13 +103,21 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 			},
 			handler: async ({ hono, context, input }) => {
 				const { key } = input.params;
+				const { locale, version, token } = input.query;
 				const { returnUrl, ...submission } = await readSubmissionBody(hono);
-				const sent = await createFormsToolkit(context, options).submit({
-					key,
-					locale: input.query.locale,
-					version: input.query.version,
-					...submission,
-				});
+				//* server code read the form from this version, so it may be sent to it
+				const signed =
+					version !== undefined &&
+					token !== undefined &&
+					isVersionToken(context, { key, version, token });
+				const sent = await createFormsToolkit(context, options, !signed).submit(
+					{
+						key,
+						locale,
+						version,
+						...submission,
+					},
+				);
 
 				if (wantsJson(hono)) {
 					if (sent.error) throw new LucidError(sent.error);

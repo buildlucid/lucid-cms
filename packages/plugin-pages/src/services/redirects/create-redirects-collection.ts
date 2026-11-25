@@ -51,7 +51,12 @@ const createRedirectsCollection = (config: RedirectsConfig) => {
 	const collection = defineCollection({
 		key: REDIRECTS_COLLECTION_KEY,
 		mode: "multiple",
-		group: config.navigationGroup ?? REDIRECTS_COLLECTION_KEY,
+		group: config.group ?? {
+			key: REDIRECTS_COLLECTION_KEY,
+			label: copy("admin:plugin.pages.redirects.collection.name", {
+				defaultMessage: "Redirects",
+			}),
+		},
 		details: {
 			labels: {
 				singular: copy(

@@ -26,6 +26,7 @@ import type { MediaUrlOptions } from "./functions/media-url.js";
 import type createMediaFunction from "./functions/media.js";
 import type { MediaReadOptions } from "./functions/media.js";
 import type notFound from "./functions/not-found.js";
+import type query from "./functions/query.js";
 import type redirect from "./functions/redirect.js";
 import type richText from "./functions/rich-text.js";
 import type { TranslateOptions } from "./functions/translate.js";
@@ -87,6 +88,11 @@ declare module "@lucidkiln/core" {
 		/** True in builder and shared previews. */
 		isPreview: typeof isPreview;
 		/**
+		 * A query string parameter's first value, such as `query("page")`. Null when it is missing, and
+		 * on ISR pages, static sites and in cached sections, whose output visitors share.
+		 */
+		query: typeof query;
+		/**
 		 * True in the builder's preview, where editors fill in the page. Use it to render placeholders
 		 * for empty fields, bricks or repeater items that shared previews shouldn't show.
 		 */
@@ -97,7 +103,7 @@ declare module "@lucidkiln/core" {
 		footer: typeof footer;
 		/** Stops rendering with `pages/_404.kiln` and status 404. */
 		notFound: typeof notFound;
-		/** Stops rendering with a redirect, defaulting to 302. */
+		/** Stops rendering with a redirect, defaulting to 302. The request's query string goes with it, unless the location has its own. */
 		redirect: typeof redirect;
 		/** Stylesheet, script and preload tags for Vite entries, such as `vite("styles/site.css")`. Paths must be written out; `attrs` adds attributes to every tag. */
 		vite: ReturnType<typeof createViteFunction>;
@@ -232,6 +238,11 @@ export type SiteState = {
 	preview: SitePreview | null;
 	/** Returns the collection's site version, or null if excluded. */
 	version: (collectionKey: string) => string | null;
+	/**
+	 * The page's query string, without Lucid's preview parameters. Null where the page's output is
+	 * shared between visitors: ISR pages, static sites, and the sitemap. Islands have their page's.
+	 */
+	query: URLSearchParams | null;
 };
 
 /** What a `defineSiteFunction` function receives before its template arguments. */
@@ -246,6 +257,11 @@ export type SiteFunctionContext = {
 	path: string;
 	/** The content locale this render reads. */
 	locale: string;
+	/**
+	 * The page's query string, such as `query?.get("status")`. Null where the output is shared
+	 * between visitors: ISR pages, static sites and cached sections. SSR pages and islands have it.
+	 */
+	query: URLSearchParams | null;
 	/** Tags the cached section this call runs in, for reads the built-in functions don't make. */
 	tagCache: (...tags: string[]) => void;
 	/**

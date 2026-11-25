@@ -1,8 +1,6 @@
 import { copy, defineNotification, z } from "@lucidcms/core";
-import {
-	SUBMISSIONS_COLLECTION_KEY,
-	SUBMISSIONS_READ_PERMISSION,
-} from "../constants.js";
+import { SUBMISSIONS_READ_PERMISSION } from "../constants.js";
+import submissionPath from "../shared/submission-path.js";
 
 /**
  * Tells people who can read submissions that a form was sent. Emails follow the notification
@@ -19,7 +17,8 @@ const submissionReceived = defineNotification({
 	audience: { permission: SUBMISSIONS_READ_PERMISSION },
 	data: z.object({
 		formName: z.string(),
-		summary: z.string(),
+		/** An answer that says who it is from. Null when the form doesn't store its submissions, so no answer is kept here either. */
+		summary: z.string().nullable(),
 		/** Null when the form doesn't store its submissions. */
 		submissionId: z.number().nullable(),
 	}),
@@ -27,11 +26,11 @@ const submissionReceived = defineNotification({
 		title: copy("admin:plugin.forms.notifications.submission.title", {
 			data: { form: data.formName },
 		}),
-		body: data.summary,
+		body: data.summary ?? undefined,
 		href:
 			data.submissionId === null
 				? undefined
-				: `/admin/collections/${SUBMISSIONS_COLLECTION_KEY}/latest/${data.submissionId}`,
+				: submissionPath(data.submissionId),
 	}),
 });
 

@@ -5,6 +5,7 @@ import {
 	policyDefaults,
 } from "../constants.js";
 import isSafeLink from "../shared/is-safe-link.js";
+import type { CookiePolicy, CookieSettingsInput } from "../types.js";
 
 export const categoryKeySchema = z
 	.string()
@@ -73,6 +74,10 @@ const policyFieldsSchema = z.object({
 	closeLabel: text(shortTextSchema, policyDefaults.closeLabel),
 	essentialLabel: text(shortTextSchema, policyDefaults.essentialLabel),
 	policyLabel: text(shortTextSchema, policyDefaults.policyLabel),
+	acceptedMessage: text(mediumTextSchema, policyDefaults.acceptedMessage),
+	rejectedMessage: text(mediumTextSchema, policyDefaults.rejectedMessage),
+	savedMessage: text(mediumTextSchema, policyDefaults.savedMessage),
+	updatedMessage: text(mediumTextSchema, policyDefaults.updatedMessage),
 	policyUrl: policyUrlSchema.nullish().transform((value) => value || null),
 	categories: z
 		.array(categorySchema)
@@ -89,9 +94,9 @@ const policyFieldsSchema = z.object({
 export const cookiePolicySchema = policyFieldsSchema.extend({
 	locale: z.string().min(1).max(50).nullable(),
 	environment: z.string().min(1).max(100),
-});
+}) satisfies z.ZodType<CookiePolicy>;
 
 export const settingsInputSchema = z.object({
 	locale: z.string().min(1).max(50).optional(),
 	version: z.string().min(1).max(100).optional(),
-});
+}) satisfies z.ZodType<CookieSettingsInput>;
