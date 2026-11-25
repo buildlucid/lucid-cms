@@ -2,8 +2,9 @@ export {
 	default as renderForm,
 	type FormAttributes,
 	type FormFieldParts,
+	type FormFieldPartAttributes,
 	type FormFieldRenderer,
-	type FormPart,
+	type FormPartAttributes,
 	type RenderFormOptions,
 } from "./shared/render-form.js";
 export type {

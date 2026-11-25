@@ -63,7 +63,7 @@ describe("renderForm", () => {
 
 		expect(html).not.toMatch(/<style|<script|class=|style=/);
 		expect(html).toContain(
-			'<div data-form--field="first" data-form--control="text" data-form--width="6">',
+			'<div data-form--field="first"><label for="contact-first">',
 		);
 		expect(html).toContain(
 			'<input id="contact-first" name="first" required type="text">',
@@ -135,7 +135,7 @@ describe("renderForm", () => {
 		);
 
 		expect(html).toContain(
-			'<fieldset data-form--field="topics" data-form--control="checkboxes" data-form--width="12" data-form--min-checked="1">',
+			'<fieldset data-form--field="topics" data-form--min-checked="1">',
 		);
 		expect(html).toContain(
 			'multiple data-form--max-files="3" data-form--max-size="2097152">',
@@ -157,18 +157,43 @@ describe("renderForm", () => {
 		expect(html).toContain('name="_gotcha" tabindex="-1" autocomplete="off"');
 	});
 
-	test("adds the attributes asked for to each part", () => {
+	test("adds the attributes asked for to each part, by field where they take a function", () => {
 		const html = renderForm(
-			form({ fields: [field({ name: "first", help: "As on your card" })] }),
-			{ attributes: (part) => ({ "data-part": part.part }) },
+			form({
+				fields: [
+					field({ name: "first", width: 6, help: "As on your card" }),
+					field({
+						name: "plan",
+						control: "radio",
+						settings: { options: [{ label: "Free", value: "free" }] },
+					}),
+				],
+			}),
+			{
+				attributes: {
+					form: { class: "form" },
+					fields: { class: "grid" },
+					field: (formField) => ({ class: `span-${formField.width}` }),
+					label: { class: "label" },
+					labelText: (formField) => ({ "data-text": formField.name }),
+					help: { class: "help" },
+					option: (option) => ({ "data-choice": option.value }),
+					submit: { class: "button" },
+				},
+			},
 		);
 
-		expect(html).toContain('data-form--width="12" data-part="field"');
+		expect(html).toMatch(/^<form [^>]* class="form">/);
 		expect(html).toContain(
-			'<label for="contact-first"><span data-part="label">first</span></label>',
+			'<div class="grid"><div data-form--field="first" class="span-6">',
 		);
-		expect(html).toContain('data-form--help data-part="help"');
-		expect(html).toContain('<button type="submit" data-part="submit">');
+		expect(html).toContain(
+			'<label for="contact-first" class="label"><span data-text="first">first</span></label>',
+		);
+		expect(html).toContain('<p id="contact-first-help" class="help">');
+		expect(html).toContain('<legend class="label">');
+		expect(html).toContain('<label for="contact-plan-0" data-choice="free">');
+		expect(html).toContain('<button type="submit" class="button">');
 	});
 
 	test("shows the form's message in its place once it is sent", () => {
@@ -239,7 +264,7 @@ describe("renderForm", () => {
 				],
 			}),
 			{
-				fields: {
+				renderers: {
 					rating: (_field, parts) =>
 						`<div${parts.wrapper}><span id="${parts.id}">${parts.label}</span>${parts.error}</div>`,
 					text: (_field, parts) => `<section>${parts.html()}</section>`,
@@ -248,7 +273,7 @@ describe("renderForm", () => {
 		);
 
 		expect(html).toContain(
-			'<div data-form--field="stars" data-form--control="number" data-form--width="12"><span id="contact-stars">stars</span><p id="contact-stars-error" data-form--error="stars" hidden></p></div>',
+			'<div data-form--field="stars"><span id="contact-stars">stars</span><p id="contact-stars-error" data-form--error="stars" hidden></p></div>',
 		);
 		expect(html).toContain('<section><div data-form--field="first"');
 	});

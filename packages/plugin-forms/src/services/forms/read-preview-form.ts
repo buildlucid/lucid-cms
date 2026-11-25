@@ -9,7 +9,7 @@ import {
 	formFields,
 } from "../../constants.js";
 import readText from "../../shared/read-text.js";
-import type { RenderFormOptions } from "../../shared/render-form.js";
+import type { FormPartAttributes } from "../../shared/render-form.js";
 import type { FormField, Form } from "../../types.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 import readBrickField from "./read-brick-field.js";
@@ -27,7 +27,7 @@ const documentSchema = z.looseObject({
 export type PreviewForm = {
 	form: Form;
 	/** Marks each part with the brick or field it comes from, so the builder can pick, edit and move it. */
-	attributes: NonNullable<RenderFormOptions["attributes"]>;
+	attributes: FormPartAttributes;
 };
 
 /**
@@ -91,18 +91,16 @@ const readPreviewForm: ServiceFn<
 				honeypot: null,
 				captcha: null,
 			},
-			attributes: (part) => {
-				if (part.part === "submit") {
-					return { ...editable(document, formFields.submitLabel) };
-				}
-				const brick = bricks.get(part.field);
-				if (part.part === "field") return { ...editable(brick) };
-				return {
-					...editable(
-						brick,
-						part.part === "label" ? brickFields.label : brickFields.help,
-					),
-				};
+			attributes: {
+				field: (field) => ({ ...editable(bricks.get(field)) }),
+				//* Limit inline editing to label text.
+				labelText: (field) => ({
+					...editable(bricks.get(field), brickFields.label),
+				}),
+				help: (field) => ({
+					...editable(bricks.get(field), brickFields.help),
+				}),
+				submit: { ...editable(document, formFields.submitLabel) },
 			},
 		},
 	};

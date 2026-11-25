@@ -1,5 +1,5 @@
 import { spam, uploads } from "../constants.js";
-import type { FormField, Form } from "../types.js";
+import type { FormField, FormFieldOption, Form } from "../types.js";
 import captchaAttributes from "./captcha-attributes.js";
 import escapeHtml from "./escape-html.js";
 import readAccept from "./read-accept.js";
@@ -22,8 +22,10 @@ export type FormFieldParts = {
 	id: string;
 	/** The help text's id, for the control's `aria-describedby`, when the field has help. */
 	describedBy: string | undefined;
-	/** The field's attributes, such as `data-form--field` and `data-form--width`, written out for its outer element. */
+	/** Serialized attributes for the field wrapper. */
 	wrapper: string;
+	/** Serialized attributes for the label or legend. */
+	labelAttributes: string;
 	/** The label's text, escaped, with the required mark. */
 	label: string;
 	/** The help text's element, or an empty string. */
@@ -43,10 +45,32 @@ export type FormFieldRenderer = (
 	parts: FormFieldParts,
 ) => string;
 
-/** A part of a drawn form that `attributes` can add to. `label` is the label's text, which gets a `<span>` of its own. */
-export type FormPart =
-	| { part: "submit" }
-	| { part: "field" | "label" | "help"; field: FormField };
+/** Attributes for a part of each field, or a function that returns them for the field. */
+export type FormFieldPartAttributes =
+	| FormAttributes
+	| ((field: FormField) => FormAttributes | undefined);
+
+/** Custom attributes by form part. */
+export type FormPartAttributes = {
+	form?: FormAttributes;
+	/** The element around the fields. */
+	fields?: FormAttributes;
+	/** Each field's outer element, eg. `(field) => ({ class: widths[field.width] })`. */
+	field?: FormFieldPartAttributes;
+	/** Each field's `<label>`, or `<legend>` for a group of choices. */
+	label?: FormFieldPartAttributes;
+	/** The label's text, which gets a `<span>` of its own when given any. */
+	labelText?: FormFieldPartAttributes;
+	help?: FormFieldPartAttributes;
+	/** The `<label>` of each choice in a group of radio buttons or checkboxes. */
+	option?:
+		| FormAttributes
+		| ((
+				option: FormFieldOption,
+				field: FormField,
+		  ) => FormAttributes | undefined);
+	submit?: FormAttributes;
+};
 
 export type RenderFormOptions = {
 	/**
@@ -63,11 +87,16 @@ export type RenderFormOptions = {
 	 * then only say which site a post came from. Defaults to the page the post names.
 	 */
 	returnUrl?: string;
-	/** Extra attributes for a part of the form, such as your own classes. */
-	attributes?: (part: FormPart) => FormAttributes | undefined;
+	attributes?: FormPartAttributes;
 	/** Markup of your own for fields, by field type key, such as `rating` or the built-in `select`. */
-	fields?: Readonly<Record<string, FormFieldRenderer>>;
+	renderers?: Readonly<Record<string, FormFieldRenderer>>;
 };
+
+/** Resolves shared or per-field attributes. */
+export const fieldPartAttributes = (
+	given: FormFieldPartAttributes | undefined,
+	formField: FormField,
+) => (typeof given === "function" ? given(formField) : given);
 
 /** Writes attributes, leaving out false, null and undefined ones and writing true as a bare name. */
 const attrs = (attributes: FormAttributes): string =>
@@ -166,33 +195,31 @@ const renderControl = (
 const fieldParts = (
 	form: Form,
 	formField: FormField,
-	extra: NonNullable<RenderFormOptions["attributes"]>,
+	given: FormPartAttributes,
 ): Omit<FormFieldParts, "html"> => {
 	const id = `${form.key}-${formField.name}`;
 
 	const help = formField.help
-		? `<p${attrs({ id: `${id}-help`, "data-form--help": true, ...extra({ part: "help", field: formField }) })}>${escapeHtml(formField.help)}</p>`
+		? `<p${attrs({ id: `${id}-help`, ...fieldPartAttributes(given.help, formField) })}>${escapeHtml(formField.help)}</p>`
 		: "";
 	const error = `<p${attrs({ id: `${id}-error`, "data-form--error": formField.name, hidden: true })}></p>`;
 	const wrapper = attrs({
 		"data-form--field": formField.name,
-		"data-form--control": formField.control,
-		//* how many of 12 columns the field asks for
-		"data-form--width": formField.width,
 		"data-form--min-checked":
 			formField.control === "checkboxes" && formField.required ? 1 : undefined,
-		...extra({ part: "field", field: formField }),
+		...fieldPartAttributes(given.field, formField),
 	});
-	const labelAttrs = extra({ part: "label", field: formField });
-	//* the text gets an element of its own only when something marks it, as labels also hold boxes and the required mark
-	const text = labelAttrs
-		? `<span${attrs(labelAttrs)}>${escapeHtml(formField.label)}</span>`
+	const textAttrs = fieldPartAttributes(given.labelText, formField);
+	//* Wrap only the text so attributes leave the input and required mark alone.
+	const text = textAttrs
+		? `<span${attrs(textAttrs)}>${escapeHtml(formField.label)}</span>`
 		: escapeHtml(formField.label);
 
 	return {
 		id,
 		describedBy: formField.help ? `${id}-help` : undefined,
 		wrapper,
+		labelAttributes: attrs(fieldPartAttributes(given.label, formField) ?? {}),
 		label: `${text}${requiredMark(formField)}`,
 		help,
 		error,
@@ -205,8 +232,10 @@ const fieldParts = (
 const renderBuiltInField = (
 	formField: FormField,
 	parts: Omit<FormFieldParts, "html">,
+	given: FormPartAttributes,
 ): string => {
-	const { id, describedBy, wrapper, label, help, error } = parts;
+	const { id, describedBy, wrapper, labelAttributes, label, help, error } =
+		parts;
 	if (formField.control === "hidden") {
 		return `<input${attrs({ type: "hidden", name: formField.name, value: formField.defaultValue })}>`;
 	}
@@ -220,7 +249,7 @@ const renderBuiltInField = (
 			required: formField.required,
 			"aria-describedby": describedBy,
 		})}>`;
-		return `<div${wrapper}><label${attrs({ for: id })}>${input} ${label}</label>${help}${error}</div>`;
+		return `<div${wrapper}><label${attrs({ for: id })}${labelAttributes}>${input} ${label}</label>${help}${error}</div>`;
 	}
 
 	if (formField.control === "radio" || formField.control === "checkboxes") {
@@ -235,13 +264,17 @@ const renderBuiltInField = (
 					//* required checkbox groups use `data-form--min-checked`, as `required` would require every box
 					required: formField.required && type === "radio",
 				})}>`;
-				return `<label${attrs({ for: `${id}-${index}`, "data-form--option": option.value })}>${input} ${escapeHtml(option.label)}</label>`;
+				const optionAttrs =
+					typeof given.option === "function"
+						? given.option(option, formField)
+						: given.option;
+				return `<label${attrs({ for: `${id}-${index}`, ...optionAttrs })}>${input} ${escapeHtml(option.label)}</label>`;
 			})
 			.join("");
-		return `<fieldset${wrapper}${attrs({ "aria-describedby": describedBy })}><legend>${label}</legend>${options}${help}${error}</fieldset>`;
+		return `<fieldset${wrapper}${attrs({ "aria-describedby": describedBy })}><legend${labelAttributes}>${label}</legend>${options}${help}${error}</fieldset>`;
 	}
 
-	return `<div${wrapper}><label${attrs({ for: id })}>${label}</label>${renderControl(formField, id, describedBy)}${help}${error}</div>`;
+	return `<div${wrapper}><label${attrs({ for: id })}${labelAttributes}>${label}</label>${renderControl(formField, id, describedBy)}${help}${error}</div>`;
 };
 
 /** A field's markup: the renderer of your own for its type, or the built-in one. */
@@ -249,11 +282,11 @@ const renderField = (
 	form: Form,
 	formField: FormField,
 	options: RenderFormOptions,
-	extra: NonNullable<RenderFormOptions["attributes"]>,
 ): string => {
-	const parts = fieldParts(form, formField, extra);
-	const html = () => renderBuiltInField(formField, parts);
-	const custom = options.fields?.[formField.type];
+	const given = options.attributes ?? {};
+	const parts = fieldParts(form, formField, given);
+	const html = () => renderBuiltInField(formField, parts, given);
+	const custom = options.renderers?.[formField.type];
 	return custom ? custom(formField, { ...parts, html }) : html();
 };
 
@@ -263,12 +296,11 @@ const renderField = (
  * `forms.init()`. Without a script, the browser checks required fields and types, posts the form
  * itself and is sent back to the page. Everything from the form is escaped.
  *
- * Data attributes say what each part is, for your own styles and scripts: `data-form` (the
- * form's key), `data-form--fields`, `data-form--field` (a field's name, with its
- * `data-form--control` and `data-form--width` out of 12 columns), `data-form--option`,
- * `data-form--help`, `data-form--error`, `data-form--status`, `data-form--honeypot`,
- * `data-form--captcha` and `data-form--sent`, the message shown once the form is sent. Required
- * fields have a `*` in their label, hidden from screen readers, which read `required`.
+ * It writes only the data attributes the client reads, such as `data-form` (the form's key),
+ * `data-form--field` (a field's name), `data-form--error`, `data-form--status` and
+ * `data-form--sent`, the message shown once the form is sent. Add your own classes or attributes
+ * to each part with `attributes`, such as a field's width out of 12 columns. Required fields have
+ * a `*` in their label, hidden from screen readers, which read `required`.
  *
  * @example
  * ```ts
@@ -277,7 +309,7 @@ const renderField = (
  * ```
  */
 const renderForm = (form: Form, options: RenderFormOptions = {}): string => {
-	const extra = options.attributes ?? (() => undefined);
+	const given = options.attributes ?? {};
 	const { confirmation } = form;
 	if (options.status === "sent" && confirmation.type === "message") {
 		return `<div${attrs({ id: formId(form.key), "data-form--sent": true, role: "status", tabindex: -1 })}><p>${escapeHtml(confirmation.message)}</p></div>`;
@@ -317,11 +349,12 @@ const renderForm = (form: Form, options: RenderFormOptions = {}): string => {
 		"data-form": form.key,
 		"data-form--redirect":
 			confirmation.type === "redirect" ? confirmation.url : undefined,
-	})}>${status}<div data-form--fields>${form.fields
-		.map((formField) => renderField(form, formField, options, extra))
+		...given.form,
+	})}>${status}<div${attrs(given.fields ?? {})}>${form.fields
+		.map((formField) => renderField(form, formField, options))
 		.join(
 			"",
-		)}</div>${honeypot}${returnTo}${captcha}<button${attrs({ type: "submit", ...extra({ part: "submit" }) })}>${escapeHtml(form.submitLabel)}</button>${sent}</form>`;
+		)}</div>${honeypot}${returnTo}${captcha}<button${attrs({ type: "submit", ...given.submit })}>${escapeHtml(form.submitLabel)}</button>${sent}</form>`;
 };
 
 export default renderForm;

@@ -9,6 +9,16 @@ import { renderForm } from "@lucidcms/forms/browser";
 
 const { data: form } = await toolkit.forms.get({ key: "${key}" });
 const html = form ? renderForm(form) : "";
+
+// Your own classes on each part, such as each field's width out of 12 columns
+const widths = { 12: "col-span-12", 8: "col-span-8", 6: "col-span-6", 4: "col-span-4", 3: "col-span-3" };
+
+formsSite({
+	attributes: {
+		fields: { class: "grid grid-cols-12 gap-4" },
+		field: (field) => ({ class: widths[field.width] }),
+	},
+});
 `.trim();
 
 const extensionMarkers = {

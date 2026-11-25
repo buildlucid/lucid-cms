@@ -131,15 +131,37 @@ Once sent, the form shows its message in `data-form--sent` and keeps its fields.
 
 Without a script, the browser posts the form itself and is sent back to the page with `?form=<key>&status=sent`, or `status=error`, which `renderForm` takes as its `status` option. When your website and CMS are on different origins, give `renderForm` the page as `returnUrl`.
 
-To use your own script, post the form with `Accept: application/json`. Refused answers come back in `errors`, keyed by field name. Browsers posting from another origin need it in your config's `http.security.cors.origin`. Style the form through its data attributes, such as `data-form--field`, `data-form--width` (out of 12 columns) and `data-form--error`. In the builder, a form's preview toolbar shows its markup and how to send it.
+To use your own script, post the form with `Accept: application/json`. Refused answers come back in `errors`, keyed by field name. Browsers posting from another origin need it in your config's `http.security.cors.origin`. In the builder, a form's preview toolbar shows its markup and how to send it.
+
+## Styling
+
+Forms come with no classes of their own. Add yours to each part with `attributes`, given to `formsSite` or `renderForm`: the `form`, the `fields` around them, each `field`, `label`, `labelText`, `help` and `option`, and the `submit` button. Parts of a field take a function of the field, such as for the width editors gave it out of 12 columns:
+
+```typescript
+const widths = {
+  12: "col-span-12",
+  8: "col-span-8",
+  6: "col-span-6",
+  4: "col-span-4",
+  3: "col-span-3",
+};
+
+formsSite({
+  attributes: {
+    fields: { class: "grid grid-cols-12 gap-4" },
+    field: (field) => ({ class: widths[field.width] }),
+    label: { class: "text-sm font-medium" },
+  },
+});
+```
 
 ## Your own field markup
 
-Pass renderers by field type key in `fields`, to `renderForm` or `formsSite({ fields })`, to draw a field type your own way, such as your own `rating` type or the built-in `select`. Each gets the field and the pieces of its built-in markup: ids, the label with its required mark, help and error elements, and the built-in markup itself to wrap. Keep `wrapper`, `error` and the ids, so the label and scripts still find the field.
+Pass renderers by field type key in `renderers`, to `renderForm` or `formsSite`, to draw a field type your own way, such as your own `rating` type or the built-in `select`. Each gets the field and the pieces of its built-in markup: ids, the label with its required mark, help and error elements, and the built-in markup itself to wrap. Keep `wrapper`, `error` and the ids, so the label and scripts still find the field.
 
 ```typescript
 formsSite({
-  fields: {
+  renderers: {
     rating: (field, parts) =>
       `<fieldset${parts.wrapper}><legend>${parts.label}</legend>…${parts.error}</fieldset>`,
   },

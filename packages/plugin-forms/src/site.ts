@@ -5,7 +5,10 @@ import { FORMS_COLLECTION_KEY } from "./constants.js";
 import renderForm, { type RenderFormOptions } from "./shared/render-form.js";
 
 /** How `form()` draws forms: markup of your own for fields, and extra attributes. */
-export type FormsSiteOptions = Pick<RenderFormOptions, "fields" | "attributes">;
+export type FormsSiteOptions = Pick<
+	RenderFormOptions,
+	"renderers" | "attributes"
+>;
 
 /**
  * Draws a form by its key in the page's locale and the site's environment: `{{ form("contact") }}`.
