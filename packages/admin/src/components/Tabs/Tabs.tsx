@@ -3,6 +3,7 @@ import { TabsRoot } from "./parts/TabsRoot";
 
 export type { TabsNavItem, TabsNavProps } from "./parts/TabsNav";
 export type { TabsItem, TabsRootProps } from "./parts/TabsRoot";
+export type { TabsVariant } from "./tabsClasses";
 
 /**
  * A row of tabs. `Tabs.Root` switches between views, and `Tabs.Nav` links

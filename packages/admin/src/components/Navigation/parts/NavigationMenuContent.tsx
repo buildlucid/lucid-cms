@@ -26,10 +26,8 @@ import {
 	type NavigationGroup,
 } from "../navigation-groups";
 import NavigationAccountMenu from "./NavigationAccountMenu";
-import { NavigationBugReport } from "./NavigationBugReport";
 import { NavigationDeploys } from "./NavigationDeploys";
 import { NavigationSection } from "./NavigationSection";
-import { NavigationVersion } from "./NavigationVersion";
 
 /**
  * The scrollable link list and pinned account footer shared by the desktop
@@ -122,7 +120,7 @@ export const NavigationMenuContent: Component<{
 		<div class={classNames("flex min-h-0 flex-1 flex-col", props.class)}>
 			<div class="relative flex min-h-0 flex-1 flex-col">
 				<nav class="min-h-0 flex-1 overflow-y-auto scrollbar px-4 pt-4 pb-6">
-					<ul>
+					<ul data-navigation-single>
 						<NavigationLink
 							href="/admin"
 							icon="home"
@@ -254,9 +252,9 @@ export const NavigationMenuContent: Component<{
 						>
 							<Switch>
 								<Match when={collections.isLoading}>
-									<li class="skeleton block h-7 w-full mb-0.5" />
-									<li class="skeleton block h-7 w-full mb-0.5" />
-									<li class="skeleton block h-7 w-full" />
+									<li class="skeleton block h-7.5 w-full mb-0.5" />
+									<li class="skeleton block h-7.5 w-full mb-0.5" />
+									<li class="skeleton block h-7.5 w-full" />
 								</Match>
 								<Match when={collections.isError}>
 									<li class="bg-background rounded-md p-2">
@@ -279,6 +277,7 @@ export const NavigationMenuContent: Component<{
 					<Show when={permissions().users || permissions().roles}>
 						<NavigationSection
 							id="lucid:access"
+							defaultOpen={false}
 							title={T()("permissions.groups.access.and")}
 							active={isActive("/admin/users") || isActive("/admin/roles")}
 						>
@@ -308,6 +307,7 @@ export const NavigationMenuContent: Component<{
 					>
 						<NavigationSection
 							id="lucid:system"
+							defaultOpen={false}
 							title={T()("common.system")}
 							active={isActive("/admin/system")}
 						>
@@ -384,26 +384,13 @@ export const NavigationMenuContent: Component<{
 					{(user) => (
 						<NavigationAccountMenu
 							user={user()}
+							diagnostics={permissions().systemDiagnostics}
 							logoutPending={logout.action.isPending}
 							onLogout={() => logout.action.mutate({})}
 							onNavigate={props.onNavigate}
 						/>
 					)}
 				</Show>
-				<div
-					class={classNames("mt-2 flex items-center", {
-						"justify-between ps-2": permissions().systemDiagnostics,
-						"justify-center": !permissions().systemDiagnostics,
-					})}
-				>
-					<NavigationVersion
-						checkUpdates={permissions().systemDiagnostics}
-						onNavigate={props.onNavigate}
-					/>
-					<Show when={permissions().systemDiagnostics}>
-						<NavigationBugReport />
-					</Show>
-				</div>
 			</div>
 		</div>
 	);

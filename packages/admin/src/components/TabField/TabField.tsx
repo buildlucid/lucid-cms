@@ -12,6 +12,10 @@ import {
 	getStructuralFieldKeys,
 } from "@/utils/structural-field-helpers";
 
+/**
+ * The tabs of a brick or of the collection's own fields. They are an underline row, so each label
+ * lines up with the fields below it whichever tab is current.
+ */
 export const TabField: Component<{
 	tabs: CollectionFieldConfigByType<"tab">[];
 	setActiveTab: (key: string) => void;
@@ -46,8 +50,7 @@ export const TabField: Component<{
 					</>
 				),
 				class: classNames({
-					"border border-transparent": errorCount === 0,
-					"border border-danger-low-border bg-danger-low focus-visible:outline-danger!":
+					"text-danger-low-foreground! focus-visible:outline-danger!":
 						errorCount > 0,
 				}),
 			};
@@ -61,7 +64,7 @@ export const TabField: Component<{
 			items={items()}
 			value={props.getActiveTab()}
 			onChange={props.setActiveTab}
-			fullWidth={true}
+			variant="underline"
 			class={props.class}
 		/>
 	);

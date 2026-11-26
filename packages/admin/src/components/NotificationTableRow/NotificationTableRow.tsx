@@ -2,11 +2,11 @@ import { useNavigate } from "@solidjs/router";
 import type { Notification } from "@types";
 import classnames from "classnames";
 import { type Component, createMemo, Show } from "solid-js";
-import NotificationThumb from "@/components/NotificationThumb/NotificationThumb";
+import NotificationIcon from "@/components/NotificationIcon/NotificationIcon";
+import Pill from "@/components/Pill/Pill";
 import Table from "@/components/Table/Table";
 import type { Params as UpdateNotificationsParams } from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
-import helpers from "@/utils/helpers";
 import {
 	getNotificationState,
 	isExternalNotificationHref,
@@ -32,9 +32,13 @@ const NotificationTableRow: Component<NotificationTableRowProps> = (props) => {
 	// Memos
 	const unread = createMemo(() => isNotificationUnread(props.notification));
 	const archived = createMemo(() => props.notification.archivedAt !== null);
-	const state = createMemo(
-		() => notificationStates[getNotificationState(props.notification)],
-	);
+	//* unread shows as a bolder title with a dot after it, so only the states that say more get a pill
+	const state = createMemo(() => {
+		const key = getNotificationState(props.notification);
+		return key === "attention" || key === "resolved"
+			? notificationStates[key]
+			: undefined;
+	});
 	//* Open external links explicitly; row navigation handles admin routes.
 	const adminHref = createMemo(() =>
 		props.notification.href &&
@@ -107,9 +111,8 @@ const NotificationTableRow: Component<NotificationTableRowProps> = (props) => {
 			]}
 		>
 			<Table.Cell column="title" minWidth={320}>
-				<div class="flex min-w-0 items-center gap-3">
-					<NotificationThumb notification={props.notification} />
-					<div class="min-w-0">
+				<div class="min-w-0 max-w-2xl">
+					<div class="flex items-center gap-2">
 						<p
 							class={classnames(
 								"truncate text-sm",
@@ -119,38 +122,39 @@ const NotificationTableRow: Component<NotificationTableRowProps> = (props) => {
 						>
 							{props.notification.title}
 						</p>
-						<Show when={props.notification.body}>
-							{(body) => (
-								<p class="truncate text-xs text-muted" title={body()}>
-									{body()}
-								</p>
+						<Show when={unread()}>
+							<span
+								class="size-1.5 shrink-0 rounded-full bg-primary"
+								role="img"
+								aria-label={T()("notifications.unread")}
+							/>
+						</Show>
+						<Show when={state()}>
+							{(current) => (
+								<Pill size="xs" variant={current().pill} class="shrink-0">
+									{current().label()}
+								</Pill>
 							)}
 						</Show>
 					</div>
+					<Show when={props.notification.body}>
+						{(body) => (
+							<p class="truncate text-xs text-muted" title={body()}>
+								{body()}
+							</p>
+						)}
+					</Show>
 				</div>
 			</Table.Cell>
-			<Table.Pill
-				column="status"
-				text={state().label()}
-				variant={state().pill}
-			/>
-			<Table.Text
-				column="category"
-				text={props.notification.category.label}
-				minWidth={140}
-				maxLines={1}
-			/>
-			<Table.Text
-				column="actor"
-				text={
-					helpers.formatActorName(
-						props.notification.actor,
-						props.notification.actorAgent,
-					) || undefined
-				}
-				minWidth={160}
-				maxLines={1}
-			/>
+			<Table.Cell column="category" minWidth={160}>
+				<span class="flex min-w-0 items-center gap-2">
+					<NotificationIcon
+						notification={props.notification}
+						class="text-muted"
+					/>
+					<span class="truncate">{props.notification.category.label}</span>
+				</span>
+			</Table.Cell>
 			<Table.Date
 				column="updatedAt"
 				date={props.notification.updatedAt}

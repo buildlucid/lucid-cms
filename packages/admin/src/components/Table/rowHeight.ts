@@ -1,6 +1,6 @@
 const STORAGE_KEY = "lucid_table_row_heights";
-/** Fallback height for unmeasured single-line rows. */
-export const DEFAULT_ROW_HEIGHT = 44;
+/** Fallback height for unmeasured rows, which fit one or two lines of text. */
+export const DEFAULT_ROW_HEIGHT = 48;
 
 const heights = new Map<string, number>();
 let restored = false;

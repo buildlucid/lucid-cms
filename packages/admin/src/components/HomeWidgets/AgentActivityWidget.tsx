@@ -1,6 +1,11 @@
-import classnames from "classnames";
-import { type Component, For, Match, Show, Switch } from "solid-js";
-import AgentChatThumb from "@/components/AgentChatThumb/AgentChatThumb";
+import {
+	type Component,
+	createEffect,
+	For,
+	Match,
+	Show,
+	Switch,
+} from "solid-js";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import HomeCardItem from "@/components/HomeCardItem/HomeCardItem";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
@@ -12,6 +17,9 @@ import T from "@/translations";
 import { getAgentName } from "@/utils/agent-access";
 import { getAgentRunDisplay, isRunBusy } from "@/utils/agent-chat";
 import dateHelpers from "@/utils/date-helpers";
+import homeMemory from "@/utils/home-memory";
+
+const widgetKey = "lucid.agentActivity";
 
 /**
  * The user's latest agent chats. Each row leads with a dot for its last run,
@@ -19,9 +27,21 @@ import dateHelpers from "@/utils/date-helpers";
  */
 const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
+	// State & Hooks
+	const loadingCount = homeMemory.rows(widgetKey);
+
+	// ----------------------------------------
 	// Queries
 	const conversations = api.agent.useGetConversations({
 		queryParams: { perPage: 6 },
+	});
+
+	// ----------------------------------------
+	// Effects
+	createEffect(() => {
+		if (conversations.isSuccess) {
+			homeMemory.rememberRows(widgetKey, conversations.data.data.length);
+		}
 	});
 
 	// ----------------------------------------
@@ -58,22 +78,16 @@ const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 											]
 												.filter(Boolean)
 												.join(" · ")}
-											thumb={
-												<span class="relative flex">
-													<AgentChatThumb />
-													<StatusIndicator
-														variant={display()?.variant ?? "neutral-subtle"}
-														label={display()?.label}
-														class={classnames(
-															"absolute -right-1 -bottom-0.5 ring-2 ring-card",
-															{
-																"animate-pulse": isRunBusy(
-																	conversation.latestRun,
-																),
-															},
-														)}
-													/>
-												</span>
+											icon={
+												<StatusIndicator
+													variant={display()?.variant ?? "neutral-subtle"}
+													label={display()?.label}
+													class={
+														isRunBusy(conversation.latestRun)
+															? "animate-pulse"
+															: undefined
+													}
+												/>
 											}
 											meta={
 												<Show
@@ -99,7 +113,7 @@ const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 			>
 				<Match when={conversations.isLoading}>
 					<ul class="flex flex-col">
-						<SkeletonListItems />
+						<SkeletonListItems count={loadingCount} />
 					</ul>
 				</Match>
 				<Match when={conversations.isError}>

@@ -21,7 +21,8 @@ const StorageWidget: Component<{ size: HomeWidgetSize }> = () => {
 	const labels = createMemo(() => {
 		if (settings.isError) return { start: T()("home.widget.storage.error") };
 		const current = storage();
-		if (!current) return undefined;
+		//* a blank label keeps its line, so the card doesn't grow when the text arrives
+		if (!current) return { start: "\u00a0" };
 		if (usage().unlimited || !current.total) {
 			return { start: T()("home.widget.storage.unlimited") };
 		}

@@ -93,20 +93,19 @@
 }
 
 @theme {
-	--font-body: "Inter", sans-serif;
+	--font-body: "Geist", "Inter", sans-serif;
 	/*
-	 * Type scale: 14px body, 12px supporting text, 11px and 10px compact labels. Tracking tightens as
-	 * size increases.
+	 * Type scale: 14px body, 12px supporting text, 11px and 10px compact labels. Geist is set tight
+	 * already, so text up to 14px keeps its own spacing and tracking only tightens above that.
 	 */
 	--text-3xs: 0.625rem;
 	--text-3xs--line-height: 0.875rem;
 	--text-2xs: 0.6875rem;
 	--text-2xs--line-height: 1rem;
-	--text-sm--letter-spacing: -0.006em;
-	--text-base--letter-spacing: -0.011em;
-	--text-lg--letter-spacing: -0.014em;
-	--text-xl--letter-spacing: -0.017em;
-	--text-2xl--letter-spacing: -0.019em;
+	--text-base--letter-spacing: -0.01em;
+	--text-lg--letter-spacing: -0.015em;
+	--text-xl--letter-spacing: -0.02em;
+	--text-2xl--letter-spacing: -0.025em;
 	--breakpoint-xs: 420px;
 	--breakpoint-3xl: 1600px;
 	--spacing-15: 15px;

@@ -54,7 +54,7 @@ interface BrickProps {
 	options: {
 		padding?: "16" | "24";
 		bleedTop?: boolean;
-		/** Runs tabs to the edges of a `group/collection-fields` parent, like page tabs. */
+		/** Runs tabs to the edges and top of a `group/collection-fields` parent, like page tabs. */
 		edgeTabs?: boolean;
 	};
 }
@@ -251,10 +251,13 @@ export const BrickBody: Component<BrickProps> = (props) => {
 												setActiveTab={setActiveTab}
 												getActiveTab={getActiveTab}
 												fieldErrors={props.fieldErrors}
-												class={classNames("col-span-12", {
-													"shadow-inner": !props.options.edgeTabs,
-													"-mt-4": props.options.bleedTop,
-													"-mx-4 mb-1 h-11 w-auto! rounded-none! border-x-0 px-4! md:-mx-6 md:mb-3 md:px-6! group-first/collection-fields:-mt-4 group-first/collection-fields:border-t-0 md:group-first/collection-fields:-mt-6":
+												class={classNames("col-span-12 mb-1", {
+													"-mx-4 -mt-2 [--tabs-inset:1rem] [--tabs-surface:var(--color-card)]":
+														props.options.padding === "16",
+													"-mx-6 [--tabs-inset:1.5rem]":
+														props.options.padding === "24",
+													"-mt-6": props.options.bleedTop,
+													"-mx-4 [--tabs-inset:1rem] md:-mx-6 md:mb-3 md:[--tabs-inset:1.5rem] group-first/collection-fields:-mt-4 md:group-first/collection-fields:-mt-6 [&_[data-tabs-item]]:h-11":
 														props.options.edgeTabs,
 												})}
 											/>

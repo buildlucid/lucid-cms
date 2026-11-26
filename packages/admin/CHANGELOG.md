@@ -19,6 +19,9 @@
 - Added a `useSiteUrl` hook, which returns your website's address.
 - Added a `checkbox` item type to `ActionMenu`.
 - `Tabs` now scroll in one row, with fades and arrows, instead of wrapping when they don't fit.
+- Added a `variant="underline"` option to `Tabs.Root`, and arrow keys now move between its tabs.
+- `Alert` blocks are now tinted callouts with a plain icon, and its `pill` appearance is now `floating`.
+- Table rows are now 48px tall, so cells with two lines of text fit without growing the row.
 
 ## v0.19.0-alpha.0
 

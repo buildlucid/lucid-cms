@@ -160,7 +160,7 @@ const DocumentDynamicCell: Component<{
 	// ----------------------------------
 	// Render
 	return (
-		<Switch fallback={<Table.Text column={props.column} text="~" />}>
+		<Switch fallback={<Table.Text column={props.column} />}>
 			<Match when={fieldData()?.type === "text" ? textValue() : undefined}>
 				{(text) => <Table.Text column={props.column} text={text()} />}
 			</Match>

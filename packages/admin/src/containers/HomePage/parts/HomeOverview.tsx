@@ -1,6 +1,13 @@
 import type { HomeWidgetPreference } from "@types";
 import classnames from "classnames";
-import { type Component, createMemo, createSignal, For, Show } from "solid-js";
+import {
+	type Component,
+	createEffect,
+	createMemo,
+	createSignal,
+	For,
+	Show,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 import Button from "@/components/Button/Button";
 import DragDrop from "@/components/DragDrop/DragDrop";
@@ -12,6 +19,7 @@ import api from "@/services/api";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
 import { type HomeLayoutItem, resolveHomeLayout } from "@/utils/home-layout";
+import homeMemory from "@/utils/home-memory";
 import HomeCustomizeBar from "./HomeCustomizeBar";
 import HomeWidgetControls from "./HomeWidgetControls";
 
@@ -45,11 +53,16 @@ const HomeOverview: Component<{
 
 	// ----------------------------------------
 	// Memos
-	const available = createMemo(() =>
-		homeWidgets.filter((widget) =>
-			widget.available({ collections: collections.data?.data }),
-		),
-	);
+	//* some widgets can't tell whether they are available until collections load. Until then, the
+	//* ones shown last time hold their place, so the grid doesn't move when collections land
+	const available = createMemo(() => {
+		const remembered = collections.isLoading ? homeMemory.widgets() : undefined;
+		return homeWidgets.filter(
+			(widget) =>
+				remembered?.includes(widget.key) ||
+				widget.available({ collections: collections.data?.data }),
+		);
+	});
 	const layout = createMemo(() => {
 		const current = draft();
 		return resolveHomeLayout(
@@ -139,6 +152,14 @@ const HomeOverview: Component<{
 	};
 
 	// ----------------------------------------
+	// Effects
+	createEffect(() => {
+		if (collections.isSuccess) {
+			homeMemory.rememberWidgets(available().map((widget) => widget.key));
+		}
+	});
+
+	// ----------------------------------------
 	// Render
 	return (
 		<div
@@ -216,7 +237,6 @@ const HomeOverview: Component<{
 														onHide={() => update(key, { hidden: true })}
 													/>
 												</Show>
-												{/* widgets size themselves with container queries on this wrapper */}
 												<div
 													class={classnames("@container grow", {
 														"pointer-events-none opacity-70": props.editing,

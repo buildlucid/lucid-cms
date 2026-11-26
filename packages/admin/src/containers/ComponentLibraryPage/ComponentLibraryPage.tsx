@@ -181,7 +181,7 @@ const ALERT_VARIANTS = valuesOf<AlertVariant>({
 const ALERT_APPEARANCES = valuesOf<AlertAppearance>({
 	block: true,
 	bar: true,
-	pill: true,
+	floating: true,
 });
 const PILL_VARIANTS = valuesOf<PillVariant>({
 	primary: true,
@@ -1982,7 +1982,7 @@ const ComponentLibraryPage: Component = () => {
 					{/* ---------------------------------------------- Tabs */}
 					<InfoRow.Root
 						title={"Tabs"}
-						description={"fullWidth, stretch, Tabs.Nav"}
+						description={"variant, fullWidth, stretch, Tabs.Nav"}
 					>
 						<InfoRow.Content title={"Default"}>
 							<Tabs.Root
@@ -2013,6 +2013,18 @@ const ComponentLibraryPage: Component = () => {
 								items={[
 									{ value: "details", label: "Details" },
 									{ value: "history", label: "History", disabled: true },
+								]}
+							/>
+						</InfoRow.Content>
+						<InfoRow.Content title={"Underline"}>
+							<Tabs.Root
+								variant="underline"
+								value={tabKey()}
+								onChange={setTabKey}
+								items={[
+									{ value: "details", label: "Details" },
+									{ value: "history", label: "History" },
+									{ value: "settings", label: "Settings" },
 								]}
 							/>
 						</InfoRow.Content>

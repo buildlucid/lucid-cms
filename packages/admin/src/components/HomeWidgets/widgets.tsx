@@ -42,40 +42,15 @@ export type HomeWidget = {
 const can = (permission: Permission) =>
 	userStore.get.hasPermission([permission]).all;
 
-//* priorities leave room for plugins to sit between built-ins
+//* what needs the user comes first, then where they work, then usage. Priorities leave room for
+//* plugins to sit between built-ins, and the default sizes pair up to fill each row
 const builtInWidgets: HomeWidget[] = [
 	{
-		key: "lucid.storage",
-		priority: 110,
-		label: () => T()("home.widget.storage.label"),
-		description: () => T()("home.widget.storage.description"),
-		size: "sm",
-		sizes: ["sm", "md"],
-		hidden: false,
-		available: () => can(Permissions.SettingsRead),
-		component: StorageWidget,
-	},
-	{
-		key: "lucid.aiCredits",
-		priority: 100,
-		label: () => T()("home.widget.ai.credits.label"),
-		description: () => T()("home.widget.ai.credits.description"),
-		size: "sm",
-		sizes: ["sm", "md"],
-		hidden: false,
-		//* credits come through the Lucid connection, so they need it live
-		available: () =>
-			can(Permissions.SettingsRead) &&
-			siteStore.get.hasAnyAiFeatureEnabled() &&
-			siteStore.get.connection?.status === "connected",
-		component: AiCreditsWidget,
-	},
-	{
 		key: "lucid.review",
-		priority: 90,
+		priority: 110,
 		label: () => T()("home.widget.review.label"),
 		description: () => T()("home.widget.review.description"),
-		size: "full",
+		size: "lg",
 		sizes: ["md", "lg", "full"],
 		hidden: false,
 		//* any collection they can read and take part in: one they publish from, request new documents in, propose changes to or review
@@ -98,6 +73,28 @@ const builtInWidgets: HomeWidget[] = [
 		component: ReviewWidget,
 	},
 	{
+		key: "lucid.notifications",
+		priority: 100,
+		label: () => T()("home.widget.notifications.label"),
+		description: () => T()("home.widget.notifications.description"),
+		size: "sm",
+		sizes: homeWidgetSizes,
+		hidden: false,
+		available: () => true,
+		component: NotificationsWidget,
+	},
+	{
+		key: "lucid.agentActivity",
+		priority: 90,
+		label: () => T()("home.widget.agent.label"),
+		description: () => T()("home.widget.agent.description"),
+		size: "md",
+		sizes: homeWidgetSizes,
+		hidden: false,
+		available: () => getAgentAccess().all.length > 0,
+		component: AgentActivityWidget,
+	},
+	{
 		key: "lucid.collections",
 		priority: 80,
 		label: () => T()("home.widget.collections.label"),
@@ -110,26 +107,30 @@ const builtInWidgets: HomeWidget[] = [
 		component: CollectionsWidget,
 	},
 	{
-		key: "lucid.notifications",
+		key: "lucid.storage",
 		priority: 70,
-		label: () => T()("home.widget.notifications.label"),
-		description: () => T()("home.widget.notifications.description"),
+		label: () => T()("home.widget.storage.label"),
+		description: () => T()("home.widget.storage.description"),
 		size: "md",
-		sizes: homeWidgetSizes,
+		sizes: ["sm", "md"],
 		hidden: false,
-		available: () => true,
-		component: NotificationsWidget,
+		available: () => can(Permissions.SettingsRead),
+		component: StorageWidget,
 	},
 	{
-		key: "lucid.agentActivity",
+		key: "lucid.aiCredits",
 		priority: 60,
-		label: () => T()("home.widget.agent.label"),
-		description: () => T()("home.widget.agent.description"),
-		size: "full",
-		sizes: homeWidgetSizes,
+		label: () => T()("home.widget.ai.credits.label"),
+		description: () => T()("home.widget.ai.credits.description"),
+		size: "md",
+		sizes: ["sm", "md"],
 		hidden: false,
-		available: () => getAgentAccess().all.length > 0,
-		component: AgentActivityWidget,
+		//* credits come through the Lucid connection, so they need it live
+		available: () =>
+			can(Permissions.SettingsRead) &&
+			siteStore.get.hasAnyAiFeatureEnabled() &&
+			siteStore.get.connection?.status === "connected",
+		component: AiCreditsWidget,
 	},
 ];
 

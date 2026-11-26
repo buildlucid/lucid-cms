@@ -976,7 +976,7 @@ const DocumentEditorPage: Component<{
 												{(holder) => (
 													<Alert
 														variant="warning"
-														appearance="pill"
+														appearance="floating"
 														class="pointer-events-auto"
 													>
 														{holder().self
@@ -989,7 +989,7 @@ const DocumentEditorPage: Component<{
 																})}
 														<button
 															type="button"
-															class="ml-3 rounded-sm font-medium text-warning-foreground underline underline-offset-2 decoration-warning-foreground/50 hover:text-warning-foreground hover:decoration-warning-foreground focus-ring"
+															class="ml-3 rounded-sm font-medium text-title underline underline-offset-2 decoration-title/40 hover:decoration-title focus-ring"
 															disabled={editors.takingOver()}
 															aria-busy={editors.takingOver()}
 															onClick={() => void editors.takeOver()}
@@ -1004,7 +1004,7 @@ const DocumentEditorPage: Component<{
 											<Show when={uiState.collectionNeedsMigrating()}>
 												<Alert
 													variant="warning"
-													appearance="pill"
+													appearance="floating"
 													class="pointer-events-auto"
 												>
 													{T()("collections.migrations.required.message")}

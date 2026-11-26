@@ -10,6 +10,8 @@ const NotificationList: Component<{
 	notifications: Notification[] | undefined;
 	loading: boolean;
 	error: boolean;
+	/** How many rows to sketch while loading, such as the number shown last time. @default 3 */
+	loadingCount?: number;
 	/** @default "card" */
 	surface?: "card" | "popover";
 	onArchive: (_id: number) => void;
@@ -49,7 +51,7 @@ const NotificationList: Component<{
 		>
 			<Match when={props.loading}>
 				<ul class="flex flex-col">
-					<SkeletonListItems />
+					<SkeletonListItems lines={2} count={props.loadingCount} />
 				</ul>
 			</Match>
 			<Match when={props.error}>

@@ -4,9 +4,7 @@ import {
 	TbOutlineBell,
 	TbOutlineCalendar,
 	TbOutlineChecks,
-	TbOutlineCircleCheck,
 	TbOutlineTag,
-	TbOutlineUser,
 } from "solid-icons/tb";
 import {
 	type Component,
@@ -271,21 +269,9 @@ const NotificationsPage: Component = () => {
 								minWidth: 320,
 							},
 							{
-								label: T()("common.status"),
-								key: "status",
-								icon: <TbOutlineCircleCheck />,
-								minWidth: 140,
-							},
-							{
 								label: T()("notifications.category"),
 								key: "category",
 								icon: <TbOutlineTag />,
-								minWidth: 140,
-							},
-							{
-								label: T()("common.from"),
-								key: "actor",
-								icon: <TbOutlineUser />,
 								minWidth: 160,
 							},
 							{

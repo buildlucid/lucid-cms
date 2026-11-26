@@ -1,13 +1,15 @@
 import classNames from "classnames";
 import { TbOutlineChevronLeft, TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
+import type { TabsVariant } from "../tabsClasses";
 
 /**
- * Scrolls overflowing tabs over an edge fade. Excluded from tab order because tabs support
- * keyboard navigation.
+ * Scrolls overflowing tabs. The edges fade into the track or `--tabs-surface`.
+ * Arrow navigation keeps the scroll button out of the tab order.
  */
 export const TabsScrollButton: Component<{
 	edge: "start" | "end";
+	variant: TabsVariant;
 	onClick: () => void;
 }> = (props) => {
 	// ----------------------------------------
@@ -16,10 +18,21 @@ export const TabsScrollButton: Component<{
 		<div
 			aria-hidden="true"
 			class={classNames(
-				"pointer-events-none absolute inset-y-1 z-20 flex w-12 items-center from-card from-45% to-transparent",
+				"pointer-events-none absolute z-20 flex items-center from-45% to-transparent",
 				props.edge === "start"
-					? "inset-s-1 justify-start rounded-s-sm bg-linear-to-r rtl:bg-linear-to-l"
-					: "inset-e-1 justify-end rounded-e-sm bg-linear-to-l rtl:bg-linear-to-r",
+					? "justify-start bg-linear-to-r rtl:bg-linear-to-l"
+					: "justify-end bg-linear-to-l rtl:bg-linear-to-r",
+				props.variant === "segmented"
+					? [
+							"inset-y-1 w-12 from-card",
+							props.edge === "start"
+								? "inset-s-1 rounded-s-sm"
+								: "inset-e-1 rounded-e-sm",
+						]
+					: [
+							"inset-y-0 w-[calc(3rem_+_var(--tabs-inset,0px))] from-[var(--tabs-surface,var(--color-background))] px-[max(0px,calc(var(--tabs-inset,0px)_-_0.25rem))]",
+							props.edge === "start" ? "inset-s-0" : "inset-e-0",
+						],
 			)}
 		>
 			<button

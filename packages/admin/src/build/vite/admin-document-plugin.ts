@@ -29,8 +29,8 @@ const iconKeys = ["ico", "svg", "appleTouch"] as const satisfies ReadonlyArray<
 	keyof AdminDocumentIcons
 >;
 
-/** Preloads the Latin files of first-screen font weights to prevent fallback-font layout shifts. */
-const preloadedFonts = /\/inter-(regular|medium|semibold)-latin-[^/]+\.woff2$/;
+/** Preloads the Latin file of the interface font, which holds every weight, to prevent fallback-font layout shifts. */
+const preloadedFonts = /\/geist-latin-[^/]+\.woff2$/;
 
 /** Collects the chunks an entry loads statically, so the document can preload them and link their CSS. */
 const collectStaticChunks = (

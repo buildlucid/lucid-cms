@@ -1,4 +1,5 @@
 import type { Notification } from "@types";
+import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBell,
@@ -12,8 +13,9 @@ import {
 import type { Component } from "solid-js";
 import { Dynamic } from "solid-js/web";
 
-export interface NotificationThumbProps {
+export interface NotificationIconProps {
 	notification: Notification;
+	class?: string;
 }
 
 const categoryIcons: Record<string, IconTypes> = {
@@ -25,22 +27,20 @@ const categoryIcons: Record<string, IconTypes> = {
 	lucid: TbOutlineSpeakerphone,
 };
 
-const NotificationThumb: Component<NotificationThumbProps> = (props) => {
+/** The plain icon for a notification's category, with a bell for categories plugins add. */
+const NotificationIcon: Component<NotificationIconProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<span
-			class="flex h-9 w-7 shrink-0 items-center justify-center rounded-sm border border-border bg-input text-muted shadow-raised"
+		<Dynamic
+			component={
+				categoryIcons[props.notification.category.key] ?? TbOutlineBell
+			}
+			size={14}
+			class={classnames("shrink-0", props.class)}
 			aria-hidden="true"
-		>
-			<Dynamic
-				component={
-					categoryIcons[props.notification.category.key] ?? TbOutlineBell
-				}
-				size={10}
-			/>
-		</span>
+		/>
 	);
 };
 
-export default NotificationThumb;
+export default NotificationIcon;

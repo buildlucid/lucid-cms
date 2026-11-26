@@ -2,7 +2,6 @@ import type { Refs } from "@types";
 import { type Component, createMemo, Show } from "solid-js";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
 import Table from "@/components/Table/Table";
-import T from "@/translations";
 import {
 	findDocumentAgentRef,
 	findDocumentUserRef,
@@ -29,7 +28,7 @@ const DocumentAuthorCell: Component<{
 				when={user() || agent()}
 				fallback={
 					<span class="text-sm text-body">
-						{props.userId ? `#${props.userId}` : T()("common.none")}
+						{props.userId ? `#${props.userId}` : "-"}
 					</span>
 				}
 			>

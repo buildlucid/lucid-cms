@@ -17,11 +17,14 @@ import {
 	tabsListClasses,
 	tabsRootClasses,
 	tabsScrollerClasses,
+	type TabsVariant,
 } from "../tabsClasses";
 import { TabsScrollButton } from "./TabsScrollButton";
 
 //* the scroll buttons' fade, which a tab scrolled into view keeps clear of
 const SCROLL_FADE_WIDTH = 48;
+/** The thickness of the line under the current tab of an underline row. */
+const UNDERLINE_HEIGHT = 2;
 
 export interface TabsItem {
 	value: string;
@@ -41,13 +44,19 @@ export interface TabsRootProps {
 	/** Defaults to the first tab. */
 	value?: string;
 	onChange?: (_value: string) => void;
+	/**
+	 * `underline` suits tabs that section the content below them, as its labels line up with that
+	 * content. It always fills its row.
+	 * @default "segmented"
+	 */
+	variant?: TabsVariant;
 	fullWidth?: boolean;
 	/** Makes each tab the same width. Implies `fullWidth`. */
 	stretch?: boolean;
 	class?: string;
 }
 
-/** Tabs for switching between views. */
+/** Tabs for switching between views. Arrow keys move between them. */
 export const TabsRoot: Component<TabsRootProps> = (props) => {
 	// ----------------------------------------
 	// State
@@ -71,6 +80,8 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
+	const variant = createMemo(() => props.variant ?? "segmented");
+	const underline = createMemo(() => variant() === "underline");
 	const stretch = createMemo(() => props.stretch === true);
 	const fill = createMemo(() => props.fullWidth === true || stretch());
 	const items = createMemo(() => props.items.filter((i) => i.show !== false));
@@ -83,7 +94,11 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		}
 		return items()[0]?.value;
 	});
-	const targetKey = createMemo(() => hoveredKey() ?? activeKey());
+	//* the thumb follows the pointer, while an underline stays on the current tab
+	const targetKey = createMemo(() =>
+		underline() ? activeKey() : (hoveredKey() ?? activeKey()),
+	);
+
 	const itemSignature = createMemo(() =>
 		items()
 			.map((item) => item.value)
@@ -110,11 +125,12 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		const itemRect = item.getBoundingClientRect();
 		if (scrollerRect.width === 0 || itemRect.width === 0) return false;
 
+		const height = underline() ? UNDERLINE_HEIGHT : itemRect.height;
 		setIndicatorStyle({
-			height: itemRect.height,
+			height,
 			width: itemRect.width,
 			x: itemRect.left - scrollerRect.left + scrollerRef.scrollLeft,
-			y: itemRect.top - scrollerRect.top,
+			y: itemRect.bottom - scrollerRect.top - height,
 		});
 		return true;
 	};
@@ -169,21 +185,45 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 
 		scrollerRef.scrollBy({ left, behavior: instant ? "instant" : undefined });
 	};
+	const isRtl = () => getComputedStyle(scrollerRef).direction === "rtl";
 	const scrollPage = (edge: "start" | "end") => {
 		const towardsStart = edge === "start";
-		const rtl = getComputedStyle(scrollerRef).direction === "rtl";
 		const distance = scrollerRef.clientWidth * 0.75;
 		scrollerRef.scrollBy({
-			left: towardsStart !== rtl ? -distance : distance,
+			left: towardsStart !== isRtl() ? -distance : distance,
 		});
 	};
 	const handleEnter = (key: string) => {
+		if (underline()) return;
 		setHoveredKey(key);
 		scheduleIndicatorUpdate(key);
 	};
 	const handleLeave = () => {
+		if (underline()) return;
 		setHoveredKey(undefined);
 		scheduleIndicatorUpdate(activeKey());
+	};
+	//* arrow keys select the next tab, wrapping round, as tabs do
+	const moveFocus = (event: KeyboardEvent, value: string) => {
+		const enabled = items().filter((item) => !item.disabled);
+		const index = enabled.findIndex((item) => item.value === value);
+		const count = enabled.length;
+		if (index === -1) return;
+
+		const forward = isRtl() ? "ArrowLeft" : "ArrowRight";
+		const backward = isRtl() ? "ArrowRight" : "ArrowLeft";
+		const next = {
+			[forward]: (index + 1) % count,
+			[backward]: (index - 1 + count) % count,
+			Home: 0,
+			End: count - 1,
+		}[event.key];
+		const item = next === undefined ? undefined : enabled[next];
+		if (!item) return;
+
+		event.preventDefault();
+		handleSelect(item);
+		itemRefs.get(item.value)?.focus();
 	};
 	const handleSelect = (item: TabsItem) => {
 		if (item.disabled) return;
@@ -226,17 +266,22 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		<div
 			ref={containerRef}
 			data-tabs
-			class={tabsRootClasses(fill(), props.class)}
+			data-tabs-variant={variant()}
+			class={tabsRootClasses(variant(), fill(), props.class)}
 		>
 			<div
 				ref={scrollerRef}
 				data-tabs-scroller
-				class={tabsScrollerClasses}
+				class={tabsScrollerClasses(variant())}
 				onScroll={updateScrollEdges}
 			>
 				<span
 					data-tabs-indicator
-					class={tabsIndicatorClasses(isReady(), hoveredKey() !== undefined)}
+					class={tabsIndicatorClasses(
+						variant(),
+						isReady(),
+						hoveredKey() !== undefined,
+					)}
 					style={{
 						height: `${indicatorStyle().height}px`,
 						transform: `translate3d(${indicatorStyle().x}px, ${indicatorStyle().y}px, 0)`,
@@ -246,7 +291,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 				/>
 				<ul
 					data-tabs-list
-					class={tabsListClasses(stretch())}
+					class={tabsListClasses(variant(), stretch())}
 					onMouseLeave={handleLeave}
 					role={isNavigation() ? undefined : "tablist"}
 				>
@@ -254,6 +299,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 						{(item) => {
 							const itemClass = () =>
 								tabsItemClasses(
+									variant(),
 									stretch(),
 									targetKey() === item.value,
 									item.class,
@@ -278,8 +324,10 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 													scrollToItem(item.value);
 												}}
 												onBlur={handleLeave}
+												onKeyDown={(event) => moveFocus(event, item.value)}
 												role="tab"
 												aria-selected={activeKey() === item.value}
+												tabIndex={activeKey() === item.value ? 0 : -1}
 											>
 												{item.label}
 											</button>
@@ -315,10 +363,18 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 				</ul>
 			</div>
 			<Show when={canScrollStart()}>
-				<TabsScrollButton edge="start" onClick={() => scrollPage("start")} />
+				<TabsScrollButton
+					edge="start"
+					variant={variant()}
+					onClick={() => scrollPage("start")}
+				/>
 			</Show>
 			<Show when={canScrollEnd()}>
-				<TabsScrollButton edge="end" onClick={() => scrollPage("end")} />
+				<TabsScrollButton
+					edge="end"
+					variant={variant()}
+					onClick={() => scrollPage("end")}
+				/>
 			</Show>
 		</div>
 	);

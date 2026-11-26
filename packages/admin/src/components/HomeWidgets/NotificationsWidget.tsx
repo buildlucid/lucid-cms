@@ -1,4 +1,4 @@
-import { type Component, createMemo } from "solid-js";
+import { type Component, createEffect, createMemo } from "solid-js";
 import ArchiveNotificationModal from "@/components/ArchiveNotificationModal/ArchiveNotificationModal";
 import HomeCard from "@/components/HomeCard/HomeCard";
 import type { HomeWidgetSize } from "@/components/HomeWidgets/types";
@@ -6,12 +6,16 @@ import NotificationList from "@/components/NotificationList/NotificationList";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import api from "@/services/api";
 import T from "@/translations";
+import homeMemory from "@/utils/home-memory";
 import { getNotificationsListKey } from "@/utils/notifications";
+
+const widgetKey = "lucid.notifications";
 
 const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// State & Hooks
 	const rowTarget = useRowTarget({ triggers: { archive: false } });
+	const loadingCount = homeMemory.rows(widgetKey);
 
 	// ----------------------------------------
 	// Queries & Mutations
@@ -47,6 +51,14 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	});
 
 	// ----------------------------------------
+	// Effects
+	createEffect(() => {
+		if (attention.isSuccess && unread.isSuccess) {
+			homeMemory.rememberRows(widgetKey, notifications().length);
+		}
+	});
+
+	// ----------------------------------------
 	// Render
 	return (
 		<HomeCard
@@ -57,6 +69,7 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 			<NotificationList
 				notifications={notifications()}
 				loading={loading()}
+				loadingCount={loadingCount}
 				error={error()}
 				onArchive={(id) => {
 					rowTarget.setTargetId(id);

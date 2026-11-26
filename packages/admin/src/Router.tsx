@@ -24,6 +24,7 @@ import userStore from "@/store/userStore/userStore";
 import { getDeploysViewRequirement } from "@/utils/deploys";
 import helpers from "@/utils/helpers";
 import lazyPage from "@/utils/lazy-page";
+import preloadDocumentListSlots from "@/utils/preload-document-list-slots";
 import preloadDocumentSlots from "@/utils/preload-document-slots";
 import PermissionSomeGuard from "./guards/PermissionSomeGuard/PermissionSomeGuard";
 
@@ -135,9 +136,13 @@ const AccountRoute = lazyPage(
 const OAuthConsentRoute = lazyPage(
 	() => import("@/containers/OAuthConsentPage/OAuthConsentPage"),
 );
-const CollectionsDocumentsListRoute = lazyPage(
-	() => import("@/containers/DocumentsPage/DocumentsPage"),
-);
+const CollectionsDocumentsListRoute = lazyPage(async () => {
+	const [page] = await Promise.all([
+		import("@/containers/DocumentsPage/DocumentsPage"),
+		preloadDocumentListSlots(),
+	]);
+	return page;
+});
 const CollectionDocumentPageBuilderRoute = lazyPage(async () => {
 	const [page] = await Promise.all([
 		import("@/containers/DocumentEditorPage/DocumentEditorPage"),

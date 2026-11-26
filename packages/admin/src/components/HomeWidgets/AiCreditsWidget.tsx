@@ -23,7 +23,8 @@ const AiCreditsWidget: Component<{ size: HomeWidgetSize }> = () => {
 	const data = createMemo(() => credits.data?.data);
 	const percent = createMemo(() => getCreditsPercentUsed(data()?.allowance));
 	const labels = createMemo(() => {
-		if (credits.isLoading) return undefined;
+		//* a blank label keeps its line, so the card doesn't grow when the text arrives
+		if (credits.isLoading) return { start: "\u00a0" };
 		if (credits.isError) return { start: T()("home.widget.ai.credits.error") };
 
 		const allowance = data()?.allowance;

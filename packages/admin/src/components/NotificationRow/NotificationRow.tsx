@@ -9,7 +9,7 @@ import {
 import { type Component, createMemo, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import Button from "@/components/Button/Button";
-import NotificationThumb from "@/components/NotificationThumb/NotificationThumb";
+import NotificationIcon from "@/components/NotificationIcon/NotificationIcon";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import type { Params as UpdateNotificationsParams } from "@/services/api/notifications/useUpdateMultiple";
 import T from "@/translations";
@@ -64,9 +64,11 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 				rel={external() ? "noopener noreferrer" : undefined}
 				type={props.notification.href ? undefined : "button"}
 				onClick={openNotification}
-				class="flex min-w-0 grow items-center gap-3 rounded-md px-2 py-2 text-start transition-colors hover:bg-card-hover focus-ring-inset"
+				class="flex min-w-0 grow items-center gap-2.5 rounded-md px-2 py-2 text-start transition-colors hover:bg-card-hover focus-ring-inset"
 			>
-				<NotificationThumb notification={props.notification} />
+				<span class="flex w-4 shrink-0 justify-center text-muted">
+					<NotificationIcon notification={props.notification} />
+				</span>
 				<span class="flex min-w-0 grow flex-col">
 					<span class="flex h-5 items-center gap-3">
 						<span

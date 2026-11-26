@@ -5,12 +5,10 @@ import { Dynamic } from "solid-js/web";
 
 export interface HomeCardItemProps {
 	title: string;
-	/** A second, quieter line under the title. */
+	/** Quieter text after the title, which is cut short first when the row runs out of room. */
 	description?: string;
-	/** A small icon before the text. */
+	/** A small visual before the text, such as an icon or a status dot. */
 	icon?: JSXElement;
-	/** A larger visual before the text that replaces `icon`. */
-	thumb?: JSXElement;
 	/** Shown at the end of the row, such as a time or status. */
 	meta?: JSXElement;
 	/** Renders a link when set, or a button otherwise. */
@@ -20,7 +18,7 @@ export interface HomeCardItemProps {
 }
 
 /**
- * A HomeCard list row with a title and optional description, visual and trailing detail.
+ * A one-line HomeCard list row with a title and optional description, leading visual and trailing detail.
  *
  * @example
  * ```tsx
@@ -50,30 +48,23 @@ const HomeCardItem: Component<HomeCardItemProps> = (props) => {
 			type={props.href ? undefined : "button"}
 			onClick={props.onClick}
 			class={classnames(
-				"group flex w-full min-w-0 items-center gap-3 rounded-md px-2 py-2 text-start transition-colors hover:bg-card-hover focus-ring",
+				"group flex h-9 w-full min-w-0 items-center gap-2.5 rounded-md px-2 text-start transition-colors hover:bg-card-hover focus-ring",
 				props.class,
 			)}
 		>
-			<Show
-				when={props.thumb}
-				fallback={
-					<Show when={props.icon}>
-						<span class="flex h-5 w-4 shrink-0 items-center justify-center self-start text-icon transition-colors group-hover:text-title">
-							{props.icon}
-						</span>
-					</Show>
-				}
-			>
-				<span class="flex shrink-0">{props.thumb}</span>
+			<Show when={props.icon}>
+				<span class="flex w-4 shrink-0 items-center justify-center text-icon transition-colors group-hover:text-title">
+					{props.icon}
+				</span>
 			</Show>
-			<span class="flex min-w-0 grow flex-col">
-				<span class="truncate text-sm text-title">{props.title}</span>
+			<span class="min-w-0 flex-1 truncate text-sm text-title">
+				{props.title}
 				<Show when={props.description}>
-					<span class="truncate text-xs text-muted">{props.description}</span>
+					<span class="ms-2 text-xs text-muted">{props.description}</span>
 				</Show>
 			</span>
 			<Show when={props.meta}>
-				<span class="flex h-5 shrink-0 items-center self-start text-xs text-muted">
+				<span class="flex shrink-0 items-center text-xs text-muted">
 					{props.meta}
 				</span>
 			</Show>
