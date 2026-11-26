@@ -33,5 +33,6 @@
 			"@lucidcms/admin/services": ["./src/exports/services.ts"],
 			"@lucidcms/admin/utils": ["./src/exports/utils.ts"]
 		}
-	}
+	},
+	"exclude": ["./dist", "./node_modules", "./.turbo"]
 }

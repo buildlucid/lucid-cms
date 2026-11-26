@@ -2,7 +2,8 @@
 	"private": true,
 	"scripts": {
 		"start": "turbo run start",
-		"build": "turbo run build",
+		"build": "turbo run build typecheck",
+		"typecheck": "turbo run typecheck",
 		"dev:full": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/admin --filter=@lucidcms/core",
 		"dev:core": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/core",
 		"dev:cms": "turbo dev --filter=@lucidcms/node-playground --filter=@lucidcms/admin",

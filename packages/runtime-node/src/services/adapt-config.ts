@@ -11,6 +11,9 @@ import type {
 	LucidConfigDefinitionMeta,
 	RuntimeAdaptConfig,
 } from "@lucidcms/core/types";
+import { compress } from "hono/compress";
+
+const COMPRESSED_CONTENT_TYPE = /^\s*(?:application\/json|text\/html)\b/i;
 
 /** Returns a config definition with runtime-specific setup. The original project configure callback still runs last. */
 const adaptConfig: RuntimeAdaptConfig = (
@@ -40,11 +43,20 @@ const adaptConfig: RuntimeAdaptConfig = (
 			}
 
 			draft.http.extensions.push({
+				name: "runtime-node:compression",
+				phase: "beforeMiddleware",
+				register: (app) => {
+					// Compress JSON and HTML on demand. Media keeps strong ETags.
+					app.use(compress({ contentTypeFilter: COMPRESSED_CONTENT_TYPE }));
+				},
+			});
+			draft.http.extensions.push({
 				name: "runtime-node:static-assets",
 				phase: "afterSetup",
 				register: async (app, config) => {
 					const paths = getBuildPaths(config);
 					const servePublicAssets = serveStatic({
+						precompressed: true,
 						rewriteRequestPath: (path) => {
 							const relativeClientDist = relative(
 								process.cwd(),

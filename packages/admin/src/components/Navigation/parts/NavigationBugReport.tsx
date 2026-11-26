@@ -1,5 +1,5 @@
 import { TbOutlineBug } from "solid-icons/tb";
-import { type Component, createMemo, createSignal } from "solid-js";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import siteStore from "@/store/siteStore/siteStore";
 import T from "@/translations";
@@ -23,6 +23,8 @@ export const NavigationBugReport: Component = () => {
 	const label = createMemo(() =>
 		T()(connected() ? "bug.report.open" : "bug.report.unavailable"),
 	);
+	//* Mount on first open and keep mounted for the closing animation.
+	const opened = createMemo((was: boolean) => was || open(), false);
 
 	// ----------------------------------------
 	// Render
@@ -38,7 +40,9 @@ export const NavigationBugReport: Component = () => {
 			>
 				<TbOutlineBug class="size-3.5" />
 			</Tooltip>
-			<BugReportModal open={open()} onOpenChange={setOpen} />
+			<Show when={opened()}>
+				<BugReportModal open={open()} onOpenChange={setOpen} />
+			</Show>
 		</>
 	);
 };

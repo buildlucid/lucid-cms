@@ -41,7 +41,8 @@
 		"host": "./dist/cli.mjs"
 	},
 	"scripts": {
-		"build": "tsc && tsdown",
+		"build": "tsdown",
+		"typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
 		"dev": "tsdown --watch"
 	},
 	"files": [

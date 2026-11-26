@@ -18,6 +18,7 @@ import { AgentSessionProvider } from "@/hooks/useAgentSession/useAgentSession";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
 import api from "@/services/api";
+import aiModalsStore from "@/store/aiModalsStore/aiModalsStore";
 import navigationStore from "@/store/navigationStore/navigationStore";
 import siteStore from "@/store/siteStore/siteStore";
 import lazyPage, { LazyPageFallback } from "@/utils/lazy-page";
@@ -66,6 +67,15 @@ const NavigationShell: Component<{
 	const isSuccess = createMemo(() => {
 		return locales.isSuccess && connection.isSuccess && settings.isSuccess;
 	});
+	//* Mount AI modals on first open and keep them mounted for close animations.
+	const altGenerationOpened = createMemo(
+		(was: boolean) => was || aiModalsStore.isOpen("mediaAltGeneration"),
+		false,
+	);
+	const generationOpened = createMemo(
+		(was: boolean) => was || aiModalsStore.isOpen("mediaGeneration"),
+		false,
+	);
 
 	// ------------------------------------------------------
 	// Effects
@@ -151,9 +161,12 @@ const NavigationShell: Component<{
 					</main>
 					<Show when={isSuccess() && synced()}>
 						<AgentPanel />
-						{/* Keep one shared instance of each AI modal for pages and the composer. */}
-						<MediaAltGenerationModal />
-						<MediaGenerationModal />
+						<Show when={altGenerationOpened()}>
+							<MediaAltGenerationModal />
+						</Show>
+						<Show when={generationOpened()}>
+							<MediaGenerationModal />
+						</Show>
 						<ShortcutsModal />
 						<ShortcutFeedback />
 					</Show>

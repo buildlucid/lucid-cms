@@ -8,7 +8,6 @@ import {
 	Switch,
 } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
-import AgentHome from "@/components/AgentHome/AgentHome";
 import ErrorState from "@/components/ErrorState/ErrorState";
 import Link from "@/components/Link/Link";
 import PageLayout from "@/components/PageLayout/PageLayout";
@@ -17,8 +16,11 @@ import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { getGreeting } from "@/utils/greeting";
 import { canUseAskView, getHomeView } from "@/utils/home-view";
+import lazyPage, { LazyPageFallback } from "@/utils/lazy-page";
 import HomeOverview from "./parts/HomeOverview";
 import HomeViewSwitch from "./parts/HomeViewSwitch";
+
+const AgentHome = lazyPage(() => import("@/components/AgentHome/AgentHome"));
 
 /**
  * The admin's landing page. Ask opens on the agent's chat box, Overview on a
@@ -47,11 +49,12 @@ const HomePage: Component = () => {
 				<PageLayout.Root>
 					<PageLayout.Body padding="md" class="blur-background">
 						<div data-home-view="ask" class="flex grow flex-col">
-							{/* Pulls up to the Overview header's md:pt-5 so the switch doesn't jump between views */}
 							<div class="flex justify-end md:-mt-1">
 								<HomeViewSwitch />
 							</div>
-							<AgentHome />
+							<LazyPageFallback.Provider value={() => null}>
+								<AgentHome />
+							</LazyPageFallback.Provider>
 						</div>
 					</PageLayout.Body>
 				</PageLayout.Root>

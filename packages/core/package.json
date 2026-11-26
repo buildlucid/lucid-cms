@@ -41,7 +41,8 @@
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"build": "NODE_OPTIONS=--max-old-space-size=4096 tsc && tsdown",
+		"build": "NODE_OPTIONS=--max-old-space-size=4096 tsdown",
+		"typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
 		"dev": "tsdown --watch --no-clean"
 	},
 	"files": [

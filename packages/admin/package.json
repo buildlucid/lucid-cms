@@ -42,7 +42,8 @@
 		}
 	},
 	"scripts": {
-		"build": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit && tsdown",
+		"build": "NODE_OPTIONS=--max-old-space-size=4096 tsdown",
+		"typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
 		"dev": "tsdown --watch"
 	},
 	"author": "Build Lucid Ltd",

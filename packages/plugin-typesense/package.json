@@ -22,7 +22,8 @@
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"build": "tsc && tsdown",
+		"build": "tsdown",
+		"typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
 		"dev": "tsdown --watch",
 		"test:types": "tsc -p tests/tsconfig.json"
 	},

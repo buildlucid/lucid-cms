@@ -27,6 +27,10 @@
 			"dependsOn": ["^build", "@lucidcms/email-templates#build"],
 			"outputs": []
 		},
+		"typecheck": {
+			"dependsOn": ["^build"],
+			"cache": false
+		},
 		"check": {},
 		"dev": {
 			"cache": false,

@@ -20,8 +20,14 @@ import TableRegistry from "./table/registry.js";
 export type LucidDatabaseOptions = {
 	client: KyselyDB;
 	adapter: DatabaseAdapter;
-	tables?: readonly TableDefinition[];
-};
+} & (
+	| { tables?: readonly TableDefinition[]; registry?: never }
+	| {
+			/** An existing registry to share, so clients for new connections skip resolving every table again. */
+			registry: TableRegistry;
+			tables?: never;
+	  }
+);
 
 type QueryOptions = Omit<QueryExecutionOptions, "method">;
 
@@ -46,7 +52,6 @@ export default class LucidDatabase {
 	private constructor(
 		options: LucidDatabaseOptions,
 		internals?: {
-			registry: TableRegistry;
 			pluginsApplied: boolean;
 			opener?: LucidDatabase;
 		},
@@ -54,7 +59,7 @@ export default class LucidDatabase {
 		this.opener = internals?.opener;
 		this.adapter = options.adapter;
 		this.tables =
-			internals?.registry ?? new TableRegistry(options.adapter, options.tables);
+			options.registry ?? new TableRegistry(options.adapter, options.tables);
 		this.fn = new LucidDatabaseFunctions(options.adapter);
 		this.kysely = internals?.pluginsApplied
 			? options.client
@@ -103,33 +108,28 @@ export default class LucidDatabase {
 	}
 	/** Rebinds a raw Kysely client and installs Lucid's query plugin. */
 	withKysely(client: KyselyDB): LucidDatabase {
-		return new LucidDatabase(
-			{ client, adapter: this.adapter },
-			{
-				registry: this.tables,
-				pluginsApplied: false,
-			},
-		);
+		return new LucidDatabase({
+			client,
+			adapter: this.adapter,
+			registry: this.tables,
+		});
 	}
 	/** Adds a Kysely plugin to a copy of this client, such as one that counts the queries a request runs. */
 	withPlugin(plugin: KyselyPlugin): LucidDatabase {
 		return new LucidDatabase(
-			{ client: this.kysely.withPlugin(plugin), adapter: this.adapter },
 			{
+				client: this.kysely.withPlugin(plugin),
+				adapter: this.adapter,
 				registry: this.tables,
-				pluginsApplied: true,
 			},
+			{ pluginsApplied: true },
 		);
 	}
 	/** Rebinds a transaction created by this database's codec-aware client. */
 	withTransaction(client: KyselyDB): LucidDatabase {
 		return new LucidDatabase(
-			{ client, adapter: this.adapter },
-			{
-				registry: this.tables,
-				pluginsApplied: true,
-				opener: this,
-			},
+			{ client, adapter: this.adapter, registry: this.tables },
+			{ pluginsApplied: true, opener: this },
 		);
 	}
 	/**
@@ -221,12 +221,8 @@ export default class LucidDatabase {
 	 */
 	withOwnCallbacks(): LucidDatabase {
 		return new LucidDatabase(
-			{ client: this.kysely, adapter: this.adapter },
-			{
-				registry: this.tables,
-				pluginsApplied: true,
-				opener: this,
-			},
+			{ client: this.kysely, adapter: this.adapter, registry: this.tables },
+			{ pluginsApplied: true, opener: this },
 		);
 	}
 	/**

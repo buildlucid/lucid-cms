@@ -3,13 +3,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { getRequestListener } from "@hono/node-server";
 import { buildModuleId, hostedModuleId } from "@lucidcms/core/build";
-import { LucidError, logger } from "@lucidcms/core/runtime";
+import { getBuildPaths, LucidError, logger } from "@lucidcms/core/runtime";
 import type { LucidBuild } from "@lucidcms/core/types";
 import type { RuntimeViteIntegration } from "@lucidcms/core/vite";
 import { type Connect, isRunnableDevEnvironment } from "vite";
 import constants from "./constants.js";
 import { createRequestHandler, type NodeRequestHandler } from "./handler.js";
 import createNodeJobScheduler from "./services/create-node-job-scheduler.js";
+import precompressAssets from "./services/precompress-assets.js";
 import type { NodeRuntimeAdapter } from "./types.js";
 
 const serverEntryId = "virtual:lucid/node-server";
@@ -188,6 +189,15 @@ const nodeVite: RuntimeViteIntegration<NodeRuntimeAdapter> = {
 					const current = await previewHandler?.catch(() => undefined);
 					previewHandler = undefined;
 					await current?.destroy();
+				},
+			},
+			{
+				name: "lucid:runtime-node-precompress",
+				// Wait for both admin and site assets before compressing.
+				buildApp: {
+					order: "post",
+					handler: () =>
+						precompressAssets(getBuildPaths(project.config).publicDist),
 				},
 			},
 		];

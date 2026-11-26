@@ -8,7 +8,9 @@ import type {
 } from "../../utils/services/types.js";
 import { resolveConfigDefinition } from "../config/resolve-config-definition.js";
 import type LucidDatabase from "../db/client/lucid-database.js";
+import type TableRegistry from "../db/client/table/registry.js";
 import createLucidDatabase from "../db/create-lucid-database.js";
+import createLucidTableRegistry from "../db/create-lucid-table-registry.js";
 import type { DatabaseConnection } from "../db/types.js";
 import createApp from "../http/app.js";
 import type { HttpExtension } from "../http/types.js";
@@ -195,12 +197,28 @@ const createLucidHost = async (
 
 	let runtimeDatabasePromise: Promise<DatabaseConnection> | undefined;
 	let runtimeLucidDatabasePromise: Promise<LucidDatabase> | undefined;
+	let tableRegistry: TableRegistry | undefined;
 	let destroyed = false;
 	let destroyPromise: Promise<void> | undefined;
 	const activeInvocations = new Set<LucidInvocation>();
 
 	const createDatabase = (env?: EnvironmentVariables) =>
 		resolved.config.db.connect(env ?? {});
+
+	//* Share table metadata across per-request connections.
+	const bindLucidDatabase = (database: DatabaseConnection) => {
+		tableRegistry ??= createLucidTableRegistry({
+			adapter: resolved.config.db,
+			collections: resolved.config.collections,
+			tables: resolved.config.tables,
+		});
+
+		return createLucidDatabase({
+			client: database.client,
+			adapter: resolved.config.db,
+			registry: tableRegistry,
+		});
+	};
 
 	const getRuntimeDatabase = () => {
 		if (!runtimeDatabasePromise) {
@@ -218,14 +236,7 @@ const createLucidHost = async (
 	const getRuntimeLucidDatabase = () => {
 		if (!runtimeLucidDatabasePromise) {
 			runtimeLucidDatabasePromise = getRuntimeDatabase()
-				.then((database) =>
-					createLucidDatabase({
-						client: database.client,
-						adapter: resolved.config.db,
-						collections: resolved.config.collections,
-						tables: resolved.config.tables,
-					}),
-				)
+				.then(bindLucidDatabase)
 				.catch((error) => {
 					runtimeLucidDatabasePromise = undefined;
 					throw error;
@@ -299,14 +310,7 @@ const createLucidHost = async (
 
 				if (!invocationLucidDatabasePromise) {
 					invocationLucidDatabasePromise = getDatabase()
-						.then((database) =>
-							createLucidDatabase({
-								client: database.client,
-								adapter: resolved.config.db,
-								collections: resolved.config.collections,
-								tables: resolved.config.tables,
-							}),
-						)
+						.then(bindLucidDatabase)
 						.catch((error) => {
 							invocationLucidDatabasePromise = undefined;
 							throw error;

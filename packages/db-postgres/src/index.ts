@@ -66,6 +66,8 @@ export class PostgresAdapter extends DatabaseAdapter {
 		const client = new Kysely<LucidDB>({
 			dialect: new PostgresJSDialect({
 				postgres: postgresClient(url, {
+					//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
+					fetch_types: false,
 					...postgresOptions,
 					//* sent on connect, so every pooled connection uses UTC
 					connection: { ...postgresOptions.connection, TimeZone: "UTC" },
