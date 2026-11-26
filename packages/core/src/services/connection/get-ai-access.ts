@@ -6,13 +6,14 @@ import { aiAccessFeatureSchema } from "../../libs/lucid-remote/schema/connection
 import type { AiAccessFeature } from "../../types/response.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import { resolveEffectiveConnection } from "./storage.js";
+import { claimConnectionCheck, resolveEffectiveConnection } from "./storage.js";
 import verify from "./verify.js";
 
 /**
  * Returns organisation feature access, refreshing eligible connections when the applicable interval expires.
  * @remarks Missing access allows all known features; Lucid enforces remote access.
  * Refreshes require an encrypted grant and no transaction, using the later attempt or verification time.
+ * When requests overlap, one refreshes and the rest use the stored access.
  * Intervals are `statusRecheckIntervalSeconds`, or `aiAccessRefreshCooldownSeconds` for `refresh`.
  * Pass a `connection` row the caller has just read to save reading it again.
  */
@@ -38,11 +39,19 @@ const getAiAccess: ServiceFn<
 	const maxAge = data.refresh
 		? constants.connection.aiAccessRefreshCooldownSeconds
 		: constants.connection.statusRecheckIntervalSeconds;
-	const status =
+	const grantEncrypted = row?.grant_encrypted ?? null;
+	const due =
 		row &&
-		row.grant_encrypted !== null &&
+		grantEncrypted !== null &&
 		!context.db.isTransaction &&
-		getUnixTimeSeconds() - lastChecked >= maxAge
+		getUnixTimeSeconds() - lastChecked >= maxAge;
+	const claimed = due
+		? await claimConnectionCheck(context, row.id, grantEncrypted)
+		: undefined;
+	if (claimed?.error) return claimed;
+
+	const status =
+		due && claimed?.data
 			? await verify(context, { connection: row })
 			: {
 					error: undefined,

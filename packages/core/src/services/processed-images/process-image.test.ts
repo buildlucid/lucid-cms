@@ -1,18 +1,36 @@
 import crypto from "node:crypto";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
 	checkHasMediaStorage: vi.fn(),
 	optimizeImage: vi.fn(),
 	getSingleCount: vi.fn(),
+	checkCanStore: vi.fn(),
+	adjustStorageUsage: vi.fn(),
+	deleteFilesAfterCommit: vi.fn(),
+	createIfMissing: vi.fn(),
+	deleteSingle: vi.fn(),
 	selectSingle: vi.fn(),
 }));
 
 vi.mock("../../libs/repositories/index.js", () => ({
-	MediaRepository: class {
+	ProcessedImagesRepository: class {
+		createIfMissing = mocks.createIfMissing;
+		deleteSingle = mocks.deleteSingle;
 		selectSingle = mocks.selectSingle;
 	},
-	ProcessedImagesRepository: class {},
+}));
+
+vi.mock("./checks/check-can-store.js", () => ({
+	default: mocks.checkCanStore,
+}));
+
+vi.mock("../media/adjust-storage-usage.js", () => ({
+	default: mocks.adjustStorageUsage,
+}));
+
+vi.mock("../media/helpers/delete-files-after-commit.js", () => ({
+	default: mocks.deleteFilesAfterCommit,
 }));
 
 vi.mock("../media/checks/check-has-media-storage.js", () => ({
@@ -27,6 +45,7 @@ vi.mock("./optimize-image.js", () => ({
 	default: mocks.optimizeImage,
 }));
 
+import constants from "../../constants/constants.js";
 import processImage from "./process-image.js";
 
 const readStream = async (body: ReadableStream<Uint8Array>) => {
@@ -44,10 +63,6 @@ const readStream = async (body: ReadableStream<Uint8Array>) => {
 
 describe("processImage", () => {
 	test("keeps a readable fallback body when processing fails for web streams", async () => {
-		mocks.selectSingle.mockResolvedValueOnce({
-			error: undefined,
-			data: { focal_x: null, focal_y: null },
-		});
 		const sourceBody = new ReadableStream<Uint8Array>({
 			start(controller) {
 				controller.enqueue(new TextEncoder().encode("fallback-image"));
@@ -102,6 +117,7 @@ describe("processImage", () => {
 			{
 				key: "media/original.jpg",
 				processKey: "media/processed.webp",
+				focalPoint: null,
 				sourceEtag: null,
 				options: {
 					format: "webp",
@@ -130,10 +146,6 @@ describe("processImage", () => {
 	])(
 		"returns the original $contentType response when processing is a no-op",
 		async ({ key, contentType, source }) => {
-			mocks.selectSingle.mockResolvedValueOnce({
-				error: undefined,
-				data: { focal_x: null, focal_y: null },
-			});
 			const sourceBytes = new TextEncoder().encode(source);
 			const sourceBody = new ReadableStream<Uint8Array>({
 				start(controller) {
@@ -189,6 +201,7 @@ describe("processImage", () => {
 				{
 					key,
 					processKey: "media/processed.webp",
+					focalPoint: null,
 					sourceEtag: null,
 					options: {
 						format: "webp",
@@ -210,10 +223,6 @@ describe("processImage", () => {
 	);
 
 	test("hashes the resized bytes for the etag when the original has none", async () => {
-		mocks.selectSingle.mockResolvedValueOnce({
-			error: undefined,
-			data: { focal_x: null, focal_y: null },
-		});
 		const sourceBody = new ReadableStream<Uint8Array>({
 			start(controller) {
 				controller.enqueue(new TextEncoder().encode("source-image"));
@@ -278,6 +287,7 @@ describe("processImage", () => {
 			{
 				key: "media/original.png",
 				processKey: "media/processed.webp",
+				focalPoint: null,
 				sourceEtag: null,
 				ifNoneMatch: `"${processedEtag}"`,
 				options: {
@@ -301,7 +311,7 @@ describe("processImage", () => {
 		const runProcessImage = async (props: {
 			sourceEtag: string;
 			ifNoneMatch?: string;
-			focal?: { focal_x: number; focal_y: number };
+			focalPoint?: { x: number; y: number };
 		}) => {
 			const processedBuffer = Buffer.from("processed-image");
 			const stream = vi.fn().mockResolvedValue({
@@ -317,10 +327,6 @@ describe("processImage", () => {
 			mocks.checkHasMediaStorage.mockResolvedValue({
 				error: undefined,
 				data: { stream, upload: vi.fn() },
-			});
-			mocks.selectSingle.mockResolvedValue({
-				error: undefined,
-				data: props.focal ?? { focal_x: null, focal_y: null },
 			});
 			mocks.optimizeImage.mockResolvedValue({
 				error: undefined,
@@ -357,6 +363,7 @@ describe("processImage", () => {
 				{
 					key: "media/original.png",
 					processKey: "media/processed.webp",
+					focalPoint: props.focalPoint ?? null,
 					sourceEtag: props.sourceEtag,
 					ifNoneMatch: props.ifNoneMatch,
 					options: {
@@ -387,20 +394,262 @@ describe("processImage", () => {
 			{
 				change: "the focal point",
 				sourceEtag: "source-etag",
-				focal: { focal_x: 2500, focal_y: 7500 },
+				focalPoint: { x: 0.25, y: 0.75 },
 			},
-		])("resizes again when $change changes", async ({ sourceEtag, focal }) => {
-			const first = await runProcessImage({ sourceEtag: "source-etag" });
+		])(
+			"resizes again when $change changes",
+			async ({ sourceEtag, focalPoint }) => {
+				const first = await runProcessImage({ sourceEtag: "source-etag" });
 
-			const second = await runProcessImage({
-				sourceEtag,
-				focal,
-				ifNoneMatch: first.response.data?.etag ?? undefined,
+				const second = await runProcessImage({
+					sourceEtag,
+					focalPoint,
+					ifNoneMatch: first.response.data?.etag ?? undefined,
+				});
+
+				expect(second.response.data?.notModified).toBeUndefined();
+				expect(second.response.data?.etag).not.toBe(first.response.data?.etag);
+				expect(mocks.optimizeImage).toHaveBeenCalledTimes(2);
+			},
+		);
+	});
+
+	describe("stored variants", () => {
+		//* each test runs a day after the last, so a write pause an earlier failed upload started has ended
+		let day = 0;
+		beforeEach(() => {
+			vi.useFakeTimers({ toFake: ["Date"] });
+			day += 1;
+			vi.setSystemTime(Date.UTC(2030, 0, 1) + day * 86_400_000);
+		});
+		afterEach(() => {
+			vi.useRealTimers();
+			vi.resetAllMocks();
+		});
+
+		const processKey = "media/processed.webp";
+		const size = Buffer.from("processed-image").length;
+
+		/** Runs processImage for a variant that is resized and stored, after storage didn't have it. */
+		const runStored = async (
+			props: {
+				fileMissing?: boolean;
+				uploadFails?: boolean;
+			} = {},
+		) => {
+			const processedBuffer = Buffer.from("processed-image");
+			const upload = vi.fn().mockResolvedValue(
+				props.uploadFails
+					? {
+							error: { type: "basic", message: "upload failed" },
+							data: undefined,
+						}
+					: { error: undefined, data: {} },
+			);
+			mocks.checkHasMediaStorage.mockResolvedValue({
+				error: undefined,
+				data: {
+					stream: vi.fn().mockResolvedValue({
+						error: undefined,
+						data: {
+							contentLength: 12,
+							contentType: "image/png",
+							body: new TextEncoder().encode("source-image"),
+							etag: "source-etag",
+						},
+					}),
+					upload,
+				},
+			});
+			mocks.optimizeImage.mockResolvedValue({
+				error: undefined,
+				data: {
+					processed: true,
+					buffer: processedBuffer,
+					mimeType: "image/webp",
+					size: processedBuffer.length,
+					extension: "webp",
+					shouldStore: true,
+				},
+			});
+			mocks.getSingleCount.mockResolvedValue({ error: undefined, data: 0 });
+			mocks.checkCanStore.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+			mocks.adjustStorageUsage.mockResolvedValue({
+				error: undefined,
+				data: { applied: true },
 			});
 
-			expect(second.response.data?.notModified).toBeUndefined();
-			expect(second.response.data?.etag).not.toBe(first.response.data?.etag);
-			expect(mocks.optimizeImage).toHaveBeenCalledTimes(2);
+			const response = await processImage(
+				{
+					db: {},
+					config: {
+						db: {},
+						media: {
+							limits: { storageBytes: false },
+							images: {
+								cache: {
+									enabled: true,
+									maxVariantsPerFile: 10,
+								},
+							},
+						},
+					},
+				} as never,
+				{
+					key: "media/original.png",
+					processKey,
+					focalPoint: null,
+					fileMissing: props.fileMissing ?? true,
+					sourceEtag: "source-etag",
+					options: { format: "webp" },
+				},
+			);
+			expect(response.error).toBeUndefined();
+			return { upload };
+		};
+
+		/** The claim time this request recorded, which identifies its record. */
+		const claimedAt = () => mocks.createIfMissing.mock.calls[0]?.[0].createdAt;
+
+		const refunds = () =>
+			mocks.adjustStorageUsage.mock.calls
+				.map(([, input]) => input.delta)
+				.filter((delta) => delta < 0);
+
+		test("removes a record older than any upload whose file is missing, then stores the variant", async () => {
+			mocks.deleteSingle.mockResolvedValue({
+				error: undefined,
+				data: { file_size: 40 },
+			});
+			mocks.createIfMissing.mockResolvedValue({
+				error: undefined,
+				data: { key: processKey },
+			});
+			mocks.selectSingle.mockResolvedValue({
+				error: undefined,
+				data: { key: processKey },
+			});
+
+			const before = Date.now();
+			const { upload } = await runStored();
+
+			const [{ where }] = mocks.deleteSingle.mock.calls[0];
+			const cutoff = where.find(
+				(clause: { key: string }) => clause.key === "created_at",
+			);
+			expect(cutoff.operator).toBe("<");
+			expect(before - Date.parse(cutoff.value)).toBeGreaterThanOrEqual(
+				constants.media.processedUploadSeconds * 1000,
+			);
+			expect(refunds()).toEqual([-40]);
+			expect(upload).toHaveBeenCalledTimes(1);
 		});
+
+		test("leaves a record when storage only failed to read its file", async () => {
+			mocks.createIfMissing.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+
+			const { upload } = await runStored({ fileMissing: false });
+
+			expect(mocks.deleteSingle).not.toHaveBeenCalled();
+			expect(upload).not.toHaveBeenCalled();
+			expect(refunds()).toEqual([-size]);
+		});
+
+		test("leaves a variant another request is still storing", async () => {
+			mocks.deleteSingle.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+			mocks.createIfMissing.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+
+			const { upload } = await runStored();
+
+			expect(upload).not.toHaveBeenCalled();
+			expect(mocks.deleteFilesAfterCommit).not.toHaveBeenCalled();
+		});
+
+		test("removes its file when a clear removed its record during the upload", async () => {
+			mocks.deleteSingle.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+			mocks.createIfMissing.mockResolvedValue({
+				error: undefined,
+				data: { key: processKey },
+			});
+			mocks.selectSingle.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+
+			await runStored();
+
+			expect(mocks.selectSingle.mock.calls[0]?.[0].where).toContainEqual({
+				key: "created_at",
+				operator: "=",
+				value: claimedAt(),
+			});
+			expect(mocks.deleteFilesAfterCommit).toHaveBeenCalledWith(
+				expect.anything(),
+				[processKey],
+			);
+		});
+
+		test("keeps its file while its record is there", async () => {
+			mocks.deleteSingle.mockResolvedValue({
+				error: undefined,
+				data: undefined,
+			});
+			mocks.createIfMissing.mockResolvedValue({
+				error: undefined,
+				data: { key: processKey },
+			});
+			mocks.selectSingle.mockResolvedValue({
+				error: undefined,
+				data: { key: processKey },
+			});
+
+			await runStored();
+
+			expect(mocks.deleteFilesAfterCommit).not.toHaveBeenCalled();
+		});
+
+		test.each([
+			{
+				record: "is still there",
+				released: { file_size: size },
+				expected: [-size],
+			},
+			{ record: "was cleared", released: undefined, expected: [] },
+		])(
+			"refunds a failed upload's record only when it $record",
+			async ({ released, expected }) => {
+				mocks.deleteSingle
+					.mockResolvedValueOnce({ error: undefined, data: undefined })
+					.mockResolvedValueOnce({ error: undefined, data: released });
+				mocks.createIfMissing.mockResolvedValue({
+					error: undefined,
+					data: { key: processKey },
+				});
+
+				await runStored({ uploadFails: true });
+
+				expect(mocks.deleteSingle.mock.calls[1]?.[0].where).toContainEqual({
+					key: "created_at",
+					operator: "=",
+					value: claimedAt(),
+				});
+				expect(refunds()).toEqual(expected);
+			},
+		);
 	});
 });

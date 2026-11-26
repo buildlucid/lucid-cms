@@ -4,7 +4,7 @@ import type { GetUsageChartQueryParams } from "../../../schemas/ai.js";
 import type { AiUsageChart } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import buildUsageChartSeries from "../helpers/build-usage-chart-series.js";
-import { formatDbTimestamp, getDateKey } from "../helpers/date-helpers.js";
+import { getDateKey } from "../helpers/date-helpers.js";
 import normalizeUsageChartQuery from "../helpers/normalize-usage-chart-query.js";
 
 /** Builds the usage chart series for the requested metrics and date range. */
@@ -31,8 +31,8 @@ const getUsageChart: ServiceFn<
 	const AiGenerations = new AiGenerationsRepository(context.db);
 
 	const rowsRes = await AiGenerations.selectUsageChartRows({
-		startDate: formatDbTimestamp(query.start),
-		endDate: formatDbTimestamp(query.endExclusive),
+		startDate: query.start.toISOString(),
+		endDate: query.endExclusive.toISOString(),
 		featureKey: query.featureKey,
 		userId: query.userId,
 		validation: {

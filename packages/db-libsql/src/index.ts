@@ -105,7 +105,8 @@ export class LibSQLAdapter extends DatabaseAdapter {
 			},
 			defaults: {
 				timestamp: {
-					now: "CURRENT_TIMESTAMP",
+					//* Match the ISO timestamps Lucid writes so text comparisons sort correctly.
+					now: "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')",
 				},
 				boolean: {
 					true: 1,
@@ -324,8 +325,9 @@ export class LibSQLAdapter extends DatabaseAdapter {
 		await database.migrate(statements);
 	}
 	formatDefaultValue(type: ColumnDataType, value: unknown): unknown {
+		//* SQLite requires parentheses around expression defaults.
 		if (type === "timestamp" && typeof value === "string") {
-			return sql.raw(value);
+			return sql.raw(`(${value})`);
 		}
 		if (typeof value === "object" && value !== null) {
 			return JSON.stringify(value);

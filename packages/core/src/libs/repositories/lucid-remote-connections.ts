@@ -82,4 +82,46 @@ export default class LucidRemoteConnectionsRepository extends StaticRepository<"
 			select: ["id"],
 		});
 	}
+
+	/**
+	 * Claims a check if the grant still matches and no check started after `startedBefore`.
+	 */
+	async claimCheck<V extends boolean = false>(
+		props: QueryProps<
+			V,
+			{
+				id: number;
+				grantEncrypted: string;
+				now: number;
+				startedBefore: number;
+			}
+		>,
+	) {
+		const query = this.db
+			.updateTable("lucid_remote_connections")
+			.set({
+				last_attempt_at: props.now,
+				updated_at: new Date().toISOString(),
+			})
+			.where("id", "=", props.id)
+			.where("grant_encrypted", "=", props.grantEncrypted)
+			.where((eb) =>
+				eb.or([
+					eb("last_attempt_at", "is", null),
+					eb("last_attempt_at", "<", props.startedBefore),
+				]),
+			)
+			.returning(["id"]);
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "claimCheck",
+		});
+		if (exec.response.error) return exec.response;
+
+		return this.validateResponse(exec, {
+			...props.validation,
+			mode: "single",
+			select: ["id"],
+		});
+	}
 }

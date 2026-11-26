@@ -130,7 +130,11 @@ const generateTitle: ServiceFn<
 		request,
 	});
 	if (generated.error) {
-		await handleRemoteError(context, generated.error);
+		await handleRemoteError(
+			context,
+			generated.error,
+			token.data.grantEncrypted,
+		);
 		return generated;
 	}
 

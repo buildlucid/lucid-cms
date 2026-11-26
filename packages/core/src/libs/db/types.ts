@@ -238,7 +238,7 @@ export type DatabaseConfig = {
 	 * Each adapter maps these values to what their database supports:
 	 *
 	 * Examples:
-	 * - 'timestamp.now' maps to 'NOW()' in PostgreSQL and 'CURRENT_TIMESTAMP' in SQLite
+	 * - 'timestamp.now' maps to 'NOW()' in PostgreSQL and an ISO `strftime()` in SQLite
 	 * - 'boolean.true' maps to 'true' in PostgreSQL and '1' in SQLite
 	 *
 	 * Remember that the values used here should reflect the column dataTypes as well as database support.

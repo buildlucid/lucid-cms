@@ -90,6 +90,8 @@ describe("cdn stream media", () => {
 			} as never,
 			{
 				key: "public/123e4567e89b12d3a456426614174000",
+				mimeType: "image/png",
+				focalPoint: { x: 0.25, y: 0.75 },
 				query: { preset: "portrait" },
 				accept: undefined,
 			},
@@ -98,13 +100,14 @@ describe("cdn stream media", () => {
 		expect(stream).toHaveBeenCalledWith(
 			expect.anything(),
 			expect.objectContaining({
-				key: "public/processed/123e4567e89b12d3a456426614174000-q80-r90-fwebp",
+				key: "public/processed/123e4567e89b12d3a456426614174000-q80-r90-p2500x7500-fwebp",
 			}),
 		);
 		expect(mocks.processImage).toHaveBeenCalledWith(
 			expect.anything(),
 			expect.objectContaining({
 				sourceEtag: "source-etag",
+				focalPoint: { x: 0.25, y: 0.75 },
 				options: expect.objectContaining({ rotate: 90 }),
 			}),
 		);

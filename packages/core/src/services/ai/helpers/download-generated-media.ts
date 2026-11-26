@@ -31,7 +31,7 @@ const downloadGeneratedMedia: ServiceFn<
 		signal: props.signal,
 	});
 	if (media.error) {
-		await handleRemoteError(context, media.error);
+		await handleRemoteError(context, media.error, token.data.grantEncrypted);
 		return {
 			data: undefined,
 			error: {

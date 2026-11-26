@@ -28,7 +28,7 @@ const getMediaModelCatalog: ServiceFn<
 		type: props.type,
 	});
 	if (catalog.error) {
-		await handleRemoteError(context, catalog.error);
+		await handleRemoteError(context, catalog.error, token.data.grantEncrypted);
 		return catalog;
 	}
 

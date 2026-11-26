@@ -24,7 +24,9 @@ import connect from "./connect.js";
 import disconnect from "./disconnect.js";
 import getAiAccess from "./get-ai-access.js";
 import reset from "./reset.js";
+import status from "./status.js";
 import {
+	claimConnectionCheck,
 	getConnectionGrant,
 	getConnectionRegistration,
 	persistConnectionGrantState,
@@ -33,6 +35,7 @@ import {
 	resolveWritableConnection,
 } from "./storage.js";
 import getAccessToken from "./token-manager.js";
+import verify from "./verify.js";
 
 const issuer = "https://api.lucid.test";
 const resource = `${issuer}/v1/cms`;
@@ -279,6 +282,7 @@ describe("Lucid remote connection", () => {
 				accessToken: "access-token",
 				lucidRemoteConnectionId: row.data.id,
 				refreshed: false,
+				grantEncrypted: expect.any(String),
 			},
 		});
 
@@ -305,6 +309,7 @@ describe("Lucid remote connection", () => {
 			accessToken: "refreshed-access-token",
 			lucidRemoteConnectionId: row.data.id,
 			refreshed: true,
+			grantEncrypted: expect.any(String),
 		});
 		const stored = await resolveEffectiveConnection(context);
 		expect(stored.data).toBeDefined();
@@ -337,6 +342,34 @@ describe("Lucid remote connection", () => {
 		await getAiAccess(context, {});
 		await getAiAccess(context, { refresh: true });
 		expect(fetchMock).toHaveBeenCalledTimes(verifiedCalls);
+	});
+
+	test("runs one check against Lucid when status requests overlap", async () => {
+		const fetchMock = installOAuthFetch();
+		const context = makeContext();
+		const row = await resolveWritableConnection(context);
+		if (!row.data) throw new Error("Missing connection");
+		const checkedAt =
+			now() - constants.connection.statusRecheckIntervalSeconds - 1;
+		await replaceConnectionRegistration(context, row.data.id, registration);
+		await persistConnectionGrantState(context, row.data.id, grant(), {
+			status: "connected",
+			display: remoteConnection,
+			lastAttempt: checkedAt,
+			lastVerified: checkedAt,
+		});
+
+		const results = await Promise.all(
+			Array.from({ length: 5 }, () => status(context)),
+		);
+		expect(results.every((result) => result.data?.status === "connected")).toBe(
+			true,
+		);
+		expect(
+			fetchMock.mock.calls.filter(
+				([url]) => new URL(String(url)).pathname === "/v1/cms/connection",
+			),
+		).toHaveLength(1);
 	});
 
 	test("keeps AI usage when its remote connection is removed", async () => {
@@ -402,6 +435,81 @@ describe("Lucid remote connection", () => {
 				String(url).endsWith("/v1/oauth/register"),
 			),
 		).toBe(true);
+	});
+
+	test.each([
+		{ answer: "confirms the connection", status: 200 },
+		{ answer: "rejects the token", status: 401 },
+	])(
+		"a check and token refresh that finish after Reset leave the connection reset when Lucid $answer",
+		async ({ status: answerStatus }) => {
+			const context = makeContext();
+			const row = await resolveWritableConnection(context);
+			if (!row.data) throw new Error("Missing connection");
+			await replaceConnectionRegistration(context, row.data.id, registration);
+			await persistConnectionGrantState(
+				context,
+				row.data.id,
+				grant({ accessTokenExpiresAt: now() }),
+				{ status: "connected", display: remoteConnection },
+			);
+
+			//* Lucid answers only once Reset has run
+			const answer = Promise.withResolvers<void>();
+			const fetchMock = installOAuthFetch();
+			const respond = fetchMock.getMockImplementation();
+			if (!respond) throw new Error("Missing fetch");
+			fetchMock.mockImplementation(async (input, init) => {
+				await answer.promise;
+				if (
+					answerStatus === 401 &&
+					new URL(String(input)).pathname === "/v1/cms/connection"
+				) {
+					return new Response(null, { status: 401 });
+				}
+				return respond(input, init);
+			});
+
+			const checking = verify(context, {});
+			await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+			expect((await reset(context)).error).toBeUndefined();
+			answer.resolve();
+
+			expect((await checking).data?.status).toBe("disconnected");
+			expect((await resolveEffectiveConnection(context)).data).toMatchObject({
+				status: "disconnected",
+				grant_encrypted: null,
+				display: null,
+				last_verified_at: null,
+			});
+		},
+	);
+
+	test("a status check can't be claimed for a grant Reset removed", async () => {
+		const context = makeContext();
+		const row = await resolveWritableConnection(context);
+		if (!row.data) throw new Error("Missing connection");
+		await replaceConnectionRegistration(context, row.data.id, registration);
+		await persistConnectionGrantState(context, row.data.id, grant(), {
+			status: "connected",
+		});
+		const before = await resolveEffectiveConnection(context);
+		if (!before.data?.grant_encrypted) throw new Error("Missing grant");
+
+		expect((await reset(context)).error).toBeUndefined();
+
+		expect(
+			(
+				await claimConnectionCheck(
+					context,
+					before.data.id,
+					before.data.grant_encrypted,
+				)
+			).data,
+		).toBe(false);
+		expect(
+			(await resolveEffectiveConnection(context)).data?.last_attempt_at,
+		).toBeNull();
 	});
 
 	test("disconnect clears the grant but keeps reusable registration", async () => {

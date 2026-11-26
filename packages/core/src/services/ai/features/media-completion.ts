@@ -90,7 +90,11 @@ const mediaCompletion: ServiceFn<
 		feature,
 	});
 	if (requestRes.error) {
-		await handleRemoteError(context, requestRes.error);
+		await handleRemoteError(
+			context,
+			requestRes.error,
+			accessTokenRes.data.grantEncrypted,
+		);
 		if (
 			requestRes.error.key?.startsWith("ai_provider_") ||
 			requestRes.error.key === "cms_ai_generation_request_not_found" ||

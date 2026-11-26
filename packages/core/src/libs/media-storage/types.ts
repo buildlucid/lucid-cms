@@ -210,7 +210,10 @@ export type MediaStorageAdapterStreamParams = {
 	};
 };
 
-/** Read a file, optionally honoring an ETag or byte range. Return content metadata alongside the body. */
+/**
+ * Read a file, optionally honoring an ETag or byte range. Return content metadata alongside the
+ * body. A missing file errors with status 404.
+ */
 export type MediaStorageAdapterServiceStream = (
 	context: ServiceContext,
 	params: MediaStorageAdapterStreamParams,

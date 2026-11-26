@@ -112,7 +112,7 @@ const streamModelTurn: ServiceFn<
 				response,
 				await response.json().catch(() => undefined),
 			);
-			await handleRemoteError(context, failed.error);
+			await handleRemoteError(context, failed.error, token.data.grantEncrypted);
 			return failed;
 		}
 		if (

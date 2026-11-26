@@ -57,7 +57,9 @@ const syncAnnouncements: ServiceFn<[], undefined> = async (context) => {
 			});
 	if (remote.error) {
 		//* a rejected token revokes the connection, as it does for other Lucid requests
-		if (token?.data) await handleRemoteError(context, remote.error);
+		if (token?.data) {
+			await handleRemoteError(context, remote.error, token.data.grantEncrypted);
+		}
 		logger.warn({
 			event: "announcements.sync.unavailable",
 			scope: constants.logScopes.lucid,

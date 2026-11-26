@@ -53,7 +53,11 @@ const startMediaGeneration: ServiceFn<
 		idempotencyKey,
 	});
 	if (generateRes.error) {
-		await handleRemoteError(context, generateRes.error);
+		await handleRemoteError(
+			context,
+			generateRes.error,
+			accessTokenRes.data.grantEncrypted,
+		);
 		return generateRes;
 	}
 	const responseData = generateRes.data.json.data;

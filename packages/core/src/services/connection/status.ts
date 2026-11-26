@@ -3,7 +3,7 @@ import { lucidRemoteConnectionsFormatter } from "../../libs/formatters/index.js"
 import type { ConnectionStatus } from "../../types/response.js";
 import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import { resolveEffectiveConnection } from "./storage.js";
+import { claimConnectionCheck, resolveEffectiveConnection } from "./storage.js";
 import verify from "./verify.js";
 
 const status: ServiceFn<[], ConnectionStatus> = async (context) => {
@@ -27,7 +27,13 @@ const status: ServiceFn<[], ConnectionStatus> = async (context) => {
 		(lastChecked === null ||
 			now - lastChecked > constants.connection.statusRecheckIntervalSeconds)
 	) {
-		return verify(context, { connection: resolved.data });
+		const claimed = await claimConnectionCheck(
+			context,
+			resolved.data.id,
+			resolved.data.grant_encrypted,
+		);
+		if (claimed.error) return claimed;
+		if (claimed.data) return verify(context, { connection: resolved.data });
 	}
 
 	return {

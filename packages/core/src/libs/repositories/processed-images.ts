@@ -11,11 +11,15 @@ export default class ProcessedImagesRepository extends StaticRepository<"lucid_p
 	// ----------------------------------------
 	// creates
 
-	/** Records a stored variant. Returns nothing when another request stored the same variant first. */
+	/**
+	 * Claims a variant before upload. Its ISO `createdAt` identifies the claim and lets stale claims
+	 * expire. Returns no row if the variant is already claimed.
+	 */
 	async createIfMissing(props: {
 		key: string;
 		mediaKey: string;
 		fileSize: number;
+		createdAt: string;
 	}) {
 		const query = this.db
 			.insertInto("lucid_processed_images")
@@ -23,6 +27,7 @@ export default class ProcessedImagesRepository extends StaticRepository<"lucid_p
 				key: props.key,
 				media_key: props.mediaKey,
 				file_size: props.fileSize,
+				created_at: props.createdAt,
 			})
 			.onConflict((conflict) => conflict.column("key").doNothing())
 			.returning("key");

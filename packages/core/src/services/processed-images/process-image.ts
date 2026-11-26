@@ -1,20 +1,19 @@
 import { PassThrough } from "node:stream";
 import constants from "../../constants/constants.js";
+import type { QueryBuilderWhere } from "../../libs/db/query-builder/index.js";
 import type { MediaTransformationOptions } from "../../libs/media-delivery/types.js";
 import {
 	splitBodyForProcessing,
 	toNodeReadable,
 } from "../../libs/media-storage/normalize-body.js";
 import type { MediaStorageAdapterStreamBody } from "../../libs/media-storage/types.js";
-import {
-	MediaRepository,
-	ProcessedImagesRepository,
-} from "../../libs/repositories/index.js";
+import { ProcessedImagesRepository } from "../../libs/repositories/index.js";
 import { createWritePause } from "../../utils/helpers/index.js";
 import { createBufferETag, matchesETag } from "../../utils/http/etag.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import adjustStorageUsage from "../media/adjust-storage-usage.js";
 import checkHasMediaStorage from "../media/checks/check-has-media-storage.js";
+import deleteFilesAfterCommit from "../media/helpers/delete-files-after-commit.js";
 import checkCanStore from "./checks/check-can-store.js";
 import getSingleCount from "./get-single-count.js";
 import optimizeImage from "./optimize-image.js";
@@ -25,14 +24,18 @@ const processedImageWrites = createWritePause({
 });
 
 /**
- * Resizes and optionally stores images. A matching source-based ETag skips downloading and
- * resizing.
+ * Resizes and optionally stores images, for a variant storage doesn't have. A matching
+ * source-based ETag skips downloading and resizing.
  */
 const processImage: ServiceFn<
 	[
 		{
 			key: string;
 			processKey: string;
+			/** The media's focal point, which cover crops keep in frame. */
+			focalPoint: { x: number; y: number } | null;
+			/** Whether storage reported the variant's file missing, rather than failing to read it. */
+			fileMissing: boolean;
 			/** Source ETag, or null to hash the resized bytes. */
 			sourceEtag: string | null;
 			ifNoneMatch?: string;
@@ -51,31 +54,11 @@ const processImage: ServiceFn<
 	const mediaStorageRes = await checkHasMediaStorage(context);
 	if (mediaStorageRes.error) return mediaStorageRes;
 
-	const Media = new MediaRepository(context.db);
-
-	const focalRes = await Media.selectSingle({
-		select: ["focal_x", "focal_y"],
-		where: [{ key: "key", operator: "=", value: data.key }],
-	});
-	if (focalRes.error) return focalRes;
-
-	const focalPoint =
-		focalRes.data?.focal_x != null && focalRes.data.focal_y != null
-			? {
-					x: focalRes.data.focal_x / 10000,
-					y: focalRes.data.focal_y / 10000,
-				}
-			: undefined;
-
 	//* Weak, as resizing the same original isn't guaranteed to give identical bytes.
 	const sourceBasedEtag = data.sourceEtag
 		? `W/"${createBufferETag(
 				Buffer.from(
-					JSON.stringify([
-						data.sourceEtag,
-						data.processKey,
-						focalPoint ?? null,
-					]),
+					JSON.stringify([data.sourceEtag, data.processKey, data.focalPoint]),
 				),
 			)}"`
 		: null;
@@ -116,6 +99,31 @@ const processImage: ServiceFn<
 		};
 	}
 
+	const ProcessedImages = new ProcessedImagesRepository(context.db);
+
+	//* Remove stale claims with missing files before checking variant limits.
+	if (data.fileMissing && context.config.media.images.cache.enabled) {
+		const abandonedRes = await ProcessedImages.deleteSingle({
+			returning: ["file_size"],
+			where: [
+				{ key: "key", operator: "=", value: data.processKey },
+				{
+					key: "created_at",
+					operator: "<",
+					value: new Date(
+						Date.now() - constants.media.processedUploadSeconds * 1000,
+					).toISOString(),
+				},
+			],
+		});
+		if (abandonedRes.data) {
+			await adjustStorageUsage(context, {
+				delta: abandonedRes.data.file_size * -1,
+				min: 0,
+			});
+		}
+	}
+
 	const { processingBody, fallbackBody } = splitBodyForProcessing(
 		mediaRes.data.body,
 	);
@@ -123,7 +131,7 @@ const processImage: ServiceFn<
 	const [imageRes, processedCountRes] = await Promise.all([
 		optimizeImage(context, {
 			stream: toNodeReadable(processingBody),
-			options: { ...data.options, focalPoint },
+			options: { ...data.options, focalPoint: data.focalPoint ?? undefined },
 		}),
 		getSingleCount(context, {
 			key: data.key,
@@ -213,8 +221,6 @@ const processImage: ServiceFn<
 		};
 	}
 
-	const ProcessedImages = new ProcessedImagesRepository(context.db);
-
 	if (
 		context.config.media.images.cache.enabled &&
 		!processedImageWrites.isPaused()
@@ -239,11 +245,13 @@ const processImage: ServiceFn<
 			};
 		}
 
-		//* Only the request that claims the variant uploads it.
+		//* The claim timestamp distinguishes this upload from a later claim.
+		const claimedAt = new Date().toISOString();
 		const claimRes = await ProcessedImages.createIfMissing({
 			key: data.processKey,
 			mediaKey: data.key,
 			fileSize: imageRes.data.size,
+			createdAt: claimedAt,
 		});
 		if (claimRes.error !== undefined || claimRes.data === undefined) {
 			//* Pause on claim errors. A competing claim only refunds this request's reserved bytes.
@@ -273,18 +281,23 @@ const processImage: ServiceFn<
 			size: imageRes.data.size,
 			type: "image",
 		});
+		const ownRecord: QueryBuilderWhere<"lucid_processed_images"> = [
+			{ key: "key", operator: "=", value: data.processKey },
+			{ key: "created_at", operator: "=", value: claimedAt },
+		];
 		if (uploadRes.error !== undefined) {
 			processedImageWrites.pause();
-			await Promise.allSettled([
-				adjustStorageUsage(context, {
-					delta: imageRes.data.size * -1,
+			//* Refund only if this request still owns the claim.
+			const releasedRes = await ProcessedImages.deleteSingle({
+				returning: ["file_size"],
+				where: ownRecord,
+			});
+			if (releasedRes.data) {
+				await adjustStorageUsage(context, {
+					delta: releasedRes.data.file_size * -1,
 					min: 0,
-				}),
-				ProcessedImages.deleteSingle({
-					where: [{ key: "key", operator: "=", value: data.processKey }],
-					returning: ["key"],
-				}),
-			]);
+				});
+			}
 
 			return {
 				error: undefined,
@@ -300,6 +313,15 @@ const processImage: ServiceFn<
 
 		if (uploadRes.data?.etag) {
 			processedEtag = uploadRes.data.etag;
+		}
+
+		//* A concurrent clear can refund the claim before the file exists.
+		const recordRes = await ProcessedImages.selectSingle({
+			select: ["key"],
+			where: ownRecord,
+		});
+		if (recordRes.error === undefined && recordRes.data === undefined) {
+			await deleteFilesAfterCommit(context, [data.processKey]);
 		}
 	}
 

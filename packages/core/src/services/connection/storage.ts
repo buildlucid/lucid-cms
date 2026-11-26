@@ -1,4 +1,6 @@
 import type z from "zod";
+import constants from "../../constants/constants.js";
+import type { QueryBuilderWhere } from "../../libs/db/query-builder/index.js";
 import type {
 	LucidRemoteConnectionState,
 	LucidRemoteConnections,
@@ -12,6 +14,7 @@ import {
 } from "../../libs/lucid-remote/schema/connection.js";
 import { LucidRemoteConnectionsRepository } from "../../libs/repositories/index.js";
 import { decrypt, encrypt } from "../../utils/helpers/encrypt-decrypt.js";
+import { getUnixTimeSeconds } from "../../utils/helpers/time.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import { hashLucidRemoteConnectionState } from "./helpers/flow-security.js";
 import {
@@ -144,6 +147,31 @@ export const consumeConnectionPending = async (
 };
 
 /**
+ * Claims a status check for the stored grant. Concurrent requests reuse stored status until the
+ * claim expires after `checkClaimSeconds`.
+ */
+export const claimConnectionCheck = async (
+	context: ServiceContext,
+	rowId: number,
+	grantEncrypted: string,
+) => {
+	const now = getUnixTimeSeconds();
+	const Connections = new LucidRemoteConnectionsRepository(context.db);
+	const claimed = await Connections.claimCheck({
+		id: rowId,
+		grantEncrypted,
+		now,
+		startedBefore: now - constants.connection.checkClaimSeconds,
+	});
+	if (claimed.error) return claimed;
+
+	return {
+		error: undefined,
+		data: claimed.data !== undefined,
+	};
+};
+
+/**
  * Replaces an unusable client registration and invalidates any grant issued to
  * the previous client, while leaving the new registration available to reconnect.
  */
@@ -199,11 +227,33 @@ type PersistedLucidRemoteConnectionState = {
 	errorKey?: string | null;
 };
 
-/** Persists non-secret display and verification state in one update. */
+/**
+ * Matches the connection row and, when supplied, the original `whileGrant`. A null value
+ * requires no stored grant. This prevents late writes from overwriting a newer connection.
+ */
+const connectionRow = (
+	rowId: number,
+	whileGrant: string | null | undefined,
+) => {
+	const where: QueryBuilderWhere<"lucid_remote_connections"> = [
+		{ key: "id", operator: "=", value: rowId },
+	];
+	if (whileGrant !== undefined) {
+		where.push({
+			key: "grant_encrypted",
+			operator: whileGrant === null ? "is" : "=",
+			value: whileGrant,
+		});
+	}
+	return where;
+};
+
+/** Persists non-secret display and verification state in one update. Returns no row when `whileGrant` is no longer stored. */
 export const persistLucidRemoteConnectionState = (
 	context: ServiceContext,
 	rowId: number,
 	state: PersistedLucidRemoteConnectionState,
+	whileGrant?: string | null,
 ) => {
 	const data: Partial<Update<LucidRemoteConnections>> = {
 		updated_at: new Date().toISOString(),
@@ -219,17 +269,20 @@ export const persistLucidRemoteConnectionState = (
 
 	return Connections.updateSingle({
 		data,
-		where: [{ key: "id", operator: "=", value: rowId }],
+		where: connectionRow(rowId, whileGrant),
 		returning: ["id"],
 	});
 };
 
-/** Persists an encrypted grant and related state atomically in one row update. */
+/**
+ * Stores the grant and its state atomically. Returns no row if `whileGrant` no longer matches.
+ */
 export const persistConnectionGrantState = (
 	context: ServiceContext,
 	rowId: number,
 	grant: ConnectionGrant | null,
 	state: PersistedLucidRemoteConnectionState = {},
+	whileGrant?: string | null,
 ) => {
 	const data: Partial<Update<LucidRemoteConnections>> = {
 		grant_encrypted: writeEncrypted(context, grant),
@@ -246,7 +299,7 @@ export const persistConnectionGrantState = (
 
 	return Connections.updateSingle({
 		data,
-		where: [{ key: "id", operator: "=", value: rowId }],
-		returning: ["id"],
+		where: connectionRow(rowId, whileGrant),
+		returning: ["id", "grant_encrypted"],
 	});
 };

@@ -5,12 +5,14 @@ import { getMediaKeyParts } from "./media-key-parts.js";
 import normalizeMediaKey from "./normalize-media-key.js";
 
 /**
- * Generates a unique key for processed images based on the media key, its options and visibility. Looks like:
- * private/processed/def456-image-w400-fwebp
+ * Generates a unique key for processed images based on the media key, its options, focal point and
+ * visibility, so a focal point change gives new keys. Looks like:
+ * private/processed/def456-image-w400-p2500x7500-fwebp
  */
 const generateProcessKey = (data: {
 	key: string;
 	options: MediaTransformationOptions;
+	focalPoint?: { x: number; y: number } | null;
 	extension?: string | null;
 }) => {
 	const normalizedKey = normalizeMediaKey(data.key);
@@ -33,6 +35,11 @@ const generateProcessKey = (data: {
 		suffixes.push(`fit${data.options.fit}`);
 	}
 	if (data.options.rotate) suffixes.push(`r${data.options.rotate}`);
+	if (data.focalPoint) {
+		suffixes.push(
+			`p${Math.round(data.focalPoint.x * 10000)}x${Math.round(data.focalPoint.y * 10000)}`,
+		);
+	}
 
 	const suffix = suffixes.length > 0 ? `-${suffixes.join("-")}` : "";
 	const finalFormat = data.options.format ?? data.extension ?? "bin";

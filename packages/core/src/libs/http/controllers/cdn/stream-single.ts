@@ -159,6 +159,7 @@ const streamSingleController = factory.createHandlers(
 				})(context, {
 					key: media.key,
 					mimeType: media.mimeType,
+					focalPoint: media.focalPoint,
 					query: query,
 					accept: c.req.header("accept"),
 					ifNoneMatch: !range ? ifNoneMatch : undefined,

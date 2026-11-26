@@ -21,6 +21,8 @@ const streamMedia: ServiceFn<
 			key: string;
 			/** The media's stored type, which names processed variants that keep its format. */
 			mimeType: string;
+			/** The media's focal point, which names and crops its processed variants. */
+			focalPoint: { x: number; y: number } | null;
 			query: StreamSingleQueryParams;
 			accept: string | undefined;
 			ifNoneMatch?: string;
@@ -98,6 +100,7 @@ const streamMedia: ServiceFn<
 	const processKey = generateProcessKey({
 		key: normalizedKey,
 		extension: processingRequest.format ?? mime.getExtension(data.mimeType),
+		focalPoint: data.focalPoint,
 		options: {
 			format: processingRequest.format,
 			quality: processingRequest.quality,
@@ -138,6 +141,8 @@ const streamMedia: ServiceFn<
 	return await processImage(context, {
 		key: normalizedKey,
 		processKey: processKey,
+		focalPoint: data.focalPoint,
+		fileMissing: res.error?.status === 404,
 		sourceEtag: sourceMetaRes.data.etag,
 		ifNoneMatch: data.ifNoneMatch,
 		options: {

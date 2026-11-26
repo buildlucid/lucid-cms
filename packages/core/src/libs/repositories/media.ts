@@ -206,6 +206,8 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 			.select([
 				"requested.key",
 				"requested.mime_type",
+				"requested.focal_x",
+				"requested.focal_y",
 				"requested.public",
 				"requested.owner_user_id",
 				"requested.is_system",

@@ -20,7 +20,7 @@ const getModelCatalog: ServiceFn<[], AiModelCatalog> = async (context) => {
 		accessToken: token.data.accessToken,
 	});
 	if (catalog.error) {
-		await handleRemoteError(context, catalog.error);
+		await handleRemoteError(context, catalog.error, token.data.grantEncrypted);
 		return catalog;
 	}
 

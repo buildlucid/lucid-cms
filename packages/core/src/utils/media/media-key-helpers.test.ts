@@ -131,6 +131,18 @@ describe("media key helpers", () => {
 		).toBe("public/processed/123e4567e89b12d3a456426614174000-fwebp");
 	});
 
+	it("includes the focal point in processed image keys, so moving it gives new keys", () => {
+		expect(
+			generateProcessKey({
+				key: "public/123e4567e89b12d3a456426614174000",
+				options: { width: 400, format: "webp" },
+				focalPoint: { x: 0.25, y: 0.75 },
+			}),
+		).toBe(
+			"public/processed/123e4567e89b12d3a456426614174000-w400-p2500x7500-fwebp",
+		);
+	});
+
 	it("creates media URLs from the uid, with the query that picks a variant", () => {
 		expect(
 			createMediaUrl({

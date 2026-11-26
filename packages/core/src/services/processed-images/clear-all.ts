@@ -10,42 +10,35 @@ const clearAll: ServiceFn<[], undefined> = async (context) => {
 	if (mediaStorageRes.error) return mediaStorageRes;
 
 	const ProcessedImages = new ProcessedImagesRepository(context.db);
-	const processedImagesRes = await ProcessedImages.selectMultiple({
-		select: ["key", "file_size"],
+	//* frees exactly what it deletes, including variants recorded while it ran
+	const clearedRes = await ProcessedImages.deleteMultiple({
+		returning: ["key", "file_size"],
 		where: [],
 		validation: {
 			enabled: true,
 		},
 	});
-	if (processedImagesRes.error) return processedImagesRes;
+	if (clearedRes.error) return clearedRes;
 
-	if (processedImagesRes.data.length === 0) {
+	if (clearedRes.data.length === 0) {
 		return {
 			error: undefined,
 			data: undefined,
 		};
 	}
 
-	const totalSize = processedImagesRes.data.reduce(
-		(total, image) => total + image.file_size,
-		0,
-	);
-
 	await deleteFilesAfterCommit(
 		context,
-		processedImagesRes.data.map((i) => i.key),
+		clearedRes.data.map((i) => i.key),
 	);
 
-	const [clearProcessedRes, updateStorageRes] = await Promise.all([
-		ProcessedImages.deleteMultiple({
-			where: [],
-		}),
-		adjustStorageUsage(context, {
-			delta: -totalSize,
-			min: 0,
-		}),
-	]);
-	if (clearProcessedRes.error) return clearProcessedRes;
+	const updateStorageRes = await adjustStorageUsage(context, {
+		delta: -clearedRes.data.reduce(
+			(total, image) => total + image.file_size,
+			0,
+		),
+		min: 0,
+	});
 	if (updateStorageRes.error) return updateStorageRes;
 
 	return {

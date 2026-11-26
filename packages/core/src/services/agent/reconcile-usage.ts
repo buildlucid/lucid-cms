@@ -1,10 +1,7 @@
 import getAgentRequest from "../../libs/lucid-remote/services/get-agent-request/index.js";
 import { AiGenerationsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import {
-	formatDbTimestamp,
-	parseStoredTimestamp,
-} from "../ai/helpers/date-helpers.js";
+import { parseStoredTimestamp } from "../ai/helpers/date-helpers.js";
 import handleRemoteError from "../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../connection/token-manager.js";
 import storeFailedUsage from "./helpers/store-failed-usage.js";
@@ -38,7 +35,7 @@ const reconcileUsage: ServiceFn<
 		connectionId: token.data.lucidRemoteConnectionId,
 		before: input?.requestId
 			? undefined
-			: formatDbTimestamp(new Date(Date.now() - minimumAgeMs)),
+			: new Date(Date.now() - minimumAgeMs).toISOString(),
 		requestId: input?.requestId,
 		limit: input?.requestId ? 1 : batchSize,
 	});
@@ -55,7 +52,13 @@ const reconcileUsage: ServiceFn<
 			requestId: row.request_id,
 			signal: AbortSignal.timeout(10_000),
 		});
-		if (response.error) await handleRemoteError(context, response.error);
+		if (response.error) {
+			await handleRemoteError(
+				context,
+				response.error,
+				token.data.grantEncrypted,
+			);
+		}
 		if (response.error && response.error.status !== 404) return response;
 
 		const ageMs = Date.now() - parseStoredTimestamp(row.created_at).getTime();

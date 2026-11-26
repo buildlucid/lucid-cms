@@ -76,10 +76,12 @@ const disconnect: ServiceFn<[], undefined> = async (context) => {
 			remoteErrorKey === "connection_revoked"
 				? "disconnect_failed"
 				: remoteErrorKey;
-		const persisted = await persistLucidRemoteConnectionState(context, row.id, {
-			lastAttempt: now,
-			errorKey,
-		});
+		const persisted = await persistLucidRemoteConnectionState(
+			context,
+			row.id,
+			{ lastAttempt: now, errorKey },
+			row.grant_encrypted,
+		);
 		if (persisted.error) return persisted;
 		return {
 			error: {
@@ -97,13 +99,20 @@ const disconnect: ServiceFn<[], undefined> = async (context) => {
 		};
 	}
 
-	const stored = await persistConnectionGrantState(context, row.id, null, {
-		status: "disconnected",
-		display: null,
-		lastAttempt: now,
-		lastVerified: null,
-		errorKey: null,
-	});
+	//* only while the revoked grant is stored, so a reconnect while revoking keeps its new grant
+	const stored = await persistConnectionGrantState(
+		context,
+		row.id,
+		null,
+		{
+			status: "disconnected",
+			display: null,
+			lastAttempt: now,
+			lastVerified: null,
+			errorKey: null,
+		},
+		row.grant_encrypted,
+	);
 	if (stored.error) return stored;
 
 	return { error: undefined, data: undefined };

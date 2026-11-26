@@ -29,6 +29,8 @@ const getAccessToken: ServiceFn<
 		lucidRemoteConnectionId: number;
 		/** Whether the grant was refreshed, which rewrote the connection row. */
 		refreshed: boolean;
+		/** Original encrypted grant for conditional writes. */
+		grantEncrypted: string | null;
 	}
 > = async (context, data) => {
 	const resolved = data.connection
@@ -122,13 +124,18 @@ const getAccessToken: ServiceFn<
 				accessToken: grant.accessToken,
 				lucidRemoteConnectionId: row.id,
 				refreshed: false,
+				grantEncrypted: row.grant_encrypted,
 			},
 		};
 	}
 
-	const attempt = await persistLucidRemoteConnectionState(context, row.id, {
-		lastAttempt: now,
-	});
+	//* each write applies only while the grant this refresh started from is stored
+	const attempt = await persistLucidRemoteConnectionState(
+		context,
+		row.id,
+		{ lastAttempt: now },
+		row.grant_encrypted,
+	);
 	if (attempt.error) return attempt;
 
 	const refresh = await refreshConnectionGrant(context, {
@@ -142,11 +149,13 @@ const getAccessToken: ServiceFn<
 		);
 		const persisted =
 			errorKey === "connection_revoked"
-				? await markConnectionRevoked(context, row.id)
-				: await persistLucidRemoteConnectionState(context, row.id, {
-						lastAttempt: now,
-						errorKey,
-					});
+				? await markConnectionRevoked(context, row.id, row.grant_encrypted)
+				: await persistLucidRemoteConnectionState(
+						context,
+						row.id,
+						{ lastAttempt: now, errorKey },
+						row.grant_encrypted,
+					);
 		if (persisted.error) return persisted;
 		return {
 			error: {
@@ -170,6 +179,7 @@ const getAccessToken: ServiceFn<
 		row.id,
 		refresh.data,
 		{ errorKey: null },
+		row.grant_encrypted,
 	);
 	if (stored.error) return stored;
 	return {
@@ -178,6 +188,8 @@ const getAccessToken: ServiceFn<
 			accessToken: refresh.data.accessToken,
 			lucidRemoteConnectionId: row.id,
 			refreshed: true,
+			//* Keep the original grant as a write guard if this refresh lost the race.
+			grantEncrypted: stored.data?.grant_encrypted ?? row.grant_encrypted,
 		},
 	};
 };

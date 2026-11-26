@@ -1,4 +1,5 @@
 import { contentCacheTags, getCacheTagTokens } from "@lucidcms/core/extension";
+import type { ServiceContext } from "@lucidcms/core/types";
 import type { KilnCache } from "@lucidkiln/core";
 import { STORE_CACHE_TAG, storeKeys } from "../constants.js";
 import type { SiteState } from "../types.js";
@@ -16,7 +17,16 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 		contentCacheTags.users,
 		STORE_CACHE_TAG,
 	];
-	const missed = new Map<string, string>();
+	//* Track cache misses per request to isolate overlapping renders.
+	const misses = new WeakMap<ServiceContext, Map<string, string>>();
+	const missesOf = (context: ServiceContext) => {
+		const existing = misses.get(context);
+		if (existing) return existing;
+
+		const created = new Map<string, string>();
+		misses.set(context, created);
+		return created;
+	};
 	const guardToken = (tokens: Record<string, string>) =>
 		guards.map((tag) => tokens[tag] ?? "").join("|");
 
@@ -36,15 +46,16 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 				return fragment.value;
 			}
 
-			missed.set(key, guardToken(tokens));
+			missesOf(context).set(key, guardToken(tokens));
 			return null;
 		},
 		set: async ({ key, value, seconds, tags, state }) => {
+			const { context } = state;
+			const missed = missesOf(context);
 			const seen = missed.get(key);
 			missed.delete(key);
 
 			// Read afresh rather than from the request's memo, which would always match what the miss saw.
-			const { context } = state;
 			const tokens = await getCacheTagTokens(context, [...guards, ...tags]);
 			if (seen === undefined || guardToken(tokens) !== seen) return;
 

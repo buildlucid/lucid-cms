@@ -223,7 +223,11 @@ const translateContent: ServiceFn<
 		});
 		if (generateRes.error) {
 			errors.push(generateRes.error);
-			await handleRemoteError(context, generateRes.error);
+			await handleRemoteError(
+				context,
+				generateRes.error,
+				tokenRes.data.grantEncrypted,
+			);
 			const message = context.translate(
 				generateRes.error.message ??
 					"server:core.routes.ai.generate.error.message",

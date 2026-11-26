@@ -333,6 +333,8 @@ export default Object.freeze({
 	media: {
 		imagePresetQuality: 80,
 		processedKey: "processed" as const,
+		/** Time before an upload claim with a missing image file counts as abandoned. */
+		processedUploadSeconds: 5 * 60,
 		visibilityKeys: {
 			private: "private",
 			public: "public",
@@ -365,6 +367,8 @@ export default Object.freeze({
 		accessTokenCacheThresholdSeconds: 60,
 		/** Recheck interval in seconds for stored connection status and organisation AI access. */
 		statusRecheckIntervalSeconds: 300,
+		/** Status check claim lifetime. Covers both remote requests. */
+		checkClaimSeconds: 30,
 		/** Cooldown in seconds for forced organisation AI access refreshes. */
 		aiAccessRefreshCooldownSeconds: 60,
 		remoteRequestTimeoutMs: 10_000,

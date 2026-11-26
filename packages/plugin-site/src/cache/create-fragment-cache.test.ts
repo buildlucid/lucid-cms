@@ -92,6 +92,36 @@ describe("createFragmentCache", () => {
 		).resolves.toBeNull();
 	});
 
+	test("doesn't save an older render when another request missed the same section after a change", async () => {
+		const first = request();
+		const second = request();
+		await cache.get({ key: "header", state: first });
+		tokens["content-documents"] = "3";
+		await cache.get({ key: "header", state: second });
+
+		await cache.set({
+			key: "header",
+			value: "<header>old</header>",
+			seconds: null,
+			tags: [],
+			state: first,
+		});
+		await expect(
+			cache.get({ key: "header", state: request() }),
+		).resolves.toBeNull();
+
+		await cache.set({
+			key: "header",
+			value: "<header>new</header>",
+			seconds: null,
+			tags: [],
+			state: second,
+		});
+		await expect(cache.get({ key: "header", state: request() })).resolves.toBe(
+			"<header>new</header>",
+		);
+	});
+
 	test("reads each tag's token once per request, however many sections a page has", async () => {
 		const state = request();
 		getCacheTagTokens.mockClear();

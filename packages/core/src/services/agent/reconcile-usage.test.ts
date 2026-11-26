@@ -6,7 +6,6 @@ import { AiGenerationsRepository } from "../../libs/repositories/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import getTestConfig from "../../utils/test-helpers/get-test-config.js";
-import { formatDbTimestamp } from "../ai/helpers/date-helpers.js";
 import insertConversation from "./helpers/insert-conversation.js";
 import startRun from "./helpers/start-run.js";
 import storePendingUsage from "./helpers/store-pending-usage.js";
@@ -120,7 +119,7 @@ const pending = async (old = true, featureKey = "agent.chat") => {
 		).client
 			.updateTable("lucid_ai_generations")
 			.set({
-				created_at: formatDbTimestamp(new Date(Date.now() - 25 * 60_000)),
+				created_at: new Date(Date.now() - 25 * 60_000).toISOString(),
 			})
 			.where("request_id", "=", input.requestId)
 			.execute();

@@ -19,10 +19,6 @@ export const parseDateKey = (value: string) => {
 	return date;
 };
 
-/** Formats UTC dates for DB comparisons without relying on adapter-specific casts. */
-export const formatDbTimestamp = (date: Date) =>
-	date.toISOString().slice(0, 19).replace("T", " ");
-
 /** Normalizes DB timestamp values so duration/chart logic can compare them safely. */
 export const parseStoredTimestamp = (value: Date | string) => {
 	if (value instanceof Date) return value;

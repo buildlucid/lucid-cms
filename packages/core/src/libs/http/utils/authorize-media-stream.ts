@@ -6,6 +6,7 @@ import {
 	getMediaOwnership,
 } from "../../../utils/media/index.js";
 import formatter from "../../formatters/index.js";
+import { formatFocalPoint } from "../../formatters/media.js";
 import { MediaRepository } from "../../repositories/index.js";
 import { authenticationCheck } from "../middleware/authenticate.js";
 
@@ -20,6 +21,7 @@ const authorizeMediaStream = async (
 ): Promise<{
 	key: string;
 	mimeType: string;
+	focalPoint: { x: number; y: number } | null;
 	public: boolean;
 	inBin: boolean;
 } | null> => {
@@ -39,6 +41,7 @@ const authorizeMediaStream = async (
 	const access = {
 		key: media.key,
 		mimeType: media.mime_type,
+		focalPoint: formatFocalPoint(media.focal_x, media.focal_y),
 		public: isPublic,
 		inBin,
 	};

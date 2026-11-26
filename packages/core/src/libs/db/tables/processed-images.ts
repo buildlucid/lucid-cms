@@ -1,5 +1,6 @@
 import z from "zod";
 import { defineTable } from "../client/table/definition.js";
+import type { TimestampImmutable } from "../types.js";
 
 export const processedImagesTable = defineTable(
 	"lucid_processed_images",
@@ -17,6 +18,10 @@ export const processedImagesTable = defineTable(
 				schema: z.number(),
 				type: "integer",
 			},
+			created_at: {
+				schema: z.union([z.string(), z.date()]).nullable(),
+				type: "timestamp",
+			},
 		},
 	}),
 );
@@ -25,4 +30,5 @@ export interface LucidProcessedImages {
 	key: string;
 	media_key: string | null;
 	file_size: number;
+	created_at: TimestampImmutable;
 }

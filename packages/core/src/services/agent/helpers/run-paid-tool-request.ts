@@ -73,7 +73,7 @@ const runPaidToolRequest = async <
 		},
 	});
 	if (response.error) {
-		await handleRemoteError(context, response.error);
+		await handleRemoteError(context, response.error, token.data.grantEncrypted);
 		return { data: undefined, error: paidToolError(response.error) };
 	}
 
