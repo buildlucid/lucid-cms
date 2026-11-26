@@ -1,6 +1,7 @@
 import type { Lucid } from "#harness/client";
 import { describe, expect, requires, test } from "#harness/vitest";
 import {
+	CONTACT_FORM_KEY,
 	FORMS_EVERY_EMAIL,
 	UPLOAD_FORM_KEY,
 } from "#shared/config/fragments/forms";
@@ -168,6 +169,29 @@ describe("a form's uploaded files", () => {
 		expect(
 			[missing, wrongType, tooMany, tooLarge, empty].map((sent) => sent.status),
 		).toEqual([400, 400, 400, 400, 400]);
+	});
+
+	test("are refused before they are read when larger than the form takes", async ({
+		lucid,
+	}) => {
+		const file = files.sized(1024 * 1024 + 1);
+		const body = new FormData();
+		body.set("name", uniqueName());
+		body.append(
+			"cv",
+			new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+		);
+
+		//* the contact form has no file fields, so its body only has room for answers
+		const sent = await lucid
+			.session()
+			.fetch(`${formPath(CONTACT_FORM_KEY)}/submit`, {
+				method: "POST",
+				body,
+				headers: { accept: "application/json" },
+			});
+
+		expect(sent.status).toBe(413);
 	});
 
 	test("are deleted with their submission, once it is deleted for good", async ({

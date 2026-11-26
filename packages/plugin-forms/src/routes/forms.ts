@@ -9,13 +9,14 @@ import type {
 	LucidHonoContext,
 	LucidRouteMiddleware,
 } from "@lucidcms/core/types";
-import { bodyLimit } from "hono/body-limit";
-import { routes, uploads } from "../constants.js";
+import { routes } from "../constants.js";
 import readSubmissionBody from "../http/read-submission-body.js";
 import resolveReturnUrl from "../http/resolve-return-url.js";
 import { controllerSchemas } from "../schema/forms.js";
+import getFormSettings from "../services/forms/get-form-settings.js";
 import { isVersionToken } from "../services/forms/version-token.js";
 import type { FormsPluginOptionsInternal } from "../services/parse-plugin-options.js";
+import resolveFileBytes from "../services/submissions/resolve-file-bytes.js";
 import { createFormsToolkit } from "../toolkit/index.js";
 
 /** Whether the request came from a script that reads JSON, rather than a form the browser posted itself. */
@@ -78,38 +79,37 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 			path: `${routes.content}/:key/submit`,
 			schema: controllerSchemas.submit,
 			access: { type: "public" },
-			middleware: [
-				...submitMiddleware,
-				(hono, next) =>
-					bodyLimit({
-						maxSize:
-							uploads.answerBytes +
-							hono.get("config").media.limits.uploadBytes *
-								uploads.maxSubmissionFiles,
-						onError: () => {
-							throw new LucidError({
-								type: "basic",
-								status: 413,
-								message: copy("server:plugin.forms.submit.too.large"),
-							});
-						},
-					})(hono, next),
-			],
+			middleware: submitMiddleware,
 			openAPI: {
 				description:
 					"Sends a form, as JSON or as a posted form with any files. Scripts get the confirmation back, with refused answers in `errors` by field name. Browsers posting the form themselves are redirected.",
 				tags: ["forms-plugin"],
 				summary: "Submit Form",
 			},
-			handler: async ({ hono, context, input }) => {
+			handler: async ({ hono, context, toolkit, input }) => {
 				const { key } = input.params;
 				const { locale, version, token } = input.query;
-				const { returnUrl, ...submission } = await readSubmissionBody(hono);
 				//* server code read the form from this version, so it may be sent to it
 				const signed =
 					version !== undefined &&
 					token !== undefined &&
 					isVersionToken(context, { key, version, token });
+				const { returnUrl, ...submission } = await readSubmissionBody(hono, {
+					fileBytes: async () => {
+						const form = await getFormSettings(context, {
+							options,
+							input: { key, locale, version },
+							publicOnly: !signed,
+							documents: toolkit.documents,
+						});
+
+						//* a form that can't be read gets room for answers only, and sending it reports why
+						return resolveFileBytes(
+							form.error ? null : form.data,
+							context.config.media.limits.uploadBytes,
+						);
+					},
+				});
 				const sent = await createFormsToolkit(context, options, !signed).submit(
 					{
 						key,
