@@ -1,5 +1,8 @@
+import { stream } from "hono/streaming";
 import type { LucidHonoContext } from "../../../types/hono.js";
 import { formatETag } from "../../../utils/http/etag.js";
+import { toWebReadable } from "../../media-storage/normalize-body.js";
+import type { MediaStorageAdapterStreamBody } from "../../media-storage/types.js";
 
 const SANDBOX_CONTENT_SECURITY_POLICY =
 	"sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:";
@@ -59,6 +62,23 @@ export const applyRangeHeaders = (
 			`bytes ${info.range.start}-${info.range.end}/${info.totalSize}`,
 		);
 	}
+};
+
+/**
+ * Streams media and cancels it on disconnect. Closes HEAD bodies explicitly because Hono drops
+ * them without cancelling.
+ */
+export const streamBody = (
+	c: LucidHonoContext,
+	body: MediaStorageAdapterStreamBody,
+) => {
+	const readable = toWebReadable(body);
+	if (c.req.method === "HEAD") {
+		readable.cancel().catch(() => {});
+		return c.body(null);
+	}
+
+	return stream(c, (writer) => writer.pipe(readable));
 };
 
 export const parseRangeHeader = (header: string | undefined) => {

@@ -335,6 +335,8 @@ export default Object.freeze({
 		processedKey: "processed" as const,
 		/** Time before an upload claim with a missing image file counts as abandoned. */
 		processedUploadSeconds: 5 * 60,
+		/** Originals a process reads and resizes at once for new variants, as each is held in memory. Others wait their turn. */
+		processingConcurrency: 4,
 		visibilityKeys: {
 			private: "private",
 			public: "public",

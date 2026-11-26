@@ -27,6 +27,9 @@ export const toWebReadable = (
 			controller.enqueue(chunk);
 		},
 		async cancel() {
+			//* closed first, as an iterator that never started doesn't close it on return, and one
+			//* waiting on a read only returns once that read ends
+			body.destroy();
 			await iterator.return?.();
 		},
 	});
@@ -46,7 +49,16 @@ export const toNodeReadable = (
 	return Readable.fromWeb(body as never);
 };
 
-export const splitBodyForProcessing = (body: MediaStorageAdapterStreamBody) => {
+/**
+ * Gives processing the body and keeps a copy to send if it fails. A Node stream can't be copied,
+ * so its fallback is null and the original has to be read again.
+ */
+export const splitBodyForProcessing = (
+	body: MediaStorageAdapterStreamBody,
+): {
+	processingBody: MediaStorageAdapterStreamBody;
+	fallbackBody: MediaStorageAdapterStreamBody | null;
+} => {
 	if (body instanceof ReadableStream) {
 		const [processingBody, fallbackBody] = body.tee();
 
@@ -65,6 +77,6 @@ export const splitBodyForProcessing = (body: MediaStorageAdapterStreamBody) => {
 
 	return {
 		processingBody: body,
-		fallbackBody: body,
+		fallbackBody: null,
 	};
 };

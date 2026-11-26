@@ -1,6 +1,4 @@
-import { Readable } from "node:stream";
 import { createFactory } from "hono/factory";
-import { stream } from "hono/streaming";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/cdn.js";
 import { cdnServices } from "../../../../services/index.js";
@@ -16,6 +14,7 @@ import {
 	applyRangeHeaders,
 	applyStreamingHeaders,
 	parseRangeHeader,
+	streamBody,
 } from "../../utils/streaming.js";
 
 const factory = createFactory();
@@ -152,9 +151,8 @@ const streamSingleController = factory.createHandlers(
 			c.header("Vary", "Accept", { append: true });
 		}
 
-		//* nothing to see goes through the same fallback as a missing file
-		const response = media
-			? await serviceWrapper(cdnServices.streamMedia, {
+		const streaming = media
+			? serviceWrapper(cdnServices.streamMedia, {
 					transaction: false,
 				})(context, {
 					key: media.key,
@@ -165,6 +163,13 @@ const streamSingleController = factory.createHandlers(
 					ifNoneMatch: !range ? ifNoneMatch : undefined,
 					range,
 				})
+			: undefined;
+		//* requests for a variant being made wait on this one, so it finishes even if its client leaves
+		if (streaming) c.get("ctx")?.waitUntil(streaming);
+
+		//* nothing to see goes through the same fallback as a missing file
+		const response = streaming
+			? await streaming
 			: ({
 					error: {
 						type: "basic",
@@ -218,17 +223,7 @@ const streamSingleController = factory.createHandlers(
 			etag,
 		});
 
-		return stream(c, async (stream) => {
-			if (response.data.body instanceof ReadableStream) {
-				await stream.pipe(response.data.body);
-			} else if (response.data.body instanceof Uint8Array) {
-				await stream.write(response.data.body);
-			} else if (response.data.body instanceof Readable) {
-				for await (const chunk of response.data.body) {
-					await stream.write(chunk);
-				}
-			}
-		});
+		return streamBody(c, response.data.body);
 	},
 );
 

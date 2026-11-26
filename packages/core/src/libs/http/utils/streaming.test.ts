@@ -1,5 +1,11 @@
+import { Readable } from "node:stream";
+import { Hono } from "hono";
 import { describe, expect, it, vi } from "vitest";
-import { applyRangeHeaders, applyStreamingHeaders } from "./streaming.js";
+import {
+	applyRangeHeaders,
+	applyStreamingHeaders,
+	streamBody,
+} from "./streaming.js";
 
 describe("streaming headers", () => {
 	it("sets nosniff on streamed media responses", () => {
@@ -74,5 +80,30 @@ describe("streaming headers", () => {
 		expect(headers.get("Cache-Control")).toBe(
 			"private, max-age=0, must-revalidate",
 		);
+	});
+});
+
+describe("streamBody", () => {
+	const fileStream = () => Readable.from([Buffer.from("file")]);
+
+	it("sends the body for GET requests", async () => {
+		const app = new Hono().get("/", (c) =>
+			streamBody(c as never, fileStream()),
+		);
+
+		const response = await app.request("/");
+
+		expect(await response.text()).toBe("file");
+	});
+
+	it("closes the body unread for HEAD requests, as Hono drops it without cancelling it", async () => {
+		const file = fileStream();
+		const app = new Hono().get("/", (c) => streamBody(c as never, file));
+
+		const response = await app.request("/", { method: "HEAD" });
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(response.body).toBeNull();
+		expect(file.destroyed).toBe(true);
 	});
 });

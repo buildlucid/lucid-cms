@@ -1,6 +1,7 @@
 import { copy, LucidError } from "@lucidcms/core";
 import type { MediaDeliveryAdapterInstance } from "@lucidcms/core/types";
 import mime from "mime";
+import { MAX_SOURCE_PIXELS } from "../constants.js";
 import rotateFocalPoint from "./rotate-focal-point.js";
 
 /** Sharp-backed media delivery with on-demand image transformation. */
@@ -12,12 +13,17 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 		try {
 			// Defer sharp's native binding until needed.
 			const { default: sharp } = await import("sharp");
+			// Lucid stores the variants it makes, so libvips's cache of recent images rarely helps and
+			// only holds memory.
+			sharp.cache(false);
+
 			const chunks: Buffer[] = [];
 			for await (const chunk of stream) {
 				chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
 			}
 			const input = Buffer.concat(chunks);
-			const metadata = await sharp(input).metadata();
+			const sharpOptions = { limitInputPixels: MAX_SOURCE_PIXELS };
+			const metadata = await sharp(input, sharpOptions).metadata();
 			const orientation = metadata.orientation ?? 1;
 			const orientationSwapsDimensions = orientation >= 5 && orientation <= 8;
 
@@ -42,7 +48,7 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				? rotateFocalPoint(options.focalPoint, options.rotate)
 				: undefined;
 
-			const transform = sharp(input).autoOrient();
+			const transform = sharp(input, sharpOptions).autoOrient();
 
 			if (options.rotate) {
 				transform.rotate(options.rotate);
@@ -106,8 +112,14 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				});
 			}
 
-			const outputBuffer = await transform.toBuffer();
-			const mimeType = mime.getType(options.format || "jpg") || "image/jpeg";
+			const { data: outputBuffer, info } = await transform.toBuffer({
+				resolveWithObject: true,
+			});
+			// Without a format Sharp keeps the original's. HEIF is written with its default AV1
+			// compression, which is AVIF.
+			const writtenFormat = info.format === "heif" ? "avif" : info.format;
+			const mimeType =
+				mime.getType(options.format ?? writtenFormat) || "image/jpeg";
 
 			return {
 				processed: true,

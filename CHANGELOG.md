@@ -155,6 +155,8 @@
 - Fixed deleting several documents at once not running `documents.afterChange` hooks.
 - Fixed `replyTo` on emails sent with `toolkit.email.send` being dropped before the email was sent.
 - Fixed Node servers keeping memory for every request whose visitor left before it was answered, which grew for as long as the server ran.
+- Fixed `/cdn` keeping media files open after `HEAD` requests, and reading the rest of a file after its visitor left.
+- Fixed many requests for new image variants at once using a lot of memory. Each variant is now made once, and at most four at a time.
 
 ## v0.19.0-alpha.0
 

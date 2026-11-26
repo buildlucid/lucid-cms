@@ -13,3 +13,4 @@
 - Fixed range requests that run past the end of a file being refused. They are now read up to its last byte.
 - Fixed a new image variant answering with a different ETag than later requests, so browsers downloaded it again.
 - Fixed bulk uploads failing after 20 files a minute. Signed upload and download links are no longer limited by address.
+- Fixed downloads keeping their file open after `HEAD` requests, and reading the rest of the file after the visitor left.

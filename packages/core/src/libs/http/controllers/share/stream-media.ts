@@ -1,7 +1,5 @@
-import { Readable } from "node:stream";
 import { getCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import { stream } from "hono/streaming";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/share.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
@@ -17,6 +15,7 @@ import {
 	applyRangeHeaders,
 	applyStreamingHeaders,
 	parseRangeHeader,
+	streamBody,
 } from "../../utils/streaming.js";
 
 const factory = createFactory();
@@ -110,17 +109,7 @@ const streamMediaController = factory.createHandlers(
 			etag: response.data.etag ?? undefined,
 		});
 
-		return stream(c, async (stream) => {
-			if (response.data.body instanceof ReadableStream) {
-				await stream.pipe(response.data.body);
-			} else if (response.data.body instanceof Uint8Array) {
-				await stream.write(response.data.body);
-			} else if (response.data.body instanceof Readable) {
-				for await (const chunk of response.data.body) {
-					await stream.write(chunk);
-				}
-			}
-		});
+		return streamBody(c, response.data.body);
 	},
 );
 

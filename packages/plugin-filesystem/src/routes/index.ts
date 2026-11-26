@@ -1,6 +1,8 @@
-import { Readable } from "node:stream";
 import { copy, defineRoute, LucidError, serviceWrapper } from "@lucidcms/core";
-import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
+import {
+	buildDownloadContentDisposition,
+	toWebReadable,
+} from "@lucidcms/core/extension";
 import { stream } from "hono/streaming";
 import {
 	FILE_SYSTEM_DOWNLOAD_ROUTE,
@@ -56,21 +58,15 @@ const routes = () => [
 				hono.header("Content-Type", downloadMedia.data.contentType);
 			}
 
-			return stream(hono, async (honoStream) => {
-				if (downloadMedia.data.body instanceof Readable) {
-					for await (const chunk of downloadMedia.data.body) {
-						await honoStream.write(chunk);
-					}
-					return;
-				}
+			//* a client that leaves cancels the stream, which closes the file
+			const body = toWebReadable(downloadMedia.data.body);
+			//* Hono drops a HEAD response's body without cancelling it, so the file is closed here
+			if (hono.req.method === "HEAD") {
+				body.cancel().catch(() => {});
+				return hono.body(null);
+			}
 
-				if (downloadMedia.data.body instanceof ReadableStream) {
-					await honoStream.pipe(downloadMedia.data.body);
-					return;
-				}
-
-				await honoStream.write(downloadMedia.data.body);
-			});
+			return stream(hono, (honoStream) => honoStream.pipe(body));
 		},
 	}),
 	defineRoute({

@@ -1,4 +1,5 @@
 export { default as formatBytes } from "./format-bytes.js";
+export { default as createLimiter } from "./create-limiter.js";
 export { default as createWritePause } from "./create-write-pause.js";
 export { default as formatEmailSubject } from "./format-email-subject.js";
 export {

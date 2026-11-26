@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -130,6 +131,108 @@ describe("processImage", () => {
 		expect(
 			await readStream(response.data?.body as ReadableStream<Uint8Array>),
 		).toBe("fallback-image");
+	});
+
+	test("reads a Node stream original again when processing fails", async () => {
+		const original = () => Readable.from([Buffer.from("fallback-image")]);
+		const stream = vi
+			.fn()
+			.mockResolvedValueOnce({
+				error: undefined,
+				data: {
+					contentLength: 14,
+					contentType: "image/jpeg",
+					body: original(),
+				},
+			})
+			.mockResolvedValueOnce({
+				error: undefined,
+				data: {
+					contentLength: 14,
+					contentType: "image/jpeg",
+					body: original(),
+				},
+			});
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: { stream, upload: vi.fn() },
+		});
+		mocks.optimizeImage.mockImplementationOnce(async (_context, { stream }) => {
+			await Array.fromAsync(stream);
+			return {
+				error: { type: "basic", message: "processing failed" },
+				data: undefined,
+			};
+		});
+		mocks.getSingleCount.mockResolvedValueOnce({ error: undefined, data: 0 });
+
+		const response = await processImage(
+			{
+				db: {},
+				config: {
+					db: {},
+					media: {
+						limits: {},
+						images: { cache: { enabled: false, maxVariantsPerFile: 10 } },
+					},
+				},
+			} as never,
+			{
+				key: "media/original.jpg",
+				processKey: "media/processed.webp",
+				focalPoint: null,
+				fileMissing: true,
+				sourceEtag: null,
+				options: { format: "webp" },
+			},
+		);
+
+		expect(stream).toHaveBeenCalledTimes(2);
+		const chunks = await Array.fromAsync(
+			response.data?.body as AsyncIterable<Buffer>,
+		);
+		expect(Buffer.concat(chunks).toString()).toBe("fallback-image");
+	});
+
+	test("sends a Node stream original that processing didn't read, without opening it again", async () => {
+		const original = Readable.from([Buffer.from("original-image")]);
+		const stream = vi.fn().mockResolvedValueOnce({
+			error: undefined,
+			data: { contentLength: 14, contentType: "image/jpeg", body: original },
+		});
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: { stream, upload: vi.fn() },
+		});
+		mocks.optimizeImage.mockResolvedValueOnce({
+			error: undefined,
+			data: { processed: false },
+		});
+		mocks.getSingleCount.mockResolvedValueOnce({ error: undefined, data: 0 });
+
+		const response = await processImage(
+			{
+				db: {},
+				config: {
+					db: {},
+					media: {
+						limits: {},
+						images: { cache: { enabled: false, maxVariantsPerFile: 10 } },
+					},
+				},
+			} as never,
+			{
+				key: "media/original.jpg",
+				processKey: "media/processed.webp",
+				focalPoint: null,
+				fileMissing: true,
+				sourceEtag: null,
+				options: { format: "webp" },
+			},
+		);
+
+		expect(stream).toHaveBeenCalledTimes(1);
+		expect(response.data?.body).toBe(original);
 	});
 
 	test.each([
@@ -651,5 +754,80 @@ describe("processImage", () => {
 				expect(refunds()).toEqual(expected);
 			},
 		);
+	});
+
+	describe("variants being made", () => {
+		afterEach(() => {
+			vi.resetAllMocks();
+		});
+
+		test("are made once for requests that arrive while they're processed", async () => {
+			const processedBuffer = Buffer.from("processed-image");
+			const resized = Promise.withResolvers<void>();
+			const stream = vi.fn().mockResolvedValue({
+				error: undefined,
+				data: {
+					contentLength: 12,
+					contentType: "image/png",
+					body: new TextEncoder().encode("source-image"),
+					etag: "source-etag",
+				},
+			});
+
+			mocks.checkHasMediaStorage.mockResolvedValue({
+				error: undefined,
+				data: { stream, upload: vi.fn() },
+			});
+			mocks.optimizeImage.mockImplementation(async () => {
+				await resized.promise;
+				return {
+					error: undefined,
+					data: {
+						processed: true,
+						buffer: processedBuffer,
+						mimeType: "image/webp",
+						size: processedBuffer.length,
+						extension: "webp",
+						shouldStore: false,
+					},
+				};
+			});
+			mocks.getSingleCount.mockResolvedValue({ error: undefined, data: 0 });
+
+			const context = {
+				db: {},
+				config: {
+					db: {},
+					media: {
+						limits: {},
+						images: { cache: { enabled: false, maxVariantsPerFile: 10 } },
+					},
+				},
+			} as never;
+			const input = {
+				key: "media/original.png",
+				processKey: "media/processed.webp",
+				focalPoint: null,
+				fileMissing: true,
+				sourceEtag: "source-etag",
+				options: { format: "webp" as const },
+			};
+
+			const requests = [
+				processImage(context, input),
+				processImage(context, input),
+			];
+			resized.resolve();
+			const responses = await Promise.all(requests);
+
+			expect(stream).toHaveBeenCalledTimes(1);
+			expect(mocks.optimizeImage).toHaveBeenCalledTimes(1);
+			for (const response of responses) {
+				const chunks = await Array.fromAsync(
+					response.data?.body as AsyncIterable<Buffer>,
+				);
+				expect(Buffer.concat(chunks).toString()).toBe("processed-image");
+			}
+		});
 	});
 });
