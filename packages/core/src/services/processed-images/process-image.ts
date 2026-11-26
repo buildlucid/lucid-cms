@@ -239,46 +239,51 @@ const processImage: ServiceFn<
 			};
 		}
 
-		const [createProcessedImageRes, uploadRes] = await Promise.all([
-			ProcessedImages.createSingle({
-				data: {
-					key: data.processKey,
-					media_key: data.key,
-					file_size: imageRes.data.size,
-				},
-			}),
-			mediaStorageRes.data.upload(context, {
-				key: data.processKey,
-				body: imageRes.data.buffer,
-				mimeType: imageRes.data.mimeType,
-				extension: imageRes.data.extension,
-				size: imageRes.data.size,
-				type: "image",
-			}),
-		]);
-
-		if (
-			createProcessedImageRes.error !== undefined ||
-			uploadRes.error !== undefined
-		) {
-			processedImageWrites.pause();
+		//* Only the request that claims the variant uploads it.
+		const claimRes = await ProcessedImages.createIfMissing({
+			key: data.processKey,
+			mediaKey: data.key,
+			fileSize: imageRes.data.size,
+		});
+		if (claimRes.error !== undefined || claimRes.data === undefined) {
+			//* Pause on claim errors. A competing claim only refunds this request's reserved bytes.
+			if (claimRes.error !== undefined) processedImageWrites.pause();
 			await adjustStorageUsage(context, {
 				delta: imageRes.data.size * -1,
 				min: 0,
 			});
 
+			return {
+				error: undefined,
+				data: {
+					key: data.processKey,
+					contentLength: imageRes.data.size,
+					contentType: imageRes.data.mimeType,
+					body: stream,
+					etag: processedEtag,
+				},
+			};
+		}
+
+		const uploadRes = await mediaStorageRes.data.upload(context, {
+			key: data.processKey,
+			body: imageRes.data.buffer,
+			mimeType: imageRes.data.mimeType,
+			extension: imageRes.data.extension,
+			size: imageRes.data.size,
+			type: "image",
+		});
+		if (uploadRes.error !== undefined) {
+			processedImageWrites.pause();
 			await Promise.allSettled([
-				createProcessedImageRes.error === undefined
-					? ProcessedImages.deleteSingle({
-							where: [{ key: "key", operator: "=", value: data.processKey }],
-							returning: ["key"],
-						})
-					: Promise.resolve(),
-				uploadRes.error === undefined
-					? mediaStorageRes.data.delete(context, {
-							key: data.processKey,
-						})
-					: Promise.resolve(),
+				adjustStorageUsage(context, {
+					delta: imageRes.data.size * -1,
+					min: 0,
+				}),
+				ProcessedImages.deleteSingle({
+					where: [{ key: "key", operator: "=", value: data.processKey }],
+					returning: ["key"],
+				}),
 			]);
 
 			return {
@@ -293,7 +298,7 @@ const processImage: ServiceFn<
 			};
 		}
 
-		if (uploadRes.error === undefined && uploadRes.data?.etag) {
+		if (uploadRes.data?.etag) {
 			processedEtag = uploadRes.data.etag;
 		}
 	}

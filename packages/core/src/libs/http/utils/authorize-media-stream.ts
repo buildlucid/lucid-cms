@@ -17,7 +17,12 @@ import { authenticationCheck } from "../middleware/authenticate.js";
 const authorizeMediaStream = async (
 	c: LucidHonoContext,
 	uid: string,
-): Promise<{ key: string; public: boolean; inBin: boolean } | null> => {
+): Promise<{
+	key: string;
+	mimeType: string;
+	public: boolean;
+	inBin: boolean;
+} | null> => {
 	const Media = new MediaRepository(c.get("db"));
 	const mediaRes = await Media.selectSingleStreamAccessByUid({ uid });
 	if (mediaRes.error) throw new LucidError(mediaRes.error);
@@ -30,7 +35,13 @@ const authorizeMediaStream = async (
 		media.parent_media_id === null
 			? formatter.formatBoolean(media.is_deleted)
 			: formatter.formatBoolean(media.parent_is_deleted ?? false);
-	const access = { key: media.key, public: isPublic, inBin };
+
+	const access = {
+		key: media.key,
+		mimeType: media.mime_type,
+		public: isPublic,
+		inBin,
+	};
 	if (isPublic && !inBin) return access;
 
 	await authenticationCheck(c, { soft: inBin });

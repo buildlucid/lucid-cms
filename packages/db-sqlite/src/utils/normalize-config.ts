@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import type { SqliteDialectConfig } from "kysely";
 import type { SQLiteAdapterOptions } from "../types.js";
+import cacheStatements from "./cache-statements.js";
 
 export const DEFAULT_SQLITE_DATABASE = "./db.sqlite";
 
@@ -13,7 +14,7 @@ const normalizeSQLiteConfig = (
 		...config,
 		database:
 			typeof database === "string"
-				? async () => new Database(database)
+				? async () => cacheStatements(new Database(database))
 				: database,
 	};
 };

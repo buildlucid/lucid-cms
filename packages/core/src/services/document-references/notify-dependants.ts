@@ -1,4 +1,6 @@
 import collections from "../../libs/collection/collections.js";
+import cacheKeys from "../../libs/kv/cache-keys.js";
+import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import emitDocumentChange from "../documents/helpers/emit-change.js";
 import invalidateContentDocumentCache from "../documents/helpers/invalidate-content-cache.js";
@@ -19,6 +21,11 @@ const notifyDependants: ServiceFn<[ChangedTarget], undefined> = async (
 	data,
 ) => {
 	if (data.ids.length === 0) return { error: undefined, data: undefined };
+
+	//* document meta shows its authors without storing them as references
+	if (data.resource === "users") {
+		await invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentUsers]);
+	}
 
 	const configured = await collections.getAll(context, {});
 	if (configured.error) return configured;
@@ -85,12 +92,12 @@ const notifyDependants: ServiceFn<[ChangedTarget], undefined> = async (
 	}
 
 	// Discover the complete chain before invoking subscribers.
-	const invalidated = new Set<string>();
 	for (const group of notifications.values()) {
-		if (!invalidated.has(group.collectionKey)) {
-			await invalidateContentDocumentCache(context, group.collectionKey);
-			invalidated.add(group.collectionKey);
-		}
+		await invalidateContentDocumentCache(
+			context,
+			group.collectionKey,
+			group.version,
+		);
 
 		for (let offset = 0; offset < group.ids.length; offset += batchSize) {
 			const result = await emitDocumentChange(context, {

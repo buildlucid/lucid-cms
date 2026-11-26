@@ -144,7 +144,7 @@ const streamSingleController = factory.createHandlers(
 		//* private media, and the bin, may be cached only by the browser
 		const cacheControl =
 			media?.public && !media.inBin
-				? "public, max-age=0, must-revalidate"
+				? constants.media.publicCacheControl
 				: "private, max-age=0, must-revalidate";
 
 		//* Vary by Accept when it selects the image format.
@@ -158,6 +158,7 @@ const streamSingleController = factory.createHandlers(
 					transaction: false,
 				})(context, {
 					key: media.key,
+					mimeType: media.mimeType,
 					query: query,
 					accept: c.req.header("accept"),
 					ifNoneMatch: !range ? ifNoneMatch : undefined,

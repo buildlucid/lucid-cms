@@ -36,7 +36,14 @@ const createDocumentFunction = (config: SiteConfig) =>
 		): Promise<ContentDocument<Key, true> | null> => {
 			const version = config.getVersion(collectionKey, options.version);
 			if (version === null) return null;
-			render.tagCache(contentCacheTags.collection(collectionKey));
+			render.tagCache(
+				...contentCacheTags.read(
+					config.collections,
+					collectionKey,
+					version,
+					options,
+				),
+			);
 
 			// Template filters and versions are checked by the toolkit at runtime, so read untyped.
 			const key: CollectionDocumentKey = collectionKey;
@@ -54,8 +61,6 @@ const createDocumentFunction = (config: SiteConfig) =>
 			if (response.error) throw new LucidError(response.error);
 			if (response.data === null) return null;
 
-			// Documents include their media, so any media change can affect them.
-			render.tagCache(contentCacheTags.media);
 			// The key was widened for the read; the document is the one asked for.
 			return response.data as ContentDocument<Key, true>;
 		},

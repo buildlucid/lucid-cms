@@ -45,12 +45,6 @@ const Migration00000009: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_share_links_token")
-				.on("lucid_media_share_links")
-				.column("token")
-				.execute();
-
-			await db.schema
 				.createIndex("idx_media_share_links_media_id")
 				.on("lucid_media_share_links")
 				.column("media_id")

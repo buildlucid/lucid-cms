@@ -664,13 +664,11 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			query = this.applyRelationDocumentFiltersToQuery(
 				query,
 				props.relationDocumentFilters,
-				dynamicConfig.tableName,
 				props.tables.versions,
 			);
 			queryCount = this.applyRelationDocumentFiltersToQuery(
 				queryCount,
 				props.relationDocumentFilters,
-				dynamicConfig.tableName,
 				props.tables.versions,
 			);
 
@@ -889,7 +887,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 			query = this.applyRelationDocumentFiltersToQuery(
 				query,
 				props.relationDocumentFilters,
-				dynamicConfig.tableName,
 				props.tables.versions,
 			);
 			query = this.applyDocumentFilterOrToQuery(
@@ -1245,7 +1242,11 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				this.dbAdapter.config.caseInsensitiveLikeOperator,
 		});
 	}
-	/** Builds exists expressions for brick/custom-field filter groups. */
+	/**
+	 * Builds one semi-join per brick/custom-field filter group, keeping its filters on one row. The
+	 * uncorrelated `IN` lets databases start from an index on the filtered column rather than check
+	 * every document.
+	 */
 	buildBrickFilterExpressions<DB, Table extends keyof DB>(
 		eb: ExpressionBuilder<DB, Table>,
 		brickFilters: BrickFilters[],
@@ -1257,14 +1258,13 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 		return brickFilters.map((brickFilter) => {
 			let subQuery = this.db
 				.selectFrom(table(brickFilter.table).as("bf"))
-				.whereRef(ref("bf.document_id"), "=", ref(`${documentTableName}.id`));
-			if (versionTableName !== undefined) {
-				subQuery = subQuery.whereRef(
-					ref("bf.document_version_id"),
-					"=",
-					ref(`${versionTableName}.id`),
+				.select(
+					ref(
+						versionTableName === undefined
+							? "bf.document_id"
+							: "bf.document_version_id",
+					),
 				);
-			}
 
 			for (const filter of brickFilter.filters) {
 				subQuery = subQuery.where((eb) =>
@@ -1278,14 +1278,21 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				);
 			}
 
-			return eb.exists(subQuery.select(sql.lit(1).as("exists")));
+			return eb(
+				ref(
+					versionTableName === undefined
+						? `${documentTableName}.id`
+						: `${versionTableName}.id`,
+				),
+				"in",
+				subQuery,
+			);
 		});
 	}
 	/** Builds one semi-join per relation path, keeping all target filters on one related document. */
 	buildRelationDocumentFilterExpressions<DB, Table extends keyof DB>(
 		eb: ExpressionBuilder<DB, Table>,
 		relationDocumentFilters: RelationDocumentFilter[],
-		documentTableName: string,
 		versionTableName: string,
 	): OperandExpression<SqlBool>[] {
 		const { ref } = this.db.dynamic;
@@ -1319,16 +1326,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 							ref("rdf_document.id"),
 						),
 				)
-				.whereRef(
-					ref("rdf_relation.document_id"),
-					"=",
-					ref(`${documentTableName}.id`),
-				)
-				.whereRef(
-					ref("rdf_relation.document_version_id"),
-					"=",
-					ref(`${versionTableName}.id`),
-				)
+				.select(ref("rdf_relation.document_version_id"))
 				.where(
 					ref(`rdf_relation.${relationFilter.relation.collectionKeyColumn}`),
 					"=",
@@ -1366,7 +1364,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				);
 			}
 
-			return eb.exists(subQuery.select(sql.lit(1).as("exists")));
+			return eb(ref(`${versionTableName}.id`), "in", subQuery);
 		});
 	}
 	/**
@@ -1591,7 +1589,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 						...this.buildRelationDocumentFilterExpressions(
 							eb,
 							group.relationDocumentFilters,
-							documentTableName,
 							versionTableName,
 						),
 					);
@@ -1627,7 +1624,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 	applyRelationDocumentFiltersToQuery<DB, Table extends keyof DB, O>(
 		query: SelectQueryBuilder<DB, Table, O>,
 		relationDocumentFilters: RelationDocumentFilter[],
-		documentTableName: string,
 		versionTableName: string,
 	): SelectQueryBuilder<DB, Table, O> {
 		if (relationDocumentFilters.length === 0) return query;
@@ -1637,7 +1633,6 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				this.buildRelationDocumentFilterExpressions(
 					eb,
 					relationDocumentFilters,
-					documentTableName,
 					versionTableName,
 				),
 			),

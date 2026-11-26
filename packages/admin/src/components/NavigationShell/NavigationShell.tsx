@@ -14,6 +14,7 @@ import { Navigation } from "@/components/Navigation/Navigation";
 import PageLayout from "@/components/PageLayout/PageLayout";
 import ShortcutFeedback from "@/components/ShortcutFeedback/ShortcutFeedback";
 import ShortcutsModal from "@/components/ShortcutsModal/ShortcutsModal";
+import constants from "@/constants";
 import { AgentSessionProvider } from "@/hooks/useAgentSession/useAgentSession";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import { useMediaQuery } from "@/hooks/useMediaQuery/useMediaQuery";
@@ -44,6 +45,7 @@ const NavigationShell: Component<{
 	// Mutations & Queries
 	const locales = api.locales.useGetMultiple({
 		queryParams: {},
+		staleTime: constants.configStaleTime,
 	});
 	const connection = api.connection.useGetStatus({
 		queryParams: {},
@@ -55,6 +57,7 @@ const NavigationShell: Component<{
 				site: true,
 			},
 		},
+		staleTime: constants.configStaleTime,
 	});
 
 	// ----------------------------------

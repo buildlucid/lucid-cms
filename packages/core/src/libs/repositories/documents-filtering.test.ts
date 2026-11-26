@@ -176,7 +176,6 @@ describe("related document repository filters", async () => {
 		const query = Documents.applyRelationDocumentFiltersToQuery(
 			baseQuery,
 			[relationFilter],
-			"lucid_document__articles",
 			"lucid_document__articles__ver",
 		).compile();
 
@@ -190,10 +189,10 @@ describe("related document repository filters", async () => {
 			'inner join "lucid_document__people__ver" as "rdf_version"',
 		);
 		expect(query.sql).toContain(
-			'"rdf_relation"."document_version_id" = "lucid_document__articles__ver"."id"',
+			'"lucid_document__articles__ver"."id" in (select "rdf_relation"."document_version_id"',
 		);
 		expect(query.sql).toContain(
-			'"bf"."document_version_id" = "rdf_version"."id"',
+			'"rdf_version"."id" in (select "bf"."document_version_id"',
 		);
 		expect(
 			query.sql.match(/from "lucid_document__people__fld" as "bf"/g),
@@ -250,7 +249,6 @@ describe("related document repository filters", async () => {
 		const rows = await Documents.applyRelationDocumentFiltersToQuery(
 			baseQuery,
 			[relationFilter],
-			"lucid_document__articles",
 			"lucid_document__articles__ver",
 		).execute();
 

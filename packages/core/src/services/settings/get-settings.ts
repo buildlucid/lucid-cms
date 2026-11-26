@@ -17,12 +17,20 @@ const getSettings: ServiceFn<
 	],
 	Settings
 > = async (context, data) => {
-	const [processedImageCountRes, mediaStorageUsed] = await Promise.all([
-		getProcessedImageCount(context),
-		getMediaStorageUsage(context),
-	]);
-	if (processedImageCountRes.error) return processedImageCountRes;
-	if (mediaStorageUsed.error) return mediaStorageUsed;
+	let mediaStorageUsed = 0;
+	let processedImageCount = 0;
+	//* these sum and count whole tables, so only reads that include media pay for them
+	if (data.includes?.includes("media")) {
+		const [processedImageCountRes, mediaStorageUsageRes] = await Promise.all([
+			getProcessedImageCount(context),
+			getMediaStorageUsage(context),
+		]);
+		if (processedImageCountRes.error) return processedImageCountRes;
+		if (mediaStorageUsageRes.error) return mediaStorageUsageRes;
+
+		mediaStorageUsed = mediaStorageUsageRes.data.total;
+		processedImageCount = processedImageCountRes.data;
+	}
 
 	const defaultTemplates = Object.values(constants.email.templates).map(
 		(template) => template.key,
@@ -38,8 +46,8 @@ const getSettings: ServiceFn<
 		error: undefined,
 		data: settingsFormatter.formatSingle({
 			settings: {
-				mediaStorageUsed: mediaStorageUsed.data.total,
-				processedImageCount: processedImageCountRes.data,
+				mediaStorageUsed,
+				processedImageCount,
 				mediaStorageAdapterEnabled: context.mediaStorage !== null,
 				mediaStorageAdapterKey: context.mediaStorage?.key ?? null,
 				emailAdapterKey: context.email.key,

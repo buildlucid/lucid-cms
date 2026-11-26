@@ -43,7 +43,14 @@ const createDocumentListFunction = (config: SiteConfig) =>
 					},
 				};
 			}
-			render.tagCache(contentCacheTags.collection(collectionKey));
+			render.tagCache(
+				...contentCacheTags.read(
+					config.collections,
+					collectionKey,
+					version,
+					options,
+				),
+			);
 
 			const input = {
 				collectionKey,
@@ -68,8 +75,6 @@ const createDocumentListFunction = (config: SiteConfig) =>
 			}
 			if (response.error) throw new LucidError(response.error);
 
-			// Documents include their media, so any media change can affect them.
-			render.tagCache(contentCacheTags.media);
 			// The key was widened for the read; the documents are the ones asked for.
 			return response.data as ContentList<ContentDocument<Key, true>>;
 		},

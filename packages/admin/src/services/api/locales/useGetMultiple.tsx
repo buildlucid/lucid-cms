@@ -25,6 +25,7 @@ const useGetAll = (params: QueryHook<QueryParams>) => {
 				url: "/api/v1/locales",
 				method: "GET",
 			}),
+		staleTime: params.staleTime,
 		get enabled() {
 			return params.enabled ? params.enabled() : true;
 		},

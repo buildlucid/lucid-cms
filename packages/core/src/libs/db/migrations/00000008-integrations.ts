@@ -47,12 +47,6 @@ const Migration00000008: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_integrations_key")
-				.on("lucid_integrations")
-				.column("key")
-				.execute();
-
-			await db.schema
 				.createIndex("idx_lucid_integrations_user_id")
 				.on("lucid_integrations")
 				.column("user_id")
@@ -164,12 +158,6 @@ const Migration00000008: MigrationFn = (adapter: DatabaseAdapter) => {
 						)
 						.notNull(),
 				)
-				.execute();
-
-			await db.schema
-				.createIndex("idx_lucid_oauth_clients_client_id")
-				.on("lucid_oauth_clients")
-				.column("client_id")
 				.execute();
 
 			await db.schema

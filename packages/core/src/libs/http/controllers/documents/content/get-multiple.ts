@@ -4,7 +4,7 @@ import { documentServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
-import cacheKeys from "../../../../kv/cache-keys.js";
+import contentCacheTags from "../../../../kv/content-cache-tags.js";
 import { ExternalScopes } from "../../../../permission/external-scopes.js";
 import { getScopedCollectionKeys } from "../../../../permission/readable-collections.js";
 import cache from "../../../middleware/cache.js";
@@ -44,24 +44,32 @@ const getMultipleController = factory.createHandlers(
 		ttlSeconds: 24 * 60 * 60,
 		mode: "include-query",
 		bypass: (c) => c.req.query("preview") !== undefined,
-		tags: (c) => {
-			const collectionKey = c.req.param("collectionKey");
-			const tags: string[] = [cacheKeys.http.tags.contentDocuments];
-			if (collectionKey) {
-				tags.push(
-					cacheKeys.http.tags.contentDocumentsCollection(collectionKey),
-				);
-			}
-			return tags;
-		},
+		tags: (c) =>
+			contentCacheTags.read(
+				c.get("config").collections,
+				c.req.param("collectionKey") ?? "",
+				//* the query is validated by now, and its schema trims the version
+				c.req.query("version")?.trim() ?? "",
+				{
+					include: c.req.query("include")?.split(","),
+					sort: c.req.query("sort"),
+					//* the parameters' names, such as `filter[updatedAt:gt]`
+					filter: Object.keys(c.req.queries()),
+				},
+			),
 		keyContext: (c) => {
 			const auth = c.get("externalAuth");
 			const config = c.get("config");
 			return {
 				localization: config.localization,
-				collectionLocales: config.collections.map((collection) => [
+				//* environments name the versions meta lists and the versions relations resolve to
+				collections: config.collections.map((collection) => [
 					collection.key,
 					collection.config.localized,
+					collection.config.publishing?.environments?.map((environment) => [
+						environment.key,
+						environment.collectionVersions ?? null,
+					]) ?? [],
 				]),
 				principal:
 					auth.principal.type === "user"

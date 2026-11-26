@@ -603,6 +603,15 @@ const updateSingle: ServiceFn<
 	});
 	if (changed.error) return changed;
 
+	//* a poster or crop shows inside the media it belongs to, so what references that media changes too
+	if (mediaRes.data.parent_media_id !== null) {
+		const changedParent = await notifyChange(context, {
+			ids: [mediaRes.data.parent_media_id],
+			change: { type: "updated" },
+		});
+		if (changedParent.error) return changedParent;
+	}
+
 	//* Entering the library counts as creation; only undeleted library media queues routine events.
 	const deletedNow =
 		data.isDeleted ?? formatter.formatBoolean(mediaRes.data.is_deleted);

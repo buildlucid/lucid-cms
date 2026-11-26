@@ -323,18 +323,15 @@ describe("Schema inference", async () => {
 			(table) => table.name === "lucid_document__pages__fld",
 		);
 
-		expect(fieldsTable?.indexes).toContainEqual(
-			expect.objectContaining({
-				columns: ["_title"],
-				source: "field",
-			}),
-		);
-		expect(fieldsTable?.indexes).toContainEqual(
+		//* the pair also serves lookups by the column alone
+		expect(
+			fieldsTable?.indexes?.filter((index) => index.columns.includes("_title")),
+		).toEqual([
 			expect.objectContaining({
 				columns: ["_title", "document_id"],
 				source: "field",
 			}),
-		);
+		]);
 	});
 
 	test("creates column field indexes from listing", () => {
@@ -349,18 +346,15 @@ describe("Schema inference", async () => {
 			(table) => table.name === "lucid_document__pages__fld",
 		);
 
-		expect(fieldsTable?.indexes).toContainEqual(
-			expect.objectContaining({
-				columns: ["_title"],
-				source: "field",
-			}),
-		);
-		expect(fieldsTable?.indexes).toContainEqual(
+		//* the pair also serves lookups by the column alone
+		expect(
+			fieldsTable?.indexes?.filter((index) => index.columns.includes("_title")),
+		).toEqual([
 			expect.objectContaining({
 				columns: ["_title", "document_id"],
 				source: "field",
 			}),
-		);
+		]);
 	});
 
 	test("does not create column field indexes by default", () => {

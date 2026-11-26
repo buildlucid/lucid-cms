@@ -130,24 +130,15 @@ abstract class CustomField<T extends FieldTypes> {
 			(column) => column.name === "document_id",
 		);
 
-		return columns.flatMap((column) => [
+		return columns.map((column) =>
 			buildSchemaIndex({
 				db: props.db,
 				tableName: props.table.name,
-				columns: [column],
+				//* the pair also serves lookups by the column alone, so it needs no index of its own
+				columns: hasDocumentIdColumn ? [column, "document_id"] : [column],
 				source: "field",
 			}),
-			...(hasDocumentIdColumn
-				? [
-						buildSchemaIndex({
-							db: props.db,
-							tableName: props.table.name,
-							columns: [column, "document_id"],
-							source: "field",
-						}),
-					]
-				: []),
-		]);
+		);
 	}
 	/** Formats raw DB values into API response values for this field. */
 	abstract formatResponseValue(

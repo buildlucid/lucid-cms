@@ -12,10 +12,6 @@ import cliSpinner from "../spinner.js";
 import createViteConfig from "./create-vite-config.js";
 import createViteLogger from "./create-vite-logger.js";
 
-/** `--remote`'s help text, shared by built-in and plugin commands. */
-export const remoteOptionDescription =
-	"Connect to the runtime's deployed resources where supported, such as Cloudflare bindings";
-
 export type TaskServerOptions = {
 	/** Connects the runtime's bindings to their deployed resources, for `--remote`. */
 	remote?: boolean;

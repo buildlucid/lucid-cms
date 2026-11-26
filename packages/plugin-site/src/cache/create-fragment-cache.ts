@@ -13,6 +13,7 @@ const createFragmentCache = (): KilnCache<SiteState> => {
 	const guards = [
 		contentCacheTags.documents,
 		contentCacheTags.media,
+		contentCacheTags.users,
 		STORE_CACHE_TAG,
 	];
 	const missed = new Map<string, string>();

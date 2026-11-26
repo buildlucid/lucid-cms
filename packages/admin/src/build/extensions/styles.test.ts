@@ -130,7 +130,8 @@ test("compiles project and installed plugin themes together and watches their so
 		])
 			expect(css).toContain(expected);
 		expect(css).not.toContain("padding: 137px");
-		expect(css.match(/@font-face/g)).toHaveLength(5);
+		//* the admin's five weights once each, in a Latin file and one for every other character
+		expect(css.match(/@font-face/g)).toHaveLength(10);
 		expect(css).toMatch(
 			/\.\w*panel\w*\s*\{[^}]*color: var\(--color-project-accent[,)]/,
 		);

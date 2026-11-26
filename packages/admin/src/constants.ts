@@ -39,4 +39,6 @@ export default {
 	},
 	/** How long preloaded data stays fresh, so opening a link soon after hovering it doesn't fetch it again. */
 	preloadStaleTime: 10_000,
+	/** Freshness window for config data such as locales and collections. */
+	configStaleTime: 5 * 60_000,
 };

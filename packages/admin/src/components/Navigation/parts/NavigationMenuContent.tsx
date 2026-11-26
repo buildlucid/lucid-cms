@@ -7,6 +7,7 @@ import CollectionNavLink, {
 	getCollectionNavigationHref,
 } from "@/components/CollectionNavLink/CollectionNavLink";
 import { NavigationLink } from "@/components/NavigationLink/NavigationLink";
+import constants from "@/constants";
 import { Permissions } from "@/constants/permissions";
 import api from "@/services/api";
 import siteStore from "@/store/siteStore/siteStore";
@@ -44,6 +45,7 @@ export const NavigationMenuContent: Component<{
 	const logout = api.auth.useLogout();
 	const collections = api.collections.useGetAll({
 		queryParams: {},
+		staleTime: constants.configStaleTime,
 	});
 	const deploys = api.deploys.useGetMultiple({
 		enabled: canViewDeploys,

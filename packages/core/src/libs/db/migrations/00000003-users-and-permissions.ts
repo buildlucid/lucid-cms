@@ -259,6 +259,12 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
+				.createIndex("idx_lucid_role_permissions_role_id")
+				.on("lucid_role_permissions")
+				.column("role_id")
+				.execute();
+
+			await db.schema
 				.createTable("lucid_user_roles")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
 					adapter.primaryKeyColumnBuilder(col),
@@ -285,6 +291,18 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_user_roles_user_id")
+				.on("lucid_user_roles")
+				.column("user_id")
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_user_roles_role_id")
+				.on("lucid_user_roles")
+				.column("role_id")
 				.execute();
 
 			await db.schema
@@ -429,6 +447,18 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_user_logins_user_id")
+				.on("lucid_user_logins")
+				.column("user_id")
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_user_logins_token_id")
+				.on("lucid_user_logins")
+				.column("token_id")
 				.execute();
 
 			await db.schema
@@ -615,12 +645,6 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull(),
 				)
 				.addColumn("consumed_at", adapter.getDataType("timestamp"))
-				.execute();
-
-			await db.schema
-				.createIndex("lucid_auth_states_state_index")
-				.on("lucid_auth_states")
-				.column("state")
 				.execute();
 
 			await db.schema

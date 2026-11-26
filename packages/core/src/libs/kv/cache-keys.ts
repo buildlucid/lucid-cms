@@ -55,6 +55,11 @@ const cacheKeys = {
 			contentDocuments: "content-documents",
 			contentDocumentsCollection: (collectionKey: string) =>
 				`content-documents:${collectionKey}`,
+			contentDocumentsVersion: (collectionKey: string, version: string) =>
+				`content-documents:${collectionKey}:${version}`,
+			contentDocumentsEveryVersion: (collectionKey: string) =>
+				`content-documents-every-version:${collectionKey}`,
+			contentUsers: "content-users",
 		},
 		static: {
 			contentLocales: `${HTTP_STATIC_PREFIX}content-locales`,

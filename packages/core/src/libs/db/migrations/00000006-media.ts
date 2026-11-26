@@ -39,6 +39,12 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
+				.createIndex("idx_lucid_media_folders_parent_folder_id")
+				.on("lucid_media_folders")
+				.column("parent_folder_id")
+				.execute();
+
+			await db.schema
 				.createTable("lucid_media")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
 					adapter.primaryKeyColumnBuilder(col),
@@ -218,9 +224,9 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_media_key")
+				.createIndex("idx_lucid_media_folder_id")
 				.on("lucid_media")
-				.column("key")
+				.column("folder_id")
 				.execute();
 
 			await db.schema

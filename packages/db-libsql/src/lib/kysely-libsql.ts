@@ -54,7 +54,8 @@ export class LibsqlDialect implements Dialect {
 	}
 
 	createAdapter(): DialectAdapter {
-		return new SqliteAdapter();
+		//* A supplied client may share one local connection, so serialize its queries.
+		return "client" in this.#config ? new SqliteAdapter() : new LibsqlAdapter();
 	}
 
 	createDriver(): Driver {
@@ -66,6 +67,13 @@ export class LibsqlDialect implements Dialect {
 	}
 	createQueryCompiler(): QueryCompiler {
 		return new SqliteQueryCompiler();
+	}
+}
+
+/** Allows concurrent HTTP queries and transactions without a shared connection. */
+class LibsqlAdapter extends SqliteAdapter {
+	override get supportsMultipleConnections() {
+		return true;
 	}
 }
 

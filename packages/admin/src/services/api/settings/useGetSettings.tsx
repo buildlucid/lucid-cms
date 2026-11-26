@@ -26,6 +26,7 @@ const useGetSettings = (params?: QueryHook<QueryParams>) => {
 				query: queryParams(),
 				method: "GET",
 			}),
+		staleTime: params?.staleTime,
 		get enabled() {
 			return params?.enabled ? params.enabled() : true;
 		},

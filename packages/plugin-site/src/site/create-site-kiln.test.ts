@@ -444,7 +444,7 @@ describe("site template functions", () => {
 		]);
 	});
 
-	test("document() and documentList() tag the cached section they run in with their collection", async () => {
+	test("document() and documentList() tag the cached section they run in with their collection and version", async () => {
 		const set = vi.fn();
 		const cached = createSiteKiln({
 			config: siteConfig,
@@ -466,7 +466,10 @@ describe("site template functions", () => {
 		);
 		expect(set).toHaveBeenCalledWith(
 			expect.objectContaining({
-				tags: ["content-documents:page", "content-media"],
+				tags: [
+					"content-documents-every-version:page",
+					"content-documents:page:latest",
+				],
 			}),
 		);
 	});
@@ -508,7 +511,10 @@ describe("site kiln options", () => {
 		).resolves.toBe("1!:null");
 		expect(set).toHaveBeenCalledWith(
 			expect.objectContaining({
-				tags: ["content-documents:page", "content-media"],
+				tags: [
+					"content-documents-every-version:page",
+					"content-documents:page:latest",
+				],
 			}),
 		);
 		await expect(

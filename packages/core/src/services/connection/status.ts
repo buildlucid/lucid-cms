@@ -15,13 +15,17 @@ const status: ServiceFn<[], ConnectionStatus> = async (context) => {
 		resolved.data,
 	);
 	const now = getUnixTimeSeconds();
+	//* Failed checks also count toward the refresh interval.
+	const lastChecked =
+		snapshot.errorKey === null
+			? snapshot.lastVerified
+			: (snapshot.lastAttempt ?? snapshot.lastVerified);
 
 	if (
 		resolved.data &&
 		resolved.data.grant_encrypted !== null &&
-		(snapshot.lastVerified === null ||
-			now - snapshot.lastVerified >
-				constants.connection.statusRecheckIntervalSeconds)
+		(lastChecked === null ||
+			now - lastChecked > constants.connection.statusRecheckIntervalSeconds)
 	) {
 		return verify(context, { connection: resolved.data });
 	}

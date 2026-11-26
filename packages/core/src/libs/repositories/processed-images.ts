@@ -9,6 +9,31 @@ export default class ProcessedImagesRepository extends StaticRepository<"lucid_p
 	}
 
 	// ----------------------------------------
+	// creates
+
+	/** Records a stored variant. Returns nothing when another request stored the same variant first. */
+	async createIfMissing(props: {
+		key: string;
+		mediaKey: string;
+		fileSize: number;
+	}) {
+		const query = this.db
+			.insertInto("lucid_processed_images")
+			.values({
+				key: props.key,
+				media_key: props.mediaKey,
+				file_size: props.fileSize,
+			})
+			.onConflict((conflict) => conflict.column("key").doNothing())
+			.returning("key");
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "createIfMissing",
+		});
+		return exec.response;
+	}
+
+	// ----------------------------------------
 	// queries
 	async sumFileSize() {
 		const query = this.db

@@ -14,20 +14,28 @@ const trackContentReads = async (toolkit: Toolkit, context: ServiceContext) => {
 	// Read before the render, so a clear while it runs still makes the page stale.
 	await track(STORE_CACHE_TAG);
 
-	// Document reads include their media, which media changes don't rotate the collection's token for.
+	// Media and related documents a read includes rotate its tag through their references.
 	const documents: Toolkit["documents"] = {
 		...toolkit.documents,
 		getSingle: async (input) => {
 			await track(
-				contentCacheTags.collection(input.collectionKey),
-				contentCacheTags.media,
+				...contentCacheTags.read(
+					context.config.collections,
+					input.collectionKey,
+					input.version,
+					input,
+				),
 			);
 			return toolkit.documents.getSingle(input);
 		},
 		getMultiple: async (input) => {
 			await track(
-				contentCacheTags.collection(input.collectionKey),
-				contentCacheTags.media,
+				...contentCacheTags.read(
+					context.config.collections,
+					input.collectionKey,
+					input.version,
+					input,
+				),
 			);
 			return toolkit.documents.getMultiple(input);
 		},

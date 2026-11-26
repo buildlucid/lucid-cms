@@ -10,8 +10,12 @@ const notifyChange: ServiceFn<
 	[ToolkitDocumentsNotifyChangeInput],
 	undefined
 > = async (context, data) => {
+	//* changes without a version, such as creates, deletes and reordering, affect every version
+	const version =
+		data.change && "version" in data.change ? data.change.version : undefined;
+
 	if (data.ids.length > 0) {
-		await invalidateContentDocumentCache(context, data.collectionKey);
+		await invalidateContentDocumentCache(context, data.collectionKey, version);
 	}
 
 	const emitted = await emitDocumentChange(context, data);
@@ -29,8 +33,7 @@ const notifyChange: ServiceFn<
 		table: table.data.name,
 		ids: data.ids,
 		collectionKey: data.collectionKey,
-		version:
-			data.change && "version" in data.change ? data.change.version : undefined,
+		version,
 	});
 };
 export default notifyChange;

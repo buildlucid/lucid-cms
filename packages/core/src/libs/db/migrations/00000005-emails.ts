@@ -160,6 +160,12 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
+				.createIndex("idx_lucid_email_transactions_email_id")
+				.on("lucid_email_transactions")
+				.column("email_id")
+				.execute();
+
+			await db.schema
 				.createIndex("idx_lucid_email_transactions_external_message_id")
 				.on("lucid_email_transactions")
 				.column("external_message_id")

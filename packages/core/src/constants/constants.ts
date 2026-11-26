@@ -338,6 +338,8 @@ export default Object.freeze({
 			public: "public",
 		} as const,
 		previewableTypes: ["image", "video", "audio"] as const,
+		/** Public files keep their URL when replaced, binned or made private, so caches only keep them for a minute. */
+		publicCacheControl: "public, max-age=60, stale-while-revalidate=60",
 		/** Maximum character count for audio transcripts and agent speech scripts. */
 		transcriptMaxLength: 20_000,
 		/** How long Lucid's media generation model catalogues are cached. */

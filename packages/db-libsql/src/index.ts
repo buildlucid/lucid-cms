@@ -62,11 +62,14 @@ export class LibSQLAdapter extends DatabaseAdapter {
 			dialect,
 		});
 
-		try {
-			await sql`PRAGMA foreign_keys = ON`.execute(client);
-		} catch (error) {
-			await client.destroy();
-			throw error;
+		//* A supplied client may use a local connection. libSQL servers enforce foreign keys by default.
+		if ("client" in options) {
+			try {
+				await sql`PRAGMA foreign_keys = ON`.execute(client);
+			} catch (error) {
+				await client.destroy();
+				throw error;
+			}
 		}
 
 		return {

@@ -13,11 +13,9 @@ import assertNoHost from "../../vite/assert-no-host.js";
 import loadProject from "../../vite/load-project.js";
 import cliLogger from "../logger.js";
 import createViteConfig from "../services/create-vite-config.js";
+import { remoteOptionDescription } from "../services/remote-option.js";
 import runTaskCommand from "../services/run-task-command.js";
-import {
-	remoteOptionDescription,
-	type TaskServerOptions,
-} from "../services/start-task-server.js";
+import type { TaskServerOptions } from "../services/start-task-server.js";
 
 const logger: LucidPluginCommandLogger = {
 	info: (message) => cliLogger.info(message),
@@ -89,7 +87,8 @@ const pluginCommand =
 		);
 
 /**
- * Loads project plugin commands, including for `--help`. Built-in commands skip project loading.
+ * Loads project plugin commands, including for `--help`. The CLI only calls it when the requested
+ * command isn't built in, so built-in commands skip loading the project.
  */
 export const registerPluginCommands = async (program: Command) => {
 	const requested = process.argv[2];
@@ -98,7 +97,6 @@ export const registerPluginCommands = async (program: Command) => {
 	const known = new Set(
 		program.commands.flatMap((item) => [item.name(), ...item.aliases()]),
 	);
-	if (requested && known.has(requested)) return;
 
 	//* help still works outside a project, or in one whose config doesn't load
 	const project = help

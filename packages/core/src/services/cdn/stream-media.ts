@@ -19,6 +19,8 @@ const streamMedia: ServiceFn<
 	[
 		{
 			key: string;
+			/** The media's stored type, which names processed variants that keep its format. */
+			mimeType: string;
 			query: StreamSingleQueryParams;
 			accept: string | undefined;
 			ifNoneMatch?: string;
@@ -93,18 +95,9 @@ const streamMedia: ServiceFn<
 
 	// ------------------------------
 	// Processed Image
-	const metaRes = processingRequest.format
-		? undefined
-		: await mediaStorageRes.data.getMeta(context, {
-				key: normalizedKey,
-			});
-	if (metaRes?.error) return metaRes;
-
 	const processKey = generateProcessKey({
 		key: normalizedKey,
-		extension:
-			processingRequest.format ??
-			mime.getExtension(metaRes?.data.mimeType || ""),
+		extension: processingRequest.format ?? mime.getExtension(data.mimeType),
 		options: {
 			format: processingRequest.format,
 			quality: processingRequest.quality,
@@ -137,11 +130,9 @@ const streamMedia: ServiceFn<
 		};
 	}
 
-	const sourceMetaRes =
-		metaRes ??
-		(await mediaStorageRes.data.getMeta(context, {
-			key: normalizedKey,
-		}));
+	const sourceMetaRes = await mediaStorageRes.data.getMeta(context, {
+		key: normalizedKey,
+	});
 	if (sourceMetaRes.error) return sourceMetaRes;
 
 	return await processImage(context, {

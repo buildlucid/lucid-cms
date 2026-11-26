@@ -16,7 +16,8 @@ const withConfigLoader = async <T>(
 	projectRoot: string,
 ): Promise<T> => {
 	const loader = createJiti(import.meta.url, {
-		fsCache: false,
+		//* transpiled files are reused across loads, keyed by a hash of their source so edits compile afresh
+		fsCache: true,
 		moduleCache: true,
 		// Cached CommonJS exports need the same default-import shape as native imports.
 		interopDefault: true,

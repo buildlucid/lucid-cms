@@ -22,6 +22,8 @@ const registerFields = (
 					}),
 				},
 				localized: config.localized,
+				//* every page request looks its document up by path
+				index: true,
 				ui: {
 					hidden: true,
 					disabled: true,

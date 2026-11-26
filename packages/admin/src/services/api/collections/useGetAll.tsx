@@ -48,6 +48,7 @@ const useGetAll = (params: QueryHook<QueryParams>) => {
 			getAllReq({ query: queryParams(), signal, displayErrorToast: false }),
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,
+		staleTime: params.staleTime,
 	}));
 };
 
