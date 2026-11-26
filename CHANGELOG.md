@@ -154,6 +154,7 @@
 - Fixed `lucidcms seed` and `jobs:run` waiting forever to be picked from a list when there's no terminal. They now ask for a name.
 - Fixed deleting several documents at once not running `documents.afterChange` hooks.
 - Fixed `replyTo` on emails sent with `toolkit.email.send` being dropped before the email was sent.
+- Fixed Node servers keeping memory for every request whose visitor left before it was answered, which grew for as long as the server ran.
 
 ## v0.19.0-alpha.0
 

@@ -5,6 +5,7 @@ import type { LucidRole, RuntimeArtifactCustom } from "@lucidcms/core/types";
 import constants, {
 	AGENT_RUNS_BINDING,
 	AGENT_RUNS_EXPORT,
+	REQUEST_SIGNAL_DEFAULT_DATE,
 } from "../constants.js";
 import type { AdapterOptions } from "../types.js";
 import {
@@ -166,6 +167,15 @@ const createWorkerConfig = (props: {
 		addBinding(bindings.images.binding, { type: "images", ...dev });
 	}
 
+	const declaredFlags = [
+		...(props.options?.worker?.compatibilityFlags ?? []),
+		...(props.worker?.compatibilityFlags ?? []),
+	];
+	//* a request's invocation also ends when its client leaves, on dates before this is the default
+	const requestSignal =
+		props.compatibilityDate < REQUEST_SIGNAL_DEFAULT_DATE &&
+		!declaredFlags.includes("disable_request_signal");
+
 	return {
 		name: props.name,
 		compatibilityDate: props.compatibilityDate,
@@ -173,6 +183,7 @@ const createWorkerConfig = (props: {
 			new Set([
 				...(props.options?.worker?.compatibilityFlags ?? []),
 				"nodejs_compat",
+				...(requestSignal ? ["enable_request_signal"] : []),
 			]),
 		).filter((flag) => !props.worker?.compatibilityFlags?.includes(flag)),
 		entrypoint: props.entrypoint,

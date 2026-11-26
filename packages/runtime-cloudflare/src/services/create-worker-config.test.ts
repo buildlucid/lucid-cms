@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import constants, { DEFAULT_COMPATIBILITY_DATE } from "../constants.js";
+import constants, {
+	DEFAULT_COMPATIBILITY_DATE,
+	REQUEST_SIGNAL_DEFAULT_DATE,
+} from "../constants.js";
 import createWorkerConfig from "./create-worker-config.js";
 
 test("declares the entry, secrets, bindings, exports and triggers Lucid needs", () => {
@@ -26,7 +29,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 	expect(config).toEqual({
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
-		compatibilityFlags: ["nodejs_compat"],
+		compatibilityFlags: ["nodejs_compat", "enable_request_signal"],
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		env: {
 			COOKIE_SECRET: { type: "secret" },
@@ -71,13 +74,34 @@ test("leaves out the Worker's own bindings and flags, and binds its queue to the
 		},
 	});
 
-	expect(config.compatibilityFlags).toEqual([]);
+	expect(config.compatibilityFlags).toEqual(["enable_request_signal"]);
 	expect(Object.keys(config.env ?? {})).toEqual(["ASSETS", "LUCID_AGENT_RUNS"]);
 	expect(config.triggers).toContainEqual({
 		type: "queue",
 		name: "my-jobs",
 		maxRetries: 0,
 	});
+});
+
+test.each([
+	{ when: "it's on by default", date: REQUEST_SIGNAL_DEFAULT_DATE, flags: [] },
+	{
+		when: "the Worker turns it off",
+		date: DEFAULT_COMPATIBILITY_DATE,
+		flags: ["disable_request_signal"],
+	},
+])("leaves out the request signal flag when $when", ({ date, flags }) => {
+	const config = createWorkerConfig({
+		name: "my-site",
+		compatibilityDate: date,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary",
+		artifacts: [],
+		secrets: [],
+		worker: { compatibilityFlags: flags },
+	});
+
+	expect(config.compatibilityFlags).toEqual(["nodejs_compat"]);
 });
 
 test("connects the Worker's own declarations of Lucid's bindings for --remote", () => {

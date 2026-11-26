@@ -1,27 +1,44 @@
 /**
- * Releases invocation resources when the response body completes, fails or is cancelled. Pass
- * `waitUntil` on Cloudflare so connection cleanup survives the response and does not retain
- * requests.
+ * Releases resources when the response stream ends or the request aborts. On Cloudflare,
+ * `waitUntil` keeps cleanup alive after the response.
  */
 const withResponseCleanup = async (
 	response: Response,
 	cleanup: () => void | Promise<void>,
-	waitUntil?: (promise: Promise<unknown>) => void,
+	options: {
+		waitUntil?: (promise: Promise<unknown>) => void;
+		/** Handles disconnects even if the server stops reading without cancelling the body. */
+		signal?: AbortSignal;
+	} = {},
 ): Promise<Response> => {
 	if (!response.body) {
 		await cleanup();
 		return response;
 	}
 
+	const { signal } = options;
 	const reader = response.body.getReader();
 	let cleaning: Promise<void> | undefined;
 	const runCleanup = () => {
 		if (!cleaning) {
+			signal?.removeEventListener("abort", cancelOnAbort);
 			cleaning = (async () => cleanup())();
-			waitUntil?.(cleaning);
+			options.waitUntil?.(cleaning);
 		}
 		return cleaning;
 	};
+	const cancel = async (reason: unknown) => {
+		//* Cancelling a tee can wait for its other branch, so start cleanup immediately.
+		reader.cancel(reason).catch(() => {});
+		await runCleanup();
+	};
+	const cancelOnAbort = () => {
+		cancel(signal?.reason).catch(() => {});
+	};
+
+	if (signal?.aborted) cancelOnAbort();
+	else signal?.addEventListener("abort", cancelOnAbort, { once: true });
+
 	const body = new ReadableStream<Uint8Array>({
 		async pull(controller) {
 			try {
@@ -37,13 +54,7 @@ const withResponseCleanup = async (
 				await runCleanup();
 			}
 		},
-		async cancel(reason) {
-			try {
-				await reader.cancel(reason);
-			} finally {
-				await runCleanup();
-			}
-		},
+		cancel,
 	});
 
 	const wrapped = new Response(body, {

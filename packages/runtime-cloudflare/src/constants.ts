@@ -22,6 +22,8 @@ export const AGENT_RUNS_BINDING = "LUCID_AGENT_RUNS";
 export const AGENT_RUNS_EXPORT = "LucidAgentRuns";
 /** Latest Cloudflare compatibility date validated against this runtime. */
 export const DEFAULT_COMPATIBILITY_DATE = "2026-06-30";
+/** The compatibility date from which a request's signal aborts when its client disconnects. Earlier dates need `enable_request_signal`. */
+export const REQUEST_SIGNAL_DEFAULT_DATE = "2026-11-17";
 
 export default {
 	WORKER_HANDLER_ARTIFACT_TYPE:
