@@ -18,9 +18,7 @@ const acknowledgeTargetController = factory.createHandlers(
 			"Acknowledge that someone else published to a request target since the request was created, or withdraw the acknowledgement. Pass the reviewToken you read as ifUnchanged.",
 		tags: ["requests"],
 		summary: "Acknowledge Request Target",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.acknowledgeTarget.params,
 			headers: {

@@ -19,9 +19,7 @@ const updateSingleController = factory.createHandlers(
 		description: "Update an integration.",
 		tags: ["integrations"],
 		summary: "Update Integration",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updateSingle.body),
 		parameters: openAPI.parameters({
 			headers: {

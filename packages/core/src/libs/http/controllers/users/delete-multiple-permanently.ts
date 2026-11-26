@@ -20,9 +20,7 @@ const deleteMultiplePermanentlyController = factory.createHandlers(
 			"Permanently delete multiple users by IDs. Users should be soft-deleted before they are permanently deleted.",
 		tags: ["users"],
 		summary: "Delete Multiple Users Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(
 			controllerSchemas.deleteMultiplePermanently.body,
 		),

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentVersionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const restoreRevisionController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Restore Document Revision",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.restoreRevision.response),
+			dataSchema: controllerSchemas.restoreRevision.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.restoreRevision.body),
 		parameters: openAPI.parameters({

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import {
 	controllerSchemas,
 	documentRefsResponseSchema,
@@ -25,8 +24,8 @@ const getMultipleController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Get Multiple Documents",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
-			refsSchema: z.toJSONSchema(documentRefsResponseSchema),
+			dataSchema: controllerSchemas.getMultiple.response,
+			refsSchema: documentRefsResponseSchema,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

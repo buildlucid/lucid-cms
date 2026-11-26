@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/user-logins.js";
 import { userLoginServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -16,11 +15,11 @@ const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Returns multiple user login records.",
+		description: "Returns a user's login history.",
 		tags: ["users"],
 		summary: "Get Multiple User Logins",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
+			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

@@ -19,7 +19,7 @@ const deleteMemoriesController = factory.createHandlers(
 			"Deletes agent memories. Shared memories need the manage shared memories permission.",
 		tags: ["agent"],
 		summary: "Delete Agent Memories",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.deleteMemories.body),
 		parameters: openAPI.parameters({ headers: { csrf: true } }),
 	})),

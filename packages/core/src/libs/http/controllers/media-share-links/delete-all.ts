@@ -14,10 +14,10 @@ const factory = createFactory();
 
 const deleteAllController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Delete all share links across the entire system.",
+		description: "Deletes every media share link in the CMS.",
 		tags: ["media-share-links"],
-		summary: "Delete All Media Share Links",
-		responses: openAPI.responses({ noProperties: true }),
+		summary: "Delete Every Media Share Link",
+		responses: openAPI.responses(),
 	})),
 	validateCSRF(),
 	authenticate(),

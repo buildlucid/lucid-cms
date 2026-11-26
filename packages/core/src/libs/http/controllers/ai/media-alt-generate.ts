@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import {
 	controllerSchemas,
 	type MediaAltBody,
@@ -25,7 +24,7 @@ const mediaAltGenerateController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Generate Media Alt Text",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.mediaAlt.response),
+			dataSchema: controllerSchemas.mediaAlt.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.mediaAlt.body),
 		parameters: openAPI.parameters({

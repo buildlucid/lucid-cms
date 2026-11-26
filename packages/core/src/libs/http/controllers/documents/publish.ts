@@ -19,9 +19,7 @@ const publishController = factory.createHandlers(
 			"Publish saved document content to a target that does not need an approved request.",
 		tags: ["documents"],
 		summary: "Publish Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.publish.params,
 			headers: {

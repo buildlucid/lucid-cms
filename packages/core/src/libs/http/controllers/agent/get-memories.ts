@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent-memories.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,7 +19,7 @@ const getMemoriesController = factory.createHandlers(
 		tags: ["agent"],
 		summary: "Get Agent Memories",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMemories.response),
+			dataSchema: controllerSchemas.getMemories.response,
 		}),
 	})),
 	authenticate(),

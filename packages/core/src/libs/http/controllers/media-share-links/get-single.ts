@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/media-share-links.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -19,7 +18,7 @@ const getSingleController = factory.createHandlers(
 		tags: ["media-share-links"],
 		summary: "Get Media Share Link",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSingle.response),
+			dataSchema: controllerSchemas.getSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getSingle.params,

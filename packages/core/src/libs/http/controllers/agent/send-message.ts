@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -25,7 +24,7 @@ const sendMessageController = factory.createHandlers(
 		responses: openAPI.responses({
 			stream: true,
 			status: 202,
-			dataSchema: z.toJSONSchema(controllerSchemas.sendMessage.response),
+			dataSchema: controllerSchemas.sendMessage.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.sendMessage.body),
 		parameters: openAPI.parameters({

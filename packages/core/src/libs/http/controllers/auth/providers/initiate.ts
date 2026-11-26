@@ -1,6 +1,5 @@
 import { setCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../../constants/constants.js";
 import buildCallbackRedirectUrl from "../../../../../libs/auth-providers/helpers/build-callback-redirect-url.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
@@ -26,11 +25,11 @@ const factory = createFactory();
 const providerInitiateController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
 		description:
-			"Handle oidc auth initiation. Creates auth state and redirects to provider login page",
+			"Starts logging in, or linking an account, with an auth provider. Returns the provider's login page to send the user to.",
 		tags: ["auth"],
 		summary: "Initiate Provider Authentication",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.providerInitiate.response),
+			dataSchema: controllerSchemas.providerInitiate.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.providerInitiate.params,

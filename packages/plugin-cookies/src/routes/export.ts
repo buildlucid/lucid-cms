@@ -6,7 +6,6 @@ import {
 	middleware,
 	openAPI,
 	serviceWrapper,
-	z,
 } from "@lucidcms/core";
 import {
 	EXPORT_PATH,
@@ -39,7 +38,7 @@ const exportRoute = () =>
 			tags: ["cookies-plugin"],
 			summary: "Export Consent Records",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(exportRecordsSchema.response),
+				dataSchema: exportRecordsSchema.response,
 			}),
 		},
 		handler: async ({ hono, context, input }) => {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/notifications.js";
 import { notificationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -19,7 +18,7 @@ const getSummaryController = factory.createHandlers(
 		tags: ["notifications"],
 		summary: "Get Notification Summary",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSummary.response),
+			dataSchema: controllerSchemas.getSummary.response,
 		}),
 	})),
 	authenticate(),

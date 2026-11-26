@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
@@ -24,7 +23,7 @@ const resendSingleController = factory.createHandlers(
 		tags: ["emails"],
 		summary: "Resend Email",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.resendSingle.response),
+			dataSchema: controllerSchemas.resendSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.resendSingle.params,

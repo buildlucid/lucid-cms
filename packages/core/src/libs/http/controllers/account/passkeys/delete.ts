@@ -18,9 +18,7 @@ const deletePasskeyController = factory.createHandlers(
 			"Removes one of the authenticated user's passkeys, so it can no longer be used to sign in.",
 		tags: ["account"],
 		summary: "Remove Passkey",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deletePasskey.params,
 			headers: {

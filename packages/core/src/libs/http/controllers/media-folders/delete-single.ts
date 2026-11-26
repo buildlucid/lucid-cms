@@ -19,9 +19,7 @@ const deleteSingleController = factory.createHandlers(
 		description: "Delete a single media folder.",
 		tags: ["media-folders"],
 		summary: "Delete Media Folder",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

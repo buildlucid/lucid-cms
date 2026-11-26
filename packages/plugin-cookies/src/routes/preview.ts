@@ -1,6 +1,7 @@
 import { previewParams, previewScripts } from "@lucidcms/client/contract";
-import { copy, defineRoute, LucidError } from "@lucidcms/core";
+import { copy, defineRoute, LucidError, openAPI } from "@lucidcms/core";
 import { PREVIEW_PATH, PREVIEW_SCRIPT_PATH } from "../constants.js";
+import { previewSchema } from "../schema/preview.js";
 import readPreviewSettings from "../services/preview/read-preview-settings.js";
 import renderPreviewPage from "../services/preview/render-preview-page.js";
 
@@ -19,10 +20,24 @@ const previewRoutes = () => [
 	defineRoute({
 		method: "get",
 		path: PREVIEW_PATH,
-		handler: async ({ hono, context }) => {
-			const locale = hono.req.query("locale");
+		schema: previewSchema,
+		openAPI: {
+			description:
+				"Returns the page the cookie settings builder's preview frames, showing the banner and details as they're edited. It's read with the builder's preview token rather than a login.",
+			tags: ["cookies-plugin"],
+			summary: "Get Cookie Settings Preview",
+			responses: {
+				200: {
+					description: "The preview page.",
+					content: { "text/html": { schema: { type: "string" } } },
+				},
+				default: openAPI.errorResponse(),
+			},
+		},
+		handler: async ({ hono, context, input }) => {
+			const locale = input.query.locale;
 			const preview = await readPreviewSettings(context, {
-				token: hono.req.query(previewParams.token) ?? "",
+				token: input.query[previewParams.token],
 				locale,
 			});
 			if (preview.error) throw new LucidError(preview.error);
@@ -30,11 +45,10 @@ const previewRoutes = () => [
 				throw new LucidError({ type: "basic", status: 404 });
 			}
 
-			const theme = hono.req.query(previewParams.theme);
 			return hono.html(
 				renderPreviewPage(preview.data, {
 					locale: locale ?? context.config.localization.defaultLocale ?? "en",
-					theme: theme === "light" || theme === "dark" ? theme : null,
+					theme: input.query[previewParams.theme] ?? null,
 					captions: {
 						banner: context.translate(
 							copy("server:plugin.cookies.preview.banner"),

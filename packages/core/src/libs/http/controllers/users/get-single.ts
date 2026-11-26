@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -15,11 +14,11 @@ const factory = createFactory();
 
 const getSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Get a single user.",
+		description: "Returns a single user by ID.",
 		tags: ["users"],
 		summary: "Get User",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSingle.response),
+			dataSchema: controllerSchemas.getSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getSingle.params,

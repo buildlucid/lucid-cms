@@ -20,9 +20,7 @@ const updateSingleController = factory.createHandlers(
 			"Update a single role with the given name and permission groups by ID.",
 		tags: ["roles"],
 		summary: "Update Role",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: {

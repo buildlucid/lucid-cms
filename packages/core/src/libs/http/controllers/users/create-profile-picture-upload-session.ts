@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { accountServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,9 +21,7 @@ const createProfilePictureUploadSessionController = factory.createHandlers(
 		tags: ["users"],
 		summary: "Create User Profile Picture Upload Session",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.createProfilePictureUploadSession.response,
-			),
+			dataSchema: controllerSchemas.createProfilePictureUploadSession.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

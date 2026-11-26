@@ -18,7 +18,7 @@ const updateMultipleController = factory.createHandlers(
 			"Mark your notifications read, unread, archived or unarchived. Pass ids, or all for your whole inbox.",
 		tags: ["notifications"],
 		summary: "Update Notifications",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },
 		}),

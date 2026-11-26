@@ -18,9 +18,7 @@ const refreshDocumentController = factory.createHandlers(
 			"Refresh a publish request's copy of latest from latest. Changing the copy dismisses any approval.",
 		tags: ["requests"],
 		summary: "Refresh Request Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.refreshDocument.params,
 			headers: {

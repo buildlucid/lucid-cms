@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/media.js";
 import { mediaServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,7 +19,7 @@ const getUploadSessionController = factory.createHandlers(
 		tags: ["media"],
 		summary: "Get Upload Session",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getUploadSession.response),
+			dataSchema: controllerSchemas.getUploadSession.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

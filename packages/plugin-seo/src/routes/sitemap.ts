@@ -3,7 +3,6 @@ import {
 	formatAPIResponse,
 	LucidError,
 	openAPI,
-	z,
 } from "@lucidcms/core";
 import type { LucidContentRouteAccess } from "@lucidcms/core/types";
 import { sitemap } from "../constants.js";
@@ -35,7 +34,7 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 			tags: ["seo-plugin"],
 			summary: "Get Sitemap Entries",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.entries.response),
+				dataSchema: controllerSchemas.entries.response,
 			}),
 		},
 		handler: async ({ hono, context, input }) => {
@@ -59,7 +58,7 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 			tags: ["seo-plugin"],
 			summary: "Get Sitemap Files",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.files.response),
+				dataSchema: controllerSchemas.files.response,
 			}),
 		},
 		handler: async ({ hono, context, input }) => {

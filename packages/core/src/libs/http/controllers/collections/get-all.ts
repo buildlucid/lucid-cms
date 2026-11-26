@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/collections.js";
 import { collectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -15,11 +14,12 @@ const factory = createFactory();
 
 const getAllController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Returns all the config for all collection instances.",
+		description:
+			"Returns the collections you can read, with their fields, bricks and settings.",
 		tags: ["collections"],
 		summary: "Get All Collections",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getAll.response),
+			dataSchema: controllerSchemas.getAll.response,
 		}),
 	})),
 	authenticate(),

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import {
 	controllerSchemas,
 	documentRefsResponseSchema,
@@ -25,8 +24,8 @@ const getSingleController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Get Document",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSingle.response),
-			refsSchema: z.toJSONSchema(documentRefsResponseSchema),
+			dataSchema: controllerSchemas.getSingle.response,
+			refsSchema: documentRefsResponseSchema,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getSingle.params,

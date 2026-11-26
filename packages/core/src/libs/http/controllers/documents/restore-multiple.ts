@@ -18,9 +18,7 @@ const restoreMultipleController = factory.createHandlers(
 		description: "Restore multiple documents for a given collection.",
 		tags: ["documents"],
 		summary: "Restore Multiple Documents",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.restoreMultiple.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.restoreMultiple.params,

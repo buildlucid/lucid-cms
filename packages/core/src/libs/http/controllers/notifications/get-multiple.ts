@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/notifications.js";
 import { notificationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,7 +19,7 @@ const getMultipleController = factory.createHandlers(
 		tags: ["notifications"],
 		summary: "Get Multiple Notifications",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
+			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

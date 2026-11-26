@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/redirects.js";
 import { redirectServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -21,14 +20,12 @@ const resolveController = factory.createHandlers(
 			"Returns where a website path redirects to, or null. Call it when no page matches the path.",
 		tags: ["content-redirects"],
 		summary: "Resolve Redirect",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.resolve.response),
+			dataSchema: controllerSchemas.content.resolve.response,
 		}),
 		parameters: openAPI.parameters({
 			query: controllerSchemas.content.resolve.query.string,
-			headers: {
-				authorization: true,
-			},
 		}),
 	})),
 	externalAuthentication(),

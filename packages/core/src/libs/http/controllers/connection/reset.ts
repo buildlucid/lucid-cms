@@ -17,8 +17,8 @@ const resetController = factory.createHandlers(
 		description:
 			"Clears local credentials and pending authorization so the CMS can register a fresh connection.",
 		tags: ["connection"],
-		summary: "Reset Lucid connection",
-		responses: openAPI.responses({ noProperties: true }),
+		summary: "Reset Lucid Connection",
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },
 		}),

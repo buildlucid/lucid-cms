@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -17,13 +16,11 @@ const factory = createFactory();
 
 const getMultipleRevisionsController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Get multiple revisions entries for a document.",
+		description: "Returns a document's revisions.",
 		tags: ["documents"],
 		summary: "Get Multiple Revisions",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getMultipleRevisions.response,
-			),
+			dataSchema: controllerSchemas.getMultipleRevisions.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

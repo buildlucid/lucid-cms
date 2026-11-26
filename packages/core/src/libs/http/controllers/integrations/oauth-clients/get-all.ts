@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -20,7 +19,7 @@ const getAllController = factory.createHandlers(
 		tags: ["integrations"],
 		summary: "Get OAuth Clients",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(oauthClientSchemas.getAll.response),
+			dataSchema: oauthClientSchemas.getAll.response,
 		}),
 	})),
 	authenticate(),

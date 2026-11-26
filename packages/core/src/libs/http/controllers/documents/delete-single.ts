@@ -18,9 +18,7 @@ const deleteSingleController = factory.createHandlers(
 		description: "Delete a single document for a given collection and ID.",
 		tags: ["documents"],
 		summary: "Delete Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -21,9 +20,7 @@ const createLogoUploadSessionController = factory.createHandlers(
 		tags: ["integrations"],
 		summary: "Create OAuth Client Logo Upload Session",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				oauthClientSchemas.createLogoUploadSession.response,
-			),
+			dataSchema: oauthClientSchemas.createLogoUploadSession.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/email.js";
 import { emailServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const getTransactionsController = factory.createHandlers(
 		tags: ["emails"],
 		summary: "Get Email Transactions",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getTransactions.response),
+			dataSchema: controllerSchemas.getTransactions.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

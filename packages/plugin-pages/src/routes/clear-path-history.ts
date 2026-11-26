@@ -4,7 +4,6 @@ import {
 	LucidError,
 	middleware,
 	openAPI,
-	z,
 } from "@lucidcms/core";
 import {
 	CLEAR_PATH_HISTORY_ROUTE,
@@ -38,7 +37,7 @@ const clearPathHistoryRoute = (job: ClearPathHistoryJob) =>
 			summary: "Clear Path History",
 			responses: openAPI.responses({
 				status: 202,
-				dataSchema: z.toJSONSchema(controllerSchemas.clearPathHistory.response),
+				dataSchema: controllerSchemas.clearPathHistory.response,
 			}),
 			parameters: openAPI.parameters({ headers: { csrf: true } }),
 		},

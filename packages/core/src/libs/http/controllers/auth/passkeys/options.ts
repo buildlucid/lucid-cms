@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
@@ -21,9 +20,7 @@ const passkeyLoginOptionsController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Passkey Login Options",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.passkeyLoginOptions.response,
-			),
+			dataSchema: controllerSchemas.passkeyLoginOptions.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

@@ -18,9 +18,7 @@ const updateSingleController = factory.createHandlers(
 			"Update a request's title, description, reviewers or schedule. These changes keep an approval.",
 		tags: ["requests"],
 		summary: "Update Request",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: {

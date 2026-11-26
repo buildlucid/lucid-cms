@@ -22,7 +22,7 @@ const setStateController = factory.createHandlers(
 			"Turns a deploy on or off. Turning it off drops its waiting triggers and queued run.",
 		tags: ["deploys"],
 		summary: "Set Deploy State",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.setState.params,
 			headers: { csrf: true },

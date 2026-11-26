@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentWorkflowServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,9 +19,7 @@ const getWorkflowAssigneesController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Get Document Workflow Assignees",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getWorkflowAssignees.response,
-			),
+			dataSchema: controllerSchemas.getWorkflowAssignees.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getWorkflowAssignees.params,

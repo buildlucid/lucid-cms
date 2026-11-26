@@ -19,7 +19,7 @@ const updateInputController = factory.createHandlers(
 			"Edits, cancels or steers pending input, or resumes the queue.",
 		tags: ["agent"],
 		summary: "Update Agent Input",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updateInput.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateInput.params,

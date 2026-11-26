@@ -18,7 +18,7 @@ const updatePreferencesController = factory.createHandlers(
 			"Update the authenticated user's admin preferences. Each top-level key sent replaces the stored value.",
 		tags: ["account"],
 		summary: "Update Preferences",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },
 		}),

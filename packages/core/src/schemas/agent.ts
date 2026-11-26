@@ -65,7 +65,7 @@ const agentDeliverySchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("steer"), targetRunId: z.uuid() }).strict(),
 ]) satisfies z.ZodType<AgentDelivery>;
 
-const agentInputSchema = z.object({
+export const agentInputSchema = z.object({
 	id: z.uuid(),
 	text: z.string(),
 	references: z.array(agentReferenceInputSchema).default([]),
@@ -319,7 +319,7 @@ const agentConversationDetailsResponseSchema = z.object({
 	),
 });
 
-const agentConversationResponseSchema = z.object({
+export const agentConversationResponseSchema = z.object({
 	confirmationMode: agentConfirmationModeSchema,
 	modelSelection: aiModelSelectionSchema.nullable(),
 	queuePaused: z.boolean(),

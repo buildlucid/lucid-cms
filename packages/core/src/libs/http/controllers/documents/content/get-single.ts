@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/documents.js";
 import { documentServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -24,15 +23,13 @@ const getSingleController = factory.createHandlers(
 		description: "Get a single document by filters via an external credential.",
 		tags: ["content-documents"],
 		summary: "Get Document",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.getSingle.response),
+			dataSchema: controllerSchemas.content.getSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.content.getSingle.params,
 			query: controllerSchemas.content.getSingle.query.string,
-			headers: {
-				authorization: true,
-			},
 		}),
 	})),
 	externalAuthentication(),

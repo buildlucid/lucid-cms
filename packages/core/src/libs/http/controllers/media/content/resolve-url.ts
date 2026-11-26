@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/media.js";
 import { mediaServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -21,14 +20,12 @@ const resolveUrlController = factory.createHandlers(
 			"Get a single media item by key and return the public CDN URL. This supports image presets and formats.",
 		tags: ["content-media"],
 		summary: "Get Media URL",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.resolveUrl.response),
+			dataSchema: controllerSchemas.content.resolveUrl.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.content.resolveUrl.params,
-			headers: {
-				authorization: true,
-			},
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.content.resolveUrl.body),
 	})),

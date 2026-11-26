@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const getCreditsController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Get AI Credits",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getCredits.response),
+			dataSchema: controllerSchemas.getCredits.response,
 		}),
 	})),
 	authenticate(),

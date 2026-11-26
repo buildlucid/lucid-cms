@@ -17,9 +17,7 @@ const reopenController = factory.createHandlers(
 		description: "Reopen a closed request.",
 		tags: ["requests"],
 		summary: "Reopen Request",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.reopen.params,
 			headers: {

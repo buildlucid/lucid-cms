@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const getMediaPreviewsController = factory.createHandlers(
 		tags: ["agent"],
 		summary: "Get Agent Media Previews",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMediaPreviews.response),
+			dataSchema: controllerSchemas.getMediaPreviews.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getMediaPreviews.params,

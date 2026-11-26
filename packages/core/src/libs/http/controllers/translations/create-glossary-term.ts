@@ -20,7 +20,7 @@ const createGlossaryTermController = factory.createHandlers(
 			"Add a glossary term that translations keep as written or always translate the same way.",
 		tags: ["translations"],
 		summary: "Create Glossary Term",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({ headers: { csrf: true } }),
 		requestBody: openAPI.requestBody(controllerSchemas.createGlossaryTerm.body),
 	})),

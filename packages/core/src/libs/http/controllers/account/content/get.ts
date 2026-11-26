@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { accountServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -21,13 +20,9 @@ const getController = factory.createHandlers(
 		tags: ["content-account"],
 		summary: "Get Account",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.get.response),
+			dataSchema: controllerSchemas.content.get.response,
 		}),
-		parameters: openAPI.parameters({
-			headers: {
-				authorization: true,
-			},
-		}),
+		security: openAPI.security(),
 	})),
 	externalAuthentication({ principalType: "user" }),
 	externalScopes([ExternalScopes.AccountRead]),

@@ -20,9 +20,7 @@ const deleteSingleController = factory.createHandlers(
 			"Permanently delete a single media item by ID and clear its processed images if media is an image.",
 		tags: ["media"],
 		summary: "Delete Media Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSinglePermanently.params,
 			headers: {

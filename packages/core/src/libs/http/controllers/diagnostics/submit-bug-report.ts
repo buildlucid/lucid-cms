@@ -31,9 +31,7 @@ const submitBugReportController = factory.createHandlers(
 			"Sends a bug report to Lucid through the CMS's Lucid connection, with optional diagnostics and images. Lucid replies to the connected organisation's account email.",
 		tags: ["diagnostics"],
 		summary: "Submit Bug Report",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

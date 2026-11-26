@@ -16,10 +16,10 @@ const factory = createFactory();
 
 const deleteMultipleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Delete all share links for a media item.",
+		description: "Deletes every share link for a media item.",
 		tags: ["media-share-links"],
-		summary: "Delete All Media Share Links",
-		responses: openAPI.responses({ noProperties: true }),
+		summary: "Delete Media Share Links",
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteMultiple.params,
 			headers: { csrf: true },

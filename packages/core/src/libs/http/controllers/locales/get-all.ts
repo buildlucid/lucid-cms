@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/locales.js";
 import { localeServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -18,8 +17,7 @@ const getAllController = factory.createHandlers(
 		tags: ["locales"],
 		summary: "Get All Locales",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getAll.response),
-			paginated: true,
+			dataSchema: controllerSchemas.getAll.response,
 		}),
 	})),
 	authenticate(),

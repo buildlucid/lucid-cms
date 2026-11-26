@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import type { PreviewResolution } from "../../../../../exports/types.js";
 import { controllerSchemas } from "../../../../../schemas/previews.js";
@@ -22,10 +21,10 @@ const resolvePreviewController = factory.createHandlers(
 		tags: ["content-previews"],
 		summary: "Resolve Preview",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.resolve.response),
+			dataSchema: controllerSchemas.resolve.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.resolve.body),
-		parameters: openAPI.parameters({ headers: { authorization: false } }),
+		security: openAPI.security({ optional: true }),
 	})),
 	externalAuthentication({ optional: true }),
 	rateLimiter({

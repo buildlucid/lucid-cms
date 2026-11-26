@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/i18n.js";
 import { i18nServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -19,9 +18,7 @@ const getAdminTranslationsController = factory.createHandlers(
 		tags: ["i18n"],
 		summary: "Get Admin Translations",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getAdminTranslations.response,
-			),
+			dataSchema: controllerSchemas.getAdminTranslations.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getAdminTranslations.params,

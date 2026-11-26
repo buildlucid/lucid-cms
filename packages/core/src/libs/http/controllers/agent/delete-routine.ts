@@ -19,7 +19,7 @@ const deleteRoutineController = factory.createHandlers(
 			"Deletes a routine created in the admin. Its past runs remain as chats.",
 		tags: ["agent"],
 		summary: "Delete Agent Routine",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteRoutine.params,
 			headers: { csrf: true },

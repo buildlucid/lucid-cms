@@ -19,9 +19,7 @@ const deleteEditorController = factory.createHandlers(
 			"Records that a browser tab closed a document in the editor, letting go of any hold it had.",
 		tags: ["documents"],
 		summary: "Delete Document Editor",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteEditor.params,
 			headers: {

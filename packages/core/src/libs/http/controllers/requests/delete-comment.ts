@@ -17,9 +17,7 @@ const deleteCommentController = factory.createHandlers(
 		description: "Delete one of your comments.",
 		tags: ["requests"],
 		summary: "Delete Request Comment",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteComment.params,
 			headers: {

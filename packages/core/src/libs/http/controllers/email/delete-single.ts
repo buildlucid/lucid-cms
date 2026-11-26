@@ -16,12 +16,10 @@ const factory = createFactory();
 
 const deleteSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Deletes a single email based on the the id.",
+		description: "Deletes a single email by its ID.",
 		tags: ["emails"],
 		summary: "Delete Email",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

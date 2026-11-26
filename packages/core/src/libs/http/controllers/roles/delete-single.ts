@@ -20,9 +20,7 @@ const deleteSingleController = factory.createHandlers(
 		tags: ["roles"],
 		summary: "Delete Role",
 
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

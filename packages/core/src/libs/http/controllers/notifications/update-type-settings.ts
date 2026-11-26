@@ -20,7 +20,7 @@ const updateTypeSettingsController = factory.createHandlers(
 			"Turn a notification type on or off, toggle its emails and choose who receives it.",
 		tags: ["notifications"],
 		summary: "Update Notification Type Settings",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateTypeSettings.params,
 			headers: { csrf: true },

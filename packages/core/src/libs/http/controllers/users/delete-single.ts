@@ -20,9 +20,7 @@ const deleteSingleController = factory.createHandlers(
 			"Delete a single user by ID. This is a soft delete so that the user may be restored later if needed.",
 		tags: ["users"],
 		summary: "Delete User",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

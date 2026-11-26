@@ -1,6 +1,5 @@
 import type { Handler, Hono, ValidationTargets } from "hono";
 import type { DescribeRouteOptions } from "hono-openapi";
-import z from "zod";
 import type {
 	LucidHonoContext,
 	LucidHonoGeneric,
@@ -39,15 +38,14 @@ const buildOpenAPIOptions = (
 	const schema = route.schema;
 	const openAPIOptions = route.openAPI ?? {};
 	const parameters = openAPI.parameters({
-		headers:
-			isContentRouteDefinition(route) && route.access.type !== "public"
-				? { authorization: true }
-				: undefined,
 		params: schema?.params,
 		query: schema?.query,
 	});
 
 	return {
+		...(isContentRouteDefinition(route) && route.access.type !== "public"
+			? { security: openAPI.security() }
+			: {}),
 		...openAPIOptions,
 		...(openAPIOptions.parameters === undefined && parameters.length > 0
 			? { parameters }
@@ -58,11 +56,7 @@ const buildOpenAPIOptions = (
 		...(openAPIOptions.responses === undefined
 			? {
 					responses: openAPI.responses(
-						schema?.response
-							? {
-									dataSchema: z.toJSONSchema(schema.response),
-								}
-							: undefined,
+						schema?.response ? { dataSchema: schema.response } : undefined,
 					),
 				}
 			: {}),

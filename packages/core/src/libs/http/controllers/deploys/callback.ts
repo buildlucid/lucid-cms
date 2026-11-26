@@ -18,7 +18,7 @@ const callbackController = factory.createHandlers(
 			"Takes a run's status from its CI. The URL is signed for one run and handed to the provider as `callbackUrl`.",
 		tags: ["deploys"],
 		summary: "Report Deploy Run Status",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.callback.params,
 			query: controllerSchemas.callback.query.string,

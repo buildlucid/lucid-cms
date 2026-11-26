@@ -19,7 +19,7 @@ const updateSingleController = factory.createHandlers(
 		description: "Update a media share link.",
 		tags: ["media-share-links"],
 		summary: "Update Media Share Link",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: { csrf: true },

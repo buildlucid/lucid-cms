@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
@@ -19,7 +18,7 @@ const getMeController = factory.createHandlers(
 		tags: ["account"],
 		summary: "Get Authenticated User",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMe.response),
+			dataSchema: controllerSchemas.getMe.response,
 		}),
 	})),
 	authenticate(),

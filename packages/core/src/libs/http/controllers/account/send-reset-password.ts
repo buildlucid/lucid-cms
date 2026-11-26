@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/account.js";
 import { accountServices } from "../../../../services/index.js";
@@ -24,7 +23,7 @@ const sendResetPasswordController = factory.createHandlers(
 		tags: ["account"],
 		summary: "Send Password Reset",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.sendResetPassword.response),
+			dataSchema: controllerSchemas.sendResetPassword.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/diagnostics.js";
 import { diagnosticServices } from "../../../../services/index.js";
@@ -25,7 +24,7 @@ const runChecksController = factory.createHandlers(
 		tags: ["diagnostics"],
 		summary: "Run Diagnostics Checks",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.runChecks.response),
+			dataSchema: controllerSchemas.runChecks.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

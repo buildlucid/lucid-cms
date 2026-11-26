@@ -17,9 +17,7 @@ const updateSingleController = factory.createHandlers(
 		description: "Updates an API key integration owned by the current user.",
 		tags: ["integrations"],
 		summary: "Update Account Integration",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updateSingle.body),
 		parameters: openAPI.parameters({
 			headers: {

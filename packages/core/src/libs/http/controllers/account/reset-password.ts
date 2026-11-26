@@ -16,7 +16,8 @@ const factory = createFactory();
 
 const resetPasswordController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Resets the password for the authenticated user.",
+		description:
+			"Sets a new password with the token from a password reset email.",
 		tags: ["account"],
 		summary: "Reset Password",
 		responses: openAPI.responses(),

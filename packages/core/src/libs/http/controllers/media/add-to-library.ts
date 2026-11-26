@@ -20,9 +20,7 @@ const addToLibraryController = factory.createHandlers(
 			"Adds your personal media, such as an agent chat upload, to the shared media library.",
 		tags: ["media"],
 		summary: "Add Media to Library",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.addToLibrary.params,
 			headers: {

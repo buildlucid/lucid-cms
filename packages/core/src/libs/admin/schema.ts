@@ -6,6 +6,7 @@ import type {
 	ValueFieldType,
 } from "@lucidcms/admin/types";
 import z from "zod";
+import { jsonValueSchema } from "../../schemas/shared/json-value.js";
 import { adminCopyInputSchema } from "../i18n/index.js";
 import type { Permission } from "../permission/types.js";
 
@@ -40,7 +41,7 @@ const componentReference = z.union([
 	z.strictObject({ module: fileReference, export: key }),
 ]);
 
-const options = z.record(z.string(), z.json().optional()).optional();
+const options = z.record(z.string(), jsonValueSchema.optional()).optional();
 
 // Registration is checked against the resolved access config in checkAdminRoutes.
 const permission = z.custom<Permission>(

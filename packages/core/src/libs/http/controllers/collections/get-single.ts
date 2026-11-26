@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/collections.js";
 import { collectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -16,11 +15,12 @@ const factory = createFactory();
 
 const getSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Get a single collection instance.",
+		description:
+			"Returns a single collection with its fields, bricks and settings.",
 		tags: ["collections"],
 		summary: "Get Collection",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSingle.response),
+			dataSchema: controllerSchemas.getSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getSingle.params,

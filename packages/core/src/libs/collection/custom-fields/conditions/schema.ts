@@ -17,7 +17,7 @@ const fieldConditionRuleSchema = z.discriminatedUnion("operator", [
 	}),
 ]);
 
-const fieldConditionExpressionSchema: z.ZodType<FieldConditionExpression> =
+export const fieldConditionExpressionSchema: z.ZodType<FieldConditionExpression> =
 	z.lazy(() =>
 		z.union([
 			fieldConditionRuleSchema,

@@ -20,9 +20,7 @@ const deleteMultiplePermanentlyController = factory.createHandlers(
 			"Permanently delete multiple media items by IDs and clear processed images for image media.",
 		tags: ["media"],
 		summary: "Delete Multiple Media Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(
 			controllerSchemas.deleteMultiplePermanently.body,
 		),

@@ -18,7 +18,7 @@ const cancelRunController = factory.createHandlers(
 			"Cancels a queued, starting or running deploy run, stopping it on the host when the provider can, so its deploy's queued run can start.",
 		tags: ["deploys"],
 		summary: "Cancel Deploy Run",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.cancelRun.params,
 			headers: { csrf: true },

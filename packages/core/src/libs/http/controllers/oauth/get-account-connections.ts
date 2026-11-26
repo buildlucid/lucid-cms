@@ -17,7 +17,7 @@ const getAccountConnectionsController = factory.createHandlers(
 		tags: ["oauth-connections"],
 		summary: "Get Account OAuth Connections",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(z.array(oauthConnectionResponseSchema)),
+			dataSchema: z.array(oauthConnectionResponseSchema),
 		}),
 	})),
 	authenticate(),

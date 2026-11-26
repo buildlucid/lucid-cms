@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const mediaCompletionController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Get Media Generation",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.mediaCompletion.response),
+			dataSchema: controllerSchemas.mediaCompletion.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.mediaCompletion.params,

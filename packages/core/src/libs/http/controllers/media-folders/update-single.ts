@@ -19,9 +19,7 @@ const updateSingleController = factory.createHandlers(
 		description: "Update a single media folder.",
 		tags: ["media-folders"],
 		summary: "Update Media Folder",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: {

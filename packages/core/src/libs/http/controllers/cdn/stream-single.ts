@@ -115,14 +115,10 @@ const streamSingleController = factory.createHandlers(
 				},
 			},
 			416: {
+				...openAPI.errorResponse(),
 				description: "Range Not Satisfiable",
-				content: {
-					"application/json": {
-						schema: openAPI.defaultErrorResponse,
-					},
-				},
 			},
-			default: openAPI.defaultErrorResponse,
+			default: openAPI.errorResponse(),
 		},
 	})),
 	rateLimiter({

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/documents.js";
 import { documentServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -25,18 +24,14 @@ const getMultipleController = factory.createHandlers(
 			"Get multiple documents by filters via an external credential.",
 		tags: ["content-documents"],
 		summary: "Get Multiple Documents",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.content.getMultiple.response,
-			),
+			dataSchema: controllerSchemas.content.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.content.getMultiple.params,
 			query: controllerSchemas.content.getMultiple.query.string,
-			headers: {
-				authorization: true,
-			},
 		}),
 	})),
 	externalAuthentication(),

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { oauthClientSchemas } from "../../../../../schemas/oauth-clients.js";
 import { oauthClientServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const regenerateSecretController = factory.createHandlers(
 		tags: ["integrations"],
 		summary: "Regenerate OAuth Client Secret",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(oauthClientSchemas.regenerateSecret.response),
+			dataSchema: oauthClientSchemas.regenerateSecret.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

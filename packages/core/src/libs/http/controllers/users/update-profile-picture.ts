@@ -19,9 +19,7 @@ const updateProfilePictureController = factory.createHandlers(
 		description: "Update a user's profile picture.",
 		tags: ["users"],
 		summary: "Update User Profile Picture",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateProfilePicture.params,
 			headers: {

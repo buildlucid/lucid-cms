@@ -28,7 +28,8 @@ const factory = createFactory();
 
 const providerCallbackController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Handle OAuth callback from authentication provider.",
+		description:
+			"Where the auth provider sends the user back to. It finishes logging in or linking the account, then redirects to the admin.",
 		tags: ["auth"],
 		summary: "Provider Authentication Callback",
 		responses: openAPI.responses(),

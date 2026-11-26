@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/permissions.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import collections from "../../../collection/collections.js";
@@ -18,7 +17,7 @@ const getAllController = factory.createHandlers(
 		tags: ["permissions"],
 		summary: "Get All Permissions",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getAll.response),
+			dataSchema: controllerSchemas.getAll.response,
 		}),
 	})),
 	authenticate(),

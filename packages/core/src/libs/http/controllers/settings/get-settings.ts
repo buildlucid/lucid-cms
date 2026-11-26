@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/settings.js";
 import { settingServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -16,11 +15,12 @@ const factory = createFactory();
 
 const getSettingsController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Returns the site settings including meta data.",
+		description:
+			"Returns CMS details and settings, such as media storage use and which features are on.",
 		tags: ["settings"],
 		summary: "Get Settings",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSettings.response),
+			dataSchema: controllerSchemas.getSettings.response,
 		}),
 		parameters: openAPI.parameters({
 			query: controllerSchemas.getSettings.query.string,

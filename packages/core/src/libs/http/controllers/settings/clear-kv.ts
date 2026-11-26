@@ -13,7 +13,7 @@ const clearKVController = factory.createHandlers(
 		description: "Clears the KV store, invalidating cached data.",
 		tags: ["settings"],
 		summary: "Clear KV",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({ headers: { csrf: true } }),
 	})),
 	validateCSRF(),

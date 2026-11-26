@@ -18,7 +18,7 @@ const disconnectController = factory.createHandlers(
 			"Revokes the refresh token before clearing the local OAuth grant.",
 		tags: ["connection"],
 		summary: "Disconnect from Lucid",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },
 		}),

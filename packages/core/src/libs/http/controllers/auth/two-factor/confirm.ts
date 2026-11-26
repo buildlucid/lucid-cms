@@ -1,6 +1,5 @@
 import { deleteCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import {
@@ -27,9 +26,7 @@ const confirmTwoFactorChallengeController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Confirm Two-Factor Login Setup",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.confirmTwoFactorChallenge.response,
-			),
+			dataSchema: controllerSchemas.confirmTwoFactorChallenge.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

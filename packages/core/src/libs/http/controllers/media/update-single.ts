@@ -17,12 +17,10 @@ const factory = createFactory();
 const updateSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
 		description:
-			"Update a single media entry with translations and new upload.",
+			"Updates a media item's details and translations, or replaces its file with a new upload.",
 		tags: ["media"],
 		summary: "Update Media",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: {

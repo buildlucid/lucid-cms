@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,9 +21,7 @@ const getUsageSessionRecordsController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Get AI Usage Session Records",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getUsageSessionRecords.response,
-			),
+			dataSchema: controllerSchemas.getUsageSessionRecords.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

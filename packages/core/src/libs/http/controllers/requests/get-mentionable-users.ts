@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/requests.js";
 import { requestServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,9 +19,7 @@ const getMentionableUsersController = factory.createHandlers(
 		tags: ["requests"],
 		summary: "Get Request Mentionable Users",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getMentionableUsers.response,
-			),
+			dataSchema: controllerSchemas.getMentionableUsers.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getMentionableUsers.params,

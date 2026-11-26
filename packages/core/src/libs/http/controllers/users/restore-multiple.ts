@@ -19,9 +19,7 @@ const restoreMultipleController = factory.createHandlers(
 		description: "Restore multiple users by IDs.",
 		tags: ["users"],
 		summary: "Restore Multiple Users",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.restoreMultiple.body),
 		parameters: openAPI.parameters({
 			headers: {

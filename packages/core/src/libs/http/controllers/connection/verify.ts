@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/connection.js";
 import { connectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const verifyController = factory.createHandlers(
 		tags: ["connection"],
 		summary: "Verify Lucid Connection",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.verify.response),
+			dataSchema: controllerSchemas.verify.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

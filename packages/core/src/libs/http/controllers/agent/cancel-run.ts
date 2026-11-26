@@ -17,7 +17,7 @@ const cancelRunController = factory.createHandlers(
 		description: "Stops an agent run.",
 		tags: ["agent"],
 		summary: "Cancel Agent Run",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.cancelRun.params,
 			headers: { csrf: true },

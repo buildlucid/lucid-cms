@@ -18,10 +18,8 @@ const createSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
 		description: "Creates a single media folder.",
 		tags: ["media-folders"],
-		summary: "Create Media",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		summary: "Create Media Folder",
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

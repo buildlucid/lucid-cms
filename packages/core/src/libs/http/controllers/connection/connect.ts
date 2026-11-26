@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { setCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/connection.js";
 import {
 	getConnectionFlowCookieName,
@@ -29,7 +28,7 @@ const connectController = factory.createHandlers(
 		tags: ["connection"],
 		summary: "Connect to Lucid",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.connect.response),
+			dataSchema: controllerSchemas.connect.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

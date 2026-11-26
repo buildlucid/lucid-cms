@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { oauthSchemas } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const getAuthorizationRequestController = factory.createHandlers(
 		tags: ["oauth-connections"],
 		summary: "Get OAuth Authorization Request",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(oauthSchemas.authorizationRequest.response),
+			dataSchema: oauthSchemas.authorizationRequest.response,
 		}),
 		parameters: openAPI.parameters({
 			params: oauthSchemas.authorizationRequest.params,

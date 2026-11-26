@@ -1,18 +1,26 @@
-import type { DescribeRouteOptions } from "hono-openapi";
-import type { OpenAPIV3 } from "openapi-types";
+import type { OpenAPIV3_1 } from "openapi-types";
 import z, { type ZodType } from "zod";
 import constants from "../../../constants/constants.js";
 import { translate } from "../../i18n/index.js";
 
 /**
- * Describes route parameters, query input and selected Lucid headers for OpenAPI.
+ * Drops schema IDs to keep parameters inline and avoid unresolved `$defs` references.
  */
+class InlineRegistry extends z.core.$ZodRegistry<z.core.GlobalMeta> {
+	override get<S extends z.core.$ZodType>(schema: S) {
+		const meta = z.globalRegistry.get(schema);
+		if (!meta) return undefined;
+
+		const { id: _id, ...inline } = meta;
+		return inline;
+	}
+}
+
+/** Documents path, query and header parameters. Inputs with defaults remain optional. */
 const parameters = (props: {
 	headers?: {
 		/** Include the CSRF header. True marks it required; omission leaves it out. */
 		csrf?: boolean;
-		/** Include the Authorization header. True marks it required. */
-		authorization?: boolean;
 		/** Include the idempotency header. True marks it required. */
 		idempotencyKey?: boolean;
 		/** Include the captcha token header. False marks it optional, as protection depends on config. */
@@ -23,7 +31,7 @@ const parameters = (props: {
 	/** Zod schema for query parameters. */
 	query?: ZodType;
 }) => {
-	const routeParameters: DescribeRouteOptions["parameters"] = [];
+	const routeParameters: OpenAPIV3_1.ParameterObject[] = [];
 
 	if (props.headers?.csrf !== undefined) {
 		routeParameters.push({
@@ -60,56 +68,31 @@ const parameters = (props: {
 			},
 		});
 	}
-	if (props.headers?.authorization !== undefined) {
-		routeParameters.push({
-			in: "header",
-			name: "Authorization",
-			required: props.headers.authorization,
-			description: translate(
-				"server:core.openapi.authorization.header.description",
-			),
-			schema: {
-				type: "string",
-			},
-		});
-	}
 
-	if (props.params) {
-		const paramsSchema = z.toJSONSchema(props.params) as OpenAPIV3.SchemaObject;
-		if (paramsSchema.properties) {
-			for (const [paramName, paramSchema] of Object.entries(
-				paramsSchema.properties,
-			)) {
-				const schema = paramSchema as OpenAPIV3.SchemaObject;
-				routeParameters.push({
-					name: paramName,
-					in: "path",
-					required: true,
-					description: schema.description,
-					example: schema.example,
-				});
-			}
-		}
-	}
+	for (const [location, value] of [
+		["path", props.params],
+		["query", props.query],
+	] as const) {
+		if (!value) continue;
 
-	if (props.query) {
-		//* described as clients send it, so query values with a default aren't marked required
-		const querySchema = z.toJSONSchema(props.query, {
+		const json = z.toJSONSchema(value, {
 			io: "input",
-		}) as OpenAPIV3.SchemaObject;
-		if (querySchema.properties) {
-			for (const [paramName, paramSchema] of Object.entries(
-				querySchema.properties,
-			)) {
-				const schema = paramSchema as OpenAPIV3.SchemaObject;
-				routeParameters.push({
-					name: paramName,
-					in: "query",
-					required: querySchema.required?.includes(paramName),
-					description: schema.description,
-					example: schema.example,
-				});
-			}
+			unrepresentable: "any",
+			metadata: new InlineRegistry(),
+		}) as OpenAPIV3_1.SchemaObject;
+		for (const [name, property] of Object.entries(json.properties ?? {})) {
+			const { description, example, ...schema } =
+				property as OpenAPIV3_1.SchemaObject;
+			routeParameters.push({
+				name,
+				in: location,
+				//* path parameters are always required. Routes that share a controller drop the ones their path lacks
+				required: location === "path" || json.required?.includes(name) === true,
+				description,
+				example,
+				//* openapi-types gives 3.1 parameters the 3.0 schema type
+				schema: schema as OpenAPIV3_1.ParameterObject["schema"],
+			});
 		}
 	}
 

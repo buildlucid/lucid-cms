@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import {
 	controllerSchemas,
@@ -28,7 +27,7 @@ const mediaAudioGenerateController = factory.createHandlers(
 		summary: "Generate Media Audio",
 		responses: openAPI.responses({
 			status: 202,
-			dataSchema: z.toJSONSchema(controllerSchemas.mediaAudioGenerate.response),
+			dataSchema: controllerSchemas.mediaAudioGenerate.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.mediaAudioGenerate.body),
 		parameters: openAPI.parameters({

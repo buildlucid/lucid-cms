@@ -18,9 +18,7 @@ const unapproveController = factory.createHandlers(
 			"Withdraw your approval of a request. Other approvals still count, but an approved request needs approving again.",
 		tags: ["requests"],
 		summary: "Withdraw Request Approval",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.unapprove.params,
 			headers: {

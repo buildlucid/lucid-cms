@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/integrations.js";
 import { integrationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -25,7 +24,7 @@ const createSingleController = factory.createHandlers(
 		summary: "Create Integration",
 		responses: openAPI.responses({
 			status: 201,
-			dataSchema: z.toJSONSchema(controllerSchemas.createSingle.response),
+			dataSchema: controllerSchemas.createSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

@@ -19,9 +19,7 @@ const deleteSinglePermanentlyController = factory.createHandlers(
 			"Permanently delete a single document by ID. The document must be soft-deleted first before it can be permanently deleted.",
 		tags: ["documents"],
 		summary: "Delete Document Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSinglePermanently.params,
 			headers: {

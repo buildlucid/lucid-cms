@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/media.js";
 import { mediaServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -24,17 +23,13 @@ const getMultipleController = factory.createHandlers(
 			"Get multiple media items by filters via an external credential. Supports pagination and translated metadata.",
 		tags: ["content-media"],
 		summary: "Get Multiple Media",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.content.getMultiple.response,
-			),
+			dataSchema: controllerSchemas.content.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({
 			query: controllerSchemas.content.getMultiple.query.string,
-			headers: {
-				authorization: true,
-			},
 		}),
 	})),
 	externalAuthentication(),

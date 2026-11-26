@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -24,7 +23,7 @@ const mediaSaveController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Save Generated Media",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.mediaSave.response),
+			dataSchema: controllerSchemas.mediaSave.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.mediaSave.body),
 		parameters: openAPI.parameters({

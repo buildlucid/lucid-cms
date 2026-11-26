@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/media.js";
 import { mediaServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -23,15 +22,13 @@ const getSingleController = factory.createHandlers(
 			"Get a single media item by ID via an external credential. Returns translated metadata.",
 		tags: ["content-media"],
 		summary: "Get Media",
+		security: openAPI.security(),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.getSingle.response),
+			dataSchema: controllerSchemas.content.getSingle.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.content.getSingle.params,
 			query: controllerSchemas.content.getSingle.query.string,
-			headers: {
-				authorization: true,
-			},
 		}),
 	})),
 	externalAuthentication(),

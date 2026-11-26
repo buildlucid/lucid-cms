@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { previewSessionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const createPreviewController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Create Preview",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.createPreview.response),
+			dataSchema: controllerSchemas.createPreview.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.createPreview.body),
 		parameters: openAPI.parameters({

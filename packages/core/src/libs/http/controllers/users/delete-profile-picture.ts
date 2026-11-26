@@ -19,9 +19,7 @@ const deleteProfilePictureController = factory.createHandlers(
 		description: "Delete a user's profile picture.",
 		tags: ["users"],
 		summary: "Delete User Profile Picture",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteProfilePicture.params,
 			headers: {

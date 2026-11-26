@@ -17,9 +17,7 @@ const updateCommentController = factory.createHandlers(
 		description: "Edit one of your comments.",
 		tags: ["requests"],
 		summary: "Update Request Comment",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateComment.params,
 			headers: {

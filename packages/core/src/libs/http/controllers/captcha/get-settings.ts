@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/captcha.js";
 import { captchaServices } from "../../../../services/index.js";
@@ -21,7 +20,7 @@ const getSettingsController = factory.createHandlers(
 		tags: ["captcha"],
 		summary: "Get Captcha Settings",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSettings.response),
+			dataSchema: controllerSchemas.getSettings.response,
 		}),
 	})),
 	rateLimiter({

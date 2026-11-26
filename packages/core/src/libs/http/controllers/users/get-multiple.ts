@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/users.js";
 import { userServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -16,11 +15,11 @@ const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Get multiple users.",
+		description: "Returns users, with filters, sorting and pagination.",
 		tags: ["users"],
 		summary: "Get Multiple Users",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
+			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

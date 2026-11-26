@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,9 +20,7 @@ const getConversationDetailsController = factory.createHandlers(
 		tags: ["agent"],
 		summary: "Get Agent Conversation Details",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getConversationDetails.response,
-			),
+			dataSchema: controllerSchemas.getConversationDetails.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.getConversationDetails.params,

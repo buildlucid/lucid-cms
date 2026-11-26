@@ -1,6 +1,5 @@
 import { getCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/share.js";
 import {
@@ -28,7 +27,7 @@ const requestDownloadController = factory.createHandlers(
 			params: controllerSchemas.requestDownload.params,
 		}),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.requestDownload.response),
+			dataSchema: controllerSchemas.requestDownload.response,
 		}),
 	})),
 	rateLimiter({

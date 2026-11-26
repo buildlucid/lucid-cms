@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
@@ -17,9 +16,7 @@ const getTwoFactorChallengeController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Get Two-Factor Login",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getTwoFactorChallenge.response,
-			),
+			dataSchema: controllerSchemas.getTwoFactorChallenge.response,
 		}),
 	})),
 	rateLimiter({

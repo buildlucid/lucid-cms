@@ -15,12 +15,11 @@ const factory = createFactory();
 
 const deleteMultipleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Delete a multiple documents for a given collection.",
+		description:
+			"Deletes multiple documents in a collection. They can be restored until they're deleted permanently.",
 		tags: ["documents"],
 		summary: "Delete Multiple Documents",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.deleteMultiple.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteMultiple.params,

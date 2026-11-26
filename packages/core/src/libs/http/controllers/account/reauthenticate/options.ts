@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { authServices } from "../../../../../services/index.js";
@@ -22,9 +21,7 @@ const reauthenticateOptionsController = factory.createHandlers(
 		tags: ["account"],
 		summary: "Reauthentication Passkey Options",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.reauthenticateOptions.response,
-			),
+			dataSchema: controllerSchemas.reauthenticateOptions.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

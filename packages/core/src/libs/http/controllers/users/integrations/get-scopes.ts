@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import {
 	controllerSchemas,
 	userIntegrationParamsSchema,
@@ -24,7 +23,7 @@ const getScopesController = factory.createHandlers(
 		tags: ["integrations"],
 		summary: "Get User Integration Scopes",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getScopes.response),
+			dataSchema: controllerSchemas.getScopes.response,
 		}),
 		parameters: openAPI.parameters({
 			params: userIntegrationParamsSchema,

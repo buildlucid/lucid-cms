@@ -19,7 +19,7 @@ const deleteGlossaryTermController = factory.createHandlers(
 		description: "Remove a glossary term.",
 		tags: ["translations"],
 		summary: "Delete Glossary Term",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteGlossaryTerm.params,
 			headers: { csrf: true },

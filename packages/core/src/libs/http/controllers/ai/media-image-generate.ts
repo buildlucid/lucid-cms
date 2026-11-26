@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import {
 	controllerSchemas,
@@ -28,7 +27,7 @@ const mediaImageGenerateController = factory.createHandlers(
 		summary: "Generate Media Image",
 		responses: openAPI.responses({
 			status: 202,
-			dataSchema: z.toJSONSchema(controllerSchemas.mediaImageGenerate.response),
+			dataSchema: controllerSchemas.mediaImageGenerate.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.mediaImageGenerate.body),
 		parameters: openAPI.parameters({

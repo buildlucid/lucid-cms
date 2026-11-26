@@ -19,7 +19,7 @@ const updateGlossaryTermController = factory.createHandlers(
 		description: "Replace a glossary term's term, locale and translation.",
 		tags: ["translations"],
 		summary: "Update Glossary Term",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateGlossaryTerm.params,
 			headers: { csrf: true },

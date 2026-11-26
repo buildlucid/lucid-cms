@@ -6,7 +6,6 @@ import {
 	middleware,
 	openAPI,
 	serviceWrapper,
-	z,
 } from "@lucidcms/core";
 import {
 	routes,
@@ -42,9 +41,7 @@ const submissionsRoutes = () => [
 			tags: ["forms-plugin"],
 			summary: "Export Form Submissions",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(
-					controllerSchemas.exportSubmissions.response,
-				),
+				dataSchema: controllerSchemas.exportSubmissions.response,
 			}),
 		},
 		handler: async ({ hono, context, input }) => {
@@ -83,7 +80,7 @@ const submissionsRoutes = () => [
 			tags: ["forms-plugin"],
 			summary: "Download Submission File",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.fileDownload.response),
+				dataSchema: controllerSchemas.fileDownload.response,
 			}),
 			parameters: openAPI.parameters({ headers: { csrf: true } }),
 		},

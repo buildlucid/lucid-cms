@@ -17,9 +17,7 @@ const deleteSingleController = factory.createHandlers(
 		description: "Deletes an API key integration owned by the current user.",
 		tags: ["integrations"],
 		summary: "Delete Account Integration",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

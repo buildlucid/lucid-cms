@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/diagnostics.js";
 import { diagnosticServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const getPackageUpdatesController = factory.createHandlers(
 		tags: ["diagnostics"],
 		summary: "Get Package Updates",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getPackageUpdates.response),
+			dataSchema: controllerSchemas.getPackageUpdates.response,
 		}),
 	})),
 	authenticate(),

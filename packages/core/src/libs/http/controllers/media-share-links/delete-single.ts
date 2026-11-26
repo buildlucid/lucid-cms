@@ -19,7 +19,7 @@ const deleteSingleController = factory.createHandlers(
 		description: "Delete a media share link.",
 		tags: ["media-share-links"],
 		summary: "Delete Media Share Link",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: { csrf: true },

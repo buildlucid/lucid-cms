@@ -1,74 +1,39 @@
-import type { OpenAPIV3 } from "openapi-types";
-import constants from "../../../constants/constants.js";
+import type { DescribeRouteOptions } from "hono-openapi";
+import z, { type ZodType } from "zod";
 import { translate } from "../../i18n/index.js";
+import {
+	errorResponseSchema,
+	paginationResponseSchema,
+} from "./response-schemas.js";
+import schema from "./schema.js";
 
-const paginationObject: OpenAPIV3.SchemaObject = {
-	type: "object",
-	properties: {
-		currentPage: { type: "number", example: constants.query.page },
-		lastPage: { type: "number", example: 200 / constants.query.perPage },
-		perPage: { type: "number", example: constants.query.perPage },
-		total: { type: "number", example: 200 },
-	},
-};
-
-/** OpenAPI schema for Lucid's standard error response. */
-export const defaultErrorResponse = {
-	type: "object",
+/** Lucid's standard error response, for routes that describe their own responses. */
+export const errorResponse = () => ({
 	description: translate("server:core.openapi.response.default"),
-	properties: {
-		status: {
-			type: "number",
-			nullable: true,
-		},
-		code: {
-			type: "string",
-			nullable: true,
-		},
-		key: {
-			type: "string",
-			nullable: true,
-		},
-		name: {
-			type: "string",
-			nullable: true,
-		},
-		message: {
-			type: "string",
-			nullable: true,
-		},
-		errors: {
-			type: "object",
-			nullable: true,
-			additionalProperties: true,
+	content: {
+		"application/json": {
+			schema: schema(errorResponseSchema),
 		},
 	},
-	additionalProperties: true,
-} as const;
+});
 
 /**
  * Describes success envelopes, default Lucid errors and optional streaming responses.
  * @remarks Streaming endpoints may also define a JSON response.
  */
 const responses = (config?: {
-	/** OpenAPI data schema, defaulting to a 204 response when omitted on non-streaming endpoints. */
-	dataSchema?: unknown;
+	/** Zod schema for the response's `data`. Omitting it on a non-streaming endpoint describes a 204 response. */
+	dataSchema?: ZodType;
 	/** Success status, defaulting to 200, with 201 for creation and 202 for accepted asynchronous work. */
 	status?: 200 | 201 | 202;
 	/** Describes a 200 text/event-stream response of JSON encoded events. */
 	stream?: true;
-	/** OpenAPI schema for the sibling refs registry. */
-	refsSchema?: unknown;
+	/** Zod schema for the sibling refs registry, described as optional as not every response includes it. */
+	refsSchema?: ZodType;
 	/** Include the pagination of a list. */
 	paginated?: boolean;
-	/** Describe an unspecified nullable object instead of envelope properties. */
-	noProperties?: boolean;
 }) => {
-	const response: Record<
-		string,
-		| Omit<OpenAPIV3.ResponseObject, "headers" | "context" | "links">
-		| OpenAPIV3.ReferenceObject
-	> = {};
+	const response: NonNullable<DescribeRouteOptions["responses"]> = {};
 
 	if (config?.stream) {
 		response[200] = {
@@ -86,44 +51,27 @@ const responses = (config?: {
 			description: translate("server:core.openapi.response.200"),
 			content: {
 				"application/json": {
-					schema:
-						config.noProperties === true
-							? { type: "object", nullable: true }
-							: {
-									type: "object",
-									properties: {
-										data: config.dataSchema,
-										...(config.refsSchema ? { refs: config.refsSchema } : {}),
-										...(config.paginated
-											? { pagination: paginationObject }
-											: {}),
-									},
-								},
+					schema: schema(
+						z.object({
+							data: config.dataSchema,
+							...(config.refsSchema
+								? { refs: config.refsSchema.optional() }
+								: {}),
+							...(config.paginated
+								? { pagination: paginationResponseSchema }
+								: {}),
+						}),
+					),
 				},
 			},
 		};
 	} else if (!config?.stream) {
 		response[204] = {
 			description: translate("server:core.openapi.response.204"),
-			content: {
-				"application/json": {
-					schema: {
-						type: "object",
-						nullable: true,
-					},
-				},
-			},
 		};
 	}
 
-	response.default = {
-		description: translate("server:core.openapi.response.default"),
-		content: {
-			"application/json": {
-				schema: defaultErrorResponse,
-			},
-		},
-	};
+	response.default = errorResponse();
 
 	return response;
 };

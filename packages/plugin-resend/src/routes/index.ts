@@ -18,9 +18,7 @@ const routes = (pluginOptions: PluginOptions) => [
 			tags: ["resend-plugin"],
 			summary: "Resend Webhook",
 			requestBody: openAPI.requestBody(controllerSchemas.webhook.body),
-			responses: openAPI.responses({
-				noProperties: true,
-			}),
+			responses: openAPI.responses(),
 		},
 		handler: async ({ hono, context }) => {
 			const rawBody = await hono.req.text();

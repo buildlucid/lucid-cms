@@ -19,9 +19,7 @@ const restoreMultipleController = factory.createHandlers(
 		description: "Restore multiple media items by IDs.",
 		tags: ["media"],
 		summary: "Restore Multiple Media",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.restoreMultiple.body),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

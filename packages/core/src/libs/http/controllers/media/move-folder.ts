@@ -18,10 +18,8 @@ const moveFolderController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
 		description: "Move a single media entry to a new folder.",
 		tags: ["media"],
-		summary: "Move Media Folder",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		summary: "Move Media",
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.moveFolder.params,
 			headers: {

@@ -19,9 +19,7 @@ const updateOrderController = factory.createHandlers(
 			"Move a document within an orderable collection's manual order by placing it between two neighbouring documents.",
 		tags: ["documents"],
 		summary: "Update Document Order",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updateOrder.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateOrder.params,

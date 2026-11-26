@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/roles.js";
 import { roleServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const getMultipleController = factory.createHandlers(
 		tags: ["roles"],
 		summary: "Get Multiple Roles",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
+			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

@@ -6,7 +6,6 @@ import {
 	middleware,
 	openAPI,
 	serviceWrapper,
-	z,
 } from "@lucidcms/core";
 import { indexNow } from "../constants.js";
 import type { SendIndexNowJob } from "../jobs/send-index-now.js";
@@ -37,7 +36,7 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			summary: "Send Changed Pages to IndexNow",
 			responses: openAPI.responses({
 				status: 202,
-				dataSchema: z.toJSONSchema(controllerSchemas.send.response),
+				dataSchema: controllerSchemas.send.response,
 			}),
 			parameters: openAPI.parameters({ headers: { csrf: true } }),
 		},
@@ -69,7 +68,7 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			tags: ["seo-plugin"],
 			summary: "Get IndexNow Status",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.status.response),
+				dataSchema: controllerSchemas.status.response,
 			}),
 		},
 		handler: async ({ hono, context }) => {

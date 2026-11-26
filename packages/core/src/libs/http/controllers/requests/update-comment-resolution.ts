@@ -17,9 +17,7 @@ const updateCommentResolutionController = factory.createHandlers(
 		description: "Resolve or close a comment, or reopen it.",
 		tags: ["requests"],
 		summary: "Update Request Comment Resolution",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateCommentResolution.params,
 			headers: {

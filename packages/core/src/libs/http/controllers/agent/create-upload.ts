@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -23,7 +22,7 @@ const createUploadController = factory.createHandlers(
 		summary: "Create Agent Upload",
 		responses: openAPI.responses({
 			status: 201,
-			dataSchema: z.toJSONSchema(controllerSchemas.createUpload.response),
+			dataSchema: controllerSchemas.createUpload.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.createUpload.body),
 		parameters: openAPI.parameters({ headers: { csrf: true } }),

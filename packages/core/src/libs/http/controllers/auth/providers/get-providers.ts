@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
@@ -20,7 +19,7 @@ const getProvidersController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Get Auth Providers",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getProviders.response),
+			dataSchema: controllerSchemas.getProviders.response,
 		}),
 	})),
 	rateLimiter({

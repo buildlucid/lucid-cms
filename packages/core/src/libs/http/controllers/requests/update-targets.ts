@@ -18,9 +18,7 @@ const updateTargetsController = factory.createHandlers(
 			"Change where a request document is published to. This dismisses any approval.",
 		tags: ["requests"],
 		summary: "Update Request Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateTargets.params,
 			headers: {

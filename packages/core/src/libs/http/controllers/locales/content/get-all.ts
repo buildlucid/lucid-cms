@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../../schemas/locales.js";
 import { localeServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
@@ -22,14 +21,9 @@ const getAllController = factory.createHandlers(
 		tags: ["content-locales"],
 		summary: "Get All Locales",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.content.getAll.response),
-			paginated: true,
+			dataSchema: controllerSchemas.content.getAll.response,
 		}),
-		parameters: openAPI.parameters({
-			headers: {
-				authorization: true,
-			},
-		}),
+		security: openAPI.security(),
 	})),
 	externalAuthentication(),
 	externalScopes([ExternalScopes.LocalesRead]),

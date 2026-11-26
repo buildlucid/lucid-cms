@@ -19,9 +19,7 @@ const updatePreviewDraftController = factory.createHandlers(
 			"Show unsaved editor content in a builder preview, or clear it so the preview shows the stored version.",
 		tags: ["documents"],
 		summary: "Update Preview Draft",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updatePreviewDraft.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updatePreviewDraft.params,

@@ -1,3 +1,4 @@
+import { previewParams } from "@lucidcms/client/contract";
 import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
 import { keyPattern } from "../constants.js";
@@ -40,6 +41,23 @@ export const controllerSchemas = {
 		params,
 		//* forms server code read from a version websites aren't given post with a token
 		query: query.extend({ token: z.string().optional() }),
+		response: undefined,
+	} satisfies RouteSchema,
+	preview: {
+		body: undefined,
+		params: undefined,
+		query: z.object({
+			[previewParams.token]: z.string().meta({
+				description: "The preview token the builder holds",
+			}),
+			[previewParams.theme]: z.enum(["light", "dark"]).optional().meta({
+				description: "The admin's colour theme, which the page follows",
+			}),
+			locale: localeSchema.meta({
+				description:
+					"The locale to show the form in. Defaults to the default locale",
+			}),
+		}),
 		response: undefined,
 	} satisfies RouteSchema,
 	pluginEmails: {

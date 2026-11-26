@@ -20,9 +20,7 @@ const disableTwoFactorController = factory.createHandlers(
 			"Turns off two-factor authentication for the authenticated user, after a code from their authenticator app or a recovery code. Not allowed when two-factor authentication is required.",
 		tags: ["account"],
 		summary: "Turn Off Two-Factor Authentication",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

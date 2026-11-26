@@ -18,7 +18,7 @@ const deleteConversationController = factory.createHandlers(
 		description: "Deletes an agent conversation with its messages and runs.",
 		tags: ["agent"],
 		summary: "Delete Agent Conversation",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteConversation.params,
 			headers: { csrf: true },

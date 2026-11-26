@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentEditorServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const updateEditorController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Update Document Editor",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.updateEditor.response),
+			dataSchema: controllerSchemas.updateEditor.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.updateEditor.body),
 		parameters: openAPI.parameters({

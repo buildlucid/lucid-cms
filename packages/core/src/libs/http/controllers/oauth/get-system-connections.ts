@@ -19,7 +19,7 @@ const getSystemConnectionsController = factory.createHandlers(
 		tags: ["oauth-connections"],
 		summary: "Get System OAuth Connections",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(z.array(oauthConnectionResponseSchema)),
+			dataSchema: z.array(oauthConnectionResponseSchema),
 		}),
 	})),
 	authenticate(),

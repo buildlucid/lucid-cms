@@ -18,9 +18,7 @@ const addDocumentsController = factory.createHandlers(
 			"Add documents to a request. This dismisses any approval of the request.",
 		tags: ["requests"],
 		summary: "Add Request Documents",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.addDocuments.params,
 			headers: {

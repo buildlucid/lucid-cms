@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/jobs.js";
 import { jobServices } from "../../../../services/index.js";
@@ -24,7 +23,7 @@ const triggerScheduleController = factory.createHandlers(
 		tags: ["jobs"],
 		summary: "Trigger Job Schedule",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.triggerSchedule.response),
+			dataSchema: controllerSchemas.triggerSchedule.response,
 		}),
 		parameters: openAPI.parameters({ headers: { csrf: true } }),
 		requestBody: openAPI.requestBody(controllerSchemas.triggerSchedule.body),

@@ -4,7 +4,6 @@ import {
 	LucidError,
 	middleware,
 	openAPI,
-	z,
 } from "@lucidcms/core";
 import { PREVIOUS_PATHS_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/previous-paths.js";
@@ -30,7 +29,7 @@ const previousPathsRoutes = (collections: RedirectTargetCollection[]) =>
 					tags: ["pages-plugin"],
 					summary: "Get Previous Paths",
 					responses: openAPI.responses({
-						dataSchema: z.toJSONSchema(controllerSchemas.getMultiple.response),
+						dataSchema: controllerSchemas.getMultiple.response,
 					}),
 					parameters: openAPI.parameters({
 						params: controllerSchemas.getMultiple.params,
@@ -62,7 +61,7 @@ const previousPathsRoutes = (collections: RedirectTargetCollection[]) =>
 					description: `Removes one of a ${collectionKey} page's old paths, so it no longer redirects.`,
 					tags: ["pages-plugin"],
 					summary: "Delete Previous Path",
-					responses: openAPI.responses({ noProperties: true }),
+					responses: openAPI.responses(),
 					parameters: openAPI.parameters({
 						headers: { csrf: true },
 						params: controllerSchemas.deleteSingle.params,

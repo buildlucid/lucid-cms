@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentVersionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const alignController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Align Document Version",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.align.response),
+			dataSchema: controllerSchemas.align.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.align.body),
 		parameters: openAPI.parameters({

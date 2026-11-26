@@ -20,9 +20,7 @@ const deleteSinglePermanentlyController = factory.createHandlers(
 			"Permanently delete a single user by ID. The user must be soft-deleted first before it can be permanently deleted.",
 		tags: ["users"],
 		summary: "Delete User Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSinglePermanently.params,
 			headers: {

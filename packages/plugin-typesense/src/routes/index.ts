@@ -6,7 +6,6 @@ import {
 	middleware,
 	openAPI,
 	serviceWrapper,
-	z,
 } from "@lucidcms/core";
 import {
 	REBUILD_RATE_LIMIT,
@@ -44,7 +43,7 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			summary: "Rebuild Indexes",
 			responses: openAPI.responses({
 				status: 202,
-				dataSchema: z.toJSONSchema(controllerSchemas.rebuild.response),
+				dataSchema: controllerSchemas.rebuild.response,
 			}),
 			parameters: openAPI.parameters({ headers: { csrf: true } }),
 		},
@@ -77,7 +76,7 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			tags: ["typesense-plugin"],
 			summary: "Get Index Statuses",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.status.response),
+				dataSchema: controllerSchemas.status.response,
 			}),
 		},
 		handler: async ({ hono, context }) => {

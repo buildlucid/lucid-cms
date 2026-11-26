@@ -19,9 +19,7 @@ const deleteSingleController = factory.createHandlers(
 		description: "Soft delete a single media item by its ID.",
 		tags: ["media"],
 		summary: "Delete Media",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteSingle.params,
 			headers: {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/review.js";
 import { reviewServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -19,7 +18,7 @@ const getOverviewController = factory.createHandlers(
 		tags: ["review"],
 		summary: "Get Review Overview",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getOverview.response),
+			dataSchema: controllerSchemas.getOverview.response,
 		}),
 	})),
 	authenticate(),

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/documents.js";
 import { documentVersionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const updateVersionController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Update Document Version",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.updateVersion.response),
+			dataSchema: controllerSchemas.updateVersion.response,
 		}),
 		requestBody: openAPI.requestBody(controllerSchemas.updateVersion.body),
 		parameters: openAPI.parameters({

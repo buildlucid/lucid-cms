@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/auth.js";
 import { authServices } from "../../../../services/index.js";
@@ -18,7 +17,7 @@ const csrfController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "CSRF Token",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getCSRF.response),
+			dataSchema: controllerSchemas.getCSRF.response,
 		}),
 	})),
 	rateLimiter({

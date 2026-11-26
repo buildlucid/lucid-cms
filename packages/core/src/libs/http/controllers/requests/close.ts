@@ -17,9 +17,7 @@ const closeController = factory.createHandlers(
 		description: "Close a request without publishing it.",
 		tags: ["requests"],
 		summary: "Close Request",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.close.params,
 			headers: {

@@ -17,9 +17,7 @@ const unlinkAuthProviderController = factory.createHandlers(
 		description: "Unlinks an auth provider from the authenticated user.",
 		tags: ["account"],
 		summary: "Unlink Auth Provider",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

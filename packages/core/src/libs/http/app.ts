@@ -1,11 +1,9 @@
 import type { PublicErrorData } from "@lucidcms/types";
 import { Scalar } from "@scalar/hono-api-reference";
 import { Hono } from "hono";
-import { openAPIRouteHandler } from "hono-openapi";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 import type { StatusCode } from "hono/utils/http-status";
-import packageJson from "../../../package.json" with { type: "json" };
 import constants from "../../constants/constants.js";
 import type {
 	EnvironmentVariables,
@@ -27,6 +25,7 @@ import createCorsMiddleware from "./middleware/cors.js";
 import logRoute from "./middleware/log-route.js";
 import noIndex from "./middleware/no-index.js";
 import serverTiming from "./middleware/server-timing.js";
+import createDocumentHandler from "./openapi/create-document-handler.js";
 import contentRoleRoutes from "./routes/content-role.js";
 import routes from "./routes/index.js";
 import type { HttpExtension } from "./types.js";
@@ -82,7 +81,6 @@ const createApp = async (props: {
 	};
 }) => {
 	const app = new Hono<LucidHonoGeneric>();
-	const cmsUrl = props.config.url;
 	app
 		.use(
 			requestId({
@@ -258,205 +256,18 @@ const createApp = async (props: {
 		if (props.config.http.openAPI?.enabled) {
 			app.get(
 				`${constants.paths.api}/openapi`,
-				openAPIRouteHandler(app, {
-					documentation: {
-						openapi: "3.0.0",
-						info: {
-							title: "Lucid CMS",
-							description:
-								"A modern headless CMS offering a delightful developer experience. Tailor Lucid CMS seamlessly to your client and frontend requirements with our expressive brick and collection builders and extensive configuration.",
-							version: packageJson.version,
-						},
-						tags: [
-							{
-								name: "auth",
-								description:
-									"Authentication endpoints including login, token management, CSRF protection and logout functionality.",
-							},
-							{
-								name: "account",
-								description:
-									"User account management endpoints for user details, password resets and updating personal settings.",
-							},
-							{
-								name: "captcha",
-								description:
-									"Captcha endpoints for the public settings that browser widgets need on protected forms.",
-							},
-							{
-								name: "collections",
-								description:
-									"Collection endpoints for returning all of the collection configuration, such as their details, config and supported bricks and fields.",
-							},
-							{
-								name: "documents",
-								description:
-									"Document endpoints for creating, deleting, updating and promoting/restoring versions.",
-							},
-							{
-								name: "media",
-								description:
-									"Media endpoints for creating, updating, deleting, creating upload sessions and clearing processed images.",
-							},
-							{
-								name: "media-folders",
-								description:
-									"Media folder endpoints for creating, updating, deleting and fetching media folders.",
-							},
-							{
-								name: "media-share-links",
-								description:
-									"Media share link endpoints for creating, updating, deleting and fetching media share links.",
-							},
-							{
-								name: "emails",
-								description:
-									"Email endpoints for fetching, deleting and resending emails.",
-							},
-							{
-								name: "users",
-								description:
-									"User endpoints for inviting, deleting and updating.",
-							},
-							{
-								name: "roles",
-								description:
-									"Role endpoints for fetching, creating, updating and deleting.",
-							},
-							{
-								name: "permissions",
-								description:
-									"Permission endpoints for fetching all available permissions.",
-							},
-							{
-								name: "locales",
-								description:
-									"Locale endpoints for fetching active locales. These are the locales available for your content to be written in.",
-							},
-							{
-								name: "jobs",
-								description:
-									"Job endpoints for fetching existing jobs so you can monitor them and their status.",
-							},
-							{
-								name: "cdn",
-								description:
-									"CDN endpoints for streaming media files. This handles media retrieval and optional on-request image processing.",
-							},
-							{
-								name: "share",
-								description:
-									"Share endpoints for accessing shared media files.",
-							},
-							{
-								name: "settings",
-								description:
-									"Setting endpoints to recieve current settings and meta data on Lucid.",
-							},
-							{
-								name: "diagnostics",
-								description:
-									"Diagnostics endpoints for install and runtime details and adapter health checks.",
-							},
-							{
-								name: "connection",
-								description:
-									"OAuth endpoints for connecting Lucid CMS to Lucid Website.",
-							},
-							{
-								name: "ai",
-								description:
-									"AI endpoints for generating CMS content with Lucid AI features.",
-							},
-							{
-								name: "agent",
-								description:
-									"Agent endpoints for chats, their messages and runs, routines, references and uploads. Running agents stream server-sent events.",
-							},
-							{
-								name: "requests",
-								description:
-									"Request endpoints for proposing, approving and completing changes to documents, and commenting on them.",
-							},
-							{
-								name: "review",
-								description:
-									"Review endpoints for counting what is waiting to be published or approved.",
-							},
-							{
-								name: "notifications",
-								description:
-									"Notification endpoints for your inbox, notification types and your email preferences.",
-							},
-							{
-								name: "translations",
-								description:
-									"Translation endpoints for the glossary and style notes AI translations follow.",
-							},
-							{
-								name: "integrations",
-								description:
-									"Endpoints for managing integration credentials used by external applications.",
-							},
-							{
-								name: "oauth",
-								description:
-									"OAuth endpoints for authorizing external applications to act for you.",
-							},
-							{
-								name: "oauth-connections",
-								description:
-									"Endpoints for managing the external applications you've connected with OAuth.",
-							},
-							{
-								name: "content-documents",
-								description:
-									"External document endpoints authorized by API keys or OAuth access tokens.",
-							},
-							{
-								name: "content-previews",
-								description:
-									"Content preview endpoints for resolving preview metadata in browser applications.",
-							},
-							{
-								name: "content-locales",
-								description:
-									"Content locale endpoints for fetching locale information.",
-							},
-							{
-								name: "content-redirects",
-								description:
-									"Content redirect endpoints for finding where a website path redirects to.",
-							},
-							{
-								name: "content-media",
-								description:
-									"External media endpoints authorized by API keys or OAuth access tokens.",
-							},
-							{
-								name: "content-account",
-								description:
-									"Content account endpoints for the account behind an external user credential.",
-							},
-						],
-						servers: cmsUrl
-							? [
-									{
-										url: cmsUrl.includes("[::1]")
-											? cmsUrl.replace("[::1]", "localhost")
-											: cmsUrl,
-										description: "Development server",
-									},
-								]
-							: [],
-					},
-				}),
+				createDocumentHandler(app, props.config),
 			);
 			app.get(
 				constants.openAPIDocsRoute,
 				Scalar({
 					url: `${constants.paths.api}/openapi`,
+					pageTitle: "Lucid CMS API",
+					//* pinned, so a new Scalar release can't change the docs without an update here
+					bundle:
+						"https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.78.0/esm.js",
 					theme: "saturn",
+					showDeveloperTools: "never",
 					defaultHttpClient: {
 						targetKey: "node",
 						clientKey: "fetch",

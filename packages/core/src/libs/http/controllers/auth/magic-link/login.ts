@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import {
@@ -26,7 +25,7 @@ const magicLinkLoginController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Magic Link Login",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.magicLinkLogin.response),
+			dataSchema: controllerSchemas.magicLinkLogin.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

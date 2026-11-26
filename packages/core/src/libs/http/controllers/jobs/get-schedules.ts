@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/jobs.js";
 import { jobServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,7 +21,7 @@ const getSchedulesController = factory.createHandlers(
 		tags: ["jobs"],
 		summary: "Get Job Schedules",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getSchedules.response),
+			dataSchema: controllerSchemas.getSchedules.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

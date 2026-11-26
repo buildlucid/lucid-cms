@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/notifications.js";
 import { notificationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -18,7 +17,7 @@ const getPreferencesController = factory.createHandlers(
 		tags: ["notifications"],
 		summary: "Get Notification Preferences",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getPreferences.response),
+			dataSchema: controllerSchemas.getPreferences.response,
 		}),
 	})),
 	authenticate(),

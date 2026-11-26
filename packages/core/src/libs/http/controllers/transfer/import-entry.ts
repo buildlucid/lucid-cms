@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/transfer.js";
 import { transferServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const importEntryController = factory.createHandlers(
 		tags: ["transfer"],
 		summary: "Import Entry",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.importEntry.response),
+			dataSchema: controllerSchemas.importEntry.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

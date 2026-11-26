@@ -16,12 +16,10 @@ const factory = createFactory();
 
 const updateSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Update a single user.",
+		description: "Updates a user's details, roles and access.",
 		tags: ["users"],
 		summary: "Update User",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateSingle.params,
 			headers: {

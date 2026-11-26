@@ -17,9 +17,7 @@ const createCommentController = factory.createHandlers(
 		description: "Add a comment to a request, or reply to one of its comments.",
 		tags: ["requests"],
 		summary: "Comment On Request",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.createComment.params,
 			headers: {

@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -19,7 +18,7 @@ const getDefinitionsController = factory.createHandlers(
 		tags: ["agent"],
 		summary: "Get Agent Definitions",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getDefinitions.response),
+			dataSchema: controllerSchemas.getDefinitions.response,
 		}),
 	})),
 	authenticate(),

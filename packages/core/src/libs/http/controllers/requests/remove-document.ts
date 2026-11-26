@@ -18,9 +18,7 @@ const removeDocumentController = factory.createHandlers(
 			"Remove a document from a request. This dismisses any approval.",
 		tags: ["requests"],
 		summary: "Remove Request Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.removeDocument.params,
 			headers: {

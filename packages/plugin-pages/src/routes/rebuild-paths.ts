@@ -4,7 +4,6 @@ import {
 	LucidError,
 	middleware,
 	openAPI,
-	z,
 } from "@lucidcms/core";
 import {
 	MAINTENANCE_RATE_LIMIT,
@@ -38,7 +37,7 @@ const rebuildPathsRoute = (job: RebuildPathsJob) =>
 			summary: "Rebuild Page Paths",
 			responses: openAPI.responses({
 				status: 202,
-				dataSchema: z.toJSONSchema(controllerSchemas.rebuildPaths.response),
+				dataSchema: controllerSchemas.rebuildPaths.response,
 			}),
 			parameters: openAPI.parameters({ headers: { csrf: true } }),
 		},

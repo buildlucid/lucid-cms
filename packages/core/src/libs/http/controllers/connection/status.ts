@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/connection.js";
 import { connectionServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -18,7 +17,7 @@ const statusController = factory.createHandlers(
 		tags: ["connection"],
 		summary: "Get Lucid Connection",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.status.response),
+			dataSchema: controllerSchemas.status.response,
 		}),
 	})),
 	authenticate(),

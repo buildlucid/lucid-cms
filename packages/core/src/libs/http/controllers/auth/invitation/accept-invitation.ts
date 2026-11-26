@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import {
@@ -27,7 +26,7 @@ const acceptInvitationController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Accept Invitation",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.acceptInvitation.response),
+			dataSchema: controllerSchemas.acceptInvitation.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

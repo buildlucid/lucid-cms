@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { oauthSchemas } from "../../../../schemas/oauth.js";
 import { oauthServices } from "../../../../services/index.js";
@@ -22,7 +21,7 @@ const completeAuthorizationController = factory.createHandlers(
 		tags: ["oauth-connections"],
 		summary: "Complete OAuth Authorization",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(oauthSchemas.completeAuthorization.response),
+			dataSchema: oauthSchemas.completeAuthorization.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

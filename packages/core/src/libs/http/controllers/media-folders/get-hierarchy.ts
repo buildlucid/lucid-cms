@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/media-folders.js";
 import { mediaFolderServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -18,7 +17,7 @@ const getAllController = factory.createHandlers(
 		tags: ["media-folders"],
 		summary: "Get Media Folders Hierarchy",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.hierarchy.response),
+			dataSchema: controllerSchemas.hierarchy.response,
 		}),
 	})),
 	authenticate(),

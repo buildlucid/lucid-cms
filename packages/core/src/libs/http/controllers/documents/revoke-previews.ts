@@ -19,9 +19,7 @@ const revokePreviewsController = factory.createHandlers(
 			"Ends every preview of a document, so its preview links stop working. Builder previews start a new one.",
 		tags: ["documents"],
 		summary: "Revoke Document Previews",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.revokePreviews.params,
 			headers: { csrf: true },

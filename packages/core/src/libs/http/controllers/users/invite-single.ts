@@ -16,12 +16,11 @@ const factory = createFactory();
 
 const inviteSingleController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Invite a single user.",
+		description:
+			"Invites a user by email. They set up how they log in from the invitation.",
 		tags: ["users"],
 		summary: "Invite User",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

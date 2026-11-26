@@ -19,9 +19,7 @@ const deleteBatchController = factory.createHandlers(
 		description: "Delete a batch of media items and folders by their IDs",
 		tags: ["media"],
 		summary: "Delete Media Batch",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteBatch.params,
 			headers: {

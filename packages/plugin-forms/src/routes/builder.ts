@@ -6,7 +6,6 @@ import {
 	LucidError,
 	middleware,
 	openAPI,
-	z,
 } from "@lucidcms/core";
 import { FORMS_READ_PERMISSION, routes } from "../constants.js";
 import { controllerSchemas } from "../schema/forms.js";
@@ -41,21 +40,36 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 	defineRoute({
 		method: "get",
 		path: routes.preview,
-		handler: async ({ hono, context }) => {
-			const locale = hono.req.query("locale");
+		schema: controllerSchemas.preview,
+		openAPI: {
+			description:
+				"Returns the page the form builder's preview frames, showing the form as it's edited. It's read with the builder's preview token rather than a login.",
+			tags: ["forms-plugin"],
+			summary: "Get Form Preview",
+			responses: {
+				200: {
+					description: "The preview page.",
+					content: { "text/html": { schema: { type: "string" } } },
+				},
+				default: openAPI.errorResponse(),
+			},
+		},
+		handler: async ({ hono, context, input }) => {
 			const preview = await readPreviewForm(context, {
 				options,
-				token: hono.req.query(previewParams.token) ?? "",
-				locale,
+				token: input.query[previewParams.token],
+				locale: input.query.locale,
 			});
 			if (preview.error) throw new LucidError(preview.error);
 			if (preview.data === null) throw notFound();
 
-			const theme = hono.req.query(previewParams.theme);
 			return hono.html(
 				renderPreviewPage(preview.data, {
-					locale: locale ?? context.config.localization.defaultLocale ?? "en",
-					theme: theme === "light" || theme === "dark" ? theme : null,
+					locale:
+						input.query.locale ??
+						context.config.localization.defaultLocale ??
+						"en",
+					theme: input.query[previewParams.theme] ?? null,
 				}),
 				200,
 				{
@@ -88,7 +102,7 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 			tags: ["forms-plugin"],
 			summary: "Get Plugin Email Recipients",
 			responses: openAPI.responses({
-				dataSchema: z.toJSONSchema(controllerSchemas.pluginEmails.response),
+				dataSchema: controllerSchemas.pluginEmails.response,
 			}),
 		},
 		//* read here rather than sent with the admin's scripts, which are served before anyone signs in

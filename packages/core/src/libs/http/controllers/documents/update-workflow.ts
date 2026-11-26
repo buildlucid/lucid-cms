@@ -18,9 +18,7 @@ const updateWorkflowController = factory.createHandlers(
 		description: "Update a document workflow stage or assignees.",
 		tags: ["documents"],
 		summary: "Update Document Workflow",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.updateWorkflow.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateWorkflow.params,

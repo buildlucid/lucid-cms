@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import {
 	oauthConnectionResponseSchema,
 	oauthSchemas,
@@ -24,7 +23,7 @@ const updateConnectionController = factory.createHandlers(
 		tags: ["oauth-connections"],
 		summary: "Update OAuth Connection",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(oauthConnectionResponseSchema),
+			dataSchema: oauthConnectionResponseSchema,
 		}),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },

@@ -18,9 +18,7 @@ const promoteVersionController = factory.createHandlers(
 		description: "Promote a document version to a new version type.",
 		tags: ["documents"],
 		summary: "Promote Document Version",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(controllerSchemas.promoteVersion.body),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.promoteVersion.params,

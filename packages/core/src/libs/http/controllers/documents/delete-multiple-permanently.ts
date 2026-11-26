@@ -19,9 +19,7 @@ const deleteMultiplePermanentlyController = factory.createHandlers(
 			"Permanently delete multiple documents for a given collection. Documents should be soft-deleted before they are permanently deleted.",
 		tags: ["documents"],
 		summary: "Delete Multiple Documents Permanently",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		requestBody: openAPI.requestBody(
 			controllerSchemas.deleteMultiplePermanently.body,
 		),

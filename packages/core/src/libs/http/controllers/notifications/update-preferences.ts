@@ -17,7 +17,7 @@ const updatePreferencesController = factory.createHandlers(
 		description: "Choose which notification types email you.",
 		tags: ["notifications"],
 		summary: "Update Notification Preferences",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: { csrf: true },
 		}),

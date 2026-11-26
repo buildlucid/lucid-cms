@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/auth.js";
 import { authServices } from "../../../../services/index.js";
@@ -21,7 +20,7 @@ const setupRequiredController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Check Setup Required",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.setupRequired.response),
+			dataSchema: controllerSchemas.setupRequired.response,
 		}),
 	})),
 	rateLimiter({

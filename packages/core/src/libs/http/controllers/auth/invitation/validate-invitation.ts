@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
@@ -21,7 +20,7 @@ const validateInvitationController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Validate Invitation Token",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.validateInvitation.response),
+			dataSchema: controllerSchemas.validateInvitation.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.validateInvitation.params,

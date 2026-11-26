@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/translations.js";
 import { translationServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -23,7 +22,7 @@ const translateDocumentsController = factory.createHandlers(
 		tags: ["documents"],
 		summary: "Translate Documents",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.translateDocuments.response),
+			dataSchema: controllerSchemas.translateDocuments.response,
 		}),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.translateDocuments.params,

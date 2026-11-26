@@ -19,7 +19,7 @@ const deleteReferenceController = factory.createHandlers(
 			"Unlinks a media item or document from this chat. Messages keep what was attached.",
 		tags: ["agent"],
 		summary: "Delete Agent Reference",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.deleteReference.params,
 			headers: { csrf: true },

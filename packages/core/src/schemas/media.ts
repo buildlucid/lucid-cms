@@ -8,7 +8,7 @@ import {
 	contentLocaleSchema,
 } from "./shared/content.js";
 
-const mediaTranslationsResponseSchema = z
+export const mediaTranslationsResponseSchema = z
 	.union([z.string(), z.record(z.string(), z.string().nullable())])
 	.nullable()
 	.meta({

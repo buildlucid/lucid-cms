@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/agent.js";
 import { agentServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -22,9 +21,7 @@ const getRoutinesController = factory.createHandlers(
 		tags: ["agent"],
 		summary: "Get Agent Routines",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.getMultipleRoutines.response,
-			),
+			dataSchema: controllerSchemas.getMultipleRoutines.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

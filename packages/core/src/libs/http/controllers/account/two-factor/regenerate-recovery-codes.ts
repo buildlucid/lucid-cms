@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../../schemas/account.js";
 import { accountServices } from "../../../../../services/index.js";
@@ -23,9 +22,7 @@ const regenerateRecoveryCodesController = factory.createHandlers(
 		tags: ["account"],
 		summary: "Regenerate Recovery Codes",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(
-				controllerSchemas.regenerateRecoveryCodes.response,
-			),
+			dataSchema: controllerSchemas.regenerateRecoveryCodes.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

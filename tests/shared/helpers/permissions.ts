@@ -159,6 +159,7 @@ export const routes = {
 	"POST /api/oauth/token": PUBLIC,
 	"POST /api/oauth/revoke": PUBLIC,
 	"GET /cdn/{path}": PUBLIC,
+	"GET /api/health": PUBLIC,
 
 	//* signing in
 	"GET /api/v1/auth/csrf": PUBLIC,
@@ -668,6 +669,19 @@ export const routes = {
 	"POST /api/v1/forms/submissions/{id}/files/{mediaId}/download": needs(
 		"documents:form-submissions:read",
 		{ plugin: "forms", params: { id: MISSING_ID, mediaId: MISSING_ID } },
+	),
+	"GET /api/v1/forms/emails": needs("documents:forms:read", {
+		plugin: "forms",
+	}),
+	//* the builder's preview page, read with the preview token only the builder holds
+	"GET /api/v1/forms/preview": { ...PUBLIC, plugin: "forms" },
+	//* plugins: cookie banners read their settings and record decisions without credentials
+	"GET /api/v1/content/e/cookies/settings": { ...PUBLIC, plugin: "cookies" },
+	"POST /api/v1/content/e/cookies/records": { ...PUBLIC, plugin: "cookies" },
+	"GET /api/v1/cookies/preview": { ...PUBLIC, plugin: "cookies" },
+	"GET /api/v1/cookies/records/export": needs(
+		"documents:cookie-settings:read",
+		{ plugin: "cookies", query: { days: 30 } },
 	),
 	//* plugins: the harness's probe job routes, which every setup registers for job tests
 	"POST /api/v1/harness/jobs": needs("jobs:run", {

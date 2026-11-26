@@ -17,12 +17,10 @@ const factory = createFactory();
 const clearSingleProcessedController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
 		description:
-			"Clear all processed images for a single media item based on the given key.",
+			"Clears a media item's processed images, so they're made again when next requested.",
 		tags: ["media"],
 		summary: "Clear Processed Images",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.clearSingleProcessed.params,
 			headers: {

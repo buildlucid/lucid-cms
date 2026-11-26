@@ -14,12 +14,11 @@ const factory = createFactory();
 
 const clearAllProcessedController = factory.createHandlers(
 	openAPI.describeRoute(() => ({
-		description: "Clears all processed images for a every media item.",
+		description:
+			"Clears the processed images of every media item, so they're made again when next requested.",
 		tags: ["media"],
 		summary: "Clear Every Processed Image",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			headers: {
 				csrf: true,

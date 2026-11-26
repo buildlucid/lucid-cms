@@ -20,7 +20,7 @@ const updateStyleController = factory.createHandlers(
 			"Set the notes on tone and style that translations into a locale follow. Empty notes remove them.",
 		tags: ["translations"],
 		summary: "Update Translation Style",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updateStyle.params,
 			headers: { csrf: true },

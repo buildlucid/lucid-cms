@@ -1,6 +1,5 @@
 import { getCookie } from "hono/cookie";
 import { createFactory } from "hono/factory";
-import { z } from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/share.js";
 import { mediaShareLinkServices } from "../../../../services/index.js";
@@ -25,7 +24,7 @@ const getShareAccessController = factory.createHandlers(
 			params: controllerSchemas.getShareAccess.params,
 		}),
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getShareAccess.response),
+			dataSchema: controllerSchemas.getShareAccess.response,
 		}),
 	})),
 	rateLimiter({

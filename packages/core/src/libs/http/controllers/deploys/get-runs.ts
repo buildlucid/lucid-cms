@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/deploys.js";
 import { deployServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -20,7 +19,7 @@ const getRunsController = factory.createHandlers(
 		tags: ["deploys"],
 		summary: "Get Deploy Runs",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getRuns.response),
+			dataSchema: controllerSchemas.getRuns.response,
 			paginated: true,
 		}),
 		parameters: openAPI.parameters({

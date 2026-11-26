@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
+import z from "zod";
 import responses from "./responses.js";
 
 describe("OpenAPI responses", () => {
-	it("places dataSchema under the response data property", () => {
-		const dataSchema = { type: "string" } as const;
-		const result = responses({ dataSchema });
+	it("places dataSchema under the response data property", async () => {
+		const result = responses({ dataSchema: z.string() });
+		const content = result[200];
+		if (!content || "$ref" in content) throw new Error("Expected a response");
 
-		expect(result[200]).toMatchObject({
-			content: {
-				"application/json": {
-					schema: {
-						properties: {
-							data: dataSchema,
-						},
-					},
-				},
-			},
+		const schema = content.content?.["application/json"]?.schema;
+		if (!schema || !("toOpenAPISchema" in schema)) {
+			throw new Error("Expected a resolver schema");
+		}
+
+		expect((await schema.toOpenAPISchema()).schema).toMatchObject({
+			properties: { data: { type: "string" } },
+			required: ["data"],
 		});
 	});
 });
@@ -25,7 +25,7 @@ describe("OpenAPI streaming responses", () => {
 		const result = responses({
 			stream: true,
 			status: 202,
-			dataSchema: { type: "object" },
+			dataSchema: z.object({}),
 		});
 
 		expect(result[200]).toMatchObject({

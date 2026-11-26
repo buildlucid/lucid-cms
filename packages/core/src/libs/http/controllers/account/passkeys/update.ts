@@ -17,9 +17,7 @@ const updatePasskeyController = factory.createHandlers(
 		description: "Renames one of the authenticated user's passkeys.",
 		tags: ["account"],
 		summary: "Rename Passkey",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.updatePasskey.params,
 			headers: {

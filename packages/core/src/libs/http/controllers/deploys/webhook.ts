@@ -18,7 +18,7 @@ const webhookController = factory.createHandlers(
 			"Takes run status updates from a deploy's host, for providers that verify and read them, such as GitHub's workflow run webhooks.",
 		tags: ["deploys"],
 		summary: "Receive Deploy Webhook",
-		responses: openAPI.responses({ noProperties: true }),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.webhook.params,
 		}),

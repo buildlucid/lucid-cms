@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import constants from "../../../../constants/constants.js";
 import { controllerSchemas } from "../../../../schemas/auth.js";
 import { authServices, userLoginServices } from "../../../../services/index.js";
@@ -24,7 +23,7 @@ const loginController = factory.createHandlers(
 		tags: ["auth"],
 		summary: "Login",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.login.response),
+			dataSchema: controllerSchemas.login.response,
 		}),
 		parameters: openAPI.parameters({
 			headers: {

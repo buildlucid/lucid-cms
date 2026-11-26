@@ -1,5 +1,4 @@
 import { createFactory } from "hono/factory";
-import z from "zod";
 import { controllerSchemas } from "../../../../schemas/ai.js";
 import { aiServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
@@ -21,7 +20,7 @@ const getUsageChartController = factory.createHandlers(
 		tags: ["ai"],
 		summary: "Get AI Usage Chart",
 		responses: openAPI.responses({
-			dataSchema: z.toJSONSchema(controllerSchemas.getUsageChart.response),
+			dataSchema: controllerSchemas.getUsageChart.response,
 		}),
 		parameters: openAPI.parameters({
 			query: controllerSchemas.getUsageChart.query.string,

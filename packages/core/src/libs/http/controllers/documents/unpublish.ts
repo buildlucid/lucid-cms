@@ -19,9 +19,7 @@ const unpublishController = factory.createHandlers(
 			"Remove a document from an environment that does not need an approved request.",
 		tags: ["documents"],
 		summary: "Unpublish Document",
-		responses: openAPI.responses({
-			noProperties: true,
-		}),
+		responses: openAPI.responses(),
 		parameters: openAPI.parameters({
 			params: controllerSchemas.unpublish.params,
 			headers: {
