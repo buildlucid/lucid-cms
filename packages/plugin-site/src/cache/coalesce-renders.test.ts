@@ -1,4 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
+import { STORED_RENDER_TIMEOUT_MS } from "../constants.js";
 import coalesceRenders from "./coalesce-renders.js";
 
 const page = { body: "<h1>Home</h1>", contentType: "text/html", tokens: {} };
@@ -39,5 +40,44 @@ describe("coalesceRenders", () => {
 		await expect(second).rejects.toThrow("Boom");
 
 		await expect(coalesceRenders("blog", render)).resolves.toBe(page);
+	});
+
+	test("aborts and fails a render that runs out of time, then tries again", async () => {
+		vi.useFakeTimers();
+		try {
+			const signals: AbortSignal[] = [];
+			const render = vi.fn((signal: AbortSignal) => {
+				signals.push(signal);
+				return new Promise<typeof page>(() => {});
+			});
+
+			const failed = expect(coalesceRenders("slow", render)).rejects.toThrow(
+				"took longer",
+			);
+			await vi.advanceTimersByTimeAsync(STORED_RENDER_TIMEOUT_MS);
+			await failed;
+			expect(signals[0]?.aborted).toBe(true);
+
+			coalesceRenders("slow", render);
+			expect(render).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	test("renders again when an earlier render outlived its time limit without failing", () => {
+		vi.useFakeTimers();
+		try {
+			const render = vi.fn(() => new Promise<typeof page>(() => {}));
+
+			coalesceRenders("stranded", render);
+			// The clock moves on but its timer never runs, as when Workers stop the request that started it.
+			vi.setSystemTime(Date.now() + STORED_RENDER_TIMEOUT_MS);
+			coalesceRenders("stranded", render);
+
+			expect(render).toHaveBeenCalledTimes(2);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });

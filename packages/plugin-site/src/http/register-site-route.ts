@@ -178,17 +178,22 @@ const registerSiteRoute =
 
 					if (!preview && match.data.mode === "isr" && canStorePages(context)) {
 						const key = storeKeys.page(site.cacheNamespace, locale, path);
-						const stored =
-							(await readStoredPage(context, key)) ??
-							(await coalesceRenders(key, () =>
+						let stored = await readStoredPage(context, key);
+						if (!stored) {
+							const rendering = coalesceRenders(key, (signal) =>
 								renderStoredPage({
 									context,
 									site,
 									page: match.data,
 									params: getRouteParams(match),
 									state,
+									signal,
 								}),
-							));
+							);
+							// Other requests for the page wait on this render, so it finishes even if its client leaves.
+							hono.get("ctx")?.waitUntil(rendering.catch(() => {}));
+							stored = await rendering;
+						}
 						return hono.body(stored.body, 200, {
 							"content-type": stored.contentType,
 							...(cacheControl ? { "cache-control": cacheControl } : {}),

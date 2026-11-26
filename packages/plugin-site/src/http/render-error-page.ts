@@ -24,7 +24,7 @@ const renderErrorPage = async (props: {
 	const html = await kiln.render(
 		props.template,
 		{ route: { path: state.path, params: {} } },
-		renderOptions(state),
+		{ ...renderOptions(state), signal: props.hono.req.raw.signal },
 	);
 	return props.hono.html(
 		html,

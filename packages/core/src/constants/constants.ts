@@ -463,6 +463,8 @@ export default Object.freeze({
 		},
 		/** A slice is one uninterrupted stretch of execution before it hands off to the queue. */
 		sliceMs: 240_000,
+		/** How long a step may run past `sliceMs` before the session's signal aborts it. One `leaseMs` later the slice stops waiting on it and interrupts the run for recovery. */
+		sliceOverrunMs: 300_000,
 		readConcurrency: 3,
 		streamReplay: {
 			events: 512,

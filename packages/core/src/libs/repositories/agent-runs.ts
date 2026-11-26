@@ -644,6 +644,31 @@ export default class AgentRunsRepository extends StaticRepository<"lucid_agent_r
 
 		return { error: undefined, data: exec.response.data !== undefined };
 	}
+	/** Hands a run to recovery as it was last saved, only while this worker holds its token. */
+	async interruptWithToken(props: {
+		runId: string;
+		token: string;
+		now: string;
+	}) {
+		const query = this.db
+			.updateTable("lucid_agent_runs")
+			.set({
+				status: "interrupted",
+				execution_token: null,
+				lease_expires_at: null,
+				updated_at: props.now,
+			})
+			.where("id", "=", props.runId)
+			.where("execution_token", "=", props.token)
+			.returning("id");
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "interruptWithToken",
+		});
+		if (exec.response.error) return exec.response;
+
+		return { error: undefined, data: exec.response.data !== undefined };
+	}
 	async interruptExpired(props: { now: string }) {
 		const query = this.db
 			.updateTable("lucid_agent_runs")

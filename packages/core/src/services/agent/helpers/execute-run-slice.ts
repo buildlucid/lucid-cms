@@ -13,9 +13,8 @@ import resolveSliceStart, { type SliceStart } from "./resolve-slice-start.js";
 import openRunSession from "./run-session.js";
 
 /**
- * Drives a run for one slice: until it finishes, pauses for a person, or runs out
- * of time. Unfinished work is handed back to the queue, so a routine can loop for
- * longer than any single request or job allows.
+ * Runs until completion, user input or the slice limit. Requeues unfinished work. If a step
+ * outlives the session, recovery resumes from the last save.
  */
 const executeRunSlice: ServiceFn<
 	[
@@ -82,7 +81,22 @@ const executeRunSlice: ServiceFn<
 			});
 		}
 
-		return await driveRun(context, { run, checkpoint, session: session.data });
+		const driven = await Promise.race([
+			driveRun(context, { run, checkpoint, session: session.data }),
+			session.data.abandoned.then(() => null),
+		]);
+		//* a step that ignored the session ending can't hold the slice. Interrupting releases the run's
+		//* token, so the step's late writes are refused, and recovery continues from the last save
+		if (driven === null) {
+			logger.error({
+				message: "Agent run step was still going after its slice ended",
+				scope: constants.logScopes.ai,
+				data: { runId: run.id },
+			});
+			return await session.data.interrupt();
+		}
+
+		return driven;
 	} catch (error) {
 		logger.error({
 			error,

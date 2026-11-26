@@ -1127,6 +1127,45 @@ describe("independent read batches", () => {
 		expect(writeHandler).toHaveBeenCalledTimes(1);
 	});
 
+	test("a step that ignores its slice ending is left behind, and can't write once it finishes", async () => {
+		const prepared = await prepare();
+		const started = Promise.withResolvers<void>();
+		const stuck = Promise.withResolvers<void>();
+		parallelHandler.mockImplementation(async ({ input }) => {
+			started.resolve();
+			await stuck.promise;
+			return {
+				error: undefined,
+				data: { output: input, summary: `Read result ${input.id}.` },
+			};
+		});
+		callTools([parallelCall("stuck")]);
+		const job = new AbortController();
+
+		const running = executeRun(context, {
+			runId: prepared.runId,
+			signal: job.signal,
+		});
+		await started.promise;
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		try {
+			job.abort();
+			await vi.advanceTimersByTimeAsync(constants.agent.leaseMs);
+			expect((await running).data?.status).toBe("interrupted");
+		} finally {
+			vi.useRealTimers();
+		}
+
+		stuck.resolve();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		const saved = await selectRun(prepared.runId);
+		expect(saved?.status).toBe("interrupted");
+		expect(saved?.checkpoint?.parts).not.toContainEqual(
+			expect.objectContaining({ id: "stuck", status: "complete" }),
+		);
+	});
+
 	test("a steer waits for started reads and skips every unstarted call", async () => {
 		const prepared = await prepare();
 		parallelHandler.mockImplementation(async ({ input }) => {

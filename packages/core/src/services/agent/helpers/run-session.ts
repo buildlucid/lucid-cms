@@ -113,9 +113,17 @@ const openRunSession = async (
 	}
 
 	const lease = new AbortController();
-	const signal = AbortSignal.any(
-		props.signal ? [lease.signal, props.signal] : [lease.signal],
+	//* the slice's hard limit, kept apart from the lease so a step that stops at it can still hand the run back
+	const overrun = new AbortController();
+	const overrunTimer = setTimeout(
+		() => overrun.abort(),
+		constants.agent.sliceMs + constants.agent.sliceOverrunMs,
 	);
+	const signal = AbortSignal.any([
+		lease.signal,
+		overrun.signal,
+		...(props.signal ? [props.signal] : []),
+	]);
 	const loseLease = () => lease.abort();
 
 	let beating = false;
@@ -138,6 +146,17 @@ const openRunSession = async (
 			beating = false;
 		}
 	}, constants.agent.heartbeatMs);
+
+	//* once the session ends its lease lapses, so another worker can recover the run, and a step
+	//* that ignores the signal has until then to finish
+	const abandoned = Promise.withResolvers<void>();
+	let abandonTimer: ReturnType<typeof setTimeout> | undefined;
+	const onSessionEnd = () => {
+		clearInterval(heartbeat);
+		abandonTimer = setTimeout(abandoned.resolve, constants.agent.leaseMs);
+	};
+	if (signal.aborted) onSessionEnd();
+	else signal.addEventListener("abort", onSessionEnd, { once: true });
 
 	const write = async (
 		status: AgentRunStatus,
@@ -214,6 +233,8 @@ const openRunSession = async (
 		error: undefined,
 		data: {
 			signal,
+			/** Settles one lease interval after `signal` aborts, when the slice stops waiting on its step. */
+			abandoned: abandoned.promise,
 			claimSteering: () => Inputs.claimSteering(run.id, token),
 			/** Saves steered input as a user message, returning its parts with attachment details. */
 			appendInput: async (input: {
@@ -552,6 +573,29 @@ const openRunSession = async (
 
 				return write("running");
 			},
+			/** Interrupts the run so recovery resumes from its last save. */
+			interrupt: async (): ServiceResponse<{ status: AgentRunStatus }> => {
+				const interrupted = await runs.interruptWithToken({
+					runId: run.id,
+					token,
+					now: new Date().toISOString(),
+				});
+				loseLease();
+				if (interrupted.error) return interrupted;
+				if (!interrupted.data) {
+					return {
+						data: undefined,
+						error: {
+							type: "basic",
+							status: 409,
+							key: "agent_run_superseded",
+							message: copy("server:agent.run.superseded"),
+						},
+					};
+				}
+
+				return { error: undefined, data: { status: "interrupted" } };
+			},
 			/** Returns the run to the queue so a background worker continues it. */
 			handOff: async (): ServiceResponse<{ status: AgentRunStatus }> => {
 				if (lease.signal.aborted) {
@@ -577,7 +621,10 @@ const openRunSession = async (
 				return { error: undefined, data: { status: "queued" } };
 			},
 			close: () => {
+				signal.removeEventListener("abort", onSessionEnd);
 				clearInterval(heartbeat);
+				clearTimeout(overrunTimer);
+				clearTimeout(abandonTimer);
 				lease.abort();
 			},
 		},

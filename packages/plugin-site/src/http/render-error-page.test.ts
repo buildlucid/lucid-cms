@@ -22,6 +22,7 @@ const site = {
 	kiln,
 } as unknown as Site;
 const hono = {
+	req: { raw: new Request("http://localhost/") },
 	html: (html: string, status: number, headers?: Record<string, string>) => ({
 		html,
 		status,
