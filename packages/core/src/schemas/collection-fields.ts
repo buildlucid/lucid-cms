@@ -42,7 +42,7 @@ export const fieldInputSchema = z.object({
 					ref: z.string(),
 					order: z.number().optional(),
 					open: z.boolean().optional(),
-					get fields() {
+					get fields(): z.ZodArray<typeof fieldInputSchema> {
 						return z.array(fieldInputSchema);
 					},
 				}),

@@ -36,7 +36,7 @@
 		"picocolors": "^1.1.1",
 		"semver": "^7.8.6",
 		"turbo": "^2.11.10",
-		"typescript": "^6.0.3",
+		"typescript": "7.1.0-beta",
 		"vitest": "^5.0.5"
 	},
 	"name": "lucid",
@@ -63,6 +63,12 @@
 	"overrides": {
 		"kysely-postgres-js": {
 			"postgres": "^4.0.0"
+		},
+		"tsdown": {
+			"typescript": "$typescript"
+		},
+		"i18next": {
+			"typescript": "$typescript"
 		}
 	}
 }

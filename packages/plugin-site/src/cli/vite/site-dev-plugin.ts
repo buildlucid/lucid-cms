@@ -9,25 +9,59 @@ import {
 import { CLOUDFLARE_RUNTIME, TEMPLATE_EXTENSION } from "../../constants.js";
 import { COMPONENT_STYLES_PATH } from "../../ui/hydration-ids.js";
 import isInside from "../../utils/is-inside.js";
+import readTemplates from "../read-templates.js";
 import componentPatterns from "../ui/component-patterns.js";
+import findVitePaths from "./find-vite-paths.js";
 import { RESOLVED_SITE_MODULE_ID } from "./site-module-plugin.js";
 import type { SiteViteContext } from "./types.js";
 
-/** The URLs of every stylesheet a module imports, directly or not, for Vite to serve. */
+/** Collects direct and transitive CSS imports. */
 const stylesheetsOf = (modules: Iterable<EnvironmentModuleNode>) => {
-	const urls = new Set<string>();
+	const sheets = new Set<EnvironmentModuleNode>();
 	const seen = new Set<EnvironmentModuleNode>();
 
 	const visit = (node: EnvironmentModuleNode) => {
 		if (seen.has(node)) return;
 		seen.add(node);
-		if (isCSSRequest(node.url)) urls.add(node.url);
+		if (isCSSRequest(node.url)) sheets.add(node);
 		for (const imported of node.importedModules) visit(imported);
 	};
 
 	for (const module of modules) visit(module);
 
-	return [...urls];
+	return [...sheets];
+};
+
+/** Registers linked CSS for both module and direct requests. */
+const allowStylesheet = (server: ViteDevServer, id: string) => {
+	const queryStart = id.indexOf("?");
+	const file = queryStart === -1 ? id : id.slice(0, queryStart);
+	const query = queryStart === -1 ? "" : `&${id.slice(queryStart + 1)}`;
+
+	server.environments.client.addSafeModule(id);
+	server.environments.client.addSafeModule(`${file}?direct${query}`);
+};
+
+/** Registers assets linked by templates through `vite()` and `viteAsset()`. */
+const allowNamedFiles = async (
+	context: SiteViteContext,
+	server: ViteDevServer,
+) => {
+	try {
+		const { entries, files } = await findVitePaths(
+			await readTemplates(context.root),
+		);
+		for (const name of [...entries, ...files]) {
+			const file = normalizePath(path.resolve(context.root, name));
+			if (isCSSRequest(file)) allowStylesheet(server, file);
+			else server.environments.client.addSafeModule(file);
+		}
+	} catch (error) {
+		// Builds stop with the same template error, so development keeps serving the site's other files.
+		server.config.logger.error(
+			error instanceof Error ? error.message : String(error),
+		);
+	}
 };
 
 /** A file's modules in the server environments, which load site files to render them. */
@@ -66,7 +100,7 @@ const importedBySite = (
 	return false;
 };
 
-/** Reloads development pages for template and server component edits, updates cache revisions for other site dependencies, including external imports, and reserves HMR for files loaded only in browsers. */
+/** Registers linked assets and reloads pages after template or server component edits. */
 const siteDevPlugin = (context: SiteViteContext): Plugin => ({
 	name: "lucid:site-dev",
 	apply: "serve",
@@ -83,21 +117,27 @@ const siteDevPlugin = (context: SiteViteContext): Plugin => ({
 			},
 		};
 	},
-	configureServer(server) {
+	async configureServer(server) {
+		await allowNamedFiles(context, server);
+
 		// A server-rendered component's stylesheets, collected from the server environment, which loaded it to render.
 		server.middlewares.use(COMPONENT_STYLES_PATH, (request, response) => {
 			const name = decodeURIComponent((request.url ?? "").slice(1));
 			const modules = serverModulesOf(server, path.resolve(context.root, name));
+			const sheets = stylesheetsOf(modules);
+			for (const sheet of sheets) {
+				if (sheet.id) allowStylesheet(server, sheet.id);
+			}
 
 			response.setHeader("Content-Type", "text/css; charset=utf-8");
 			response.end(
-				stylesheetsOf(modules)
-					.map((url) => `@import url(${JSON.stringify(url)});`)
+				sheets
+					.map((sheet) => `@import url(${JSON.stringify(sheet.url)});`)
 					.join("\n"),
 			);
 		});
 	},
-	hotUpdate({ file, modules, server }) {
+	async hotUpdate({ file, modules, server }) {
 		const rendered = serverModulesOf(server, file);
 		if (
 			!isInside(context.root, file) &&
@@ -116,6 +156,11 @@ const siteDevPlugin = (context: SiteViteContext): Plugin => ({
 		}
 
 		if (this.environment.name !== "client") return;
+
+		// A template may name new files, which the reloaded page links.
+		if (file.endsWith(TEMPLATE_EXTENSION)) {
+			await allowNamedFiles(context, server);
+		}
 
 		if (file.endsWith(TEMPLATE_EXTENSION) || rendered.length > 0) {
 			this.environment.hot.send({ type: "full-reload" });

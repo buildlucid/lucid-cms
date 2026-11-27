@@ -1,8 +1,9 @@
-{
+export default {
 	"admin.extension.failed": "Could not load admin component: {{name}}",
 	"admin.extension.unavailable": "Unavailable",
 	"access.unavailable.title": "Unavailable access",
-	"access.unavailable.description": "These saved grants are currently unavailable. You can keep them or remove them.",
+	"access.unavailable.description":
+		"These saved grants are currently unavailable. You can keep them or remove them.",
 	"access.filter.placeholder": "Filter by name",
 	"access.filter.empty": "Nothing matches your filter.",
 	"access.selected.count": "{{count}} of {{total}}",
@@ -22,7 +23,8 @@
 	"common.disposition": "Disposition",
 	"common.attachments": "Attachments",
 	"common.filename": "Filename",
-	"email.preview.inline.attachments.warning": "Inline attachments are not shown in this preview.",
+	"email.preview.inline.attachments.warning":
+		"Inline attachments are not shown in this preview.",
 	"common.promoted.from": "Promoted From",
 	"documents.revisions.name": "Revision name",
 	"common.duplicate": "Duplicate",
@@ -37,25 +39,33 @@
 	"documents.request.open": "Open Request",
 	"documents.request.create": "Request {{name}}",
 	"documents.request.title": "Request {{name}}",
-	"documents.request.description": "The document is created once the request is approved and completed. Until then, you can keep editing it from the request.",
+	"documents.request.description":
+		"The document is created once the request is approved and completed. Until then, you can keep editing it from the request.",
 	"documents.request.submit": "Send Request",
 	"documents.propose.action": "Propose Changes",
 	"documents.propose.title": "Propose Changes",
-	"documents.propose.description": "Your changes go into an update request for review. Latest changes once it's approved and completed, and until then you can keep editing them from the request.",
-	"documents.propose.existing.description": "Add your changes to an open update request. Latest changes once that request is approved and completed.",
+	"documents.propose.description":
+		"Your changes go into an update request for review. Latest changes once it's approved and completed, and until then you can keep editing them from the request.",
+	"documents.propose.existing.description":
+		"Add your changes to an open update request. Latest changes once that request is approved and completed.",
 	"documents.propose.submit": "Send for Review",
 	"documents.propose.title.default": "Update {{name}}",
-	"documents.proposing.message": "Changes to this {{name}} are reviewed. Edit it, then choose Propose Changes to send them for review.",
-	"documents.proposing.existing": "You have changes to this {{name}} waiting for review in {{request}}.",
+	"documents.proposing.message":
+		"Changes to this {{name}} are reviewed. Edit it, then choose Propose Changes to send them for review.",
+	"documents.proposing.existing":
+		"You have changes to this {{name}} waiting for review in {{request}}.",
 	"documents.proposing.continue": "Continue Editing",
 	"documents.delete.now": "Delete Now",
 	"documents.delete.request.title": "Request {{name}} Deletion",
-	"documents.delete.request.description": "The document moves to the bin once the request is approved and completed. Until then, it stays as it is.",
+	"documents.delete.request.description":
+		"The document moves to the bin once the request is approved and completed. Until then, it stays as it is.",
 	"documents.unpublish.action": "Unpublish",
 	"documents.unpublish.now": "Unpublish Now",
 	"documents.unpublish.title": "Unpublish from {{environment}}",
-	"documents.unpublish.now.description": "Remove this document from {{environment}} now. Latest and other environments are kept.",
-	"documents.unpublish.request.description": "Create a request to remove this document from {{environment}}. It is removed once the request is approved and completed.",
+	"documents.unpublish.now.description":
+		"Remove this document from {{environment}} now. Latest and other environments are kept.",
+	"documents.unpublish.request.description":
+		"Create a request to remove this document from {{environment}}. It is removed once the request is approved and completed.",
 	"documents.environment.status.label": "{{environment}} Status",
 	"documents.publish.status.up.to.date": "Up to date with latest",
 	"documents.publish.status.out.of.date": "Out of sync",
@@ -74,28 +84,36 @@
 	"editor.rich.text.document.add": "Insert document",
 	"editor.rich.text.document.edit": "Change document",
 	"editor.rich.text.document.remove": "Remove document",
-	"editor.rich.text.document.unavailable": "We couldn't find the document you selected.",
+	"editor.rich.text.document.unavailable":
+		"We couldn't find the document you selected.",
 	"editor.rich.text.media.select": "Select media",
 	"editor.rich.text.media.upload": "Upload media",
 	"editor.rich.text.media.edit": "Edit media",
 	"editor.rich.text.media.remove": "Remove media",
-	"editor.rich.text.media.unavailable": "We couldn't find the media you selected.",
+	"editor.rich.text.media.unavailable":
+		"We couldn't find the media you selected.",
 	"editor.rich.text.media.fallback": "Media #{{id}}",
 	"editor.rich.text.variable.add": "Insert data value",
 	"editor.rich.text.variable.edit": "Edit data value",
 	"editor.rich.text.variable.unavailable": "Unavailable value",
 	"editor.rich.text.variable.select.title": "Insert Variable",
-	"editor.rich.text.variable.select.description": "Choose a document or user, then select a scalar value to insert into the editor.",
-	"editor.rich.text.variable.select.empty": "This source has no supported scalar values.",
-	"editor.rich.text.variable.select.document.unavailable": "This single collection does not have a document to reference yet.",
+	"editor.rich.text.variable.select.description":
+		"Choose a document or user, then select a scalar value to insert into the editor.",
+	"editor.rich.text.variable.select.empty":
+		"This source has no supported scalar values.",
+	"editor.rich.text.variable.select.document.unavailable":
+		"This single collection does not have a document to reference yet.",
 	"editor.rich.text.brick.add": "Add embedded brick",
 	"editor.rich.text.brick.edit": "Edit embedded brick",
 	"editor.rich.text.brick.remove": "Remove embedded brick",
-	"editor.rich.text.brick.unavailable": "This embedded brick is no longer available.",
-	"editor.rich.text.brick.has.errors": "This embedded brick contains validation errors.",
+	"editor.rich.text.brick.unavailable":
+		"This embedded brick is no longer available.",
+	"editor.rich.text.brick.has.errors":
+		"This embedded brick contains validation errors.",
 	"editor.rich.text.fullscreen.enter": "Enter fullscreen",
 	"editor.rich.text.fullscreen.exit": "Exit fullscreen",
-	"editor.rich.text.placeholder": "Start writing, or use the toolbar to add content…",
+	"editor.rich.text.placeholder":
+		"Start writing, or use the toolbar to add content…",
 	"editor.rich.text.marks.bold": "Bold",
 	"editor.rich.text.marks.italic": "Italic",
 	"editor.rich.text.marks.underline": "Underline",
@@ -158,12 +176,17 @@
 	"documents.order.mode.exit": "Done reordering",
 	"documents.order.drag.label": "Drag to reorder",
 	"documents.order.reorder.failed.title": "Reorder Failed",
-	"documents.order.reorder.failed.message": "The document could not be reordered. Please refresh and try again.",
+	"documents.order.reorder.failed.message":
+		"The document could not be reordered. Please refresh and try again.",
 	"documents.relations.unavailable.label": "Selected document unavailable",
-	"documents.relations.unavailable.title": "{{document}} #{{id}} is unavailable",
-	"documents.relations.unavailable.version.title": "{{document}} #{{id}} is not available in {{version}}",
-	"documents.relations.unavailable.description": "The relationship is saved, but that document does not have a matching version for this view yet. Publish it to this environment to restore the preview.",
-	"documents.relations.unavailable.version.description": "The relationship is saved, but that document does not have the matching version ({{version}}) for this view yet. Publish it to that environment to restore the preview.",
+	"documents.relations.unavailable.title":
+		"{{document}} #{{id}} is unavailable",
+	"documents.relations.unavailable.version.title":
+		"{{document}} #{{id}} is not available in {{version}}",
+	"documents.relations.unavailable.description":
+		"The relationship is saved, but that document does not have a matching version for this view yet. Publish it to this environment to restore the preview.",
+	"documents.relations.unavailable.version.description":
+		"The relationship is saved, but that document does not have the matching version ({{version}}) for this view yet. Publish it to that environment to restore the preview.",
 	"users.select.action": "Select User",
 	"common.update": "Update",
 	"common.revision.history": "Revision History",
@@ -176,19 +199,26 @@
 	"common.fields": "Fields",
 	"documents.revisions.retention.title": "Revision Retention",
 	"documents.revisions.retention.current.version.title": "Protected",
-	"documents.revisions.retention.current.version.description": "Current document versions are not part of revision cleanup.",
+	"documents.revisions.retention.current.version.description":
+		"Current document versions are not part of revision cleanup.",
 	"documents.revisions.retention.protected.title": "Protected",
-	"documents.revisions.retention.protected.description": "This revision is referenced by {{versions}}, so cleanup will keep it.",
+	"documents.revisions.retention.protected.description":
+		"This revision is referenced by {{versions}}, so cleanup will keep it.",
 	"documents.revisions.retention.indefinite.title": "Kept indefinitely",
-	"documents.revisions.retention.indefinite.description": "Automatic revision cleanup is disabled for this collection.",
+	"documents.revisions.retention.indefinite.description":
+		"Automatic revision cleanup is disabled for this collection.",
 	"documents.revisions.retention.unknown.title": "Unknown",
-	"documents.revisions.retention.unknown.description": "Cleanup timing cannot be calculated for this version.",
+	"documents.revisions.retention.unknown.description":
+		"Cleanup timing cannot be calculated for this version.",
 	"documents.revisions.retention.cleanup.eligible.title": "Cleanup eligible",
-	"documents.revisions.retention.cleanup.eligible.description": "This revision is past the retention window and can be removed by the next cleanup job.",
+	"documents.revisions.retention.cleanup.eligible.description":
+		"This revision is past the retention window and can be removed by the next cleanup job.",
 	"documents.revisions.retention.expiring.title": "Expires soon",
-	"documents.revisions.retention.expiring.description": "This revision enters cleanup in {{count}} days unless it is restored or referenced by a request.",
+	"documents.revisions.retention.expiring.description":
+		"This revision enters cleanup in {{count}} days unless it is restored or referenced by a request.",
 	"documents.revisions.retention.retained.title": "Retained",
-	"documents.revisions.retention.retained.description": "This revision is inside the retention window for another {{count}} days.",
+	"documents.revisions.retention.retained.description":
+		"This revision is inside the retention window for another {{count}} days.",
 	"documents.revisions.retention.cleanup.after": "Cleanup after",
 	"documents.request.activity": "Request Activity",
 	"empty.states.request.activity": "No request activity for this context.",
@@ -212,13 +242,16 @@
 	"common.collection": "Collection",
 	"errors.generic.message": "An error has occurred. Please try again later.",
 	"empty.states.results.title": "No Results Found",
-	"empty.states.results.description": "Try adjusting your filters to see more results",
+	"empty.states.results.description":
+		"Try adjusting your filters to see more results",
 	"states.empty": "There's nothing here yet.",
 	"states.load.failed": "This couldn't be loaded.",
 	"states.refresh.failed.title": "Couldn't Refresh",
-	"states.refresh.failed.message": "The latest data couldn't be loaded, so you're seeing what was loaded before.",
+	"states.refresh.failed.message":
+		"The latest data couldn't be loaded, so you're seeing what was loaded before.",
 	"states.results.none": "No results match your filters.",
-	"auth.password.reset.required.message": "Please reset your password before continuing.",
+	"auth.password.reset.required.message":
+		"Please reset your password before continuing.",
 	"auth.password.reset.required.title": "Password Reset Required",
 	"common.confirm": "Confirm",
 	"common.date": "Date",
@@ -278,7 +311,8 @@
 	"auth.magic.link.resend.countdown": "Send a new one in {{seconds}}s",
 	"auth.magic.link.verify.submit": "Log In",
 	"auth.magic.link.invalid.title": "This login link has expired",
-	"auth.magic.link.invalid.description": "Login links work once and expire after a short time. Request a new one to log in.",
+	"auth.magic.link.invalid.description":
+		"Login links work once and expire after a short time. Request a new one to log in.",
 	"auth.magic.link.request.new.action": "Request a New Link",
 	"auth.two.factor.code.label": "Authenticator Code",
 	"auth.two.factor.recovery.code.label": "Recovery Code",
@@ -287,28 +321,37 @@
 	"auth.two.factor.verify.submit": "Verify",
 	"auth.two.factor.qr.label": "QR code for your authenticator app",
 	"auth.two.factor.setup.scan.title": "Scan with your authenticator app",
-	"auth.two.factor.setup.scan.description": "Use an app like 1Password, Google Authenticator or Microsoft Authenticator.",
+	"auth.two.factor.setup.scan.description":
+		"Use an app like 1Password, Google Authenticator or Microsoft Authenticator.",
 	"auth.two.factor.setup.key.label": "Can't scan it? Enter this key instead",
 	"auth.two.factor.setup.key.copy": "Copy key",
 	"auth.two.factor.setup.open.app": "Open in authenticator app",
 	"auth.two.factor.setup.submit": "Continue",
-	"auth.two.factor.setup.failed": "We couldn't create a key for your authenticator app.",
+	"auth.two.factor.setup.failed":
+		"We couldn't create a key for your authenticator app.",
 	"auth.two.factor.recovery.codes.saved": "I've Saved My Codes",
 	"auth.two.factor.recovery.codes.saved.confirm": "Click Again to Continue",
 	"auth.two.factor.recovery.codes.file.title": "Recovery codes for {{host}}",
-	"auth.two.factor.recovery.codes.file.description": "Each code works once. Use one to log in if you lose access to your authenticator app.",
+	"auth.two.factor.recovery.codes.file.description":
+		"Each code works once. Use one to log in if you lose access to your authenticator app.",
 	"auth.two.factor.expired.title": "Log in again to continue",
-	"auth.two.factor.expired.description": "For your security, this step closes after a few minutes or too many incorrect codes.",
-	"captcha.unavailable": "The verification check didn't work. Try again, or check whether a browser extension is blocking it.",
-	"pagination.summary": "Page {{page}} of {{lastPage}} -  {{total}} total results",
+	"auth.two.factor.expired.description":
+		"For your security, this step closes after a few minutes or too many incorrect codes.",
+	"captcha.unavailable":
+		"The verification check didn't work. Try again, or check whether a browser extension is blocking it.",
+	"pagination.summary":
+		"Page {{page}} of {{lastPage}} -  {{total}} total results",
 	"pagination.previous": "Previous",
 	"pagination.next": "Next",
 	"users.password.reset.send.action": "Send Password Reset Link",
 	"auth.tokens.invalid.title": "The token you provided is invalid.",
-	"auth.tokens.invalid.description": "The token you provided is invalid or expired. Please ensure you have copied the link correctly, or request a new password reset link.",
+	"auth.tokens.invalid.description":
+		"The token you provided is invalid or expired. Please ensure you have copied the link correctly, or request a new password reset link.",
 	"auth.email.change.token.invalid.title": "Invalid email change link",
-	"auth.email.change.token.invalid.description": "This email change link is invalid, expired, or has already been used.",
-	"collections.locked.message": "This collection is locked. This means documents can only be viewed, not edited or created.",
+	"auth.email.change.token.invalid.description":
+		"This email change link is invalid, expired, or has already been used.",
+	"collections.locked.message":
+		"This collection is locked. This means documents can only be viewed, not edited or created.",
 	"common.first.name": "First Name",
 	"common.last.name": "Last Name",
 	"common.last.used.at": "Last Used At",
@@ -324,7 +367,8 @@
 	"common.errors": "Errors",
 	"common.error.message": "Error Message",
 	"common.request.id": "Request ID",
-	"errors.unknown.message": "An unknown error has occurred. Please try again later.",
+	"errors.unknown.message":
+		"An unknown error has occurred. Please try again later.",
 	"errors.empty.body.message": "The request body was empty.",
 	"common.view": "View",
 	"common.view.all": "View All",
@@ -348,7 +392,8 @@
 	"filter.section.add.row": "Add filter row",
 	"filter.section.add.group": "Add OR case",
 	"filter.section.add.group.label": "OR Case",
-	"filter.section.add.row.unavailable": "All fields are already used in this group",
+	"filter.section.add.row.unavailable":
+		"All fields are already used in this group",
 	"filter.section.remove.row": "Remove filter row",
 	"filter.section.select.field": "Select a field",
 	"filter.section.entity.select.user": "Select user",
@@ -416,11 +461,14 @@
 	"permissions.documents.delete.subgroup": "Delete",
 	"permissions.documents.read.subgroup": "Read",
 	"permissions.agents.chat": "Chat",
-	"permissions.agents.chat.description": "Create and interact with your own chats with this agent. The agent acts with your permissions.",
+	"permissions.agents.chat.description":
+		"Create and interact with your own chats with this agent. The agent acts with your permissions.",
 	"permissions.agents.manage.own.routines": "Manage Own Routines",
-	"permissions.agents.manage.own.routines.description": "Create, edit, delete, pause and run your own routines for this agent, including their chats and tool confirmation settings. Routines run with your current permissions.",
+	"permissions.agents.manage.own.routines.description":
+		"Create, edit, delete, pause and run your own routines for this agent, including their chats and tool confirmation settings. Routines run with your current permissions.",
 	"permissions.agents.manage.code.routines": "Manage Code Routines",
-	"permissions.agents.manage.code.routines.description": "Pause, resume and run this agent's routines defined in code, and follow up in their chats. Follow-ups run with your own permissions.",
+	"permissions.agents.manage.code.routines.description":
+		"Pause, resume and run this agent's routines defined in code, and follow up in their chats. Follow-ups run with your own permissions.",
 	"permissions.media.process": "Process Media",
 	"permissions.locales.read": "Read Locales",
 	"integrations.scopes.documents.label": "Documents",
@@ -439,28 +487,40 @@
 	"permissions.documents.restore": "Restore Revisions",
 	"permissions.documents.publish.subgroup": "Publish",
 	"permissions.documents.review": "Approve Requests",
-	"permissions.documents.review.description": "Approve requests for these documents. Completing a request needs permission to do it directly.",
+	"permissions.documents.review.description":
+		"Approve requests for these documents. Completing a request needs permission to do it directly.",
 	"permissions.documents.review.subgroup": "Review",
 	"permissions.documents.directly": "Directly",
 	"permissions.documents.by.request": "By Request",
 	"permissions.documents.read": "Read Documents",
 	"permissions.documents.read.description": "See documents and their versions.",
-	"permissions.documents.create.direct.description": "Create documents straight away. Includes requesting them.",
-	"permissions.documents.update.direct.description": "Save changes to latest straight away, unless the collection reviews updates. Includes proposing changes.",
-	"permissions.documents.update.request.description": "Propose changes in an update request. Latest changes once the request is approved and completed.",
-	"permissions.documents.restore.description": "Restore earlier revisions, or propose them where changes are reviewed.",
-	"permissions.documents.publish.direct.description": "Publish to and unpublish from environments straight away, unless they're reviewed. Includes requesting it.",
-	"permissions.documents.publish.request.description": "Request publishing and unpublishing. Environments change once the request is approved and completed.",
-	"permissions.documents.delete.direct.description": "Move documents to the bin straight away, unless deletions are reviewed. Includes requesting it.",
+	"permissions.documents.create.direct.description":
+		"Create documents straight away. Includes requesting them.",
+	"permissions.documents.update.direct.description":
+		"Save changes to latest straight away, unless the collection reviews updates. Includes proposing changes.",
+	"permissions.documents.update.request.description":
+		"Propose changes in an update request. Latest changes once the request is approved and completed.",
+	"permissions.documents.restore.description":
+		"Restore earlier revisions, or propose them where changes are reviewed.",
+	"permissions.documents.publish.direct.description":
+		"Publish to and unpublish from environments straight away, unless they're reviewed. Includes requesting it.",
+	"permissions.documents.publish.request.description":
+		"Request publishing and unpublishing. Environments change once the request is approved and completed.",
+	"permissions.documents.delete.direct.description":
+		"Move documents to the bin straight away, unless deletions are reviewed. Includes requesting it.",
 	"permissions.documents.fields.subgroup": "Fields",
 	"permissions.documents.fields.read": "Read {{field}}",
 	"permissions.documents.fields.update": "Update {{field}}",
 	"permissions.documents.bricks.read": "Read Brick",
 	"permissions.documents.bricks.update": "Update Brick",
-	"permissions.documents.fields.read.description": "Without it, this is hidden.",
-	"permissions.documents.fields.update.description": "Without it, this is read-only.",
-	"permissions.documents.create.request.description": "Request new documents. They're created once the request is approved and completed.",
-	"permissions.documents.delete.request.description": "Request deletion. Documents move to the bin once the request is approved and completed.",
+	"permissions.documents.fields.read.description":
+		"Without it, this is hidden.",
+	"permissions.documents.fields.update.description":
+		"Without it, this is read-only.",
+	"permissions.documents.create.request.description":
+		"Request new documents. They're created once the request is approved and completed.",
+	"permissions.documents.delete.request.description":
+		"Request deletion. Documents move to the bin once the request is approved and completed.",
 	"permissions.create.category": "Create Categories",
 	"permissions.update.category": "Update Categories",
 	"permissions.delete.category": "Delete Categories",
@@ -477,9 +537,12 @@
 	"users.status.locked.label": "Account Locked",
 	"account.auth.providers.title": "Auth Providers",
 	"common.security": "Security",
-	"account.security.description": "Manage your password and authentication methods",
-	"account.auth.providers.description": "Link or unlink authentication providers for signing in",
-	"account.password.set.description": "Set a password to enable password-based login",
+	"account.security.description":
+		"Manage your password and authentication methods",
+	"account.auth.providers.description":
+		"Link or unlink authentication providers for signing in",
+	"account.password.set.description":
+		"Set a password to enable password-based login",
 	"account.password.reset.send.and.logout": "Send Password Reset",
 	"common.status.linked": "Linked",
 	"common.linked.on": "Linked on {{date}}",
@@ -494,7 +557,8 @@
 	"account.password.description": "Change your account password",
 	"account.password.change.action": "Change Password",
 	"permissions.denied.title": "You do not have permission.",
-	"permissions.denied.description": "Please contact your administrator if you believe this is an error.",
+	"permissions.denied.description":
+		"Please contact your administrator if you believe this is an error.",
 	"empty.states.pagination": "No entries found",
 	"common.type": "Type",
 	"media.types.image": "Image",
@@ -516,10 +580,12 @@
 	"common.off": "Off",
 	"common.no": "No",
 	"media.processed.title": "Processed Images",
-	"media.processed.settings.message": "Each image can have up to {{limit}} processed versions which count towards your storage limit",
+	"media.processed.settings.message":
+		"Each image can have up to {{limit}} processed versions which count towards your storage limit",
 	"common.set": "Set",
 	"selectors.all": "Select All",
-	"media.processed.clear.all.settings.message": "Clearing processed images will require them to be regenerated on next view, which may take longer than usual",
+	"media.processed.clear.all.settings.message":
+		"Clearing processed images will require them to be regenerated on next view, which may take longer than usual",
 	"media.processed.clear.all.action": "Clear All {{count}} Images",
 	"media.storage.remaining.title": "{{storage}} remaining",
 	"media.storage.unlimited.title": "Unlimited storage",
@@ -528,19 +594,23 @@
 	"media.upload.drop.here": "upload here",
 	"media.upload.bulk.action": "Bulk Upload",
 	"media.upload.bulk.title": "Bulk Upload Media",
-	"media.upload.bulk.description": "Upload multiple media items one after another.",
+	"media.upload.bulk.description":
+		"Upload multiple media items one after another.",
 	"media.upload.bulk.drop.title": "Drag & drop files or",
 	"media.upload.bulk.drop.description": "Files will be uploaded one at a time.",
-	"media.upload.bulk.summary": "{{completed}} of {{total}} completed, {{failed}} failed",
+	"media.upload.bulk.summary":
+		"{{completed}} of {{total}} completed, {{failed}} failed",
 	"media.upload.drop.title": "Drop media to upload",
-	"media.upload.drop.description": "Release your files here and we'll prepare them for upload in this folder.",
+	"media.upload.drop.description":
+		"Release your files here and we'll prepare them for upload in this folder.",
 	"media.upload.add.more.files": "Add more files",
 	"common.status.queued": "Queued",
 	"common.status.running": "Running",
 	"common.status.dispatched": "Dispatched",
 	"common.status.creating.media": "Creating media",
 	"media.upload.retry.failed": "Retry failed",
-	"media.file.blank.removes.file.help": "If left blank, the current file will be removed",
+	"media.file.blank.removes.file.help":
+		"If left blank, the current file will be removed",
 	"media.file.back.to.current": "Back to current file",
 	"media.file.pending.reset": "Reset file",
 	"common.preview": "Preview",
@@ -592,37 +662,47 @@
 	"preview.links.copy.navigable": "Copy Navigable Link",
 	"preview.links.revoke": "Revoke Links",
 	"modals.preview.links.revoke.title": "Revoke Preview Links",
-	"modals.preview.links.revoke.description": "Every preview link shared for this document stops working, and anyone previewing it now sees an expired link. Links you copy afterwards work as normal.",
+	"modals.preview.links.revoke.description":
+		"Every preview link shared for this document stops working, and anyone previewing it now sees an expired link. Links you copy afterwards work as normal.",
 	"toasts.preview.links.revoked.title": "Preview links revoked",
-	"toasts.preview.links.revoked.message": "Links shared before now no longer work.",
+	"toasts.preview.links.revoked.message":
+		"Links shared before now no longer work.",
 	"preview.retry": "Retry",
 	"preview.loading": "Loading preview…",
 	"preview.iframe.title": "Document preview",
 	"preview.resize.viewport.left": "Resize preview from the left",
 	"preview.resize.viewport.right": "Resize preview from the right",
 	"preview.unavailable.title": "Nothing to preview",
-	"preview.unavailable.message": "This document doesn’t have a page on the site to show here.",
+	"preview.unavailable.message":
+		"This document doesn’t have a page on the site to show here.",
 	"preview.unsaved.title": "Save to see the preview",
-	"preview.unsaved.message": "The page shows here once this document has been saved.",
+	"preview.unsaved.message":
+		"The page shows here once this document has been saved.",
 	"preview.error.title": "We couldn’t load this preview",
-	"preview.error.message": "Try again in a moment. If it still doesn’t load, ask an administrator for help.",
+	"preview.error.message":
+		"Try again in a moment. If it still doesn’t load, ask an administrator for help.",
 	"preview.navigation.locked.title": "Links don't open in the preview",
-	"preview.navigation.locked.message": "{{key}}-click or middle-click a link to view its published page in a new tab.",
+	"preview.navigation.locked.message":
+		"{{key}}-click or middle-click a link to view its published page in a new tab.",
 	"preview.link.title": "This links to {{name}}",
 	"preview.link.message": "{{key}}-click the link to view its published page.",
 	"preview.saved.url.title": "Using the saved preview",
-	"preview.saved.url.message": "Open and copy use the last saved or autosaved draft, so unsaved changes are not included.",
+	"preview.saved.url.message":
+		"Open and copy use the last saved or autosaved draft, so unsaved changes are not included.",
 	"preview.focus.unavailable.title": "Unable to reveal field",
 	"preview.focus.other.title": "This belongs to another document",
 	"preview.focus.other.message": "Open it in its own editor to change it.",
 	"preview.focus.other.denied": "You don’t have access to open it.",
 	"preview.focus.other.open": "Open document",
-	"preview.focus.missing": "That field is hidden, missing, or unavailable in the current builder state.",
+	"preview.focus.missing":
+		"That field is hidden, missing, or unavailable in the current builder state.",
 	"preview.structure.title": "Unable to make that change",
-	"preview.structure.missing": "That brick or item is no longer in the builder.",
+	"preview.structure.missing":
+		"That brick or item is no longer in the builder.",
 	"preview.structure.denied": "You don’t have permission to change this.",
 	"preview.structure.full": "This list already has as many items as it allows.",
-	"preview.structure.locales": "This request only changes some languages, so bricks and items can't be added, moved or removed.",
+	"preview.structure.locales":
+		"This request only changes some languages, so bricks and items can't be added, moved or removed.",
 	"media.file.choose": "Choose file",
 	"media.file.replace": "Replace file",
 	"media.image.compact.empty": "No image selected",
@@ -632,12 +712,14 @@
 	"media.focal.point.label": "Focal point",
 	"media.focal.point.edit": "Edit focal point",
 	"media.focal.point.reset": "Reset focal point",
-	"media.focal.point.description": "Choose the most important part of the image for cropped layouts.",
+	"media.focal.point.description":
+		"Choose the most important part of the image for cropped layouts.",
 	"media.crop.action": "Crop",
 	"media.crop.title": "Crop image",
 	"media.crop.description": "Adjust the selected image.",
 	"media.crop.edit.title": "Edit Crop",
-	"media.crop.edit.description": "You are editing the crop applied to the original image.",
+	"media.crop.edit.description":
+		"You are editing the crop applied to the original image.",
 	"media.crop.apply": "Apply Crop",
 	"media.crop.remove": "Remove Crop",
 	"media.crop.pending.removed": "Crop removal pending",
@@ -663,18 +745,25 @@
 	"common.replace": "Replace",
 	"common.label": "Label",
 	"common.alt": "Alt",
-	"toasts.ai.features.disabled.no.connection.title": "Lucid connection required",
-	"toasts.ai.features.disabled.no.connection.message": "Connect this CMS to Lucid before using AI features.",
+	"toasts.ai.features.disabled.no.connection.title":
+		"Lucid connection required",
+	"toasts.ai.features.disabled.no.connection.message":
+		"Connect this CMS to Lucid before using AI features.",
 	"toasts.ai.features.disabled.revoked.title": "Lucid connection unavailable",
-	"toasts.ai.features.disabled.revoked.message": "Reconnect this CMS to Lucid before using AI features.",
+	"toasts.ai.features.disabled.revoked.message":
+		"Reconnect this CMS to Lucid before using AI features.",
 	"ai.media.alt.generate.action": "Generate Alt Text",
 	"ai.media.alt.generate.loading": "Generating Alt Text",
-	"ai.media.alt.generate.disabled": "Alt text generation is unavailable right now.",
-	"ai.media.alt.generate.disabled.no.image": "Select an image before generating alt text.",
+	"ai.media.alt.generate.disabled":
+		"Alt text generation is unavailable right now.",
+	"ai.media.alt.generate.disabled.no.image":
+		"Select an image before generating alt text.",
 	"ai.media.alt.generate.quick.review.label": "AI draft",
-	"ai.media.alt.generate.quick.review.tooltip": "Accept or reject the generated alt text first.",
+	"ai.media.alt.generate.quick.review.tooltip":
+		"Accept or reject the generated alt text first.",
 	"ai.media.alt.generate.modal.title": "Generate Alt Text",
-	"ai.media.alt.generate.modal.description": "Review generated alt text for the selected image, add direction to refine it, then use the best result.",
+	"ai.media.alt.generate.modal.description":
+		"Review generated alt text for the selected image, add direction to refine it, then use the best result.",
 	"ai.media.alt.generate.modal.generate": "Generate",
 	"ai.media.alt.generate.modal.try.again": "Try again",
 	"ai.media.alt.generate.modal.accept": "Update Alt Text",
@@ -683,22 +772,28 @@
 	"ai.media.alt.generate.locales.label": "Locales",
 	"ai.media.alt.generate.locales.selected": "{{count}} selected",
 	"ai.media.alt.generate.direction.label": "Direction",
-	"ai.media.alt.generate.instruction.placeholder": "Mention important context, wording to avoid, or how concise the description should be.",
+	"ai.media.alt.generate.instruction.placeholder":
+		"Mention important context, wording to avoid, or how concise the description should be.",
 	"ai.media.alt.generate.preview.title": "Selected image",
 	"ai.media.alt.generate.preview.empty": "No image selected.",
 	"ai.media.alt.generate.response.title": "Alt Text Results",
-	"ai.media.alt.generate.response.waiting": "Alt text will appear here once generation completes.",
-	"ai.media.alt.generate.response.count": "{{count}} of {{total}} locales generated",
-	"ai.media.alt.generate.response.history.count": "{{count}} generations available",
+	"ai.media.alt.generate.response.waiting":
+		"Alt text will appear here once generation completes.",
+	"ai.media.alt.generate.response.count":
+		"{{count}} of {{total}} locales generated",
+	"ai.media.alt.generate.response.history.count":
+		"{{count}} generations available",
 	"ai.media.alt.generate.response.locale.count": "{{count}}/{{total}} locales",
 	"ai.media.alt.generate.response.locale": "Content locale",
 	"ai.media.alt.generate.response.current.title": "Current Alt Text",
-	"ai.media.alt.generate.response.current.available": "Current alt text is available.",
+	"ai.media.alt.generate.response.current.available":
+		"Current alt text is available.",
 	"ai.media.alt.generate.response.item.label": "Generation {{count}}",
 	"ai.media.alt.generate.response.selected": "Selected",
 	"ai.media.alt.generate.response.edited": "Edited",
 	"ai.media.alt.generate.response.revert": "Revert to generated text",
-	"ai.media.alt.generate.response.generating.description": "Lucid is writing alt text from the selected image.",
+	"ai.media.alt.generate.response.generating.description":
+		"Lucid is writing alt text from the selected image.",
 	"ai.media.alt.generate.history.current": "Current",
 	"ai.media.alt.generate.history.generating": "Generating",
 	"ai.media.alt.generate.history.generating.meta": "Working draft",
@@ -716,7 +811,8 @@
 	"ai.media.generate.type.label": "Type",
 	"ai.media.generate.type.option.image": "Image",
 	"ai.media.generate.type.option.audio": "Audio",
-	"ai.media.generate.models.unavailable": "The available models couldn't be loaded. Try again shortly.",
+	"ai.media.generate.models.unavailable":
+		"The available models couldn't be loaded. Try again shortly.",
 	"ai.media.generate.response.inflight.title": "Generation in Progress",
 	"ai.media.generate.response.inflight.resume": "Resume",
 	"ai.media.generate.response.inflight.discard": "Discard",
@@ -724,13 +820,16 @@
 	"ai.media.generate.response.retry": "Retry",
 	"ai.media.generate.response.size": "Size",
 	"ai.media.generate.history.generating.meta": "Working draft",
-	"ai.media.generate.accept.download.failed": "The generated file could not be downloaded.",
+	"ai.media.generate.accept.download.failed":
+		"The generated file could not be downloaded.",
 	"ai.media.audio.generate.script.label": "Script",
-	"ai.media.audio.generate.script.placeholder": "Write the words to speak, exactly as they should be read.",
+	"ai.media.audio.generate.script.placeholder":
+		"Write the words to speak, exactly as they should be read.",
 	"ai.media.audio.generate.script.count": "{{count}} of {{max}} characters",
 	"ai.media.audio.generate.voice.label": "Voice",
 	"ai.media.audio.generating": "Generating audio…",
-	"ai.media.image.generating": "Generating an image. This can take a minute or two.",
+	"ai.media.image.generating":
+		"Generating an image. This can take a minute or two.",
 	"ai.media.audio.player.play": "Play {{name}}",
 	"ai.media.audio.player.pause": "Pause {{name}}",
 	"ai.media.audio.player.seek": "Seek in {{name}}",
@@ -741,8 +840,10 @@
 	"ai.media.audio.generate.voice.preview.play": "Play voice sample",
 	"ai.media.audio.generate.voice.preview.stop": "Stop voice sample",
 	"ai.media.audio.generate.characters": "Characters",
-	"ai.media.audio.generate.instruction.placeholder": "Describe the delivery, such as tone, pacing and emotion.",
-	"ai.media.image.generate.instruction.placeholder": "Describe the subject, setting, style, framing, and any details Lucid should preserve.",
+	"ai.media.audio.generate.instruction.placeholder":
+		"Describe the delivery, such as tone, pacing and emotion.",
+	"ai.media.image.generate.instruction.placeholder":
+		"Describe the subject, setting, style, framing, and any details Lucid should preserve.",
 	"ai.media.image.generate.source.label": "Source Image",
 	"ai.media.image.generate.source.add": "Add source",
 	"ai.media.image.generate.source.replace": "Replace source",
@@ -754,14 +855,16 @@
 	"ai.media.image.generate.source.generation": "Generated source",
 	"ai.media.image.generate.source.generation.label": "Generation {{id}}",
 	"ai.media.image.generate.source.none": "No source image",
-	"ai.media.image.generate.source.invalid": "Select an image file to use as a source.",
+	"ai.media.image.generate.source.invalid":
+		"Select an image file to use as a source.",
 	"ai.media.image.generate.source.use": "Use as source",
 	"ai.media.image.generate.aspect.ratio.label": "Aspect ratio",
 	"ai.media.image.generate.aspect.ratio.option.square": "Square (1:1)",
 	"ai.media.image.generate.aspect.ratio.option.landscape": "Landscape (3:2)",
 	"ai.media.image.generate.aspect.ratio.option.portrait": "Portrait (2:3)",
 	"ai.media.image.generate.aspect.ratio.option.standard": "Standard (4:3)",
-	"ai.media.image.generate.aspect.ratio.option.standard.portrait": "Standard portrait (3:4)",
+	"ai.media.image.generate.aspect.ratio.option.standard.portrait":
+		"Standard portrait (3:4)",
 	"ai.media.image.generate.aspect.ratio.option.print": "Print (5:4)",
 	"ai.media.image.generate.aspect.ratio.option.social": "Social portrait (4:5)",
 	"ai.media.image.generate.aspect.ratio.option.wide": "Widescreen (16:9)",
@@ -782,11 +885,16 @@
 	"ai.media.image.generate.guidance.option.product": "Studio product",
 	"ai.media.image.generate.guidance.option.illustration": "Illustration",
 	"ai.media.image.generate.guidance.option.cinematic": "Cinematic",
-	"ai.media.image.generate.guidance.instruction.natural": "Create a realistic photograph with natural light, believable texture, accurate perspective, and minimal stylization.",
-	"ai.media.image.generate.guidance.instruction.lifestyle": "Create a polished lifestyle image suited to a brand story or magazine article, with a real-world setting, composed framing, and natural lighting.",
-	"ai.media.image.generate.guidance.instruction.product": "Create a clean studio product image with crisp detail, controlled lighting, accurate materials, and minimal background distractions.",
-	"ai.media.image.generate.guidance.instruction.illustration": "Create a polished non-photographic illustration with clear shapes, cohesive colors, intentional texture, and no photorealistic camera effects.",
-	"ai.media.image.generate.guidance.instruction.cinematic": "Create a story-led cinematic image with dramatic composition, atmospheric lighting, depth, and a believable mood.",
+	"ai.media.image.generate.guidance.instruction.natural":
+		"Create a realistic photograph with natural light, believable texture, accurate perspective, and minimal stylization.",
+	"ai.media.image.generate.guidance.instruction.lifestyle":
+		"Create a polished lifestyle image suited to a brand story or magazine article, with a real-world setting, composed framing, and natural lighting.",
+	"ai.media.image.generate.guidance.instruction.product":
+		"Create a clean studio product image with crisp detail, controlled lighting, accurate materials, and minimal background distractions.",
+	"ai.media.image.generate.guidance.instruction.illustration":
+		"Create a polished non-photographic illustration with clear shapes, cohesive colors, intentional texture, and no photorealistic camera effects.",
+	"ai.media.image.generate.guidance.instruction.cinematic":
+		"Create a story-led cinematic image with dramatic composition, atmospheric lighting, depth, and a believable mood.",
 	"ai.generation.loading": "Generating",
 	"ai.generation.response.empty": "The response will appear here.",
 	"ai.generation.instruction.label": "Direction",
@@ -802,15 +910,19 @@
 	"media.presets.system": "System Media",
 	"media.ownership": "Belongs To",
 	"media.ownership.library": "Media library",
-	"media.ownership.library.description": "Everyone with media access can find it and use it in content.",
+	"media.ownership.library.description":
+		"Everyone with media access can find it and use it in content.",
 	"media.ownership.personal": "Personal",
 	"media.ownership.owner": "Owner",
 	"media.ownership.owned.by": "Owned by {{name}}",
 	"media.ownership.system": "System",
-	"media.ownership.user.description": "Personal media, such as agent chat uploads, is private to its owner until they add it to the library.",
-	"media.ownership.system.description": "Managed by another part of Lucid, such as an OAuth client logo. Change it there.",
+	"media.ownership.user.description":
+		"Personal media, such as agent chat uploads, is private to its owner until they add it to the library.",
+	"media.ownership.system.description":
+		"Managed by another part of Lucid, such as an OAuth client logo. Change it there.",
 	"media.library.add.action": "Add to Library",
-	"media.ownership.owned.description": "Only you can see it. It stays private and out of folders and content until you add it to the library, which can't be undone.",
+	"media.ownership.owned.description":
+		"Only you can see it. It stays private and out of folders and content until you add it to the library, which can't be undone.",
 	"common.open.in.new.tab": "Open in New Tab",
 	"common.dimensions": "Dimensions",
 	"common.duration": "Duration",
@@ -825,7 +937,8 @@
 	"common.status.pending": "Pending",
 	"common.status.processing": "Processing",
 	"common.status.ready": "Ready",
-	"media.status.processing.description": "This media will be available when processing is complete.",
+	"media.status.processing.description":
+		"This media will be available when processing is complete.",
 	"media.status.failed.description": "This media could not be processed.",
 	"common.status.completed": "Completed",
 	"common.status.cancelled": "Cancelled",
@@ -873,16 +986,20 @@
 	"common.nothing.selected": "Nothing selected",
 	"documents.select.title": "Select Document",
 	"documents.select.description": "Select a document from your collection",
-	"documents.select.single.empty": "This single collection does not have a document to select yet.",
-	"documents.select.single.excluded": "The document in this single collection cannot be selected here.",
+	"documents.select.single.empty":
+		"This single collection does not have a document to select yet.",
+	"documents.select.single.excluded":
+		"The document in this single collection cannot be selected here.",
 	"users.select.title": "Select User",
 	"users.select.search.by.username": "Search by username",
 	"fields.select.no.permission": "You don't have permission to select these.",
 	"emails.select.action": "Select Email",
 	"emails.select.title": "Select Email",
-	"emails.preview.unavailable": "You need permission to read emails to see this preview.",
+	"emails.preview.unavailable":
+		"You need permission to read emails to see this preview.",
 	"empty.states.users.title": "No Users Found",
-	"empty.states.users.description": "No users have been created yet. Invite your first user to get started.",
+	"empty.states.users.description":
+		"No users have been created yet. Invite your first user to get started.",
 	"users.create.action": "Create User",
 	"empty.states.user.logins.title": "No Login History Found",
 	"empty.states.user.logins.description": "This user has no login history yet.",
@@ -891,12 +1008,15 @@
 	"users.agent": "User Agent",
 	"users.type": "User Type",
 	"users.type.standard.description": "Can do what their roles allow.",
-	"users.type.super.admin.description": "Can do everything, whatever their roles.",
+	"users.type.super.admin.description":
+		"Can do everything, whatever their roles.",
 	"users.status.label": "Account Status",
-	"users.status.unlocked.description": "Can sign in and use the admin as normal.",
+	"users.status.unlocked.description":
+		"Can sign in and use the admin as normal.",
 	"users.status.locked.description": "Can't sign in until unlocked.",
 	"empty.states.entries.title": "No Entries",
-	"empty.states.entries.description": "No entries have been created yet. Get started by creating your first one.",
+	"empty.states.entries.description":
+		"No entries have been created yet. Get started by creating your first one.",
 	"actions.create.entry": "Create Entry",
 	"empty.states.roles.title": "No Roles Found",
 	"empty.states.roles.description": "Create your first role to get started",
@@ -905,89 +1025,133 @@
 	"empty.states.media.description": "Upload your first file to get started",
 	"media.upload.action": "Upload Media",
 	"empty.states.media.deleted.title": "No Deleted Media",
-	"empty.states.media.deleted.description": "Any media that you delete will be visible here. You can restore them or delete them permanently.",
+	"empty.states.media.deleted.description":
+		"Any media that you delete will be visible here. You can restore them or delete them permanently.",
 	"empty.states.media.personal.title": "No Personal Media",
-	"empty.states.media.personal.description": "Files uploaded to agent chats appear here. They stay private to whoever uploaded them until they are added to the library.",
+	"empty.states.media.personal.description":
+		"Files uploaded to agent chats appear here. They stay private to whoever uploaded them until they are added to the library.",
 	"empty.states.media.filtered.title": "No Media Found",
 	"empty.states.media.filtered.description": "No media matches your filters.",
 	"empty.states.users.deleted.title": "No Deleted Users",
-	"empty.states.users.deleted.description": "Any users that you delete will be visible here. You can restore them or delete them permanently.",
-	"empty.states.media.folder.description": "This folder is empty. Upload your first file to get started.",
+	"empty.states.users.deleted.description":
+		"Any users that you delete will be visible here. You can restore them or delete them permanently.",
+	"empty.states.media.folder.description":
+		"This folder is empty. Upload your first file to get started.",
 	"empty.states.media.folder.title": "This Folder is Empty",
 	"empty.states.documents.title": "No {{collectionMultiple}} Found",
-	"empty.states.documents.description": "Get started by creating your first {{collectionSingle}}",
-	"empty.states.documents.select.description": "We cannot find any {{collectionMultiple}}. You can create new a new {{collectionSingle}} navigating to the collection page.",
+	"empty.states.documents.description":
+		"Get started by creating your first {{collectionSingle}}",
+	"empty.states.documents.select.description":
+		"We cannot find any {{collectionMultiple}}. You can create new a new {{collectionSingle}} navigating to the collection page.",
 	"empty.states.documents.deleted.title": "No Deleted {{collectionMultiple}}",
-	"empty.states.documents.deleted.description": "Any documents that you delete will be visible here. You can restore them or delete them permanently.",
-	"empty.states.documents.requests.title": "No Requested {{collectionMultiple}}",
-	"empty.states.documents.requests.description": "Requested documents wait here until their request is approved and completed.",
+	"empty.states.documents.deleted.description":
+		"Any documents that you delete will be visible here. You can restore them or delete them permanently.",
+	"empty.states.documents.requests.title":
+		"No Requested {{collectionMultiple}}",
+	"empty.states.documents.requests.description":
+		"Requested documents wait here until their request is approved and completed.",
 	"actions.create.document": "Create {{collectionSingle}}",
 	"modals.common.delete.role.title": "Delete Role",
-	"modals.common.delete.role.description": "Are you sure you want to delete this role?",
+	"modals.common.delete.role.description":
+		"Are you sure you want to delete this role?",
 	"modals.common.delete.user.title": "Delete User",
-	"modals.common.delete.user.description": "Are you sure you want to delete this user?",
-	"modals.common.clear.all.processed.images.title": "Clear All Processed Images",
-	"modals.common.clear.all.processed.images.description": "Are you sure you want to clear all processed images?",
+	"modals.common.delete.user.description":
+		"Are you sure you want to delete this user?",
+	"modals.common.clear.all.processed.images.title":
+		"Clear All Processed Images",
+	"modals.common.clear.all.processed.images.description":
+		"Are you sure you want to clear all processed images?",
 	"modals.common.delete.media.title": "Delete Media",
-	"modals.common.delete.media.description": "Are you sure you want to delete this media?",
+	"modals.common.delete.media.description":
+		"Are you sure you want to delete this media?",
 	"modals.common.download.media.title": "Download Media",
-	"modals.common.download.media.description": "Are you sure you want to download this media?",
+	"modals.common.download.media.description":
+		"Are you sure you want to download this media?",
 	"modals.common.delete.media.folder.title": "Delete Folder",
-	"modals.common.delete.media.folder.description": "Are you sure you want to delete this folder? This action cannot be undone.",
+	"modals.common.delete.media.folder.description":
+		"Are you sure you want to delete this folder? This action cannot be undone.",
 	"modals.common.delete.share.link.title": "Delete Share Link",
-	"modals.common.delete.share.link.description": "Are you sure you want to delete this share link? This action cannot be undone.",
+	"modals.common.delete.share.link.description":
+		"Are you sure you want to delete this share link? This action cannot be undone.",
 	"modals.notifications.archive.title": "Archive Notification",
-	"modals.notifications.archive.description": "Are you sure you want to archive this notification? You can find it again under Archived.",
+	"modals.notifications.archive.description":
+		"Are you sure you want to archive this notification? You can find it again under Archived.",
 	"modals.notifications.archive.items.title": "Archive Selected Notifications",
-	"modals.notifications.archive.items.description": "Are you sure you want to archive the selected notifications? You can find them again under Archived.",
+	"modals.notifications.archive.items.description":
+		"Are you sure you want to archive the selected notifications? You can find them again under Archived.",
 	"modals.notifications.unarchive.items.title": "Move Selected to Inbox",
-	"modals.notifications.unarchive.items.description": "Are you sure you want to move the selected notifications back to your inbox?",
+	"modals.notifications.unarchive.items.description":
+		"Are you sure you want to move the selected notifications back to your inbox?",
 	"modals.notifications.read.items.title": "Mark Selected as Read",
-	"modals.notifications.read.items.description": "Are you sure you want to mark the selected notifications as read?",
+	"modals.notifications.read.items.description":
+		"Are you sure you want to mark the selected notifications as read?",
 	"modals.notifications.unread.items.title": "Mark Selected as Unread",
-	"modals.notifications.unread.items.description": "Are you sure you want to mark the selected notifications as unread?",
+	"modals.notifications.unread.items.description":
+		"Are you sure you want to mark the selected notifications as unread?",
 	"modals.notifications.read.all.title": "Mark All as Read",
-	"modals.notifications.read.all.description": "Are you sure you want to mark all of your notifications as read?",
+	"modals.notifications.read.all.description":
+		"Are you sure you want to mark all of your notifications as read?",
 	"modals.common.delete.media.batch.title": "Delete Selected Items",
-	"modals.common.delete.media.batch.description": "Are you sure you want to delete the selected items? This action cannot be undone.",
+	"modals.common.delete.media.batch.description":
+		"Are you sure you want to delete the selected items? This action cannot be undone.",
 	"media.folders.delete.recursive.label": "Delete folder contents",
-	"media.folders.delete.recursive.description": "If checked, all media inside selected folders will be deleted. If unchecked, media will be moved to the top level.",
+	"media.folders.delete.recursive.description":
+		"If checked, all media inside selected folders will be deleted. If unchecked, media will be moved to the top level.",
 	"modals.common.delete.media.permanently.title": "Delete Media Permanently",
-	"modals.common.delete.media.permanently.description": "Are you sure you want to delete this media permanently? This action is irreversible.",
+	"modals.common.delete.media.permanently.description":
+		"Are you sure you want to delete this media permanently? This action is irreversible.",
 	"modals.common.delete.user.permanently.title": "Delete User Permanently",
-	"modals.common.delete.user.permanently.description": "Are you sure you want to delete this user permanently? This action is irreversible.",
-	"modals.common.delete.document.permanently.title": "Delete Document Permanently",
-	"modals.common.delete.document.permanently.description": "Are you sure you want to delete this document permanently? This action is irreversible.",
+	"modals.common.delete.user.permanently.description":
+		"Are you sure you want to delete this user permanently? This action is irreversible.",
+	"modals.common.delete.document.permanently.title":
+		"Delete Document Permanently",
+	"modals.common.delete.document.permanently.description":
+		"Are you sure you want to delete this document permanently? This action is irreversible.",
 	"modals.common.restore.media.title": "Restore Media",
-	"modals.common.restore.media.description": "Are you sure you want to restore this media?",
+	"modals.common.restore.media.description":
+		"Are you sure you want to restore this media?",
 	"modals.common.restore.document.title": "Restore Document",
-	"modals.common.restore.document.description": "Are you sure you want to restore this document?",
+	"modals.common.restore.document.description":
+		"Are you sure you want to restore this document?",
 	"modals.common.restore.users.title": "Restore User",
-	"modals.common.restore.users.description": "Are you sure you want to restore this user?",
+	"modals.common.restore.users.description":
+		"Are you sure you want to restore this user?",
 	"modals.common.clear.processed.images.title": "Clear Processed Images",
-	"modals.common.clear.processed.images.description": "Are you sure you want to clear the processed images?",
+	"modals.common.clear.processed.images.description":
+		"Are you sure you want to clear the processed images?",
 	"system.cache.button": "Clear Cache",
-	"system.cache.setting.message": "Remove all cached data. Performance may be temporarily affected whilst the cache rebuilds",
+	"system.cache.setting.message":
+		"Remove all cached data. Performance may be temporarily affected whilst the cache rebuilds",
 	"modals.system.cache.title": "Clear KV Cache",
-	"modals.system.cache.description": "This will delete all cached data from the KV store. API responses may be slower until cache is rebuilt.",
+	"modals.system.cache.description":
+		"This will delete all cached data from the KV store. API responses may be slower until cache is rebuilt.",
 	"toasts.system.cache.title": "KV cache cleared",
-	"toasts.system.cache.message": "All cached data has been removed from KV storage.",
+	"toasts.system.cache.message":
+		"All cached data has been removed from KV storage.",
 	"modals.common.delete.email.title": "Delete Email",
-	"modals.common.delete.email.description": "Are you sure you want to delete this email?",
+	"modals.common.delete.email.description":
+		"Are you sure you want to delete this email?",
 	"modals.common.resend.email.title": "Resend Email",
-	"modals.common.resend.email.description": "Are you sure you want to resend this email?",
+	"modals.common.resend.email.description":
+		"Are you sure you want to resend this email?",
 	"toasts.common.resend.email.unavailable.title": "Email can't be resent",
-	"toasts.common.resend.email.unavailable.message": "This email has passed its resend window or included data that is no longer stored. Trigger the original action again to send a fresh email.",
+	"toasts.common.resend.email.unavailable.message":
+		"This email has passed its resend window or included data that is no longer stored. Trigger the original action again to send a fresh email.",
 	"modals.common.delete.document.title": "Delete {{name}}",
-	"modals.common.delete.document.description": "Are you sure you want to delete this {{name}}? This will delete all versions as well as the revisions.",
+	"modals.common.delete.document.description":
+		"Are you sure you want to delete this {{name}}? This will delete all versions as well as the revisions.",
 	"modals.documents.duplicate.title": "Duplicate {{name}}?",
-	"modals.documents.duplicate.description": "This creates a new {{name}} from the latest saved content. Linked documents, users and media will remain linked to the same items.",
-	"modals.documents.duplicate.request.description": "This opens a create request with a copy of the latest saved content. The new {{name}} is added once the request is completed.",
+	"modals.documents.duplicate.description":
+		"This creates a new {{name}} from the latest saved content. Linked documents, users and media will remain linked to the same items.",
+	"modals.documents.duplicate.request.description":
+		"This opens a create request with a copy of the latest saved content. The new {{name}} is added once the request is completed.",
 	"modals.documents.duplicate.request.default": "Copy of {{name}} #{{id}}",
 	"modals.common.restore.revision.title": "Restore Revision",
-	"modals.common.restore.revision.description": "Are you sure you want to restore revision #{{id}}?",
+	"modals.common.restore.revision.description":
+		"Are you sure you want to restore revision #{{id}}?",
 	"modals.common.restore.revision.now": "Restore Now",
-	"modals.common.restore.revision.request.description": "Proposes revision #{{id}} in an update request. Latest changes once the request is approved and completed.",
+	"modals.common.restore.revision.request.description":
+		"Proposes revision #{{id}} in an update request. Latest changes once the request is approved and completed.",
 	"modals.common.restore.revision.request.default": "Restore revision #{{id}}",
 	"modals.publish.environment.title": "Publish to {{environment}}",
 	"common.request.now": "Request Now",
@@ -995,71 +1159,98 @@
 	"common.approval": "Approval",
 	"common.approve.and.schedule": "Approve & Schedule",
 	"modals.navigation.guard.title": "Leave This Page?",
-	"modals.navigation.guard.description": "Unsaved changes and undone edits will be lost.",
+	"modals.navigation.guard.description":
+		"Unsaved changes and undone edits will be lost.",
 	"modals.users.password.reset.title": "Reset User Password",
-	"modals.users.password.reset.description": "The user will be required to reset their password on their next login.",
+	"modals.users.password.reset.description":
+		"The user will be required to reset their password on their next login.",
 	"modals.users.resend.invitation.title": "Resend Invitation",
-	"modals.users.resend.invitation.description": "This will resend the invitation email to the user. Any previous invitation links will be invalidated immediately.",
+	"modals.users.resend.invitation.description":
+		"This will resend the invitation email to the user. Any previous invitation links will be invalidated immediately.",
 	"toasts.users.resend.invitation.title": "Invitation resent",
-	"toasts.users.resend.invitation.message": "A new invitation email has been sent and previous links are no longer valid.",
+	"toasts.users.resend.invitation.message":
+		"A new invitation email has been sent and previous links are no longer valid.",
 	"modals.users.revoke.sessions.title": "Log Out User Everywhere",
-	"modals.users.revoke.sessions.description": "This will sign the selected user out on all devices. They will need to log in again. In some cases, they may remain signed in for up to 5 minutes.",
+	"modals.users.revoke.sessions.description":
+		"This will sign the selected user out on all devices. They will need to log in again. In some cases, they may remain signed in for up to 5 minutes.",
 	"modals.users.two.factor.reset.title": "Reset Two-Factor Authentication",
-	"modals.users.two.factor.reset.description": "This removes the user's authenticator app and recovery codes, so they'll only need their password or email to log in. If two-factor authentication is required, they'll set up a new app at their next login. Only do this once you're sure who's asking.",
+	"modals.users.two.factor.reset.description":
+		"This removes the user's authenticator app and recovery codes, so they'll only need their password or email to log in. If two-factor authentication is required, they'll set up a new app at their next login. Only do this once you're sure who's asking.",
 	"modals.users.two.factor.reset.confirm": "Reset",
 	"modals.users.passkeys.reset.title": "Reset Passkeys",
-	"modals.users.passkeys.reset.description": "This removes all of the user's passkeys, such as when a device is lost or stolen. They can still log in with their other methods and add new passkeys from their account.",
+	"modals.users.passkeys.reset.description":
+		"This removes all of the user's passkeys, such as when a device is lost or stolen. They can still log in with their other methods and add new passkeys from their account.",
 	"modals.users.passkeys.reset.confirm": "Reset",
 	"modals.account.revoke.sessions.title": "Log Out Everywhere",
-	"modals.account.revoke.sessions.description": "This will sign you out on every device. You will need to log in again. In some cases, you may remain signed in for up to 5 minutes.",
+	"modals.account.revoke.sessions.description":
+		"This will sign you out on every device. You will need to log in again. In some cases, you may remain signed in for up to 5 minutes.",
 	"modals.account.two.factor.replace.title": "Change Authenticator App",
-	"modals.account.two.factor.replace.description": "Enter a code from your current authenticator app, or a recovery code, to continue.",
+	"modals.account.two.factor.replace.description":
+		"Enter a code from your current authenticator app, or a recovery code, to continue.",
 	"modals.account.two.factor.setup.title": "Set Up Two-Factor Authentication",
 	"modals.account.two.factor.setup.replace.title": "Set Up Your New App",
-	"modals.account.two.factor.setup.description": "Scan the QR code with your authenticator app, then enter the code it shows.",
+	"modals.account.two.factor.setup.description":
+		"Scan the QR code with your authenticator app, then enter the code it shows.",
 	"modals.account.two.factor.setup.submit": "Turn On",
 	"modals.account.two.factor.setup.replace.submit": "Switch App",
 	"modals.account.two.factor.codes.title": "Save Your Recovery Codes",
-	"modals.account.two.factor.codes.description": "If you lose access to your authenticator app, you can log in with one of these codes instead. Each code works once, and they won't be shown again.",
-	"modals.account.two.factor.codes.replaced.description": "Your old recovery codes no longer work. Each new code works once, and they won't be shown again.",
+	"modals.account.two.factor.codes.description":
+		"If you lose access to your authenticator app, you can log in with one of these codes instead. Each code works once, and they won't be shown again.",
+	"modals.account.two.factor.codes.replaced.description":
+		"Your old recovery codes no longer work. Each new code works once, and they won't be shown again.",
 	"modals.account.two.factor.recovery.title": "Create New Recovery Codes",
-	"modals.account.two.factor.recovery.description": "Your current recovery codes will stop working. Enter a code from your authenticator app, or a recovery code, to continue.",
+	"modals.account.two.factor.recovery.description":
+		"Your current recovery codes will stop working. Enter a code from your authenticator app, or a recovery code, to continue.",
 	"modals.account.two.factor.recovery.submit": "Create Codes",
-	"modals.account.two.factor.disable.title": "Turn Off Two-Factor Authentication",
-	"modals.account.two.factor.disable.description": "You'll only need your password or email to log in. Enter a code from your authenticator app, or a recovery code, to confirm.",
+	"modals.account.two.factor.disable.title":
+		"Turn Off Two-Factor Authentication",
+	"modals.account.two.factor.disable.description":
+		"You'll only need your password or email to log in. Enter a code from your authenticator app, or a recovery code, to confirm.",
 	"modals.account.two.factor.disable.submit": "Turn Off",
 	"modals.account.reauthenticate.title": "Confirm It's You",
-	"modals.account.reauthenticate.description": "Changes to how you log in need you to confirm it's you first.",
-	"modals.account.reauthenticate.log.in.description": "Changes to how you log in need you to confirm it's you first. Log in again, and you'll be brought back here.",
+	"modals.account.reauthenticate.description":
+		"Changes to how you log in need you to confirm it's you first.",
+	"modals.account.reauthenticate.log.in.description":
+		"Changes to how you log in need you to confirm it's you first. Log in again, and you'll be brought back here.",
 	"modals.account.reauthenticate.tabs.password": "Password",
 	"modals.account.reauthenticate.tabs.app": "Authenticator",
 	"modals.account.reauthenticate.tabs.passkey": "Passkey",
-	"modals.account.reauthenticate.passkey.description": "Confirm with one of your passkeys.",
+	"modals.account.reauthenticate.passkey.description":
+		"Confirm with one of your passkeys.",
 	"modals.account.reauthenticate.log.in.again": "Log in again",
 	"modals.account.reauthenticate.log.in.again.submit": "Log In Again",
 	"modals.account.passkey.rename.title": "Rename Passkey",
-	"modals.account.passkey.rename.description": "Give this passkey a name you'll recognise, such as the device or password manager it's saved in.",
+	"modals.account.passkey.rename.description":
+		"Give this passkey a name you'll recognise, such as the device or password manager it's saved in.",
 	"modals.common.delete.integration.title": "Delete Integration",
-	"modals.common.delete.integration.description": "Are you sure you want to delete this integration?",
+	"modals.common.delete.integration.description":
+		"Are you sure you want to delete this integration?",
 	"modals.common.copy.api.key.title": "Copy API Key",
-	"modals.common.copy.api.key.description": "Save this key securely. You won't be able to view it again.",
+	"modals.common.copy.api.key.description":
+		"Save this key securely. You won't be able to view it again.",
 	"modals.integrations.api.keys.regenerate.title": "Regenerate API Key",
-	"modals.integrations.api.keys.regenerate.description": "Are you sure you want to regenerate the API key for this integration?",
+	"modals.integrations.api.keys.regenerate.description":
+		"Are you sure you want to regenerate the API key for this integration?",
 	"panels.roles.update.title": "Edit {{name}} Role",
 	"panels.roles.create.title": "Create a New Role",
 	"panels.roles.view.title": "View {{name}} Role",
-	"roles.config.managed.description": "This role is defined in lucid.config and can only be changed there.",
+	"roles.config.managed.description":
+		"This role is defined in lucid.config and can only be changed there.",
 	"roles.two.factor.label": "Two-Factor Authentication",
 	"roles.two.factor.optional.label": "Optional",
-	"roles.two.factor.optional.description": "Users choose whether to turn it on from their account.",
+	"roles.two.factor.optional.description":
+		"Users choose whether to turn it on from their account.",
 	"roles.two.factor.required.label": "Required",
-	"roles.two.factor.required.description": "Users set up an authenticator app or passkey at their next login, and can't go without one.",
+	"roles.two.factor.required.description":
+		"Users set up an authenticator app or passkey at their next login, and can't go without one.",
 	"panels.users.view.title": "View User",
 	"panels.users.logins.title": "User Logins",
-	"panels.users.logins.description": "Login history, authentication methods, and IP addresses",
+	"panels.users.logins.description":
+		"Login history, authentication methods, and IP addresses",
 	"panels.users.update.title": "Update User",
 	"panels.users.create.title": "Create a New User",
-	"panels.users.create.description": "The user will receive an email to set their password. You can resend this email or view it in Email Activity if needed.",
+	"panels.users.create.description":
+		"The user will receive an email to set their password. You can resend this email or view it in Email Activity if needed.",
 	"panels.media.update.title": "Update Media",
 	"panels.media.view.title": "View Media",
 	"panels.media.create.title": "Upload Media",
@@ -1071,21 +1262,26 @@
 	"toasts.common.restore.revision.title": "{{name}} restored",
 	"toasts.common.restore.revision.message": "The {{name}} has been restored",
 	"toasts.common.password.reset.title": "Password reset email sent",
-	"toasts.common.password.reset.message": "Please check your email for a password reset link",
+	"toasts.common.password.reset.message":
+		"Please check your email for a password reset link",
 	"toasts.common.login.success.title": "Login successful",
 	"toasts.common.login.success.message": "You are now logged in",
 	"toasts.common.magic.link.resent.title": "Magic link sent",
-	"toasts.common.magic.link.resent.message": "Check your email for a new login link and code",
+	"toasts.common.magic.link.resent.message":
+		"Check your email for a new login link and code",
 	"toasts.common.logout.success.title": "Logout successful",
 	"toasts.common.logout.success.message": "You are now logged out",
 	"toasts.common.password.reset.success.title": "Password reset successful",
-	"toasts.common.password.reset.success.message": "You can now login with your new password",
+	"toasts.common.password.reset.success.message":
+		"You can now login with your new password",
 	"toasts.common.setup.success.title": "Welcome aboard!",
-	"toasts.common.setup.success.message": "Your admin account has been created successfully",
+	"toasts.common.setup.success.message":
+		"Your admin account has been created successfully",
 	"actions.create.initial.admin": "Create Admin Account",
 	"routes.auth.setup.title": "Welcome to Lucid CMS",
 	"routes.auth.setup.page.title": "Setup",
-	"routes.auth.setup.description": "Let's get started by creating your super admin account",
+	"routes.auth.setup.description":
+		"Let's get started by creating your super admin account",
 	"toasts.roles.created.title": "Role created",
 	"toasts.roles.created.message": "The role has been created",
 	"toasts.roles.update.title": "Role updated",
@@ -1093,7 +1289,8 @@
 	"toasts.roles.deleted.title": "Role deleted",
 	"toasts.roles.deleted.message": "The role has been deleted",
 	"toasts.common.integration.created.title": "Integration created",
-	"toasts.common.integration.created.message": "The integration has been created",
+	"toasts.common.integration.created.message":
+		"The integration has been created",
 	"toasts.users.update.title": "User updated",
 	"toasts.users.update.message": "User has been updated",
 	"toasts.users.create.title": "User created",
@@ -1103,37 +1300,50 @@
 	"toasts.users.deleted.title": "User deleted",
 	"toasts.users.deleted.message": "The user has been deleted",
 	"toasts.users.revoke.sessions.title": "User logged out everywhere",
-	"toasts.users.revoke.sessions.message": "The user has been signed out on all devices.",
+	"toasts.users.revoke.sessions.message":
+		"The user has been signed out on all devices.",
 	"toasts.users.two.factor.reset.title": "Two-factor authentication reset",
-	"toasts.users.two.factor.reset.message": "The user's authenticator app and recovery codes have been removed.",
+	"toasts.users.two.factor.reset.message":
+		"The user's authenticator app and recovery codes have been removed.",
 	"toasts.users.passkeys.reset.title": "Passkeys reset",
-	"toasts.users.passkeys.reset.message": "The user's passkeys have been removed.",
+	"toasts.users.passkeys.reset.message":
+		"The user's passkeys have been removed.",
 	"toasts.common.no.permission.title": "No permission",
-	"toasts.common.no.permission.message": "Your don't have permission to perform this action. Contact an admin if you think there is a mistake",
-	"toasts.common.no.permission.message.detailed": "You don't have permission to perform this action. Requires {{permission}}. Contact an admin if you think there is a mistake",
+	"toasts.common.no.permission.message":
+		"Your don't have permission to perform this action. Contact an admin if you think there is a mistake",
+	"toasts.common.no.permission.message.detailed":
+		"You don't have permission to perform this action. Requires {{permission}}. Contact an admin if you think there is a mistake",
 	"actions.copy.to.clipboard": "Copy to clipboard",
 	"toasts.common.copy.to.clipboard.title": "Copied to clipboard",
 	"toasts.common.copy.to.clipboard.error": "Could not copy to clipboard",
 	"toasts.common.qr.code.download.error": "Could not download the QR code",
 	"toasts.common.share.error": "Could not open the share menu",
 	"toasts.common.delete.processed.images.title": "Processed images deleted",
-	"toasts.common.delete.processed.images.message": "Processed images have been deleted",
+	"toasts.common.delete.processed.images.message":
+		"Processed images have been deleted",
 	"toasts.media.update.title": "Media updated",
 	"toasts.media.update.message": "Media has been updated",
 	"toasts.media.library.added.title": "Added to library",
-	"toasts.media.library.added.message": "Everyone with access to the media library can now use this file.",
+	"toasts.media.library.added.message":
+		"Everyone with access to the media library can now use this file.",
 	"toasts.ai.media.alt.generate.success.title": "Alt text generated",
-	"toasts.ai.media.alt.generate.success.message": "The alt text has been updated for every content locale.",
-	"toasts.ai.media.alt.generate.quick.success.message": "The generated alt text has been applied.",
+	"toasts.ai.media.alt.generate.success.message":
+		"The alt text has been updated for every content locale.",
+	"toasts.ai.media.alt.generate.quick.success.message":
+		"The generated alt text has been applied.",
 	"toasts.ai.media.alt.generate.error.title": "Alt text couldn't be generated",
-	"toasts.ai.media.alt.generate.error.message": "Try again or add alt text manually.",
+	"toasts.ai.media.alt.generate.error.message":
+		"Try again or add alt text manually.",
 	"toasts.ai.media.generate.success.title": "Media generated",
-	"toasts.ai.media.generate.success.message": "Review the result and use it when ready.",
+	"toasts.ai.media.generate.success.message":
+		"Review the result and use it when ready.",
 	"toasts.ai.media.generate.error.title": "Media couldn't be generated",
 	"toasts.ai.media.generate.error.message": "Try again or adjust the settings.",
-	"toasts.ai.media.generate.accept.error.title": "Generated media couldn't be used",
+	"toasts.ai.media.generate.accept.error.title":
+		"Generated media couldn't be used",
 	"toasts.media.restore.title": "Media restored",
-	"toasts.media.restore.message": "The selected media item(s) has been restored.",
+	"toasts.media.restore.message":
+		"The selected media item(s) has been restored.",
 	"toasts.media.deleted.title": "Media deleted",
 	"toasts.media.deleted.message": "The media has been deleted",
 	"toasts.media.batch.deleted.title": "Selected items deleted",
@@ -1143,9 +1353,11 @@
 	"toasts.email.resent.title": "Email resent",
 	"toasts.email.resent.message": "The email has been resent",
 	"toasts.documents.order.updated.title": "Order updated",
-	"toasts.documents.order.updated.message": "The document order has been updated.",
+	"toasts.documents.order.updated.message":
+		"The document order has been updated.",
 	"toasts.documents.restore.title": "Document restored",
-	"toasts.documents.restore.message": "The selected document(s) has been restored.",
+	"toasts.documents.restore.message":
+		"The selected document(s) has been restored.",
 	"toasts.media.share.link.create.title": "Share link created",
 	"toasts.media.share.link.create.message": "The share link has been created",
 	"toasts.media.share.link.update.title": "Share link updated",
@@ -1153,34 +1365,46 @@
 	"toasts.media.share.link.delete.title": "Share link deleted",
 	"toasts.media.share.link.delete.message": "The share link has been deleted",
 	"toasts.common.auth.provider.unlinked.title": "Auth provider unlinked",
-	"toasts.common.auth.provider.unlinked.message": "The auth provider has been unlinked",
-	"toasts.common.auth.provider.last.unlink.blocked.title": "Cannot unlink last provider",
-	"toasts.common.auth.provider.last.unlink.password.disabled.message": "You must keep at least one auth provider linked while password login is disabled.",
-	"toasts.common.auth.provider.last.unlink.no.password.message": "Set a password before unlinking your last auth provider.",
+	"toasts.common.auth.provider.unlinked.message":
+		"The auth provider has been unlinked",
+	"toasts.common.auth.provider.last.unlink.blocked.title":
+		"Cannot unlink last provider",
+	"toasts.common.auth.provider.last.unlink.password.disabled.message":
+		"You must keep at least one auth provider linked while password login is disabled.",
+	"toasts.common.auth.provider.last.unlink.no.password.message":
+		"Set a password before unlinking your last auth provider.",
 	"toasts.account.update.title": "Account updated",
 	"toasts.account.update.message": "Your account has been updated.",
-	"toasts.account.update.email.message": "Your account has been updated. Email address changes must be confirmed from the new address.",
+	"toasts.account.update.email.message":
+		"Your account has been updated. Email address changes must be confirmed from the new address.",
 	"account.email.change.pending.title": "Email change pending",
-	"account.email.change.pending.description": "A change to {{email}} is waiting for confirmation.",
-	"account.email.change.edit.description": "Changing your email sends a confirmation link to the new address. Your current email remains active until the change is confirmed.",
+	"account.email.change.pending.description":
+		"A change to {{email}} is waiting for confirmation.",
+	"account.email.change.edit.description":
+		"Changing your email sends a confirmation link to the new address. Your current email remains active until the change is confirmed.",
 	"account.email.change.cancel.action": "Cancel Email Change",
 	"toasts.email.change.cancel.success.title": "Email change cancelled",
-	"toasts.email.change.cancel.success.message": "The pending email change has been cancelled",
+	"toasts.email.change.cancel.success.message":
+		"The pending email change has been cancelled",
 	"toasts.email.change.confirm.success.title": "Email changed",
-	"toasts.email.change.confirm.success.message": "Your new email address has been confirmed",
+	"toasts.email.change.confirm.success.message":
+		"Your new email address has been confirmed",
 	"toasts.email.change.revert.success.title": "Email change cancelled",
-	"toasts.email.change.revert.success.message": "The email change has been cancelled or reverted",
+	"toasts.email.change.revert.success.message":
+		"The email change has been cancelled or reverted",
 	"account.profile.picture.title": "Profile Picture",
 	"account.profile.picture.description": "Choose an image for this user.",
 	"account.profile.picture.image.only": "Profile pictures must be image files.",
-	"media.transcript.description": "The words spoken in the audio, for people who can't listen to it.",
+	"media.transcript.description":
+		"The words spoken in the audio, for people who can't listen to it.",
 	"media.poster.label": "Poster",
 	"media.poster.artwork": "Media artwork",
 	"media.poster.alt": "Poster alt",
 	"media.poster.current": "Current poster",
 	"media.poster.empty.title": "No poster",
 	"media.poster.empty.description": "Choose an image to represent this media.",
-	"media.poster.pending.removed": "Poster removed. Save to confirm, or undo to keep the current poster.",
+	"media.poster.pending.removed":
+		"Poster removed. Save to confirm, or undo to keep the current poster.",
 	"media.poster.pending.upload": "Pending upload",
 	"media.poster.none.selected": "No poster selected",
 	"media.poster.image.only": "Posters must be image files.",
@@ -1192,29 +1416,41 @@
 	"account.profile.picture.update": "Update Profile Picture",
 	"account.profile.picture.remove": "Remove Profile Picture",
 	"account.profile.picture.clear.confirm.title": "Remove Profile Picture?",
-	"account.profile.picture.clear.confirm.description": "This will clear the profile picture from the user profile.",
+	"account.profile.picture.clear.confirm.description":
+		"This will clear the profile picture from the user profile.",
 	"toasts.common.profile.picture.update.title": "Profile picture updated",
-	"toasts.common.profile.picture.update.message": "Your profile picture has been updated.",
+	"toasts.common.profile.picture.update.message":
+		"Your profile picture has been updated.",
 	"toasts.common.profile.picture.delete.title": "Profile picture removed",
-	"toasts.common.profile.picture.delete.message": "Your profile picture has been removed.",
+	"toasts.common.profile.picture.delete.message":
+		"Your profile picture has been removed.",
 	"toasts.account.revoke.sessions.title": "Logged out everywhere",
-	"toasts.account.revoke.sessions.message": "You have been signed out on all devices.",
-	"toasts.account.two.factor.disabled.title": "Two-factor authentication turned off",
-	"toasts.account.two.factor.disabled.message": "You'll no longer be asked for a code when you log in.",
+	"toasts.account.revoke.sessions.message":
+		"You have been signed out on all devices.",
+	"toasts.account.two.factor.disabled.title":
+		"Two-factor authentication turned off",
+	"toasts.account.two.factor.disabled.message":
+		"You'll no longer be asked for a code when you log in.",
 	"toasts.account.passkey.added.title": "Passkey added",
 	"toasts.account.passkey.added.message": "You can now log in with {{name}}.",
 	"toasts.account.passkey.exists.title": "Passkey already added",
-	"toasts.account.passkey.exists.message": "This device or password manager already has a passkey for your account.",
+	"toasts.account.passkey.exists.message":
+		"This device or password manager already has a passkey for your account.",
 	"toasts.account.passkey.failed.title": "Passkey not added",
-	"toasts.account.passkey.failed.message": "Your browser couldn't create a passkey. Please try again.",
+	"toasts.account.passkey.failed.message":
+		"Your browser couldn't create a passkey. Please try again.",
 	"toasts.account.passkey.renamed.title": "Passkey renamed",
-	"toasts.account.passkey.renamed.message": "Your passkey's new name has been saved.",
+	"toasts.account.passkey.renamed.message":
+		"Your passkey's new name has been saved.",
 	"toasts.account.passkey.removed.title": "Passkey removed",
-	"toasts.account.passkey.removed.message": "It can no longer be used to log in. You can also delete it from your password manager.",
+	"toasts.account.passkey.removed.message":
+		"It can no longer be used to log in. You can also delete it from your password manager.",
 	"toasts.auth.passkey.failed.title": "Couldn't use passkey",
-	"toasts.auth.passkey.failed.message": "Your browser couldn't use a passkey. Please try again, or log in another way.",
+	"toasts.auth.passkey.failed.message":
+		"Your browser couldn't use a passkey. Please try again, or log in another way.",
 	"toasts.integrations.api.keys.regenerate.title": "API key regenerated",
-	"toasts.integrations.api.keys.regenerate.message": "The API key has been regenerated",
+	"toasts.integrations.api.keys.regenerate.message":
+		"The API key has been regenerated",
 	"toasts.integrations.update.title": "Integration updated",
 	"toasts.integrations.update.message": "The integration has been updated",
 	"builder.bricks.fixed": "Fixed Bricks",
@@ -1227,22 +1463,29 @@
 	"common.user": "User",
 	"system.settings.title": "System Settings",
 	"connection.manage.title": "Connect to Lucid",
-	"connection.manage.description": "Securely connect this CMS to your Lucid organisation.",
+	"connection.manage.description":
+		"Securely connect this CMS to your Lucid organisation.",
 	"integrations.manage.title": "Integrations",
 	"integrations.api.keys.title": "API Key Integrations",
-	"integrations.api.keys.description": "Keys that let external applications use the API with the scopes you choose.",
+	"integrations.api.keys.description":
+		"Keys that let external applications use the API with the scopes you choose.",
 	"integrations.api.keys.empty.title": "No API Key Integrations",
-	"integrations.api.keys.empty.description": "Create an integration to access Lucid CMS data from your applications.",
+	"integrations.api.keys.empty.description":
+		"Create an integration to access Lucid CMS data from your applications.",
 	"user.integrations.manage.title": "API Key Integrations",
-	"user.integrations.manage.description": "API keys that act with your current permissions.",
+	"user.integrations.manage.description":
+		"API keys that act with your current permissions.",
 	"oauth.clients.manage.title": "OAuth Applications",
-	"oauth.clients.manage.description": "Pre-register applications that can request OAuth access to this CMS.",
+	"oauth.clients.manage.description":
+		"Pre-register applications that can request OAuth access to this CMS.",
 	"oauth.clients.empty.title": "No OAuth Applications",
-	"oauth.clients.empty.description": "Register an application to give it a stable client ID and approved callback URLs.",
+	"oauth.clients.empty.description":
+		"Register an application to give it a stable client ID and approved callback URLs.",
 	"oauth.clients.create.action": "Register Application",
 	"oauth.clients.create.title": "Register OAuth Application",
 	"oauth.clients.update.title": "Update OAuth Application",
-	"oauth.clients.panel.description": "Configure the application identity and the exact callback URLs Lucid will trust.",
+	"oauth.clients.panel.description":
+		"Configure the application identity and the exact callback URLs Lucid will trust.",
 	"oauth.clients.website": "Application website",
 	"oauth.clients.auth.method": "Client type",
 	"oauth.clients.auth.public": "Public (PKCE, no secret)",
@@ -1254,124 +1497,176 @@
 	"oauth.clients.redirect.count": "1 redirect URL",
 	"oauth.clients.redirects.count": "{{count}} redirect URLs",
 	"oauth.clients.logo": "Application logo",
-	"oauth.clients.logo.description": "Optional. Stored within Lucid, hidden from the media library, and shown on the consent screen.",
+	"oauth.clients.logo.description":
+		"Optional. Stored within Lucid, hidden from the media library, and shown on the consent screen.",
 	"oauth.clients.client.secret": "Client secret",
 	"oauth.clients.credentials.title": "Save OAuth Credentials",
-	"oauth.clients.credentials.description": "Copy these credentials now. The client secret cannot be viewed again.",
-	"oauth.clients.credentials.public.description": "Copy the client ID for this public application.",
+	"oauth.clients.credentials.description":
+		"Copy these credentials now. The client secret cannot be viewed again.",
+	"oauth.clients.credentials.public.description":
+		"Copy the client ID for this public application.",
 	"oauth.clients.credentials.saved.action": "I've Saved These",
 	"oauth.clients.created.title": "OAuth application registered",
 	"oauth.clients.created.message": "The OAuth application has been registered.",
 	"oauth.clients.updated.title": "OAuth application updated",
 	"oauth.clients.updated.message": "The OAuth application has been updated.",
 	"oauth.clients.deleted.title": "OAuth application deleted",
-	"oauth.clients.deleted.message": "The OAuth application and its connections have been revoked.",
+	"oauth.clients.deleted.message":
+		"The OAuth application and its connections have been revoked.",
 	"oauth.clients.delete.title": "Delete OAuth Application",
-	"oauth.clients.delete.description": "Delete {{name}} and revoke every OAuth connection created by it?",
+	"oauth.clients.delete.description":
+		"Delete {{name}} and revoke every OAuth connection created by it?",
 	"oauth.clients.secret.regenerate.action": "Regenerate Secret",
 	"oauth.clients.secret.regenerate.title": "Regenerate Client Secret",
-	"oauth.clients.secret.regenerate.description": "Replace the secret for {{name}}? The current secret will stop working immediately.",
+	"oauth.clients.secret.regenerate.description":
+		"Replace the secret for {{name}}? The current secret will stop working immediately.",
 	"oauth.connections.manage.title": "OAuth Connections",
-	"oauth.connections.manage.description": "Connections created by external applications through OAuth.",
-	"oauth.connections.empty": "No applications have connected through OAuth yet.",
+	"oauth.connections.manage.description":
+		"Connections created by external applications through OAuth.",
+	"oauth.connections.empty":
+		"No applications have connected through OAuth yet.",
 	"oauth.connections.empty.title": "No OAuth Connections",
-	"oauth.connections.empty.description": "OAuth connections appear here after an external application is authorised.",
+	"oauth.connections.empty.description":
+		"OAuth connections appear here after an external application is authorised.",
 	"oauth.connections.principal.label": "Access as",
 	"oauth.connections.permission.count": "1 permission",
 	"oauth.connections.permissions.count": "{{count}} permissions",
 	"oauth.connections.update.action": "Edit name",
 	"oauth.connections.update.title": "Edit OAuth Connection",
-	"oauth.connections.update.description": "Set a private name to help you recognise the {{name}} connection.",
+	"oauth.connections.update.description":
+		"Set a private name to help you recognise the {{name}} connection.",
 	"oauth.connections.revoke.action": "Revoke",
 	"oauth.connections.revoke.title": "Revoke OAuth Connection",
-	"oauth.connections.revoke.description": "Revoke {{name}} and invalidate its refresh tokens?",
+	"oauth.connections.revoke.description":
+		"Revoke {{name}} and invalidate its refresh tokens?",
 	"oauth.connections.updated.title": "OAuth connection updated",
-	"oauth.connections.updated.message": "The OAuth connection name has been updated.",
+	"oauth.connections.updated.message":
+		"The OAuth connection name has been updated.",
 	"oauth.connections.revoked.title": "OAuth connection revoked",
 	"oauth.connections.revoked.message": "The OAuth connection has been revoked.",
 	"oauth.consent.title": "Authorise Connection",
 	"oauth.consent.eyebrow": "Secure OAuth connection",
 	"oauth.consent.application.request": "{{name}} wants to connect",
-	"oauth.consent.description": "Review who the application will act as and exactly what it will be able to access.",
+	"oauth.consent.description":
+		"Review who the application will act as and exactly what it will be able to access.",
 	"oauth.consent.verified.by": "Client identity published by {{hostname}}",
-	"oauth.consent.registered.application": "Application registered by this Lucid instance",
+	"oauth.consent.registered.application":
+		"Application registered by this Lucid instance",
 	"oauth.consent.client.logo.alt": "{{name}} logo",
 	"oauth.consent.application.details": "Application details",
 	"oauth.consent.application.website": "Application website",
 	"oauth.consent.client.id": "Client ID",
 	"oauth.consent.principal.title": "Connection identity",
-	"oauth.consent.principal.description": "Choose whose authority this application should use.",
+	"oauth.consent.principal.description":
+		"Choose whose authority this application should use.",
 	"oauth.consent.connect.as.me": "Connect as me",
-	"oauth.consent.connect.as.me.description": "Access stays within your current permissions and is removed if your account loses access.",
+	"oauth.consent.connect.as.me.description":
+		"Access stays within your current permissions and is removed if your account loses access.",
 	"oauth.consent.connect.as.system": "Connect as system",
-	"oauth.consent.connect.as.system.description": "Access uses the approved scopes independently of your user account.",
-	"oauth.consent.user.notice": "This connection can never exceed your live CMS permissions, even if more access was originally requested.",
-	"oauth.consent.system.warning": "This connection continues independently of your account until it is revoked. Only approve trusted applications.",
+	"oauth.consent.connect.as.system.description":
+		"Access uses the approved scopes independently of your user account.",
+	"oauth.consent.user.notice":
+		"This connection can never exceed your live CMS permissions, even if more access was originally requested.",
+	"oauth.consent.system.warning":
+		"This connection continues independently of your account until it is revoked. Only approve trusted applications.",
 	"oauth.consent.scopes.title": "Access being granted",
-	"oauth.consent.scopes.description": "{{count}} external API capabilities will be available to this connection.",
-	"oauth.consent.scopes.reduced": "This requested scope is excluded from this connection. Review it below.",
-	"oauth.consent.scopes.reduced.multiple": "{{count}} requested scopes are excluded from this connection. Review them below.",
-	"oauth.consent.scopes.none": "This identity cannot grant any of the requested capabilities.",
-	"oauth.consent.security.notice": "Only continue if you trust {{hostname}}. Lucid never shares your password with this application.",
+	"oauth.consent.scopes.description":
+		"{{count}} external API capabilities will be available to this connection.",
+	"oauth.consent.scopes.reduced":
+		"This requested scope is excluded from this connection. Review it below.",
+	"oauth.consent.scopes.reduced.multiple":
+		"{{count}} requested scopes are excluded from this connection. Review them below.",
+	"oauth.consent.scopes.none":
+		"This identity cannot grant any of the requested capabilities.",
+	"oauth.consent.security.notice":
+		"Only continue if you trust {{hostname}}. Lucid never shares your password with this application.",
 	"oauth.consent.allow.action": "Allow Connection",
 	"oauth.consent.error.title": "This connection request is no longer available",
-	"oauth.consent.error.description": "It may have expired, already been completed, or been replaced by a newer request.",
-	"oauth.consent.error.scopes.title": "This application requested unavailable access",
-	"oauth.consent.error.scopes.description": "The requested permissions are not available on this CMS.",
-	"oauth.consent.error.next.step": "Return to the application that sent you here and start the connection again.",
+	"oauth.consent.error.description":
+		"It may have expired, already been completed, or been replaced by a newer request.",
+	"oauth.consent.error.scopes.title":
+		"This application requested unavailable access",
+	"oauth.consent.error.scopes.description":
+		"The requested permissions are not available on this CMS.",
+	"oauth.consent.error.next.step":
+		"Return to the application that sent you here and start the connection again.",
 	"connection.connected.title": "Connected to Lucid",
-	"connection.connected.description": "This CMS can securely access the Lucid services enabled for your organisation.",
+	"connection.connected.description":
+		"This CMS can securely access the Lucid services enabled for your organisation.",
 	"connection.disconnected.title": "Not connected",
-	"connection.disconnected.description": "Connect to Lucid to enable protected Lucid services such as AI generation.",
+	"connection.disconnected.description":
+		"Connect to Lucid to enable protected Lucid services such as AI generation.",
 	"connection.revoked.title": "Connection revoked",
-	"connection.revoked.description": "Lucid no longer accepts this authorization. Reconnect to restore access.",
+	"connection.revoked.description":
+		"Lucid no longer accepts this authorization. Reconnect to restore access.",
 	"toasts.common.create.title": "{{name}} created",
 	"toasts.common.create.message": "The {{name}} has been created",
 	"toasts.document.request.title": "{{name}} requested",
-	"toasts.document.request.message": "It will be created once the request is approved and completed.",
+	"toasts.document.request.message":
+		"It will be created once the request is approved and completed.",
 	"toasts.document.propose.title": "Changes sent for review",
-	"toasts.document.propose.message": "Latest changes once the update request is approved and completed.",
-	"toasts.document.propose.restore.message": "The revision is proposed in an update request.",
+	"toasts.document.propose.message":
+		"Latest changes once the update request is approved and completed.",
+	"toasts.document.propose.restore.message":
+		"The revision is proposed in an update request.",
 	"toasts.documents.duplicate.title": "{{name}} duplicated",
-	"toasts.documents.duplicate.message": "The duplicated {{name}} is ready to edit",
+	"toasts.documents.duplicate.message":
+		"The duplicated {{name}} is ready to edit",
 	"toasts.documents.duplicate.request.title": "Request opened",
-	"toasts.documents.duplicate.request.message": "The copied {{name}} is ready to edit in its request",
-	"toasts.documents.duplicate.disabled.title": "Save changes before duplicating",
-	"toasts.documents.duplicate.disabled.message": "Wait for the current changes to finish saving, then try again.",
+	"toasts.documents.duplicate.request.message":
+		"The copied {{name}} is ready to edit in its request",
+	"toasts.documents.duplicate.disabled.title":
+		"Save changes before duplicating",
+	"toasts.documents.duplicate.disabled.message":
+		"Wait for the current changes to finish saving, then try again.",
 	"toasts.common.deleted.title": "{{name}} deleted",
 	"toasts.common.deleted.message": "The {{name}} has been deleted",
 	"toasts.common.update.title": "{{name}} updated",
 	"toasts.common.update.message": "The {{name}} has been updated",
 	"routes.account.title": "Account",
-	"routes.account.description": "Manage your account details, security and preferences",
+	"routes.account.description":
+		"Manage your account details, security and preferences",
 	"routes.roles.title": "Role Management",
 	"routes.roles.description": "Create and configure user roles and permissions",
 	"routes.auth.forgot.password.title": "Forgot Your Password?",
-	"routes.auth.forgot.password.description": "Enter your email address and we'll send you a password reset link",
+	"routes.auth.forgot.password.description":
+		"Enter your email address and we'll send you a password reset link",
 	"routes.auth.reset.password.title": "Reset Your Password",
-	"routes.auth.reset.password.description": "Enter your new password to complete the reset",
+	"routes.auth.reset.password.description":
+		"Enter your new password to complete the reset",
 	"routes.auth.login.title": "Welcome Back",
 	"routes.auth.login.page.title": "Log In",
 	"routes.auth.login.description": "Sign in to your CMS admin",
 	"routes.auth.magic.link.title": "Log In With Email",
-	"routes.auth.magic.link.description": "Enter your email address and we'll send you a magic link to log in with",
+	"routes.auth.magic.link.description":
+		"Enter your email address and we'll send you a magic link to log in with",
 	"routes.auth.magic.link.code.title": "Check Your Email",
-	"routes.auth.magic.link.code.description": "We've sent a temporary login link and code to",
+	"routes.auth.magic.link.code.description":
+		"We've sent a temporary login link and code to",
 	"routes.auth.magic.link.verify.title": "Finish Logging In",
-	"routes.auth.magic.link.verify.description": "You're logging in to your CMS admin as",
+	"routes.auth.magic.link.verify.description":
+		"You're logging in to your CMS admin as",
 	"routes.auth.two.factor.title": "Two-Factor Authentication",
-	"routes.auth.two.factor.description": "Enter the 6-digit code from your authenticator app.",
-	"routes.auth.two.factor.recovery.code.description": "Enter one of the recovery codes you saved when you set up two-factor authentication.",
-	"routes.auth.two.factor.passkey.description": "Use your passkey to finish logging in.",
-	"routes.auth.two.factor.app.or.passkey.description": "Enter the 6-digit code from your authenticator app, or use your passkey.",
+	"routes.auth.two.factor.description":
+		"Enter the 6-digit code from your authenticator app.",
+	"routes.auth.two.factor.recovery.code.description":
+		"Enter one of the recovery codes you saved when you set up two-factor authentication.",
+	"routes.auth.two.factor.passkey.description":
+		"Use your passkey to finish logging in.",
+	"routes.auth.two.factor.app.or.passkey.description":
+		"Enter the 6-digit code from your authenticator app, or use your passkey.",
 	"routes.auth.two.factor.setup.title": "Set Up Two-Factor Authentication",
-	"routes.auth.two.factor.setup.description": "You need an authenticator app to log in. Scan the QR code, then enter the code it shows.",
-	"routes.auth.two.factor.setup.passkey.description": "You need an authenticator app or a passkey to log in. Scan the QR code and enter the code it shows, or add a passkey instead.",
+	"routes.auth.two.factor.setup.description":
+		"You need an authenticator app to log in. Scan the QR code, then enter the code it shows.",
+	"routes.auth.two.factor.setup.passkey.description":
+		"You need an authenticator app or a passkey to log in. Scan the QR code and enter the code it shows, or add a passkey instead.",
 	"routes.auth.two.factor.recovery.title": "Save Your Recovery Codes",
-	"routes.auth.two.factor.recovery.description": "If you lose access to your authenticator app, you can log in with one of these codes instead. Each code works once.",
+	"routes.auth.two.factor.recovery.description":
+		"If you lose access to your authenticator app, you can log in with one of these codes instead. Each code works once.",
 	"routes.auth.passkey.prompt.page.title": "Add a Passkey",
 	"routes.auth.passkey.prompt.title": "Log In Faster Next Time",
-	"routes.auth.passkey.prompt.description": "Use your fingerprint, face or screen lock instead of a password. Your passkey is saved on this device or in your password manager.",
+	"routes.auth.passkey.prompt.description":
+		"Use your fingerprint, face or screen lock instead of a password. Your passkey is saved on this device or in your password manager.",
 	"routes.auth.passkey.prompt.add.action": "Add Passkey",
 	"routes.auth.passkey.prompt.skip.action": "Not Now",
 	"routes.users.title": "User Accounts",
@@ -1381,17 +1676,22 @@
 	"routes.email.title": "Email Activity",
 	"routes.email.description": "View and resend emails sent from the CMS",
 	"routes.system.diagnostics.title": "Diagnostics",
-	"routes.system.diagnostics.description": "See how this CMS is set up and running, check its services, and copy a report for support",
+	"routes.system.diagnostics.description":
+		"See how this CMS is set up and running, check its services, and copy a report for support",
 	"diagnostics.report.open": "Diagnostics Report",
 	"diagnostics.report.title": "Diagnostics Report",
-	"diagnostics.report.description": "Share this with support or add it to a bug report. It doesn't include secrets or personal details.",
+	"diagnostics.report.description":
+		"Share this with support or add it to a bug report. It doesn't include secrets or personal details.",
 	"bug.report.open": "Report a bug",
 	"bug.report.unavailable": "Connect to Lucid to report bugs",
 	"bug.report.title": "Report a Bug",
-	"bug.report.description": "Tell the Lucid team what went wrong. We reply to the email on your Lucid account.",
+	"bug.report.description":
+		"Tell the Lucid team what went wrong. We reply to the email on your Lucid account.",
 	"bug.report.message": "What Happened?",
-	"bug.report.message.placeholder": "What did you do, what did you expect, and what happened instead?",
-	"bug.report.message.description": "Paste or drop up to 3 images. Leave out personal data, such as names, emails, passwords and API keys.",
+	"bug.report.message.placeholder":
+		"What did you do, what did you expect, and what happened instead?",
+	"bug.report.message.description":
+		"Paste or drop up to 3 images. Leave out personal data, such as names, emails, passwords and API keys.",
 	"bug.report.images.add": "Attach images",
 	"bug.report.images.alt": "Attached image {{number}}",
 	"bug.report.images.remove": "Remove image {{number}}",
@@ -1402,16 +1702,20 @@
 	"bug.report.drop": "Drop images to attach them",
 	"bug.report.diagnostics": "Diagnostics",
 	"bug.report.diagnostics.include": "Include diagnostics",
-	"bug.report.diagnostics.include.description": "Versions, adapters and settings, without secrets or content.",
+	"bug.report.diagnostics.include.description":
+		"Versions, adapters and settings, without secrets or content.",
 	"bug.report.diagnostics.exclude": "Message only",
 	"bug.report.diagnostics.exclude.description": "Just your message and images.",
 	"bug.report.diagnostics.view": "View report",
-	"bug.report.diagnostics.unavailable": "Diagnostics couldn't be loaded, so this report is sent without them.",
+	"bug.report.diagnostics.unavailable":
+		"Diagnostics couldn't be loaded, so this report is sent without them.",
 	"bug.report.send": "Send Report",
 	"bug.report.sent.title": "Bug report sent",
-	"bug.report.sent.message": "Thanks. We'll reply to your Lucid account email if we need more detail.",
+	"bug.report.sent.message":
+		"Thanks. We'll reply to your Lucid account email if we need more detail.",
 	"diagnostics.install.title": "Install",
-	"diagnostics.install.description": "The version, role and addresses of this CMS",
+	"diagnostics.install.description":
+		"The version, role and addresses of this CMS",
 	"diagnostics.install.version": "Version",
 	"diagnostics.install.role": "Role",
 	"diagnostics.install.role.primary": "Primary",
@@ -1422,16 +1726,20 @@
 	"diagnostics.install.announcements": "Lucid announcements",
 	"diagnostics.install.update.checks": "Update checks",
 	"diagnostics.packages.title": "Packages",
-	"diagnostics.packages.description": "Installed Lucid packages compared with their latest versions on npm",
-	"diagnostics.packages.card.description": "Admin shares core's version. An update that needs a newer core says which.",
-	"diagnostics.packages.checks.off": "Update checks are off, so these aren't compared with npm.",
+	"diagnostics.packages.description":
+		"Installed Lucid packages compared with their latest versions on npm",
+	"diagnostics.packages.card.description":
+		"Admin shares core's version. An update that needs a newer core says which.",
+	"diagnostics.packages.checks.off":
+		"Update checks are off, so these aren't compared with npm.",
 	"diagnostics.packages.current": "Up to date",
 	"diagnostics.packages.available": "{{version}} available",
 	"diagnostics.packages.needs.core": "{{version}} needs core {{range}}",
 	"diagnostics.packages.unknown": "Couldn't check",
 	"diagnostics.packages.updates.available": "Package updates available",
 	"diagnostics.server.title": "Server",
-	"diagnostics.server.description": "Where this CMS runs and how its clock compares to your browser's.",
+	"diagnostics.server.description":
+		"Where this CMS runs and how its clock compares to your browser's.",
 	"diagnostics.server.time": "Server time",
 	"diagnostics.server.clock": "Clock",
 	"diagnostics.server.clock.in.sync": "In sync with your browser",
@@ -1439,11 +1747,13 @@
 	"diagnostics.server.clock.behind": "{{amount}} behind your browser",
 	"diagnostics.server.clock.seconds": "{{count}} seconds",
 	"diagnostics.server.clock.minutes": "{{count}} minutes",
-	"diagnostics.server.clock.warning": "Two-factor codes and passkeys can fail when the server's clock is wrong.",
+	"diagnostics.server.clock.warning":
+		"Two-factor codes and passkeys can fail when the server's clock is wrong.",
 	"diagnostics.checks.title": "Health Checks",
 	"diagnostics.checks.description": "Test the services this CMS relies on",
 	"diagnostics.checks.card.title": "Services",
-	"diagnostics.checks.card.description": "Checks write and remove a small test value or file and never change your content. The email check sends a test email to you.",
+	"diagnostics.checks.card.description":
+		"Checks write and remove a small test value or file and never change your content. The email check sends a test email to you.",
 	"diagnostics.checks.run": "Run Checks",
 	"diagnostics.checks.run.single": "Run check",
 	"diagnostics.checks.email.send": "Send Test Email",
@@ -1454,14 +1764,17 @@
 	"diagnostics.checks.failed": "Failed",
 	"diagnostics.checks.skipped": "Skipped",
 	"diagnostics.database.title": "Database",
-	"diagnostics.database.description": "Custom tables and the migrations applied to the database",
+	"diagnostics.database.description":
+		"Custom tables and the migrations applied to the database",
 	"diagnostics.database.tables": "Custom tables",
 	"diagnostics.database.migrations.executed": "Migrations run",
 	"diagnostics.database.migrations.pending": "Pending migrations",
 	"diagnostics.database.migrations.latest": "Latest migration",
 	"diagnostics.content.title": "Content",
-	"diagnostics.content.description": "Collections, bricks and locales from your config",
-	"diagnostics.content.collections.description": "Document counts leave out deleted documents.",
+	"diagnostics.content.description":
+		"Collections, bricks and locales from your config",
+	"diagnostics.content.collections.description":
+		"Document counts leave out deleted documents.",
 	"diagnostics.content.mode.single": "Single",
 	"diagnostics.content.mode.multiple": "Multiple",
 	"diagnostics.content.localized": "Localised",
@@ -1507,33 +1820,43 @@
 	"diagnostics.extensions.routes": "Routes",
 	"diagnostics.extensions.slots": "Slots",
 	"routes.system.operations.title": "System Operations",
-	"routes.system.operations.description": "Clear caches and processed images, and manage your Lucid connection",
+	"routes.system.operations.description":
+		"Clear caches and processed images, and manage your Lucid connection",
 	"routes.system.integrations.title": "Integrations",
-	"routes.system.integrations.description": "Manage API access for external applications",
+	"routes.system.integrations.description":
+		"Manage API access for external applications",
 	"routes.system.jobs.title": "Jobs",
 	"routes.system.jobs.description": "Monitor and manage background jobs",
 	"routes.system.jobs.schedules.title": "Schedules",
-	"routes.system.jobs.schedules.description": "See when registered schedules run and trigger them manually",
+	"routes.system.jobs.schedules.description":
+		"See when registered schedules run and trigger them manually",
 	"routes.system.deploys.title": "Deploys",
-	"routes.system.deploys.description": "Run your site's deploys, see how they went and turn them on or off",
+	"routes.system.deploys.description":
+		"Run your site's deploys, see how they went and turn them on or off",
 	"routes.system.ai.usage.title": "AI Usage",
-	"routes.system.ai.usage.description": "Review AI usage, cost, and who started each session",
+	"routes.system.ai.usage.description":
+		"Review AI usage, cost, and who started each session",
 	"routes.review.title": "Review",
-	"routes.review.description": "See which requests need attention, and how far each environment is behind latest.",
+	"routes.review.description":
+		"See which requests need attention, and how far each environment is behind latest.",
 	"common.default": "Default",
 	"settings.interface.content.locales.title": "Content Locales",
-	"settings.interface.content.locales.description": "These locales are available when editing collection documents, media, and other content. Contact your administrator to add more locales.",
+	"settings.interface.content.locales.description":
+		"These locales are available when editing collection documents, media, and other content. Contact your administrator to add more locales.",
 	"settings.interface.cms.locale.title": "Locale",
 	"settings.interface.cms.locale.description": "Choose your preferred language",
 	"settings.interface.cms.appearance.title": "Appearance",
-	"settings.interface.cms.appearance.description": "Use your device setting or always use light or dark mode.",
+	"settings.interface.cms.appearance.description":
+		"Use your device setting or always use light or dark mode.",
 	"settings.interface.cms.appearance.system": "System",
 	"settings.interface.cms.appearance.light": "Light",
 	"settings.interface.cms.appearance.dark": "Dark",
 	"review.requests.title": "Requests",
-	"review.requests.description": "Open requests to publish, unpublish, create or delete documents.",
+	"review.requests.description":
+		"Open requests to publish, unpublish, create or delete documents.",
 	"review.environments.title": "Environments",
-	"review.environments.description": "How each collection's documents in every environment compare to latest. Select a count to open those documents.",
+	"review.environments.description":
+		"How each collection's documents in every environment compare to latest. Select a count to open those documents.",
 	"review.environments.collection": "Collection",
 	"review.environments.total": "All collections",
 	"review.environments.documents_one": "1 document",
@@ -1542,9 +1865,11 @@
 	"review.environments.unpublished": "{{count}} unpublished",
 	"review.environments.synced": "All in sync",
 	"review.environments.none": "No documents",
-	"review.environments.empty": "None of the collections you can read have environments.",
+	"review.environments.empty":
+		"None of the collections you can read have environments.",
 	"home.no.access.title": "No CMS Access Yet",
-	"home.no.access.description": "Your account is active, but you have not been given access to any CMS areas. Contact an administrator if you need access.",
+	"home.no.access.description":
+		"Your account is active, but you have not been given access to any CMS areas. Contact an administrator if you need access.",
 	"home.no.access.account": "View My Account",
 	"home.greeting.morning": "Good morning{{name}}",
 	"home.greeting.afternoon": "Good afternoon{{name}}",
@@ -1556,21 +1881,27 @@
 	"home.customize.widgets": "Widgets",
 	"home.customize.widgets.label": "Show on your overview",
 	"home.customize.reset": "Reset to default",
-	"home.overview.description": "Keep track of reviews, agent activity and your content.",
+	"home.overview.description":
+		"Keep track of reviews, agent activity and your content.",
 	"home.overview.empty.title": "Your Overview Is Empty",
-	"home.overview.empty.description": "Add widgets to see what needs you and jump into your work.",
+	"home.overview.empty.description":
+		"Add widgets to see what needs you and jump into your work.",
 	"home.widget.agent.label": "Agent Activity",
-	"home.widget.agent.description": "Your latest agent chats and how their last run went.",
+	"home.widget.agent.description":
+		"Your latest agent chats and how their last run went.",
 	"home.widget.agent.error": "Chats could not be loaded",
 	"home.widget.review.label": "Review",
-	"home.widget.review.description": "Open requests by state, and the ones you review or made.",
+	"home.widget.review.description":
+		"Open requests by state, and the ones you review or made.",
 	"home.widget.review.mine": "Your requests",
 	"home.widget.review.error": "Requests could not be loaded",
 	"home.widget.collections.label": "Collections",
-	"home.widget.collections.description": "Shortcuts into the collections you can open.",
+	"home.widget.collections.description":
+		"Shortcuts into the collections you can open.",
 	"home.widget.collections.more": "Show {{count}} more",
 	"home.widget.ai.credits.label": "AI Credits",
-	"home.widget.ai.credits.description": "Credits left to spend on AI features and agents.",
+	"home.widget.ai.credits.description":
+		"Credits left to spend on AI features and agents.",
 	"home.widget.ai.credits.used": "{{percent}}% of plan used",
 	"home.widget.ai.credits.error": "Credits could not be loaded",
 	"home.widget.storage.label": "Storage",
@@ -1589,22 +1920,32 @@
 	"home.widget.size.lg.short": "L",
 	"home.widget.size.full": "Full width",
 	"home.widget.size.full.short": "Full",
-	"media.storage.adapter.missing.message": "Media support is disabled because the configured media storage adapter is not supported by this runtime.",
+	"media.storage.adapter.missing.message":
+		"Media support is disabled because the configured media storage adapter is not supported by this runtime.",
 	"account.details.title": "Your Details",
-	"account.details.description": "Review your personal information and account details",
+	"account.details.description":
+		"Review your personal information and account details",
 	"account.details.edit.action": "Edit Details",
 	"account.details.edit.title": "Edit your details",
-	"account.details.edit.description": "Update the personal information used across your account.",
+	"account.details.edit.description":
+		"Update the personal information used across your account.",
 	"account.profile.title": "Profile",
-	"account.profile.description": "Manage your profile picture and personal information.",
+	"account.profile.description":
+		"Manage your profile picture and personal information.",
 	"account.sessions.title": "Sessions",
-	"account.sessions.description": "Sign out on every device and require a new login.",
+	"account.sessions.description":
+		"Sign out on every device and require a new login.",
 	"account.two.factor.title": "Two-Factor Authentication",
-	"account.two.factor.description": "Ask for a code from an authenticator app each time you log in.",
-	"account.two.factor.required.description": "Two-factor authentication is required. Set up an authenticator app or add a passkey to use each time you log in.",
-	"account.two.factor.passkeys.description": "Your passkeys meet the two-factor requirement. You can also set up an authenticator app.",
-	"account.two.factor.enabled.description": "You're asked for a code from your authenticator app each time you log in.",
-	"account.two.factor.enabled.required.description": "You're asked for a code from your authenticator app each time you log in. It's required for your account, so it can't be turned off.",
+	"account.two.factor.description":
+		"Ask for a code from an authenticator app each time you log in.",
+	"account.two.factor.required.description":
+		"Two-factor authentication is required. Set up an authenticator app or add a passkey to use each time you log in.",
+	"account.two.factor.passkeys.description":
+		"Your passkeys meet the two-factor requirement. You can also set up an authenticator app.",
+	"account.two.factor.enabled.description":
+		"You're asked for a code from your authenticator app each time you log in.",
+	"account.two.factor.enabled.required.description":
+		"You're asked for a code from your authenticator app each time you log in. It's required for your account, so it can't be turned off.",
 	"account.two.factor.setup.action": "Set Up",
 	"account.two.factor.disable.action": "Turn Off",
 	"account.two.factor.app.title": "Authenticator app",
@@ -1613,33 +1954,44 @@
 	"account.two.factor.app.change.action": "Change App",
 	"account.two.factor.recovery.title": "Recovery codes",
 	"account.two.factor.recovery.remaining": "{{count}} of {{total}} left",
-	"account.two.factor.recovery.low": "Only {{count}} left. Create new codes so you don't get locked out.",
+	"account.two.factor.recovery.low":
+		"Only {{count}} left. Create new codes so you don't get locked out.",
 	"account.two.factor.recovery.regenerate.action": "Create New Codes",
 	"account.passkeys.title": "Passkeys",
-	"account.passkeys.description": "Log in with your fingerprint, face or screen lock instead of a password.",
+	"account.passkeys.description":
+		"Log in with your fingerprint, face or screen lock instead of a password.",
 	"account.passkeys.add.action": "Add Passkey",
 	"account.passkeys.unsupported": "This browser can't create passkeys.",
 	"account.passkeys.limit": "You can have up to {{max}} passkeys.",
-	"account.passkeys.keep.last.login": "This passkey is your only way to log in, so it stays until you add another or link a provider.",
-	"account.passkeys.keep.last": "Two-factor authentication is required, so your last passkey stays until you set up an authenticator app.",
+	"account.passkeys.keep.last.login":
+		"This passkey is your only way to log in, so it stays until you add another or link a provider.",
+	"account.passkeys.keep.last":
+		"Two-factor authentication is required, so your last passkey stays until you set up an authenticator app.",
 	"account.passkeys.detail.used": "Added {{added}} · Last used {{used}}",
 	"account.passkeys.detail.unused": "Added {{added}} · Not used yet",
 	"account.passkeys.synced": "Synced",
-	"account.passkeys.synced.tooltip": "Saved in a password manager that syncs it to your other devices",
+	"account.passkeys.synced.tooltip":
+		"Saved in a password manager that syncs it to your other devices",
 	"account.passkeys.rename.action": "Rename",
 	"account.developer.access.title": "Developer Access",
-	"account.developer.access.description": "Manage applications and credentials that act with your account.",
-	"errors.auth.refresh.token.fetch.failed": "There was an error refreshing your session.",
+	"account.developer.access.description":
+		"Manage applications and credentials that act with your account.",
+	"errors.auth.refresh.token.fetch.failed":
+		"There was an error refreshing your session.",
 	"account.preferences.title": "Preferences",
 	"account.preferences.description": "Configure your account preferences",
 	"account.preferences.ai.title": "Show AI Features",
-	"account.preferences.ai.description": "Turn off to hide agents, AI generation and other AI tools from your admin. This only changes what you see.",
+	"account.preferences.ai.description":
+		"Turn off to hide agents, AI generation and other AI tools from your admin. This only changes what you see.",
 	"errors.auth.unauthorized": "Unauthorised",
-	"fields.validation.other.locales.errors": "This field has errors in other locales",
+	"fields.validation.other.locales.errors":
+		"This field has errors in other locales",
 	"empty.states.emails.title": "No Emails Found",
-	"empty.states.emails.description": "Emails sent from your system will appear here",
+	"empty.states.emails.description":
+		"Emails sent from your system will appear here",
 	"empty.states.jobs.title": "No Jobs Found",
-	"empty.states.jobs.description": "No jobs found. It doesn't look like any jobs have been queued yet.",
+	"empty.states.jobs.description":
+		"No jobs found. It doesn't look like any jobs have been queued yet.",
 	"empty.states.jobs.note": "No jobs have been queued yet.",
 	"empty.states.job.schedules": "No schedules are registered.",
 	"jobs.schedules.expression": "Cron Expression",
@@ -1647,9 +1999,11 @@
 	"jobs.schedules.last.run": "Last Run",
 	"jobs.schedules.run.now": "Run Now",
 	"toasts.jobs.schedule.triggered.title": "Job scheduled",
-	"toasts.jobs.schedule.triggered.message": "The scheduled job was queued to run now.",
+	"toasts.jobs.schedule.triggered.message":
+		"The scheduled job was queued to run now.",
 	"empty.states.ai.usage.title": "No AI Usage Found",
-	"empty.states.ai.usage.description": "Usage sessions will appear here once AI features are used.",
+	"empty.states.ai.usage.description":
+		"Usage sessions will appear here once AI features are used.",
 	"empty.states.ai.usage.note": "No AI usage has been recorded yet.",
 	"fields.options.label": "Option {{count}}",
 	"fields.color.picker.open": "Open colour picker",
@@ -1667,20 +2021,27 @@
 	"integrations.expiry.1.year": "1 year",
 	"empty.states.integrations": "No integrations have been created yet.",
 	"media.upload.error.title": "Media Upload Error",
-	"media.upload.error.description": "An error occurred while uploading the file. Please try again.",
+	"media.upload.error.description":
+		"An error occurred while uploading the file. Please try again.",
 	"media.upload.failed": "Upload failed.",
 	"media.upload.aborted": "Upload aborted.",
 	"media.upload.parts.url.missing": "Missing upload part URL.",
-	"media.upload.session.not.resumable": "Upload session is no longer resumable.",
-	"media.upload.parts.not.reconciled": "Uploaded parts could not be reconciled.",
-	"documents.locked.message": "This document is locked and cannot be edited, only viewed.",
+	"media.upload.session.not.resumable":
+		"Upload session is no longer resumable.",
+	"media.upload.parts.not.reconciled":
+		"Uploaded parts could not be reconciled.",
+	"documents.locked.message":
+		"This document is locked and cannot be edited, only viewed.",
 	"common.optional": "Optional",
-	"collections.migrations.required.message": "Collection schema changes detected. Please contact your administrator to run a migration.",
+	"collections.migrations.required.message":
+		"Collection schema changes detected. Please contact your administrator to run a migration.",
 	"fields.database.missing": "This field is missing from the database.",
 	"fields.localized.supported": "This field supports translations.",
 	"fields.permission.locked": "You don't have permission to change this field.",
-	"fields.locale.locked": "Every language shares this field. This request only changes some languages, so it can't change it.",
-	"fields.locale.request": "This request doesn't change {{locale}}, so it can't be edited here. Completing it keeps latest's {{locale}}, which may differ from this copy.",
+	"fields.locale.locked":
+		"Every language shares this field. This request only changes some languages, so it can't change it.",
+	"fields.locale.request":
+		"This request doesn't change {{locale}}, so it can't be edited here. Completing it keeps latest's {{locale}}, which may differ from this copy.",
 	"builder.auto.save.label": "Auto Save",
 	"builder.validation.label": "Validation",
 	"builder.undo": "Undo",
@@ -1725,36 +2086,53 @@
 	"connection.reconnect.action": "Reconnect",
 	"connection.reset.action": "Reset connection",
 	"connection.reset.title": "Reset This Connection?",
-	"connection.reset.description": "Forget this CMS's saved credentials and start fresh. You will need to connect again. Content and usage history are kept. This does not remove the connection from your Lucid account.",
+	"connection.reset.description":
+		"Forget this CMS's saved credentials and start fresh. You will need to connect again. Content and usage history are kept. This does not remove the connection from your Lucid account.",
 	"toasts.connection.reset.title": "Connection reset",
-	"toasts.connection.reset.message": "Connect again to register this CMS with Lucid.",
+	"toasts.connection.reset.message":
+		"Connect again to register this CMS with Lucid.",
 	"connection.disconnect.action": "Disconnect",
 	"connection.verify.action": "Verify now",
 	"connection.remote.visit.action": "Visit Lucid",
 	"connection.disconnect.title": "Disconnect from Lucid?",
-	"connection.disconnect.description": "Lucid access will be revoked for this CMS. You can reconnect later.",
-	"connection.errors.not.configured": "Set a valid public CMS host before connecting to Lucid.",
+	"connection.disconnect.description":
+		"Lucid access will be revoked for this CMS. You can reconnect later.",
+	"connection.errors.not.configured":
+		"Set a valid public CMS host before connecting to Lucid.",
 	"connection.errors.not.connected": "This CMS is not connected to Lucid.",
-	"connection.errors.unreachable": "Lucid could not be reached. Your existing connection has been retained; try again.",
-	"connection.errors.refresh.failed": "Lucid could not refresh this connection. Try verifying or reconnecting.",
-	"connection.errors.revoked": "Lucid no longer accepts this authorization. Reconnect to continue.",
-	"connection.errors.metadata.invalid": "Lucid returned connection metadata that does not match this CMS configuration.",
-	"connection.errors.registration.failed": "Lucid could not register this CMS connection.",
-	"connection.errors.state.invalid": "This connection request is invalid or has already been used. Start again.",
-	"connection.errors.browser.invalid": "This connection response was opened in a different browser session. Start the connection again here.",
-	"connection.errors.issuer.invalid": "The authorization response did not come from the configured Lucid issuer. Start again.",
+	"connection.errors.unreachable":
+		"Lucid could not be reached. Your existing connection has been retained; try again.",
+	"connection.errors.refresh.failed":
+		"Lucid could not refresh this connection. Try verifying or reconnecting.",
+	"connection.errors.revoked":
+		"Lucid no longer accepts this authorization. Reconnect to continue.",
+	"connection.errors.metadata.invalid":
+		"Lucid returned connection metadata that does not match this CMS configuration.",
+	"connection.errors.registration.failed":
+		"Lucid could not register this CMS connection.",
+	"connection.errors.state.invalid":
+		"This connection request is invalid or has already been used. Start again.",
+	"connection.errors.browser.invalid":
+		"This connection response was opened in a different browser session. Start the connection again here.",
+	"connection.errors.issuer.invalid":
+		"The authorization response did not come from the configured Lucid issuer. Start again.",
 	"connection.errors.expired": "This connection request expired. Start again.",
 	"connection.errors.denied": "The Lucid connection request was cancelled.",
-	"connection.errors.authorization.failed": "Lucid could not authorize this CMS. Start the connection again.",
+	"connection.errors.authorization.failed":
+		"Lucid could not authorize this CMS. Start the connection again.",
 	"connection.errors.unknown": "The Lucid connection could not be verified.",
 	"toasts.connection.connected.title": "Connected to Lucid",
-	"toasts.connection.connected.message": "This CMS is now connected to your Lucid organisation.",
+	"toasts.connection.connected.message":
+		"This CMS is now connected to your Lucid organisation.",
 	"toasts.connection.failed.title": "Connection not completed",
 	"toasts.connection.verified.title": "Connection verified",
-	"toasts.connection.verified.message": "The Lucid connection status has been refreshed.",
+	"toasts.connection.verified.message":
+		"The Lucid connection status has been refreshed.",
 	"toasts.connection.disconnected.title": "Disconnected from Lucid",
-	"toasts.connection.disconnected.message": "Lucid access has been revoked for this CMS.",
-	"errors.collections.load.failed": "There was an unknown error loading the collections.",
+	"toasts.connection.disconnected.message":
+		"Lucid access has been revoked for this CMS.",
+	"errors.collections.load.failed":
+		"There was an unknown error loading the collections.",
 	"common.quick.links": "Quick Links",
 	"help.configuring.lucid.cms.title": "Configuring Lucid CMS",
 	"builder.collections.title": "Collection Builder",
@@ -1777,34 +2155,49 @@
 	"actions.show.deleted": "Show Deleted",
 	"actions.hide.deleted": "Hide Deleted",
 	"modals.common.move.media.title": "Move Media to Folder",
-	"modals.common.move.media.description": "Are you sure you want to move this media into the selected folder?",
+	"modals.common.move.media.description":
+		"Are you sure you want to move this media into the selected folder?",
 	"modals.media.library.add.title": "Add to Library",
-	"modals.media.library.add.description": "This file is personal, so only you can see it. Adding it to the media library lets everyone with access use it, including in documents. It can't be made personal again.",
+	"modals.media.library.add.description":
+		"This file is personal, so only you can see it. Adding it to the media library lets everyone with access use it, including in documents. It can't be made personal again.",
 	"modals.common.move.folder.title": "Move Folder to Folder",
-	"modals.common.move.folder.description": "Are you sure you want to move this folder into the selected folder?",
+	"modals.common.move.folder.description":
+		"Are you sure you want to move this folder into the selected folder?",
 	"builder.area.title": "Builder Zone",
-	"builder.area.empty": "You can add and edit bricks in this area to dynamically build content on your site or app",
-	"builder.header.summary.fallback": "Add and manage content for this {{collectionSingle}}.",
+	"builder.area.empty":
+		"You can add and edit bricks in this area to dynamically build content on your site or app",
+	"builder.header.summary.fallback":
+		"Add and manage content for this {{collectionSingle}}.",
 	"modals.common.delete.items.title": "Delete Items",
-	"modals.common.delete.items.description": "Are you sure you want to delete the selected items?",
+	"modals.common.delete.items.description":
+		"Are you sure you want to delete the selected items?",
 	"modals.common.delete.items.permanently.title": "Delete Items Permanently",
-	"modals.common.delete.items.permanently.description": "Are you sure you want to permanently delete the selected items? This action is irreversible.",
+	"modals.common.delete.items.permanently.description":
+		"Are you sure you want to permanently delete the selected items? This action is irreversible.",
 	"modals.common.restore.items.title": "Restore Items",
-	"modals.common.restore.items.description": "Are you sure you want to restore the selected items?",
+	"modals.common.restore.items.description":
+		"Are you sure you want to restore the selected items?",
 	"media.access.link": "Link Access",
-	"media.access.public.description": "Anyone with the link can open it. Use this for media in your content.",
-	"media.access.private.description": "Only signed in users or people with a share link can open it.",
+	"media.access.public.description":
+		"Anyone with the link can open it. Use this for media in your content.",
+	"media.access.private.description":
+		"Only signed in users or people with a share link can open it.",
 	"common.public": "Public",
 	"common.private": "Private",
 	"common.visibility": "Visibility",
-	"media.visibility.private.tooltip": "This media is private and can only be accessed by logged in users or those with a shared link.",
-	"common.status.deleted.tooltip": "This media item is soft-deleted and will be permanently removed after a certain period of time.",
+	"media.visibility.private.tooltip":
+		"This media is private and can only be accessed by logged in users or those with a shared link.",
+	"common.status.deleted.tooltip":
+		"This media item is soft-deleted and will be permanently removed after a certain period of time.",
 	"panels.media.share.links.view.title": "Share Links",
 	"panels.media.share.links.create.title": "Create Share Link",
-	"panels.media.share.links.create.description": "Generate a shareable URL for this file",
+	"panels.media.share.links.create.description":
+		"Generate a shareable URL for this file",
 	"modals.common.copy.share.link.url.title": "Copy Share Link URL",
-	"modals.common.copy.share.link.url.description": "Share this URL with anyone who needs access to the file.",
-	"modals.common.copy.share.link.url.qr.label": "QR code for the share link URL",
+	"modals.common.copy.share.link.url.description":
+		"Share this URL with anyone who needs access to the file.",
+	"modals.common.copy.share.link.url.qr.label":
+		"QR code for the share link URL",
 	"media.share.links.action": "Share",
 	"media.share.links.create.action": "Create Share Link",
 	"media.share.links.view.action": "View Share Links",
@@ -1814,52 +2207,71 @@
 	"empty.states.media.share.links.description": "No share links created yet",
 	"common.expires.at": "Expires At",
 	"panels.media.share.links.update.title": "Update Share Link",
-	"media.share.links.password.keep.existing.help": "A password is already set. Leave blank to keep existing value or enter a new password.",
-	"media.share.links.password.remove.help": "Check this to remove the password requirement for this share link.",
+	"media.share.links.password.keep.existing.help":
+		"A password is already set. Leave blank to keep existing value or enter a new password.",
+	"media.share.links.password.remove.help":
+		"Check this to remove the password requirement for this share link.",
 	"media.share.links.password.remove.action": "Remove Password",
 	"common.has.expired": "Has Expired",
-	"media.share.links.expired.description": "This share link has expired and is no longer available.",
+	"media.share.links.expired.description":
+		"This share link has expired and is no longer available.",
 	"modals.common.delete.all.share.links.title": "Delete All Share Links",
-	"modals.common.delete.all.share.links.description": "Are you sure you want to delete all share links? This action cannot be undone.",
+	"modals.common.delete.all.share.links.description":
+		"Are you sure you want to delete all share links? This action cannot be undone.",
 	"toasts.media.share.links.delete.all.title": "Share links deleted",
-	"toasts.media.share.links.delete.all.message": "All share links have been deleted",
+	"toasts.media.share.links.delete.all.message":
+		"All share links have been deleted",
 	"media.share.links.system.delete.all.title": "Delete All Share Links",
 	"modals.common.delete.all.share.links.system.title": "Delete All Share Links",
-	"modals.common.delete.all.share.links.system.description": "Are you sure you want to delete every share links? This action cannot be undone and will affect all media items.",
+	"modals.common.delete.all.share.links.system.description":
+		"Are you sure you want to delete every share links? This action cannot be undone and will affect all media items.",
 	"media.share.links.system.delete.all.action": "Delete All Share Links",
-	"media.share.links.system.delete.all.settings.message": "Remove all share links from the system. This will revoke access to all shared media items.",
+	"media.share.links.system.delete.all.settings.message":
+		"Remove all share links from the system. This will revoke access to all shared media items.",
 	"toasts.media.share.links.delete.all.system.title": "All share links deleted",
-	"toasts.media.share.links.delete.all.system.message": "All share links in the system have been deleted",
+	"toasts.media.share.links.delete.all.system.message":
+		"All share links in the system have been deleted",
 	"media.share.links.delete.action": "Delete Share Links",
 	"media.share.route.download": "Download",
 	"media.share.route.share": "Share",
 	"media.player.video.play": "Play video",
 	"media.share.route.password.title": "Enter password",
-	"media.share.route.password.description": "Please enter the password to gain access to this media",
+	"media.share.route.password.description":
+		"Please enter the password to gain access to this media",
 	"media.share.route.password.button": "Continue",
-	"media.share.route.preview.unavailable": "Preview not available for this file type",
+	"media.share.route.preview.unavailable":
+		"Preview not available for this file type",
 	"media.share.route.expiry.none": "No expiration",
 	"media.share.route.error.title": "Share link unavailable",
-	"media.share.route.error.description": "This share link is invalid, expired, or no longer available.",
+	"media.share.route.error.description":
+		"This share link is invalid, expired, or no longer available.",
 	"media.share.links.expired.title": "Link Expired",
-	"media.share.links.expired.message": "This share link has expired and is no longer accessible",
+	"media.share.links.expired.message":
+		"This share link has expired and is no longer accessible",
 	"common.untitled": "Untitled",
 	"auth.invitations.accept.action": "Accept Invitation",
 	"routes.auth.accept.invitation.title": "Accept Invitation",
-	"routes.auth.accept.invitation.description": "Choose a provider or set a password to complete your invitation and continue.",
-	"routes.auth.accept.invitation.passwordless.description": "Accept your invitation to get started. From now on, you'll log in with a code sent to your email.",
+	"routes.auth.accept.invitation.description":
+		"Choose a provider or set a password to complete your invitation and continue.",
+	"routes.auth.accept.invitation.passwordless.description":
+		"Accept your invitation to get started. From now on, you'll log in with a code sent to your email.",
 	"auth.invitations.token.invalid.title": "Invalid invitation token",
-	"auth.invitations.token.invalid.description": "The invitation link is invalid or has expired. Please request a new invitation.",
+	"auth.invitations.token.invalid.description":
+		"The invitation link is invalid or has expired. Please request a new invitation.",
 	"auth.email.change.confirm.action": "Confirm email change",
 	"auth.email.change.cancel.or.revert.action": "Cancel or revert email change",
 	"routes.auth.email.change.confirm.title": "Confirm Email Change",
-	"routes.auth.email.change.confirm.description": "Confirm this link to finish changing your account email address.",
+	"routes.auth.email.change.confirm.description":
+		"Confirm this link to finish changing your account email address.",
 	"routes.auth.email.change.confirmed.title": "Email Change Confirmed",
-	"routes.auth.email.change.confirmed.description": "Your account email address has been updated.",
+	"routes.auth.email.change.confirmed.description":
+		"Your account email address has been updated.",
 	"routes.auth.email.change.revert.title": "Cancel or Revert Email Change",
-	"routes.auth.email.change.revert.description": "Use this link to cancel a pending email change or revert a recent confirmed change.",
+	"routes.auth.email.change.revert.description":
+		"Use this link to cancel a pending email change or revert a recent confirmed change.",
 	"routes.auth.email.change.reverted.title": "Email Change Cancelled",
-	"routes.auth.email.change.reverted.description": "The email change has been cancelled or reverted.",
+	"routes.auth.email.change.reverted.description":
+		"The email change has been cancelled or reverted.",
 	"common.load.more": "Load More",
 	"media.info.title": "Media",
 	"media.info.description": "Storage and processed images",
@@ -1867,7 +2279,8 @@
 	"common.limit": "Limit",
 	"common.total": "Total",
 	"system.maintenance.title": "Maintenance",
-	"system.maintenance.description": "Manage cache and perform system cleanup actions",
+	"system.maintenance.description":
+		"Manage cache and perform system cleanup actions",
 	"system.maintenance.group.rebuild": "Clear and Rebuild",
 	"system.maintenance.group.remove": "Remove",
 	"system.maintenance.processed.status": "{{count}} stored",
@@ -1882,10 +2295,12 @@
 	"system.mcp.info.title": "MCP",
 	"system.mcp.info.description": "Model Context Protocol tools",
 	"system.mcp.tools.title": "Configured tools",
-	"system.mcp.tools.description": "Tools registered for MCP use. Disabled tools are excluded.",
+	"system.mcp.tools.description":
+		"Tools registered for MCP use. Disabled tools are excluded.",
 	"system.mcp.tools.empty": "No MCP tools configured",
 	"system.agents.info.title": "Agents",
-	"system.agents.info.description": "Agents defined in code, with their tools and routines",
+	"system.agents.info.description":
+		"Agents defined in code, with their tools and routines",
 	"system.agents.empty": "No agents are enabled",
 	"system.agents.sidebar": "Shown in sidebar",
 	"system.agents.routines": "Code routines",
@@ -1895,7 +2310,8 @@
 	"system.info.title": "System",
 	"system.info.description": "Adapters, locales, and runtime configuration",
 	"system.adapters.title": "Adapters",
-	"system.adapters.description": "The configured adapters powering your Lucid instance",
+	"system.adapters.description":
+		"The configured adapters powering your Lucid instance",
 	"common.runtime": "Runtime",
 	"common.database": "Database",
 	"common.kv": "KV",
@@ -1905,14 +2321,17 @@
 	"ai.usage.feature": "Feature",
 	"ai.usage.usage": "Usage",
 	"ai.usage.charts.title": "Usage Charts",
-	"ai.usage.charts.description": "Visualise AI usage, spend, and AI call patterns over time",
+	"ai.usage.charts.description":
+		"Visualise AI usage, spend, and AI call patterns over time",
 	"ai.usage.charts.metric": "Metric",
 	"ai.usage.charts.error": "Unable to load AI usage chart.",
 	"ai.connection.warning.title": "Connect Lucid to enable AI services",
-	"ai.usage.connection.warning.description": "You can still review usage, but generation features require an active Lucid connection.",
+	"ai.usage.connection.warning.description":
+		"You can still review usage, but generation features require an active Lucid connection.",
 	"ai.connection.manage.action": "Manage Connection",
 	"ai.usage.sessions.title": "Usage Sessions",
-	"ai.usage.sessions.description": "Review AI usage grouped by chat or generation session, and who started it",
+	"ai.usage.sessions.description":
+		"Review AI usage grouped by chat or generation session, and who started it",
 	"ai.usage.session": "Session",
 	"ai.usage.session.type": "Session type",
 	"ai.usage.session.types.agent": "Agent chat",
@@ -1944,7 +2363,8 @@
 	"ai.usage.metrics.totalTokens": "Total Tokens",
 	"ai.usage.charts.users.all": "All users",
 	"ai.credits.title": "Credits",
-	"ai.credits.description": "Credits this CMS can spend through its Lucid connection, and when they reset",
+	"ai.credits.description":
+		"Credits this CMS can spend through its Lucid connection, and when they reset",
 	"ai.credits.available": "Available now",
 	"ai.credits.allowance": "Plan allowance",
 	"ai.credits.allowance.none": "No active plan",
@@ -1954,11 +2374,14 @@
 	"ai.credits.granted.hint": "Added by Lucid",
 	"ai.credits.purchased": "Purchased credit",
 	"ai.credits.purchased.hint": "Doesn't expire",
-	"ai.credits.spend.order": "Plan allowance is used first, then granted credit, then purchased credit.",
+	"ai.credits.spend.order":
+		"Plan allowance is used first, then granted credit, then purchased credit.",
 	"ai.credits.left.of": "{{left}} left of {{total}}",
-	"ai.credits.debt": "Your organisation has an unpaid balance, so AI features are paused until it's settled in your Lucid account.",
+	"ai.credits.debt":
+		"Your organisation has an unpaid balance, so AI features are paused until it's settled in your Lucid account.",
 	"ai.credits.connection.cap": "Monthly cap for this CMS",
-	"ai.credits.connection.cap.none": "No cap is set. You can add one to this connection in your Lucid account.",
+	"ai.credits.connection.cap.none":
+		"No cap is set. You can add one to this connection in your Lucid account.",
 	"ai.usage.features.agent.chat": "Agent Chat",
 	"ai.usage.features.agent.compact": "Chat Compaction",
 	"ai.usage.features.agent.title.generate": "Chat Titles",
@@ -1982,7 +2405,8 @@
 	"integrations.scopes.documents.publish-request": "Request Publishing",
 	"integrations.scopes.documents.review": "Review",
 	"integrations.scopes.account.read": "Read",
-	"integrations.scopes.account.read.description": "View your account profile, including your email address.",
+	"integrations.scopes.account.read.description":
+		"View your account profile, including your email address.",
 	"integrations.scopes.media.read": "Read",
 	"integrations.scopes.media.create": "Create",
 	"integrations.scopes.media.update": "Update",
@@ -1992,7 +2416,8 @@
 	"integrations.scopes.redirects.read": "Look Up",
 	"integrations.scopes.requests.read": "Read",
 	"integrations.scopes.users.list": "List",
-	"integrations.scopes.users.list.description": "Find people by name, with their usernames and profile pictures.",
+	"integrations.scopes.users.list.description":
+		"Find people by name, with their usernames and profile pictures.",
 	"integrations.scopes.mcp.access": "Access Tools",
 	"common.comment": "Comment",
 	"common.comments": "Comments",
@@ -2035,22 +2460,30 @@
 	"documents.workflow.assignees": "Assignees",
 	"documents.workflow.assigned.to": "Assigned To",
 	"documents.workflow.update.action": "Update Workflow",
-	"documents.workflow.disabled.unsaved": "Save content changes before updating workflow.",
+	"documents.workflow.disabled.unsaved":
+		"Save content changes before updating workflow.",
 	"documents.workflow.no.stage": "No stage",
 	"toasts.common.workflow.updated.title": "Workflow updated",
-	"toasts.common.workflow.updated.message": "The document workflow has been updated.",
+	"toasts.common.workflow.updated.message":
+		"The document workflow has been updated.",
 	"toasts.publish.current.disabled.title": "Already published",
-	"toasts.publish.current.disabled.message": "{{environment}} is already up to date.",
+	"toasts.publish.current.disabled.message":
+		"{{environment}} is already up to date.",
 	"toasts.publish.permission.disabled.title": "No publish permission",
-	"toasts.publish.permission.disabled.message": "You do not have permission to publish to {{environment}}.",
+	"toasts.publish.permission.disabled.message":
+		"You do not have permission to publish to {{environment}}.",
 	"toasts.publish.unsaved.disabled.title": "Save required",
-	"toasts.publish.unsaved.disabled.message": "Save content changes before publishing to {{environment}}.",
+	"toasts.publish.unsaved.disabled.message":
+		"Save content changes before publishing to {{environment}}.",
 	"toasts.publish.saving.disabled.title": "Publish unavailable",
-	"toasts.publish.saving.disabled.message": "Wait for saving to finish before publishing to {{environment}}.",
+	"toasts.publish.saving.disabled.message":
+		"Wait for saving to finish before publishing to {{environment}}.",
 	"toasts.publish.publishing.disabled.title": "Publish unavailable",
-	"toasts.publish.publishing.disabled.message": "Wait for the current publish to finish before publishing to {{environment}}.",
+	"toasts.publish.publishing.disabled.message":
+		"Wait for the current publish to finish before publishing to {{environment}}.",
 	"toasts.publish.error.disabled.title": "Publish unavailable",
-	"toasts.publish.error.disabled.message": "Fix save errors before publishing to {{environment}}.",
+	"toasts.publish.error.disabled.message":
+		"Fix save errors before publishing to {{environment}}.",
 	"common.finished.at": "Finished At",
 	"common.status.paused": "Paused",
 	"jobs.schedules.last.result": "Last Result",
@@ -2061,24 +2494,31 @@
 	"jobs.schedules.missed": "Missed Run Policy",
 	"jobs.schedules.paused.at": "Paused At",
 	"modals.jobs.schedule.pause.title": "Pause Schedule?",
-	"modals.jobs.schedule.pause.description": "This schedule will stop creating jobs until it is resumed. Jobs already queued will still run.",
+	"modals.jobs.schedule.pause.description":
+		"This schedule will stop creating jobs until it is resumed. Jobs already queued will still run.",
 	"modals.jobs.schedule.pause.confirm": "Pause Schedule",
 	"modals.jobs.schedule.resume.title": "Resume Schedule?",
-	"modals.jobs.schedule.resume.description": "This schedule will create jobs again when it is next due. Runs missed while paused will not be replayed.",
+	"modals.jobs.schedule.resume.description":
+		"This schedule will create jobs again when it is next due. Runs missed while paused will not be replayed.",
 	"modals.jobs.schedule.resume.confirm": "Resume Schedule",
 	"panels.jobs.schedules.details.title": "Schedule Details",
 	"panels.jobs.schedules.runs.title": "Schedule Runs",
 	"panels.jobs.schedules.runs.description": "Jobs created by this schedule.",
 	"panels.email.transactions.title": "Email Transactions",
-	"panels.email.transactions.description": "Delivery events recorded for this email.",
+	"panels.email.transactions.description":
+		"Delivery events recorded for this email.",
 	"empty.states.email.transactions.title": "No Email Transactions",
-	"empty.states.email.transactions.description": "No delivery events have been recorded for this email.",
+	"empty.states.email.transactions.description":
+		"No delivery events have been recorded for this email.",
 	"toasts.jobs.schedule.paused.title": "Schedule paused",
-	"toasts.jobs.schedule.paused.message": "The schedule will not create jobs until it is resumed.",
+	"toasts.jobs.schedule.paused.message":
+		"The schedule will not create jobs until it is resumed.",
 	"toasts.jobs.schedule.resumed.title": "Schedule resumed",
-	"toasts.jobs.schedule.resumed.message": "The schedule will create jobs when it is next due.",
+	"toasts.jobs.schedule.resumed.message":
+		"The schedule will create jobs when it is next due.",
 	"deploys.configured.title": "Configured Deploys",
-	"deploys.configured.description": "Run a deploy now, or turn one off to stop anything starting it",
+	"deploys.configured.description":
+		"Run a deploy now, or turn one off to stop anything starting it",
 	"deploys.runs.title": "Run History",
 	"deploys.runs.description": "Every run, what started it and how it went",
 	"deploys.empty": "No deploys are configured.",
@@ -2135,47 +2575,62 @@
 	"deploys.run": "Deploy",
 	"deploys.run.queue": "Queue Deploy",
 	"deploys.run.label": "Deploy {{name}}",
-	"deploys.run.queue.label": "Queue another {{name}} deploy to start after the current one",
+	"deploys.run.queue.label":
+		"Queue another {{name}} deploy to start after the current one",
 	"deploys.run.cancel": "Cancel Run",
 	"deploys.run.cancel.queued": "Cancel Queued Run",
 	"deploys.run.stop.waiting": "Stop Waiting",
 	"deploys.view.host": "View on Host",
 	"deploys.enable": "Turn On",
 	"deploys.disable": "Turn Off",
-	"deploys.off.hint": "Turned off. Turn it back on from the deploys page to run it.",
+	"deploys.off.hint":
+		"Turned off. Turn it back on from the deploys page to run it.",
 	"toasts.deploys.started.title": "Deploy started",
 	"toasts.deploys.started.message": "The run is being handed to the host.",
 	"toasts.deploys.queued.title": "Deploy queued",
 	"toasts.deploys.queued.message": "It starts once the current run finishes.",
 	"toasts.deploys.enabled.title": "Deploy turned on",
-	"toasts.deploys.enabled.message": "Triggers and its schedule can start it again.",
+	"toasts.deploys.enabled.message":
+		"Triggers and its schedule can start it again.",
 	"toasts.deploys.disabled.title": "Deploy turned off",
-	"toasts.deploys.disabled.message": "Nothing starts it until it's turned back on.",
+	"toasts.deploys.disabled.message":
+		"Nothing starts it until it's turned back on.",
 	"toasts.deploys.run.cancelled.queued.title": "Queued run cancelled",
 	"toasts.deploys.run.cancelled.queued.message": "It won't start.",
 	"toasts.deploys.run.cancelled.host.title": "Run cancelled",
-	"toasts.deploys.run.cancelled.host.message": "The host is stopping the build.",
+	"toasts.deploys.run.cancelled.host.message":
+		"The host is stopping the build.",
 	"toasts.deploys.run.cancelled.waiting.title": "Stopped waiting",
-	"toasts.deploys.run.cancelled.waiting.message": "The host may still finish the build.",
+	"toasts.deploys.run.cancelled.waiting.message":
+		"The host may still finish the build.",
 	"modals.deploys.disable.title": "Turn Off {{name}}?",
-	"modals.deploys.disable.description": "Waiting triggers and any queued run are dropped, and triggers, its schedule and the toolkit can't start it until it's turned back on. A run already with the host carries on.",
+	"modals.deploys.disable.description":
+		"Waiting triggers and any queued run are dropped, and triggers, its schedule and the toolkit can't start it until it's turned back on. A run already with the host carries on.",
 	"modals.deploys.disable.confirm": "Turn Off",
 	"modals.deploys.enable.title": "Turn On {{name}}?",
-	"modals.deploys.enable.description": "Triggers, its schedule and the toolkit can start it again. Changes made while it was off go out with its next run.",
+	"modals.deploys.enable.description":
+		"Triggers, its schedule and the toolkit can start it again. Changes made while it was off go out with its next run.",
 	"modals.deploys.enable.confirm": "Turn On",
 	"modals.deploys.cancel.queued.title": "Cancel Queued Run?",
-	"modals.deploys.cancel.queued.description": "It won't start. Changes it was waiting to deploy go out with the deploy's next run.",
+	"modals.deploys.cancel.queued.description":
+		"It won't start. Changes it was waiting to deploy go out with the deploy's next run.",
 	"modals.deploys.cancel.host.title": "Cancel Run?",
-	"modals.deploys.cancel.host.description": "Lucid asks the host to stop the build, then the deploy's queued run can start.",
+	"modals.deploys.cancel.host.description":
+		"Lucid asks the host to stop the build, then the deploy's queued run can start.",
 	"modals.deploys.cancel.waiting.title": "Stop Waiting for This Run?",
-	"modals.deploys.cancel.waiting.description": "This host can't be stopped from Lucid, so the build may still finish. Lucid stops waiting for it, and the deploy's queued run can start.",
+	"modals.deploys.cancel.waiting.description":
+		"This host can't be stopped from Lucid, so the build may still finish. Lucid stops waiting for it, and the deploy's queued run can start.",
 	"modals.deploys.cancel.keep": "Keep Run",
 	"modals.deploys.run.title": "Deploy {{name}}?",
 	"modals.deploys.run.description": "This starts a new run straight away.",
-	"modals.deploys.run.waits": "A run is already going, so this one starts once it finishes.",
-	"modals.deploys.run.joins": "A run is already going and another is queued behind it. This joins the queued one.",
-	"modals.deploys.run.pending_one": "The 1 change waiting to go out is included.",
-	"modals.deploys.run.pending_other": "The {{count}} changes waiting to go out are included.",
+	"modals.deploys.run.waits":
+		"A run is already going, so this one starts once it finishes.",
+	"modals.deploys.run.joins":
+		"A run is already going and another is queued behind it. This joins the queued one.",
+	"modals.deploys.run.pending_one":
+		"The 1 change waiting to go out is included.",
+	"modals.deploys.run.pending_other":
+		"The {{count}} changes waiting to go out are included.",
 	"common.show_more": "Show more",
 	"common.show_less": "Show less",
 	"common.rename": "Rename",
@@ -2184,10 +2639,13 @@
 	"routes.agent.routines": "Routines",
 	"routes.agent.chat": "Chat",
 	"routes.agent.history": "History",
-	"routes.agent.history.description": "Every chat you can see, including runs started by routines.",
-	"routes.agent.routines.description": "Give the agent recurring work, such as a weekly content review. Choose whether each run starts a new chat or continues in the same one.",
+	"routes.agent.history.description":
+		"Every chat you can see, including runs started by routines.",
+	"routes.agent.routines.description":
+		"Give the agent recurring work, such as a weekly content review. Choose whether each run starts a new chat or continues in the same one.",
 	"routes.agent.memories": "Memories",
-	"routes.agent.memories.description": "Short notes agents follow in every chat and routine. Agents suggest new ones when you tell them something worth remembering, and you check each change before it is saved.",
+	"routes.agent.memories.description":
+		"Short notes agents follow in every chat and routine. Agents suggest new ones when you tell them something worth remembering, and you check each change before it is saved.",
 	"agent.history.subject": "Chats",
 	"agent.history.routine": "Routine",
 	"agent.history.type.chat": "Chat",
@@ -2203,8 +2661,10 @@
 	"agent.tool.status.retried": "Retried",
 	"agent.tool.open": "Open",
 	"agent.tool.open.label": "Open what {{tool}} changed",
-	"agent.tool.retried.description": "A later call to this tool succeeded, so this needs no action.",
-	"agent.tool.output.unavailable": "This saved result cannot be displayed. You can still view its details.",
+	"agent.tool.retried.description":
+		"A later call to this tool succeeded, so this needs no action.",
+	"agent.tool.output.unavailable":
+		"This saved result cannot be displayed. You can still view its details.",
 	"agent.tool.output.none": "This tool did not return anything.",
 	"agent.tool.group.show": "Show {{count}} more",
 	"agent.question.asked": "Asked a question",
@@ -2215,11 +2675,13 @@
 	"agent.home.suggestions": "Choose a suggestion to start a chat",
 	"agent.definitions.load.error": "Could not load agent details. Try again.",
 	"agent.home.empty.title": "No Chats Yet",
-	"agent.home.empty.description": "Ask the agent something to start your first chat.",
+	"agent.home.empty.description":
+		"Ask the agent something to start your first chat.",
 	"agent.history.empty.action": "Start a Chat",
 	"agent.composer.placeholder": "Ask the agent anything…",
 	"agent.composer.placeholder.busy": "Add a follow-up…",
-	"agent.composer.placeholder.unreachable": "Lucid could not be reached. Select Model to try again.",
+	"agent.composer.placeholder.unreachable":
+		"Lucid could not be reached. Select Model to try again.",
 	"agent.composer.placeholder.answer": "Answer the agent…",
 	"agent.composer.label": "Message the agent",
 	"agent.composer.hint.busy": "Enter to queue · ⌘/Ctrl + Enter to steer",
@@ -2241,10 +2703,13 @@
 	"agent.screen.label": "On {{name}}",
 	"agent.screen.sent.from": "Sent from {{name}}",
 	"agent.screen.hint": "The agent knows what you have open.",
-	"agent.screen.hint.document": "The agent can see this document, unsaved changes included.",
-	"agent.screen.hint.document.edit": "The agent can see this document, unsaved changes included. Its edits stay unsaved until you save.",
+	"agent.screen.hint.document":
+		"The agent can see this document, unsaved changes included.",
+	"agent.screen.hint.document.edit":
+		"The agent can see this document, unsaved changes included. Its edits stay unsaved until you save.",
 	"agent.screen.sent.hint": "The agent knew what you had open.",
-	"agent.screen.sent.hint.document": "The agent knew you were editing this document.",
+	"agent.screen.sent.hint.document":
+		"The agent knew you were editing this document.",
 	"agent.builder.changes.title": "Document changes",
 	"agent.builder.changes.count": "{{count}} changes",
 	"agent.builder.changes.count.one": "1 change",
@@ -2284,21 +2749,26 @@
 	"agent.context.label": "Context window {{percent}}% full",
 	"agent.context.title": "Context window",
 	"agent.context.tokens": "{{used}} of {{limit}} tokens used",
-	"agent.context.description": "Older messages are summarised automatically as this fills up. Your full chat stays here.",
+	"agent.context.description":
+		"Older messages are summarised automatically as this fills up. Your full chat stays here.",
 	"agent.context.compacting": "Summarising earlier messages…",
 	"agent.context.compact": "Compact now",
 	"agent.context.compact.cost": "Uses AI credits",
 	"agent.context.compacted": "Context compacted",
-	"agent.context.compacted.description": "Earlier messages were summarised to free up space. They are still here, and the agent can still look them up.",
+	"agent.context.compacted.description":
+		"Earlier messages were summarised to free up space. They are still here, and the agent can still look them up.",
 	"agent.chat.stopped": "You stopped this reply.",
 	"agent.error.title": "The agent hit a problem",
 	"agent.error.usage.action": "View AI Usage",
 	"agent.chat.retrying": "The agent was interrupted. Retrying shortly…",
 	"agent.chat.missing.title": "Chat Not Found",
-	"agent.chat.missing.description": "It may have been deleted, or it belongs to someone else.",
+	"agent.chat.missing.description":
+		"It may have been deleted, or it belongs to someone else.",
 	"agent.chat.history.error": "This chat's messages could not be loaded.",
-	"agent.errors.stream": "The reply was interrupted. It will carry on in the background.",
-	"agent.errors.stream.interrupted": "The connection to the agent closed before it finished.",
+	"agent.errors.stream":
+		"The reply was interrupted. It will carry on in the background.",
+	"agent.errors.stream.interrupted":
+		"The connection to the agent closed before it finished.",
 	"agent.web.sources.count": "Sources ({{count}})",
 	"agent.web.sources.none": "No sources found.",
 	"agent.file.read.range": "Characters {{start}} to {{end}} of {{total}}",
@@ -2313,7 +2783,8 @@
 	"agent.chat.details.usage": "Usage",
 	"agent.chat.details.usage.view": "View AI Usage",
 	"agent.chat.details.sources": "Sources",
-	"agent.chat.details.sources.none": "Pages the agent finds or reads on the web appear here.",
+	"agent.chat.details.sources.none":
+		"Pages the agent finds or reads on the web appear here.",
 	"agent.chat.details.unavailable": "The chat details could not be loaded.",
 	"agent.tool.input": "Input",
 	"agent.tool.output": "Output",
@@ -2337,7 +2808,8 @@
 	"agent.subagent.count.one": "1 sub-agent",
 	"agent.subagent.from": "From {{agent}}",
 	"agent.subagent.confirmation": "Needs confirmation",
-	"agent.subagent.composer.finished": "This sub-agent has finished. Follow up in the chat that started it.",
+	"agent.subagent.composer.finished":
+		"This sub-agent has finished. Follow up in the chat that started it.",
 	"agent.subagent.composer.parent": "Open that chat",
 	"agent.subagent.confirmations.label": "{{agent}} needs confirmation",
 	"agent.routine.run": "Routine run",
@@ -2356,10 +2828,13 @@
 	"agent.routine.schedule.enabled": "Run on a schedule",
 	"agent.routine.schedule.enabled.description": "Start a run at set times.",
 	"agent.routine.schedule.none": "No schedule",
-	"agent.routine.schedule.none.description": "Runs start only from content events or Run Now.",
-	"agent.routine.trigger.required": "Choose a schedule or add an event so the routine can run.",
+	"agent.routine.schedule.none.description":
+		"Runs start only from content events or Run Now.",
+	"agent.routine.trigger.required":
+		"Choose a schedule or add an event so the routine can run.",
 	"agent.routine.events.title": "Content events",
-	"agent.routine.events.description": "Start a run when content changes. Changes made close together share one run, and changes made by routines never start one.",
+	"agent.routine.events.description":
+		"Start a run when content changes. Changes made close together share one run, and changes made by routines never start one.",
 	"agent.routine.events.add": "Add Event",
 	"agent.routine.events.remove": "Remove event",
 	"agent.routine.event.label": "Event",
@@ -2381,14 +2856,19 @@
 	"agent.routine.event.media.updated": "Media updated",
 	"agent.routine.conversation.new": "New chat each run",
 	"agent.routine.conversation.reuse": "Continue in the same chat",
-	"agent.routine.conversation.new.description": "Each run starts a new chat with the previous run’s summary.",
-	"agent.routine.conversation.reuse.description": "Continue in the routine’s latest chat, or start one on the first run. Instructions are only repeated when they change, and older history is summarised when needed.",
+	"agent.routine.conversation.new.description":
+		"Each run starts a new chat with the previous run’s summary.",
+	"agent.routine.conversation.reuse.description":
+		"Continue in the routine’s latest chat, or start one on the first run. Instructions are only repeated when they change, and older history is summarised when needed.",
 	"agent.routine.task.label": "What should the agent do?",
-	"agent.routine.instructions.placeholder": "For example: Each week, suggest three new blog posts our readers would enjoy, with a short outline and sources for each.",
-	"agent.routine.instructions.description": "Write it as you would for a colleague, and say what a good result looks like. Each run replies in a chat with the result.",
+	"agent.routine.instructions.placeholder":
+		"For example: Each week, suggest three new blog posts our readers would enjoy, with a short outline and sources for each.",
+	"agent.routine.instructions.description":
+		"Write it as you would for a colleague, and say what a good result looks like. Each run replies in a chat with the result.",
 	"agent.routine.tab.task": "Task",
 	"agent.routine.active": "Active",
-	"agent.routine.active.description": "Runs on its schedule and content events.",
+	"agent.routine.active.description":
+		"Runs on its schedule and content events.",
 	"agent.routine.paused": "Paused",
 	"agent.routine.paused.description": "Only runs when you start it.",
 	"agent.routine.pause": "Pause",
@@ -2402,7 +2882,8 @@
 	"agent.routine.run.now": "Run Now",
 	"agent.routine.runs.view": "View Runs",
 	"agent.routine.runs.empty.title": "No Runs Yet",
-	"agent.routine.runs.empty.description": "Runs appear here when the schedule or a content event starts one, or when you choose Run Now.",
+	"agent.routine.runs.empty.description":
+		"Runs appear here when the schedule or a content event starts one, or when you choose Run Now.",
 	"agent.routine.run.no.summary": "No summary yet",
 	"agent.routine.run.summary": "Summary",
 	"agent.routine.run.credits.label": "Credits",
@@ -2414,18 +2895,22 @@
 	"agent.memory.content.count": "{{count}} of {{max}} characters",
 	"agent.memory.scope": "Applies To",
 	"agent.memory.scope.personal": "Only Me",
-	"agent.memory.scope.personal.description": "Agents follow it when they work for you.",
+	"agent.memory.scope.personal.description":
+		"Agents follow it when they work for you.",
 	"agent.memory.scope.shared": "Everyone",
-	"agent.memory.scope.shared.description": "Agents follow it for everyone on this site.",
+	"agent.memory.scope.shared.description":
+		"Agents follow it for everyone on this site.",
 	"agent.memory.updated.by": "Updated By",
 	"agent.memory.review.replaces": "Replaces these memories",
 	"agent.memory.review.replaces.one": "Replaces this memory",
 	"agent.memories.count": "{{count}} of {{limit}}",
 	"agent.memories.personal.title": "Your Memories",
-	"agent.memories.personal.description": "Only you can see these. Agents follow them when they work for you.",
+	"agent.memories.personal.description":
+		"Only you can see these. Agents follow them when they work for you.",
 	"agent.memories.personal.empty": "No personal memories have been saved yet.",
 	"agent.memories.shared.title": "Shared Memories",
-	"agent.memories.shared.description": "Agents follow these for everyone on this site.",
+	"agent.memories.shared.description":
+		"Agents follow these for everyone on this site.",
 	"agent.memories.shared.empty": "No shared memories have been saved yet.",
 	"agent.memories.disabled": "Memories are turned off for this site.",
 	"agent.schedule.repeat": "Repeat",
@@ -2441,52 +2926,70 @@
 	"agent.schedule.describe.daily": "Every day at {{time}}",
 	"agent.schedule.describe.weekdays": "Every weekday at {{time}}",
 	"agent.schedule.describe.weekly": "Every {{day}} at {{time}}",
-	"agent.schedule.summary": "{{schedule}} ({{timezone}}). If the last run is still going when the next is due, that time is skipped.",
+	"agent.schedule.summary":
+		"{{schedule}} ({{timezone}}). If the last run is still going when the next is due, that time is skipped.",
 	"modals.agent.conversation.rename.title": "Rename Chat",
 	"modals.agent.conversation.rename.generate": "Generate chat title",
-	"modals.agent.conversation.rename.generate.tooltip": "Generate a title from this chat",
+	"modals.agent.conversation.rename.generate.tooltip":
+		"Generate a title from this chat",
 	"modals.agent.conversation.rename.review.label": "AI draft",
 	"modals.agent.conversation.branch.title": "Branch This Chat?",
-	"modals.agent.conversation.branch.description": "This starts a new chat of your own with a copy of the conversation up to this reply. The original chat stays as it is.",
+	"modals.agent.conversation.branch.description":
+		"This starts a new chat of your own with a copy of the conversation up to this reply. The original chat stays as it is.",
 	"modals.agent.conversation.delete.title": "Delete This Chat?",
-	"modals.agent.conversation.delete.description": "The chat and its history will be deleted. If the agent is still working on it, it stops.",
+	"modals.agent.conversation.delete.description":
+		"The chat and its history will be deleted. If the agent is still working on it, it stops.",
 	"modals.agent.routine.delete.title": "Delete This Routine?",
-	"modals.agent.routine.delete.description": "The routine stops running. Chats from its past runs are kept.",
+	"modals.agent.routine.delete.description":
+		"The routine stops running. Chats from its past runs are kept.",
 	"modals.agent.routine.run.title": "Run This Routine Now?",
-	"modals.agent.routine.run.description": "This starts a new run using the routine's current instructions and tool confirmation settings.",
+	"modals.agent.routine.run.description":
+		"This starts a new run using the routine's current instructions and tool confirmation settings.",
 	"modals.agent.memory.create.title": "New Memory",
 	"modals.agent.memory.edit.title": "Edit Memory",
 	"modals.agent.memory.delete.title": "Delete This Memory?",
-	"modals.agent.memory.delete.description": "Agents stop following it from their next reply. This can't be undone.",
+	"modals.agent.memory.delete.description":
+		"Agents stop following it from their next reply. This can't be undone.",
 	"modals.agent.memories.delete.title": "Delete These Memories?",
-	"modals.agent.memories.delete.description": "Agents stop following the selected memories from their next reply. This can't be undone.",
+	"modals.agent.memories.delete.description":
+		"Agents stop following the selected memories from their next reply. This can't be undone.",
 	"panels.agent.routine.create.title": "New Routine",
 	"panels.agent.routine.update.title": "Edit Routine",
 	"panels.agent.routine.view.title": "Routine Details",
-	"panels.agent.routine.description": "Give the agent a task to run on a schedule or when content changes. Each run replies in a chat with the result. Admins can see and pause your routines.",
-	"panels.agent.routine.oversight.description": "You can pause, resume or delete this routine, but not change it, run it or see its chats.",
-	"panels.agent.routine.code.description": "This routine is defined in code. You can pause or resume it here, but not change it.",
+	"panels.agent.routine.description":
+		"Give the agent a task to run on a schedule or when content changes. Each run replies in a chat with the result. Admins can see and pause your routines.",
+	"panels.agent.routine.oversight.description":
+		"You can pause, resume or delete this routine, but not change it, run it or see its chats.",
+	"panels.agent.routine.code.description":
+		"This routine is defined in code. You can pause or resume it here, but not change it.",
 	"panels.agent.routine.runs.title": "Routine Runs",
-	"panels.agent.routine.runs.description": "Select a run to see its instructions and result.",
+	"panels.agent.routine.runs.description":
+		"Select a run to see its instructions and result.",
 	"toasts.agent.conversation.renamed.title": "Chat renamed",
 	"toasts.agent.conversation.renamed.message": "The new name is saved.",
 	"toasts.agent.conversation.deleted.title": "Chat deleted",
-	"toasts.agent.conversation.deleted.message": "The chat and its history have been deleted.",
+	"toasts.agent.conversation.deleted.message":
+		"The chat and its history have been deleted.",
 	"toasts.agent.routine.created.title": "Routine created",
 	"toasts.agent.routine.created.message": "It will run on its schedule.",
-	"toasts.agent.routine.created.paused.message": "It is paused, so it only runs when you start it.",
+	"toasts.agent.routine.created.paused.message":
+		"It is paused, so it only runs when you start it.",
 	"toasts.agent.routine.updated.title": "Routine updated",
-	"toasts.agent.routine.updated.message": "Your changes apply from the next run.",
+	"toasts.agent.routine.updated.message":
+		"Your changes apply from the next run.",
 	"toasts.agent.routine.paused.title": "Routine paused",
 	"toasts.agent.routine.paused.message": "It will not run until you resume it.",
 	"toasts.agent.routine.resumed.title": "Routine resumed",
-	"toasts.agent.routine.resumed.message": "It will run at its next scheduled time.",
+	"toasts.agent.routine.resumed.message":
+		"It will run at its next scheduled time.",
 	"toasts.agent.routine.deleted.title": "Routine deleted",
 	"toasts.agent.routine.deleted.message": "Chats from its past runs are kept.",
 	"toasts.agent.memory.created.title": "Memory saved",
-	"toasts.agent.memory.created.message": "Agents follow it from their next reply.",
+	"toasts.agent.memory.created.message":
+		"Agents follow it from their next reply.",
 	"toasts.agent.memory.updated.title": "Memory updated",
-	"toasts.agent.memory.updated.message": "Agents follow the new version from their next reply.",
+	"toasts.agent.memory.updated.message":
+		"Agents follow the new version from their next reply.",
 	"toasts.agent.memory.deleted.title": "Memory deleted",
 	"toasts.agent.memories.deleted.title": "Memories deleted",
 	"toasts.agent.memory.deleted.message": "Agents no longer follow it.",
@@ -2506,12 +3009,16 @@
 	"agent.confirmation.mode.label": "Tool confirmation",
 	"agent.confirmation.mode.hint": "Confirmation policy for the next run",
 	"agent.confirmation.mode.confirm-all": "Ask for every tool",
-	"agent.confirmation.mode.confirm-all.description": "Confirm each tool call before it runs.",
+	"agent.confirmation.mode.confirm-all.description":
+		"Confirm each tool call before it runs.",
 	"agent.confirmation.mode.tool-defaults": "Use tool defaults",
-	"agent.confirmation.mode.tool-defaults.description": "Ask only when the tool needs confirmation.",
+	"agent.confirmation.mode.tool-defaults.description":
+		"Ask only when the tool needs confirmation.",
 	"agent.confirmation.mode.automatic": "Run automatically",
-	"agent.confirmation.mode.automatic.description": "Run tools without asking first.",
-	"agent.confirmation.waiting.step": "Waiting for your confirmation · {{current}} of {{total}}",
+	"agent.confirmation.mode.automatic.description":
+		"Run tools without asking first.",
+	"agent.confirmation.waiting.step":
+		"Waiting for your confirmation · {{current}} of {{total}}",
 	"agent.confirmation.confirm": "Confirm",
 	"agent.confirmation.deny": "Deny",
 	"agent.confirmation.confirmed": "Confirmed",
@@ -2527,7 +3034,8 @@
 	"agent.routine.confirmations.option.run": "Don't ask",
 	"agent.routine.confirmations.open": "Manage routine tool confirmations",
 	"agent.routine.confirmations.unavailable.title": "Unavailable tools",
-	"agent.routine.confirmations.unavailable.description": "This routine can no longer use these tools. Remove them to save.",
+	"agent.routine.confirmations.unavailable.description":
+		"This routine can no longer use these tools. Remove them to save.",
 	"agent.models.label": "Model",
 	"agent.models.effort": "Reasoning",
 	"agent.models.effort.minimal": "Minimal",
@@ -2539,18 +3047,28 @@
 	"agent.models.default.plain": "Agent default",
 	"agent.models.routine.description": "Used for every run of this routine.",
 	"agent.models.unavailable": "Models could not be loaded.",
-	"agent.models.unavailable.connection": "Connect this CMS to Lucid to choose a model. The saved model is kept.",
-	"agent.models.unavailable.organisation": "Your Lucid organisation has turned the agent off. The saved model is kept.",
-	"agent.models.removed": "This model is no longer offered, so the next reply uses the default.",
+	"agent.models.unavailable.connection":
+		"Connect this CMS to Lucid to choose a model. The saved model is kept.",
+	"agent.models.unavailable.organisation":
+		"Your Lucid organisation has turned the agent off. The saved model is kept.",
+	"agent.models.removed":
+		"This model is no longer offered, so the next reply uses the default.",
 	"agent.unavailable.no-connection.title": "Connect to Lucid to Use the Agent",
-	"agent.unavailable.no-connection.message": "Your chats and routines are still here. Connect this CMS to Lucid to send messages and run routines.",
-	"agent.unavailable.connection-revoked.title": "The Lucid Connection Was Revoked",
-	"agent.unavailable.connection-revoked.message": "Your chats and routines are still here. Reconnect this CMS to Lucid to send messages and run routines.",
-	"agent.unavailable.organisation-disabled.title": "Your Organisation Has Turned the Agent Off",
-	"agent.unavailable.organisation-disabled.message": "Your chats and routines are still here. An admin of your Lucid organisation can turn the agent back on. If they just did, verify the connection in system settings.",
+	"agent.unavailable.no-connection.message":
+		"Your chats and routines are still here. Connect this CMS to Lucid to send messages and run routines.",
+	"agent.unavailable.connection-revoked.title":
+		"The Lucid Connection Was Revoked",
+	"agent.unavailable.connection-revoked.message":
+		"Your chats and routines are still here. Reconnect this CMS to Lucid to send messages and run routines.",
+	"agent.unavailable.organisation-disabled.title":
+		"Your Organisation Has Turned the Agent Off",
+	"agent.unavailable.organisation-disabled.message":
+		"Your chats and routines are still here. An admin of your Lucid organisation can turn the agent back on. If they just did, verify the connection in system settings.",
 	"agent.unavailable.action": "Open System Settings",
-	"agent.routine.status.unavailable": "Paused until this CMS is connected to Lucid",
-	"agent.routine.status.organisation-disabled": "Paused while your Lucid organisation has the agent turned off",
+	"agent.routine.status.unavailable":
+		"Paused until this CMS is connected to Lucid",
+	"agent.routine.status.organisation-disabled":
+		"Paused while your Lucid organisation has the agent turned off",
 	"agent.interaction.details.show": "Show details",
 	"agent.interaction.details.hide": "Hide details",
 	"agent.confirmation.waiting": "Waiting for your confirmation…",
@@ -2585,16 +3103,19 @@
 	"agent.references.kind.video": "Video",
 	"agent.references.kind.text": "Text file",
 	"agent.references.kind.file": "File",
-	"agent.references.unsupported": "This agent does not accept one or more of these attachment types. Remove them or choose another agent.",
+	"agent.references.unsupported":
+		"This agent does not accept one or more of these attachment types. Remove them or choose another agent.",
 	"agent.references.attached": "Attachments",
 	"agent.references.media": "Media",
 	"agent.references.documents": "Documents and requests",
 	"agent.references.pinned": "Pinned version",
 	"agent.references.unlink": "Remove {{label}} from this chat",
 	"agent.references.unlink.confirm": "Select again to remove {{label}}",
-	"agent.references.managed": "{{label}} is managed by the tool that added it, so it can't be removed",
+	"agent.references.managed":
+		"{{label}} is managed by the tool that added it, so it can't be removed",
 	"agent.references.readable": "The agent can open this",
-	"agent.references.not.readable": "Reference only. This agent has no tool that can open it.",
+	"agent.references.not.readable":
+		"Reference only. This agent has no tool that can open it.",
 	"agent.references.source.message": "Attached to a message",
 	"agent.references.source.tool": "Added by {{tool}}",
 	"agent.references.source.managed": "Managed by {{tool}}",
@@ -2606,26 +3127,33 @@
 	"agent.preview.attach": "Attach {{name}} to your message",
 	"agent.preview.detach": "Remove {{name}} from your message",
 	"agent.preview.copy.link": "Copy link to {{name}}",
-	"agent.preview.copy.link.private": "Copy link to {{name}}. Only people signed in to Lucid with access can open it.",
+	"agent.preview.copy.link.private":
+		"Copy link to {{name}}. Only people signed in to Lucid with access can open it.",
 	"agent.preview.download": "Download {{name}}",
 	"agent.capabilities.media": "Can open attached files",
 	"agent.capabilities.media.description": "Supports {{kinds}}.",
 	"agent.capabilities.media.none": "Cannot open attached files",
-	"agent.capabilities.media.none.description": "Attachments are kept as references only.",
+	"agent.capabilities.media.none.description":
+		"Attachments are kept as references only.",
 	"agent.capabilities.web.both": "Can search the web and read webpages",
 	"agent.capabilities.web.search": "Can search the web",
 	"agent.capabilities.web.read": "Can read webpages",
 	"agent.capabilities.web.description": "Looks things up on public websites.",
 	"agent.capabilities.web.none": "Cannot use the web",
-	"agent.capabilities.web.none.description": "Works only with your CMS and this chat.",
+	"agent.capabilities.web.none.description":
+		"Works only with your CMS and this chat.",
 	"agent.capabilities.image": "Can generate images",
-	"agent.capabilities.image.description": "Creates or edits images with Lucid AI when you ask, saving them to your media or the media library. Uses credits.",
+	"agent.capabilities.image.description":
+		"Creates or edits images with Lucid AI when you ask, saving them to your media or the media library. Uses credits.",
 	"agent.capabilities.image.none": "Cannot generate images",
-	"agent.capabilities.image.none.description": "Image generation is off for this agent, or you don't have permission for it.",
+	"agent.capabilities.image.none.description":
+		"Image generation is off for this agent, or you don't have permission for it.",
 	"agent.capabilities.audio": "Can generate audio",
-	"agent.capabilities.audio.description": "Turns scripts into spoken audio with Lucid AI when you ask, saving it to your media or the media library. Uses credits.",
+	"agent.capabilities.audio.description":
+		"Turns scripts into spoken audio with Lucid AI when you ask, saving it to your media or the media library. Uses credits.",
 	"agent.capabilities.audio.none": "Cannot generate audio",
-	"agent.capabilities.audio.none.description": "Audio generation is off for this agent, or you don't have permission for it.",
+	"agent.capabilities.audio.none.description":
+		"Audio generation is off for this agent, or you don't have permission for it.",
 	"agent.image.settings.guidance.none": "No preset",
 	"agent.image.settings.editing": "Editing into a new image",
 	"agent.image.settings.alt": "Alt text",
@@ -2643,7 +3171,8 @@
 	"agent.tool.group.pending": "{{count}} waiting",
 	"requests.title": "Requests",
 	"requests.title.label": "Request name",
-	"requests.locked.creator": "You no longer have permission to change this request. You can still comment on it or close it.",
+	"requests.locked.creator":
+		"You no longer have permission to change this request. You can still comment on it or close it.",
 	"requests.request": "Request",
 	"requests.open": "Open Request",
 	"requests.view": "View Request",
@@ -2668,14 +3197,19 @@
 	"requests.type": "Type",
 	"requests.type.publish": "Publish",
 	"requests.type.create": "Create",
-	"requests.type.create.tooltip": "Requests a new document. It is only created once the request is approved and completed.",
+	"requests.type.create.tooltip":
+		"Requests a new document. It is only created once the request is approved and completed.",
 	"requests.type.update": "Update",
-	"requests.type.update.tooltip": "Proposes changes to documents. Latest changes once the request is approved and completed.",
-	"requests.type.publish.tooltip": "Publishes existing documents to environments once approved.",
+	"requests.type.update.tooltip":
+		"Proposes changes to documents. Latest changes once the request is approved and completed.",
+	"requests.type.publish.tooltip":
+		"Publishes existing documents to environments once approved.",
 	"requests.type.unpublish": "Unpublish",
-	"requests.type.unpublish.tooltip": "Removes documents from environments once approved. Latest is kept.",
+	"requests.type.unpublish.tooltip":
+		"Removes documents from environments once approved. Latest is kept.",
 	"requests.type.delete": "Delete",
-	"requests.type.delete.tooltip": "Moves documents to the bin once approved, removing them from latest and every environment.",
+	"requests.type.delete.tooltip":
+		"Moves documents to the bin once approved, removing them from latest and every environment.",
 	"requests.meta.completed": "Completed",
 	"requests.reviewers": "Reviewers",
 	"requests.schedule.title": "Schedule Request",
@@ -2683,42 +3217,55 @@
 	"requests.schedule.none": "Not scheduled",
 	"requests.schedule.remove": "Remove Schedule",
 	"requests.approve.title": "Approve Request",
-	"requests.approve.description.scheduled": "Approve every document and its selected targets. They will be completed together at the scheduled time. Changes to documents, content or targets require another approval.",
+	"requests.approve.description.scheduled":
+		"Approve every document and its selected targets. They will be completed together at the scheduled time. Changes to documents, content or targets require another approval.",
 	"requests.approve.comment": "Comment",
 	"requests.approve.comment.placeholder": "Anything the team should know?",
 	"requests.complete.now": "Complete Now",
 	"requests.complete.now.title": "Complete Request",
 	"requests.complete.now.description": "Apply the approved changes now.",
-	"requests.complete.now.description.scheduled": "Apply the approved changes now and cancel its schedule.",
+	"requests.complete.now.description.scheduled":
+		"Apply the approved changes now and cancel its schedule.",
 	"requests.completing": "Completing",
 	"requests.close.title": "Close Request",
-	"requests.close.description": "Nothing changes. You can reopen the request later.",
+	"requests.close.description":
+		"Nothing changes. You can reopen the request later.",
 	"requests.reopen": "Reopen Request",
-	"requests.blocker.collection.unavailable": "This collection no longer exists. Close the request.",
+	"requests.blocker.collection.unavailable":
+		"This collection no longer exists. Close the request.",
 	"requests.blocker.collection.unavailable.title": "Collection Unavailable",
-	"requests.blocker.migration.required": "Its collection needs a migration first.",
+	"requests.blocker.migration.required":
+		"Its collection needs a migration first.",
 	"requests.blocker.migration.required.title": "Migration Required",
 	"requests.blocker.collection.locked": "Its collection is locked.",
 	"requests.blocker.collection.locked.title": "Collection Locked",
-	"requests.blocker.document.deleted": "This document has been deleted. Restore it or close the request.",
+	"requests.blocker.document.deleted":
+		"This document has been deleted. Restore it or close the request.",
 	"requests.blocker.document.deleted.title": "Document Deleted",
-	"requests.blocker.document.permanently.deleted": "This document has been permanently deleted and can no longer be restored.",
-	"requests.blocker.document.permanently.deleted.title": "Document Permanently Deleted",
+	"requests.blocker.document.permanently.deleted":
+		"This document has been permanently deleted and can no longer be restored.",
+	"requests.blocker.document.permanently.deleted.title":
+		"Document Permanently Deleted",
 	"requests.blocker.source.missing": "There's no content in its source.",
 	"requests.blocker.source.missing.title": "Content Missing",
 	"requests.blocker.no.targets": "Choose where to publish it.",
 	"requests.blocker.no.targets.title": "No Targets",
 	"requests.blocker.target.unavailable": "It can't be published to {{target}}.",
 	"requests.blocker.target.unavailable.title": "{{target}} Unavailable",
-	"requests.blocker.workflow": "Its workflow stage doesn't allow publishing to {{target}}.",
+	"requests.blocker.workflow":
+		"Its workflow stage doesn't allow publishing to {{target}}.",
 	"requests.blocker.workflow.title": "Workflow Blocks {{target}}",
-	"requests.blocker.workflow.create": "Its workflow stage doesn't allow the document to be created yet.",
+	"requests.blocker.workflow.create":
+		"Its workflow stage doesn't allow the document to be created yet.",
 	"requests.blocker.workflow.create.title": "Workflow Blocks Creation",
-	"requests.blocker.workflow.update": "Its workflow stage doesn't allow the changes into latest yet.",
+	"requests.blocker.workflow.update":
+		"Its workflow stage doesn't allow the changes into latest yet.",
 	"requests.blocker.workflow.update.title": "Workflow Blocks Changes",
-	"requests.blocker.prerequisite": "{{required}} must have this content before {{target}}. Add {{required}} to the request.",
+	"requests.blocker.prerequisite":
+		"{{required}} must have this content before {{target}}. Add {{required}} to the request.",
 	"requests.blocker.prerequisite.title": "{{required}} Needed First",
-	"requests.blocker.scheduling.unavailable": "Scheduling is not available for this document.",
+	"requests.blocker.scheduling.unavailable":
+		"Scheduling is not available for this document.",
 	"requests.blocker.scheduling.unavailable.title": "Scheduling Unavailable",
 	"requests.blocker.comments.open.title": "Comments to Resolve",
 	"requests.source": "Content source",
@@ -2728,8 +3275,10 @@
 	"requests.targets.update": "Updates",
 	"requests.targets.unpublish": "Unpublish From",
 	"requests.targets.delete": "Removes",
-	"requests.targets.delete.description": "Latest and every environment. The document moves to the bin, where it can be restored.",
-	"requests.targets.change.description": "This request is approved. Changing where it's published means it needs approving again.",
+	"requests.targets.delete.description":
+		"Latest and every environment. The document moves to the bin, where it can be restored.",
+	"requests.targets.change.description":
+		"This request is approved. Changing where it's published means it needs approving again.",
 	"requests.target.latest": "Latest",
 	"requests.target.proposal": "Proposal",
 	"requests.document.none": "Not in any open request.",
@@ -2740,28 +3289,37 @@
 	"requests.activity.filter.acknowledgements": "Changes acknowledged",
 	"requests.activity.filter.reviewers": "Reviewers added or removed",
 	"requests.activity.filter.schedule": "Schedule changes",
-	"requests.activity.filter.publishes": "Publishes and unpublishes outside this request",
+	"requests.activity.filter.publishes":
+		"Publishes and unpublishes outside this request",
 	"requests.activity.filter.edits": "Content edits",
 	"requests.activity.filter.workflow": "Workflow stage changes",
 	"requests.activity.filtered.empty": "No activity matches the filters.",
 	"requests.activity.system": "Lucid",
 	"requests.activity.approved": "{{name}} approved this request",
-	"requests.activity.dismissed": "Approval dismissed because the content changed",
+	"requests.activity.dismissed":
+		"Approval dismissed because the content changed",
 	"requests.activity.scheduled": "{{name}} scheduled it for",
 	"requests.activity.unscheduled": "{{name}} removed the schedule",
 	"requests.activity.completed": "{{name}} completed this",
 	"requests.activity.failed": "Request failed: {{message}}",
 	"requests.activity.closed": "{{name}} closed this request",
 	"requests.activity.reopened": "{{name}} reopened this request",
-	"requests.activity.target.published.direct": "{{name}} published to {{target}} directly, outside this request.",
-	"requests.activity.target.published.request": "{{name}} published to {{target}} with another request.",
-	"requests.activity.target.latest.direct": "{{name}} edited the latest version outside this request.",
-	"requests.activity.target.latest.request": "{{name}} changed the latest version with another request.",
-	"requests.activity.target.unpublished.direct": "{{name}} unpublished from {{target}} directly, outside this request.",
-	"requests.activity.target.unpublished.request": "{{name}} unpublished from {{target}} with another request.",
+	"requests.activity.target.published.direct":
+		"{{name}} published to {{target}} directly, outside this request.",
+	"requests.activity.target.published.request":
+		"{{name}} published to {{target}} with another request.",
+	"requests.activity.target.latest.direct":
+		"{{name}} edited the latest version outside this request.",
+	"requests.activity.target.latest.request":
+		"{{name}} changed the latest version with another request.",
+	"requests.activity.target.unpublished.direct":
+		"{{name}} unpublished from {{target}} directly, outside this request.",
+	"requests.activity.target.unpublished.request":
+		"{{name}} unpublished from {{target}} with another request.",
 	"requests.activity.target.added": "{{name}} added {{target}}",
 	"requests.activity.target.removed": "{{name}} removed {{target}}",
-	"requests.activity.workflow.updated": "{{name}} moved the workflow stage to {{stage}}",
+	"requests.activity.workflow.updated":
+		"{{name}} moved the workflow stage to {{stage}}",
 	"requests.activity.proposal.edited": "{{name}} edited the {{document}}",
 	"requests.activity.proposal": "proposal",
 	"requests.comment.resolution": "Comment Status",
@@ -2774,60 +3332,81 @@
 	"requests.checks.document.none": "Nothing to check for this document.",
 	"requests.readiness.document.ready": "Ready to complete.",
 	"requests.readiness.document.blocked_one": "1 check needs attention.",
-	"requests.readiness.document.blocked_other": "{{count}} checks need attention.",
+	"requests.readiness.document.blocked_other":
+		"{{count}} checks need attention.",
 	"requests.readiness.comments.clear.title": "No Comments to Resolve",
-	"requests.readiness.comments.clear": "All comments have been resolved or closed.",
+	"requests.readiness.comments.clear":
+		"All comments have been resolved or closed.",
 	"requests.readiness.comments.open.title_one": "1 Comment to Resolve",
-	"requests.readiness.comments.open.title_other": "{{count}} Comments to Resolve",
-	"requests.readiness.comments.open": "Resolve or close every comment before approving.",
-	"requests.activity.target.acknowledged": "{{name}} acknowledged the changes on {{target}}",
-	"requests.activity.target.unacknowledged": "{{name}} withdrew their acknowledgement of the changes on {{target}}",
+	"requests.readiness.comments.open.title_other":
+		"{{count}} Comments to Resolve",
+	"requests.readiness.comments.open":
+		"Resolve or close every comment before approving.",
+	"requests.activity.target.acknowledged":
+		"{{name}} acknowledged the changes on {{target}}",
+	"requests.activity.target.unacknowledged":
+		"{{name}} withdrew their acknowledgement of the changes on {{target}}",
 	"requests.activity.edited": "(edited)",
 	"requests.comment.placeholder": "Leave a comment",
 	"requests.comment.submit": "Comment",
 	"requests.content.missing.title": "This Document Isn't in the Request",
-	"requests.content.missing.description": "It may have been removed from the request, or its content is no longer available.",
+	"requests.content.missing.description":
+		"It may have been removed from the request, or its content is no longer available.",
 	"requests.content.missing.back": "Back to Request",
 	"requests.comment.reply": "Reply",
 	"requests.comment.reply.placeholder": "Leave a reply",
 	"toasts.requests.approved.title": "Request approved",
 	"toasts.requests.approved.message": "It's ready to go out.",
 	"toasts.requests.queued.title": "Request queued",
-	"toasts.requests.queued.message": "The approved content is queued. You can follow its progress on the request page.",
+	"toasts.requests.queued.message":
+		"The approved content is queued. You can follow its progress on the request page.",
 	"requests.publishing.title": "Completing Request",
-	"requests.publishing.description": "Applying the approved content to each target below.",
+	"requests.publishing.description":
+		"Applying the approved content to each target below.",
 	"requests.publishing.queued.title": "Request Queued",
-	"requests.publishing.queued.description": "Waiting to start. The approved content will go to each target below.",
+	"requests.publishing.queued.description":
+		"Waiting to start. The approved content will go to each target below.",
 	"requests.publishing.documents_one": "1 document",
 	"requests.publishing.documents_other": "{{count}} documents",
 	"toasts.requests.closed.title": "Request closed",
 	"toasts.requests.closed.message": "Nothing was changed.",
 	"toasts.requests.reopened.title": "Request reopened",
-	"toasts.requests.reopened.message": "It needs approving again before it goes out.",
-	"requests.single.description": "Review and complete the documents in this request together.",
-	"requests.description": "Review and schedule document changes together, from publishing and unpublishing to creating and deleting documents.",
+	"toasts.requests.reopened.message":
+		"It needs approving again before it goes out.",
+	"requests.single.description":
+		"Review and complete the documents in this request together.",
+	"requests.description":
+		"Review and schedule document changes together, from publishing and unpublishing to creating and deleting documents.",
 	"requests.create": "New Request",
-	"requests.create.publish.description": "Group documents from any collection to review, schedule and publish together.",
-	"requests.empty.description": "Requests appear here when documents are sent for review, whether to publish, unpublish, create or delete them.",
+	"requests.create.publish.description":
+		"Group documents from any collection to review, schedule and publish together.",
+	"requests.empty.description":
+		"Requests appear here when documents are sent for review, whether to publish, unpublish, create or delete them.",
 	"requests.approve": "Approve",
 	"requests.approve.and.complete": "Approve & Complete",
 	"requests.approve.and.complete.title": "Approve & Complete",
 	"requests.close": "Close Request",
-	"requests.schedule.description": "Once approved, the request completes at this time. If it's approved later than this, it completes as soon as it's approved.",
+	"requests.schedule.description":
+		"Once approved, the request completes at this time. If it's approved later than this, it completes as soon as it's approved.",
 	"requests.schedule.future": "Choose a time in the future.",
-	"requests.approve.description": "Approve every document and its selected targets. Changes to documents, content or targets require another approval.",
-	"requests.approve.description.partial": "Add your approval of every document and its selected targets. This is approval {{count}} of {{required}}. Changes to documents, content or targets dismiss every approval.",
+	"requests.approve.description":
+		"Approve every document and its selected targets. Changes to documents, content or targets require another approval.",
+	"requests.approve.description.partial":
+		"Add your approval of every document and its selected targets. This is approval {{count}} of {{required}}. Changes to documents, content or targets dismiss every approval.",
 	"requests.create.publish.title": "New Publish Request",
 	"requests.create.publish.action": "Publish Request",
 	"requests.create.update.action": "Update Request",
 	"requests.create.update.title": "New Update Request",
-	"requests.create.update.description": "Choose documents to change. Each gets a proposal of latest to edit, and latest changes once the request is approved and completed.",
+	"requests.create.update.description":
+		"Choose documents to change. Each gets a proposal of latest to edit, and latest changes once the request is approved and completed.",
 	"requests.create.unpublish.action": "Unpublish Request",
 	"requests.create.delete.action": "Delete Request",
 	"requests.create.unpublish.title": "New Unpublish Request",
-	"requests.create.unpublish.description": "Choose documents and the environments to remove them from. Nothing is unpublished until the request is approved and completed.",
+	"requests.create.unpublish.description":
+		"Choose documents and the environments to remove them from. Nothing is unpublished until the request is approved and completed.",
 	"requests.create.delete.title": "New Delete Request",
-	"requests.create.delete.description": "Choose documents to move to the bin. Nothing is deleted until the request is approved and completed.",
+	"requests.create.delete.description":
+		"Choose documents to move to the bin. Nothing is deleted until the request is approved and completed.",
 	"requests.create.clear.document": "Clear Document",
 	"requests.rename.title": "Rename Request",
 	"requests.targets.change.title": "Change Targets",
@@ -2844,27 +3423,37 @@
 	"requests.withdraw": "Withdraw Approval",
 	"requests.activity.withdrawn": "{{name}} withdrew approval",
 	"requests.comment.delete.title": "Delete Comment",
-	"requests.comment.delete.description": "The comment is removed for everyone. This can't be undone.",
-	"requests.comment.delete.thread.description": "The comment and its replies are removed for everyone. This can't be undone.",
+	"requests.comment.delete.description":
+		"The comment is removed for everyone. This can't be undone.",
+	"requests.comment.delete.thread.description":
+		"The comment and its replies are removed for everyone. This can't be undone.",
 	"toasts.requests.unapproved.title": "Approval withdrawn",
-	"toasts.requests.unapproved.message": "The request needs approving again before it goes out.",
+	"toasts.requests.unapproved.message":
+		"The request needs approving again before it goes out.",
 	"toasts.requests.refreshed.title": "Copy refreshed",
-	"toasts.requests.refreshed.message": "It now matches latest. The request needs approving again if it changed.",
+	"toasts.requests.refreshed.message":
+		"It now matches latest. The request needs approving again if it changed.",
 	"requests.mode.now": "Publish Now",
-	"requests.mode.now.description": "Publish this document to {{environment}} straight away.",
-	"requests.mode.request.description": "Create a request for this document. It goes to {{environment}} once the request is approved and completed.",
-	"requests.mode.existing.description": "Add this document to an open request. It goes to {{environment}} once that request is approved and completed.",
+	"requests.mode.now.description":
+		"Publish this document to {{environment}} straight away.",
+	"requests.mode.request.description":
+		"Create a request for this document. It goes to {{environment}} once the request is approved and completed.",
+	"requests.mode.existing.description":
+		"Add this document to an open request. It goes to {{environment}} once that request is approved and completed.",
 	"permissions.groups.requests": "Requests",
 	"permissions.requests.read": "Read All",
-	"permissions.requests.read.description": "See every request in collections they can read. Without it, people see the requests they made, were asked to review, or can approve or complete.",
+	"permissions.requests.read.description":
+		"See every request in collections they can read. Without it, people see the requests they made, were asked to review, or can approve or complete.",
 	"requests.mode.request": "New Request",
 	"requests.proposal.selector": "Edit {{request}} Proposal",
 	"requests.proposal.option": "{{request}} Proposal",
 	"requests.snapshot.selector": "View {{request}} snapshot",
 	"requests.copy.selector": "View {{request}} Copy",
-	"requests.blocker.target.changed": "{{target}} has changed since approval. Review and approve this request again.",
+	"requests.blocker.target.changed":
+		"{{target}} has changed since approval. Review and approve this request again.",
 	"requests.blocker.target.changed.title": "{{target}} Changed",
-	"requests.documents.limit": "A request can hold at most {{limit}} documents. The extra documents were not added.",
+	"requests.documents.limit":
+		"A request can hold at most {{limit}} documents. The extra documents were not added.",
 	"requests.blocker.check.title": "Request Check Failed",
 	"requests.blocker.check.target.title": "{{target}} Check Failed",
 	"requests.target.status.completed": "Completed",
@@ -2875,10 +3464,12 @@
 	"requests.targets.remove": "Remove {{target}}",
 	"requests.checks.title": "Ready to Complete",
 	"requests.checks.published": "Acknowledge {{target}} Changes",
-	"requests.checks.published.description": "Changed after this request was created. Compare and align anything worth keeping.",
+	"requests.checks.published.description":
+		"Changed after this request was created. Compare and align anything worth keeping.",
 	"requests.checks.add.target": "Add {{target}}",
 	"requests.checks.approval": "Waiting for a reviewer to approve it.",
-	"requests.checks.approval.count": "{{count}} of {{required}} approvals. Waiting for more reviewers to approve it.",
+	"requests.checks.approval.count":
+		"{{count}} of {{required}} approvals. Waiting for more reviewers to approve it.",
 	"requests.checks.approval.title": "Approval Needed",
 	"requests.checks.approved.title": "Approved",
 	"requests.description.title": "Description",
@@ -2886,20 +3477,26 @@
 	"requests.activity.empty": "No activity yet.",
 	"requests.overlap.title_one": "Already in 1 open request:",
 	"requests.overlap.title_other": "Already in {{count}} open requests:",
-	"requests.overlap.description": "Each request is reviewed on its own. If another goes out first, this one will ask you to bring in its updates.",
+	"requests.overlap.description":
+		"Each request is reviewed on its own. If another goes out first, this one will ask you to bring in its updates.",
 	"requests.document.source.proposal": "Editable proposal",
 	"requests.document.source.copy": "Copy of latest, published once completed",
 	"requests.document.compare": "Compare with Latest",
 	"requests.document.refresh": "Refresh from Latest",
-	"requests.document.source.request": "Requested document, created in latest once completed",
+	"requests.document.source.request":
+		"Requested document, created in latest once completed",
 	"requests.document.source.snapshot": "Snapshot of {{source}}",
-	"requests.document.source.unpublish": "Removed from the selected environments once completed",
+	"requests.document.source.unpublish":
+		"Removed from the selected environments once completed",
 	"requests.document.source.delete": "Moved to the bin once completed",
-	"requests.checks.workflow.allowed": "Its workflow stage allows publishing to {{target}}.",
+	"requests.checks.workflow.allowed":
+		"Its workflow stage allows publishing to {{target}}.",
 	"requests.checks.workflow.allowed.title": "Workflow Allows {{target}}",
-	"requests.checks.workflow.create.allowed": "Its workflow stage allows the document to be created.",
+	"requests.checks.workflow.create.allowed":
+		"Its workflow stage allows the document to be created.",
 	"requests.checks.workflow.create.allowed.title": "Workflow Allows Creation",
-	"requests.checks.workflow.update.allowed": "Its workflow stage allows the changes into latest.",
+	"requests.checks.workflow.update.allowed":
+		"Its workflow stage allows the changes into latest.",
 	"requests.checks.workflow.update.allowed.title": "Workflow Allows Changes",
 	"requests.sidebar.approvals": "Approvals",
 	"requests.sidebar.approvals.count": "{{count}} of {{required}}",
@@ -2911,17 +3508,23 @@
 	"documents.align.action": "Align Content",
 	"documents.align.title": "Align Content",
 	"documents.align.source": "Align With",
-	"documents.align.description": "This replaces the current document content and any unsaved edits. Its workflow stage and assignees will stay the same.",
-	"documents.align.revision": "The saved latest content will be retained as a revision so you can restore it.",
+	"documents.align.description":
+		"This replaces the current document content and any unsaved edits. Its workflow stage and assignees will stay the same.",
+	"documents.align.revision":
+		"The saved latest content will be retained as a revision so you can restore it.",
 	"documents.align.confirm": "Align Content",
 	"documents.align.now": "Align Now",
 	"documents.align.success": "Content aligned",
-	"documents.align.success.message": "The document now has the selected version’s content.",
-	"documents.align.proposed.message": "The alignment is proposed in an update request.",
-	"documents.align.request.description": "Changes to this document are reviewed, so the chosen version's content is proposed in a new update request. Latest changes once it's approved and completed.",
+	"documents.align.success.message":
+		"The document now has the selected version’s content.",
+	"documents.align.proposed.message":
+		"The alignment is proposed in an update request.",
+	"documents.align.request.description":
+		"Changes to this document are reviewed, so the chosen version's content is proposed in a new update request. Latest changes once it's approved and completed.",
 	"documents.align.request.default": "Align with another version",
 	"toasts.documents.align.disabled.title": "Align unavailable",
-	"toasts.documents.align.disabled.message": "Wait for the document to finish saving, then try again.",
+	"toasts.documents.align.disabled.message":
+		"Wait for the document to finish saving, then try again.",
 	"documents.compare.action": "Compare Versions",
 	"documents.compare.none": "Nothing to compare with yet",
 	"documents.compare.select": "Select a Version",
@@ -2934,52 +3537,73 @@
 	"documents.compare.editing": "Editing",
 	"documents.compare.changed": "This version has changed since you opened it.",
 	"documents.compare.refresh": "Review Current Version",
-	"documents.changed.message": "This document was saved elsewhere after you opened it. Reload to see the latest version, or keep your edits to replace it.",
+	"documents.changed.message":
+		"This document was saved elsewhere after you opened it. Reload to see the latest version, or keep your edits to replace it.",
 	"documents.changed.reload": "Reload",
 	"documents.changed.keep": "Keep My Edits",
 	"documents.held.title": "Someone Else Is Editing",
 	"documents.held.self.title": "Open in another tab",
-	"documents.held.message": "{{name}} is editing this document. You can view it, but only one person can edit it at a time.",
-	"documents.held.self.message": "You're editing this document in another tab. You can view it here, or take over to edit it here instead.",
+	"documents.held.message":
+		"{{name}} is editing this document. You can view it, but only one person can edit it at a time.",
+	"documents.held.self.message":
+		"You're editing this document in another tab. You can view it here, or take over to edit it here instead.",
 	"documents.held.leave": "Leave",
 	"documents.held.take.over": "Take Over",
-	"documents.held.view.only": "{{name}} is editing this document, so you can only view it.",
-	"documents.held.self.view.only": "You're editing this document in another tab, so you can only view it here.",
+	"documents.held.view.only":
+		"{{name}} is editing this document, so you can only view it.",
+	"documents.held.self.view.only":
+		"You're editing this document in another tab, so you can only view it here.",
 	"documents.held.taking.over": "Taking over…",
-	"documents.held.take.over.failed": "We couldn't take over this document. Try again.",
-	"documents.compare.unpublished": "Nothing has been published to this environment.",
-	"documents.compare.error": "This version couldn't be loaded. Try choosing it again.",
+	"documents.held.take.over.failed":
+		"We couldn't take over this document. Try again.",
+	"documents.compare.unpublished":
+		"Nothing has been published to this environment.",
+	"documents.compare.error":
+		"This version couldn't be loaded. Try choosing it again.",
 	"requests.target.status.acknowledge.required": "Acknowledgement required",
 	"requests.target.status.acknowledged": "Acknowledged",
-	"requests.blocker.acknowledge.required": "Review and acknowledge the current content on {{target}}.",
+	"requests.blocker.acknowledge.required":
+		"Review and acknowledge the current content on {{target}}.",
 	"toasts.requests.acknowledged.title": "Acknowledgement updated",
-	"toasts.requests.acknowledged.message": "The acknowledgement applies to the versions you compared.",
+	"toasts.requests.acknowledged.message":
+		"The acknowledgement applies to the versions you compared.",
 	"requests.documents": "Documents",
 	"requests.documents.count_one": "1 document",
 	"requests.documents.count_other": "{{count}} documents",
 	"requests.documents.add": "Add Documents",
 	"requests.documents.select": "Add Documents",
-	"requests.documents.duplicate": "Documents already in this request were skipped.",
-	"requests.documents.unpublished": "Documents that aren't published to any environment were skipped.",
-	"requests.documents.add.description": "Choose the documents to include in this request.",
-	"requests.documents.add.approved": "Adding a document dismisses the approval. The whole request will need to be approved again.",
+	"requests.documents.duplicate":
+		"Documents already in this request were skipped.",
+	"requests.documents.unpublished":
+		"Documents that aren't published to any environment were skipped.",
+	"requests.documents.add.description":
+		"Choose the documents to include in this request.",
+	"requests.documents.add.approved":
+		"Adding a document dismisses the approval. The whole request will need to be approved again.",
 	"requests.documents.remove": "Remove Document",
-	"requests.documents.remove.description": "This removes the document and its proposal or snapshot from this request.",
-	"requests.documents.remove.approved": "This removes the document and its proposal or snapshot. The whole request will need to be approved again.",
+	"requests.documents.remove.description":
+		"This removes the document and its proposal or snapshot from this request.",
+	"requests.documents.remove.approved":
+		"This removes the document and its proposal or snapshot. The whole request will need to be approved again.",
 	"requests.mode.existing": "Add to Request",
 	"requests.mode.existing.select": "Request",
 	"requests.select.title": "Select Request",
 	"requests.select.action": "Select Request",
-	"requests.select.empty.description": "There are no open requests this document can be added to.",
+	"requests.select.empty.description":
+		"There are no open requests this document can be added to.",
 	"requests.retry": "Retry Request",
-	"requests.failed.rollback": "Nothing was changed. Fix the issue, then retry the request.",
+	"requests.failed.rollback":
+		"Nothing was changed. Fix the issue, then retry the request.",
 	"requests.activity.document.added": "{{name}} added {{document}}",
 	"requests.activity.document.removed": "{{name}} removed {{document}}",
-	"requests.activity.reviewer.added": "{{name}} added {{reviewer}} as a reviewer",
-	"requests.activity.reviewer.removed": "{{name}} removed {{reviewer}} as a reviewer",
+	"requests.activity.reviewer.added":
+		"{{name}} added {{reviewer}} as a reviewer",
+	"requests.activity.reviewer.removed":
+		"{{name}} removed {{reviewer}} as a reviewer",
 	"notifications.title": "Notifications",
 	"notifications.singular": "Notification",
-	"notifications.description": "What needs you, and what has happened around you.",
+	"notifications.description":
+		"What needs you, and what has happened around you.",
 	"notifications.unread": "Unread",
 	"notifications.read": "Read",
 	"notifications.bell.unread_one": "1 unread notification",
@@ -3001,28 +3625,40 @@
 	"notifications.attention": "Needs Attention",
 	"notifications.resolved": "Resolved",
 	"notifications.category": "Category",
-	"notifications.settings.category.description": "Choose which notifications in {{category}} are sent, and whether they also email people.",
+	"notifications.settings.category.description":
+		"Choose which notifications in {{category}} are sent, and whether they also email people.",
 	"notifications.settings.in.app": "In-app",
 	"notifications.settings.email": "Email",
-	"notifications.settings.mandatory": "Always delivered in-app. Only its emails can be turned off.",
+	"notifications.settings.mandatory":
+		"Always delivered in-app. Only its emails can be turned off.",
 	"notifications.settings.roles.label": "Send to",
 	"notifications.settings.roles.placeholder": "Everyone with permission",
-	"notifications.settings.roles.description": "Leave empty to send it to everyone with the {{permission}} permission. Super admins always receive it.",
-	"notifications.settings.update.error.title": "Notification settings not saved",
-	"notifications.settings.update.error.message": "The change could not be saved. Try again.",
-	"notifications.preferences.unavailable": "Emails for this are turned off for everyone.",
-	"notifications.preferences.empty": "There are no notifications to choose from yet.",
+	"notifications.settings.roles.description":
+		"Leave empty to send it to everyone with the {{permission}} permission. Super admins always receive it.",
+	"notifications.settings.update.error.title":
+		"Notification settings not saved",
+	"notifications.settings.update.error.message":
+		"The change could not be saved. Try again.",
+	"notifications.preferences.unavailable":
+		"Emails for this are turned off for everyone.",
+	"notifications.preferences.empty":
+		"There are no notifications to choose from yet.",
 	"notifications.preferences.empty.title": "No Notifications",
 	"notifications.preferences.update.error.title": "Preference not saved",
-	"notifications.preferences.update.error.message": "The change could not be saved. Try again.",
+	"notifications.preferences.update.error.message":
+		"The change could not be saved. Try again.",
 	"account.notifications.email.title": "Email Notifications",
-	"account.notifications.email.description": "Tick a category or a notification to get an email as well as seeing it in Lucid.",
+	"account.notifications.email.description":
+		"Tick a category or a notification to get an email as well as seeing it in Lucid.",
 	"home.widget.notifications.label": "Notifications",
-	"home.widget.notifications.description": "What needs your attention, and your latest unread notifications.",
+	"home.widget.notifications.description":
+		"What needs your attention, and your latest unread notifications.",
 	"routes.system.notifications.title": "Notification Settings",
-	"routes.system.notifications.description": "Choose which notifications are sent and who receives them",
+	"routes.system.notifications.description":
+		"Choose which notifications are sent and who receives them",
 	"shortcuts.title": "Keyboard Shortcuts",
-	"shortcuts.description": "Shortcuts made of a letter or symbol pause while you're typing.",
+	"shortcuts.description":
+		"Shortcuts made of a letter or symbol pause while you're typing.",
 	"shortcuts.group.general": "General",
 	"shortcuts.group.builder": "Page builder",
 	"shortcuts.group.agent": "Agent",
@@ -3045,26 +3681,35 @@
 	"common.retry": "Retry",
 	"transfer.export.title.single": "Export {{name}}",
 	"transfer.export.title.multiple": "Export {{count}} {{name}}",
-	"transfer.export.description": "Download the saved content in every language, to import here or on another Lucid site.",
-	"transfer.export.unsaved": "This document has changes that aren't saved yet. Save them first to include them.",
+	"transfer.export.description":
+		"Download the saved content in every language, to import here or on another Lucid site.",
+	"transfer.export.unsaved":
+		"This document has changes that aren't saved yet. Save them first to include them.",
 	"transfer.export.summary.documents_one": "1 document",
 	"transfer.export.summary.documents_other": "{{count}} documents",
 	"transfer.export.summary.media_one": "1 media file",
 	"transfer.export.summary.media_other": "{{count}} media files",
 	"transfer.export.files.label": "Media Files",
 	"transfer.export.files.include": "Include Files",
-	"transfer.export.files.include.description": "Downloads a zip with every file, so it imports anywhere.",
+	"transfer.export.files.include.description":
+		"Downloads a zip with every file, so it imports anywhere.",
 	"transfer.export.files.link": "Link to Files",
-	"transfer.export.files.link.description": "A smaller download. Other sites copy public files from this site while it's online.",
-	"transfer.export.files.private_one": "1 file is private, so other sites can't copy it from a link.",
-	"transfer.export.files.private_other": "{{count}} files are private, so other sites can't copy them from a link.",
+	"transfer.export.files.link.description":
+		"A smaller download. Other sites copy public files from this site while it's online.",
+	"transfer.export.files.private_one":
+		"1 file is private, so other sites can't copy it from a link.",
+	"transfer.export.files.private_other":
+		"{{count}} files are private, so other sites can't copy them from a link.",
 	"transfer.export.linked.label": "Linked Documents",
 	"transfer.export.progress": "Adding files, {{done}} of {{total}}",
 	"toasts.transfer.export.title": "Export Downloaded",
-	"toasts.transfer.export.missing_one": "1 file couldn't be added to the zip, so it's linked instead.",
-	"toasts.transfer.export.missing_other": "{{count}} files couldn't be added to the zip, so they're linked instead.",
+	"toasts.transfer.export.missing_one":
+		"1 file couldn't be added to the zip, so it's linked instead.",
+	"toasts.transfer.export.missing_other":
+		"{{count}} files couldn't be added to the zip, so they're linked instead.",
 	"transfer.import.title": "Import",
-	"transfer.import.description": "Import content exported from this site or another Lucid site. Nothing is saved until you start the import.",
+	"transfer.import.description":
+		"Import content exported from this site or another Lucid site. Nothing is saved until you start the import.",
 	"transfer.import.drop.title": "Drag & drop export files or",
 	"transfer.import.drop.browse": "browse",
 	"transfer.import.drop.description": "JSON or zip files exported from Lucid.",
@@ -3074,11 +3719,14 @@
 	"transfer.import.source.other": "Exported from {{host}} on {{date}}",
 	"transfer.import.mode.label": "Already on This Site",
 	"transfer.import.mode.upsert": "Update",
-	"transfer.import.mode.upsert.description": "Replace their content with the file's. Revisions keep the earlier content.",
+	"transfer.import.mode.upsert.description":
+		"Replace their content with the file's. Revisions keep the earlier content.",
 	"transfer.import.mode.skip": "Skip",
-	"transfer.import.mode.skip.description": "Only add what this site doesn't have yet.",
+	"transfer.import.mode.skip.description":
+		"Only add what this site doesn't have yet.",
 	"transfer.import.mode.copy": "Import Copies",
-	"transfer.import.mode.copy.description": "Add everything as new documents. Media files already here are reused.",
+	"transfer.import.mode.copy.description":
+		"Add everything as new documents. Media files already here are reused.",
 	"transfer.import.planned.created": "New",
 	"transfer.import.planned.updated": "Update",
 	"transfer.import.planned.unchanged": "No Changes",
@@ -3093,7 +3741,8 @@
 	"transfer.import.status.failed": "Failed",
 	"transfer.import.status.uploading": "Uploading file",
 	"transfer.import.status.importing": "Importing",
-	"transfer.import.requested.tooltip": "New documents here need approval, so this opens a create request.",
+	"transfer.import.requested.tooltip":
+		"New documents here need approval, so this opens a create request.",
 	"transfer.import.media.title": "Media Files",
 	"transfer.import.media.count_one": "1 file",
 	"transfer.import.media.count_other": "{{count}} files",
@@ -3103,7 +3752,8 @@
 	"transfer.import.summary.ready_other": "{{count}} items ready to import",
 	"transfer.import.summary.blocked_one": "1 can't be imported",
 	"transfer.import.summary.blocked_other": "{{count}} can't be imported",
-	"transfer.import.summary.done": "{{completed}} of {{total}} imported, {{failed}} failed",
+	"transfer.import.summary.done":
+		"{{completed}} of {{total}} imported, {{failed}} failed",
 	"transfer.import.start_one": "Import 1 Item",
 	"transfer.import.start_other": "Import {{count}} Items",
 	"transfer.import.importing": "Importing",
@@ -3111,86 +3761,111 @@
 	"transfer.import.download.failed": "Download Failed",
 	"transfer.import.choose.other": "Choose Other Files",
 	"toasts.transfer.import.title": "Import Finished",
-	"toasts.transfer.import.message": "{{completed}} of {{total}} items were imported.",
+	"toasts.transfer.import.message":
+		"{{completed}} of {{total}} items were imported.",
 	"transfer.import.collection.title": "Import {{name}}",
 	"transfer.export.summary.linked_one": "1 linked document",
 	"transfer.export.summary.linked_other": "{{count}} linked documents",
 	"transfer.export.summary.linked.included": "Included",
 	"transfer.export.summary.linked.left.out": "Not included",
 	"transfer.export.linked.leave": "Leave Out",
-	"transfer.export.linked.leave.description": "Links keep working on sites that already have them.",
+	"transfer.export.linked.leave.description":
+		"Links keep working on sites that already have them.",
 	"transfer.export.linked.include_one": "Include 1 Document",
 	"transfer.export.linked.include_other": "Include {{count}} Documents",
-	"transfer.export.linked.include.description": "Adds them to the export, with their media files.",
+	"transfer.export.linked.include.description":
+		"Adds them to the export, with their media files.",
 	"transfer.export.media.title_one": "Export Media File",
 	"transfer.export.media.title_other": "Export {{count}} Media Files",
 	"transfer.import.file.empty": "{{name}} has nothing to import here.",
 	"transfer.import.media.page.title": "Import Media",
-	"transfer.import.media.page.description": "Import media exported from this site or another Lucid site. Files already here are reused.",
-	"transfer.export.media.description": "Download the files with their details in every language, to import here or on another Lucid site.",
+	"transfer.import.media.page.description":
+		"Import media exported from this site or another Lucid site. Files already here are reused.",
+	"transfer.export.media.description":
+		"Download the files with their details in every language, to import here or on another Lucid site.",
 	"transfer.import.planned.reused": "Already Here",
 	"transfer.import.status.reused": "Reused",
-	"fields.translation.machine": "Translated with AI. Edit it to make it your own.",
-	"fields.translation.outdated": "Out of date: the source text changed after this was translated.",
-	"fields.translation.outdated.check": "Out of date: the source text changed after this was translated. Select to mark it as checked.",
+	"fields.translation.machine":
+		"Translated with AI. Edit it to make it your own.",
+	"fields.translation.outdated":
+		"Out of date: the source text changed after this was translated.",
+	"fields.translation.outdated.check":
+		"Out of date: the source text changed after this was translated. Select to mark it as checked.",
 	"requests.locales.only": "Only {{locales}}",
-	"requests.locales.description": "This request only changes these languages. Completing it keeps edits made to other languages in the meantime.",
-	"requests.locales.locked": "This request doesn't change {{locale}}. You can view it, but not edit it.",
+	"requests.locales.description":
+		"This request only changes these languages. Completing it keeps edits made to other languages in the meantime.",
+	"requests.locales.locked":
+		"This request doesn't change {{locale}}. You can view it, but not edit it.",
 	"routes.system.translations.title": "Translations",
-	"routes.system.translations.description": "Set the glossary and style notes that AI translations follow",
+	"routes.system.translations.description":
+		"Set the glossary and style notes that AI translations follow",
 	"translations.action": "Translate",
 	"translations.compare.source": "Source: {{locale}}",
 	"translations.delivery.label": "Where Translations Go",
 	"translations.delivery.request": "Open Requests",
-	"translations.delivery.request.description": "Opens one request per language, so each is reviewed before it changes latest.",
+	"translations.delivery.request.description":
+		"Opens one request per language, so each is reviewed before it changes latest.",
 	"translations.delivery.editor": "Fill the Editor",
-	"translations.delivery.editor.description": "Fills in this editor for you to check. Nothing saves until you do, even with auto-save on.",
+	"translations.delivery.editor.description":
+		"Fills in this editor for you to check. Nothing saves until you do, even with auto-save on.",
 	"translations.failures.title": "Fields Not Translated: {{count}}",
 	"translations.filled.title": "Translations Filled In: {{count}}",
 	"translations.filled.message": "Check them, then save.",
 	"translations.glossary.title": "Glossary",
-	"translations.glossary.description": "Terms every translation keeps as written, or always translates the same way.",
+	"translations.glossary.description":
+		"Terms every translation keeps as written, or always translates the same way.",
 	"translations.glossary.add": "Add Term",
 	"translations.glossary.empty.title": "No Terms Yet",
-	"translations.glossary.empty.description": "Add terms translations should keep as written, such as your brand name, or always translate the same way.",
+	"translations.glossary.empty.description":
+		"Add terms translations should keep as written, such as your brand name, or always translate the same way.",
 	"translations.glossary.name": "Glossary term",
 	"translations.glossary.modal.add": "Add Glossary Term",
 	"translations.glossary.modal.edit": "Edit Glossary Term",
-	"translations.glossary.modal.description": "Translations keep the term as written, or always use the translation you give. Matching ignores case.",
+	"translations.glossary.modal.description":
+		"Translations keep the term as written, or always use the translation you give. Matching ignores case.",
 	"translations.glossary.term": "Term",
 	"translations.glossary.locale": "Language",
 	"translations.glossary.locale.all": "All Languages",
 	"translations.glossary.translation": "Translation",
 	"translations.glossary.kept": "Kept as written",
 	"translations.glossary.delete": "Delete Term",
-	"translations.glossary.delete.description": "Translations stop following \"{{term}}\". Translations already made stay as they are.",
+	"translations.glossary.delete.description":
+		'Translations stop following "{{term}}". Translations already made stay as they are.',
 	"translations.modal.title": "Translate Document",
 	"translations.modal.title.many": "Translate {{count}} Documents",
-	"translations.modal.description": "Translates from {{locale}} with Lucid AI. Translations people wrote stay as they are unless you replace them.",
+	"translations.modal.description":
+		"Translates from {{locale}} with Lucid AI. Translations people wrote stay as they are unless you replace them.",
 	"translations.modal.confirm": "Translate",
 	"translations.modal.locales": "Languages",
 	"translations.modal.locales.placeholder": "Choose languages",
 	"translations.modal.pending": "Translating. This can take a minute…",
 	"translations.modal.note": "Notes",
-	"translations.modal.note.description": "Optional. Anything the translation should know, such as the tone or a term to use.",
+	"translations.modal.note.description":
+		"Optional. Anything the translation should know, such as the tone or a term to use.",
 	"translations.modal.words_one": "About {{count}} word",
 	"translations.modal.words_other": "About {{count}} words",
 	"translations.mode.label": "What to Translate",
 	"translations.mode.update": "Missing and Out of Date",
-	"translations.mode.update.description": "Fills gaps and refreshes AI translations whose source changed. Leaves people's translations alone.",
+	"translations.mode.update.description":
+		"Fills gaps and refreshes AI translations whose source changed. Leaves people's translations alone.",
 	"translations.mode.overwrite": "Everything",
-	"translations.mode.overwrite.description": "Replaces every translation, including people's: {{count}} in the languages you chose.",
+	"translations.mode.overwrite.description":
+		"Replaces every translation, including people's: {{count}} in the languages you chose.",
 	"translations.queued.title": "Translating in the Background",
-	"translations.queued.message": "The requests appear in Requests when the translations are ready.",
+	"translations.queued.message":
+		"The requests appear in Requests when the translations are ready.",
 	"translations.requests.title": "Translation Requests Opened: {{count}}",
-	"translations.requests.message": "Each language is reviewed before it changes latest.",
+	"translations.requests.message":
+		"Each language is reviewed before it changes latest.",
 	"translations.requests.view": "View Requests",
 	"translations.requests.none": "Translations Already Up to Date",
 	"translations.connection.title": "Lucid Connection",
 	"translations.connection.description": "Translations are made with Lucid AI.",
-	"translations.connection.notice": "You can still set the glossary and style notes, but translating needs an active Lucid connection.",
+	"translations.connection.notice":
+		"You can still set the glossary and style notes, but translating needs an active Lucid connection.",
 	"translations.languages.title": "Languages",
-	"translations.languages.description": "Notes on tone and style for each language, such as whether to be formal.",
+	"translations.languages.description":
+		"Notes on tone and style for each language, such as whether to be formal.",
 	"translations.languages.default": "Default",
 	"translations.status.current": "Up to date",
 	"translations.status.nothing": "Up to date, nothing to translate",
@@ -3201,8 +3876,11 @@
 	"translations.styles.none": "No style notes",
 	"translations.styles.edit": "Edit Notes",
 	"translations.styles.modal.title": "Style Notes for {{locale}}",
-	"translations.styles.modal.description": "Every translation into {{locale}} follows these notes. Leave them empty to remove them.",
+	"translations.styles.modal.description":
+		"Every translation into {{locale}} follows these notes. Leave them empty to remove them.",
 	"translations.styles.saved.title": "Style Notes Saved",
-	"translations.styles.saved.message": "New translations into this language follow them.",
-	"translations.styles.placeholder": "For example: use the formal \"Sie\" and keep sentences short."
-}
+	"translations.styles.saved.message":
+		"New translations into this language follow them.",
+	"translations.styles.placeholder":
+		'For example: use the formal "Sie" and keep sentences short.',
+} satisfies Record<string, string>;

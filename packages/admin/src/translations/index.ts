@@ -3,7 +3,7 @@ import i18next from "i18next";
 import { createMemo, createRoot, createSignal } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 // locales
-import en from "./en.json";
+import en from "./en";
 
 const FALLBACK_LOCALE = "en";
 const INTERFACE_LOCALE_KEY = "lucid_interface_locale";

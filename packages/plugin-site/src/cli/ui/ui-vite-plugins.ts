@@ -22,7 +22,18 @@ const uiVitePlugins = async (props: {
 		name: "lucid:client-component",
 		resolveId: {
 			filter: { id: CLIENT_COMPONENT_ID_PATTERN },
-			handler: (id) => id,
+			handler(id) {
+				const name = hydrationName(id);
+				if (
+					this.environment.mode === "dev" &&
+					(id === ELEMENT_ID ||
+						(name !== null && props.integrations.match(name)))
+				) {
+					this.environment.addSafeModule(id);
+				}
+
+				return id;
+			},
 		},
 		load: {
 			filter: { id: CLIENT_COMPONENT_ID_PATTERN },

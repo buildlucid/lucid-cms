@@ -1,7 +1,8 @@
+import { spawnSync } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import ts from "typescript";
+import { dirname, join, resolve } from "node:path";
 import { expect, test } from "vitest";
 import defineBrick from "../define-brick.js";
 import defineCollection from "../define-collection.js";
@@ -98,30 +99,45 @@ if (result.data) {
 `,
 		);
 		const root = resolve(import.meta.dirname, "../../../../../..");
-		const program = ts.createProgram([script], {
-			target: ts.ScriptTarget.ESNext,
-			module: ts.ModuleKind.NodeNext,
-			moduleResolution: ts.ModuleResolutionKind.NodeNext,
-			strict: true,
-			skipLibCheck: true,
-			noEmit: true,
-			esModuleInterop: true,
-			resolveJsonModule: true,
-			paths: {
-				"@lucidcms/core/types": [
-					join(root, "packages/core/src/exports/types.ts"),
-				],
-				"@lucidcms/sqlite": [join(root, "packages/db-sqlite/src/index.ts")],
-				"@lucidcms/node": [join(root, "packages/runtime-node/src/index.ts")],
-			},
-		});
-		const diagnostics = ts
-			.getPreEmitDiagnostics(program)
-			.map(
-				(diagnostic) =>
-					`${diagnostic.file?.fileName}:${diagnostic.start}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")}`,
-			);
-		expect(diagnostics).toEqual([]);
+		const tsconfig = join(directory, "tsconfig.json");
+		await writeFile(
+			tsconfig,
+			JSON.stringify({
+				compilerOptions: {
+					target: "ESNext",
+					module: "NodeNext",
+					moduleResolution: "NodeNext",
+					strict: true,
+					skipLibCheck: true,
+					noEmit: true,
+					esModuleInterop: true,
+					resolveJsonModule: true,
+					paths: {
+						"@lucidcms/core/types": [
+							join(root, "packages/core/src/exports/types.ts"),
+						],
+						"@lucidcms/sqlite": [join(root, "packages/db-sqlite/src/index.ts")],
+						"@lucidcms/node": [
+							join(root, "packages/runtime-node/src/index.ts"),
+						],
+					},
+				},
+				files: [script],
+			}),
+		);
+		const tsc = join(
+			dirname(
+				createRequire(import.meta.url).resolve("typescript/package.json"),
+			),
+			"bin/tsc",
+		);
+		const result = spawnSync(
+			process.execPath,
+			[tsc, "-p", tsconfig, "--pretty", "false"],
+			{ encoding: "utf8" },
+		);
+		expect(result.stdout.split("\n").filter(Boolean)).toEqual([]);
+		expect(result.status).toBe(0);
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}

@@ -35,8 +35,8 @@
 		"TypeScript"
 	],
 	"devDependencies": {
-		"tsdown": "^0.23.4",
-		"typescript": "^6.0.3"
+		"tsdown": "^0.23.7",
+		"typescript": "7.1.0-beta"
 	},
 	"sideEffects": false,
 	"volta": {

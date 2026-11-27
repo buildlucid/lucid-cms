@@ -84,9 +84,18 @@ const lucidConfigPlugin = (
 				sharedConfigBuild: true,
 				buildApp,
 			},
-			// The admin compiles with each project, which Rolldown's timing warnings would report though nobody can act on it.
-			build: { rolldownOptions: { checks: { bundlerTimings: false } } },
-			server: { ...server, port, host },
+			// Suppress build warnings from bundling the admin with each project.
+			build: {
+				chunkSizeWarningLimit: Number.Infinity,
+				rolldownOptions: { checks: { bundlerTimings: false } },
+			},
+			server: {
+				...server,
+				// Limit dev file access to imported or explicitly registered modules.
+				fs: { ...server.fs, strict: "extended", allow: [] },
+				port,
+				host,
+			},
 			preview: { port, host },
 			environments: {
 				client: {

@@ -32,7 +32,7 @@
 	"license": "MIT",
 	"devDependencies": {
 		"cf": "^1.0.0-rc.1",
-		"typescript": "^6.0.3"
+		"typescript": "7.1.0-beta"
 	},
 	"volta": {
 		"node": "26.12.1"

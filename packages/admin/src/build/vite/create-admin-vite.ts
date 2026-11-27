@@ -58,6 +58,12 @@ const createAdminVite = (options: AdminViteOptions) => {
 		modules.plugin,
 		{
 			name: "lucid:admin-config",
+			// Register the admin entry and icons because the dev HTML links them directly.
+			configureServer(server) {
+				for (const file of [adminEntry, ...Object.values(adminIconFiles)]) {
+					server.environments.client.addSafeModule(normalizePath(file));
+				}
+			},
 			configEnvironment(name) {
 				if (name !== "client") return;
 				return {

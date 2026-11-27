@@ -71,7 +71,7 @@
 		"@types/better-sqlite3": "^9.6.0",
 		"solid-js": "^1.9.18",
 		"tailwindcss": "^4.3.3",
-		"typescript": "^6.0.3"
+		"typescript": "7.1.0-beta"
 	},
 	"volta": {
 		"node": "26.12.1"

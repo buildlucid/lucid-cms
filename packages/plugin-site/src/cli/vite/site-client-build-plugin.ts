@@ -1,6 +1,8 @@
-import { readFile, rm } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { LucidError } from "@lucidcms/core";
 import type { Plugin, Rolldown } from "vite";
+import { PLUGIN_KEY } from "../../constants.js";
 import assertNoPublicConflicts from "../../router/assert-no-public-conflicts.js";
 import createPageRouter from "../../router/create-page-router.js";
 import type { ViteManifestChunk } from "../../types.js";
@@ -15,8 +17,6 @@ import type { SiteViteContext, SiteVitePluginApi } from "./types.js";
 
 /** The name of the plugin whose `api` hands `site:build` the client build's output. */
 export const SITE_CLIENT_BUILD_PLUGIN_NAME = "lucid:site-client-build";
-/** Where the client build writes Vite's manifest when the project doesn't ask for one itself. */
-const SITE_MANIFEST = ".vite/lucid-site-manifest.json";
 /** Inlines component stylesheets up to this string length to avoid an extra request. */
 const INLINE_STYLES_LIMIT = 4096;
 /** An empty entry for client builds with no other input, such as `site:build` for a site without scripts or styles. */
@@ -69,8 +69,6 @@ const siteClientBuildPlugin = (
 		files: string[];
 		components: Map<string, string>;
 	} | null = null;
-	let manifestFile = SITE_MANIFEST;
-	let ownManifest = false;
 	let builtUi: BuiltUi | null = null;
 	/** The emitted `<client-component>` script, until the bundle names it. */
 	let elementScript: string | null = null;
@@ -80,7 +78,7 @@ const siteClientBuildPlugin = (
 		apply: "build",
 		applyToEnvironment: (environment) => environment.name === "client",
 		api: { clientBuild: () => context.clientBuild?.data ?? null },
-		async configEnvironment(name, config) {
+		async configEnvironment(name) {
 			if (name !== "client") return;
 
 			const templates = await readTemplates(context.root);
@@ -96,19 +94,8 @@ const siteClientBuildPlugin = (
 					: new Map<string, string>(),
 			};
 
-			const manifest = config.build?.manifest;
-			ownManifest = !manifest;
-			manifestFile =
-				typeof manifest === "string"
-					? manifest
-					: manifest
-						? ".vite/manifest.json"
-						: SITE_MANIFEST;
-
 			return {
 				build: {
-					// Vite's manifest maps the files templates name to what the build wrote.
-					...(ownManifest ? { manifest: SITE_MANIFEST } : {}),
 					rolldownOptions: {
 						input: entryInputs(context.root, analysis.entries),
 					},
@@ -206,16 +193,20 @@ const siteClientBuildPlugin = (
 				}
 			}
 		},
-		async writeBundle(options) {
-			if (!analysis || !options.dir) return;
+		writeBundle() {
+			if (!analysis) return;
 
-			const file = path.join(options.dir, manifestFile);
-			const manifest: Record<string, ViteManifestChunk> = JSON.parse(
-				await readFile(file, "utf8"),
-			);
-
-			// Lucid's own manifest would otherwise be served as a public file.
-			if (ownManifest) await rm(file, { force: true });
+			// Vite exposes the manifest in memory even when disk output is disabled.
+			const manifest: Record<string, ViteManifestChunk> | undefined =
+				this.environment.mode === "build"
+					? this.environment.manifest
+					: undefined;
+			if (!manifest) {
+				throw new LucidError({
+					scope: PLUGIN_KEY,
+					message: "Vite's client build finished without a manifest.",
+				});
+			}
 
 			context.clientBuild = {
 				data: {

@@ -41,7 +41,7 @@
 		"picocolors": "^1.1.1",
 		"postgres": "^4.0.0",
 		"string-width": "^8.3.0",
-		"typescript": "^6.0.3",
+		"typescript": "7.1.0-beta",
 		"vitest": "^5.0.5"
 	},
 	"volta": {

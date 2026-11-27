@@ -1,6 +1,6 @@
 import type { ResolvedAdminCopy } from "@types";
 import T, { getDirection, getLocale, translateAdminCopy } from "@/translations";
-import type coreCopy from "@/translations/en.json";
+import type coreCopy from "@/translations/en";
 
 type StripScope<Key> = Key extends `admin:${infer Name}` ? Name : never;
 export type TranslationKey =

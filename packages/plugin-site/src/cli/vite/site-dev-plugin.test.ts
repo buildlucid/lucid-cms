@@ -7,6 +7,59 @@ import { createServer, isRunnableDevEnvironment } from "vite";
 import { expect, test, vi } from "vitest";
 import siteDevPlugin from "./site-dev-plugin.js";
 
+test("lets the browser load files templates name when Vite serves only what pages import", async () => {
+	const root = await realpath(
+		await mkdtemp(path.join(tmpdir(), "lucid-site-")),
+	);
+	await mkdir(path.join(root, "site/pages"), { recursive: true });
+	await writeFile(
+		path.join(root, "site/pages/index.kiln"),
+		'{{ vite("site.ts", "site.css") }}<img src="{{ viteAsset("logo.svg") }}">',
+	);
+	await writeFile(path.join(root, "site/site.ts"), "export {};\n");
+	await writeFile(path.join(root, "site/site.css"), "a { color: red; }\n");
+	await writeFile(path.join(root, "site/logo.svg"), "<svg></svg>\n");
+	await writeFile(path.join(root, "site/private.ts"), "export {};\n");
+	const server = await createServer({
+		root,
+		configFile: false,
+		logLevel: "silent",
+		server: {
+			middlewareMode: true,
+			ws: false,
+			fs: { strict: "extended", allow: [] },
+		},
+		plugins: [
+			siteDevPlugin({
+				root: path.join(root, "site"),
+				ui: null,
+				extensions: [],
+				runtime: "node",
+				publicFiles: [],
+				prefix: "site/",
+				viteRoot: root,
+				clientBuild: null,
+			}),
+		],
+	});
+	try {
+		const { client } = server.environments;
+		for (const url of [
+			"/site/site.ts",
+			"/site/site.css?direct",
+			"/site/logo.svg",
+		]) {
+			await expect(client.transformRequest(url)).resolves.not.toBeNull();
+		}
+		await expect(client.transformRequest("/site/private.ts")).rejects.toThrow(
+			"Denied ID",
+		);
+	} finally {
+		await server.close();
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
 test("reloads pages when code outside the site directory that a site file imports changes", async () => {
 	const root = await realpath(
 		await mkdtemp(path.join(tmpdir(), "lucid-site-")),
