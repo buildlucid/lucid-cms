@@ -1,4 +1,4 @@
-import type { AdapterRuntimeContext } from "@lucidcms/core/types";
+import type { AdapterRuntimeContext, SharedCache } from "@lucidcms/core/types";
 import { ADAPTER_KEY, PACKAGE_INFO } from "../constants.js";
 import getCloudflareConnInfo from "../utils/cloudflare-conn-info.js";
 
@@ -8,6 +8,8 @@ const getRuntimeContext = (params: {
 	/** Defaults to `lucid`, Lucid's own server. */
 	host?: string;
 	pluginModules?: Record<string, unknown>;
+	/** Workers Cache, which only the Worker passes, as `cloudflare:workers` doesn't load in Node. */
+	sharedCache?: SharedCache;
 }) =>
 	({
 		runtime: ADAPTER_KEY,
@@ -17,6 +19,7 @@ const getRuntimeContext = (params: {
 		getConnectionInfo: getCloudflareConnInfo,
 		//* Workers send requests from Cloudflare's network, which can't reach the project's private network
 		fetchPublic: (url, init) => fetch(url, { ...init, redirect: "manual" }),
+		...(params.sharedCache && { sharedCache: params.sharedCache }),
 		support: {
 			unsupported: {
 				databaseAdapter: [

@@ -210,3 +210,34 @@ test("leaves out the agent run Durable Object when the Worker declares it", () =
 	expect(config.env).toEqual({ ASSETS: { type: "assets" } });
 	expect(config.exports).toEqual({});
 });
+
+test("turns on Workers Cache with the cache option, keeping the Worker's other cache settings", () => {
+	const base = {
+		name: "my-site",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary",
+		artifacts: [],
+		secrets: [],
+		worker: { cache: { enabled: false, crossVersionCache: true } },
+	} satisfies Parameters<typeof createWorkerConfig>[0];
+
+	expect(
+		createWorkerConfig({ ...base, options: { cache: true } }).cache,
+	).toEqual({ enabled: true, crossVersionCache: true });
+	expect(createWorkerConfig(base)).not.toHaveProperty("cache");
+});
+
+test("rejects the cache option on content role Workers", () => {
+	expect(() =>
+		createWorkerConfig({
+			name: "my-site",
+			compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+			entrypoint: "virtual:lucid/cloudflare-worker",
+			role: "content",
+			options: { cache: true },
+			artifacts: [],
+			secrets: [],
+		}),
+	).toThrow("isn't supported on content Workers");
+});

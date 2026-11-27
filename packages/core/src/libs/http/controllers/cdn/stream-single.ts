@@ -5,9 +5,11 @@ import { cdnServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
+import cacheKeys from "../../../kv/cache-keys.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
 import openAPI from "../../openapi/index.js";
+import applySharedCache from "../../utils/apply-shared-cache.js";
 import authorizeMediaStream from "../../utils/authorize-media-stream.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import {
@@ -222,6 +224,18 @@ const streamSingleController = factory.createHandlers(
 			contentType: response.data.contentType,
 			etag,
 		});
+		//* Cache whole public files only. Skip originals sent as a fallback for variants.
+		if (
+			media?.public &&
+			!media.inBin &&
+			!response.data.isPartialContent &&
+			!response.data.servedOriginal
+		) {
+			applySharedCache(c, {
+				ttlSeconds: constants.media.sharedCacheTtlSeconds,
+				tags: [cacheKeys.http.tags.contentMedia],
+			});
+		}
 
 		return streamBody(c, response.data.body);
 	},

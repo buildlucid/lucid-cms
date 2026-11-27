@@ -20,6 +20,14 @@ const resolveLucidWorker = async (
 		});
 	}
 
+	//* Lucid can only keep its own responses out of the cache, not the framework's pages
+	if (adapter.getOptions()?.cache) {
+		throw new LucidError({
+			message:
+				"The Cloudflare runtime's `cache` option isn't supported with a framework host yet.",
+		});
+	}
+
 	if (
 		worker.entrypoint !== undefined &&
 		typeof worker.entrypoint !== "string"

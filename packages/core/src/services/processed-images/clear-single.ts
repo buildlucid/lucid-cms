@@ -1,7 +1,9 @@
+import cacheKeys from "../../libs/kv/cache-keys.js";
 import {
 	MediaRepository,
 	ProcessedImagesRepository,
 } from "../../libs/repositories/index.js";
+import purgeSharedCache from "../../libs/runtime/purge-shared-cache.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import adjustStorageUsage from "../media/adjust-storage-usage.js";
 import checkHasMediaStorage from "../media/checks/check-has-media-storage.js";
@@ -62,17 +64,19 @@ const clearSingle: ServiceFn<
 	});
 	if (clearedRes.error) return clearedRes;
 
+	await deleteFilesAfterCommit(
+		context,
+		clearedRes.data.map((i) => i.key),
+	);
+	//* Purge after file deletion to prevent refills, even if only the cache held variants.
+	await purgeSharedCache(context, [cacheKeys.http.tags.contentMedia]);
+
 	if (clearedRes.data.length === 0) {
 		return {
 			error: undefined,
 			data: undefined,
 		};
 	}
-
-	await deleteFilesAfterCommit(
-		context,
-		clearedRes.data.map((i) => i.key),
-	);
 
 	const updateStorageRes = await adjustStorageUsage(context, {
 		delta: -clearedRes.data.reduce((acc, i) => acc + i.file_size, 0),

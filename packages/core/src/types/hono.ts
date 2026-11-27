@@ -15,7 +15,10 @@ import type { MediaDeliveryAdapterInstance } from "../libs/media-delivery/types.
 import type { ResolvedMediaStorageAdapter } from "../libs/media-storage/types.js";
 import type { ExternalScope } from "../libs/permission/external-scopes.js";
 import type { QueueAdapterInstance } from "../libs/queue/types.js";
-import type { AdapterRuntimeContext } from "../libs/runtime/types.js";
+import type {
+	AdapterRuntimeContext,
+	SharedCachePolicy,
+} from "../libs/runtime/types.js";
 
 /** Authenticated admin identity and permissions set by `middleware.authenticate`. */
 export type LucidUser = {
@@ -121,8 +124,9 @@ export type LucidHonoVariables = {
 	locale: LucidLocale;
 	env: EnvironmentVariables | null;
 	cf: unknown | null;
-	caches: CacheStorage | null;
 	ctx: LucidExecutionContext | null;
+	/** Set once the response is marked for the runtime's shared cache, which every request it answers then shares. */
+	sharedCachePolicy: SharedCachePolicy | undefined;
 };
 
 export type LucidHonoGeneric = {

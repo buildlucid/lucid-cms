@@ -134,7 +134,6 @@ const createApp = async (props: {
 			c.set("agentRunner", props.adapters.agentRunner);
 			c.set("env", invocation.env ?? null);
 			c.set("cf", c.get("cf") ?? null);
-			c.set("caches", c.get("caches") ?? null);
 			c.set("ctx", {
 				...c.get("ctx"),
 				...invocation.executionContext,

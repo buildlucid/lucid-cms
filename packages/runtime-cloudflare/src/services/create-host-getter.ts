@@ -8,13 +8,20 @@ import type { CloudflareExecutionContext } from "../types.js";
 import type { HostCache } from "./create-host-cache.js";
 import durableObjectAgentRunner from "./durable-object-agent-runner.js";
 import getRuntimeContext from "./get-runtime-context.js";
+import workersCache from "./workers-cache.js";
 
 /** Creates the getter for a built project's Lucid hosts in `cache`, which the Worker's handlers and its Durable Objects share. */
-const createHostGetter = (build: LucidBuild, cache: HostCache) => {
+const createHostGetter = (
+	build: LucidBuild,
+	cache: HostCache,
+	options?: { cache?: boolean },
+) => {
 	const runtimeContext = getRuntimeContext({
 		compiled: build.dev === undefined,
 		host: build.host.meta.host,
 		pluginModules: build.pluginModules,
+		//* deployed Workers with the `cache` option run Workers Cache
+		sharedCache: options?.cache ? workersCache : undefined,
 	});
 
 	return (

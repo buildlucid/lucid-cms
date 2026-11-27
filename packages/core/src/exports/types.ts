@@ -566,6 +566,8 @@ export type {
 	RuntimeArtifactCustom,
 	RuntimeArtifactProvider,
 	RuntimeSupport,
+	SharedCache,
+	SharedCachePolicy,
 } from "../libs/runtime/types.js";
 export type { PackageInfo } from "../libs/package-updates/types.js";
 export type { Seed, SeedDefinition } from "../libs/seed/types.js";

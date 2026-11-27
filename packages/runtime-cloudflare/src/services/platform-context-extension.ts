@@ -12,7 +12,7 @@ const getExecutionContext = (
 	}
 };
 
-/** Exposes the Worker request's `cf` properties, cache storage and execution context to Lucid. */
+/** Exposes the Worker request's `cf` properties and execution context to Lucid. */
 const platformContextExtension: HttpExtension = {
 	name: "runtime-cloudflare:platform-context",
 	phase: "beforeMiddleware",
@@ -22,7 +22,6 @@ const platformContextExtension: HttpExtension = {
 				"cf",
 				(context.req.raw as Request & { cf?: unknown }).cf ?? null,
 			);
-			context.set("caches", globalThis.caches ?? null);
 
 			const executionContext = getExecutionContext(context);
 			context.set(

@@ -112,4 +112,50 @@ describe("cdn stream media", () => {
 			}),
 		);
 	});
+
+	it("reports an original the processor sends in place of the variant", async () => {
+		const key = "public/123e4567e89b12d3a456426614174000";
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				stream: vi.fn().mockResolvedValue({ error: { status: 404 } }),
+				getMeta: vi.fn().mockResolvedValue({
+					error: undefined,
+					data: { mimeType: "image/png", etag: "source-etag" },
+				}),
+			},
+		});
+		//* processing failed, so the processor fell back to the original's key
+		mocks.processImage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				key,
+				contentLength: 3,
+				contentType: "image/png",
+				body: new Uint8Array([1, 2, 3]),
+			},
+		});
+
+		const response = await streamMedia(
+			{
+				config: {
+					media: {
+						images: {
+							presets: { thumb: { width: 100 } },
+							allowFormatQuery: false,
+						},
+					},
+				},
+			} as never,
+			{
+				key,
+				mimeType: "image/png",
+				focalPoint: null,
+				query: { preset: "thumb" },
+				accept: undefined,
+			},
+		);
+
+		expect(response.data?.servedOriginal).toBe(true);
+	});
 });

@@ -90,6 +90,11 @@ export type AdapterOptions = {
 	 */
 	bindings?: CloudflareBindingsOptions;
 	/**
+	 * Enables Workers Cache for public media and purges entries when media changes.
+	 * Supported on primary Lucid Workers without a framework host.
+	 */
+	cache?: boolean;
+	/**
 	 * Worker settings. `name` and `compatibilityDate` apply when the project has no `cloudflare.config.ts`, which sets its
 	 * own otherwise.
 	 */

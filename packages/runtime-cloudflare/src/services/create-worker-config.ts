@@ -34,7 +34,7 @@ type LucidTrigger = Extract<
 /**
  * Adds Lucid's Worker configuration while preserving declared settings. Loads local secrets and
  * connects remote resources with `--remote`. Content Workers omit job triggers and reject Lucid
- * queue consumers.
+ * queue consumers and the `cache` option, which turns on the Worker's Workers Cache.
  */
 const createWorkerConfig = (props: {
 	name: string;
@@ -46,12 +46,23 @@ const createWorkerConfig = (props: {
 	/** Env variable names to declare as secrets, which Cloudflare requires at deploy. */
 	secrets: string[];
 	/** The Worker's own settings, from `cloudflare.config.ts` or the Cloudflare plugin's defaults. */
-	worker?: Pick<WorkerConfig, "env" | "compatibilityFlags" | "triggers"> & {
+	worker?: Pick<
+		WorkerConfig,
+		"env" | "compatibilityFlags" | "triggers" | "cache"
+	> & {
 		exports?: Record<string, unknown>;
 	};
 	/** Connects Lucid's bindings to their deployed resources during development, for `--remote`. */
 	remote?: boolean;
 }): LucidWorkerConfig => {
+	//* Media writes cannot purge a separate content Worker's cache.
+	if (props.options?.cache && props.role === "content") {
+		throw new LucidError({
+			message:
+				"The Cloudflare runtime's `cache` option isn't supported on content Workers yet.",
+		});
+	}
+
 	const dev = props.remote ? { dev: { remote: true } } : {};
 	const bindings = normalizeCloudflareBindings(
 		mergeCloudflareBindings(
@@ -190,6 +201,9 @@ const createWorkerConfig = (props: {
 		env,
 		exports,
 		triggers,
+		...(props.options?.cache && {
+			cache: { ...props.worker?.cache, enabled: true },
+		}),
 	};
 };
 

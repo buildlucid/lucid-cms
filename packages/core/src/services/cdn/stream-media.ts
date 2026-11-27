@@ -45,6 +45,8 @@ const streamMedia: ServiceFn<
 			start: number;
 			end: number;
 		};
+		/** The original was sent in place of the requested variant, such as when processing failed or hit its limit. */
+		servedOriginal?: boolean;
 	}
 > = async (context, data) => {
 	const mediaStorageRes = await checkHasMediaStorage(context);
@@ -138,7 +140,7 @@ const streamMedia: ServiceFn<
 	});
 	if (sourceMetaRes.error) return sourceMetaRes;
 
-	return await processImage(context, {
+	const processed = await processImage(context, {
 		key: normalizedKey,
 		processKey: processKey,
 		focalPoint: data.focalPoint,
@@ -154,6 +156,15 @@ const streamMedia: ServiceFn<
 			rotate: processingRequest.rotate,
 		},
 	});
+	if (processed.error) return processed;
+
+	return {
+		error: undefined,
+		data: {
+			...processed.data,
+			servedOriginal: processed.data.key !== processKey,
+		},
+	};
 };
 
 export default streamMedia;

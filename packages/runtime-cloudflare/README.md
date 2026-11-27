@@ -45,6 +45,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 | ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dev`      | `{ port?: number; hostname?: string }`                                         | Local Lucid dev server listen options                                                                                                                                                                                                 |
 | `bindings` | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
+| `cache`    | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
 | `worker`   | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-06-30`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
 
 ```typescript
@@ -255,6 +256,19 @@ export default defineConfig({
   }),
 });
 ```
+
+### Media Caching
+
+Set `cache: true` to serve public media from Cloudflare's [Workers Cache](https://developers.cloudflare.com/workers/cache/) without running the Worker. Lucid turns it on for the Worker and caches public files, originals and processed images, for five minutes. Any media change purges them, and each deploy starts with an empty cache unless `cloudflare.config.ts` sets `cache.crossVersionCache`. Every other Lucid response, including private and binned media, stays out of the cache. Turn caching on with this option rather than in `cloudflare.config.ts`, which wouldn't keep Lucid's other responses out.
+
+```typescript
+export default defineConfig({
+  runtime: cloudflare({ cache: true }),
+  // ...
+});
+```
+
+Caching only runs once deployed. It isn't supported on content Workers or with a framework host such as Astro yet. A purge Cloudflare refuses twice, such as when rate limited, or one from an agent run's Durable Object, which can't reach the Worker's cache, leaves files cached until they expire.
 
 ## Sending Emails
 

@@ -41,13 +41,19 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 		// Set by this plugin's `config` hook, which runs before the Cloudflare plugin asks for the Worker's settings. Builds
 		// for `lucidcms serve` are only previewed locally.
 		let deploy = false;
-		const entrySource = `import build from "${buildModuleId}";
+		// Read once `deploy` is known. Only deployed Workers run Workers Cache, so only they mark and purge responses.
+		const entrySource = () => {
+			const workerOptions = JSON.stringify({
+				cache: deploy && options?.cache === true,
+			});
+			return `import build from "${buildModuleId}";
 import { createAgentRuns, createWorker } from "@lucidcms/cloudflare/entry";
 ${handlers.imports}
 
-export default createWorker(build, ${handlers.handlers});
-export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build);
+export default createWorker(build, ${handlers.handlers}, ${workerOptions});
+export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 `;
+		};
 
 		return [
 			{
@@ -80,7 +86,7 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build);
 				},
 				load: {
 					filter: { id: /^\0virtual:lucid\/cloudflare-worker$/ },
-					handler: () => entrySource,
+					handler: () => entrySource(),
 				},
 			},
 			assetHeadersPlugin(),

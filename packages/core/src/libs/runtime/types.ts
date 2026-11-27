@@ -116,6 +116,23 @@ export type PublicFetch = (
 	init?: Pick<RequestInit, "headers" | "signal">,
 ) => Promise<Response>;
 
+/** How long a shared cache may keep a response, and the tags that purge it sooner. */
+export type SharedCachePolicy = {
+	ttlSeconds: number;
+	tags: string[];
+};
+
+/**
+ * A runtime cache that can serve responses without invoking Lucid. Lucid marks eligible
+ * responses and purges their tags after commit. The runtime excludes unmarked responses.
+ */
+export type SharedCache = {
+	/** The headers that let the cache keep a response under the policy. */
+	headers: (policy: SharedCachePolicy) => Record<string, string>;
+	/** Removes cached responses carrying any of the tags, wherever they are cached. Throws when the cache refuses. */
+	purge: (tags: string[]) => Promise<void>;
+};
+
 export type AdapterRuntimeContext = {
 	/** The runtime key of the adapter */
 	runtime: string;
@@ -132,6 +149,8 @@ export type AdapterRuntimeContext = {
 	 * Omit to disable external fetching.
 	 */
 	fetchPublic?: PublicFetch;
+	/** The cache in front of Lucid's responses. Omit when there is none, and responses keep their own headers. */
+	sharedCache?: SharedCache;
 	/** The support information for the runtime adapter */
 	support?: RuntimeSupport;
 	/** Path to an emitted `lucid:build` module relative to the build output, or null, for loading the project in another thread. */
