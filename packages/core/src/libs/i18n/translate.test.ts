@@ -5,6 +5,7 @@ import {
 	createTranslator,
 	translate,
 } from "./index.js";
+import { setProjectTranslations } from "./translate.js";
 
 const store = createTranslationStore({
 	defaultLocale: "en",
@@ -31,7 +32,7 @@ const store = createTranslationStore({
 	},
 });
 
-test("global translate resolves core copy only with a single options object", () => {
+test("global translate resolves core copy before Lucid starts, with a single options object", () => {
 	expect(
 		translate("server:core.config.duplicate.keys", {
 			data: {
@@ -150,4 +151,20 @@ test("other scopes are looked up in one locale without falling back, and listed 
 		en: {},
 		fr: { "nav.greeting": "Bonjour {{name}}" },
 	});
+});
+
+test("global translate reads the running project's translations once set, in English, so plugin errors read as text", () => {
+	const failed = copy("server:plugin.tests.failed", { data: { status: 401 } });
+	expect(translate(failed)).toBe("plugin.tests.failed");
+
+	setProjectTranslations(
+		createTranslationStore({
+			defaultLocale: "fr",
+			bundles: {
+				en: { server: { "plugin.tests.failed": "Failed with {{status}}" } },
+				fr: { server: { "plugin.tests.failed": "Échec {{status}}" } },
+			},
+		}),
+	);
+	expect(translate(failed)).toBe("Failed with 401");
 });

@@ -13,6 +13,16 @@ const coreTranslationStore = createTranslationStore({
 	defaultLocale: "en",
 	bundles: {},
 });
+/** The running project's translations, plugins' included, once Lucid has started. */
+let projectTranslationStore: TranslationStore | undefined;
+
+/**
+ * Lets `translate` read the running project's translations, plugins' included, so their errors and
+ * log messages read as text instead of keys. Lucid calls it once its runtime store is ready.
+ */
+export const setProjectTranslations = (store: TranslationStore) => {
+	projectTranslationStore = store;
+};
 
 /**
  * Resolves the interface locale for server/admin copy.
@@ -51,11 +61,12 @@ export const resolveInterfaceLocale = (props: {
 };
 
 /**
- * Resolves Lucid core translations without project or plugin overrides.
+ * Resolves Lucid's translations in English, or `options.locale`. Before Lucid has started, such as
+ * at build time or in the CLI, only core's translations are available; afterwards the project's
+ * and plugins' are too, so errors and logs read as text.
  *
- * Use this for build-time, CLI, or low-level code that does not have a processed
- * config available. For request, service, lifecycle, and plugin code that should
- * respect project translations, use `createTranslator`.
+ * For request, service, lifecycle, and plugin code that should follow the project's locale, use
+ * `createTranslator`.
  *
  * @example
  * ```ts
@@ -84,8 +95,8 @@ export function translate(
 	value: string | TranslatableCopy | undefined,
 	options?: TranslateCopyOptions,
 ) {
-	return coreTranslationStore.copy(value, {
-		locale: options?.locale,
+	return (projectTranslationStore ?? coreTranslationStore).copy(value, {
+		locale: options?.locale ?? "en",
 		options: {
 			data: options?.data,
 			defaultMessage: options?.defaultMessage,
