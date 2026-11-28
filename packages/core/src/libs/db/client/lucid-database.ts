@@ -45,18 +45,22 @@ export default class LucidDatabase {
 	private readonly commitCallbacks: Array<() => Promise<unknown>> = [];
 	/** Work queued with `afterRollback` in case this client's transaction rolls back. */
 	private readonly rollbackCallbacks: Array<() => Promise<unknown>> = [];
-	/** The client a transaction was opened from. */
+	/** The parent client of a transaction, savepoint or plugin copy. */
 	private readonly opener?: LucidDatabase;
-	/** The opener once `keepCallbacks` runs, so work queued here afterwards goes straight to it. */
-	private keptBy?: LucidDatabase;
+	/**
+	 * Forwards callbacks to the parent after keepCallbacks or when using a transaction's plugin copy.
+	 */
+	private forwardsTo?: LucidDatabase;
 	private constructor(
 		options: LucidDatabaseOptions,
 		internals?: {
 			pluginsApplied: boolean;
 			opener?: LucidDatabase;
+			forwardsTo?: LucidDatabase;
 		},
 	) {
 		this.opener = internals?.opener;
+		this.forwardsTo = internals?.forwardsTo;
 		this.adapter = options.adapter;
 		this.tables =
 			options.registry ?? new TableRegistry(options.adapter, options.tables);
@@ -76,6 +80,14 @@ export default class LucidDatabase {
 	/** The client outside this one's transaction, for work queued with `afterCommit` that queries once it commits. */
 	get outsideTransaction(): LucidDatabase {
 		return this.opener?.outsideTransaction ?? this;
+	}
+	/** The outermost transaction's client, whose commit saves this one's work, or this client outside a transaction. */
+	get rootTransaction(): LucidDatabase {
+		return this.opener?.isTransaction ? this.opener.rootTransaction : this;
+	}
+	/** The client whose queues hold the `afterCommit` and `afterRollback` work queued here. */
+	private get queueOwner(): LucidDatabase {
+		return this.forwardsTo?.queueOwner ?? this;
 	}
 	registerTable(definition: TableDefinition | ResolvedTableDefinition) {
 		if ("resolve" in definition) this.tables.register(definition);
@@ -114,15 +126,18 @@ export default class LucidDatabase {
 			registry: this.tables,
 		});
 	}
-	/** Adds a Kysely plugin to a copy of this client, such as one that counts the queries a request runs. */
+	/**
+	 * Adds a Kysely plugin to a copy. Inside a transaction, the copy shares its callback queues.
+	 */
 	withPlugin(plugin: KyselyPlugin): LucidDatabase {
+		const transaction = this.isTransaction ? this : undefined;
 		return new LucidDatabase(
 			{
 				client: this.kysely.withPlugin(plugin),
 				adapter: this.adapter,
 				registry: this.tables,
 			},
-			{ pluginsApplied: true },
+			{ pluginsApplied: true, opener: transaction, forwardsTo: transaction },
 		);
 	}
 	/** Rebinds a transaction created by this database's codec-aware client. */
@@ -177,11 +192,7 @@ export default class LucidDatabase {
 			await callback();
 			return;
 		}
-		if (this.keptBy) {
-			await this.keptBy.afterCommit(callback);
-			return;
-		}
-		this.commitCallbacks.push(callback);
+		this.queueOwner.commitCallbacks.push(callback);
 	}
 	/** Runs the work queued with `afterCommit`. Whoever commits this client's transaction calls it. */
 	async runCommitCallbacks(): Promise<void> {
@@ -197,11 +208,7 @@ export default class LucidDatabase {
 	 * outer transaction commits, unless the savepoint queues its own with `withOwnCallbacks`.
 	 */
 	afterRollback(callback: () => Promise<unknown>): void {
-		if (this.keptBy) {
-			this.keptBy.afterRollback(callback);
-			return;
-		}
-		if (this.isTransaction) this.rollbackCallbacks.push(callback);
+		if (this.isTransaction) this.queueOwner.rollbackCallbacks.push(callback);
 	}
 	/**
 	 * Runs the work queued with `afterRollback`, newest first, so each undo finds things as the work
@@ -231,9 +238,10 @@ export default class LucidDatabase {
 	 */
 	keepCallbacks(): void {
 		if (!this.opener) return;
-		this.keptBy = this.opener;
-		this.opener.commitCallbacks.push(...this.commitCallbacks.splice(0));
-		this.opener.rollbackCallbacks.push(...this.rollbackCallbacks.splice(0));
+		this.forwardsTo = this.opener;
+		const owner = this.opener.queueOwner;
+		owner.commitCallbacks.push(...this.commitCallbacks.splice(0));
+		owner.rollbackCallbacks.push(...this.rollbackCallbacks.splice(0));
 	}
 }
 

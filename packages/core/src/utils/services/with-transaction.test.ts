@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import QueryCountPlugin from "../../libs/db/client/query/count-plugin.js";
 import { copy, createTranslationStore } from "../../libs/i18n/index.js";
 import getTestConfig from "../test-helpers/get-test-config.js";
 import createServiceContext from "./create-service-context.js";
@@ -212,6 +213,28 @@ test.each(["committed", "rolled back"])(
 				ran.push("committed");
 			});
 			kept?.db.afterRollback(async () => {
+				ran.push("rolled back");
+			});
+			return outcome === "committed"
+				? { error: undefined, data: undefined }
+				: { error: failure, data: undefined };
+		});
+
+		expect(ran).toEqual([outcome]);
+	},
+);
+
+test.each(["committed", "rolled back"])(
+	"work queued on a plugin copy of a transaction's client runs when the transaction is %s",
+	async (outcome) => {
+		const ran: string[] = [];
+
+		await withTransaction(context, async (transaction) => {
+			const counted = transaction.db.withPlugin(new QueryCountPlugin());
+			await counted.afterCommit(async () => {
+				ran.push("committed");
+			});
+			counted.afterRollback(async () => {
 				ran.push("rolled back");
 			});
 			return outcome === "committed"
