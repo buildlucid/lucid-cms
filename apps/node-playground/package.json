@@ -27,6 +27,8 @@
 	"dependencies": {
 		"@lucidclient/cookie-controller": "^1.2.1",
 		"@lucidclient/forms": "^0.2.0",
+		"@lucidcms/bunny-cdn": "*",
+		"@lucidcms/bunny-stream": "*",
 		"@lucidcms/cloudflare": "*",
 		"@lucidcms/cloudflare-kv": "*",
 		"@lucidcms/cloudflare-queues": "*",

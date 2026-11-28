@@ -1,3 +1,5 @@
+// import { bunnyCdn } from "@lucidcms/bunny-cdn";
+// import { bunnyStream } from "@lucidcms/bunny-stream";
 // import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
 // import { redis } from "@lucidcms/redis";
 // import { cloudflareKV } from "@lucidcms/cloudflare-kv";
@@ -68,6 +70,14 @@ export const env = z.object({
 	// REDIS_CONNECTION: z.string(),
 	TYPESENSE_HOST: z.string().min(1),
 	TYPESENSE_API_KEY: z.string().min(1),
+	BUNNY_STREAM_LIBRARY_ID: z.string().optional(),
+	BUNNY_STREAM_API_KEY: z.string().optional(),
+	BUNNY_STREAM_CDN_HOSTNAME: z.string().optional(),
+	BUNNY_STREAM_TOKEN_AUTH_KEY: z.string().optional(),
+	BUNNY_STREAM_READ_ONLY_API_KEY: z.string().optional(),
+	BUNNY_CDN_HOSTNAME: z.string().optional(),
+	BUNNY_CDN_PULL_ZONE_ID: z.string().optional(),
+	BUNNY_CDN_API_KEY: z.string().optional(),
 	SITE_URL: z.url().default("http://localhost:6543"),
 	SITE_MODE: z.enum(["ssr", "isr", "static"]).default("isr"),
 });
@@ -195,12 +205,13 @@ export default defineConfig({
 			},
 		},
 		// media: {
+		// 	limits: { uploadBytesByType: { video: 5 * 1024 * 1024 * 1024 } },
 		// 	images: {
 		// 		presets: {
 		// 			card: { width: 800, height: 450, fit: "cover" },
 		// 			contained: { width: 800, height: 450, fit: "contain" },
 		// 		},
-		// 	}
+		// 	},
 		// },
 		admin: {
 			// agentHomescreen: false,
@@ -320,6 +331,20 @@ export default defineConfig({
 				// uploadDir: "uploads",
 				// secretKey: env.LUCID_LOCAL_STORAGE_SECRET_KEY,
 			}),
+			// bunnyStream({
+			// 	libraryId: env.BUNNY_STREAM_LIBRARY_ID ?? "",
+			// 	apiKey: env.BUNNY_STREAM_API_KEY ?? "",
+			// 	cdnHostname: env.BUNNY_STREAM_CDN_HOSTNAME ?? "",
+			// 	tokenAuthKey: env.BUNNY_STREAM_TOKEN_AUTH_KEY ?? "",
+			// 	readOnlyApiKey: env.BUNNY_STREAM_READ_ONLY_API_KEY,
+			// 	originals: true,
+			// }),
+			//* the pull zone's origin must reach `url`, such as through a tunnel
+			// bunnyCdn({
+			// 	hostname: env.BUNNY_CDN_HOSTNAME ?? "",
+			// 	pullZoneId: env.BUNNY_CDN_PULL_ZONE_ID ?? "",
+			// 	apiKey: env.BUNNY_CDN_API_KEY ?? "",
+			// }),
 			sharp(),
 			githubAuth({
 				clientId: env.GITHUB_CLIENT_ID,
