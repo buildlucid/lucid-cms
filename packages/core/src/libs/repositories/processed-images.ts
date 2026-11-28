@@ -18,6 +18,7 @@ export default class ProcessedImagesRepository extends StaticRepository<"lucid_p
 	async createIfMissing(props: {
 		key: string;
 		mediaKey: string;
+		adapterKey: string;
 		fileSize: number;
 		createdAt: string;
 	}) {
@@ -26,6 +27,7 @@ export default class ProcessedImagesRepository extends StaticRepository<"lucid_p
 			.values({
 				key: props.key,
 				media_key: props.mediaKey,
+				storage_adapter_key: props.adapterKey,
 				file_size: props.fileSize,
 				created_at: props.createdAt,
 			})

@@ -27,16 +27,16 @@ describe("filesystem signed URLs", () => {
 		async ({ secretKey }) => {
 			const definition = plugin({ secretKey });
 			const defaults = definition.defaults;
-			if (
-				!defaults ||
-				typeof defaults === "function" ||
-				!defaults.media?.storageAdapter
-			) {
+			const configured =
+				defaults && typeof defaults !== "function"
+					? defaults.media?.storageAdapters?.[0]
+					: undefined;
+			if (!configured) {
 				throw new Error("Missing filesystem adapter defaults");
 			}
-			const storage = await (typeof defaults.media.storageAdapter === "function"
-				? defaults.media.storageAdapter()
-				: defaults.media.storageAdapter);
+			const storage = await (typeof configured === "function"
+				? configured()
+				: configured);
 			const body = Buffer.from("signed media");
 			//* services reach storage through the context, where operations return service results
 			const stream = vi.fn(async () => ({
@@ -47,21 +47,20 @@ describe("filesystem signed URLs", () => {
 				error: undefined,
 				data: { etag: "uploaded" },
 			}));
-			// These services only use config secrets, the upload limit and the media storage adapter.
+			// These services only use config secrets and the media storage adapter.
 			const context = {
 				config: {
 					secrets: {
 						encryption: "final-encryption-secret",
 						cookie: "cookie-secret",
 					},
-					media: { limits: { uploadBytes: 1024 } },
 				},
-				mediaStorage: { ...storage, stream, upload },
+				mediaStorage: [{ ...storage, stream, upload }],
 			} as unknown as ServiceContext;
 			const expectedSecret = secretKey ?? context.config.secrets.encryption;
 			const params = {
 				host: "https://cms.example.com",
-				key: "public/file.txt",
+				key: "file.txt",
 				secretKey: context.config.secrets.encryption,
 				fileName: "file.txt",
 				extension: "txt",
@@ -100,7 +99,11 @@ describe("filesystem signed URLs", () => {
 					...uploadData,
 					path: FILE_SYSTEM_UPLOAD_PATH,
 					secretKey: expectedSecret,
-					query: { mimeType: "text/plain", extension: params.extension },
+					query: {
+						mimeType: "text/plain",
+						extension: params.extension,
+						size: body.length,
+					},
 				}),
 			).toBe(true);
 			const uploaded = await uploadSingle(context, {
@@ -109,6 +112,7 @@ describe("filesystem signed URLs", () => {
 				signal: new AbortController().signal,
 				mimeType: "text/plain",
 				extension: params.extension,
+				size: body.length,
 			});
 			expect(uploaded.error).toBeUndefined();
 			expect(uploaded.data).toBe(true);

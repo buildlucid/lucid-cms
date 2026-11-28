@@ -3,28 +3,32 @@ import adjustStorageUsage from "../adjust-storage-usage.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
 import deleteFilesAfterCommit from "../helpers/delete-files-after-commit.js";
 
-/** Frees a file's storage, and deletes it with its processed images once the transaction commits. */
+/**
+ * Deletes a file and its variants after commit. All owning adapters must be
+ * configured so their files can still be found after the records are removed.
+ */
 const deleteObject: ServiceFn<
 	[
 		{
-			key: string;
-			size: number;
-			processedKeys: string[];
-			processedSize: number;
+			file: { key: string; adapterKey: string; size: number };
+			processed: Array<{ key: string; adapterKey: string; size: number }>;
 		},
 	],
 	undefined
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
+	const files = [...data.processed, data.file];
+	for (const adapterKey of new Set(files.map((file) => file.adapterKey))) {
+		const storageRes = await checkHasMediaStorage(context, { adapterKey });
+		if (storageRes.error) return storageRes;
+	}
 
 	const updateStorageRes = await adjustStorageUsage(context, {
-		delta: -(data.size + data.processedSize),
+		delta: -files.reduce((sum, file) => sum + file.size, 0),
 		min: 0,
 	});
 	if (updateStorageRes.error) return updateStorageRes;
 
-	await deleteFilesAfterCommit(context, [...data.processedKeys, data.key]);
+	await deleteFilesAfterCommit(context, files);
 
 	return {
 		error: undefined,

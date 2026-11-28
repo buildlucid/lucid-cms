@@ -61,6 +61,8 @@ AI features require a subscription with Lucid. This is planned to become publicl
 - [SEO](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-seo): adds SEO fields to your collections, with previews of search results and social media cards.
 - [Cloudflare Turnstile](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-cloudflare-turnstile): protects login and other public forms with Cloudflare Turnstile.
 - [Google reCAPTCHA](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-google-recaptcha): protects login and other public forms with Google reCAPTCHA.
+- [Bunny Stream](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-bunny-stream): stores videos in Bunny Stream, which encodes them for streaming.
+- [Bunny CDN](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-bunny-cdn): serves public media through a Bunny pull zone.
 
 ## 🧩 Framework And Client Packages
 

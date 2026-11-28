@@ -703,7 +703,7 @@ describe("processImage", () => {
 			});
 			expect(mocks.deleteFilesAfterCommit).toHaveBeenCalledWith(
 				expect.anything(),
-				[processKey],
+				[expect.objectContaining({ key: processKey })],
 			);
 		});
 

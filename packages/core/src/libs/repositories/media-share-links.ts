@@ -66,6 +66,9 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 						sql<string>`COALESCE(active_crop.key, lucid_media.key)`.as(
 							"media_key",
 						),
+						sql<string>`COALESCE(active_crop.storage_adapter_key, lucid_media.storage_adapter_key)`.as(
+							"media_storage_adapter_key",
+						),
 						sql<
 							"original" | "crop"
 						>`CASE WHEN active_crop.id IS NULL THEN 'original' ELSE 'crop' END`.as(
@@ -104,6 +107,11 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 						sql<string | null>`COALESCE(poster_crop.key, poster.key)`.as(
 							"media_poster_key",
 						),
+						sql<
+							string | null
+						>`COALESCE(poster_crop.storage_adapter_key, poster.storage_adapter_key)`.as(
+							"media_poster_storage_adapter_key",
+						),
 						"poster.type as media_poster_type",
 					])
 					.where("lucid_media_share_links.token", "=", props.token)
@@ -132,6 +140,7 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 				"created_by",
 				"media_is_deleted",
 				"media_key",
+				"media_storage_adapter_key",
 				"media_source_type",
 				"media_origin",
 				"media_type",
@@ -144,6 +153,7 @@ export default class MediaShareLinksRepository extends StaticRepository<"lucid_m
 				"media_focal_x",
 				"media_focal_y",
 				"media_poster_key",
+				"media_poster_storage_adapter_key",
 				"media_poster_type",
 			],
 		});

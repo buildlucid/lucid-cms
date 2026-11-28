@@ -12,7 +12,7 @@ export const optionsTable = defineTable("lucid_options", (adapter) => ({
 		},
 		value_int: {
 			schema: z.number().nullable(),
-			type: "integer",
+			type: "bigint",
 		},
 		value_text: {
 			schema: z.string().nullable(),

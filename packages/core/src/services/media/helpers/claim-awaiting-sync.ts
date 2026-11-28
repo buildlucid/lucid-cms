@@ -1,16 +1,17 @@
 import constants from "../../../constants/constants.js";
+import formatter from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { MediaAwaitingSyncRepository } from "../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
- * Claims an unexpired pending upload transactionally. Concurrent requests wait, then cannot claim
- * or touch the file. Rollback restores the claim.
+ * Claims an unexpired upload so only one request can register it.
+ * A rollback releases the claim.
  */
-const claimAwaitingSync: ServiceFn<[{ key: string }], true> = async (
-	context,
-	data,
-) => {
+const claimAwaitingSync: ServiceFn<
+	[{ key: string }],
+	{ adapterKey: string; public: boolean }
+> = async (context, data) => {
 	const MediaAwaitingSync = new MediaAwaitingSyncRepository(context.db);
 
 	const claimedRes = await MediaAwaitingSync.deleteSingle({
@@ -24,7 +25,7 @@ const claimAwaitingSync: ServiceFn<[{ key: string }], true> = async (
 				).toISOString(),
 			},
 		],
-		returning: ["key"],
+		returning: ["key", "adapter_key", "public"],
 	});
 	if (claimedRes.error) return claimedRes;
 
@@ -46,7 +47,10 @@ const claimAwaitingSync: ServiceFn<[{ key: string }], true> = async (
 
 	return {
 		error: undefined,
-		data: true,
+		data: {
+			adapterKey: claimedRes.data.adapter_key,
+			public: formatter.formatBoolean(claimedRes.data.public),
+		},
 	};
 };
 

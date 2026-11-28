@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mime from "mime";
 import { normalizePath, type Plugin } from "vite";
+import constants from "../../constants/constants.js";
 import type { ResourceFile } from "../resources/types.js";
 import listPublicAssets from "./list-public-assets.js";
 
@@ -66,7 +67,10 @@ const publicAssetsPlugin = (files: ResourceFile[]): Plugin => {
 								? `${type}; charset=utf-8`
 								: type,
 						);
-						response.setHeader("Cache-Control", "no-cache");
+						response.setHeader(
+							"Cache-Control",
+							constants.publicFiles.cacheControl,
+						);
 						if (request.method === "HEAD") return response.end();
 						createReadStream(file).on("error", next).pipe(response);
 					})

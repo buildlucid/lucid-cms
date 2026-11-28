@@ -8,6 +8,5 @@
 	"plugin.s3.objects.stream.failed": "Stream failed with status {{status}} and message {{statusText}}.",
 	"plugin.s3.objects.upload.failed": "Upload failed with status {{status}} and message {{statusText}}.",
 	"plugin.s3.upload.sessions.upload.id.missing": "The storage provider did not return an upload ID.",
-	"plugin.s3.objects.copy.failed": "Copy failed with status {{status}} and message {{statusText}}.",
 	"plugin.s3.objects.delete.failed": "Delete failed with status {{status}} and message {{statusText}}."
 }

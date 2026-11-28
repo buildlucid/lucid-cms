@@ -6,7 +6,11 @@ import type {
 	TransferImportOutcome,
 	TransferImportProps,
 } from "../../../libs/transfer/types.js";
-import type { MediaActor } from "../../../utils/media/index.js";
+import {
+	getMediaType,
+	getUploadLimit,
+	type MediaActor,
+} from "../../../utils/media/index.js";
 import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
@@ -62,7 +66,9 @@ const importMedia: ServiceFn<
 			data: undefined,
 		};
 	}
-	if (entry.size > context.config.media.limits.uploadBytes) {
+	if (
+		entry.size > getUploadLimit(context.config, getMediaType(entry.mimeType))
+	) {
 		return {
 			error: {
 				status: 413,
@@ -178,6 +184,7 @@ const importMedia: ServiceFn<
 	if (!upload) {
 		const downloadRes = await downloadTransferFile(context, {
 			url: entry.url ?? "",
+			maxBytes: getUploadLimit(context.config, getMediaType(entry.mimeType)),
 		});
 		if (downloadRes.error) return downloadRes;
 

@@ -9,10 +9,10 @@ import {
 import type { ServiceFn } from "../../../utils/services/types.js";
 import notifyDependants from "../../document-references/notify-dependants.js";
 import removeTarget from "../../document-references/remove-target.js";
-import checkHasMediaStorage from "../checks/check-has-media-storage.js";
 import notifyChange from "../notify-change.js";
 import deleteMediaObject from "../strategies/delete.js";
 import clearContentMediaSingleCache from "./clear-content-media-cache.js";
+import purgeSharedMediaCache from "./purge-shared-media-cache.js";
 
 /**
  * Permanently deletes owned descendants before their parent. Stored files go once the transaction
@@ -27,9 +27,6 @@ const permanentlyDeleteMedia: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
-
 	const Media = new MediaRepository(context.db);
 	const ProcessedImages = new ProcessedImagesRepository(context.db);
 
@@ -70,20 +67,23 @@ const permanentlyDeleteMedia: ServiceFn<
 	if (failedChildDelete) return failedChildDelete;
 
 	const processedImagesRes = await ProcessedImages.selectMultiple({
-		select: ["key", "file_size"],
+		select: ["key", "storage_adapter_key", "file_size"],
 		where: [{ key: "media_key", operator: "=", value: getMediaRes.data.key }],
 		validation: { enabled: true },
 	});
 	if (processedImagesRes.error) return processedImagesRes;
 
 	const deletedObject = await deleteMediaObject(context, {
-		key: getMediaRes.data.key,
-		size: getMediaRes.data.file_size,
-		processedKeys: processedImagesRes.data.map((image) => image.key),
-		processedSize: processedImagesRes.data.reduce(
-			(sum, image) => sum + image.file_size,
-			0,
-		),
+		file: {
+			key: getMediaRes.data.key,
+			adapterKey: getMediaRes.data.storage_adapter_key,
+			size: getMediaRes.data.file_size,
+		},
+		processed: processedImagesRes.data.map((image) => ({
+			key: image.key,
+			adapterKey: image.storage_adapter_key,
+			size: image.file_size,
+		})),
 	});
 	if (deletedObject.error) return deletedObject;
 
@@ -119,6 +119,9 @@ const permanentlyDeleteMedia: ServiceFn<
 			invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
 		]);
 	}
+	//* purged for every caller, as the bin's expiry job doesn't notify the change, and those that
+	//* clear the API caches once themselves still need each file purged
+	await purgeSharedMediaCache(context, [data.id]);
 
 	const changed = await notifyChange(context, {
 		change: { type: "deleted", permanent: true },

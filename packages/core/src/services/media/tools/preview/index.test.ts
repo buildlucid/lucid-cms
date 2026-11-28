@@ -12,6 +12,15 @@ import { previewMediaMcpTool } from "./index.js";
 
 vi.mock("../../get-single.js");
 vi.mock("../../checks/check-has-media-storage.js");
+//* the preview finds which storage adapter holds the file from its media row
+vi.mock("../../../../libs/repositories/index.js", () => ({
+	MediaRepository: class {
+		selectSingle = async () => ({
+			error: undefined,
+			data: { storage_adapter_key: "test" },
+		});
+	},
+}));
 
 const testConfig = getTestConfig();
 afterAll(testConfig.destroy);
@@ -37,7 +46,7 @@ const image = {
 	createdAt: null,
 	updatedAt: null,
 	alt: null,
-	key: "private/preview-image",
+	key: "preview-image",
 	url: "",
 	fileName: "preview.png",
 	meta: {

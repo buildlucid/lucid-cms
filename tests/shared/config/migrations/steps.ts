@@ -1,4 +1,5 @@
 import type { LucidConfig } from "@lucidcms/core/types";
+import cdnPlugin from "../cdn/plugin.ts";
 import seedsPlugin from "../seeds/plugin.ts";
 import {
 	badlyNamedSeed,
@@ -6,6 +7,7 @@ import {
 	failingSeeds,
 	workingSeeds,
 } from "../seeds/seeds.ts";
+import videoStoragePlugin from "../video-storage/plugin.ts";
 import {
 	ARTICLE_KEY,
 	addedArticle,
@@ -96,6 +98,10 @@ const steps = {
 			},
 		],
 	},
+	/** A second storage adapter that stores videos, with a seed that stores an image and a video. */
+	"media/video-storage": { plugins: [videoStoragePlugin(undefined)] },
+	/** A CDN in front of the CMS that shows each response's tags and records its purges. */
+	"media/cdn": { plugins: [cdnPlugin(undefined)] },
 	large: { collections: largeModel() },
 	"large/changed": { collections: largeModel({ extraField: true }) },
 	seeds: seedsStep,

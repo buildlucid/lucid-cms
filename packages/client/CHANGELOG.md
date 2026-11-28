@@ -22,3 +22,4 @@
 - Removed `createDocumentView`, `createDocumentViews` and `toolbarFromToolkit`.
 - `setupPreview` now loads the builder's preview runtime from the CMS at its `host` option, and `morph: true` replaces `morphPage`.
 - The toolbar moved to `@lucidcms/admin/toolbar`, and `@lucidcms/client/bootstrap` was removed.
+- Removed the `MediaVideoThumbnail` type, as videos only have their poster.

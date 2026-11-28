@@ -62,6 +62,9 @@ export const mediaShareLinksTable = defineTable(
 			media_key: {
 				schema: z.string().nullable().optional(),
 			},
+			media_storage_adapter_key: {
+				schema: z.string().nullable().optional(),
+			},
 			media_source_type: {
 				schema: z.enum(["original", "crop"]),
 			},
@@ -96,6 +99,9 @@ export const mediaShareLinksTable = defineTable(
 				schema: z.number().nullable().optional(),
 			},
 			media_poster_key: {
+				schema: z.string().nullable().optional(),
+			},
+			media_poster_storage_adapter_key: {
 				schema: z.string().nullable().optional(),
 			},
 			media_poster_type: {

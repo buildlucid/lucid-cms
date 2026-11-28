@@ -12,9 +12,10 @@ interface SettingsPropsT {
 	mediaStorageUsed: number;
 	processedImageCount: number;
 	mediaStorageAdapterEnabled: boolean;
-	mediaStorageAdapterKey: string | null;
+	mediaStorageAdapterKeys: string[];
 	emailAdapterKey: string;
 	captchaAdapterKey: string | null;
+	cdnAdapterKey: string | null;
 	emailSimulated: boolean;
 	emailTemplates: string[];
 	mediaDeliveryAdapterKey: string;
@@ -144,10 +145,11 @@ const formatSingle = (props: {
 			database: props.settings.databaseKey,
 			kv: props.settings.kvKey,
 			queue: props.settings.queueKey,
-			mediaStorage: props.settings.mediaStorageAdapterKey,
+			mediaStorage: props.settings.mediaStorageAdapterKeys,
 			email: props.settings.emailAdapterKey,
 			mediaDelivery: props.settings.mediaDeliveryAdapterKey,
 			captcha: props.settings.captchaAdapterKey,
+			cdn: props.settings.cdnAdapterKey,
 		};
 	}
 

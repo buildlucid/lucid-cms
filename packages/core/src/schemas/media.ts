@@ -129,7 +129,7 @@ const mediaCropStateSchema = z.object({
 const mediaFileIdentityResponseShape = {
 	key: z.string().meta({
 		description: "Storage key",
-		example: "public/123e4567e89b12d3a456426614174000",
+		example: "123e4567e89b12d3a456426614174000",
 	}),
 	url: z.string().meta({ description: "Public file URL" }),
 	fileName: z.string().nullable().meta({
@@ -138,7 +138,8 @@ const mediaFileIdentityResponseShape = {
 	}),
 	delivery: z.object({
 		adapter: z.string().meta({
-			description: "Configured media delivery adapter key",
+			description:
+				"Key of the adapter that delivers this file: the storage adapter holding it when that resolves its own files, or else the media delivery adapter",
 		}),
 		data: mediaAdapterDataSchema.nullable().meta({
 			description: "JSON-safe data explicitly exposed by the delivery adapter",
@@ -179,14 +180,6 @@ const mediaVideoFileResponseShape = {
 	...mediaFileIdentityResponseShape,
 	meta: mediaVideoMetaResponseSchema,
 	sources: z.array(mediaVideoSourceResponseSchema),
-	thumbnail: z
-		.object({
-			url: z.string(),
-			mimeType: z.string(),
-			width: z.number().nullable(),
-			height: z.number().nullable(),
-		})
-		.nullable(),
 };
 
 const mediaImageCropResponseShape = {
@@ -630,7 +623,7 @@ export const createMediaSchema = z.object({
 	crop: mediaCropInputSchema.optional(),
 	key: z.string().trim().meta({
 		description: "The media key",
-		example: "public/123e4567e89b12d3a456426614174000",
+		example: "123e4567e89b12d3a456426614174000",
 	}),
 	folderId: z
 		.number()
@@ -813,7 +806,7 @@ export const updateMediaSchema = z.object({
 		.trim()
 		.meta({
 			description: "The media key",
-			example: "public/123e4567e89b12d3a456426614174000",
+			example: "123e4567e89b12d3a456426614174000",
 		})
 		.optional(),
 	public: z
@@ -1312,7 +1305,7 @@ export const controllerSchemas = {
 			params: z.object({
 				key: z.string().trim().meta({
 					description: "The media key you wish to stream",
-					example: "public/123e4567e89b12d3a456426614174000",
+					example: "123e4567e89b12d3a456426614174000",
 				}),
 			}),
 			response: z.object({

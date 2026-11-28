@@ -3,6 +3,7 @@ import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import { toNodeReadable } from "../../../../libs/media-storage/normalize-body.js";
 import readBoundedBody from "../../../../libs/media-storage/read-bounded-body.js";
+import { MediaRepository } from "../../../../libs/repositories/index.js";
 import type { McpToolResult } from "../../../../libs/tools/types.js";
 import type { Media } from "../../../../types/response.js";
 import runHandler from "../../../../utils/services/run-handler.js";
@@ -75,7 +76,17 @@ const inlineImage = async (args: {
 	source: PreviewSource;
 	signal: AbortSignal;
 }): ServiceResponse<{ buffer: Buffer; mimeType: string }> => {
-	const storage = await checkHasMediaStorage(args.context);
+	const Media = new MediaRepository(args.context.db);
+	const stored = await Media.selectSingle({
+		select: ["storage_adapter_key"],
+		where: [{ key: "key", operator: "=", value: args.source.key }],
+		validation: { enabled: true, defaultError: { status: 404 } },
+	});
+	if (stored.error) return stored;
+
+	const storage = await checkHasMediaStorage(args.context, {
+		adapterKey: stored.data.storage_adapter_key,
+	});
 	if (storage.error) return storage;
 
 	const processor = args.context.mediaDelivery.processImage;
@@ -187,10 +198,8 @@ const previewMedia: ServiceFn<
 	}
 
 	const source = previewSource(mediaRes.data);
-	const videoThumbnail =
-		mediaRes.data.type === "video" ? mediaRes.data.thumbnail : null;
-	const link = videoThumbnail?.url || source?.url;
-	const mimeType = videoThumbnail?.mimeType ?? source?.meta.mimeType;
+	const link = source?.url;
+	const mimeType = source?.meta.mimeType;
 	if (
 		mediaRes.data.public &&
 		link &&

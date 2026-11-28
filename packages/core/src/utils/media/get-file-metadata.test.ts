@@ -16,6 +16,19 @@ describe("getFileMetadata", () => {
 		});
 	});
 
+	it("reads the type from a known extension when the browser only says octet-stream", async () => {
+		const result = await getFileMetadata({
+			mimeType: "application/octet-stream",
+			fileName: "clip.mp4",
+		});
+
+		expect(result.data).toEqual({
+			mimeType: "video/mp4",
+			type: "video",
+			extension: "mp4",
+		});
+	});
+
 	it("stores CSV files that Windows reports as Excel spreadsheets as CSV", async () => {
 		const result = await getFileMetadata({
 			mimeType: "application/vnd.ms-excel",

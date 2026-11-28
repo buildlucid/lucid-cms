@@ -3,6 +3,7 @@ import type z from "zod";
 import type { AgentDefinition } from "../libs/agent/types.js";
 import type { AuthProvider } from "../libs/auth-providers/types.js";
 import type { CaptchaConfig } from "../libs/captcha/types.js";
+import type { CdnConfig } from "../libs/cdn/types.js";
 import type CollectionDefinition from "../libs/collection/definitions/collection/index.js";
 import type DatabaseAdapter from "../libs/db/adapter-base.js";
 import type { TableDefinition } from "../libs/db/client/table/definition.js";
@@ -28,10 +29,7 @@ import type {
 	MediaDeliveryAdapter,
 	MediaDeliveryAdapterInstance,
 } from "../libs/media-delivery/types.js";
-import type {
-	MediaStorageAdapter,
-	MediaStorageAdapterInstance,
-} from "../libs/media-storage/types.js";
+import type { MediaStorageAdapterConfig } from "../libs/media-storage/types.js";
 import type { AnyNotificationDefinition } from "../libs/notifications/types.js";
 import type { AccessGroup } from "../libs/permission/access-config.js";
 import type { LucidPluginDefinition } from "../libs/plugins/types.js";
@@ -55,6 +53,7 @@ import type {
 	AgentMemoryScope,
 	AiModelSelection,
 	MediaGenerationType,
+	MediaType,
 } from "./response.js";
 
 /** Content languages available to editors. Omit localization to keep content unassigned. */
@@ -205,7 +204,7 @@ export type HttpSecurityConfig = {
 		xFrameOptions?: boolean | string;
 		/** Referrer information sent to other origins. */
 		referrerPolicy?: boolean | string;
-		/** Who may load this app's resources. */
+		/** Who may load this app's resources. Public media always allows every origin, as websites embed it. */
 		crossOriginResourcePolicy?: boolean | string;
 		/** Cross-origin browsing context isolation. */
 		crossOriginOpenerPolicy?: boolean | string;
@@ -596,16 +595,21 @@ export interface LucidConfig {
 	 */
 	captcha?: CaptchaConfig;
 	/**
+	 * A CDN in front of Lucid, such as a pull zone. Lucid marks the responses it may keep and purges
+	 * them after changes. Only public media is kept, and its URLs then use the CDN's origin.
+	 */
+	cdn?: CdnConfig;
+	/**
 	 * Media settings.
 	 */
 	media?: {
 		/**
-		 * The storage adapter used to store, retrieve and delete media files.
+		 * The storage adapters that store, retrieve and delete media files. A new file goes to an
+		 * adapter that lists its type, or else to the first that stores every type. Keep an adapter
+		 * listed while it still holds files, as each file is read through the adapter that stored it.
+		 * Plugin adapters are added in plugin order, and a project list replaces them.
 		 */
-		storageAdapter?:
-			| MediaStorageAdapter
-			| MediaStorageAdapterInstance
-			| Promise<MediaStorageAdapterInstance>;
+		storageAdapters?: MediaStorageAdapterConfig[];
 		/**
 		 * The delivery adapter used to resolve media URLs and optional transformations.
 		 */
@@ -623,6 +627,8 @@ export interface LucidConfig {
 			 * Maximum upload size in bytes. Defaults to 16 MiB.
 			 */
 			uploadBytes?: number;
+			/** Upload size limits in bytes for particular media types, such as larger videos. Other types use `uploadBytes`. */
+			uploadBytesByType?: Partial<Record<MediaType, number>>;
 		};
 		/**
 		 * Image settings.
@@ -815,6 +821,7 @@ export interface ResolvedLucidConfig {
 		templates?: Record<string, string>;
 	};
 	captcha?: CaptchaConfig;
+	cdn?: CdnConfig;
 	http: {
 		security: HttpSecurityConfig;
 		openAPI: {
@@ -846,10 +853,7 @@ export interface ResolvedLucidConfig {
 	localization: LocalizationConfig;
 	translations: Required<TranslationsConfig>;
 	media: {
-		storageAdapter?:
-			| MediaStorageAdapter
-			| MediaStorageAdapterInstance
-			| Promise<MediaStorageAdapterInstance>;
+		storageAdapters: MediaStorageAdapterConfig[];
 		deliveryAdapter?:
 			| MediaDeliveryAdapter
 			| MediaDeliveryAdapterInstance
@@ -857,6 +861,7 @@ export interface ResolvedLucidConfig {
 		limits: {
 			storageBytes: number | false;
 			uploadBytes: number;
+			uploadBytesByType: Partial<Record<MediaType, number>>;
 		};
 		images: {
 			presets: Record<

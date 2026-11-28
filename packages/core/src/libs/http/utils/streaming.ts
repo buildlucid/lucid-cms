@@ -1,6 +1,7 @@
 import { stream } from "hono/streaming";
 import type { LucidHonoContext } from "../../../types/hono.js";
 import { formatETag } from "../../../utils/http/etag.js";
+import formatContentDisposition from "../../../utils/media/format-content-disposition.js";
 import { toWebReadable } from "../../media-storage/normalize-body.js";
 import type { MediaStorageAdapterStreamBody } from "../../media-storage/types.js";
 
@@ -36,8 +37,15 @@ export const applyStreamingHeaders = (
 	if (!isPassiveType(opts.contentType)) {
 		c.header("Content-Security-Policy", SANDBOX_CONTENT_SECURITY_POLICY);
 	}
-	if (opts.key)
-		c.header("Content-Disposition", `inline; filename="${opts.key}"`);
+	if (opts.key) {
+		c.header(
+			"Content-Disposition",
+			formatContentDisposition(
+				"inline",
+				opts.key.split("/").filter(Boolean).at(-1) ?? opts.key,
+			),
+		);
+	}
 	if (opts.contentLength !== undefined)
 		c.header("Content-Length", String(opts.contentLength));
 	if (opts.contentType) c.header("Content-Type", opts.contentType);

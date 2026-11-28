@@ -16,6 +16,7 @@ import {
 import AudioPill from "@/components/AudioPill/AudioPill";
 import Copy from "@/components/Copy/Copy";
 import Pill from "@/components/Pill/Pill";
+import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import T from "@/translations";
 import { resolveFieldErrorMessage } from "@/utils/error-helpers";
 import helpers from "@/utils/helpers";
@@ -81,7 +82,12 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 	};
 	const videoPoster = () => {
 		const reference = props.reference;
-		return reference?.type === "video" ? reference.poster?.url : undefined;
+		if (reference?.type !== "video") return undefined;
+		return reference.poster?.url;
+	};
+	const videoSources = () => {
+		const reference = props.reference;
+		return reference?.type === "video" ? reference.sources : undefined;
 	};
 
 	// -------------------------------
@@ -223,9 +229,9 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 										/>
 									</Match>
 									<Match when={reference().type === "video"}>
-										{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- referenced CMS video may not have a caption track */}
-										<video
+										<VideoPlayer
 											src={reference().url}
+											sources={videoSources()}
 											poster={videoPoster()}
 											controls
 											class="relative z-10 max-h-64 h-auto w-auto max-w-full bg-black object-contain"

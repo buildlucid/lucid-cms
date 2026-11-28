@@ -56,6 +56,7 @@ const mediaSave: ServiceFn<
 	const { output } = media.data;
 	const bytes = await downloadGeneratedMedia(context, {
 		storageKey: output.storageKey,
+		type,
 		signal: props.signal,
 	});
 	if (bytes.error) return bytes;

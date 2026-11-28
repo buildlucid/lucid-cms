@@ -10,7 +10,7 @@ import {
 	getUploadSessionReq,
 } from "@/services/api/media/uploadSessionRequests";
 import T from "@/translations";
-import { LucidError } from "@/utils/error-handling";
+import { handleSiteErrors, LucidError } from "@/utils/error-handling";
 
 const CONCURRENCY = 3;
 const RETRY_DELAYS = [0, 1000, 3000, 5000];
@@ -188,13 +188,28 @@ const getReadableResponseHeader = (xhr: XMLHttpRequest, headerName: string) => {
 	return headerLine.slice(headerLine.indexOf(":") + 1).trim();
 };
 
+const retryDelay = (ms: number, signal?: AbortSignal) =>
+	new Promise<void>((resolve, reject) => {
+		signal?.throwIfAborted();
+		const cancel = () => {
+			clearTimeout(timer);
+			reject(signal?.reason);
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener("abort", cancel);
+			resolve();
+		}, ms);
+		signal?.addEventListener("abort", cancel, { once: true });
+	});
+
 /** Retries transient upload failures with small backoffs before returning an error value. */
 const withRetries = async <T>(
 	fn: () => Promise<UploadResult<T>>,
+	signal?: AbortSignal,
 ): Promise<UploadResult<T>> => {
 	let lastError: ErrorResponse | undefined;
 	for (const delay of RETRY_DELAYS) {
-		if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+		if (delay > 0) await retryDelay(delay, signal);
 		const result = await fn();
 		if (!result.error) return result;
 		lastError = result.error;
@@ -321,17 +336,19 @@ const uploadMultipart = async (
 				} satisfies UploadResult<undefined>;
 			}
 
-			const xhrRes = await withRetries(() =>
-				uploadWithXhr({
-					url: partUrl.url,
-					body: chunk,
-					headers: partUrl.headers,
-					signal,
-					onProgress: (loaded) => {
-						inFlight.set(partNumber, loaded);
-						updateProgress();
-					},
-				}),
+			const xhrRes = await withRetries(
+				() =>
+					uploadWithXhr({
+						url: partUrl.url,
+						body: chunk,
+						headers: partUrl.headers,
+						signal,
+						onProgress: (loaded) => {
+							inFlight.set(partNumber, loaded);
+							updateProgress();
+						},
+					}),
+				signal,
 			);
 			if (xhrRes.error) return xhrRes;
 			inFlight.delete(partNumber);
@@ -404,6 +421,7 @@ const uploadMultipart = async (
 	const complete = await completeUploadSessionReq({
 		sessionId: session.sessionId,
 		parts: completedParts,
+		signal,
 	});
 	onProgress?.(100);
 	return {
@@ -450,9 +468,36 @@ const uploadHttp = async (
 
 	const complete = await completeUploadSessionReq({
 		sessionId: session.sessionId,
+		signal,
 	});
 	onProgress?.(100);
 	return { error: undefined, data: complete.data.key };
+};
+
+/**
+ * Retries 409 while the provider registers the completed TUS upload.
+ */
+const completeTusSession = async (
+	sessionId: string,
+	signal?: AbortSignal,
+	attempt = 0,
+): ReturnType<typeof completeUploadSessionReq> => {
+	try {
+		return await completeUploadSessionReq({
+			sessionId,
+			displayErrorToast: false,
+			signal,
+		});
+	} catch (error) {
+		if (!(error instanceof LucidError)) throw error;
+		const delay = RETRY_DELAYS[attempt + 1];
+		if (error.errorRes.status === 409 && delay !== undefined) {
+			await retryDelay(delay, signal);
+			return completeTusSession(sessionId, signal, attempt + 1);
+		}
+		handleSiteErrors(error.errorRes);
+		throw error;
+	}
 };
 
 /** Encodes metadata values using the UTF-8 base64 format required by TUS. */
@@ -577,11 +622,17 @@ const uploadTus = async (
 		if (uploadRes.error) return uploadRes;
 	}
 
-	const complete = await completeUploadSessionReq({
-		sessionId: session.sessionId,
-	});
-	onProgress?.(100);
-	return { error: undefined, data: complete.data.key };
+	try {
+		const complete = await completeTusSession(session.sessionId, signal);
+		onProgress?.(100);
+		return { error: undefined, data: complete.data.key };
+	} catch (error) {
+		//* Discard the resume record after a permanent rejection.
+		if (error instanceof LucidError && error.errorRes.status === 400) {
+			localStorage.removeItem(storageKey);
+		}
+		throw error;
+	}
 };
 
 /**

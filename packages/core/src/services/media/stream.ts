@@ -12,13 +12,10 @@ const stream: ServiceFn<
 		fileName: string | null;
 	}
 > = async (context, data) => {
-	const storage = await checkHasMediaStorage(context);
-	if (storage.error) return storage;
-
 	const Media = new MediaRepository(context.db);
 
 	const media = await Media.selectSingle({
-		select: ["key", "file_name"],
+		select: ["key", "storage_adapter_key", "file_name"],
 		where: [
 			{ key: "id", operator: "=", value: data.id },
 			{ key: "is_deleted", operator: "=", value: false },
@@ -26,6 +23,11 @@ const stream: ServiceFn<
 		validation: { enabled: true, defaultError: { status: 404 } },
 	});
 	if (media.error) return media;
+
+	const storage = await checkHasMediaStorage(context, {
+		adapterKey: media.data.storage_adapter_key,
+	});
+	if (storage.error) return storage;
 
 	const result = await storage.data.stream(context, {
 		key: media.data.key,

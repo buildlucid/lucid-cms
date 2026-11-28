@@ -239,6 +239,7 @@ const processVariant: ServiceFn<
 		const claimRes = await ProcessedImages.createIfMissing({
 			key: data.processKey,
 			mediaKey: data.key,
+			adapterKey: data.storage.key,
 			fileSize: imageRes.data.size,
 			createdAt: claimedAt,
 		});
@@ -310,7 +311,9 @@ const processVariant: ServiceFn<
 			where: ownRecord,
 		});
 		if (recordRes.error === undefined && recordRes.data === undefined) {
-			await deleteFilesAfterCommit(context, [data.processKey]);
+			await deleteFilesAfterCommit(context, [
+				{ key: data.processKey, adapterKey: data.storage.key },
+			]);
 		}
 	}
 

@@ -57,3 +57,8 @@ export const builtAssets = {
 	directory: constants.builtAssets.directory,
 	cacheControl: constants.builtAssets.cacheControl,
 } as const;
+
+/** How runtimes cache the other public files they serve, which keep their names when they change. */
+export const publicFiles = {
+	cacheControl: constants.publicFiles.cacheControl,
+} as const;

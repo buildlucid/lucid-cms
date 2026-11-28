@@ -4,7 +4,6 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { getStoredMetadataPath } from "../metadata.js";
 import getMetadata from "./get-metadata.js";
-import rename from "./rename.js";
 import stream from "./stream.js";
 import uploadSingle from "./upload-single.js";
 
@@ -96,32 +95,5 @@ describe("file-system upload metadata", () => {
 		expect(metadata.map((meta) => meta.mimeType)).toEqual(
 			keys.map(() => "text/plain"),
 		);
-	});
-
-	it("moves stored mime metadata when a key is renamed", async () => {
-		const options = {
-			uploadDir,
-			secretKey: "secret",
-		};
-
-		await uploadSingle(options)({} as never, {
-			key: "public/source",
-			body: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
-			mimeType: "image/svg+xml",
-			extension: "svg",
-			size: 46,
-			type: "image",
-		});
-
-		await rename(options)({} as never, {
-			from: "public/source",
-			to: "private/source",
-		});
-
-		const streamRes = await stream(options)({} as never, {
-			key: "private/source",
-		});
-		expect(streamRes.contentType).toBe("image/svg+xml");
-		expect(streamRes.etag).toBeTruthy();
 	});
 });

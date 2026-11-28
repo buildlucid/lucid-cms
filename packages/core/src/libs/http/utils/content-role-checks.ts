@@ -11,7 +11,9 @@ const contentRoleChecks = (
 
 	const checked = [
 		["KV", adapters.kv],
-		["Media storage", adapters.mediaStorage],
+		...adapters.mediaStorage.map(
+			(adapter) => ["Media storage", adapter] as const,
+		),
 	] as const;
 
 	for (const [type, adapter] of checked) {

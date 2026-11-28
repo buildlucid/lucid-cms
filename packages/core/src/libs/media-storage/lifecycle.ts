@@ -4,55 +4,58 @@ import type {
 	AdapterRuntimeContext,
 	EnvironmentVariables,
 } from "../runtime/types.js";
-import getMediaStorageAdapter from "./get-adapter.js";
+import getMediaStorageAdapters from "./get-adapter.js";
 import type { ResolvedMediaStorageAdapter } from "./types.js";
 
-/** Resolve or use a supplied media storage adapter and run its init hook. */
-export const getInitializedMediaStorageAdapter = async (
+/** Resolve or use supplied media storage adapters and run their init hooks. */
+export const getInitializedMediaStorageAdapters = async (
 	config: ResolvedLucidConfig,
 	options: {
-		adapter?: ResolvedMediaStorageAdapter | null;
+		adapters?: ResolvedMediaStorageAdapter[];
 		env?: EnvironmentVariables;
 		runtimeContext?: AdapterRuntimeContext;
 	} = {},
-): Promise<ResolvedMediaStorageAdapter | null> => {
-	const adapter = Object.hasOwn(options, "adapter")
-		? (options.adapter ?? null)
-		: await getMediaStorageAdapter(config);
-	if (!adapter) return null;
-
+): Promise<ResolvedMediaStorageAdapter[]> => {
+	const adapters = options.adapters ?? (await getMediaStorageAdapters(config));
 	const context = createAdapterLifecycleContext({
 		config,
 		env: options.env,
 		runtimeContext: options.runtimeContext,
 	});
 
+	const initialized: ResolvedMediaStorageAdapter[] = [];
 	try {
-		await adapter.lifecycle?.init?.(context);
+		for (const adapter of adapters) {
+			initialized.push(adapter);
+			await adapter.lifecycle?.init?.(context);
+		}
 	} catch (error) {
-		await Promise.allSettled([adapter.lifecycle?.destroy?.(context)]);
+		await Promise.allSettled(
+			initialized.map((adapter) => adapter.lifecycle?.destroy?.(context)),
+		);
 		throw error;
 	}
 
-	return adapter;
+	return adapters;
 };
 
-/** Run a media storage adapter destroy lifecycle hook when one exists. */
-export const destroyMediaStorageAdapter = async (
-	adapter: ResolvedMediaStorageAdapter | null | undefined,
+/** Run each media storage adapter's destroy lifecycle hook. */
+export const destroyMediaStorageAdapters = async (
+	adapters: ResolvedMediaStorageAdapter[] | undefined,
 	options: {
 		config: ResolvedLucidConfig;
 		env?: EnvironmentVariables;
 		runtimeContext?: AdapterRuntimeContext;
 	},
 ): Promise<void> => {
-	if (!adapter) return;
+	if (!adapters?.length) return;
 
-	await adapter.lifecycle?.destroy?.(
-		createAdapterLifecycleContext({
-			config: options.config,
-			env: options.env,
-			runtimeContext: options.runtimeContext,
-		}),
+	const context = createAdapterLifecycleContext({
+		config: options.config,
+		env: options.env,
+		runtimeContext: options.runtimeContext,
+	});
+	await Promise.all(
+		adapters.map((adapter) => adapter.lifecycle?.destroy?.(context)),
 	);
 };

@@ -1,9 +1,9 @@
 import { copy, LucidError } from "@lucidcms/core";
+import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
 import type { MediaStorageAdapterServiceGetDownloadUrl } from "@lucidcms/core/types";
 import type { AwsClient } from "aws4fetch";
 import { PRESIGNED_URL_EXPIRY } from "../constants.js";
 import type { PluginOptions } from "../types/types.js";
-import buildDownloadContentDisposition from "../utils/build-download-content-disposition.js";
 
 export default (client: AwsClient, pluginOptions: PluginOptions) => {
 	const getDownloadUrl: MediaStorageAdapterServiceGetDownloadUrl = async (

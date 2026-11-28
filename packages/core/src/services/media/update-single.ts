@@ -1,4 +1,3 @@
-import constants from "../../constants/constants.js";
 import type { LucidMedia } from "../../libs/db/tables/index.js";
 import type { Update } from "../../libs/db/types.js";
 import formatter from "../../libs/formatters/index.js";
@@ -16,8 +15,6 @@ import type {
 	MediaOwnership,
 	MediaType,
 } from "../../types/response.js";
-import changeKeyVisibility from "../../utils/media/change-key-visibility.js";
-import getKeyVisibility from "../../utils/media/get-key-visibility.js";
 import {
 	getMediaOwnership,
 	type MediaActor,
@@ -27,6 +24,7 @@ import recordRoutineEvent from "../agent/helpers/record-routine-event.js";
 import * as localeServices from "../locales/index.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
 import clearProcessedImage from "../processed-images/clear-single.js";
+import checkFileAdapters from "./checks/check-file-adapters.js";
 import mediaAccessError from "./checks/media-access-error.js";
 import claimAwaitingSync from "./helpers/claim-awaiting-sync.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
@@ -40,8 +38,7 @@ import syncOwnedVisibility from "./helpers/sync-owned-visibility.js";
 import { type MediaTextField, mediaTextFields } from "./helpers/text-fields.js";
 import upsertCrop from "./helpers/upsert-crop.js";
 import notifyChange from "./notify-change.js";
-import renameMedia from "./strategies/rename.js";
-import updateMedia from "./strategies/update.js";
+import syncMedia, { type SyncedMedia } from "./strategies/sync-media.js";
 
 const updateSingle: ServiceFn<
 	[
@@ -198,20 +195,25 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	let updateObjectRes: Awaited<ReturnType<typeof updateMedia>>["data"];
+	let updateObjectRes: SyncedMedia | undefined;
 
-	let renamedKey: string | undefined;
 	const currentPublic = formatter.formatBoolean(mediaRes.data.public);
-	const targetPublic = data.public ?? currentPublic;
 
+	//* a replacement keeps its own key, so the current file stays intact until the change is saved
 	if (data.key !== undefined && data.fileName !== undefined) {
+		const adaptersRes = await checkFileAdapters(context, {
+			key: mediaRes.data.key,
+			adapterKey: mediaRes.data.storage_adapter_key,
+		});
+		if (adaptersRes.error) return adaptersRes;
+
 		const claimRes = await claimAwaitingSync(context, { key: data.key });
 		if (claimRes.error) return claimRes;
 
-		const updateRes = await updateMedia(context, {
+		const updateRes = await syncMedia(context, {
 			key: data.key,
+			adapterKey: claimRes.data.adapterKey,
 			fileName: data.fileName,
-			public: targetPublic,
 			replaces: { size: mediaRes.data.file_size, type: mediaRes.data.type },
 			allowedType: data.allowedType,
 			expectedSize: data.expectedSize,
@@ -279,52 +281,12 @@ const updateSingle: ServiceFn<
 		};
 	}
 
-	//* if no new key/file provided but public flag differs, rename the key only
-	if (
-		data.key === undefined &&
-		data.public !== undefined &&
-		currentPublic !== data.public
-	) {
-		const targetVisibility = data.public
-			? constants.media.visibilityKeys.public
-			: constants.media.visibilityKeys.private;
-		const newKey = changeKeyVisibility({
-			key: mediaRes.data.key,
-			visibility: targetVisibility,
-		});
-
-		const renameRes = await renameMedia(context, {
-			from: mediaRes.data.key,
-			to: newKey,
-		});
-		if (renameRes.error) return renameRes;
-
-		renamedKey = newKey;
-	}
-
-	//* key visibility infered from either the new key, or if we're changing the visibility, the renamed key
-	const keyVisibility = updateObjectRes?.key
-		? getKeyVisibility(updateObjectRes.key)
-		: renamedKey
-			? getKeyVisibility(renamedKey)
-			: undefined;
-
-	//* we infer the public value based on the key so there cannot be drift between the media uploaded via the
-	//* upload endpoint and this media update endpoint which the SPA calls afterwards
-	const isPublic =
-		keyVisibility !== undefined
-			? keyVisibility === constants.media.visibilityKeys.public
-			: undefined;
-
-	//* clear processed images if:
-	//* - a new file was uploaded (variants of old image are invalid)
-	//* - visibility changed (variants need to be in new public/private path)
+	//* a new file or focal point makes the current variants stale
 	const activeCrop = mediaRes.data.crop?.[0];
 
 	const shouldClearProcessed =
 		mediaRes.data.type === "image" &&
 		(updateObjectRes !== undefined ||
-			renamedKey !== undefined ||
 			(data.focalPoint !== undefined && activeCrop === undefined));
 	const shouldClearActiveCropProcessed =
 		activeCrop !== undefined &&
@@ -345,11 +307,10 @@ const updateSingle: ServiceFn<
 		activeCrop !== undefined && updateObjectRes === undefined;
 
 	const updateData: Partial<Update<LucidMedia>> = {
-		key: updateObjectRes?.key ?? renamedKey,
+		key: updateObjectRes?.key,
 		e_tag: updateObjectRes?.etag,
 		status: updateObjectRes?.status,
 		storage_adapter_key: updateObjectRes?.storageAdapterKey,
-		storage_adapter_reference: updateObjectRes?.storageAdapterReference,
 		storage_adapter_data: updateObjectRes?.storageAdapterData,
 		origin: data.origin,
 		ai_generation_id: aiGenerationRes.data,
@@ -402,7 +363,7 @@ const updateSingle: ServiceFn<
 		is_dark: updateObjectRes ? (data.isDark ?? null) : data.isDark,
 		is_light: updateObjectRes ? (data.isLight ?? null) : data.isLight,
 		folder_id: data.folderId,
-		public: isPublic ?? data.public,
+		public: data.public,
 		owner_user_id: data.addToLibrary ? null : undefined,
 		is_deleted: data.isDeleted,
 		is_deleted_at: data.isDeleted
@@ -418,73 +379,73 @@ const updateSingle: ServiceFn<
 		updated_at: new Date().toISOString(),
 		updated_by: data.userId,
 		updated_by_run_id: data.agentRunId ?? null,
+		stored_at: updateObjectRes ? new Date().toISOString() : undefined,
+		stored_by: updateObjectRes ? data.userId : undefined,
+		status_checked_at: updateObjectRes ? null : undefined,
 	};
 
-	const [
-		mediaUpdateRes,
-		mediaTranslationsRes,
-		clearProcessedRes,
-		clearActiveCropProcessedRes,
-		cropFocalRes,
-	] = await Promise.all([
-		Media.updateSingle({
-			where: [
-				{
-					key: "id",
-					operator: "=",
-					value: data.id,
-				},
-			],
-			data: updateData,
-			returning: ["id"],
-			validation: {
-				enabled: true,
-			},
-		}),
-		Promise.all(
-			translations.map((translation) =>
-				MediaTranslations.upsertSingle({
-					data: translation,
-					returning: ["id"],
-					validation: { enabled: true },
-				}),
-			),
-		),
-		shouldClearProcessed
-			? clearProcessedImage(context, {
-					id: mediaRes.data.id,
-					key: mediaRes.data.key,
-				})
-			: Promise.resolve({ error: undefined, data: undefined }),
-		shouldClearActiveCropProcessed
-			? clearProcessedImage(context, {
-					key: activeCrop.key,
-				})
-			: Promise.resolve({ error: undefined, data: undefined }),
-		shouldClearActiveCropProcessed
-			? Media.updateSingle({
-					where: [{ key: "id", operator: "=", value: activeCrop.id }],
-					data: {
-						focal_x:
-							data.focalPoint === null
-								? null
-								: Math.round((data.focalPoint?.x ?? 0) * 10000),
-						focal_y:
-							data.focalPoint === null
-								? null
-								: Math.round((data.focalPoint?.y ?? 0) * 10000),
-						updated_at: new Date().toISOString(),
-						updated_by: data.userId,
+	//* variants are cleared under the current key first, as saving a new key carries them over to it
+	if (shouldClearProcessed) {
+		const clearProcessedRes = await clearProcessedImage(context, {
+			id: mediaRes.data.id,
+			key: mediaRes.data.key,
+		});
+		if (clearProcessedRes.error) return clearProcessedRes;
+	}
+	if (shouldClearActiveCropProcessed) {
+		const clearActiveCropProcessedRes = await clearProcessedImage(context, {
+			key: activeCrop.key,
+		});
+		if (clearActiveCropProcessedRes.error) return clearActiveCropProcessedRes;
+	}
+
+	const [mediaUpdateRes, mediaTranslationsRes, cropFocalRes] =
+		await Promise.all([
+			Media.updateSingle({
+				where: [
+					{
+						key: "id",
+						operator: "=",
+						value: data.id,
 					},
-					returning: ["id"],
-				})
-			: Promise.resolve({ error: undefined, data: undefined }),
-	]);
+				],
+				data: updateData,
+				returning: ["id"],
+				validation: {
+					enabled: true,
+				},
+			}),
+			Promise.all(
+				translations.map((translation) =>
+					MediaTranslations.upsertSingle({
+						data: translation,
+						returning: ["id"],
+						validation: { enabled: true },
+					}),
+				),
+			),
+			shouldClearActiveCropProcessed
+				? Media.updateSingle({
+						where: [{ key: "id", operator: "=", value: activeCrop.id }],
+						data: {
+							focal_x:
+								data.focalPoint === null
+									? null
+									: Math.round((data.focalPoint?.x ?? 0) * 10000),
+							focal_y:
+								data.focalPoint === null
+									? null
+									: Math.round((data.focalPoint?.y ?? 0) * 10000),
+							updated_at: new Date().toISOString(),
+							updated_by: data.userId,
+						},
+						returning: ["id"],
+					})
+				: Promise.resolve({ error: undefined, data: undefined }),
+		]);
 	if (mediaUpdateRes.error) return mediaUpdateRes;
 	const failedTranslation = mediaTranslationsRes.find((result) => result.error);
 	if (failedTranslation?.error) return failedTranslation;
-	if (clearProcessedRes.error) return clearProcessedRes;
-	if (clearActiveCropProcessedRes.error) return clearActiveCropProcessedRes;
 	if (cropFocalRes.error) return cropFocalRes;
 
 	const currentPosterId = mediaRes.data.poster?.[0]?.id ?? null;
@@ -533,10 +494,10 @@ const updateSingle: ServiceFn<
 		const cropRes = await upsertCrop(context, {
 			parent: {
 				id: mediaRes.data.id,
-				key: updateObjectRes?.key ?? renamedKey ?? mediaRes.data.key,
+				key: updateObjectRes?.key ?? mediaRes.data.key,
 				type: finalType,
 				origin: data.origin ?? mediaRes.data.origin,
-				public: isPublic ?? data.public ?? mediaRes.data.public,
+				public: data.public ?? mediaRes.data.public,
 				owner_user_id: ownership.type === "user" ? ownership.userId : null,
 				is_system: ownership.type === "system",
 				relation_type: mediaRes.data.relation_type,
@@ -549,7 +510,7 @@ const updateSingle: ServiceFn<
 
 	const visibilityRes = await syncOwnedVisibility(context, {
 		parentId: mediaRes.data.id,
-		public: isPublic ?? data.public ?? currentPublic,
+		public: data.public ?? currentPublic,
 		ownerUserId: ownership.type === "user" ? ownership.userId : null,
 		isSystem: ownership.type === "system",
 		userId: data.userId,
@@ -558,7 +519,12 @@ const updateSingle: ServiceFn<
 
 	//* the replaced file has a key of its own, so it goes once the new one is saved
 	if (updateObjectRes !== undefined) {
-		await deleteFilesAfterCommit(context, [mediaRes.data.key]);
+		await deleteFilesAfterCommit(context, [
+			{
+				key: mediaRes.data.key,
+				adapterKey: mediaRes.data.storage_adapter_key,
+			},
+		]);
 	}
 
 	await Promise.all([

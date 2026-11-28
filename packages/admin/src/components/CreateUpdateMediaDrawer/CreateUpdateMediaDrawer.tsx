@@ -204,6 +204,20 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 	// ---------------------------------
 	// Memos
+	//* Polls return new objects even when the file state is unchanged.
+	const loadedMediaId = createMemo(() => media.data?.data.id);
+	const loadedFileState = createMemo(
+		() => {
+			const item = media.data?.data;
+			if (!item) return undefined;
+			return {
+				status: item.status,
+				sources: item.type === "video" ? item.sources : undefined,
+			};
+		},
+		undefined,
+		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+	);
 	//* personal and system media stays private and out of folders
 	const isLibraryMedia = createMemo(() =>
 		panelMode() === "create"
@@ -435,10 +449,17 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 			return file;
 		}
 
-		if (media.data?.data.type === "video" && media.data.data.url) {
+		//* Capture frames from ready videos served directly by Lucid.
+		const stored = media.data?.data;
+		if (
+			stored?.type === "video" &&
+			stored.status === "ready" &&
+			stored.sources.length === 1 &&
+			stored.sources[0]?.url === stored.url
+		) {
 			return {
-				url: media.data.data.url,
-				fileName: media.data.data.fileName ?? media.data.data.key,
+				url: stored.url,
+				fileName: stored.fileName ?? stored.key,
 			};
 		}
 
@@ -726,9 +747,8 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		if (panelMode() === "create") {
 			return MediaFile.getFile() === null;
 		}
-		if (!media.isSuccess || hydratedMediaId() !== media.data?.data.id) {
-			return true;
-		}
+		const id = loadedMediaId();
+		if (id === undefined || hydratedMediaId() !== id) return true;
 		return !updateData().changed;
 	});
 
@@ -751,9 +771,11 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				isError: foldersHierarchy.isError,
 			};
 		}
+		//* a failed background poll keeps showing the media it already has
 		return {
 			isLoading: media.isLoading || foldersHierarchy.isLoading,
-			isError: media.isError || foldersHierarchy.isError,
+			isError:
+				(media.isError && media.data === undefined) || foldersHierarchy.isError,
 		};
 	});
 
@@ -1104,14 +1126,10 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 	createEffect(
 		on(
-			[
-				() => props.state.open,
-				panelMode,
-				() => media.isSuccess,
-				() => media.data?.data.id,
-			],
-			([open, mode, isSuccess]) => {
-				if (!open || !isSuccess || mode !== "update") return;
+			//* Hydrate on open or media change to preserve unsaved edits during polls.
+			[() => props.state.open, panelMode, loadedMediaId],
+			([open, mode, id]) => {
+				if (!open || id === undefined || mode !== "update") return;
 				const mediaData = media.data?.data;
 				if (!mediaData) return;
 
@@ -1149,7 +1167,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 						? resolveStoredImageCropSource(mediaData)
 						: undefined;
 				MediaFile.setCurrentFile({
-					status: mediaData.status,
+					...loadedFileState(),
 					name: mediaData.fileName ?? mediaData.key,
 					url:
 						mediaData.type === "image"
@@ -1216,6 +1234,17 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				}
 				setHydratedMediaId(mediaData.id);
 			},
+		),
+	);
+	//* Refresh the preview when processing status or playback sources change.
+	createEffect(
+		on(
+			loadedFileState,
+			(state) => {
+				if (!state || hydratedMediaId() !== loadedMediaId()) return;
+				MediaFile.updateCurrentFile(state);
+			},
+			{ defer: true },
 		),
 	);
 

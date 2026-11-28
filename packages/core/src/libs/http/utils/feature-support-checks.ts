@@ -54,11 +54,9 @@ const featureSupportChecks = (
 	checkAdapter("Database", adapterKeys.database, "databaseAdapter");
 	checkAdapter("Queue", adapterKeys.queue, "queueAdapter");
 	checkAdapter("KV", adapterKeys.kv, "kvAdapter");
-	checkAdapter(
-		"Media storage",
-		adapterKeys.mediaStorage,
-		"mediaStorageAdapter",
-	);
+	for (const key of adapterKeys.mediaStorage) {
+		checkAdapter("Media storage", key, "mediaStorageAdapter");
+	}
 	checkAdapter(
 		"Media delivery",
 		adapterKeys.mediaDelivery,

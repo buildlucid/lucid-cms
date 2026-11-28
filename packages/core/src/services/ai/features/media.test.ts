@@ -180,7 +180,7 @@ test("saving copies the person's own generation into media storage under a key a
 	const upload = vi.fn(async () => ({ error: undefined, data: {} }));
 	const storageContext = {
 		...context,
-		mediaStorage: { key: "test", upload },
+		mediaStorage: [{ key: "test", upload }],
 	} as unknown as ServiceContext;
 	const signal = new AbortController().signal;
 

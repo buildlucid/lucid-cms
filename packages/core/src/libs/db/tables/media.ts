@@ -51,10 +51,6 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 			schema: z.string(),
 			type: "text",
 		},
-		storage_adapter_reference: {
-			schema: z.string().nullable(),
-			type: "text",
-		},
 		storage_adapter_data: {
 			schema: mediaAdapterDataSchema.nullable(),
 			type: "json",
@@ -99,7 +95,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 		},
 		file_size: {
 			schema: z.number(),
-			type: "integer",
+			type: "bigint",
 		},
 		width: {
 			schema: z.number().nullable(),
@@ -213,6 +209,18 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
+		stored_at: {
+			schema: z.union([z.string(), z.date()]).nullable(),
+			type: "timestamp",
+		},
+		stored_by: {
+			schema: z.number().nullable(),
+			type: "integer",
+		},
+		status_checked_at: {
+			schema: z.union([z.string(), z.date()]).nullable(),
+			type: "timestamp",
+		},
 		updated_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
@@ -253,7 +261,6 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 						key: z.string(),
 						status: z.enum(["processing", "ready", "failed"]),
 						storage_adapter_key: z.string(),
-						storage_adapter_reference: z.string().nullable(),
 						storage_adapter_data: mediaAdapterDataSchema.nullable(),
 						public: z.union([
 							z.literal(adapter.config.defaults.boolean.true),
@@ -298,7 +305,6 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 									key: z.string(),
 									status: z.enum(["processing", "ready", "failed"]),
 									storage_adapter_key: z.string(),
-									storage_adapter_reference: z.string().nullable(),
 									storage_adapter_data: mediaAdapterDataSchema.nullable(),
 									public: z.union([
 										z.literal(adapter.config.defaults.boolean.true),
@@ -362,7 +368,6 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 						key: z.string(),
 						status: z.enum(["processing", "ready", "failed"]),
 						storage_adapter_key: z.string(),
-						storage_adapter_reference: z.string().nullable(),
 						storage_adapter_data: mediaAdapterDataSchema.nullable(),
 						public: z.union([
 							z.literal(adapter.config.defaults.boolean.true),
@@ -450,7 +455,6 @@ export interface LucidMedia {
 	e_tag: string | null;
 	status: Generated<"processing" | "ready" | "failed">;
 	storage_adapter_key: string;
-	storage_adapter_reference: string | null;
 	storage_adapter_data: JSONColumnType<
 		MediaAdapterData | null,
 		MediaAdapterData | null,
@@ -493,6 +497,12 @@ export interface LucidMedia {
 	updated_at: TimestampMutable;
 	created_by: number | null;
 	updated_by: number | null;
+	/** When the current file was stored, for the processing deadline. */
+	stored_at: TimestampMutable;
+	/** The uploader to notify if processing fails. */
+	stored_by: number | null;
+	/** When Lucid last checked the file's processing status. */
+	status_checked_at: TimestampMutable;
 	/** The agent run that last updated it, acting for `updated_by` or the system. */
 	updated_by_run_id: string | null;
 }

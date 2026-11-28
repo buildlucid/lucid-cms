@@ -1,6 +1,4 @@
 import type { ServiceContext } from "../../utils/services/types.js";
-import purgeSharedCache from "../runtime/purge-shared-cache.js";
-import cacheKeys from "./cache-keys.js";
 import {
 	getNamespaceTokens,
 	invalidateNamespace,
@@ -8,9 +6,6 @@ import {
 } from "./namespaces.js";
 
 const HTTP_NAMESPACE_PREFIX = "http-cache:";
-
-/** Tags that responses in the runtime's shared cache carry, which are purged when they rotate. */
-const SHARED_CACHE_TAGS = new Set<string>([cacheKeys.http.tags.contentMedia]);
 
 const toHttpNamespace = (tag: string) => `${HTTP_NAMESPACE_PREFIX}${tag}`;
 
@@ -33,30 +28,21 @@ export const getHttpCacheNamespaceTokens = async (
 };
 
 /**
- * Invalidates a cache tag by rotating its namespace token, and purges it from the shared cache.
+ * Invalidates a cache tag by rotating its namespace token.
  */
 export const invalidateHttpCacheTag = async (
 	context: ServiceContext,
 	tag: string,
 ) => {
-	await Promise.all([
-		invalidateNamespace(context, toHttpNamespace(tag)),
-		purgeSharedCache(context, SHARED_CACHE_TAGS.has(tag) ? [tag] : []),
-	]);
+	await invalidateNamespace(context, toHttpNamespace(tag));
 };
 
 /**
- * Invalidates multiple cache tags by rotating namespace tokens, and purges them from the shared cache.
+ * Invalidates multiple cache tags by rotating namespace tokens.
  */
 export const invalidateHttpCacheTags = async (
 	context: ServiceContext,
 	tags: string[],
 ) => {
-	await Promise.all([
-		invalidateNamespaces(context, tags.map(toHttpNamespace)),
-		purgeSharedCache(
-			context,
-			tags.filter((tag) => SHARED_CACHE_TAGS.has(tag)),
-		),
-	]);
+	await invalidateNamespaces(context, tags.map(toHttpNamespace));
 };

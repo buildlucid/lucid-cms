@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import type { BooleanInt } from "../../../libs/db/types.js";
-import formatter from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import type {
@@ -10,9 +9,9 @@ import type {
 } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import clearProcessedImage from "../../processed-images/clear-single.js";
+import checkFileAdapters from "../checks/check-file-adapters.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
 import syncMedia, { type SyncedMedia } from "../strategies/sync-media.js";
-import updateMedia from "../strategies/update.js";
 import claimAwaitingSync from "./claim-awaiting-sync.js";
 import deleteFilesAfterCommit from "./delete-files-after-commit.js";
 
@@ -57,7 +56,7 @@ const upsertCrop: ServiceFn<
 	const [claimRes, existingCropRes] = await Promise.all([
 		claimAwaitingSync(context, { key: data.crop.key }),
 		Media.selectSingle({
-			select: ["id", "key", "file_size"],
+			select: ["id", "key", "storage_adapter_key", "file_size"],
 			where: [
 				{ key: "parent_media_id", operator: "=", value: data.parent.id },
 				{ key: "relation_type", operator: "=", value: "crop" },
@@ -71,15 +70,21 @@ const upsertCrop: ServiceFn<
 	let file: SyncedMedia & { type: "image" };
 
 	if (existingCropRes.data) {
+		const adaptersRes = await checkFileAdapters(context, {
+			key: existingCropRes.data.key,
+			adapterKey: existingCropRes.data.storage_adapter_key,
+		});
+		if (adaptersRes.error) return adaptersRes;
+
 		const clearProcessedRes = await clearProcessedImage(context, {
 			key: existingCropRes.data.key,
 		});
 		if (clearProcessedRes.error) return clearProcessedRes;
 
-		const updateRes = await updateMedia(context, {
+		const updateRes = await syncMedia(context, {
 			key: data.crop.key,
+			adapterKey: claimRes.data.adapterKey,
 			fileName: data.crop.fileName,
-			public: formatter.formatBoolean(data.parent.public),
 			replaces: { size: existingCropRes.data.file_size, type: "image" },
 			allowedType: "image",
 		});
@@ -89,6 +94,7 @@ const upsertCrop: ServiceFn<
 	} else {
 		const syncRes = await syncMedia(context, {
 			key: data.crop.key,
+			adapterKey: claimRes.data.adapterKey,
 			fileName: data.crop.fileName,
 			allowedType: "image",
 		});
@@ -103,7 +109,6 @@ const upsertCrop: ServiceFn<
 		e_tag: file.etag,
 		status: file.status,
 		storage_adapter_key: file.storageAdapterKey,
-		storage_adapter_reference: file.storageAdapterReference,
 		storage_adapter_data: file.storageAdapterData,
 		origin: data.parent.origin,
 		public: data.parent.public,
@@ -142,12 +147,14 @@ const upsertCrop: ServiceFn<
 		relation_type: "crop" as const,
 		updated_at: now,
 		updated_by: data.userId,
+		stored_at: now,
+		stored_by: data.userId,
 	};
 
 	const cropRes = existingCropRes.data
 		? await Media.updateSingle({
 				where: [{ key: "id", operator: "=", value: existingCropRes.data.id }],
-				data: cropData,
+				data: { ...cropData, status_checked_at: null },
 				returning: ["id", "key"],
 				validation: { enabled: true },
 			})
@@ -166,7 +173,9 @@ const upsertCrop: ServiceFn<
 	if (cropRes.error) {
 		//* the transaction rolls back failed database writes, but a newly stored file has to be deleted
 		if (!existingCropRes.data) {
-			const storage = await checkHasMediaStorage(context);
+			const storage = await checkHasMediaStorage(context, {
+				adapterKey: file.storageAdapterKey,
+			});
 			if (storage.data) {
 				await storage.data.delete(context, { key: file.key });
 			}
@@ -175,7 +184,12 @@ const upsertCrop: ServiceFn<
 	}
 
 	if (existingCropRes.data) {
-		await deleteFilesAfterCommit(context, [existingCropRes.data.key]);
+		await deleteFilesAfterCommit(context, [
+			{
+				key: existingCropRes.data.key,
+				adapterKey: existingCropRes.data.storage_adapter_key,
+			},
+		]);
 	}
 
 	return { error: undefined, data: cropRes.data };

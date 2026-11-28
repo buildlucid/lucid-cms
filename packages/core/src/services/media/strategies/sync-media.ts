@@ -1,3 +1,4 @@
+import constants from "../../../constants/constants.js";
 import { copy } from "../../../libs/i18n/index.js";
 import type {
 	MediaAdapterData,
@@ -26,7 +27,6 @@ export type SyncedMedia = {
 	height: number | null;
 	duration: number | null;
 	storageAdapterKey: string;
-	storageAdapterReference: string | null;
 	storageAdapterData: MediaAdapterData | null;
 };
 
@@ -38,6 +38,8 @@ const syncMedia: ServiceFn<
 	[
 		{
 			key: string;
+			/** The storage adapter the upload went to. */
+			adapterKey: string;
 			fileName: string;
 			expectedSize?: number;
 			validation?: { maxBytes?: number; mimeTypes?: readonly string[] };
@@ -48,7 +50,21 @@ const syncMedia: ServiceFn<
 	],
 	SyncedMedia
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
+	//* processed variants live under their own prefix, which a stored file can't share
+	if (data.key.startsWith(`${constants.media.processedKey}/`)) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy("server:core.media.errors.not.awaiting.sync"),
+			},
+			data: undefined,
+		};
+	}
+
+	const mediaStorageRes = await checkHasMediaStorage(context, {
+		adapterKey: data.adapterKey,
+	});
 	if (mediaStorageRes.error) return mediaStorageRes;
 
 	const mediaMetaRes = await mediaStorageRes.data.getMeta(context, {
@@ -73,20 +89,13 @@ const syncMedia: ServiceFn<
 		.nullable()
 		.parse(mediaMetaRes.data.adapterData ?? null);
 
-	const proposedSizeRes = await checkCanStoreMedia(context, {
-		size: mediaMetaRes.data.size,
-		maxBytes: data.validation?.maxBytes,
-	});
-	if (proposedSizeRes.error) {
-		await mediaStorageRes.data.delete(context, {
-			key: data.key,
-		});
-		return proposedSizeRes;
-	}
-
 	const fileMetaData = await validateUploadedMedia({
 		context,
-		stream: mediaStorageRes.data.stream,
+		//* a provider still processing a file checks it itself, and its renditions aren't the upload
+		stream:
+			mediaMetaRes.data.status === "processing"
+				? undefined
+				: mediaStorageRes.data.stream,
 		key: data.key,
 		mimeType: mediaMetaRes.data.mimeType,
 		fileName: data.fileName,
@@ -99,6 +108,39 @@ const syncMedia: ServiceFn<
 			key: data.key,
 		});
 		return fileMetaData;
+	}
+
+	//* uploads go to an adapter by their declared type, so a file that turns out to be another type is refused
+	const storedTypes = mediaStorageRes.data.types;
+	if (storedTypes && !storedTypes.includes(fileMetaData.data.type)) {
+		await mediaStorageRes.data.delete(context, {
+			key: data.key,
+		});
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				errors: {
+					file: {
+						code: "media_error",
+						message: copy("server:core.media.errors.detected.type.mismatch"),
+					},
+				},
+			},
+			data: undefined,
+		};
+	}
+
+	const proposedSizeRes = await checkCanStoreMedia(context, {
+		size: mediaMetaRes.data.size,
+		type: fileMetaData.data.type,
+		maxBytes: data.validation?.maxBytes,
+	});
+	if (proposedSizeRes.error) {
+		await mediaStorageRes.data.delete(context, {
+			key: data.key,
+		});
+		return proposedSizeRes;
 	}
 
 	const storageLimit = context.config.media.limits.storageBytes;
@@ -166,7 +208,6 @@ const syncMedia: ServiceFn<
 			height: mediaMetaRes.data.height ?? null,
 			duration: mediaMetaRes.data.duration ?? null,
 			storageAdapterKey: mediaStorageRes.data.key,
-			storageAdapterReference: mediaMetaRes.data.adapterReference ?? null,
 			storageAdapterData,
 		},
 	};

@@ -350,6 +350,12 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 			setFileProvenance(undefined);
 			setCropHistory([]);
 		},
+		//* Refresh stored metadata while preserving pending edits.
+		updateCurrentFile: (
+			changes: Partial<NonNullable<SingleFileUploadProps["currentFile"]>>,
+		) => {
+			setCurrentFile((file) => (file ? { ...file, ...changes } : file));
+		},
 		getFocalPoint,
 		setFocalPoint,
 		getMimeType,

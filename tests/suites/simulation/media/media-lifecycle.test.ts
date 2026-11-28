@@ -377,22 +377,24 @@ describe("media lifecycle", () => {
 		invariants,
 		variant: "media-limits",
 		adapters: async (random, cms) => ({
-			mediaStorage: withFaults(
-				resolveMediaStorageAdapter(
-					await filesystemStorageAdapter({ uploadDir: cms.uploads }),
+			mediaStorage: [
+				withFaults(
+					resolveMediaStorageAdapter(
+						await filesystemStorageAdapter({ uploadDir: cms.uploads }),
+					),
+					{
+						//* reads are left alone, as the checks after each action read files too
+						methods: ["upload", "delete", "deleteMultiple"],
+						fail: () =>
+							random() < 0.2
+								? {
+										error: { message: copy.literal("Storage is unavailable") },
+										data: undefined,
+									}
+								: null,
+					},
 				),
-				{
-					//* reads are left alone, as the checks after each action read files too
-					methods: ["upload", "rename", "delete", "deleteMultiple"],
-					fail: () =>
-						random() < 0.2
-							? {
-									error: { message: copy.literal("Storage is unavailable") },
-									data: undefined,
-								}
-							: null,
-				},
-			),
+			],
 		}),
 	});
 });

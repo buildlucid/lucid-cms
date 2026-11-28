@@ -2318,6 +2318,7 @@ export default {
 	"common.queue": "Queue",
 	"common.media.delivery": "Media Delivery",
 	"common.captcha": "Captcha",
+	"common.cdn": "CDN",
 	"ai.usage.feature": "Feature",
 	"ai.usage.usage": "Usage",
 	"ai.usage.charts.title": "Usage Charts",

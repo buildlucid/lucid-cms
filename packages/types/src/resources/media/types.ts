@@ -53,6 +53,7 @@ export type MediaAdapterDataValue =
 export type MediaAdapterData = Record<string, MediaAdapterDataValue>;
 
 export interface MediaDeliveryDetails {
+	/** The key of the adapter that delivers the file: the storage adapter holding it when that resolves its own files, or else the media delivery adapter. */
 	adapter: string;
 	data: MediaAdapterData | null;
 	/** Whether `url` accepts Lucid image preset queries. */
@@ -150,20 +151,12 @@ export type MediaVideo = MediaBase<"video"> &
 
 export interface MediaVideoFile extends MediaFile<MediaVideoMeta> {
 	sources: MediaVideoSource[];
-	thumbnail: MediaVideoThumbnail | null;
 }
 
 export interface MediaVideoSource {
 	url: string;
 	mimeType: string;
 	kind: "progressive" | "hls" | "dash";
-}
-
-export interface MediaVideoThumbnail {
-	url: string;
-	mimeType: string;
-	width: number | null;
-	height: number | null;
 }
 
 export type MediaAudio = MediaBase<"audio"> &

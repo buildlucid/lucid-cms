@@ -96,6 +96,7 @@ const routes = () => [
 				key: query.key,
 				mimeType: query.mimeType,
 				extension: query.extension,
+				size: Number(query.size),
 				token: query.token,
 				timestamp: query.timestamp,
 			});

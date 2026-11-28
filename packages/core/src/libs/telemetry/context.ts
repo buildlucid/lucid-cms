@@ -87,10 +87,10 @@ const getAdapters = (
 	...(adapterKeys
 		? {
 				media_storage:
-					adapterKeys.mediaStorage === null
+					adapterKeys.mediaStorage[0] === undefined
 						? ("none" as const)
 						: normalizeFirstPartyKey(
-								adapterKeys.mediaStorage,
+								adapterKeys.mediaStorage[0],
 								firstPartyRuntimeAdapterKeys.mediaStorage,
 							),
 				media_delivery: normalizeFirstPartyKey(

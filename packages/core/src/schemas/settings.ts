@@ -238,9 +238,9 @@ const settingsResponseSchema = z.object({
 				description: "The queue adapter key",
 				example: "worker",
 			}),
-			mediaStorage: z.string().nullable().meta({
-				description: "The media storage adapter key",
-				example: "file-system",
+			mediaStorage: z.array(z.string()).meta({
+				description: "The media storage adapter keys",
+				example: ["file-system"],
 			}),
 			email: z.string().meta({
 				description: "The email adapter key",
@@ -253,6 +253,11 @@ const settingsResponseSchema = z.object({
 			captcha: z.string().nullable().meta({
 				description: "The captcha adapter key, or null when none is configured",
 				example: "cloudflare-turnstile",
+			}),
+			cdn: z.string().nullable().meta({
+				description:
+					"The CDN adapter key, or null when there is no CDN in front of Lucid",
+				example: "bunny-cdn",
 			}),
 		})
 		.optional(),

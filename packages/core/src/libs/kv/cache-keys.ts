@@ -65,6 +65,15 @@ const cacheKeys = {
 			contentLocales: `${HTTP_STATIC_PREFIX}content-locales`,
 		},
 	},
+	/**
+	 * Tags the shared caches in front of Lucid keep responses under, which purges name.
+	 */
+	sharedCache: {
+		/** Every media file, for purges too large to name each media item. */
+		media: "media",
+		/** One media item's files, which its crops and poster also carry. */
+		mediaSingle: (id: number) => `media-${id}`,
+	},
 } as const;
 
 type HttpStaticValue<T> = T extends (...args: infer _A) => infer R ? R : T;

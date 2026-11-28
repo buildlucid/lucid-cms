@@ -108,14 +108,13 @@ export const agentReferenceItem = (
 	);
 };
 
-/** An image's thumbnail, or a video's poster, falling back to its delivery thumbnail. */
+/** An image's thumbnail, or a video's poster. */
 const mediaPreviewUrl = (media: Media) => {
 	if (media.type === "image") {
 		return media.url ? mediaUrl(media, "thumbnail-small") : undefined;
 	}
-	if (media.type !== "video") return undefined;
-	if (media.poster?.url) return mediaUrl(media.poster, "thumbnail-small");
-	return media.thumbnail?.url || undefined;
+	if (media.type !== "video" || !media.poster?.url) return undefined;
+	return mediaUrl(media.poster, "thumbnail-small");
 };
 
 /** Builds display details for a media reference, defaulting its label to the title in `contentLocale` and then the file name. */

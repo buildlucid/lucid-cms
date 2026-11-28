@@ -19,6 +19,12 @@ export default Object.freeze({
 		directory: "_assets",
 		cacheControl: "public, max-age=31536000, immutable",
 	},
+	/** Other public files, which keep their names when they change, so browsers check them each time. */
+	publicFiles: {
+		cacheControl: "no-cache",
+	},
+	/** What responses that don't say how they're cached send, so no CDN or proxy shares them. */
+	defaultCacheControl: "private, no-store",
 	openAPIDocsRoute: "/api/documentation",
 	urls: {
 		localhost: "http://localhost:6543",
@@ -335,17 +341,21 @@ export default Object.freeze({
 		processedKey: "processed" as const,
 		/** Time before an upload claim with a missing image file counts as abandoned. */
 		processedUploadSeconds: 5 * 60,
+		/** Maximum time a stored file can remain processing before it fails. */
+		processingTimeoutSeconds: 24 * 60 * 60,
+		/** Maximum number of processing files checked per run. */
+		processingRefreshBatch: 25,
 		/** Originals a process reads and resizes at once for new variants, as each is held in memory. Others wait their turn. */
 		processingConcurrency: 4,
-		visibilityKeys: {
-			private: "private",
-			public: "public",
-		} as const,
 		previewableTypes: ["image", "video", "audio"] as const,
 		/** Public files keep their URL when replaced, binned or made private, so caches only keep them for a minute. */
 		publicCacheControl: "public, max-age=60, stale-while-revalidate=60",
+		/** Browser-only caching for responses excluded from shared caches. */
+		browserCacheControl: "private, max-age=60, stale-while-revalidate=60",
 		/** Bounds how long public media stays cached if a purge fails or cannot reach this Worker. */
 		sharedCacheTtlSeconds: 5 * 60,
+		/** Maximum individual media tags per transaction before purging all media. */
+		sharedCachePurgeLimit: 20,
 		/** Maximum character count for audio transcripts and agent speech scripts. */
 		transcriptMaxLength: 20_000,
 		/** How long Lucid's media generation model catalogues are cached. */

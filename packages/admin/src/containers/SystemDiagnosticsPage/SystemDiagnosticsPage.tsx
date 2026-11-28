@@ -153,7 +153,7 @@ const SystemDiagnosticsPage: Component = () => {
 												},
 												{
 													label: T()("common.media"),
-													value: systemInfo()?.mediaStorage ?? "-",
+													value: systemInfo()?.mediaStorage.join(", ") || "-",
 												},
 												{
 													label: T()("common.email"),
@@ -166,6 +166,10 @@ const SystemDiagnosticsPage: Component = () => {
 												{
 													label: T()("common.captcha"),
 													value: systemInfo()?.captcha ?? "-",
+												},
+												{
+													label: T()("common.cdn"),
+													value: systemInfo()?.cdn ?? "-",
 												},
 											]}
 										/>

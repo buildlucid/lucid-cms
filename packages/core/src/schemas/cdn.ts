@@ -29,11 +29,23 @@ export const controllerSchemas = {
 						example: true,
 					})
 					.optional(),
+				source: z
+					.string()
+					.trim()
+					.min(1)
+					.max(64)
+					.meta({
+						description:
+							"A delivery source the storage or delivery adapter names, such as a video's playlist. Answered with a redirect.",
+						example: "hls",
+					})
+					.optional(),
 			}),
 			formatted: z.object({
 				preset: z.string().trim().optional(),
 				format: z.enum(["jpeg", "png", "webp", "avif"]).optional(),
 				fallback: z.enum(["true", "false"]).optional(),
+				source: z.string().trim().min(1).max(64).optional(),
 			}),
 		},
 		params: z.object({

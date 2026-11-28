@@ -1,16 +1,18 @@
 import { copy } from "../../../libs/i18n/index.js";
 import getGeneratedMedia from "../../../libs/lucid-remote/services/get-generated-media/index.js";
 import readBoundedBody from "../../../libs/media-storage/read-bounded-body.js";
+import type { MediaGenerationType } from "../../../types/response.js";
+import getUploadLimit from "../../../utils/media/get-upload-limit.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 
 /**
- * Downloads generated media within the CMS upload limit.
+ * Downloads generated media within the CMS upload limit for its type.
  * @remarks Token and remote download failures use 424, oversized files use 413, and aborted reads use 499.
  */
 const downloadGeneratedMedia: ServiceFn<
-	[{ storageKey: string; signal: AbortSignal }],
+	[{ storageKey: string; type: MediaGenerationType; signal: AbortSignal }],
 	Buffer
 > = async (context, props) => {
 	const token = await getAccessToken(context, {});
@@ -43,7 +45,7 @@ const downloadGeneratedMedia: ServiceFn<
 	}
 
 	const body = await readBoundedBody(media.data.body, {
-		maxBytes: context.config.media.limits.uploadBytes,
+		maxBytes: getUploadLimit(context.config, props.type),
 		signal: props.signal,
 	});
 	if (body.type === "too-large") {

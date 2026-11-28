@@ -24,16 +24,19 @@ const requestDownload: ServiceFn<
 		url: string;
 	}
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
-
 	const Media = new MediaRepository(context.db);
 
 	const getDownloadUrl = async (media: {
 		key: string;
+		storage_adapter_key: string;
 		file_name: string | null;
 		file_extension: string;
 	}) => {
+		const mediaStorageRes = await checkHasMediaStorage(context, {
+			adapterKey: media.storage_adapter_key,
+		});
+		if (mediaStorageRes.error) return mediaStorageRes;
+
 		const downloadUrlRes = await mediaStorageRes.data.getDownloadUrl(context, {
 			key: media.key,
 			host: getBaseUrl(context),
@@ -69,7 +72,7 @@ const requestDownload: ServiceFn<
 	}
 
 	const mediaRes = await Media.selectSingle({
-		select: ["key", "file_name", "file_extension"],
+		select: ["key", "storage_adapter_key", "file_name", "file_extension"],
 		where: [
 			{
 				key: "key",

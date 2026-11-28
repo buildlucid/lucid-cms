@@ -1,4 +1,4 @@
-import type { MediaStatus, MediaType } from "@types";
+import type { MediaStatus, MediaType, MediaVideoSource } from "@types";
 import { TbOutlineFile } from "solid-icons/tb";
 import {
 	type Component,
@@ -11,6 +11,7 @@ import {
 } from "solid-js";
 import AudioPill from "@/components/AudioPill/AudioPill";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
+import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import T from "@/translations";
 
 const ReadonlyMediaPreview: Component<{
@@ -18,6 +19,7 @@ const ReadonlyMediaPreview: Component<{
 		status: MediaStatus;
 		type: MediaType;
 		url: string;
+		sources?: MediaVideoSource[];
 	};
 	alt: string;
 }> = (props) => {
@@ -79,9 +81,9 @@ const ReadonlyMediaPreview: Component<{
 						<Match when={props.media.type === "video"}>
 							<div class="w-full h-full relative z-10 bg-input rectangle-background">
 								<Show when={renderNativeMedia()}>
-									{/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
-									<video
+									<VideoPlayer
 										src={props.media.url}
+										sources={props.media.sources}
 										class="w-full h-full object-contain z-10 relative"
 										controls
 										preload="auto"

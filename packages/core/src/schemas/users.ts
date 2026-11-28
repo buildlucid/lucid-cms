@@ -47,7 +47,7 @@ const updateProfilePictureBodySchema = z
 		crop: mediaCropInputSchema.nullable().optional(),
 		key: z.string().trim().optional().meta({
 			description: "The uploaded media key",
-			example: "public/123e4567e89b12d3a456426614174000",
+			example: "123e4567e89b12d3a456426614174000",
 		}),
 		fileName: z.string().trim().optional().meta({
 			description: "The profile picture file name",

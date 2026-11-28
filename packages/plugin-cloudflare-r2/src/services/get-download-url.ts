@@ -1,9 +1,9 @@
 import { copy, LucidError } from "@lucidcms/core";
+import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
 import type { MediaStorageAdapterServiceGetDownloadUrl } from "@lucidcms/core/types";
 import type { AwsClient } from "aws4fetch";
 import { PRESIGNED_URL_EXPIRY, STORAGE_DOWNLOAD_PATH } from "../constants.js";
 import type { PluginOptions } from "../types.js";
-import buildDownloadContentDisposition from "../utils/build-download-content-disposition.js";
 import { createSignedMediaUrl } from "../utils/signed-media-url.js";
 
 /**

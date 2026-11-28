@@ -8,7 +8,6 @@ import {
 import type { MediaActor } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkFolderAccess from "../media-folders/checks/check-folder-access.js";
-import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 import checkMediaAccess from "./checks/check-media-access.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
 import notifyChange from "./notify-change.js";
@@ -25,9 +24,6 @@ const deleteBatch: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
-
 	const Media = new MediaRepository(context.db);
 	const MediaFolders = new MediaFoldersRepository(context.db);
 

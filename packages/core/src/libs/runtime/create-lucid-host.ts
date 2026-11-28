@@ -15,6 +15,7 @@ import type { DatabaseConnection } from "../db/types.js";
 import createApp from "../http/app.js";
 import type { HttpExtension } from "../http/types.js";
 import prepareTranslations from "../i18n/prepare-translations.js";
+import { setProjectTranslations } from "../i18n/translate.js";
 import type { TranslationBundles, TranslationStore } from "../i18n/types.js";
 import logger from "../logger/index.js";
 import type { LoggerOverride } from "../logger/types.js";
@@ -171,6 +172,7 @@ const createLucidHost = async (
 						bundles: options.translationBundles,
 					})
 				).translationStore;
+	setProjectTranslations(translationStore);
 
 	const adapters = await createLucidAdapters({
 		config: resolved.config,
@@ -253,7 +255,9 @@ const createLucidHost = async (
 		adapterKeys: {
 			queue: adapters.instances.queue.key,
 			kv: adapters.instances.kv.key,
-			mediaStorage: adapters.instances.mediaStorage?.key ?? null,
+			mediaStorage: adapters.instances.mediaStorage.map(
+				(adapter) => adapter.key,
+			),
 			mediaDelivery: adapters.instances.mediaDelivery.key,
 			email: adapters.instances.email.key,
 			database: resolved.config.db.adapter,
@@ -341,6 +345,7 @@ const createLucidHost = async (
 					mediaDelivery: adapters.instances.mediaDelivery,
 					email: adapters.instances.email,
 					captcha: adapters.instances.captcha,
+					cdn: adapters.instances.cdn,
 					agentRunner: adapters.instances.agentRunner,
 					request,
 				});

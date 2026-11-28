@@ -68,6 +68,7 @@ const generateAgentMedia: ServiceFn<
 
 	const bytes = await downloadGeneratedMedia(context, {
 		storageKey: file.data.storageKey,
+		type,
 		signal: execution.signal,
 	});
 	if (bytes.error) return bytes;

@@ -21,8 +21,9 @@ const authorizeShare: ServiceFn<
 		},
 	],
 	{
-		mediaKey: string;
-		posterKey: string | null;
+		/** The shared file, or its active crop. */
+		media: { key: string; adapterKey: string };
+		poster: { key: string; adapterKey: string } | null;
 		passwordRequired: boolean;
 		/** Cookie value returned after password verification. */
 		session?: string;
@@ -73,6 +74,19 @@ const authorizeShare: ServiceFn<
 		};
 	}
 
+	const media = {
+		key: linkRes.data.media_key,
+		adapterKey: linkRes.data.media_storage_adapter_key,
+	};
+	const poster =
+		linkRes.data.media_poster_key &&
+		linkRes.data.media_poster_storage_adapter_key
+			? {
+					key: linkRes.data.media_poster_key,
+					adapterKey: linkRes.data.media_poster_storage_adapter_key,
+				}
+			: null;
+
 	const password = linkRes.data.password;
 	if (
 		password &&
@@ -99,8 +113,8 @@ const authorizeShare: ServiceFn<
 				error: undefined,
 				data: {
 					passwordRequired: true,
-					mediaKey: linkRes.data.media_key,
-					posterKey: linkRes.data.media_poster_key ?? null,
+					media,
+					poster,
 				},
 			};
 		}
@@ -126,8 +140,8 @@ const authorizeShare: ServiceFn<
 		return {
 			error: undefined,
 			data: {
-				mediaKey: linkRes.data.media_key,
-				posterKey: linkRes.data.media_poster_key ?? null,
+				media,
+				poster,
 				passwordRequired: false,
 				session: createShareSession(context, {
 					token: data.token,
@@ -140,8 +154,8 @@ const authorizeShare: ServiceFn<
 	return {
 		error: undefined,
 		data: {
-			mediaKey: linkRes.data.media_key,
-			posterKey: linkRes.data.media_poster_key ?? null,
+			media,
+			poster,
 			passwordRequired: false,
 		},
 	};

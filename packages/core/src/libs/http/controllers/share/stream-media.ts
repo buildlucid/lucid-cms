@@ -85,14 +85,14 @@ const streamMediaController = factory.createHandlers(
 			});
 		}
 
-		const mediaKey =
-			query.poster === "true" && authorizeRes.data.posterKey
-				? authorizeRes.data.posterKey
-				: authorizeRes.data.mediaKey;
+		const file =
+			query.poster === "true" && authorizeRes.data.poster
+				? authorizeRes.data.poster
+				: authorizeRes.data.media;
 
 		const response = await serviceWrapper(mediaShareLinkServices.streamMedia, {
 			transaction: false,
-		})(context, { mediaKey, range });
+		})(context, { key: file.key, adapterKey: file.adapterKey, range });
 		if (response.error) throw new LucidError(response.error);
 
 		applyRangeHeaders(c, {

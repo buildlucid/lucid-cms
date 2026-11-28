@@ -1,11 +1,8 @@
 import mime from "mime";
-import { copy } from "../../libs/i18n/index.js";
 import type { MediaStorageAdapterStreamBody } from "../../libs/media-storage/types.js";
 import type { StreamSingleQueryParams } from "../../schemas/cdn.js";
 import {
 	generateProcessKey,
-	isProcessedImageKey,
-	normalizeMediaKey,
 	resolveProcessingRequest,
 } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -19,6 +16,8 @@ const streamMedia: ServiceFn<
 	[
 		{
 			key: string;
+			/** The storage adapter holding the file. */
+			adapterKey: string;
 			/** The media's stored type, which names processed variants that keep its format. */
 			mimeType: string;
 			/** The media's focal point, which names and crops its processed variants. */
@@ -49,23 +48,10 @@ const streamMedia: ServiceFn<
 		servedOriginal?: boolean;
 	}
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
+	const mediaStorageRes = await checkHasMediaStorage(context, {
+		adapterKey: data.adapterKey,
+	});
 	if (mediaStorageRes.error) return mediaStorageRes;
-
-	const normalizedKey = normalizeMediaKey(data.key);
-	const isProcessedKey = isProcessedImageKey(normalizedKey);
-
-	if (isProcessedKey) {
-		return {
-			error: {
-				type: "basic",
-				status: 404,
-				name: copy("server:core.media.not.found.name"),
-				message: copy("server:core.media.not.found.message"),
-			},
-			data: undefined,
-		};
-	}
 
 	const processingRequest = resolveProcessingRequest({
 		presets: context.config.media.images.presets,
@@ -76,7 +62,7 @@ const streamMedia: ServiceFn<
 
 	if (!processingRequest.hasProcessing) {
 		const res = await mediaStorageRes.data.stream(context, {
-			key: normalizedKey,
+			key: data.key,
 			ifNoneMatch: data.ifNoneMatch,
 			range: data.range,
 		});
@@ -84,7 +70,7 @@ const streamMedia: ServiceFn<
 		return {
 			error: undefined,
 			data: {
-				key: normalizedKey,
+				key: data.key,
 				contentLength: res.data.contentLength,
 				contentType: res.data.contentType,
 				body: res.data.body,
@@ -100,7 +86,7 @@ const streamMedia: ServiceFn<
 	// ------------------------------
 	// Processed Image
 	const processKey = generateProcessKey({
-		key: normalizedKey,
+		key: data.key,
 		extension: processingRequest.format ?? mime.getExtension(data.mimeType),
 		focalPoint: data.focalPoint,
 		options: {
@@ -136,12 +122,13 @@ const streamMedia: ServiceFn<
 	}
 
 	const sourceMetaRes = await mediaStorageRes.data.getMeta(context, {
-		key: normalizedKey,
+		key: data.key,
 	});
 	if (sourceMetaRes.error) return sourceMetaRes;
 
 	const processed = await processImage(context, {
-		key: normalizedKey,
+		key: data.key,
+		adapterKey: data.adapterKey,
 		processKey: processKey,
 		focalPoint: data.focalPoint,
 		fileMissing: res.error?.status === 404,

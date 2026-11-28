@@ -1,13 +1,10 @@
 import constants from "../../constants/constants.js";
 import type { MediaTransformationOptions } from "../../libs/media-delivery/types.js";
-import getKeyVisibility from "./get-key-visibility.js";
-import { getMediaKeyParts } from "./media-key-parts.js";
-import normalizeMediaKey from "./normalize-media-key.js";
 
 /**
- * Generates a unique key for processed images based on the media key, its options, focal point and
- * visibility, so a focal point change gives new keys. Looks like:
- * private/processed/def456-image-w400-p2500x7500-fwebp
+ * Builds a variant key from the source, options and focal point, such as
+ * processed/def456/w400-p2500x7500-fwebp. Encoding the source as one segment
+ * keeps a key containing slashes from matching another source's variants.
  */
 const generateProcessKey = (data: {
 	key: string;
@@ -15,18 +12,6 @@ const generateProcessKey = (data: {
 	focalPoint?: { x: number; y: number } | null;
 	extension?: string | null;
 }) => {
-	const normalizedKey = normalizeMediaKey(data.key);
-	const visibility = getKeyVisibility(normalizedKey);
-	const keyParts = getMediaKeyParts(normalizedKey);
-	const keyIdentity =
-		keyParts.identityIndex === -1
-			? normalizedKey
-			: keyParts.parts.slice(keyParts.identityIndex).join("/");
-	const prefix =
-		keyParts.contentIndex === -1
-			? visibility
-			: keyParts.parts.slice(0, keyParts.contentIndex).join("/");
-
 	const suffixes: string[] = [];
 	if (data.options.width) suffixes.push(`w${data.options.width}`);
 	if (data.options.height) suffixes.push(`h${data.options.height}`);
@@ -41,10 +26,9 @@ const generateProcessKey = (data: {
 		);
 	}
 
-	const suffix = suffixes.length > 0 ? `-${suffixes.join("-")}` : "";
-	const finalFormat = data.options.format ?? data.extension ?? "bin";
+	suffixes.push(`f${data.options.format ?? data.extension ?? "bin"}`);
 
-	return `${prefix}/${constants.media.processedKey}/${keyIdentity}${suffix}-f${finalFormat}`;
+	return `${constants.media.processedKey}/${encodeURIComponent(data.key)}/${suffixes.join("-")}`;
 };
 
 export default generateProcessKey;

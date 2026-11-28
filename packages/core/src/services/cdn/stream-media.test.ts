@@ -20,35 +20,6 @@ describe("cdn stream media", () => {
 		vi.clearAllMocks();
 	});
 
-	it("treats internal processed keys as missing", async () => {
-		mocks.checkHasMediaStorage.mockResolvedValueOnce({
-			error: undefined,
-			data: {
-				stream: vi.fn(),
-			},
-		});
-
-		const response = await streamMedia(
-			{
-				config: {
-					media: {
-						images: {
-							presets: {},
-							allowFormatQuery: true,
-						},
-					},
-				},
-			} as never,
-			{
-				key: "public/processed/123e4567e89b12d3a456426614174000-w400-fwebp",
-				query: {},
-				accept: undefined,
-			},
-		);
-
-		expect(response.error?.status).toBe(404);
-	});
-
 	it("passes preset rotation and the original's etag to the processor", async () => {
 		const stream = vi.fn().mockResolvedValue({
 			error: undefined,
@@ -89,7 +60,8 @@ describe("cdn stream media", () => {
 				},
 			} as never,
 			{
-				key: "public/123e4567e89b12d3a456426614174000",
+				key: "123e4567e89b12d3a456426614174000",
+				adapterKey: "file-system",
 				mimeType: "image/png",
 				focalPoint: { x: 0.25, y: 0.75 },
 				query: { preset: "portrait" },
@@ -100,7 +72,7 @@ describe("cdn stream media", () => {
 		expect(stream).toHaveBeenCalledWith(
 			expect.anything(),
 			expect.objectContaining({
-				key: "public/processed/123e4567e89b12d3a456426614174000-q80-r90-p2500x7500-fwebp",
+				key: "processed/123e4567e89b12d3a456426614174000/q80-r90-p2500x7500-fwebp",
 			}),
 		);
 		expect(mocks.processImage).toHaveBeenCalledWith(
@@ -114,7 +86,7 @@ describe("cdn stream media", () => {
 	});
 
 	it("reports an original the processor sends in place of the variant", async () => {
-		const key = "public/123e4567e89b12d3a456426614174000";
+		const key = "123e4567e89b12d3a456426614174000";
 		mocks.checkHasMediaStorage.mockResolvedValueOnce({
 			error: undefined,
 			data: {
@@ -149,6 +121,7 @@ describe("cdn stream media", () => {
 			} as never,
 			{
 				key,
+				adapterKey: "file-system",
 				mimeType: "image/png",
 				focalPoint: null,
 				query: { preset: "thumb" },

@@ -4,7 +4,6 @@ import deleteMultiple from "./services/delete-multiple.js";
 import deleteSingle from "./services/delete-single.js";
 import getDownloadUrl from "./services/get-download-url.js";
 import getMetadata from "./services/get-metadata.js";
-import rename from "./services/rename.js";
 import stream from "./services/stream.js";
 import { abortUploadSession } from "./services/upload-session/abort-upload-session.js";
 import { completeUploadSession } from "./services/upload-session/complete-upload-session.js";
@@ -14,7 +13,7 @@ import { listUploadParts } from "./services/upload-session/list-upload-parts.js"
 import uploadSingle from "./services/upload-single.js";
 import type { PluginOptions } from "./types/types.js";
 
-/** Creates an S3-compatible media storage adapter. Use it as media.storageAdapter when configuring storage directly. */
+/** Creates an S3-compatible media storage adapter. Add it to media.storageAdapters when configuring storage directly. */
 const s3StorageAdapter: MediaStorageAdapter<PluginOptions> = (options) => {
 	const client = getAwsClient(options);
 
@@ -32,7 +31,6 @@ const s3StorageAdapter: MediaStorageAdapter<PluginOptions> = (options) => {
 		upload: uploadSingle(client, options),
 		delete: deleteSingle(client, options),
 		deleteMultiple: deleteMultiple(client, options),
-		rename: rename(client, options),
 		getOptions: () => options,
 	};
 };

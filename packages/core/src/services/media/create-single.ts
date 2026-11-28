@@ -64,6 +64,7 @@ const createSingle: ServiceFn<
 
 	const syncMediaRes = await syncMedia(context, {
 		key: data.key,
+		adapterKey: claimRes.data.adapterKey,
 		fileName: data.fileName,
 		allowedType: data.allowedType,
 		expectedSize: data.expectedSize,
@@ -76,14 +77,16 @@ const createSingle: ServiceFn<
 	try {
 		const result = await registerUploadedMedia(
 			context,
-			data,
+			{ ...data, public: claimRes.data.public },
 			syncMediaRes.data,
 		);
 		registered = !result.error;
 		return result;
 	} finally {
 		if (!registered) {
-			const storage = await checkHasMediaStorage(context);
+			const storage = await checkHasMediaStorage(context, {
+				adapterKey: syncMediaRes.data.storageAdapterKey,
+			});
 			if (storage.data) {
 				await storage.data.delete(context, { key: syncMediaRes.data.key });
 			}

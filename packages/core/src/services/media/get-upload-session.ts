@@ -30,6 +30,8 @@ const getUploadSession: ServiceFn<
 		where: [
 			{ key: "session_id", operator: "=", value: data.sessionId },
 			{ key: "status", operator: "=", value: "active" },
+			//* a provider refuses an expired session's signed requests
+			{ key: "expires_at", operator: ">", value: new Date().toISOString() },
 			{ key: "created_by", operator: "=", value: data.userId },
 		],
 		validation: {
@@ -41,17 +43,10 @@ const getUploadSession: ServiceFn<
 	});
 	if (sessionRes.error) return sessionRes;
 
-	if (!context.mediaStorage) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.storage.adapter.not.enabled"),
-			},
-			data: undefined,
-		};
-	}
-	if (sessionRes.data.adapter_key !== context.mediaStorage.key) {
+	const storage = context.mediaStorage.find(
+		(adapter) => adapter.key === sessionRes.data.adapter_key,
+	);
+	if (!storage) {
 		return {
 			error: undefined,
 			data: {
@@ -119,7 +114,7 @@ const getUploadSession: ServiceFn<
 			},
 		};
 	}
-	if (!hasMultipartUploadSessions(context.mediaStorage)) {
+	if (!hasMultipartUploadSessions(storage)) {
 		return {
 			error: undefined,
 			data: {
@@ -152,7 +147,7 @@ const getUploadSession: ServiceFn<
 		};
 	}
 
-	const partsRes = await context.mediaStorage.listUploadParts(context, {
+	const partsRes = await storage.listUploadParts(context, {
 		key: sessionRes.data.key,
 		uploadId: sessionRes.data.adapter_upload_id,
 	});

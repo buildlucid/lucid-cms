@@ -1,11 +1,15 @@
 import type { JSONColumnType } from "kysely";
 import z from "zod";
 import { defineTable } from "../client/table/definition.js";
-import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import type {
+	BooleanInt,
+	TimestampImmutable,
+	TimestampMutable,
+} from "../types.js";
 
 export const mediaUploadSessionsTable = defineTable(
 	"lucid_media_upload_sessions",
-	() => ({
+	(adapter) => ({
 		columns: {
 			session_id: {
 				schema: z.string(),
@@ -22,6 +26,13 @@ export const mediaUploadSessionsTable = defineTable(
 			adapter_upload_id: {
 				schema: z.string().nullable(),
 				type: "text",
+			},
+			public: {
+				schema: z.union([
+					z.literal(adapter.config.defaults.boolean.true),
+					z.literal(adapter.config.defaults.boolean.false),
+				]),
+				type: "boolean",
 			},
 			protocol: {
 				schema: z.enum(["http", "multipart-parts", "tus"]),
@@ -49,11 +60,11 @@ export const mediaUploadSessionsTable = defineTable(
 			},
 			file_size: {
 				schema: z.number(),
-				type: "integer",
+				type: "bigint",
 			},
 			part_size: {
 				schema: z.number().nullable(),
-				type: "integer",
+				type: "bigint",
 			},
 			created_by: {
 				schema: z.number().nullable(),
@@ -80,6 +91,7 @@ export interface LucidMediaUploadSessions {
 	key: string;
 	adapter_key: string;
 	adapter_upload_id: string | null;
+	public: BooleanInt;
 	protocol: "http" | "multipart-parts" | "tus";
 	client_data: JSONColumnType<
 		Record<string, unknown> | null,

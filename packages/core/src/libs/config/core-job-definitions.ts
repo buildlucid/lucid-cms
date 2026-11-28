@@ -12,6 +12,7 @@ import { abortUploadSessionJob } from "../../services/media/jobs/abort-upload-se
 import { checkStorageJob } from "../../services/media/jobs/check-storage.js";
 import { deleteAwaitingSyncMediaJob } from "../../services/media/jobs/delete-awaiting-sync.js";
 import { hardDeleteSingleMediaJob } from "../../services/media/jobs/hard-delete-single.js";
+import { refreshProcessingMediaJob } from "../../services/media/jobs/refresh-processing.js";
 import { updateMediaStorageJob } from "../../services/media/jobs/update-storage.js";
 import { sendNotificationEmailsJob } from "../../services/notifications/jobs/send-emails.js";
 import { executeRequestJob } from "../../services/requests/jobs/execute.js";
@@ -27,6 +28,7 @@ const coreJobDefinitions = [
 	hardDeleteSingleMediaJob,
 	abortUploadSessionJob,
 	deleteAwaitingSyncMediaJob,
+	refreshProcessingMediaJob,
 	updateMediaStorageJob,
 	deleteCollectionJob,
 	deleteLocaleJob,

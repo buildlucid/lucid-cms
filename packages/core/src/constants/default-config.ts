@@ -67,9 +67,11 @@ export const defaultConfig: Partial<ResolvedLucidConfig> = {
 	migrations: [],
 	seeds: [],
 	media: {
+		storageAdapters: [],
 		limits: {
 			storageBytes: false,
 			uploadBytes: 16777216,
+			uploadBytesByType: {},
 		},
 		images: {
 			presets: {

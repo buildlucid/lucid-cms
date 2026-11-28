@@ -7,11 +7,12 @@ import type {
 } from "../exports/types.js";
 import type { AgentRunnerInstance } from "../libs/agent/types.js";
 import type { CaptchaAdapterInstance } from "../libs/captcha/types.js";
+import type { CdnAdapterInstance } from "../libs/cdn/types.js";
 import type LucidDatabase from "../libs/db/client/lucid-database.js";
 import type { EmailAdapterInstance } from "../libs/email/types.js";
 import type { TranslationStore } from "../libs/i18n/types.js";
 import type { KVAdapterInstance } from "../libs/kv/types.js";
-import type { MediaDeliveryAdapterInstance } from "../libs/media-delivery/types.js";
+import type { ResolvedMediaDelivery } from "../libs/media-delivery/types.js";
 import type { ResolvedMediaStorageAdapter } from "../libs/media-storage/types.js";
 import type { ExternalScope } from "../libs/permission/external-scopes.js";
 import type { QueueAdapterInstance } from "../libs/queue/types.js";
@@ -112,10 +113,11 @@ export type LucidHonoVariables = {
 	runtimeContext: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;
 	kv: KVAdapterInstance;
-	mediaStorage: ResolvedMediaStorageAdapter | null;
-	mediaDelivery: MediaDeliveryAdapterInstance;
+	mediaStorage: ResolvedMediaStorageAdapter[];
+	mediaDelivery: ResolvedMediaDelivery;
 	email: EmailAdapterInstance;
 	captcha: CaptchaAdapterInstance | null;
+	cdn: CdnAdapterInstance | null;
 	agentRunner: AgentRunnerInstance | null;
 	requestId: string;
 	auth: LucidAuth;
@@ -125,7 +127,7 @@ export type LucidHonoVariables = {
 	env: EnvironmentVariables | null;
 	cf: unknown | null;
 	ctx: LucidExecutionContext | null;
-	/** Set once the response is marked for the runtime's shared cache, which every request it answers then shares. */
+	/** Set once the response is marked for the shared caches, which every request it answers then shares. */
 	sharedCachePolicy: SharedCachePolicy | undefined;
 };
 

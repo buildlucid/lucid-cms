@@ -48,10 +48,13 @@ const getSettings: ServiceFn<
 			settings: {
 				mediaStorageUsed,
 				processedImageCount,
-				mediaStorageAdapterEnabled: context.mediaStorage !== null,
-				mediaStorageAdapterKey: context.mediaStorage?.key ?? null,
+				mediaStorageAdapterEnabled: context.mediaStorage.length > 0,
+				mediaStorageAdapterKeys: context.mediaStorage.map(
+					(adapter) => adapter.key,
+				),
 				emailAdapterKey: context.email.key,
 				captchaAdapterKey: context.captcha?.key ?? null,
+				cdnAdapterKey: context.cdn?.key ?? null,
 				emailSimulated: isEmailSimulated(context),
 				emailTemplates,
 				mediaDeliveryAdapterKey: context.mediaDelivery.key,

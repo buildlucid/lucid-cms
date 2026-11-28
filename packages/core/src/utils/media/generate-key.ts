@@ -1,18 +1,12 @@
 import crypto from "node:crypto";
-import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
 import type { ServiceResponse } from "../services/types.js";
 
-/**
- * Generates a unique key for a media file.
- */
+/** Generates a unique storage key for a new file. Its visibility lives on the media, not the key. */
 const generateKey = (props: {
 	name: string;
-	public: boolean;
 }): Awaited<ServiceResponse<string>> => {
-	const name = props.name.trim();
-
-	if (!name) {
+	if (!props.name.trim()) {
 		return {
 			error: {
 				type: "basic",
@@ -24,13 +18,9 @@ const generateKey = (props: {
 		};
 	}
 
-	const uuid = crypto.randomUUID().replaceAll("-", "");
-	const root = props.public
-		? constants.media.visibilityKeys.public
-		: constants.media.visibilityKeys.private;
 	return {
 		error: undefined,
-		data: `${root}/${uuid}`,
+		data: crypto.randomUUID().replaceAll("-", ""),
 	};
 };
 

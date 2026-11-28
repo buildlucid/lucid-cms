@@ -17,7 +17,7 @@ const deleteExpiredUnsyncedMedia: ServiceFn<[], undefined> = async (
 
 	const [allExpiredMediaRes, allExpiredSessionsRes] = await Promise.all([
 		MediaAwaitingSync.selectMultiple({
-			select: ["key"],
+			select: ["key", "adapter_key"],
 			where: [
 				{
 					key: "timestamp",
@@ -68,6 +68,7 @@ const deleteExpiredUnsyncedMedia: ServiceFn<[], undefined> = async (
 			job: deleteAwaitingSyncMediaJob,
 			payload: allExpiredMediaRes.data.map((media) => ({
 				key: media.key,
+				adapterKey: media.adapter_key,
 			})),
 		});
 		if (queueRes.error) return queueRes;

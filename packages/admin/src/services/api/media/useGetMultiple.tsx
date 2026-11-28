@@ -61,6 +61,12 @@ const useGetMultiple = (params: QueryHook<QueryParams>) => {
 				displayErrorToast: false,
 			}),
 		placeholderData: keepPreviousData,
+		//* Poll while any returned file is processing.
+		refetchInterval: (query) =>
+			query.state.data?.data.some((media) => media.status === "processing")
+				? 10_000
+				: false,
+		refetchIntervalInBackground: false,
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,
 	}));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { MediaDeliveryAdapterInstance } from "../../media-delivery/types.js";
+import type { ResolvedMediaDelivery } from "../../media-delivery/types.js";
 import formatUserRefs from "./format.js";
 import type { UserRefData } from "./types.js";
 
@@ -25,7 +25,7 @@ const format = (email: boolean) =>
 		host: "https://cms.example.com",
 		defaultLocale: "en",
 		locales: [{ code: "en" }],
-		mediaDelivery: {} as MediaDeliveryAdapterInstance,
+		mediaDelivery: {} as ResolvedMediaDelivery,
 		email,
 	});
 

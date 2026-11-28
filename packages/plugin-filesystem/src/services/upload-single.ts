@@ -9,7 +9,7 @@ import {
 
 /**
  * Stores a file sent to a signed upload URL. The token is checked before the body is read, and
- * the body is never read past the CMS's upload limit.
+ * the body is never read past the size its upload session signed.
  */
 const uploadSingle: ServiceFn<
 	[
@@ -20,6 +20,8 @@ const uploadSingle: ServiceFn<
 			key: string;
 			mimeType: string;
 			extension?: string;
+			/** The size the upload session signed, which the body may not exceed. */
+			size: number;
 			token: string;
 			timestamp: string;
 		},
@@ -42,6 +44,7 @@ const uploadSingle: ServiceFn<
 		query: {
 			mimeType: data.mimeType,
 			extension: data.extension,
+			size: data.size,
 		},
 	});
 	if (checkPresignedTokenRes.error) return checkPresignedTokenRes;
@@ -55,7 +58,8 @@ const uploadSingle: ServiceFn<
 		};
 	}
 
-	const maxBytes = context.config.media.limits.uploadBytes;
+	//* the session checked this size against the upload limit for the file's type
+	const maxBytes = data.size;
 	const read = await readBoundedBody(data.body, {
 		maxBytes,
 		signal: data.signal,

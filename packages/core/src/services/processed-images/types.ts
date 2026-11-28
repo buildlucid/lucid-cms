@@ -7,6 +7,8 @@ import type { MediaStorageAdapterStreamBody } from "../../libs/media-storage/typ
 /** Which variant of an original a request asks for. */
 export type ProcessImageInput = {
 	key: string;
+	/** The storage adapter holding the original, which stores its variants too. */
+	adapterKey: string;
 	processKey: string;
 	/** The media's focal point, which cover crops keep in frame. */
 	focalPoint: { x: number; y: number } | null;

@@ -7,7 +7,6 @@ import deleteMultiple from "./services/delete-multiple.js";
 import deleteSingle from "./services/delete-single.js";
 import getDownloadUrl from "./services/get-download-url.js";
 import getMetadata from "./services/get-metadata.js";
-import rename from "./services/rename.js";
 import stream from "./services/stream.js";
 import uploadSingle from "./services/upload-single.js";
 
@@ -26,7 +25,6 @@ const fileSystemStorageAdapter: MediaStorageAdapter<
 		upload: uploadSingle(options),
 		delete: deleteSingle(options),
 		deleteMultiple: deleteMultiple(options),
-		rename: rename(options),
 		getOptions: () => options,
 	};
 };

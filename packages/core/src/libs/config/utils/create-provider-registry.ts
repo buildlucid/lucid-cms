@@ -3,10 +3,10 @@ import LucidError from "../../../utils/errors/lucid-error.js";
 
 const getProviders = (config: Partial<LucidConfig>) =>
 	[
-		["media.storageAdapter", config.media?.storageAdapter],
 		["media.deliveryAdapter", config.media?.deliveryAdapter],
 		["email.adapter", config.email?.adapter],
 		["captcha.adapter", config.captcha?.adapter],
+		["cdn.adapter", config.cdn?.adapter],
 		["kv.adapter", config.kv?.adapter],
 		["queue.adapter", config.queue?.adapter],
 	] as const;

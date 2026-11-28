@@ -29,7 +29,7 @@ describe("getDownloadUrl", () => {
 
 		const signedUrl = new URL(response.url ?? "");
 		expect(signedUrl.searchParams.get("response-content-disposition")).toBe(
-			'attachment; filename="Screenshot 2026-02-13 at 10.png"',
+			"attachment; filename=\"Screenshot 2026-02-13 at 10.png\"; filename*=UTF-8''Screenshot%202026-02-13%20at%2010.png",
 		);
 	});
 
@@ -58,7 +58,7 @@ describe("getDownloadUrl", () => {
 
 		const signedUrl = new URL(response.url ?? "");
 		expect(signedUrl.searchParams.get("response-content-disposition")).toBe(
-			'attachment; filename="uuid.png"',
+			"attachment; filename=\"uuid.png\"; filename*=UTF-8''uuid.png",
 		);
 	});
 
@@ -87,7 +87,7 @@ describe("getDownloadUrl", () => {
 
 		const signedUrl = new URL(response.url ?? "");
 		expect(signedUrl.searchParams.get("response-content-disposition")).toBe(
-			'attachment; filename="Quarterly Report.png"',
+			"attachment; filename=\"Quarterly Report.png\"; filename*=UTF-8''Quarterly%20Report.png",
 		);
 	});
 });

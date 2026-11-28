@@ -1,12 +1,12 @@
 import { Readable } from "node:stream";
 import { copy, defineRoute, LucidError, serviceWrapper } from "@lucidcms/core";
+import { buildDownloadContentDisposition } from "@lucidcms/core/extension";
 import { stream } from "hono/streaming";
 import { STORAGE_DOWNLOAD_ROUTE, STORAGE_UPLOAD_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/storage.js";
 import storageDownload from "../services/storage-download.js";
 import storageUpload from "../services/storage-upload.js";
 import type { PluginOptions } from "../types.js";
-import buildDownloadContentDisposition from "../utils/build-download-content-disposition.js";
 
 /**
  * Registers the plugin's binding-specific transport routes. Keeping these
@@ -117,6 +117,7 @@ const routes = (pluginOptions: PluginOptions) => [
 				token: query.token,
 				timestamp: query.timestamp,
 				extension: query.extension,
+				size: Number(query.size),
 				contentType: hono.req.header("content-type") ?? undefined,
 				contentLength: hono.req.header("content-length")
 					? Number.parseInt(hono.req.header("content-length") as string, 10)

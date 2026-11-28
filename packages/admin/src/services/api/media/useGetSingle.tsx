@@ -39,6 +39,10 @@ const useGetSingle = (params: QueryHook<QueryParams>) => {
 				displayErrorToast: false,
 			}),
 		enabled: helpers.resolveValue(params.queryParams.location.id) !== undefined,
+		//* Poll while the file is processing.
+		refetchInterval: (query) =>
+			query.state.data?.data.status === "processing" ? 10_000 : false,
+		refetchIntervalInBackground: false,
 		...(params.enabled ? { enabled: params.enabled() } : {}),
 		refetchOnWindowFocus: params.refetchOnWindowFocus,
 	}));

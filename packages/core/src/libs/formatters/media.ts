@@ -15,18 +15,19 @@ import type {
 	MediaType,
 	MediaVideoFile,
 	MediaVideoSource,
-	MediaVideoThumbnail,
 } from "../../types/response.js";
 import isPlainObject from "../../utils/helpers/is-plain-object.js";
 import {
+	createMediaUrl,
 	getMediaOwnership,
 	mediaAdapterDataSchema,
 	resolveDeliveryUrl,
 } from "../../utils/media/index.js";
 import type { BooleanInt } from "../db/types.js";
 import type {
-	MediaDeliveryAdapterInstance,
 	MediaDeliveryFile,
+	MediaDeliveryLocation,
+	ResolvedMediaDelivery,
 } from "../media-delivery/types.js";
 import formatter, { type ContentReadLocale } from "./helpers.js";
 
@@ -43,7 +44,9 @@ export type MediaFormatterOptions = {
 	defaultLocale: string | null;
 	locales: { code: string }[];
 	host: string;
-	delivery: MediaDeliveryAdapterInstance;
+	delivery: ResolvedMediaDelivery;
+	/** Uses authenticated CMS URLs for binned files. */
+	binned?: boolean;
 };
 
 export interface MediaPosterPropsT {
@@ -52,7 +55,6 @@ export interface MediaPosterPropsT {
 	key: string;
 	status: MediaStatus;
 	storage_adapter_key: string;
-	storage_adapter_reference: string | null;
 	storage_adapter_data: MediaAdapterData | null;
 	public: BooleanInt;
 	origin: MediaOrigin;
@@ -111,7 +113,27 @@ export const formatFocalPoint = (
 	};
 };
 
-const toDeliveryFile = (media: MediaPosterPropsT): MediaDeliveryFile => ({
+/** Gives delivery adapters a stored file's details. Binned files count as private. */
+export const toDeliveryFile = (
+	media: Pick<
+		MediaPosterPropsT,
+		| "uid"
+		| "key"
+		| "file_name"
+		| "type"
+		| "mime_type"
+		| "file_extension"
+		| "width"
+		| "height"
+		| "duration"
+		| "focal_x"
+		| "focal_y"
+		| "public"
+		| "storage_adapter_key"
+		| "storage_adapter_data"
+	>,
+	options: Pick<MediaFormatterOptions, "binned">,
+): MediaDeliveryFile => ({
 	uid: media.uid,
 	key: media.key,
 	fileName: media.file_name,
@@ -122,24 +144,46 @@ const toDeliveryFile = (media: MediaPosterPropsT): MediaDeliveryFile => ({
 	height: media.height,
 	duration: media.duration ?? null,
 	focalPoint: formatFocalPoint(media.focal_x, media.focal_y),
+	public: formatter.formatBoolean(media.public) && !options.binned,
 	storage: {
 		adapterKey: media.storage_adapter_key,
-		adapterReference: media.storage_adapter_reference,
 		adapterData: media.storage_adapter_data,
 	},
 });
+
+/**
+ * Named sources use Lucid's CDN route so it can check access before redirecting.
+ * Direct provider URLs are available only for public files.
+ */
+const locate = (
+	file: MediaDeliveryFile,
+	location: MediaDeliveryLocation,
+	options: Pick<MediaFormatterOptions, "host" | "delivery">,
+): string | null => {
+	if ("source" in location) {
+		return createMediaUrl({
+			uid: file.uid,
+			host: file.public
+				? (options.delivery.publicHost ?? options.host)
+				: options.host,
+			fileName: file.fileName,
+			extension: file.extension,
+			query: { source: location.source },
+		});
+	}
+	return file.public ? location.url : null;
+};
 
 const formatFile = (
 	media: MediaPosterPropsT,
 	options: MediaFormatterOptions,
 ) => {
-	const file = toDeliveryFile(media);
-	const isPublic = formatter.formatBoolean(media.public);
+	const file = toDeliveryFile(media, options);
+	const isPublic = file.public;
 	const url = resolveDeliveryUrl({
 		delivery: options.delivery,
 		file,
 		host: options.host,
-		public: isPublic,
 	});
 	const deliveryData =
 		isPublic && options.delivery.resolveResponseData
@@ -160,7 +204,7 @@ const formatFile = (
 			fileSize: media.file_size,
 		},
 		delivery: {
-			adapter: options.delivery.key,
+			adapter: options.delivery.resolveAdapterKey({ host: options.host, file }),
 			data: deliveryData,
 			supportsPresetQuery:
 				media.type === "image" &&
@@ -358,23 +402,20 @@ const formatVideoFile = (
 ): MediaVideoFile => {
 	const file = formatFile(media, options);
 	let sources: MediaVideoSource[] = [];
-	let thumbnail: MediaVideoThumbnail | null = null;
 
-	if (media.status === "ready" && formatter.formatBoolean(media.public)) {
+	if (media.status === "ready") {
+		const deliveryFile = toDeliveryFile(media, options);
 		const resolvedVideo = options.delivery.resolveVideo?.({
 			host: options.host,
-			file: toDeliveryFile(media),
+			file: deliveryFile,
 		});
 		if (resolvedVideo) {
-			sources = resolvedVideo.sources;
-			thumbnail = resolvedVideo.thumbnail
-				? {
-						url: resolvedVideo.thumbnail.url,
-						mimeType: resolvedVideo.thumbnail.mimeType,
-						width: resolvedVideo.thumbnail.width ?? null,
-						height: resolvedVideo.thumbnail.height ?? null,
-					}
-				: null;
+			sources = resolvedVideo.sources.flatMap((source) => {
+				const url = locate(deliveryFile, source, options);
+				return url
+					? [{ url, mimeType: source.mimeType, kind: source.kind }]
+					: [];
+			});
 		}
 	}
 
@@ -397,7 +438,6 @@ const formatVideoFile = (
 			duration: media.duration ?? null,
 		},
 		sources,
-		thumbnail,
 	};
 };
 
@@ -405,12 +445,16 @@ const formatMedia = (props: {
 	media: MediaPropsT;
 	options: MediaFormatterOptions;
 }): Media => {
+	//* binned media, and its crop and poster, are only seen by people who can browse the library
+	const options = formatter.formatBoolean(props.media.is_deleted)
+		? { ...props.options, binned: true }
+		: props.options;
 	const details = {
 		folderId: props.media.folder_id,
 		origin: props.media.origin,
 		public: formatter.formatBoolean(props.media.public),
 		ownership: getMediaOwnership(props.media),
-		title: translationsFor(props.media, "title", props.options),
+		title: translationsFor(props.media, "title", options),
 	};
 	const lifecycle = {
 		isDeleted: formatter.formatBoolean(props.media.is_deleted),
@@ -422,8 +466,8 @@ const formatMedia = (props: {
 
 	switch (props.media.type) {
 		case "image": {
-			const image = formatImageFile(props.media, props.options);
-			const alt = translationsFor(props.media, "alt", props.options);
+			const image = formatImageFile(props.media, options);
+			const alt = translationsFor(props.media, "alt", options);
 
 			if (image.sourceType === "original") {
 				return {
@@ -460,30 +504,30 @@ const formatMedia = (props: {
 			};
 		}
 		case "video": {
-			const file = formatVideoFile(props.media, props.options);
+			const file = formatVideoFile(props.media, options);
 			return {
 				id: props.media.id,
 				type: "video",
 				status: props.media.status,
 				...details,
-				description: translationsFor(props.media, "description", props.options),
+				description: translationsFor(props.media, "description", options),
 				...file,
 				poster: formatPoster({
 					poster: props.media.poster?.[0],
-					options: props.options,
+					options,
 				}),
 				...lifecycle,
 			};
 		}
 		case "audio": {
-			const file = formatFile(props.media, props.options);
+			const file = formatFile(props.media, options);
 			return {
 				id: props.media.id,
 				type: "audio",
 				status: props.media.status,
 				...details,
-				description: translationsFor(props.media, "description", props.options),
-				transcript: translationsFor(props.media, "transcript", props.options),
+				description: translationsFor(props.media, "description", options),
+				transcript: translationsFor(props.media, "transcript", options),
 				key: file.key,
 				fileName: file.fileName,
 				url: file.url,
@@ -501,8 +545,8 @@ const formatMedia = (props: {
 				type: "document",
 				status: props.media.status,
 				...details,
-				summary: translationsFor(props.media, "summary", props.options),
-				...formatFile(props.media, props.options),
+				summary: translationsFor(props.media, "summary", options),
+				...formatFile(props.media, options),
 				...lifecycle,
 			};
 		case "archive":
@@ -511,7 +555,7 @@ const formatMedia = (props: {
 				type: "archive",
 				status: props.media.status,
 				...details,
-				...formatFile(props.media, props.options),
+				...formatFile(props.media, options),
 				...lifecycle,
 			};
 		case "unknown":
@@ -520,7 +564,7 @@ const formatMedia = (props: {
 				type: "unknown",
 				status: props.media.status,
 				...details,
-				...formatFile(props.media, props.options),
+				...formatFile(props.media, options),
 				...lifecycle,
 			};
 		default:

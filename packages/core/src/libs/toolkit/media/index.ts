@@ -24,6 +24,10 @@ import getMultiple from "./get-multiple/index.js";
 import type { ToolkitMediaGetSingleInput } from "./get-single/index.js";
 import getSingle from "./get-single/index.js";
 import notifyChange from "./notify-change/index.js";
+import refreshFile, {
+	type ToolkitMediaRefreshFileInput,
+	type ToolkitMediaRefreshFileResult,
+} from "./refresh-file/index.js";
 import replaceFile from "./replace-file/index.js";
 import requestDownload from "./request-download/index.js";
 import type { ToolkitMediaResolveUrlInput } from "./resolve-url/index.js";
@@ -66,6 +70,10 @@ export type ToolkitMedia = {
 	) => ServiceResponse<ContentMedia<Media, IsLocalized<TLocale>>>;
 	/** Resolves a media URL, with optional image transformations; `libraryOnly` limits it to library media, as `POST /api/v1/content/media/resolve/:key` does. */
 	resolveUrl: (input: ToolkitMediaResolveUrlInput) => ServiceResponse<MediaUrl>;
+	/** Re-reads a file from its storage adapter and saves what changed, such as when a provider reports a video finished encoding. */
+	refreshFile: (
+		input: ToolkitMediaRefreshFileInput,
+	) => ServiceResponse<ToolkitMediaRefreshFileResult>;
 	/** Reports changed IDs after direct writes. Does not save content or run authoring hooks. */
 	notifyChange: (
 		input: Parameters<typeof notifyChange>[1],
@@ -97,6 +105,7 @@ export const createMediaToolkit = (context: ServiceContext): ToolkitMedia => ({
 		input: ToolkitMediaGetSingleInput<TLocale>,
 	) => getSingle<TLocale>(context, input),
 	resolveUrl: (input) => resolveUrl(context, input),
+	refreshFile: (input) => refreshFile(context, input),
 	notifyChange: (input) => notifyChange(context, input),
 	folders: {
 		getMultiple: (input) => getFolders(context, input),

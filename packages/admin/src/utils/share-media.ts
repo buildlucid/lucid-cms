@@ -1,5 +1,6 @@
 import type { Media } from "@types";
 import T from "@/translations";
+import mediaFetchUrl from "@/utils/media-fetch-url";
 import spawnToast from "@/utils/spawn-toast";
 
 /** Set while the share sheet is open, as a second share call fails until it closes. */
@@ -24,7 +25,9 @@ export const shareMediaFile = async (media: Media) => {
 	sharing = true;
 
 	try {
-		const response = await fetch(media.url, { credentials: "include" });
+		const response = await fetch(mediaFetchUrl(media.url), {
+			credentials: "include",
+		});
 		if (!response.ok) throw new Error("Unable to fetch the media file.");
 
 		await navigator.share({

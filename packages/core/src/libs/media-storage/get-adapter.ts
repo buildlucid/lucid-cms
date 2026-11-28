@@ -41,30 +41,39 @@ export const resolveMediaStorageAdapter = (
 	upload: toResult(adapter.upload.bind(adapter)),
 	delete: toResult(adapter.delete.bind(adapter)),
 	deleteMultiple: toResult(adapter.deleteMultiple.bind(adapter)),
-	rename: toResult(adapter.rename.bind(adapter)),
 });
 
-/** Resolves the configured media storage adapter for services, returning null when omitted. */
-const getMediaStorageAdapter = async (config: {
-	media: Pick<ResolvedLucidConfig["media"], "storageAdapter">;
-}): Promise<ResolvedMediaStorageAdapter | null> => {
-	if (!config.media.storageAdapter) return null;
+/** Resolves the configured media storage adapters for services, refusing two with one key. */
+const getMediaStorageAdapters = async (config: {
+	media: Pick<ResolvedLucidConfig["media"], "storageAdapters">;
+}): Promise<ResolvedMediaStorageAdapter[]> => {
+	const adapters: ResolvedMediaStorageAdapter[] = [];
 
-	try {
-		return resolveMediaStorageAdapter(
-			await (typeof config.media.storageAdapter === "function"
-				? config.media.storageAdapter()
-				: config.media.storageAdapter),
-		);
-	} catch (error) {
-		if (error instanceof LucidError) throw error;
-		throw new LucidError({
-			message: "The configured media storage adapter could not be initialized.",
-			data: {
-				errorMessage: error instanceof Error ? error.message : String(error),
-			},
-		});
+	for (const configured of config.media.storageAdapters) {
+		let adapter: MediaStorageAdapterInstance;
+		try {
+			adapter = await (typeof configured === "function"
+				? configured()
+				: configured);
+		} catch (error) {
+			if (error instanceof LucidError) throw error;
+			throw new LucidError({
+				message: "A configured media storage adapter could not be initialized.",
+				data: {
+					errorMessage: error instanceof Error ? error.message : String(error),
+				},
+			});
+		}
+
+		if (adapters.some((existing) => existing.key === adapter.key)) {
+			throw new LucidError({
+				message: `Two media storage adapters use the key "${adapter.key}". Each adapter needs its own key, as stored files are read through the adapter that stored them.`,
+			});
+		}
+		adapters.push(resolveMediaStorageAdapter(adapter));
 	}
+
+	return adapters;
 };
 
-export default getMediaStorageAdapter;
+export default getMediaStorageAdapters;

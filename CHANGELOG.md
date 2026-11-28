@@ -41,6 +41,10 @@
 - Seeds can now upload media and import content with media, and a seed that fails deletes the files it stored.
 - Hooks can now set `optional: true` to subscribe to another plugin's events, and are left out when that plugin isn't installed.
 - Added `deploys.afterRunStart` and `deploys.afterRunFinish` hooks, for running code when a deploy run starts on the host and when it finishes.
+- Media can now use several storage adapters, with each file going to the one that stores its type, such as videos to the new Bunny Stream plugin, which the admin plays as HLS.
+- Media now shows as processing while its storage provider prepares it, such as a video being encoded.
+- Added `cdn.adapter` for putting a CDN in front of Lucid, which serves public media and is purged after changes, with a new Bunny CDN plugin.
+- Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos.
 
 ### Breaking Changes:
 
@@ -49,7 +53,7 @@
 - Renamed `host` to `url`, which is now required. Lucid no longer falls back to the request's address. ([3c99c8f](https://github.com/buildlucid/lucid-cms/commit/3c99c8fb45befa8ac2e9b51692e735e988521cfc))
 - Replaced `http.security.trustProxyHeaders` with `http.security.proxy`, which says how to find visitors' addresses behind a proxy. Secure cookies now follow `url`. ([dfa3e3d](https://github.com/buildlucid/lucid-cms/commit/dfa3e3df8000fc0bb9aa2c070a4965ee4f067da8))
 - `migrations`, `seeds` and `jobs` in the config are now plain arrays. Plugins add theirs with `draft.jobs.push(...)`. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
-- Renamed the `i18n` config option to `translations`, and `media.storage` and `media.delivery` to `media.storageAdapter` and `media.deliveryAdapter`. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
+- Renamed the `i18n` config option to `translations`, and `media.storage` and `media.delivery` to `media.storageAdapters`, which takes a list, and `media.deliveryAdapter`. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
 - Pass your `env` schema to `defineConfig({ env })` as well as exporting it, which types the `config(env)` callback without generated types. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
 - Every `@lucidcms` package now shares one version, and the database, runtime and plugin packages dropped their `db-`, `runtime-` and `plugin-` prefixes, so `@lucidcms/db-sqlite` is now `@lucidcms/sqlite`. `@lucidcms/rich-text` is now `@lucidcms/richtext`. ([1b306d9](https://github.com/buildlucid/lucid-cms/commit/1b306d966b47249986ddc8cd20b5fe33408225d0))
 - Removed the `lucid` version range from `definePlugin` and runtime adapters. Packages declare the Lucid version they need as a peer dependency. ([1b306d9](https://github.com/buildlucid/lucid-cms/commit/1b306d966b47249986ddc8cd20b5fe33408225d0))
@@ -85,6 +89,10 @@
 - CLI commands that ask for confirmation now take `--yes` in place of `--force` and fail when there's no terminal to ask in, and `jobs:schedule` is now `jobs:run`. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
 - Media URLs are now `/cdn/<uid>/<file name>` instead of the storage key, so links keep working when a file is replaced or made private. A replacement that fails to save leaves the old file as it was. Uploads no longer take a `temporary` option. ([1d8200d](https://github.com/buildlucid/lucid-cms/commit/1d8200d2b0177d54112c0c2337261c5239bd19db))
 - Replaced `drainJobs` in `@lucidcms/core/extension` with `createJobPool`, for queues that poll the database, which starts ready jobs in free slots without waiting for earlier ones to finish. ([aa2114d](https://github.com/buildlucid/lucid-cms/commit/aa2114d59ea05f7707a8ec1812c37ef763212133))
+- Media visibility is now only a setting on the media, so storage keys no longer start with `public/` or `private/`, and making media private no longer moves its file. Storage adapters no longer have `rename` or return `adapterReference`.
+- Delivery adapters' `resolveVideo` now also runs for private videos. Those keep only sources named with `{ source }`, which `/cdn` serves through the new `redirect`.
+- Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached.
+- Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead.
 
 ### Bug Fixes:
 
@@ -157,6 +165,10 @@
 - Fixed Node servers keeping memory for every request whose visitor left before it was answered, which grew for as long as the server ran.
 - Fixed `/cdn` keeping media files open after `HEAD` requests, and reading the rest of a file after its visitor left.
 - Fixed many requests for new image variants at once using a lot of memory. Each variant is now made once, and at most four at a time.
+- Fixed media files and the storage total being limited to 2 GiB on Postgres.
+- Fixed media, documents and users restored from the bin, or binned again, shortly before their retention ran out still being deleted for good.
+- Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set.
+- Fixed plugin errors showing their translation key instead of their message, such as in logs.
 
 ## v0.19.0-alpha.0
 

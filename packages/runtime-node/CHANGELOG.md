@@ -11,3 +11,4 @@
 ### Bug Fixes:
 
 - Fixed scheduled jobs ignoring `url`.
+- Public files other than built assets now send `Cache-Control: no-cache`, so browsers check them for changes.

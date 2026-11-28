@@ -44,6 +44,11 @@ export type {
 	OIDCAdapter,
 	OIDCAuthConfig,
 } from "../libs/auth-providers/types.js";
+export type {
+	CdnAdapter,
+	CdnAdapterInstance,
+	CdnConfig,
+} from "../libs/cdn/types.js";
 export type { AiInstructionsConfig } from "../libs/collection/ai-instructions.js";
 export type {
 	BrickConfig,
@@ -401,8 +406,11 @@ export type {
 	MediaDeliveryAdapterInstance,
 	MediaDeliveryFile,
 	MediaDeliveryFileResolution,
+	MediaDeliveryLocation,
 	MediaDeliveryProcessImageParams,
 	MediaDeliveryProcessResult,
+	MediaDeliveryRedirect,
+	MediaDeliveryRedirectParams,
 	MediaDeliveryResolveFile,
 	MediaDeliveryResolveFileParams,
 	MediaDeliveryResolveResponseData,
@@ -410,7 +418,8 @@ export type {
 	MediaDeliveryServiceProcessImage,
 	MediaDeliveryVideo,
 	MediaDeliveryVideoSource,
-	MediaDeliveryVideoThumbnail,
+	MediaStorageAdapterDelivery,
+	ResolvedMediaDelivery,
 	MediaTransformationOptions,
 } from "../libs/media-delivery/types.js";
 export type {
@@ -418,6 +427,7 @@ export type {
 	MediaStorageAdapter,
 	MediaStorageAdapterAbortUploadSessionParams,
 	MediaStorageAdapterCompleteUploadSessionParams,
+	MediaStorageAdapterConfig,
 	MediaStorageAdapterCreateUploadSessionParams,
 	MediaStorageAdapterCreateUploadSessionResponse,
 	MediaStorageAdapterDeleteMultipleParams,
@@ -427,7 +437,6 @@ export type {
 	MediaStorageAdapterGetUploadPartUrlsParams,
 	MediaStorageAdapterInstance,
 	MediaStorageAdapterListUploadPartsParams,
-	MediaStorageAdapterRenameKeyParams,
 	MediaStorageAdapterServiceAbortUploadSession,
 	MediaStorageAdapterServiceCompleteUploadSession,
 	MediaStorageAdapterServiceCreateUploadSession,
@@ -437,7 +446,6 @@ export type {
 	MediaStorageAdapterServiceGetMeta,
 	MediaStorageAdapterServiceGetUploadPartUrls,
 	MediaStorageAdapterServiceListUploadParts,
-	MediaStorageAdapterServiceRenameKey,
 	MediaStorageAdapterServiceStream,
 	MediaStorageAdapterServiceUploadSingle,
 	MediaStorageAdapterStreamBody,
@@ -578,6 +586,10 @@ export type {
 export type { ToolkitDocumentsNotifyChangeInput } from "../libs/toolkit/documents/notify-change/index.js";
 export type * from "../libs/toolkit/documents/types.js";
 export type { ToolkitMediaNotifyChangeInput } from "../libs/toolkit/media/notify-change/index.js";
+export type {
+	ToolkitMediaRefreshFileInput,
+	ToolkitMediaRefreshFileResult,
+} from "../libs/toolkit/media/refresh-file/index.js";
 export type {
 	CoreToolkit,
 	Toolkit,

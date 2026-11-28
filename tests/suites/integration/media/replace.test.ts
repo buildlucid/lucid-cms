@@ -91,7 +91,7 @@ describe("replacing a file", () => {
 		const id = await uploadMedia(admin, { title: "Unchanged", file: original });
 		const before = await getMedia(admin, id);
 
-		//* a private upload for public media is moved, and an unknown locale is only refused after that
+		//* the replacement is stored before the unknown locale is refused
 		const replaced = await replaceMedia(admin, id, files.png({ shade: 70 }), {
 			public: false,
 			body: { title: [{ localeCode: "xx-missing", value: "Refused" }] },
@@ -128,13 +128,14 @@ describe("replacing a file", () => {
 
 		expect(updated.status).toBe(204);
 		expect(after.public).toBe(false);
-		expect(after.key).toMatch(/^private\//);
+		//* visibility belongs to the media, so the file stays where it is
+		expect(after.key).toBe(before.key);
 		expect(after.url).toBe(before.url);
 		expect((await fetchCdn(lucid.session(), after.url)).status).toBe(401);
 		expect((await fetchCdn(admin, after.url)).status).toBe(200);
 	});
 
-	test("a visibility change that fails to save leaves the file where it was", async ({
+	test("a visibility change that fails to save leaves the media public", async ({
 		lucid,
 	}) => {
 		const admin = await lucid.admin();
@@ -142,7 +143,7 @@ describe("replacing a file", () => {
 		const id = await uploadMedia(admin, { title: "Staying", file: original });
 		const before = await getMedia(admin, id);
 
-		//* the file is moved before a generation without an origin is refused
+		//* a generation without an origin is refused, which rolls the visibility change back
 		const updated = await admin.request({
 			method: "PATCH",
 			path: `/api/v1/media/${id}`,
@@ -154,7 +155,7 @@ describe("replacing a file", () => {
 		const after = await getMedia(admin, id);
 
 		expect(updated.status).toBe(400);
-		expect(after.key).toBe(before.key);
+		expect(after.public).toBe(true);
 		expect(await bytesOf(await fetchCdn(lucid.session(), before.url))).toEqual(
 			new Uint8Array(original.bytes),
 		);
@@ -174,7 +175,7 @@ describe("replacing a file", () => {
 		const after = await getMedia(admin, id);
 
 		expect(replaced.status).toBe(204);
-		expect(after.key).toMatch(/^private\//);
+		expect(after.public).toBe(false);
 		expect((await fetchCdn(lucid.session(), before.url)).status).toBe(401);
 		expect(await bytesOf(await fetchCdn(admin, before.url))).toEqual(
 			new Uint8Array(replacement.bytes),

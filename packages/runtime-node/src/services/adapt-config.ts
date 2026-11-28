@@ -4,6 +4,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import {
 	builtAssets,
 	getBuildPaths,
+	publicFiles,
 	shouldServeAdminShell,
 } from "@lucidcms/core/runtime";
 import type {
@@ -65,9 +66,12 @@ const adaptConfig: RuntimeAdaptConfig = (
 							return `${relativeClientDist}${path}`;
 						},
 						onFound: (_path, c) => {
-							if (c.req.path.startsWith(builtAssets.path)) {
-								c.header("Cache-Control", builtAssets.cacheControl);
-							}
+							c.header(
+								"Cache-Control",
+								c.req.path.startsWith(builtAssets.path)
+									? builtAssets.cacheControl
+									: publicFiles.cacheControl,
+							);
 						},
 					});
 

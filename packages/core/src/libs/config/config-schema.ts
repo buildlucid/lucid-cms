@@ -1,6 +1,7 @@
 import z from "zod";
 import constants from "../../constants/constants.js";
 import { defaultPasswordSchema } from "../../constants/default-config.js";
+import { mediaTypeSchema } from "../../schemas/media.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { adminConfigSchema } from "../admin/schema.js";
 import lucidAgent from "../agent/lucid-agent.js";
@@ -11,6 +12,7 @@ import type {
 	CaptchaAdapter,
 	CaptchaAdapterInstance,
 } from "../captcha/types.js";
+import type { CdnAdapter, CdnAdapterInstance } from "../cdn/types.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
 import { isCollectionDefinition } from "../collection/definitions/collection/index.js";
 import type DatabaseAdapter from "../db/adapter-base.js";
@@ -26,10 +28,7 @@ import type {
 	MediaDeliveryAdapter,
 	MediaDeliveryAdapterInstance,
 } from "../media-delivery/types.js";
-import type {
-	MediaStorageAdapter,
-	MediaStorageAdapterInstance,
-} from "../media-storage/types.js";
+import type { MediaStorageAdapterConfig } from "../media-storage/types.js";
 import { isNotificationDefinition } from "../notifications/registry.js";
 import type { AnyNotificationDefinition } from "../notifications/types.js";
 import { accessGroupSchema } from "../permission/access-config.js";
@@ -243,15 +242,21 @@ const KVAdapterSchema = z.custom<
 	},
 );
 
-const MediaStorageAdapterSchema = z.custom<
-	| MediaStorageAdapter
-	| MediaStorageAdapterInstance
-	| Promise<MediaStorageAdapterInstance>
->(
+const MediaStorageAdapterSchema = z.custom<MediaStorageAdapterConfig>(
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
 		message: "Expected a MediaStorageAdapter function",
+	},
+);
+
+const CdnAdapterSchema = z.custom<
+	CdnAdapter | CdnAdapterInstance | Promise<CdnAdapterInstance>
+>(
+	(data) =>
+		typeof data === "function" || (typeof data === "object" && data !== null),
+	{
+		message: "Expected a CdnAdapter function",
 	},
 );
 
@@ -485,12 +490,18 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 				.optional(),
 		})
 		.optional(),
+	cdn: z
+		.strictObject({
+			adapter: CdnAdapterSchema.optional(),
+		})
+		.optional(),
 	media: z.strictObject({
-		storageAdapter: MediaStorageAdapterSchema.optional(),
+		storageAdapters: z.array(MediaStorageAdapterSchema),
 		deliveryAdapter: MediaDeliveryAdapterSchema.optional(),
 		limits: z.strictObject({
 			storageBytes: z.union([z.number(), z.literal(false)]),
 			uploadBytes: z.number(),
+			uploadBytesByType: z.partialRecord(mediaTypeSchema, z.number()),
 		}),
 		images: z.strictObject({
 			presets: z.record(

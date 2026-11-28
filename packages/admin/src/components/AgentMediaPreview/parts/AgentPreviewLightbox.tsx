@@ -3,13 +3,13 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
-	For,
 	Match,
 	onCleanup,
 	Show,
 	Switch,
 } from "solid-js";
 import Modal from "@/components/Modal/Modal";
+import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import { mediaAlt, mediaLabel } from "../helpers";
 
 /** Previews a gallery image or video with arrow-key navigation. */
@@ -44,10 +44,6 @@ const AgentPreviewLightbox: Component<{
 		if (event.key === "ArrowLeft") step(-1);
 		if (event.key === "ArrowRight") step(1);
 	};
-	const videoSources = (media: Media) =>
-		media.type === "video" && media.sources.length
-			? media.sources
-			: [{ url: media.url, mimeType: "" }];
 
 	// ----------------------------------------
 	// Effects
@@ -87,22 +83,16 @@ const AgentPreviewLightbox: Component<{
 												/>
 											</Match>
 											<Match when={item.type === "video"}>
-												{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- plays the original media, which has no generated captions */}
-												<video
+												<VideoPlayer
+													src={item.url}
+													sources={
+														item.type === "video" ? item.sources : undefined
+													}
 													controls
 													autoplay
 													class="max-h-[85vh] max-w-full rounded-lg"
 													aria-label={mediaLabel(item)}
-												>
-													<For each={videoSources(item)}>
-														{(source) => (
-															<source
-																src={source.url}
-																type={source.mimeType || undefined}
-															/>
-														)}
-													</For>
-												</video>
+												/>
 											</Match>
 										</Switch>
 									)}

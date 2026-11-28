@@ -1,12 +1,11 @@
 import type { UploadSessionResponse } from "@lucidcms/types";
-import mime from "mime";
 import constants from "../../constants/constants.js";
-import { copy } from "../../libs/i18n/index.js";
 import { MediaUploadSessionsRepository } from "../../libs/repositories/index.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
-import { generateKey } from "../../utils/media/index.js";
+import { generateKey, getFileMetadata } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkCanStoreMedia from "./checks/check-can-store-media.js";
+import checkMediaStorageForType from "./checks/check-media-storage-for-type.js";
 
 const createSessionId = () => {
 	return globalThis.crypto.randomUUID();
@@ -24,37 +23,34 @@ const createUploadSession: ServiceFn<
 	],
 	UploadSessionResponse
 > = async (context, data) => {
-	if (!context.mediaStorage) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.storage.adapter.not.enabled"),
-			},
-			data: undefined,
-		};
-	}
+	//* classified as server uploads are, so a file goes to the same adapter and limit either way
+	const metadataRes = await getFileMetadata({
+		mimeType: data.mimeType,
+		fileName: data.fileName,
+	});
+	if (metadataRes.error) return metadataRes;
+	const { type, mimeType, extension } = metadataRes.data;
+
+	const storageRes = await checkMediaStorageForType(context, { type });
+	if (storageRes.error) return storageRes;
+	const storage = storageRes.data;
 
 	const sizeRes = await checkCanStoreMedia(context, {
 		size: data.size,
+		type,
 	});
 	if (sizeRes.error) return sizeRes;
 
-	const extension = mime.getExtension(data.mimeType);
-
-	const keyRes = generateKey({
-		name: data.fileName,
-		public: data.public,
-	});
+	const keyRes = generateKey({ name: data.fileName });
 	if (keyRes.error) return keyRes;
 
-	const sessionRes = await context.mediaStorage.createUploadSession(context, {
+	const sessionRes = await storage.createUploadSession(context, {
 		key: keyRes.data,
 		host: getBaseUrl(context),
 		secretKey: context.config.secrets.cookie,
 		fileName: data.fileName,
-		mimeType: data.mimeType,
-		extension: extension || undefined,
+		mimeType,
+		extension,
 		size: data.size,
 	});
 	if (sessionRes.error) {
@@ -62,7 +58,7 @@ const createUploadSession: ServiceFn<
 			error: {
 				type: "basic",
 				message: sessionRes.error.message,
-				status: 500,
+				status: sessionRes.error.status ?? 500,
 				errors: {
 					file: {
 						code: "media_error",
@@ -103,14 +99,15 @@ const createUploadSession: ServiceFn<
 		data: {
 			session_id: sessionId,
 			key: uploadKey,
-			adapter_key: context.mediaStorage.key,
+			adapter_key: storage.key,
 			adapter_upload_id: adapterUploadId,
+			public: data.public,
 			protocol: sessionRes.data.protocol,
 			client_data: clientData,
 			status: "active",
 			file_name: data.fileName,
-			mime_type: data.mimeType,
-			file_extension: extension || null,
+			mime_type: mimeType,
+			file_extension: extension,
 			file_size: data.size,
 			part_size:
 				sessionRes.data.protocol === "multipart-parts"
@@ -126,7 +123,11 @@ const createUploadSession: ServiceFn<
 			enabled: true,
 		},
 	});
-	if (createRes.error) return createRes;
+	//* the adapter may have made the file already, such as a provider's video, which nothing else would clean up
+	if (createRes.error) {
+		await storage.delete(context, { key: uploadKey });
+		return createRes;
+	}
 
 	if (sessionRes.data.protocol === "http") {
 		return {

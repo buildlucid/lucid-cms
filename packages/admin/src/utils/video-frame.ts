@@ -1,3 +1,5 @@
+import mediaFetchUrl from "@/utils/media-fetch-url";
+
 const posterFrameTime = 0.2;
 const maxPosterFrameEdge = 1920;
 const mediaEventTimeoutMs = 10000;
@@ -62,7 +64,7 @@ const sourceToObjectUrl = async (source: VideoFrameSource) => {
 		};
 	}
 
-	const response = await fetch(source.url, {
+	const response = await fetch(mediaFetchUrl(source.url), {
 		credentials: "include",
 	});
 	if (!response.ok) throw new Error("Unable to fetch the selected video.");

@@ -1,11 +1,12 @@
 import type { AgentRunnerInstance } from "../../libs/agent/types.js";
 import type { CaptchaAdapterInstance } from "../../libs/captcha/types.js";
+import type { CdnAdapterInstance } from "../../libs/cdn/types.js";
 import type LucidDatabase from "../../libs/db/client/lucid-database.js";
 import type { DatabaseConnection } from "../../libs/db/types.js";
 import type { EmailAdapterInstance } from "../../libs/email/types.js";
 import type { TranslationStore, Translator } from "../../libs/i18n/types.js";
 import type { KVAdapterInstance } from "../../libs/kv/types.js";
-import type { MediaDeliveryAdapterInstance } from "../../libs/media-delivery/types.js";
+import type { ResolvedMediaDelivery } from "../../libs/media-delivery/types.js";
 import type { ResolvedMediaStorageAdapter } from "../../libs/media-storage/types.js";
 import type { QueueAdapterInstance } from "../../libs/queue/types.js";
 import type {
@@ -33,14 +34,16 @@ export type CreateServiceContextOptions = {
 	queue?: QueueAdapterInstance;
 	/** Optional KV adapter instance available to services. */
 	kv?: KVAdapterInstance;
-	/** Optional initialized media storage adapter available to services. */
-	mediaStorage?: ResolvedMediaStorageAdapter | null;
-	/** Optional initialized media delivery adapter available to services. */
-	mediaDelivery?: MediaDeliveryAdapterInstance;
+	/** Optional initialized media storage adapters available to services. */
+	mediaStorage?: ResolvedMediaStorageAdapter[];
+	/** Optional initialized media delivery, combined with storage adapters' own delivery and the same `cdn`. */
+	mediaDelivery?: ResolvedMediaDelivery;
 	/** Optional initialized email adapter instance available to services. */
 	email?: EmailAdapterInstance;
 	/** Optional initialized captcha adapter, with `null` when none is configured. */
 	captcha?: CaptchaAdapterInstance | null;
+	/** Optional initialized CDN adapter, with `null` when none is configured. */
+	cdn?: CdnAdapterInstance | null;
 	/** Runtime-supplied agent runner, with omitted or `null` values selecting inline execution. */
 	agentRunner?: AgentRunnerInstance | null;
 	/** Request metadata, with an omitted URL falling back to `config.url`. */
@@ -58,11 +61,15 @@ export type ServiceContext = {
 	runtimeContext?: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;
 	kv: KVAdapterInstance;
-	mediaStorage: ResolvedMediaStorageAdapter | null;
-	mediaDelivery: MediaDeliveryAdapterInstance;
+	/** Every configured storage adapter, empty when media storage is off. Each file is read through the adapter that stored it. */
+	mediaStorage: ResolvedMediaStorageAdapter[];
+	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */
+	mediaDelivery: ResolvedMediaDelivery;
 	email: EmailAdapterInstance;
 	/** Verifies captcha tokens, or `null` when no captcha adapter is configured. Use `toolkit.captcha` in custom routes. */
 	captcha: CaptchaAdapterInstance | null;
+	/** The CDN in front of Lucid, or `null` when there is none. Purges reach it through Lucid's cache tags. */
+	cdn: CdnAdapterInstance | null;
 	/** Executes agent runs beyond the initiating request or job, with `null` selecting inline execution. */
 	agentRunner: AgentRunnerInstance | null;
 	translate: Translator;

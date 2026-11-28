@@ -15,6 +15,8 @@ const storageUpload =
 				token: string;
 				timestamp: string;
 				extension?: string;
+				/** The size the upload session signed, which the body may not exceed. */
+				size: number;
 				contentType?: string;
 				contentLength?: number;
 				body: ReadableStream<Uint8Array> | null;
@@ -32,6 +34,7 @@ const storageUpload =
 				secretKey: context.config.secrets.cookie,
 				query: {
 					extension: data.extension,
+					size: data.size,
 				},
 			})
 		) {
@@ -58,8 +61,8 @@ const storageUpload =
 			};
 		}
 
-		const maxUploadSize =
-			context.config.media.limits.uploadBytes ?? DEFAULT_MAX_UPLOAD_SIZE;
+		//* the session checked this size against the upload limit for the file's type
+		const maxUploadSize = Math.min(data.size, DEFAULT_MAX_UPLOAD_SIZE);
 
 		if (
 			data.contentLength === undefined ||

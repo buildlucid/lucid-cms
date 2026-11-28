@@ -1,7 +1,11 @@
 import { copy, LucidError } from "@lucidcms/core";
 import type { MediaStorageAdapterServiceCreateUploadSession } from "@lucidcms/core/types";
 import type { AwsClient } from "aws4fetch";
-import { DEFAULT_PART_SIZE, PRESIGNED_URL_EXPIRY } from "../../constants.js";
+import {
+	DEFAULT_MAX_UPLOAD_SIZE,
+	DEFAULT_PART_SIZE,
+	PRESIGNED_URL_EXPIRY,
+} from "../../constants.js";
 import type { PluginOptions } from "../../types.js";
 import {
 	createBindingSingleSession,
@@ -21,6 +25,16 @@ export const createUploadSession = (
 	return async (_context, props) => {
 		try {
 			if (!pluginOptions.http) {
+				//* binding uploads pass through the Worker, which can't take more
+				if (props.size > DEFAULT_MAX_UPLOAD_SIZE) {
+					throw new LucidError({
+						type: "plugin",
+						status: 413,
+						message: copy("server:plugin.cloudflare.r2.upload.file.too.large", {
+							data: { size: String(DEFAULT_MAX_UPLOAD_SIZE) },
+						}),
+					});
+				}
 				return createBindingSingleSession(props.key, props);
 			}
 

@@ -19,7 +19,12 @@ const getFileMetadata = async (props: {
 	const fallbackMimeType = "application/octet-stream";
 	const fileNameExtension =
 		props.fileName.split(".").pop()?.toLowerCase() || "";
-	let mimeType = props.mimeType?.toLowerCase().split(";")[0]?.trim() || null;
+	const hinted = props.mimeType?.toLowerCase().split(";")[0]?.trim() || null;
+	//* a generic hint says nothing, so a known extension decides the type, and with it the storage and limit
+	let mimeType =
+		hinted === fallbackMimeType && mime.getType(fileNameExtension)
+			? null
+			: hinted;
 	let extension = mime.getExtension(mimeType || "") || fileNameExtension;
 
 	if (mimeType === undefined || mimeType === null) {

@@ -16,7 +16,10 @@ const checkFileSystemStorageAdapter = async (
 		message: ErrorCopy;
 	},
 ): ServiceResponse<FileSystemStorageAdapterInstance> => {
-	if (context.mediaStorage?.key !== "file-system") {
+	const adapter = context.mediaStorage.find(
+		(candidate) => candidate.key === "file-system",
+	);
+	if (!adapter) {
 		return {
 			error: {
 				type: "basic",
@@ -29,7 +32,7 @@ const checkFileSystemStorageAdapter = async (
 
 	return {
 		error: undefined,
-		data: context.mediaStorage as FileSystemStorageAdapterInstance,
+		data: adapter as FileSystemStorageAdapterInstance,
 	};
 };
 

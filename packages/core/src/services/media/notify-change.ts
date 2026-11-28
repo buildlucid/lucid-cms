@@ -6,8 +6,12 @@ import type { ToolkitMediaNotifyChangeInput } from "../../libs/toolkit/media/not
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
+import purgeSharedMediaCache from "./helpers/purge-shared-media-cache.js";
 
-/** Clears content API media caches before running change subscribers in the caller's context, even when IDs no longer exist. */
+/**
+ * Invalidates content API caches, queues a shared-cache purge for commit and
+ * runs change subscribers even for media that has been deleted.
+ */
 const notifyChange: ServiceFn<
 	[ToolkitMediaNotifyChangeInput],
 	undefined
@@ -18,6 +22,7 @@ const notifyChange: ServiceFn<
 	await Promise.all([
 		...ids.map((id) => clearContentMediaSingleCache(context, id)),
 		invalidateHttpCacheTags(context, [cacheKeys.http.tags.contentMedia]),
+		purgeSharedMediaCache(context, data.change?.type === "created" ? [] : ids),
 	]);
 
 	const emitted = await executeHooks(

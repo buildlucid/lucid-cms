@@ -132,6 +132,13 @@ describe("generateHTML", () => {
 								src: "/video.mp4",
 								title: "",
 								mimeType: "video/mp4",
+								sources: [
+									{
+										src: "/video/playlist.m3u8",
+										mimeType: "application/vnd.apple.mpegurl",
+									},
+									{ src: "/video.mp4", mimeType: "video/mp4" },
+								],
 								poster: {
 									src: "/poster.jpg",
 									alt: "",
@@ -148,7 +155,7 @@ describe("generateHTML", () => {
 				],
 			}),
 		).toBe(
-			'<picture data-lucid-rich-text-picture=""><img data-lucid-rich-text-image="" src="/photo.jpg" alt="Photo" width="1200" height="800" loading="lazy" decoding="async"></picture><audio data-lucid-rich-text-audio="" controls preload="metadata"><source src="/audio.mp3" type="audio/mpeg"></audio><video data-lucid-rich-text-video="" controls preload="metadata" poster="/poster.jpg"><source src="/video.mp4" type="video/mp4"></video>',
+			'<picture data-lucid-rich-text-picture=""><img data-lucid-rich-text-image="" src="/photo.jpg" alt="Photo" width="1200" height="800" loading="lazy" decoding="async"></picture><audio data-lucid-rich-text-audio="" controls preload="metadata"><source src="/audio.mp3" type="audio/mpeg"></audio><video data-lucid-rich-text-video="" controls preload="metadata" poster="/poster.jpg"><source src="/video/playlist.m3u8" type="application/vnd.apple.mpegurl"><source src="/video.mp4" type="video/mp4"></video>',
 		);
 	});
 

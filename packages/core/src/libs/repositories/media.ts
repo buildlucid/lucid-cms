@@ -78,13 +78,15 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						this.dbAdapter.getDefault("boolean", "false"),
 					),
 			)
+			//* a poster, and its crop, are in the bin with the video they belong to
+			.leftJoin("lucid_media as parent", "parent.id", "source.parent_media_id")
 			.select([
 				"source.type as source_type",
+				"parent.is_deleted as parent_is_deleted",
 				"source.uid as source_uid",
 				"source.key as source_key",
 				"source.status as source_status",
 				"source.storage_adapter_key as source_storage_adapter_key",
-				"source.storage_adapter_reference as source_storage_adapter_reference",
 				"source.storage_adapter_data as source_storage_adapter_data",
 				"source.public as source_public",
 				"source.owner_user_id as source_owner_user_id",
@@ -104,7 +106,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"active_crop.key as active_crop_key",
 				"active_crop.status as active_crop_status",
 				"active_crop.storage_adapter_key as active_crop_storage_adapter_key",
-				"active_crop.storage_adapter_reference as active_crop_storage_adapter_reference",
 				"active_crop.storage_adapter_data as active_crop_storage_adapter_data",
 				"active_crop.public as active_crop_public",
 				"active_crop.mime_type as active_crop_mime_type",
@@ -132,10 +133,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 					storage_adapter_key:
 						result.active_crop_storage_adapter_key ??
 						result.source_storage_adapter_key,
-					storage_adapter_reference:
-						result.active_crop_id !== null
-							? result.active_crop_storage_adapter_reference
-							: result.source_storage_adapter_reference,
 					storage_adapter_data:
 						result.active_crop_id !== null
 							? result.active_crop_storage_adapter_data
@@ -143,7 +140,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 					public: result.active_crop_public ?? result.source_public,
 					owner_user_id: result.source_owner_user_id,
 					is_system: result.source_is_system,
-					is_deleted: result.source_is_deleted,
+					is_deleted: result.parent_is_deleted ?? result.source_is_deleted,
 					mime_type: result.active_crop_mime_type ?? result.source_mime_type,
 					file_name:
 						result.active_crop_id !== null
@@ -165,6 +162,59 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 		if (exec.response.error) return exec.response;
 
 		return exec.response;
+	}
+
+	/** How many media files each storage adapter holds. */
+	async countByStorageAdapter() {
+		const query = this.db
+			.selectFrom("lucid_media")
+			.select((eb) => [
+				"storage_adapter_key",
+				eb.fn.countAll<number>().as("count"),
+			])
+			.groupBy("storage_adapter_key");
+
+		const exec = await this.executeQuery(() => query.execute(), {
+			method: "countByStorageAdapter",
+		});
+		return exec.response;
+	}
+
+	/** Files still processing with these storage adapters, the ones checked longest ago first. */
+	async selectProcessingBatch(props: { adapterKeys: string[]; limit: number }) {
+		const query = this.db
+			.selectFrom("lucid_media")
+			.select(["key", "storage_adapter_key"])
+			.where("status", "=", "processing")
+			.where("storage_adapter_key", "in", props.adapterKeys)
+			.orderBy(sql`COALESCE(status_checked_at, stored_at)`)
+			.limit(props.limit);
+
+		const exec = await this.executeQuery(() => query.execute(), {
+			method: "selectProcessingBatch",
+		});
+		return exec.response;
+	}
+
+	/** Whether any file is still processing with one of these storage adapters, such as an encoding video. */
+	async hasProcessing(props: { adapterKeys: string[] }) {
+		if (props.adapterKeys.length === 0) {
+			return { error: undefined, data: false };
+		}
+
+		const query = this.db
+			.selectFrom("lucid_media")
+			.select("id")
+			.where("status", "=", "processing")
+			.where("storage_adapter_key", "in", props.adapterKeys)
+			.limit(1);
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "hasProcessing",
+		});
+		if (exec.response.error) return exec.response;
+
+		return { error: undefined, data: exec.response.data !== undefined };
 	}
 
 	/**
@@ -203,9 +253,25 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"parent.id",
 				"requested.parent_media_id",
 			)
+			//* a poster's crop belongs to the video the poster belongs to
+			.leftJoin(
+				"lucid_media as grandparent",
+				"grandparent.id",
+				"parent.parent_media_id",
+			)
 			.select([
+				"requested.id",
 				"requested.key",
+				"requested.uid",
+				"requested.type",
 				"requested.mime_type",
+				"requested.file_name",
+				"requested.file_extension",
+				"requested.width",
+				"requested.height",
+				"requested.duration",
+				"requested.storage_adapter_key",
+				"requested.storage_adapter_data",
 				"requested.focal_x",
 				"requested.focal_y",
 				"requested.public",
@@ -214,6 +280,8 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"requested.parent_media_id",
 				"requested.is_deleted",
 				"parent.is_deleted as parent_is_deleted",
+				"parent.parent_media_id as grandparent_media_id",
+				"grandparent.is_deleted as grandparent_is_deleted",
 			])
 			.where("requested.uid", "=", props.uid)
 			.limit(1);
@@ -241,7 +309,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"status",
 				"storage_adapter_key",
 				"uid",
-				"storage_adapter_reference",
 				"storage_adapter_data",
 				"folder_id",
 				"parent_media_id",
@@ -288,7 +355,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"poster.status",
 								"poster.storage_adapter_key",
 								"poster.uid",
-								"poster.storage_adapter_reference",
 								"poster.storage_adapter_data",
 								"poster.public",
 								"poster.origin",
@@ -341,7 +407,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 												"poster_crop.status",
 												"poster_crop.storage_adapter_key",
 												"poster_crop.uid",
-												"poster_crop.storage_adapter_reference",
 												"poster_crop.storage_adapter_data",
 												"poster_crop.public",
 												"poster_crop.origin",
@@ -400,7 +465,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"crop.status",
 								"crop.storage_adapter_key",
 								"crop.uid",
-								"crop.storage_adapter_reference",
 								"crop.storage_adapter_data",
 								"crop.public",
 								"crop.origin",
@@ -474,7 +538,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"status",
 				"storage_adapter_key",
 				"uid",
-				"storage_adapter_reference",
 				"storage_adapter_data",
 				"folder_id",
 				"parent_media_id",
@@ -539,7 +602,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"uid",
 				"status",
 				"storage_adapter_key",
-				"storage_adapter_reference",
 				"storage_adapter_data",
 				"folder_id",
 				"parent_media_id",
@@ -586,7 +648,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"poster.status",
 								"poster.storage_adapter_key",
 								"poster.uid",
-								"poster.storage_adapter_reference",
 								"poster.storage_adapter_data",
 								"poster.public",
 								"poster.origin",
@@ -639,7 +700,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 												"poster_crop.status",
 												"poster_crop.storage_adapter_key",
 												"poster_crop.uid",
-												"poster_crop.storage_adapter_reference",
 												"poster_crop.storage_adapter_data",
 												"poster_crop.public",
 												"poster_crop.origin",
@@ -698,7 +758,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"crop.status",
 								"crop.storage_adapter_key",
 								"crop.uid",
-								"crop.storage_adapter_reference",
 								"crop.storage_adapter_data",
 								"crop.public",
 								"crop.origin",
@@ -772,7 +831,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"uid",
 				"status",
 				"storage_adapter_key",
-				"storage_adapter_reference",
 				"storage_adapter_data",
 				"folder_id",
 				"parent_media_id",
@@ -916,7 +974,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						"lucid_media.status",
 						"lucid_media.storage_adapter_key",
 						"lucid_media.uid",
-						"lucid_media.storage_adapter_reference",
 						"lucid_media.storage_adapter_data",
 						"lucid_media.folder_id",
 						"lucid_media.parent_media_id",
@@ -986,7 +1043,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 										"poster.status",
 										"poster.storage_adapter_key",
 										"poster.uid",
-										"poster.storage_adapter_reference",
 										"poster.storage_adapter_data",
 										"poster.public",
 										"poster.origin",
@@ -1121,7 +1177,6 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"status",
 				"storage_adapter_key",
 				"uid",
-				"storage_adapter_reference",
 				"storage_adapter_data",
 				"folder_id",
 				"parent_media_id",

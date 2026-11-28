@@ -196,6 +196,7 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 										status: item.status,
 										type: item.type,
 										url: item.url,
+										sources: item.type === "video" ? item.sources : undefined,
 									}}
 									alt={
 										(item.type === "image"

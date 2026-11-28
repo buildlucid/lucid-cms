@@ -22,6 +22,7 @@ export default (options: FileSystemStorageAdapterOptions) => {
 							query: {
 								mimeType: props.mimeType,
 								extension: props.extension,
+								size: props.size,
 							},
 						}),
 						method: "PUT",

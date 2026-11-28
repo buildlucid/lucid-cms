@@ -7,8 +7,10 @@ import {
 	getMedia,
 	listStoredKeys,
 	type MediaFile,
+	readStorageCounter,
 	sendUpload,
 	startUpload,
+	sumStoredSizes,
 	uploadFile,
 	uploadMedia,
 } from "#shared/helpers/media";
@@ -144,7 +146,7 @@ describe("uploading media", () => {
 
 		const created = await createMedia(
 			admin,
-			"public/00000000000000000000000000000000",
+			"00000000000000000000000000000000",
 			{ title: "Nothing", fileName: "nothing.txt" },
 		);
 
@@ -217,5 +219,37 @@ describe("files a failed upload leaves behind", () => {
 
 		expect(created.status).toBe(400);
 		expect(await listStoredKeys(lucid.uploads)).not.toContain(key);
+	});
+});
+
+describe("files over 2 GiB", () => {
+	requires("feature:mediaStorage", "mode:host");
+
+	test("keep their size, and count towards storage", async ({ lucid }) => {
+		const admin = await lucid.admin();
+		const id = await uploadMedia(admin, { title: "Large", file: files.png() });
+		//* the bytes stay small, as a provider that encodes large videos reports their size itself
+		const size = 3 * 1024 ** 3;
+		await lucid.query((kysely) =>
+			kysely
+				.updateTable("lucid_media")
+				.set({ file_size: size })
+				.where("id", "=", id)
+				.execute(),
+		);
+		const stored = await sumStoredSizes(lucid);
+		await lucid.query((kysely) =>
+			kysely
+				.updateTable("lucid_options")
+				.set({ value_int: stored })
+				.where("name", "=", "media_storage_used")
+				.execute(),
+		);
+
+		expect((await getMedia(admin, id)).meta.fileSize).toBe(size);
+
+		await uploadMedia(admin, { title: "Small", file: files.text() });
+		expect(await readStorageCounter(lucid)).toBe(await sumStoredSizes(lucid));
+		expect(await readStorageCounter(lucid)).toBeGreaterThan(stored);
 	});
 });

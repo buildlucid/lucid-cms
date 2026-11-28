@@ -35,9 +35,12 @@ export type RichTextHydratedMedia =
 	  }
 	| {
 			type: "video";
+			/** The original file, played when none of `sources` can be. */
 			src: string;
 			title: string;
 			mimeType: string;
+			/** Playback sources in order of preference, such as an HLS playlist then MP4 renditions. */
+			sources: Array<{ src: string; mimeType: string }>;
 			poster: RichTextHydratedImage | null;
 	  }
 	| {

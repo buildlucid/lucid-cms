@@ -79,13 +79,6 @@ const createMemoryStorage = (): ResolvedMediaStorageAdapter => {
 			for (const key of keys) files.delete(key);
 			return { error: undefined, data: undefined };
 		},
-		rename: async (_, { from, to }) => {
-			const file = files.get(from);
-			if (!file) return missing;
-			files.set(to, file);
-			files.delete(from);
-			return { error: undefined, data: undefined };
-		},
 	};
 };
 
@@ -161,7 +154,7 @@ const createSite = async (options: {
 			},
 		},
 		database: await fixture.getDatabase(),
-		mediaStorage: createMemoryStorage(),
+		mediaStorage: [createMemoryStorage()],
 		translationStore: createTranslationStore({
 			defaultLocale: "en",
 			bundles: { en: { admin: {}, server: {} } },

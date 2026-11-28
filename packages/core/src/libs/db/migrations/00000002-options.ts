@@ -10,7 +10,7 @@ const Migration00000002: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("name", adapter.getDataType("text"), (col) =>
 					col.unique().notNull().primaryKey(),
 				)
-				.addColumn("value_int", adapter.getDataType("integer"))
+				.addColumn("value_int", adapter.getDataType("bigint"))
 				.addColumn("value_text", adapter.getDataType("text"))
 				.addColumn("value_bool", adapter.getDataType("boolean"))
 				.execute();

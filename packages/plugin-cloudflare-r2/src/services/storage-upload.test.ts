@@ -16,7 +16,7 @@ const createBody = (chunks: number[]) =>
 	});
 
 describe("storage upload", () => {
-	test("rejects uploads that exceed the configured limit", async () => {
+	test("rejects uploads over the size their session signed", async () => {
 		const timestamp = `${Date.now()}`;
 		const binding = {
 			put: vi.fn(async (_key, body) => {
@@ -43,29 +43,26 @@ describe("storage upload", () => {
 					R2: binding,
 				},
 				config: {
-					media: {
-						limits: {
-							uploadBytes: 3,
-						},
-					},
 					secrets: {
 						cookie: "a".repeat(64),
 					},
 				},
 			} as never,
 			{
-				key: "public/test.png",
+				key: "test.png",
 				timestamp,
 				token: createSignedMediaToken({
 					path: STORAGE_UPLOAD_PATH,
-					key: "public/test.png",
+					key: "test.png",
 					timestamp,
 					secretKey: "a".repeat(64),
 					query: {
 						extension: "png",
+						size: 3,
 					},
 				}),
 				extension: "png",
+				size: 3,
 				contentType: "image/png",
 				contentLength: 4,
 				body: createBody([2, 2]),
@@ -88,29 +85,26 @@ describe("storage upload", () => {
 					R2: binding,
 				},
 				config: {
-					media: {
-						limits: {
-							uploadBytes: 10,
-						},
-					},
 					secrets: {
 						cookie: "a".repeat(64),
 					},
 				},
 			} as never,
 			{
-				key: "public/test.png",
+				key: "test.png",
 				timestamp,
 				token: createSignedMediaToken({
 					path: STORAGE_UPLOAD_PATH,
-					key: "public/test.png",
+					key: "test.png",
 					timestamp,
 					secretKey: "a".repeat(64),
 					query: {
 						extension: "png",
+						size: 10,
 					},
 				}),
 				extension: "png",
+				size: 10,
 				contentType: "image/png",
 				body: createBody([2]),
 			},

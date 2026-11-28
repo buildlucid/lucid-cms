@@ -78,6 +78,10 @@ export const getMediaRenderData = (
 			src: reference.url,
 			title,
 			mimeType: reference.meta.mimeType,
+			sources: reference.sources.map((source) => ({
+				src: source.url,
+				mimeType: source.mimeType,
+			})),
 			poster: reference.poster
 				? getImageRenderData(reference.poster, read)
 				: null,

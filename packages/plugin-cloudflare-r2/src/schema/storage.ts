@@ -16,11 +16,15 @@ export const controllerSchemas = {
 			}),
 			key: z.string().trim().meta({
 				description: "The media key.",
-				example: "public/123e4567e89b12d3a456426614174000",
+				example: "123e4567e89b12d3a456426614174000",
 			}),
 			extension: z.string().trim().optional().meta({
 				description: "The file extension.",
 				example: "png",
+			}),
+			size: z.string().regex(/^\d+$/).meta({
+				description: "The signed size of the uploaded file in bytes.",
+				example: "10485760",
 			}),
 		}),
 		params: undefined,
@@ -40,7 +44,7 @@ export const controllerSchemas = {
 			}),
 			key: z.string().trim().meta({
 				description: "The media key.",
-				example: "public/123e4567e89b12d3a456426614174000",
+				example: "123e4567e89b12d3a456426614174000",
 			}),
 			fileName: z.string().trim().optional().meta({
 				description: "The original file name to use for downloads.",

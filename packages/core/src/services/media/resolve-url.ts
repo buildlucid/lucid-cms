@@ -1,21 +1,18 @@
 import type { MediaResolveUrlOptions } from "@lucidcms/types";
 import formatter from "../../libs/formatters/index.js";
+import { toDeliveryFile } from "../../libs/formatters/media.js";
 import { copy } from "../../libs/i18n/index.js";
-import type { MediaDeliveryFile } from "../../libs/media-delivery/types.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaUrl } from "../../types/response.js";
 import { getBaseUrl } from "../../utils/helpers/index.js";
 import {
 	canAccessMedia,
 	getMediaOwnership,
-	isProcessedImageKey,
 	type MediaActor,
-	normalizeMediaKey,
 	resolveDeliveryUrl,
 	resolveProcessingRequest,
 } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 
 const resolveUrl: ServiceFn<
 	[
@@ -28,27 +25,11 @@ const resolveUrl: ServiceFn<
 	MediaUrl
 > = async (context, data) => {
 	const baseUrl = getBaseUrl(context);
-	const normalizedKey = normalizeMediaKey(data.key);
-
-	if (isProcessedImageKey(normalizedKey)) {
-		return {
-			error: {
-				type: "basic",
-				status: 404,
-				name: copy("server:core.media.not.found.name"),
-				message: copy("server:core.media.not.found.message"),
-			},
-			data: undefined,
-		};
-	}
 
 	const Media = new MediaRepository(context.db);
 
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
-
 	const mediaRes = await Media.selectSingleActivePresentationByKey({
-		key: normalizedKey,
+		key: data.key,
 	});
 	if (mediaRes.error) return mediaRes;
 
@@ -72,31 +53,7 @@ const resolveUrl: ServiceFn<
 		};
 	}
 
-	const file: MediaDeliveryFile = {
-		uid: mediaRes.data.uid,
-		key: mediaRes.data.key,
-		fileName: mediaRes.data.file_name,
-		type: mediaRes.data.type,
-		mimeType: mediaRes.data.mime_type,
-		extension: mediaRes.data.file_extension,
-		width: mediaRes.data.width,
-		height: mediaRes.data.height,
-		duration: mediaRes.data.duration,
-		focalPoint:
-			mediaRes.data.focal_x !== null && mediaRes.data.focal_y !== null
-				? {
-						x: mediaRes.data.focal_x / 10000,
-						y: mediaRes.data.focal_y / 10000,
-					}
-				: null,
-		storage: {
-			adapterKey: mediaRes.data.storage_adapter_key,
-			adapterReference: mediaRes.data.storage_adapter_reference,
-			adapterData: mediaRes.data.storage_adapter_data,
-		},
-	};
-
-	const isPublic = mediaRes.data.public === true || mediaRes.data.public === 1;
+	const file = toDeliveryFile(mediaRes.data, { binned: false });
 
 	if (mediaRes.data.type !== "image") {
 		return {
@@ -106,7 +63,6 @@ const resolveUrl: ServiceFn<
 					delivery: context.mediaDelivery,
 					file,
 					host: baseUrl,
-					public: isPublic,
 				}),
 			},
 		};
@@ -126,7 +82,6 @@ const resolveUrl: ServiceFn<
 					delivery: context.mediaDelivery,
 					file,
 					host: baseUrl,
-					public: isPublic,
 				}),
 			},
 		};
@@ -150,7 +105,6 @@ const resolveUrl: ServiceFn<
 					delivery: context.mediaDelivery,
 					file,
 					host: baseUrl,
-					public: isPublic,
 					preset: processingRequest.preset,
 					transformation,
 					query: processingRequest.publicQuery,
@@ -159,7 +113,6 @@ const resolveUrl: ServiceFn<
 					delivery: context.mediaDelivery,
 					file,
 					host: baseUrl,
-					public: isPublic,
 				}),
 		},
 	};

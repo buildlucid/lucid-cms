@@ -5,6 +5,7 @@ import {
 	MediaUploadSessionsRepository,
 } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 
 const abortUploadSession: ServiceFn<
 	[
@@ -19,8 +20,9 @@ const abortUploadSession: ServiceFn<
 	const MediaUploadSessions = new MediaUploadSessionsRepository(context.db);
 	const MediaAwaitingSync = new MediaAwaitingSyncRepository(context.db);
 
-	const sessionRes = await MediaUploadSessions.selectSingle({
-		select: [
+	//* claiming an active session first leaves a completed upload, or one completing now, its file
+	const sessionRes = await MediaUploadSessions.deleteSingle({
+		returning: [
 			"session_id",
 			"key",
 			"adapter_key",
@@ -30,6 +32,7 @@ const abortUploadSession: ServiceFn<
 		],
 		where: [
 			{ key: "session_id", operator: "=", value: data.sessionId },
+			{ key: "status", operator: "=", value: "active" },
 			{
 				key: "created_by",
 				operator: "=",
@@ -46,28 +49,13 @@ const abortUploadSession: ServiceFn<
 	});
 	if (sessionRes.error) return sessionRes;
 
-	if (!context.mediaStorage) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.storage.adapter.not.enabled"),
-			},
-			data: undefined,
-		};
-	}
-	if (sessionRes.data.adapter_key !== context.mediaStorage.key) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.upload.sessions.adapter.changed"),
-			},
-			data: undefined,
-		};
-	}
+	const storageRes = await checkHasMediaStorage(context, {
+		adapterKey: sessionRes.data.adapter_key,
+	});
+	if (storageRes.error) return storageRes;
+	const storage = storageRes.data;
 
-	if (context.mediaStorage.abortUploadSession) {
+	if (storage.abortUploadSession) {
 		const adapterUploadId = sessionRes.data.adapter_upload_id;
 		let abortParams: MediaStorageAdapterAbortUploadSessionParams;
 		if (sessionRes.data.protocol === "multipart-parts") {
@@ -97,32 +85,23 @@ const abortUploadSession: ServiceFn<
 		} else {
 			abortParams = { protocol: "http", key: sessionRes.data.key };
 		}
-		const abortRes = await context.mediaStorage.abortUploadSession(
-			context,
-			abortParams,
-		);
+		const abortRes = await storage.abortUploadSession(context, abortParams);
 		if (abortRes.error) return abortRes;
 	}
 
 	const [deleteAwaitingRes, deleteMediaRes] = await Promise.all([
 		MediaAwaitingSync.deleteSingle({
-			where: [{ key: "key", operator: "=", value: sessionRes.data.key }],
+			where: [
+				{ key: "key", operator: "=", value: sessionRes.data.key },
+				{ key: "adapter_key", operator: "=", value: storage.key },
+			],
 		}),
-		context.mediaStorage.delete(context, {
+		storage.delete(context, {
 			key: sessionRes.data.key,
 		}),
 	]);
 	if (deleteAwaitingRes.error) return deleteAwaitingRes;
 	if (deleteMediaRes.error) return deleteMediaRes;
-
-	const deleteSessionRes = await MediaUploadSessions.deleteSingle({
-		where: [{ key: "session_id", operator: "=", value: data.sessionId }],
-		returning: ["session_id"],
-		validation: {
-			enabled: true,
-		},
-	});
-	if (deleteSessionRes.error) return deleteSessionRes;
 
 	return {
 		error: undefined,

@@ -1,13 +1,11 @@
-import cacheKeys from "../../libs/kv/cache-keys.js";
 import {
 	MediaRepository,
 	ProcessedImagesRepository,
 } from "../../libs/repositories/index.js";
-import purgeSharedCache from "../../libs/runtime/purge-shared-cache.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import adjustStorageUsage from "../media/adjust-storage-usage.js";
-import checkHasMediaStorage from "../media/checks/check-has-media-storage.js";
 import deleteFilesAfterCommit from "../media/helpers/delete-files-after-commit.js";
+import purgeSharedMediaCache from "../media/helpers/purge-shared-media-cache.js";
 
 // TODO: push this to a queue
 const clearSingle: ServiceFn<
@@ -19,8 +17,9 @@ const clearSingle: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
-	if (mediaStorageRes.error) return mediaStorageRes;
+	if (context.mediaStorage.length === 0) {
+		return { error: undefined, data: undefined };
+	}
 	if (!data.key && data.id === undefined) {
 		return {
 			error: {
@@ -48,14 +47,20 @@ const clearSingle: ServiceFn<
 		mediaKey = mediaRes.data.key;
 	}
 
-	//* frees exactly what it deletes, including variants recorded while it ran
+	//* frees exactly what it deletes, including variants recorded while it ran, and leaves those
+	//* an unconfigured adapter holds, whose records are the only way to find their files
 	const clearedRes = await ProcessedImages.deleteMultiple({
-		returning: ["key", "file_size"],
+		returning: ["key", "storage_adapter_key", "file_size"],
 		where: [
 			{
 				key: "media_key",
 				operator: "=",
 				value: mediaKey,
+			},
+			{
+				key: "storage_adapter_key",
+				operator: "in",
+				value: context.mediaStorage.map((adapter) => adapter.key),
 			},
 		],
 		validation: {
@@ -66,10 +71,14 @@ const clearSingle: ServiceFn<
 
 	await deleteFilesAfterCommit(
 		context,
-		clearedRes.data.map((i) => i.key),
+		clearedRes.data.map((image) => ({
+			key: image.key,
+			adapterKey: image.storage_adapter_key,
+		})),
 	);
-	//* Purge after file deletion to prevent refills, even if only the cache held variants.
-	await purgeSharedCache(context, [cacheKeys.http.tags.contentMedia]);
+	//* Purge after file deletion to prevent refills, even if only the cache held variants. Clears
+	//* by key alone come from media edits, whose change notice purges the media instead.
+	if (data.id !== undefined) await purgeSharedMediaCache(context, [data.id]);
 
 	if (clearedRes.data.length === 0) {
 		return {

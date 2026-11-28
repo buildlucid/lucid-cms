@@ -8,6 +8,7 @@ import { securityAlertNotification } from "../../services/announcements/notifica
 import { assignedNotification } from "../../services/document-workflows/notifications/assigned.js";
 import { stageChangedNotification } from "../../services/document-workflows/notifications/stage-changed.js";
 import { jobFailedNotification } from "../../services/jobs/notifications/job-failed.js";
+import { processingFailedNotification } from "../../services/media/notifications/processing-failed.js";
 import { storageNotification } from "../../services/media/notifications/storage.js";
 import { approvalDismissedNotification } from "../../services/requests/notifications/approval-dismissed.js";
 import { approvedNotification } from "../../services/requests/notifications/approved.js";
@@ -36,6 +37,7 @@ export const notifications = {
 	system: {
 		storage: storageNotification,
 		jobFailed: jobFailedNotification,
+		mediaProcessingFailed: processingFailedNotification,
 	},
 	requests: {
 		reviewRequested: reviewRequestedNotification,

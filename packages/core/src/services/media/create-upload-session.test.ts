@@ -22,13 +22,16 @@ describe("create upload session", () => {
 
 		const response = await createUploadSession(
 			{
-				mediaStorage: {
-					createUploadSession: adapterCreateUploadSession,
-				},
+				mediaStorage: [
+					{
+						createUploadSession: adapterCreateUploadSession,
+					},
+				],
 				config: {
 					media: {
 						limits: {
 							uploadBytes: 10,
+							uploadBytesByType: {},
 						},
 					},
 				},
@@ -51,7 +54,7 @@ describe("create upload session", () => {
 			error: undefined,
 			data: {
 				protocol: "http",
-				key: "public/test.png",
+				key: "test.png",
 				request: {
 					url: "https://example.com/upload",
 					method: "PUT",
@@ -69,10 +72,12 @@ describe("create upload session", () => {
 		const response = await createUploadSession(
 			{
 				db: {},
-				mediaStorage: {
-					key: "file-system",
-					createUploadSession: adapterCreateUploadSession,
-				},
+				mediaStorage: [
+					{
+						key: "file-system",
+						createUploadSession: adapterCreateUploadSession,
+					},
+				],
 				request: {
 					url: "https://example.com/api/v1/media/upload-session",
 				},
@@ -85,6 +90,7 @@ describe("create upload session", () => {
 					media: {
 						limits: {
 							uploadBytes: 100,
+							uploadBytesByType: {},
 						},
 					},
 				},
@@ -101,7 +107,7 @@ describe("create upload session", () => {
 		expect(response.error).toBeUndefined();
 		expect(response.data).toMatchObject({
 			protocol: "http",
-			key: "public/test.png",
+			key: "test.png",
 			request: {
 				url: "https://example.com/upload",
 			},
@@ -113,7 +119,7 @@ describe("create upload session", () => {
 			error: undefined,
 			data: {
 				protocol: "multipart-parts",
-				key: "public/test.png",
+				key: "test.png",
 				uploadId: "adapter-upload-id",
 				partSize: 5,
 				expiresAt: "2026-05-02T10:00:00.000Z",
@@ -130,13 +136,15 @@ describe("create upload session", () => {
 		const response = await createUploadSession(
 			{
 				db: {},
-				mediaStorage: {
-					key: "s3",
-					createUploadSession: adapterCreateUploadSession,
-					getUploadPartUrls: vi.fn(),
-					listUploadParts: vi.fn(),
-					completeUploadSession: vi.fn(),
-				},
+				mediaStorage: [
+					{
+						key: "s3",
+						createUploadSession: adapterCreateUploadSession,
+						getUploadPartUrls: vi.fn(),
+						listUploadParts: vi.fn(),
+						completeUploadSession: vi.fn(),
+					},
+				],
 				request: {
 					url: "https://example.com/api/v1/media/upload-session",
 				},
@@ -149,6 +157,7 @@ describe("create upload session", () => {
 					media: {
 						limits: {
 							uploadBytes: 100,
+							uploadBytesByType: {},
 						},
 					},
 				},
@@ -165,7 +174,7 @@ describe("create upload session", () => {
 		expect(response.error).toBeUndefined();
 		expect(response.data).toMatchObject({
 			protocol: "multipart-parts",
-			key: "public/test.png",
+			key: "test.png",
 			partSize: 5,
 			expiresAt: "2026-05-02T10:00:00.000Z",
 			uploadedParts: [],
@@ -193,10 +202,12 @@ describe("create upload session", () => {
 		const response = await createUploadSession(
 			{
 				db: {},
-				mediaStorage: {
-					key: "video-provider",
-					createUploadSession: adapterCreateUploadSession,
-				},
+				mediaStorage: [
+					{
+						key: "video-provider",
+						createUploadSession: adapterCreateUploadSession,
+					},
+				],
 				request: {
 					url: "https://example.com/api/v1/media/upload-session",
 				},
@@ -204,7 +215,7 @@ describe("create upload session", () => {
 					url: "https://example.com",
 					db: {},
 					secrets: { cookie: "secret" },
-					media: { limits: { uploadBytes: 100 } },
+					media: { limits: { uploadBytes: 100, uploadBytesByType: {} } },
 				},
 			} as never,
 			{

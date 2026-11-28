@@ -24,7 +24,6 @@ const storage: MediaStorageAdapterInstance = {
 	upload: unusedStorageOperation,
 	delete: unusedStorageOperation,
 	deleteMultiple: unusedStorageOperation,
-	rename: unusedStorageOperation,
 };
 
 test("replaces each exclusive provider as a whole instance while merging its options", () => {
@@ -42,7 +41,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 	};
 	const project = {
 		media: {
-			storageAdapter: storage,
+			storageAdapters: [storage],
 			deliveryAdapter: passthroughMediaDeliveryAdapter(),
 			limits: { uploadBytes: 20 },
 		},
@@ -56,11 +55,13 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 	} satisfies Partial<LucidConfig>;
 	const defaults = {
 		media: {
-			storageAdapter: {
-				...storage,
-				lifecycle,
-				completeUploadSession: unusedStorageOperation,
-			},
+			storageAdapters: [
+				{
+					...storage,
+					lifecycle,
+					completeUploadSession: unusedStorageOperation,
+				},
+			],
 			deliveryAdapter: { ...passthroughMediaDeliveryAdapter(), lifecycle },
 			limits: { storageBytes: 100, uploadBytes: 10 },
 		},
@@ -74,7 +75,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 	} satisfies Partial<LucidConfig>;
 	const merged = mergeConfig(project, defaults);
 	const selected = [
-		merged.media?.storageAdapter,
+		merged.media?.storageAdapters?.[0],
 		merged.media?.deliveryAdapter,
 		merged.email?.adapter,
 		merged.kv?.adapter,
@@ -82,7 +83,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 		merged.captcha?.adapter,
 	];
 	const authored = [
-		project.media.storageAdapter,
+		project.media.storageAdapters[0],
 		project.media.deliveryAdapter,
 		project.email.adapter,
 		project.kv.adapter,
@@ -93,7 +94,8 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 		expect(adapter).toBe(authored[index]);
 		expect(adapter).not.toHaveProperty("lifecycle");
 	}
-	expect(merged.media?.storageAdapter).not.toHaveProperty(
+	expect(merged.media?.storageAdapters).toHaveLength(1);
+	expect(merged.media?.storageAdapters?.[0]).not.toHaveProperty(
 		"completeUploadSession",
 	);
 	expect(merged.media?.limits).toEqual({ storageBytes: 100, uploadBytes: 20 });
@@ -102,9 +104,9 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 		email: "project@example.com",
 	});
 	expect(merged.captcha?.forms).toEqual({ login: false, setup: false });
-	expect(defaults.media.storageAdapter.lifecycle).toBe(lifecycle);
-	expect(mergeConfig({}, defaults).media?.storageAdapter).toBe(
-		defaults.media.storageAdapter,
+	expect(defaults.media.storageAdapters[0]?.lifecycle).toBe(lifecycle);
+	expect(mergeConfig({}, defaults).media?.storageAdapters).toBe(
+		defaults.media.storageAdapters,
 	);
 });
 
@@ -154,4 +156,22 @@ test("does not initialize a plugin default lifecycle for an explicit project ema
 	const initialized = await getInitializedEmailAdapter(processed);
 	expect(initialized).toBe(projectAdapter);
 	expect(init).not.toHaveBeenCalled();
+});
+
+test("adds each plugin's storage adapters in turn, and a project list replaces them", () => {
+	const video = { ...storage, key: "video", types: ["video"] as const };
+	const files = { ...storage, key: "files" };
+
+	const fromPlugins = mergeConfig(
+		{ media: { storageAdapters: [video] } },
+		mergeConfig({}, { media: { storageAdapters: [files] } }),
+		{ appendStorageAdapters: true },
+	);
+	expect(fromPlugins.media?.storageAdapters).toEqual([files, video]);
+
+	const fromProject = mergeConfig(
+		{ media: { storageAdapters: [video] } },
+		fromPlugins,
+	);
+	expect(fromProject.media?.storageAdapters).toEqual([video]);
 });

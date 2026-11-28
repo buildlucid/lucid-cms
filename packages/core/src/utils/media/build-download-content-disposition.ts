@@ -1,3 +1,4 @@
+import formatContentDisposition from "./format-content-disposition.js";
 import getDownloadFileName from "./get-download-file-name.js";
 
 /**
@@ -9,8 +10,7 @@ const buildDownloadContentDisposition = (props: {
 	fileName?: string | null;
 	extension?: string | null;
 }) => {
-	const fileName = getDownloadFileName(props);
-	return `attachment; filename="${fileName}"`;
+	return formatContentDisposition("attachment", getDownloadFileName(props));
 };
 
 export default buildDownloadContentDisposition;

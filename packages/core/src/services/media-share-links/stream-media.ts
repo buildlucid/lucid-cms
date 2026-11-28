@@ -10,7 +10,9 @@ import checkHasMediaStorage from "../media/checks/check-has-media-storage.js";
 const streamMedia: ServiceFn<
 	[
 		{
-			mediaKey: string;
+			key: string;
+			/** The storage adapter holding the file. */
+			adapterKey: string;
 			range?: {
 				start: number;
 				end?: number;
@@ -31,11 +33,13 @@ const streamMedia: ServiceFn<
 		};
 	}
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
+	const mediaStorageRes = await checkHasMediaStorage(context, {
+		adapterKey: data.adapterKey,
+	});
 	if (mediaStorageRes.error) return mediaStorageRes;
 
 	const res = await mediaStorageRes.data.stream(context, {
-		key: data.mediaKey,
+		key: data.key,
 		range: data.range,
 	});
 	if (res.error) return res;
@@ -43,7 +47,7 @@ const streamMedia: ServiceFn<
 	return {
 		error: undefined,
 		data: {
-			key: data.mediaKey,
+			key: data.key,
 			contentLength: res.data.contentLength,
 			contentType: res.data.contentType,
 			body: res.data.body,

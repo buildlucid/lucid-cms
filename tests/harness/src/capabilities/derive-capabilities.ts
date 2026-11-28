@@ -54,7 +54,7 @@ const deriveCapabilities = (config: ResolvedLucidConfig): Capability[] => [
 		mcp: config.ai.mcp.enabled,
 		openAPI: config.http.openAPI.enabled,
 		localization: config.localization.locales.length > 0,
-		mediaStorage: config.media.storageAdapter !== undefined,
+		mediaStorage: config.media.storageAdapters.length > 0,
 	}),
 	...enabled("harness:", {
 		outbox:

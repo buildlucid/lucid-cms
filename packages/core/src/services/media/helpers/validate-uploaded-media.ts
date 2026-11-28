@@ -11,11 +11,12 @@ import detectStreamMimeType from "./detect-stream-mime-type.js";
 
 /**
  * Validates a stored upload using sniffed bytes where possible, while falling
- * back to adapter metadata for formats `file-type` cannot identify.
+ * back to adapter metadata for formats `file-type` cannot identify, or when
+ * there's no `stream` to read the bytes with.
  */
 const validateUploadedMedia = async (props: {
 	context: ServiceContext;
-	stream: ResolvedMediaStorageAdapter["stream"];
+	stream?: ResolvedMediaStorageAdapter["stream"];
 	key: string;
 	fileName: string;
 	mimeType: string | null;
@@ -23,11 +24,9 @@ const validateUploadedMedia = async (props: {
 	mimeTypes?: readonly string[];
 	expectedType?: MediaType;
 }): ServiceResponse<FileMetadata> => {
-	const detectedMimeType = await detectStreamMimeType(
-		props.context,
-		props.stream,
-		props.key,
-	);
+	const detectedMimeType = props.stream
+		? await detectStreamMimeType(props.context, props.stream, props.key)
+		: null;
 	const storedMetaRes = await getFileMetadata({
 		mimeType: props.mimeType,
 		fileName: props.fileName,

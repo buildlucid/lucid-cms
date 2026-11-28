@@ -213,7 +213,6 @@ export type {
 	MediaVideoFile,
 	MediaVideoMeta,
 	MediaVideoSource,
-	MediaVideoThumbnail,
 	MultipleMediaFolder,
 	Notification,
 	NotificationAudienceSummary,

@@ -4,7 +4,7 @@ import resolveDeliveryUrl from "./resolve-delivery-url.js";
 
 const file: MediaDeliveryFile = {
 	uid: "123e4567-e89b-12d3-a456-426614174000",
-	key: "public/video",
+	key: "video",
 	fileName: "video.mp4",
 	type: "video",
 	mimeType: "video/mp4",
@@ -13,12 +13,13 @@ const file: MediaDeliveryFile = {
 	height: 1080,
 	duration: 12.5,
 	focalPoint: null,
+	public: true,
 	storage: {
 		adapterKey: "provider",
-		adapterReference: "asset-1",
 		adapterData: null,
 	},
 };
+const privateFile: MediaDeliveryFile = { ...file, public: false };
 
 describe("resolve delivery URL", () => {
 	it("passes the preset name and transformation to external adapters", () => {
@@ -34,7 +35,6 @@ describe("resolve delivery URL", () => {
 			},
 			file,
 			host: "https://cms.example.com",
-			public: true,
 			preset: "thumbnail",
 			transformation: { width: 320 },
 		});
@@ -57,7 +57,6 @@ describe("resolve delivery URL", () => {
 			},
 			file,
 			host: "https://cms.example.com",
-			public: true,
 			preset: "thumbnail",
 			transformation: { width: 320 },
 		});
@@ -74,7 +73,6 @@ describe("resolve delivery URL", () => {
 			},
 			file,
 			host: "https://cms.example.com",
-			public: true,
 		});
 
 		expect(result).toBe(
@@ -96,9 +94,8 @@ describe("resolve delivery URL", () => {
 		expect(
 			resolveDeliveryUrl({
 				delivery,
-				file,
+				file: privateFile,
 				host: "https://cms.example.com",
-				public: false,
 			}),
 		).toBe(
 			"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",
@@ -106,12 +103,37 @@ describe("resolve delivery URL", () => {
 		expect(
 			resolveDeliveryUrl({
 				delivery,
-				file,
+				file: privateFile,
 				host: "https://cms.example.com",
-				public: false,
 				transformation: { width: 320 },
 			}),
 		).toBeNull();
 		expect(resolveFile).not.toHaveBeenCalled();
+	});
+});
+
+describe("resolve delivery URL behind a CDN", () => {
+	const delivery = {
+		type: "media-delivery-adapter" as const,
+		key: "passthrough",
+		resolveFile: () => ({ type: "lucid" as const }),
+		publicHost: "https://media.example.com",
+	};
+
+	it("serves public files from the CDN and keeps private ones on the CMS", () => {
+		expect(
+			resolveDeliveryUrl({ delivery, file, host: "https://cms.example.com" }),
+		).toBe(
+			"https://media.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",
+		);
+		expect(
+			resolveDeliveryUrl({
+				delivery,
+				file: privateFile,
+				host: "https://cms.example.com",
+			}),
+		).toBe(
+			"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",
+		);
 	});
 });

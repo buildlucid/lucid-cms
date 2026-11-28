@@ -1,4 +1,9 @@
-import type { ErrorResult, Media, MediaCropState } from "@types";
+import type {
+	ErrorResult,
+	Media,
+	MediaCropState,
+	MediaVideoSource,
+} from "@types";
 import classNames from "classnames";
 import {
 	TbOutlineFile,
@@ -32,6 +37,7 @@ import { FormLabel } from "@/components/FormLabel/FormLabel";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import Tooltip from "@/components/Tooltip/Tooltip";
+import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 
@@ -74,6 +80,7 @@ export interface SingleFileUploadProps {
 		status?: Media["status"];
 		type?: Media["type"];
 		url?: string;
+		sources?: MediaVideoSource[];
 		focalPointUrl?: string;
 		originalUrl?: string;
 		originalPreviewUrl?: string;
@@ -316,6 +323,7 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 							data={{
 								status: props.currentFile?.status,
 								url: props.currentFile?.url as string,
+								sources: props.currentFile?.sources,
 								focalPointUrl: props.currentFile?.focalPointUrl,
 								type: props.currentFile?.type as Media["type"],
 								name: props.currentFile?.name as string,
@@ -388,6 +396,7 @@ interface FilePreviewScreenProps {
 	data: {
 		status?: Media["status"];
 		url: string;
+		sources?: MediaVideoSource[];
 		focalPointUrl?: string;
 		type: Media["type"];
 		name: string;
@@ -596,9 +605,9 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 								)}
 							>
 								<Show when={renderNativeMedia()}>
-									{/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
-									<video
+									<VideoPlayer
 										src={props.data.url}
+										sources={props.data.sources}
 										class="w-full h-full object-contain z-10 relative"
 										controls
 										preload="auto"

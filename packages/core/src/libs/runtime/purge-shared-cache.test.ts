@@ -65,3 +65,26 @@ test("logs a purge the cache refuses without failing the change", async () => {
 		expect.objectContaining({ data: { tags: ["content-media"] } }),
 	);
 });
+
+test("purges the broader tag instead once a transaction passes the limit, or purges it itself", async () => {
+	purge.mockClear();
+	await withTransaction(context, async (transaction) => {
+		for (const id of [1, 2, 3]) {
+			await purgeSharedCache(transaction, [`media-${id}`], {
+				coveredBy: "media",
+				limit: 2,
+			});
+		}
+		return { error: undefined, data: undefined };
+	});
+	await withTransaction(context, async (transaction) => {
+		await purgeSharedCache(transaction, ["media-1"], {
+			coveredBy: "media",
+			limit: 2,
+		});
+		await purgeSharedCache(transaction, ["media"]);
+		return { error: undefined, data: undefined };
+	});
+
+	expect(purge.mock.calls).toEqual([[["media"]], [["media"]]]);
+});

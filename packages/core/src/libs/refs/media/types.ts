@@ -1,6 +1,6 @@
 import type { MediaActor } from "../../../utils/media/index.js";
 import type { MediaPropsT } from "../../formatters/media.js";
-import type { MediaDeliveryAdapterInstance } from "../../media-delivery/types.js";
+import type { ResolvedMediaDelivery } from "../../media-delivery/types.js";
 import type { RefResourceTargets } from "../types.js";
 
 export type MediaRefData = MediaPropsT[];
@@ -13,6 +13,6 @@ export type MediaRefResolveInput = {
 		host: string;
 		defaultLocale: string | null;
 		locales: { code: string }[];
-		mediaDelivery: MediaDeliveryAdapterInstance;
+		mediaDelivery: ResolvedMediaDelivery;
 	};
 };

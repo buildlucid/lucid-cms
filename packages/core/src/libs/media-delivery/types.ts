@@ -58,9 +58,10 @@ export type MediaDeliveryFile = {
 	height: number | null;
 	duration: number | null;
 	focalPoint: { x: number; y: number } | null;
+	/** Whether anyone may fetch the file. Private files stay behind Lucid's access checks. */
+	public: boolean;
 	storage: {
 		adapterKey: string;
-		adapterReference: string | null;
 		adapterData: MediaAdapterData | null;
 	};
 };
@@ -79,35 +80,45 @@ export type MediaDeliveryFileResolution =
 	| { type: "external"; url: string }
 	| { type: "unsupported" };
 
-export type MediaDeliveryVideoSource = {
-	url: string;
+/**
+ * Use a direct URL for a public file or a source name of up to 64 characters.
+ * Lucid checks access before passing a named source to redirect.
+ */
+export type MediaDeliveryLocation = { url: string } | { source: string };
+
+export type MediaDeliveryVideoSource = MediaDeliveryLocation & {
 	mimeType: string;
 	kind: "progressive" | "hls" | "dash";
 };
 
-export type MediaDeliveryVideoThumbnail = {
-	url: string;
-	mimeType: string;
-	/** Target width in pixels. */
-	width?: number | null;
-	/** Target height in pixels. */
-	height?: number | null;
-};
-
 export type MediaDeliveryVideo = {
 	sources: MediaDeliveryVideoSource[];
-	thumbnail?: MediaDeliveryVideoThumbnail | null;
 };
 
 export type MediaDeliveryResolveFile = (
 	params: MediaDeliveryResolveFileParams,
 ) => MediaDeliveryFileResolution;
 
-/** Return playback sources and an optional thumbnail, or null when video delivery is unsupported. */
+/** Return playback sources, or null when video delivery is unsupported. */
 export type MediaDeliveryResolveVideo = (params: {
 	host: string;
 	file: MediaDeliveryFile;
 }) => MediaDeliveryVideo | null;
+
+export type MediaDeliveryRedirectParams = {
+	host: string;
+	file: MediaDeliveryFile;
+	/** The name from a `{ source }` location, or undefined for the file itself. */
+	source?: string;
+};
+
+/**
+ * Return the URL to send an allowed CDN request to, such as a signed provider URL, or null to
+ * stream the file through Lucid. A `source` this doesn't recognise should return null.
+ */
+export type MediaDeliveryRedirect = (
+	params: MediaDeliveryRedirectParams,
+) => string | null | Promise<string | null>;
 
 /** Return only public JSON-safe provider metadata for content API responses. */
 export type MediaDeliveryResolveResponseData = (params: {
@@ -136,8 +147,29 @@ export type MediaDeliveryAdapterInstance = {
 	resolveFile: MediaDeliveryResolveFile;
 	/** Process an image when the resolved URL uses Lucid's CDN. */
 	processImage?: MediaDeliveryServiceProcessImage;
-	/** Return provider-backed playback sources and a thumbnail for a public video. */
+	/** Returns playback sources. Private files must use named sources. */
 	resolveVideo?: MediaDeliveryResolveVideo;
 	/** Return explicitly public, JSON-safe adapter data for content consumers. */
 	resolveResponseData?: MediaDeliveryResolveResponseData;
+	/** Answer allowed CDN requests with a redirect instead of streaming the file. */
+	redirect?: MediaDeliveryRedirect;
 };
+
+/**
+ * Delivery on `context.mediaDelivery`: the delivery adapter, answered first by storage adapters
+ * for their own files.
+ */
+export type ResolvedMediaDelivery = MediaDeliveryAdapterInstance & {
+	/** The origin of the CDN in front of Lucid, which public media URLs use. Unset, they use Lucid's own. */
+	publicHost?: string;
+	/** The storage adapter's key if it handles delivery, otherwise the delivery adapter's key. */
+	resolveAdapterKey: (params: MediaDeliveryResolveFileParams) => string;
+};
+
+/** Delivery a storage adapter gives for the files it holds, used before the delivery adapter. */
+export type MediaStorageAdapterDelivery = Partial<
+	Pick<
+		MediaDeliveryAdapterInstance,
+		"resolveFile" | "resolveVideo" | "resolveResponseData" | "redirect"
+	>
+>;

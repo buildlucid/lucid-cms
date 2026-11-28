@@ -26,16 +26,13 @@ const thumbnailUrl = (url: string, delivery: Media["delivery"]) => {
 	return preview.toString();
 };
 
-/** An image's thumbnail, or a video's poster, falling back to its delivery thumbnail. */
+/** An image's thumbnail, or a video's poster. */
 const previewUrl = (media: MediaListItem) => {
 	if (media.type === "image") {
 		return media.url ? thumbnailUrl(media.url, media.delivery) : undefined;
 	}
-	if (media.type !== "video") return undefined;
-	if (media.poster?.url) {
-		return thumbnailUrl(media.poster.url, media.poster.delivery);
-	}
-	return media.thumbnail?.url || undefined;
+	if (media.type !== "video" || !media.poster?.url) return undefined;
+	return thumbnailUrl(media.poster.url, media.poster.delivery);
 };
 
 type AgentReferenceDetails = {

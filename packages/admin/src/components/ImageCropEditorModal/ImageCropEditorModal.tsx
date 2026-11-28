@@ -22,6 +22,7 @@ import {
 	type ImageCropSource,
 	isSupportedCropMimeType,
 } from "@/utils/image-crop";
+import mediaFetchUrl from "@/utils/media-fetch-url";
 
 type RatioPreset = "free" | "original" | "square" | "16:9" | "4:3" | "3:2";
 
@@ -408,7 +409,7 @@ const ImageCropEditorModal: Component<{
 				if (source.file) {
 					blob = source.file;
 				} else if (source.url) {
-					const response = await fetch(getFetchUrl(source.url), {
+					const response = await fetch(mediaFetchUrl(getFetchUrl(source.url)), {
 						credentials: "include",
 						signal: controller.signal,
 					});

@@ -5,6 +5,8 @@ const fallbacks = {
 	scriptSrc: ["defaultSrc"],
 	frameSrc: ["childSrc", "defaultSrc"],
 	connectSrc: ["defaultSrc"],
+	imgSrc: ["defaultSrc"],
+	mediaSrc: ["defaultSrc"],
 } as const satisfies Partial<
 	Record<
 		keyof SecurityContentSecurityPolicy,
@@ -26,7 +28,9 @@ const addContentSecurityPolicySources = (
 	const policy = config.http.security.headers?.contentSecurityPolicy;
 	if (!policy) return;
 
-	for (const directive of ["scriptSrc", "frameSrc", "connectSrc"] as const) {
+	for (const directive of Object.keys(
+		fallbacks,
+	) as (keyof typeof fallbacks)[]) {
 		const added = sources[directive];
 		if (!added) continue;
 

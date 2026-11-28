@@ -70,7 +70,6 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("storage_adapter_key", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				.addColumn("storage_adapter_reference", adapter.getDataType("text"))
 				.addColumn("storage_adapter_data", adapter.getDataType("json"))
 				.addColumn("origin", adapter.getDataType("text"), (col) =>
 					col.notNull(),
@@ -93,7 +92,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull(),
 				)
 				.addColumn("file_name", adapter.getDataType("text"))
-				.addColumn("file_size", adapter.getDataType("integer"), (col) =>
+				.addColumn("file_size", adapter.getDataType("bigint"), (col) =>
 					col.notNull(),
 				)
 				.addColumn("width", adapter.getDataType("integer"))
@@ -162,6 +161,20 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("created_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
+				// File storage time and uploader, used for processing timeouts and failure notices.
+				.addColumn("stored_at", adapter.getDataType("timestamp"), (col) =>
+					col.defaultTo(
+						adapter.formatDefaultValue(
+							"timestamp",
+							adapter.getDefault("timestamp", "now"),
+						),
+					),
+				)
+				.addColumn("stored_by", adapter.getDataType("integer"), (col) =>
+					col.references("lucid_users.id").onDelete("set null"),
+				)
+				// Last processing status check.
+				.addColumn("status_checked_at", adapter.getDataType("timestamp"))
 				.addUniqueConstraint(
 					"lucid_media_parent_media_id_relation_type_unique",
 					["parent_media_id", "relation_type"],
@@ -230,9 +243,9 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_media_storage_adapter_reference")
+				.createIndex("idx_lucid_media_status")
 				.on("lucid_media")
-				.columns(["storage_adapter_key", "storage_adapter_reference"])
+				.column("status")
 				.execute();
 
 			await db.schema
@@ -313,6 +326,13 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("key", adapter.getDataType("text"), (col) =>
 					col.primaryKey(),
 				)
+				.addColumn("adapter_key", adapter.getDataType("text"), (col) =>
+					col.notNull(),
+				)
+				// Upload visibility, inherited by the media.
+				.addColumn("public", adapter.getDataType("boolean"), (col) =>
+					col.notNull(),
+				)
 				.addColumn("timestamp", adapter.getDataType("timestamp"), (col) =>
 					col.notNull(),
 				)
@@ -328,6 +348,9 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull(),
 				)
 				.addColumn("adapter_upload_id", adapter.getDataType("text"))
+				.addColumn("public", adapter.getDataType("boolean"), (col) =>
+					col.notNull(),
+				)
 				.addColumn("protocol", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
@@ -342,10 +365,10 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull(),
 				)
 				.addColumn("file_extension", adapter.getDataType("text"))
-				.addColumn("file_size", adapter.getDataType("integer"), (col) =>
+				.addColumn("file_size", adapter.getDataType("bigint"), (col) =>
 					col.notNull(),
 				)
-				.addColumn("part_size", adapter.getDataType("integer"))
+				.addColumn("part_size", adapter.getDataType("bigint"))
 				.addColumn("created_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
@@ -391,7 +414,10 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 						.onDelete("cascade")
 						.onUpdate("cascade"),
 				)
-				.addColumn("file_size", adapter.getDataType("integer"), (col) =>
+				.addColumn("storage_adapter_key", adapter.getDataType("text"), (col) =>
+					col.notNull(),
+				)
+				.addColumn("file_size", adapter.getDataType("bigint"), (col) =>
 					col.notNull(),
 				)
 				.addColumn("created_at", adapter.getDataType("timestamp"), (col) =>

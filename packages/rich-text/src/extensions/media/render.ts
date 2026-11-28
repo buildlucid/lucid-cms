@@ -56,11 +56,20 @@ const renderVideo = (
 				"data-lucid-rich-text-poster-placeholder",
 			)
 		: "";
-	const sourceType = media.mimeType
-		? ` type="${escapeHTMLAttribute(media.mimeType)}"`
-		: "";
+	//* browsers play the first source they can, so the original comes last
+	const sources = [
+		...media.sources.filter(
+			(source) => source.src !== media.src && isAllowedUri(source.src),
+		),
+		{ src: media.src, mimeType: media.mimeType },
+	]
+		.map(
+			(source) =>
+				`<source src="${escapeHTMLAttribute(source.src)}"${source.mimeType ? ` type="${escapeHTMLAttribute(source.mimeType)}"` : ""}>`,
+		)
+		.join("");
 
-	return `<video data-lucid-rich-text-video="" controls preload="metadata"${posterSrc}${placeholder}><source src="${escapeHTMLAttribute(media.src)}"${sourceType}></video>`;
+	return `<video data-lucid-rich-text-video="" controls preload="metadata"${posterSrc}${placeholder}>${sources}</video>`;
 };
 
 /** Renders the compact media data attached during document formatting. */

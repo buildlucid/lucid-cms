@@ -86,7 +86,7 @@ const lucidConfigPlugin = (
 			},
 			// Suppress build warnings from bundling the admin with each project.
 			build: {
-				chunkSizeWarningLimit: Number.Infinity,
+				chunkSizeWarningLimit: Number.POSITIVE_INFINITY,
 				rolldownOptions: { checks: { bundlerTimings: false } },
 			},
 			server: {

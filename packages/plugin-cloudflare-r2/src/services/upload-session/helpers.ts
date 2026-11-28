@@ -36,6 +36,8 @@ export const createBindingSingleSession = (
 		host: string;
 		secretKey: string;
 		extension?: string;
+		/** The file's size, which the upload route refuses to exceed. */
+		size: number;
 	},
 ) => {
 	return {
@@ -49,6 +51,7 @@ export const createBindingSingleSession = (
 				secretKey: meta.secretKey,
 				query: {
 					extension: meta.extension,
+					size: meta.size,
 				},
 			}),
 			method: "PUT" as const,

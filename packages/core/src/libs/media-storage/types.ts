@@ -6,6 +6,7 @@ import type {
 	ServiceResponse,
 } from "../../exports/types.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import type { MediaStorageAdapterDelivery } from "../media-delivery/types.js";
 import type { AdapterLifecycleContext } from "../runtime/types.js";
 
 export type MediaStorageAdapterStreamBody =
@@ -25,7 +26,10 @@ export type MediaStorageAdapterUploadPart = {
 	size?: number;
 };
 
-/** Instructions for uploading a file directly over HTTP, multipart parts or TUS. */
+/**
+ * Direct upload instructions. Return the requested key or a provider-generated key.
+ * Keys must be unique across storage adapters.
+ */
 export type MediaStorageAdapterCreateUploadSessionResponse =
 	| {
 			protocol: "http";
@@ -193,7 +197,7 @@ export type MediaStorageAdapterServiceGetMeta = (
 	width?: number | null;
 	height?: number | null;
 	duration?: number | null;
-	adapterReference?: string | null;
+	/** Provider details Lucid keeps with the file, such as available renditions. */
 	adapterData?: MediaAdapterData | null;
 }>;
 
@@ -243,11 +247,15 @@ export type MediaStorageAdapterUploadSingleParams = {
 	type: MediaType;
 };
 
-/** Upload the supplied bytes or stream under the requested storage key. */
+/**
+ * Return a key when the provider assigns one. Image adapters must keep the
+ * requested key so Lucid can look up processed variants.
+ */
 export type MediaStorageAdapterServiceUploadSingle = (
 	context: ServiceContext,
 	params: MediaStorageAdapterUploadSingleParams,
 ) => Promise<{
+	key?: string;
 	etag?: string;
 }>;
 
@@ -269,15 +277,11 @@ export type MediaStorageAdapterServiceDeleteMultiple = (
 	params: MediaStorageAdapterDeleteMultipleParams,
 ) => Promise<undefined>;
 
-export type MediaStorageAdapterRenameKeyParams = {
-	from: string;
-	to: string;
-};
-
-export type MediaStorageAdapterServiceRenameKey = (
-	context: ServiceContext,
-	params: MediaStorageAdapterRenameKeyParams,
-) => Promise<undefined>;
+/** A storage adapter as config takes it: a factory, an instance, or a promised instance. */
+export type MediaStorageAdapterConfig =
+	| MediaStorageAdapter
+	| MediaStorageAdapterInstance
+	| Promise<MediaStorageAdapterInstance>;
 
 /** Factory that returns a configured adapter, synchronously or asynchronously. */
 export type MediaStorageAdapter<T = undefined> = T extends undefined
@@ -299,6 +303,16 @@ export type MediaStorageAdapterInstance<T = unknown> = {
 	key: "file-system" | string;
 	/** Files are local to this machine and unavailable to other deployments. */
 	local?: true;
+	/**
+	 * The media types this adapter stores. New files go to an adapter that lists their type, or
+	 * else to the first adapter that leaves this out and stores every type.
+	 */
+	types?: readonly MediaType[];
+	/**
+	 * Delivery for the files this adapter holds, used before the configured delivery adapter. For
+	 * providers that serve their own files, such as a video platform.
+	 */
+	delivery?: MediaStorageAdapterDelivery;
 	/**
 	 * Lifecycle callbacks
 	 * */
@@ -334,8 +348,6 @@ export type MediaStorageAdapterInstance<T = unknown> = {
 	delete: MediaStorageAdapterServiceDeleteSingle;
 	/** Delete multiple media items */
 	deleteMultiple: MediaStorageAdapterServiceDeleteMultiple;
-	/** Rename a media key (copy then delete) */
-	rename: MediaStorageAdapterServiceRenameKey;
 	/** Get passed adapter options */
 	getOptions?: () => T;
 };

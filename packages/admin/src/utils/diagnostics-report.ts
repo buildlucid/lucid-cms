@@ -87,10 +87,11 @@ export const buildDiagnosticsReport = (data: DiagnosticsReportData) => {
 			`- Database: ${diagnostics.database.adapter}`,
 			`- KV: ${settings.system?.kv ?? "-"}`,
 			`- Queue: ${diagnostics.jobs.queue}`,
-			`- Media storage: ${settings.system?.mediaStorage ?? "-"}`,
+			`- Media storage: ${settings.system?.mediaStorage.join(", ") || "-"}`,
 			`- Media delivery: ${settings.system?.mediaDelivery ?? "-"}`,
 			`- Email: ${settings.system?.email ?? "-"}${settings.email?.simulated ? " (simulated)" : ""}`,
 			`- Captcha: ${diagnostics.auth.captcha ?? "-"}`,
+			`- CDN: ${settings.system?.cdn ?? "-"}`,
 		]),
 		section("Database", [
 			`- Migrations: ${diagnostics.database.migrations.executed} executed, ${diagnostics.database.migrations.pending} pending`,

@@ -85,11 +85,13 @@ const uploadSingle: ServiceFn<
 		maxBytes: input.validation?.maxBytes,
 	});
 	if (stored.error) return stored;
-	const key = stored.data.key;
+	const { key, adapterKey } = stored.data;
 
 	//* the pending upload's row rolls back with the caller's transaction, which leaves nothing to clean the file up later
 	context.db.afterRollback(async () => {
-		const deleted = await context.mediaStorage?.delete(context, { key });
+		const deleted = await context.mediaStorage
+			.find((adapter) => adapter.key === adapterKey)
+			?.delete(context, { key });
 		if (deleted?.error) {
 			logger.warn({
 				message: "A media file couldn't be removed after a rollback",
@@ -133,7 +135,7 @@ const uploadSingle: ServiceFn<
 		registered = true;
 		return { error: undefined, data: { id: result.data.id } };
 	} finally {
-		if (!registered) await deletePendingUpload(context, { key });
+		if (!registered) await deletePendingUpload(context, { key, adapterKey });
 	}
 };
 

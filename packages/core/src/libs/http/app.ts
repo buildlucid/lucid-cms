@@ -22,6 +22,8 @@ import requestIdStorage from "../logger/request-id-storage.js";
 import type { LucidAdapterInstances } from "../runtime/create-lucid-adapters.js";
 import type { AdapterRuntimeContext } from "../runtime/types.js";
 import createCorsMiddleware from "./middleware/cors.js";
+import crossOriginResourcePolicy from "./middleware/cross-origin-resource-policy.js";
+import defaultCacheControl from "./middleware/default-cache-control.js";
 import logRoute from "./middleware/log-route.js";
 import noIndex from "./middleware/no-index.js";
 import serverTiming from "./middleware/server-timing.js";
@@ -31,6 +33,7 @@ import routes from "./routes/index.js";
 import type { HttpExtension } from "./types.js";
 import contentRoleChecks from "./utils/content-role-checks.js";
 import featureSupportChecks from "./utils/feature-support-checks.js";
+import getSecurityHeaders from "./utils/get-security-headers.js";
 import registerCustomRoutes from "./utils/register-custom-routes.js";
 import runHttpExtensions from "./utils/run-http-extensions.js";
 
@@ -87,7 +90,9 @@ const createApp = async (props: {
 				headerName: constants.headers.requestId,
 			}),
 		)
-		.use((c, next) => requestIdStorage.run(c.get("requestId"), next));
+		.use((c, next) => requestIdStorage.run(c.get("requestId"), next))
+		//* before extensions, so a response one sends early still gets it
+		.use(defaultCacheControl);
 
 	await runHttpExtensions({
 		app,
@@ -105,9 +110,15 @@ const createApp = async (props: {
 		.use(createCorsMiddleware(props.config))
 		.use(
 			secureHeaders(
-				props.config.http.security.headers ?? {
-					crossOriginResourcePolicy: false,
-				},
+				getSecurityHeaders(
+					props.config.http.security.headers,
+					props.adapters.cdn,
+				),
+			),
+		)
+		.use(
+			crossOriginResourcePolicy(
+				props.config.http.security.headers?.crossOriginResourcePolicy,
 			),
 		)
 		.use(async (c, next) => {
@@ -131,6 +142,7 @@ const createApp = async (props: {
 			c.set("mediaDelivery", props.adapters.mediaDelivery);
 			c.set("email", props.adapters.email);
 			c.set("captcha", props.adapters.captcha);
+			c.set("cdn", props.adapters.cdn);
 			c.set("agentRunner", props.adapters.agentRunner);
 			c.set("env", invocation.env ?? null);
 			c.set("cf", c.get("cf") ?? null);
@@ -303,7 +315,7 @@ const createApp = async (props: {
 		{
 			queue: props.adapters.queue.key,
 			kv: props.adapters.kv.key,
-			mediaStorage: props.adapters.mediaStorage?.key ?? null,
+			mediaStorage: props.adapters.mediaStorage.map((adapter) => adapter.key),
 			mediaDelivery: props.adapters.mediaDelivery.key,
 			email: props.adapters.email.key,
 			database: props.config.db.adapter,

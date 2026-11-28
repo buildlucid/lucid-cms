@@ -57,7 +57,7 @@ const requestDownloadController = factory.createHandlers(
 		})(context, {
 			target: {
 				type: "key",
-				key: authorizeRes.data.mediaKey,
+				key: authorizeRes.data.media.key,
 			},
 		});
 		if (downloadRes.error) throw new LucidError(downloadRes.error);

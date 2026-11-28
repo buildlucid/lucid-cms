@@ -1,5 +1,3 @@
-import normalizeMediaKey from "./normalize-media-key.js";
-
 const replaceControlCharacters = (value: string) =>
 	Array.from(value, (char) => {
 		const code = char.charCodeAt(0);
@@ -20,7 +18,7 @@ const sanitizeDownloadFileName = (value: string) => {
 
 /**
  * Prefers the stored original file name for downloads and falls back to the
- * canonical key basename when no display name is available.
+ * key's basename when no display name is available.
  */
 const getDownloadFileName = (props: {
 	key: string;
@@ -30,9 +28,7 @@ const getDownloadFileName = (props: {
 	const persistedFileName = props.fileName?.trim();
 	if (persistedFileName) return sanitizeDownloadFileName(persistedFileName);
 
-	const normalizedKey = normalizeMediaKey(props.key);
-	const basename =
-		normalizedKey.split("/").filter(Boolean).at(-1) ?? normalizedKey;
+	const basename = props.key.split("/").filter(Boolean).at(-1) ?? props.key;
 
 	if (!props.extension || basename.endsWith(`.${props.extension}`)) {
 		return sanitizeDownloadFileName(basename);

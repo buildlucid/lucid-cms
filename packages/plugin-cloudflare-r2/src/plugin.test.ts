@@ -2,7 +2,7 @@
 
 import { createTranslator } from "@lucidcms/core";
 import { describe, expect, test } from "vitest";
-import { DEFAULT_MAX_UPLOAD_SIZE } from "./constants.js";
+import { ADAPTER_KEY, DEFAULT_MAX_UPLOAD_SIZE } from "./constants.js";
 import plugin from "./plugin.js";
 
 type PluginDraft = {
@@ -25,12 +25,16 @@ const buildDraft = (): PluginDraft => ({
 	},
 });
 
-const buildConfig = (uploadBytes: number) =>
+const buildConfig = (
+	limits: { uploadBytes: number; uploadBytesByType?: { video: number } },
+	storageAdapters: Array<{ key: string; types?: string[] }> = [
+		{ key: ADAPTER_KEY },
+	],
+) =>
 	({
 		media: {
-			limits: {
-				uploadBytes,
-			},
+			storageAdapters,
+			limits: { uploadBytesByType: {}, ...limits },
 		},
 	}) as never;
 
@@ -61,7 +65,7 @@ describe("Cloudflare R2 plugin", () => {
 				runtimeContext: {
 					runtime: "node",
 				} as never,
-				config: buildConfig(16 * 1024 * 1024),
+				config: buildConfig({ uploadBytes: 16 * 1024 * 1024 }),
 				translate,
 			}),
 		).toThrow(/Cloudflare runtime adapter/);
@@ -77,10 +81,37 @@ describe("Cloudflare R2 plugin", () => {
 				runtimeContext: {
 					runtime: "cloudflare",
 				} as never,
-				config: buildConfig(DEFAULT_MAX_UPLOAD_SIZE + 1),
+				config: buildConfig({ uploadBytes: DEFAULT_MAX_UPLOAD_SIZE + 1 }),
 				translate,
 			}),
 		).toThrow(/http fallback/);
+	});
+
+	test("checks only the upload limits of the types stored in R2", () => {
+		const cloudflareR2Plugin = plugin({
+			binding: "MEDIA_BUCKET",
+		});
+		const check = (
+			storageAdapters?: Array<{ key: string; types?: string[] }>,
+		) =>
+			cloudflareR2Plugin.checkCompatibility?.({
+				runtimeContext: {
+					runtime: "cloudflare",
+				} as never,
+				config: buildConfig(
+					{
+						uploadBytes: DEFAULT_MAX_UPLOAD_SIZE,
+						uploadBytesByType: { video: DEFAULT_MAX_UPLOAD_SIZE * 50 },
+					},
+					storageAdapters,
+				),
+				translate,
+			});
+
+		expect(() => check()).toThrow(/limit for video/);
+		expect(() =>
+			check([{ key: "video", types: ["video"] }, { key: ADAPTER_KEY }]),
+		).not.toThrow();
 	});
 
 	test("returns signed Lucid upload URLs when using binding-only mode", async () => {
@@ -91,7 +122,7 @@ describe("Cloudflare R2 plugin", () => {
 		if (!defaults || typeof defaults === "function") {
 			throw new Error("R2 plugin did not provide adapter defaults.");
 		}
-		const adapter = defaults.media?.storageAdapter;
+		const adapter = defaults.media?.storageAdapters?.[0];
 		if (
 			!adapter ||
 			adapter instanceof Promise ||
@@ -101,7 +132,7 @@ describe("Cloudflare R2 plugin", () => {
 		}
 
 		const result = await adapter.createUploadSession({} as never, {
-			key: "public/test.png",
+			key: "test.png",
 			host: "https://example.com",
 			secretKey: "a".repeat(64),
 			fileName: "test.png",
@@ -110,11 +141,12 @@ describe("Cloudflare R2 plugin", () => {
 			size: 1024,
 		});
 
-		expect(result.key).toBe("public/test.png");
+		expect(result.key).toBe("test.png");
 		expect(result.protocol).toBe("http");
 		if (result.protocol !== "http") return;
 		expect(result.request.url).toContain("/api/v1/media/r2/storage/upload?");
 		expect(result.request.url).toContain("extension=png");
+		expect(result.request.url).toContain("size=1024");
 	});
 
 	test("registers plugin-owned storage routes in binding-only mode", () => {

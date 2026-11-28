@@ -3,7 +3,7 @@ import type {
 	UploadSessionPart,
 	UploadSessionStateResponse,
 } from "@types";
-import request from "@/utils/request";
+import request, { type RequestParams } from "@/utils/request";
 
 export const getUploadSessionReq = (sessionId: string) => {
 	return request<ResponseBody<UploadSessionStateResponse>>({
@@ -35,17 +35,22 @@ export const getUploadPartUrlsReq = (params: {
 	});
 };
 
-export const completeUploadSessionReq = (params: {
+export const completeUploadSessionReq = ({
+	sessionId,
+	parts,
+	...options
+}: Pick<RequestParams, "signal" | "displayErrorToast"> & {
 	sessionId: string;
 	parts?: UploadSessionPart[];
 }) => {
 	return request<ResponseBody<{ key: string }>>({
-		url: `/api/v1/media/upload-session/${params.sessionId}/complete`,
+		url: `/api/v1/media/upload-session/${sessionId}/complete`,
 		csrf: true,
 		method: "POST",
 		body: {
-			parts: params.parts,
+			parts,
 		},
+		...options,
 	});
 };
 

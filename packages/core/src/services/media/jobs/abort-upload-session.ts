@@ -20,6 +20,8 @@ export const abortUploadSessionJob = defineJob({
 	key: "core:abort-media-upload",
 	version: 1,
 	input,
+	//* a cleanup that fails keeps the session, so the next attempt can find it
+	transaction: true,
 	handler: async (args) => {
 		const result = await abortUploadSession(args);
 		if (result.error) throw new LucidError(result.error);

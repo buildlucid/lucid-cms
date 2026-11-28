@@ -7,20 +7,29 @@ import {
 } from "../captcha/lifecycle.js";
 import type { CaptchaAdapterInstance } from "../captcha/types.js";
 import {
+	destroyCdnAdapter,
+	getInitializedCdnAdapter,
+} from "../cdn/lifecycle.js";
+import type { CdnAdapterInstance } from "../cdn/types.js";
+import {
 	destroyEmailAdapter,
 	getInitializedEmailAdapter,
 } from "../email/lifecycle.js";
 import type { EmailAdapterInstance } from "../email/types.js";
 import { destroyKVAdapter, getInitializedKVAdapter } from "../kv/lifecycle.js";
 import type { KVAdapterInstance } from "../kv/types.js";
+import combineMediaDelivery from "../media-delivery/combine-delivery.js";
 import {
 	destroyMediaDeliveryAdapter,
 	getInitializedMediaDeliveryAdapter,
 } from "../media-delivery/lifecycle.js";
-import type { MediaDeliveryAdapterInstance } from "../media-delivery/types.js";
+import type {
+	MediaDeliveryAdapterInstance,
+	ResolvedMediaDelivery,
+} from "../media-delivery/types.js";
 import {
-	destroyMediaStorageAdapter,
-	getInitializedMediaStorageAdapter,
+	destroyMediaStorageAdapters,
+	getInitializedMediaStorageAdapters,
 } from "../media-storage/lifecycle.js";
 import type { ResolvedMediaStorageAdapter } from "../media-storage/types.js";
 import {
@@ -34,16 +43,24 @@ import type { AdapterRuntimeContext, EnvironmentVariables } from "./types.js";
 export type LucidAdapterInstances = {
 	queue: QueueAdapterInstance;
 	kv: KVAdapterInstance;
-	mediaStorage: ResolvedMediaStorageAdapter | null;
-	mediaDelivery: MediaDeliveryAdapterInstance;
+	/** Every configured storage adapter, empty when media storage is off. */
+	mediaStorage: ResolvedMediaStorageAdapter[];
+	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */
+	mediaDelivery: ResolvedMediaDelivery;
 	email: EmailAdapterInstance;
 	captcha: CaptchaAdapterInstance | null;
+	/** The CDN in front of Lucid, or `null` when there is none. */
+	cdn: CdnAdapterInstance | null;
 	/** Runtime-supplied runner, with `null` selecting inline execution. */
 	agentRunner: AgentRunnerInstance | null;
 };
 
 /** Adapter instances to use instead of their configured equivalents. */
-export type LucidAdapterOverrides = Partial<LucidAdapterInstances>;
+export type LucidAdapterOverrides = Partial<
+	Omit<LucidAdapterInstances, "mediaDelivery">
+> & {
+	mediaDelivery?: MediaDeliveryAdapterInstance;
+};
 
 /** Adapter instances a runtime supplies where config has no option for them, which overrides still replace. */
 export type LucidAdapterDefaults = Partial<
@@ -75,8 +92,9 @@ const createLucidAdapters = async (
 ): Promise<LucidAdapters> => {
 	let queue: QueueAdapterInstance | undefined;
 	let kv: KVAdapterInstance | undefined;
-	let mediaStorage: ResolvedMediaStorageAdapter | null | undefined;
+	let mediaStorage: ResolvedMediaStorageAdapter[] | undefined;
 	let mediaDelivery: MediaDeliveryAdapterInstance | undefined;
+	let cdn: CdnAdapterInstance | null | undefined;
 	let email: EmailAdapterInstance | undefined;
 	let captcha: CaptchaAdapterInstance | null | undefined;
 	const lifecycleOptions = {
@@ -93,7 +111,7 @@ const createLucidAdapters = async (
 				config: options.config,
 				...lifecycleOptions,
 			}),
-			destroyMediaStorageAdapter(mediaStorage, {
+			destroyMediaStorageAdapters(mediaStorage, {
 				config: options.config,
 				...lifecycleOptions,
 			}),
@@ -102,6 +120,10 @@ const createLucidAdapters = async (
 				...lifecycleOptions,
 			}),
 			destroyMediaDeliveryAdapter(mediaDelivery, {
+				config: options.config,
+				...lifecycleOptions,
+			}),
+			destroyCdnAdapter(cdn, {
 				config: options.config,
 				...lifecycleOptions,
 			}),
@@ -120,11 +142,9 @@ const createLucidAdapters = async (
 			...lifecycleOptions,
 			adapter: options.overrides?.queue,
 		});
-		mediaStorage = await getInitializedMediaStorageAdapter(options.config, {
+		mediaStorage = await getInitializedMediaStorageAdapters(options.config, {
 			...lifecycleOptions,
-			...(Object.hasOwn(options.overrides ?? {}, "mediaStorage")
-				? { adapter: options.overrides?.mediaStorage }
-				: {}),
+			adapters: options.overrides?.mediaStorage,
 		});
 		email = await getInitializedEmailAdapter(options.config, {
 			...lifecycleOptions,
@@ -133,6 +153,12 @@ const createLucidAdapters = async (
 		mediaDelivery = await getInitializedMediaDeliveryAdapter(options.config, {
 			...lifecycleOptions,
 			adapter: options.overrides?.mediaDelivery,
+		});
+		cdn = await getInitializedCdnAdapter(options.config, {
+			...lifecycleOptions,
+			...(Object.hasOwn(options.overrides ?? {}, "cdn")
+				? { adapter: options.overrides?.cdn }
+				: {}),
 		});
 		captcha = await getInitializedCaptchaAdapter(options.config, {
 			...lifecycleOptions,
@@ -145,7 +171,7 @@ const createLucidAdapters = async (
 		throw error;
 	}
 
-	if (!queue || !kv || !mediaDelivery || !email) {
+	if (!queue || !kv || !mediaStorage || !mediaDelivery || !email) {
 		await destroyInstances();
 		throw new LucidError({
 			message: "Lucid could not initialize its adapters.",
@@ -157,10 +183,15 @@ const createLucidAdapters = async (
 		instances: {
 			queue,
 			kv,
-			mediaStorage: mediaStorage ?? null,
-			mediaDelivery,
+			mediaStorage,
+			mediaDelivery: combineMediaDelivery(
+				mediaDelivery,
+				mediaStorage,
+				cdn?.url,
+			),
 			email,
 			captcha: captcha ?? null,
+			cdn: cdn ?? null,
 			agentRunner: Object.hasOwn(options.overrides ?? {}, "agentRunner")
 				? (options.overrides?.agentRunner ?? null)
 				: (options.defaults?.agentRunner ?? null),

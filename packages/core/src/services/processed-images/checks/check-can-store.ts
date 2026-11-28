@@ -1,4 +1,5 @@
 import { copy } from "../../../libs/i18n/index.js";
+import getUploadLimit from "../../../utils/media/get-upload-limit.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getStorageUsage from "../../media/get-storage-usage.js";
 
@@ -12,7 +13,7 @@ const checkCanStore: ServiceFn<
 		proposedSize: number;
 	}
 > = async (context, data) => {
-	const maxFileSize = context.config.media.limits.uploadBytes;
+	const maxFileSize = getUploadLimit(context.config, "image");
 	const storageLimit = context.config.media.limits.storageBytes;
 
 	if (data.size > maxFileSize) {

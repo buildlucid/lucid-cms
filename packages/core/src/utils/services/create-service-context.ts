@@ -3,6 +3,7 @@ import { passthroughEmailAdapterInstance } from "../../libs/email/adapters/passt
 import { createTranslator } from "../../libs/i18n/index.js";
 import passthroughKVAdapter from "../../libs/kv/adapters/passthrough.js";
 import passthroughMediaDeliveryAdapter from "../../libs/media-delivery/adapters/passthrough.js";
+import combineMediaDelivery from "../../libs/media-delivery/combine-delivery.js";
 import inlineQueueAdapter from "../../libs/queue/adapters/inline.js";
 import type { CreateServiceContextOptions, ServiceContext } from "./types.js";
 
@@ -29,10 +30,17 @@ const createServiceContext = (
 		runtimeContext: options.runtimeContext,
 		queue: options.queue ?? inlineQueueAdapter(),
 		kv: options.kv ?? passthroughKVAdapter(),
-		mediaStorage: options.mediaStorage ?? null,
-		mediaDelivery: options.mediaDelivery ?? passthroughMediaDeliveryAdapter(),
+		mediaStorage: options.mediaStorage ?? [],
+		mediaDelivery:
+			options.mediaDelivery ??
+			combineMediaDelivery(
+				passthroughMediaDeliveryAdapter(),
+				options.mediaStorage ?? [],
+				options.cdn?.url,
+			),
 		email: options.email ?? passthroughEmailAdapterInstance,
 		captcha: options.captcha ?? null,
+		cdn: options.cdn ?? null,
 		agentRunner: options.agentRunner ?? null,
 		translate: createTranslator({
 			store: options.translationStore,

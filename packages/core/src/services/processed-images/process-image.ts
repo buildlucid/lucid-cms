@@ -39,7 +39,9 @@ const processImage: ServiceFn<
 	],
 	ProcessImageResponse
 > = async (context, data) => {
-	const mediaStorageRes = await checkHasMediaStorage(context);
+	const mediaStorageRes = await checkHasMediaStorage(context, {
+		adapterKey: data.adapterKey,
+	});
 	if (mediaStorageRes.error) return mediaStorageRes;
 
 	//* Weak, as resizing the same original isn't guaranteed to give identical bytes.
@@ -129,6 +131,7 @@ const processImage: ServiceFn<
 	try {
 		return await processVariant(context, {
 			key: data.key,
+			adapterKey: data.adapterKey,
 			processKey: data.processKey,
 			focalPoint: data.focalPoint,
 			fileMissing: data.fileMissing,

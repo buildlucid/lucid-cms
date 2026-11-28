@@ -37,11 +37,10 @@ describe("media sync strategy", () => {
 				size: 42,
 				mimeType: "application/octet-stream",
 				etag: "object-etag",
-				status: "processing",
+				status: "ready",
 				width: 1920,
 				height: 1080,
 				duration: 12.5,
-				adapterReference: "provider-file-id",
 				adapterData: { libraryId: "library-id" },
 			},
 		});
@@ -78,7 +77,8 @@ describe("media sync strategy", () => {
 				},
 			} as never,
 			{
-				key: "public/upload",
+				key: "upload",
+				adapterKey: "provider",
 				fileName: "upload.bin",
 			},
 		);
@@ -88,21 +88,20 @@ describe("media sync strategy", () => {
 		expect(response.data?.type).toBe("video");
 		expect(response.data?.extension).toBe("mp4");
 		expect(response.data).toMatchObject({
-			status: "processing",
+			status: "ready",
 			width: 1920,
 			height: 1080,
 			duration: 12.5,
 			storageAdapterKey: "provider",
-			storageAdapterReference: "provider-file-id",
 			storageAdapterData: { libraryId: "library-id" },
 		});
 		expect(getMeta).toHaveBeenCalledWith(expect.any(Object), {
-			key: "public/upload",
+			key: "upload",
 		});
 		expect(mocks.detectStreamMimeType).toHaveBeenCalledWith(
 			expect.any(Object),
 			stream,
-			"public/upload",
+			"upload",
 		);
 		expect(mocks.adjustInt).toHaveBeenCalledWith(expect.anything(), {
 			name: "media_storage_used",
@@ -111,6 +110,42 @@ describe("media sync strategy", () => {
 			min: 0,
 			ensure: true,
 		});
+	});
+
+	it("trusts the declared type while a provider still processes the file", async () => {
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				key: "provider",
+				getMeta: vi.fn().mockResolvedValueOnce({
+					error: undefined,
+					data: {
+						size: 42,
+						mimeType: "video/webm",
+						etag: null,
+						status: "processing",
+					},
+				}),
+				stream: vi.fn(),
+				delete: vi.fn(),
+			},
+		});
+		mocks.checkCanStoreMedia.mockResolvedValueOnce({
+			error: undefined,
+			data: undefined,
+		});
+		mocks.adjustInt.mockResolvedValueOnce({
+			error: undefined,
+			data: { applied: true },
+		});
+
+		const response = await syncMedia(
+			{ config: { media: { limits: { storageBytes: false } } } } as never,
+			{ key: "upload", adapterKey: "provider", fileName: "clip.webm" },
+		);
+
+		expect(response.data?.mimeType).toBe("video/webm");
+		expect(mocks.detectStreamMimeType).not.toHaveBeenCalled();
 	});
 
 	it("rejects detected content that does not match the declared media type", async () => {
@@ -152,7 +187,8 @@ describe("media sync strategy", () => {
 				},
 			} as never,
 			{
-				key: "public/upload",
+				key: "upload",
+				adapterKey: "provider",
 				fileName: "profile.png",
 				allowedType: "image",
 			},
@@ -160,7 +196,7 @@ describe("media sync strategy", () => {
 
 		expect(response.error?.status).toBe(400);
 		expect(deleteObject).toHaveBeenCalledWith(expect.any(Object), {
-			key: "public/upload",
+			key: "upload",
 		});
 		expect(mocks.adjustInt).not.toHaveBeenCalled();
 	});

@@ -5,7 +5,6 @@ import deleteMultiple from "./services/delete-multiple.js";
 import deleteSingle from "./services/delete-single.js";
 import getDownloadUrl from "./services/get-download-url.js";
 import getMetadata from "./services/get-metadata.js";
-import rename from "./services/rename.js";
 import stream from "./services/stream.js";
 import { abortUploadSession } from "./services/upload-session/abort-upload-session.js";
 import { completeUploadSession } from "./services/upload-session/complete-upload-session.js";
@@ -48,7 +47,6 @@ const cloudflareR2StorageAdapter = (
 		upload: uploadSingle(options),
 		delete: deleteSingle(options),
 		deleteMultiple: deleteMultiple(options),
-		rename: rename(options),
 		getOptions: () => options,
 	};
 };

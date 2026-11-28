@@ -17,14 +17,15 @@ describe("streaming headers", () => {
 		};
 
 		applyStreamingHeaders(context as never, {
-			key: "public/file.png",
+			key: "album/写真.png",
 			contentType: "image/png",
 			contentLength: 42,
 		});
 
 		expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+		//* names in any language stay valid headers
 		expect(headers.get("Content-Disposition")).toBe(
-			'inline; filename="public/file.png"',
+			"inline; filename=\"__.png\"; filename*=UTF-8''%E5%86%99%E7%9C%9F.png",
 		);
 	});
 

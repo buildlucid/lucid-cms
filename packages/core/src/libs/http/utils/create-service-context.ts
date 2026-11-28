@@ -33,6 +33,7 @@ const createServiceContext = (c: LucidHonoContext): ServiceContext => {
 		mediaDelivery: c.get("mediaDelivery"),
 		email: c.get("email"),
 		captcha: c.get("captcha"),
+		cdn: c.get("cdn"),
 		agentRunner: c.get("agentRunner"),
 		translate: createTranslator({ store: c.get("translationStore"), locale }),
 		request,

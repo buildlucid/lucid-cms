@@ -85,7 +85,8 @@ export type HostedLucid = {
 export type AdapterKeys = {
 	queue: string;
 	kv: string;
-	mediaStorage: string | null;
+	/** Every configured storage adapter, empty when media storage is off. */
+	mediaStorage: string[];
 	mediaDelivery: string;
 	email: string;
 	database: string;
@@ -123,8 +124,8 @@ export type SharedCachePolicy = {
 };
 
 /**
- * A runtime cache that can serve responses without invoking Lucid. Lucid marks eligible
- * responses and purges their tags after commit. The runtime excludes unmarked responses.
+ * A cache in front of Lucid, from the runtime or `cdn.adapter`, that can serve responses without
+ * invoking Lucid. Lucid marks the responses it may keep and purges their tags after commit.
  */
 export type SharedCache = {
 	/** The headers that let the cache keep a response under the policy. */
@@ -149,7 +150,7 @@ export type AdapterRuntimeContext = {
 	 * Omit to disable external fetching.
 	 */
 	fetchPublic?: PublicFetch;
-	/** The cache in front of Lucid's responses. Omit when there is none, and responses keep their own headers. */
+	/** The runtime's own cache in front of Lucid, beside any CDN. Omit when there is none, and responses keep their own headers. */
 	sharedCache?: SharedCache;
 	/** The support information for the runtime adapter */
 	support?: RuntimeSupport;

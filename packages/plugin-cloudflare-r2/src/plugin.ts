@@ -1,7 +1,9 @@
 import { definePlugin, LucidError } from "@lucidcms/core";
+import { getAdapterUploadLimits } from "@lucidcms/core/extension";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
 import cloudflareR2StorageAdapter from "./adapter.js";
 import {
+	ADAPTER_KEY,
 	DEFAULT_MAX_UPLOAD_SIZE,
 	PACKAGE_INFO,
 	PLUGIN_KEY,
@@ -36,15 +38,21 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 				return;
 			}
 
-			if (config.media.limits.uploadBytes > DEFAULT_MAX_UPLOAD_SIZE) {
+			//* binding uploads pass through the Worker, so only the types stored here need to fit
+			const tooLarge = getAdapterUploadLimits(config, ADAPTER_KEY)
+				.filter((limit) => limit.bytes > DEFAULT_MAX_UPLOAD_SIZE)
+				.map((limit) => limit.type);
+			if (tooLarge.length > 0) {
 				throw new LucidError({
-					message: `Cloudflare R2 binding uploads proxy files through the Worker. Reduce config.media.limits.uploadBytes to ${DEFAULT_MAX_UPLOAD_SIZE} bytes or configure the plugin's optional http fallback.`,
+					message: `Cloudflare R2 binding uploads proxy files through the Worker. Reduce the upload limit for ${tooLarge.join(", ")} to ${DEFAULT_MAX_UPLOAD_SIZE} bytes with config.media.limits.uploadBytes or uploadBytesByType, or configure the plugin's optional http fallback.`,
 				});
 			}
 		},
 		sources: { translations: ["@lucidcms/cloudflare-r2/translations"] },
 		defaults: {
-			media: { storageAdapter: cloudflareR2StorageAdapter(resolvedOptions) },
+			media: {
+				storageAdapters: [cloudflareR2StorageAdapter(resolvedOptions)],
+			},
 		},
 		configure: (draft) => {
 			if (!resolvedOptions.http) {

@@ -23,10 +23,12 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 		sources: { translations: ["@lucidcms/filesystem/translations"] },
 		defaults: {
 			media: {
-				storageAdapter: fileSystemStorageAdapter({
-					uploadDir,
-					secretKey: pluginOptions?.secretKey,
-				}),
+				storageAdapters: [
+					fileSystemStorageAdapter({
+						uploadDir,
+						secretKey: pluginOptions?.secretKey,
+					}),
+				],
 			},
 		},
 		configure: (draft) => {

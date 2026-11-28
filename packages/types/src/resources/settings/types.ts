@@ -75,10 +75,13 @@ export interface Settings {
 		database: string;
 		kv: string;
 		queue: string;
-		mediaStorage: string | null;
+		/** Every configured storage adapter's key. */
+		mediaStorage: string[];
 		email: string;
 		mediaDelivery: string;
 		captcha: string | null;
+		/** The CDN adapter's key, or null when there is no CDN in front of Lucid. */
+		cdn: string | null;
 	};
 }
 

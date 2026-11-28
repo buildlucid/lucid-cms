@@ -14,9 +14,13 @@ export const processedImagesTable = defineTable(
 				schema: z.string(),
 				type: "text",
 			},
+			storage_adapter_key: {
+				schema: z.string(),
+				type: "text",
+			},
 			file_size: {
 				schema: z.number(),
-				type: "integer",
+				type: "bigint",
 			},
 			created_at: {
 				schema: z.union([z.string(), z.date()]).nullable(),
@@ -29,6 +33,7 @@ export const processedImagesTable = defineTable(
 export interface LucidProcessedImages {
 	key: string;
 	media_key: string | null;
+	storage_adapter_key: string;
 	file_size: number;
 	created_at: TimestampImmutable;
 }

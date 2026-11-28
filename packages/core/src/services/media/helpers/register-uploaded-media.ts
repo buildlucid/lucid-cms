@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import constants from "../../../constants/constants.js";
 import type { Media } from "../../../exports/types.js";
 import { mediaFormatter } from "../../../libs/formatters/index.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
@@ -12,7 +11,6 @@ import {
 	MediaTranslationsRepository,
 } from "../../../libs/repositories/index.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
-import getKeyVisibility from "../../../utils/media/get-key-visibility.js";
 import { getMediaOwnership } from "../../../utils/media/media-access.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import recordRoutineEvent from "../../agent/helpers/record-routine-event.js";
@@ -27,9 +25,9 @@ import syncOwnedVisibility from "./sync-owned-visibility.js";
 import { type MediaTextField, mediaTextFields } from "./text-fields.js";
 import upsertCrop from "./upsert-crop.js";
 
-/** Registers validated file metadata and runs the media creation hooks. */
+/** Registers validated file metadata and runs the media creation hooks. `public` is the visibility chosen when the upload started. */
 const registerUploadedMedia: ServiceFn<
-	[Parameters<typeof createSingle>[1], SyncedMedia],
+	[Parameters<typeof createSingle>[1] & { public: boolean }, SyncedMedia],
 	Media
 > = async (context, data, uploaded) => {
 	const Media = new MediaRepository(context.db);
@@ -63,11 +61,7 @@ const registerUploadedMedia: ServiceFn<
 		};
 	}
 
-	const keyVisibility = getKeyVisibility(mediaKey);
-
-	//* we infer the public value based on the key so there cannot be drift between the media uploaded via the
-	//* upload endpoint and this media update endpoint which the SPA calls afterwards
-	const isPublic = keyVisibility === constants.media.visibilityKeys.public;
+	const isPublic = data.public;
 
 	if (data.posterId != null && uploaded.type !== "video") {
 		return {
@@ -126,7 +120,6 @@ const registerUploadedMedia: ServiceFn<
 			uid: data.uid ?? randomUUID(),
 			status: uploaded.status,
 			storage_adapter_key: uploaded.storageAdapterKey,
-			storage_adapter_reference: uploaded.storageAdapterReference,
 			storage_adapter_data: uploaded.storageAdapterData,
 			parent_media_id: null,
 			relation_type: null,
@@ -165,6 +158,8 @@ const registerUploadedMedia: ServiceFn<
 			updated_by_run_id: data.agentRunId ?? null,
 			updated_at: new Date().toISOString(),
 			created_at: new Date().toISOString(),
+			stored_at: new Date().toISOString(),
+			stored_by: data.userId,
 		},
 		returning: ["id"],
 	});

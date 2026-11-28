@@ -2,6 +2,7 @@ import { copy } from "../../libs/i18n/index.js";
 import { hasMultipartUploadSessions } from "../../libs/media-storage/resumable-upload-sessions.js";
 import { MediaUploadSessionsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
+import checkHasMediaStorage from "./checks/check-has-media-storage.js";
 
 const getUploadPartUrls: ServiceFn<
 	[
@@ -33,6 +34,8 @@ const getUploadPartUrls: ServiceFn<
 		where: [
 			{ key: "session_id", operator: "=", value: data.sessionId },
 			{ key: "status", operator: "=", value: "active" },
+			//* a provider refuses an expired session's signed requests
+			{ key: "expires_at", operator: ">", value: new Date().toISOString() },
 			{ key: "created_by", operator: "=", value: data.userId },
 		],
 		validation: {
@@ -44,29 +47,14 @@ const getUploadPartUrls: ServiceFn<
 	});
 	if (sessionRes.error) return sessionRes;
 
-	if (!context.mediaStorage) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.storage.adapter.not.enabled"),
-			},
-			data: undefined,
-		};
-	}
-	if (sessionRes.data.adapter_key !== context.mediaStorage.key) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:core.media.upload.sessions.adapter.changed"),
-			},
-			data: undefined,
-		};
-	}
+	const storageRes = await checkHasMediaStorage(context, {
+		adapterKey: sessionRes.data.adapter_key,
+	});
+	if (storageRes.error) return storageRes;
+	const storage = storageRes.data;
 	if (
 		sessionRes.data.protocol !== "multipart-parts" ||
-		!hasMultipartUploadSessions(context.mediaStorage)
+		!hasMultipartUploadSessions(storage)
 	) {
 		return {
 			error: {
@@ -92,7 +80,7 @@ const getUploadPartUrls: ServiceFn<
 		};
 	}
 
-	const urlsRes = await context.mediaStorage.getUploadPartUrls(context, {
+	const urlsRes = await storage.getUploadPartUrls(context, {
 		key: sessionRes.data.key,
 		uploadId: sessionRes.data.adapter_upload_id,
 		partNumbers: data.partNumbers,

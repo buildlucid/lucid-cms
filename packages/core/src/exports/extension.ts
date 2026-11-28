@@ -33,6 +33,7 @@ export {
 	getNamespacePrefix as getKVNamespacePrefix,
 	resolveKey as resolveKVKey,
 } from "../libs/kv/utils.js";
+export { default as getAdapterUploadLimits } from "../libs/media-storage/get-adapter-upload-limits.js";
 export { toWebReadable } from "../libs/media-storage/normalize-body.js";
 export { default as readBoundedBody } from "../libs/media-storage/read-bounded-body.js";
 export {

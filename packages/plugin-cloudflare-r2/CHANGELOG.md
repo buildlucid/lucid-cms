@@ -5,11 +5,13 @@
 ### Features:
 
 - The binding now reaches the Cloudflare runtime as a `cloudflare:bindings` artifact.
+- The binding upload check now uses each media type's upload limit, so only the types R2 stores need to fit through the Worker.
 
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/plugin-cloudflare-r2` to `@lucidcms/cloudflare-r2`, and versions now match `@lucidcms/core`.
 - Removed the `previewBucketName` option, which Cloudflare's `cf` CLI has no equivalent for.
+- Adds its adapter to `media.storageAdapters`, and no longer renames files, as changing a media item's visibility no longer moves its file.
 
 ### Bug Fixes:
 

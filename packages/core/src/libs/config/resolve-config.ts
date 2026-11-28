@@ -51,7 +51,7 @@ const resolveConfig = async (
 				: plugin.defaults;
 		if (!values) continue;
 		registerProviders(plugin.key, values);
-		defaults = mergeConfig(values, defaults);
+		defaults = mergeConfig(values, defaults, { appendStorageAdapters: true });
 		configRes = resolve();
 	}
 

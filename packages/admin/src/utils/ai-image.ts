@@ -1,3 +1,5 @@
+import mediaFetchUrl from "@/utils/media-fetch-url";
+
 type ImageSource = {
 	file?: File | null;
 	url?: string | null;
@@ -61,7 +63,7 @@ const getImageBlob = async (source: ImageSource, signal?: AbortSignal) => {
 	if (source.file) return source.file;
 	if (!source.url) throw new Error("No image selected.");
 
-	const response = await fetch(source.url, {
+	const response = await fetch(mediaFetchUrl(source.url), {
 		credentials: "include",
 		signal,
 	});

@@ -11,7 +11,6 @@ import {
 	type Component,
 	createEffect,
 	createSignal,
-	For,
 	Match,
 	onCleanup,
 	Show,
@@ -21,6 +20,7 @@ import AudioPill from "@/components/AudioPill/AudioPill";
 import Image from "@/components/Image/Image";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import PdfBadge from "@/components/PdfBadge/PdfBadge";
+import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import T from "@/translations";
 import mediaUrl, { type MediaPreset } from "@/utils/media-url";
 
@@ -45,16 +45,6 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 	// -------------------------------
 	// Memos
 	const preset = () => props.preset ?? "thumbnail-small";
-	const videoSources = () =>
-		props.media.sources?.length
-			? props.media.sources
-			: [
-					{
-						url: props.media.url,
-						mimeType: "",
-						kind: "progressive" as const,
-					},
-				];
 	// -------------------------------
 	// Effects
 	createEffect(() => {
@@ -141,8 +131,9 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 								</Match>
 								<Match when={props.richPreview}>
 									<Show when={renderNativeMedia()}>
-										{/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
-										<video
+										<VideoPlayer
+											src={props.media.url}
+											sources={props.media.sources}
 											class="w-full h-full object-contain z-10 relative"
 											controls
 											preload="auto"
@@ -151,16 +142,7 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 												e.preventDefault();
 												e.stopPropagation();
 											}}
-										>
-											<For each={videoSources()}>
-												{(source) => (
-													<source
-														src={source.url}
-														type={source.mimeType || undefined}
-													/>
-												)}
-											</For>
-										</video>
+										/>
 									</Show>
 								</Match>
 								<Match when={!props.richPreview}>
