@@ -2,6 +2,10 @@
 
 ## v0.20.0 (unreleased)
 
+### Features:
+
+- Added the `bigint` column type, read as numbers, which Lucid uses for file sizes over 2 GiB.
+
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/db-postgres` to `@lucidcms/postgres`, and versions now match `@lucidcms/core`.

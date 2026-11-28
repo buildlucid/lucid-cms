@@ -68,6 +68,15 @@ export class PostgresAdapter extends DatabaseAdapter {
 				postgres: postgresClient(url, {
 					//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
 					fetch_types: false,
+					//* 64-bit integers, such as byte sizes and counts, are read as numbers, which stay exact to 8 PiB
+					types: {
+						bigint: {
+							to: 20,
+							from: [20],
+							serialize: (value: number) => String(value),
+							parse: (value: string) => Number(value),
+						},
+					},
 					...postgresOptions,
 					//* sent on connect, so every pooled connection uses UTC
 					connection: { ...postgresOptions.connection, TimeZone: "UTC" },
@@ -98,6 +107,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 			dataTypes: {
 				primary: "serial",
 				integer: "integer",
+				bigint: "bigint",
 				real: "double precision",
 				boolean: "boolean",
 				json: "jsonb",

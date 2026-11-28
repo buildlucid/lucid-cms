@@ -95,6 +95,7 @@ export class LibSQLAdapter extends DatabaseAdapter {
 			dataTypes: {
 				primary: "integer",
 				integer: "integer",
+				bigint: "integer",
 				real: "real",
 				boolean: "integer",
 				json: "json",

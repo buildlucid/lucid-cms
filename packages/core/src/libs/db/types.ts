@@ -218,6 +218,7 @@ export type DatabaseConfig = {
 	 *
 	 * Examples:
 	 * - 'primary' maps to 'serial' in PostgreSQL, 'integer' in SQLite (with autoincrement)
+	 * - 'bigint' maps to 'bigint' in PostgreSQL, 'integer' in SQLite, for values such as byte sizes
 	 * - 'real' maps to 'double precision' in PostgreSQL, 'real' in SQLite
 	 * - 'boolean' maps to 'boolean' in PostgreSQL, 'integer' in SQLite
 	 * - 'json' maps to 'jsonb' in PostgreSQL, 'json' in SQLite
@@ -225,6 +226,8 @@ export type DatabaseConfig = {
 	dataTypes: {
 		primary: ColumnDataType;
 		integer: ColumnDataType;
+		/** A 64-bit integer. Adapters read it back as a number. */
+		bigint: ColumnDataType;
 		real: ColumnDataType;
 		boolean: ColumnDataType;
 		json: ColumnDataType;
