@@ -10,14 +10,22 @@ const input = z.object({
 });
 
 /**
- * Deletes a single document
+ * Permanently deletes a document left in the bin past its retention. The deletion checks again
+ * once it holds the document, as it may have been restored, binned again or deleted since the job
+ * was queued.
  */
 export const deleteDocumentJob = defineJob({
 	key: "core:delete-document",
 	version: 1,
 	input,
 	handler: async ({ context, input }) => {
-		const result = await deleteDocument(context, input);
+		const result = await deleteDocument(context, {
+			...input,
+			binnedBefore: new Date(
+				Date.now() -
+					context.config.retention.deletedDocuments * 24 * 60 * 60 * 1000,
+			).toISOString(),
+		});
 		if (result.error) throw new LucidError(result.error);
 	},
 	describe: ({ input: { id, collectionKey } }) => ({

@@ -9,6 +9,7 @@ import deleteDocumentRecords from "./helpers/delete-document-records.js";
 import emitDocumentChange from "./helpers/emit-change.js";
 import executeDeleteHook from "./helpers/execute-delete-hook.js";
 import invalidateContentDocumentCache from "./helpers/invalidate-content-cache.js";
+import isBinnedBefore from "./helpers/is-binned-before.js";
 
 const deleteSinglePermanently: ServiceFn<
 	[
@@ -17,6 +18,11 @@ const deleteSinglePermanently: ServiceFn<
 			collectionKey: string;
 			userId: number | null;
 			ifUnchanged?: DocumentEditToken;
+			/**
+			 * Deletes nothing unless the document is still in the bin and was binned before this time,
+			 * for the bin's expiry, which may find it restored, binned again or gone.
+			 */
+			binnedBefore?: string;
 		},
 	],
 	undefined
@@ -28,11 +34,27 @@ const deleteSinglePermanently: ServiceFn<
 				collectionKey: data.collectionKey,
 				ids: [data.id],
 			});
-			if (acquired.error) return acquired;
+			if (acquired.error) {
+				if (data.binnedBefore && acquired.error.status === 404) {
+					return { error: undefined, data: undefined };
+				}
+				return acquired;
+			}
 
 			await using _claims = acquired.data;
 			const token = await checkEditToken(context, data);
 			if (token.error) return token;
+
+			//* checked once the document is claimed, so a restore can't land in between
+			if (data.binnedBefore) {
+				const binned = await isBinnedBefore(context, {
+					id: data.id,
+					collectionKey: data.collectionKey,
+					before: data.binnedBefore,
+				});
+				if (binned.error) return binned;
+				if (!binned.data) return { error: undefined, data: undefined };
+			}
 
 			const beginRes = await beginSingleDeletion(context, {
 				id: data.id,
