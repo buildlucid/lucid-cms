@@ -33,8 +33,11 @@ beforeAll(async () => {
 });
 afterAll(() => fixture.destroy());
 
-test("delivers system emails, which are hidden from people but not from the worker", async () => {
-	const email = await context.db.kysely
+const createSystemEmail = (props: {
+	status: "scheduled" | "delivered";
+	attempts: number;
+}) =>
+	context.db.kysely
 		.insertInto("lucid_emails")
 		.values({
 			from_address: "noreply@example.test",
@@ -48,12 +51,15 @@ test("delivers system emails, which are hidden from people but not from the work
 			storage_strategy: null,
 			type: "internal",
 			is_system: 1,
-			current_status: "scheduled",
-			attempt_count: 0,
+			current_status: props.status,
+			attempt_count: props.attempts,
 			created_at: new Date().toISOString(),
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
+
+test("delivers system emails, which are hidden from people but not from the worker", async () => {
+	const email = await createSystemEmail({ status: "scheduled", attempts: 0 });
 	const transaction = await context.db.kysely
 		.insertInto("lucid_email_transactions")
 		.values({
@@ -81,4 +87,37 @@ test("delivers system emails, which are hidden from people but not from the work
 		.where("id", "=", email.id)
 		.executeTakeFirstOrThrow();
 	expect(delivered).toEqual({ current_status: "sent", attempt_count: 1 });
+});
+
+test("leaves a newer send's status when an older send finishes late", async () => {
+	const email = await createSystemEmail({ status: "delivered", attempts: 1 });
+	const [older] = await context.db.kysely
+		.insertInto("lucid_email_transactions")
+		.values(
+			(["scheduled", "delivered"] as const).map((status) => ({
+				email_id: email.id,
+				delivery_status: status,
+				message: null,
+				strategy_identifier: context.email.key,
+				strategy_data: null,
+				external_message_id: null,
+				simulate: 1,
+			})),
+		)
+		.returning("id")
+		.execute();
+	assert(older);
+
+	const enqueued = await createToolkit(context).jobs.enqueueJob({
+		job: sendEmailJob,
+		payload: { emailId: email.id, transactionId: older.id },
+	});
+	assert(enqueued.data, JSON.stringify(enqueued.error));
+
+	const latest = await context.db.kysely
+		.selectFrom("lucid_emails")
+		.select(["current_status", "attempt_count"])
+		.where("id", "=", email.id)
+		.executeTakeFirstOrThrow();
+	expect(latest).toEqual({ current_status: "delivered", attempt_count: 2 });
 });

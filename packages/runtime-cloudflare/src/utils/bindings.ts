@@ -71,6 +71,7 @@ export const normalizeCloudflareBindings = (
 		bindings?.email,
 		DEFAULT_EMAIL_BINDING,
 	),
+	consumers: bindings?.consumers ?? {},
 });
 
 const toObjectBinding = <T extends { binding?: string }>(
@@ -108,6 +109,12 @@ export const mergeCloudflareBindings = (
 		merged.queues = mergeBinding(merged.queues, bindings?.queues);
 		merged.images = mergeBinding(merged.images, bindings?.images);
 		merged.email = mergeBinding(merged.email, bindings?.email);
+		for (const [name, consumer] of Object.entries(bindings?.consumers ?? {})) {
+			merged.consumers = {
+				...merged.consumers,
+				[name]: { ...merged.consumers?.[name], ...consumer },
+			};
+		}
 	}
 
 	return Object.values(merged).some((value) => value !== undefined)

@@ -5,3 +5,4 @@
 ### Features:
 
 - Sends email through Cloudflare Email Service with a Workers binding.
+- Records delivery events, such as bounces, with `events: true`.

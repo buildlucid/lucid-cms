@@ -34,6 +34,10 @@ export default {
 	/** The project's Worker config, which the Cloudflare Vite plugin, and a host's Cloudflare adapter, read. */
 	CONFIG_FILE: "cloudflare.config.ts",
 	ASSETS_BINDING: "ASSETS",
+	/** The JSON binding that maps Lucid's queues to their routes. */
+	QUEUE_ROUTES_BINDING: "LUCID_QUEUE_ROUTES",
+	/** The route of Lucid's jobs queue. */
+	JOBS_QUEUE_ROUTE: "jobs",
 	JOB_SCHEDULER_CRON: "* * * * *",
 	/** The Worker entry `withLucid` names, which the hosted plugins serve around the host's Worker, or a custom one in its `entry` query. */
 	HOSTED_WORKER_ENTRY: "virtual:lucid/hosted-worker",

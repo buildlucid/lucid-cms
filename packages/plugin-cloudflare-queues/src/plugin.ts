@@ -44,6 +44,7 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 							custom: {
 								event: "queue",
 								module: "@lucidcms/cloudflare-queues/worker",
+								queue: "jobs",
 							},
 						} satisfies CloudflareWorkerHandlerArtifact,
 					],

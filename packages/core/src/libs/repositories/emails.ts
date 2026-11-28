@@ -165,4 +165,18 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 			select: props.select,
 		});
 	}
+	/** Uses a no-op update to lock the email and acquire SQLite's write lock. */
+	async lockForUpdate(props: { id: number }) {
+		const query = this.db
+			.updateTable("lucid_emails")
+			.set((eb) => ({ id: eb.ref("id") }))
+			.where("id", "=", props.id);
+
+		const exec = await this.executeQuery(() => query.executeTakeFirst(), {
+			method: "lockForUpdate",
+		});
+		if (exec.response.error) return exec.response;
+
+		return { error: undefined, data: undefined };
+	}
 }

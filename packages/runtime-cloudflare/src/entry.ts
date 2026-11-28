@@ -18,7 +18,9 @@ import type {
 	CloudflareExecutionContext,
 	CloudflareHostedLucid,
 	CloudflareWorkerHandler,
+	QueueBatch,
 } from "./types.js";
+import getQueueRoute from "./utils/get-queue-route.js";
 
 /** The generated Worker's hosts, which its handlers and Durable Objects share for the isolate's lifetime. */
 const workerHosts = createHostCache();
@@ -35,6 +37,12 @@ type WorkerFetch = (
 	env: EnvironmentVariables,
 	ctx: CloudflareExecutionContext,
 ) => Response | Promise<Response>;
+
+type WorkerQueue = (
+	batch: QueueBatch,
+	env: EnvironmentVariables,
+	ctx: CloudflareExecutionContext,
+) => unknown;
 
 /** Creates the generated project Worker's Lucid `fetch`, `scheduled` and plugin handlers, using build-carried admin documents and Vite tasks during development and static admin assets in builds. */
 export const createWorker = (
@@ -107,20 +115,39 @@ export const createAgentRuns = (
 	});
 };
 
-/** Wraps a host's Worker with Lucid's `scheduled` and plugin handlers, keeping its other events and running its `fetch` with the Worker event Lucid reads for the requests the host passes on. */
+/**
+ * Adds Lucid's scheduled and plugin handlers while preserving the host's own queues.
+ * Runs the host's fetch with the platform context Lucid uses for forwarded requests.
+ */
 export const createHostedWorker = (
 	lucid: CloudflareHostedLucid,
-	hostWorker: { fetch: WorkerFetch },
+	hostWorker: { fetch: WorkerFetch; queue?: WorkerQueue },
 	handlers: Record<string, CloudflareWorkerHandler> = {},
 ) => {
 	const createInvocation = (
 		env: EnvironmentVariables,
 		ctx: CloudflareExecutionContext,
 	) => lucid.createInvocation({ env, ctx });
+	const lucidHandlers = wrapWorkerHandlers(handlers, createInvocation);
+	const lucidQueue = lucidHandlers.queue;
 
 	return {
 		...hostWorker,
-		...wrapWorkerHandlers(handlers, createInvocation),
+		...lucidHandlers,
+		...(lucidQueue &&
+			hostWorker.queue && {
+				queue: (
+					batch: QueueBatch,
+					env: EnvironmentVariables,
+					ctx: CloudflareExecutionContext,
+				) => {
+					if (getQueueRoute(env, batch.queue) !== undefined) {
+						return lucidQueue(batch, env, ctx);
+					}
+					//* Preserve the host handler's `this` binding.
+					return hostWorker.queue?.(batch, env, ctx);
+				},
+			}),
 		fetch: (
 			request: Request,
 			env: EnvironmentVariables,
@@ -136,3 +163,5 @@ export const createHostedWorker = (
 /** Creates the agent run Durable Object class for a host's Worker, which shares Lucid's hosted instance. */
 export const createHostedAgentRuns = (lucid: CloudflareHostedLucid) =>
 	createAgentRunObject((env, ctx) => lucid.createInvocation({ env, ctx }));
+
+export { default as createQueueHandler } from "./services/create-queue-handler.js";

@@ -55,6 +55,10 @@ const resendSingle: ServiceFn<
 		};
 	}
 
+	//* Lock the email before touching sends, matching the delivery-event lock order.
+	const lockRes = await Emails.lockForUpdate({ id: emailRes.data.id });
+	if (lockRes.error) return lockRes;
+
 	const [updateEmailRes, transactionRes] = await Promise.all([
 		Emails.updateSingle({
 			where: [

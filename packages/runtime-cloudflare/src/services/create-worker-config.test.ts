@@ -19,6 +19,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 					bindings: {
 						queues: { queueName: "jobs", consumer: { maxBatchSize: 10 } },
 						email: { allowedSenderAddresses: ["hello@example.com"] },
+						consumers: { EMAIL_EVENTS: { consumer: { maxRetries: 5 } } },
 					},
 				},
 			},
@@ -47,6 +48,10 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 				type: "send-email",
 				allowedSenderAddresses: ["hello@example.com"],
 			},
+			[constants.QUEUE_ROUTES_BINDING]: {
+				type: "json",
+				value: { jobs: "jobs", "my-site-email-events": "EMAIL_EVENTS" },
+			},
 		},
 		exports: {
 			LucidAgentRuns: { type: "durable-object", storage: "sqlite" },
@@ -54,6 +59,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 		triggers: [
 			{ type: "scheduled", schedule: constants.JOB_SCHEDULER_CRON },
 			{ type: "queue", name: "jobs", maxBatchSize: 10 },
+			{ type: "queue", name: "my-site-email-events", maxRetries: 5 },
 		],
 	});
 });
@@ -80,7 +86,15 @@ test("leaves out the Worker's own bindings and flags, and binds its queue to the
 	});
 
 	expect(config.compatibilityFlags).toEqual(["enable_request_signal"]);
-	expect(Object.keys(config.env ?? {})).toEqual(["ASSETS", "LUCID_AGENT_RUNS"]);
+	expect(Object.keys(config.env ?? {})).toEqual([
+		"ASSETS",
+		"LUCID_AGENT_RUNS",
+		constants.QUEUE_ROUTES_BINDING,
+	]);
+	expect(config.env?.[constants.QUEUE_ROUTES_BINDING]).toEqual({
+		type: "json",
+		value: { "my-jobs": "jobs" },
+	});
 	expect(config.triggers).toContainEqual({
 		type: "queue",
 		name: "my-jobs",
@@ -190,6 +204,58 @@ test("rejects a content role Worker that declares Lucid's queue consumer", () =>
 			worker: { triggers: [{ type: "queue", name: "my-jobs" }] },
 		}),
 	).toThrow('Remove the "my-jobs" queue consumer');
+	expect(() =>
+		createWorkerConfig({
+			name: "my-site",
+			compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+			entrypoint: "virtual:lucid/cloudflare-worker",
+			role: "content",
+			options: { bindings: { consumers: { EVENTS: { queueName: "events" } } } },
+			artifacts: [],
+			secrets: [],
+			worker: { triggers: [{ type: "queue", name: "events" }] },
+		}),
+	).toThrow('Remove the "events" queue consumer');
+});
+
+test("rejects queues the Worker couldn't route", () => {
+	const base = {
+		name: "my-site",
+		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		entrypoint: "virtual:lucid/cloudflare-worker",
+		role: "primary" as const,
+		artifacts: [],
+		secrets: [],
+	};
+
+	expect(() =>
+		createWorkerConfig({
+			...base,
+			options: {
+				bindings: {
+					queues: { queueName: "jobs" },
+					consumers: { EVENTS: { queueName: "jobs" } },
+				},
+			},
+		}),
+	).toThrow('The "jobs" queue is used by both jobs and EVENTS.');
+	expect(() =>
+		createWorkerConfig({
+			...base,
+			options: { bindings: { queues: true } },
+			worker: {
+				env: { [constants.QUEUE_ROUTES_BINDING]: { type: "json", value: {} } },
+			},
+		}),
+	).toThrow("is reserved for Lucid's queue routing");
+	expect(() =>
+		createWorkerConfig({
+			...base,
+			options: {
+				bindings: { queues: true, email: constants.QUEUE_ROUTES_BINDING },
+			},
+		}),
+	).toThrow("is reserved for Lucid's queue routing");
 });
 
 test("leaves out the agent run Durable Object when the Worker declares it", () => {

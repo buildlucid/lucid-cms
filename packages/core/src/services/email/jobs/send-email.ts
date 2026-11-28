@@ -19,6 +19,8 @@ import {
 } from "../../../libs/repositories/index.js";
 import type { LucidErrorData } from "../../../types/errors.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import withTransaction from "../../../utils/services/with-transaction.js";
+import isNewestSend from "../helpers/is-newest-send.js";
 
 const input = z.object({
 	emailId: z.number().int().positive(),
@@ -30,7 +32,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	input,
 }) => {
 	const Emails = new EmailsRepository(context.db);
-	const EmailTransactions = new EmailTransactionsRepository(context.db);
 
 	//* the worker delivers every stored email, including system ones hidden from people
 	const emailRes = await Emails.selectSingleById({
@@ -94,28 +95,45 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 	}
 
 	if (preSendError) {
-		await Promise.all([
-			Emails.updateSingle({
-				where: [{ key: "id", operator: "=", value: emailRes.data.id }],
-				data: {
-					current_status: "failed",
-					attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
-					last_attempted_at: new Date().toISOString(),
-					updated_at: new Date().toISOString(),
-				},
-			}),
-			EmailTransactions.updateSingle({
-				where: [{ key: "id", operator: "=", value: input.transactionId }],
-				data: {
-					delivery_status: "failed",
-					message: context.translate.english(preSendError.message) ?? null,
-					updated_at: new Date().toISOString(),
-				},
-			}),
-		]);
+		const failure = preSendError;
+		const failedRes = await withTransaction(context, async (context) => {
+			const Emails = new EmailsRepository(context.db);
+			const EmailTransactions = new EmailTransactionsRepository(context.db);
+
+			const newestRes = await isNewestSend(context, {
+				emailId: emailRes.data.id,
+				transactionId: input.transactionId,
+			});
+			if (newestRes.error) return newestRes;
+
+			const [emailUpdateRes, transactionUpdateRes] = await Promise.all([
+				Emails.updateSingle({
+					where: [{ key: "id", operator: "=", value: emailRes.data.id }],
+					data: {
+						...(newestRes.data && { current_status: "failed" }),
+						attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+						last_attempted_at: new Date().toISOString(),
+						updated_at: new Date().toISOString(),
+					},
+				}),
+				EmailTransactions.updateSingle({
+					where: [{ key: "id", operator: "=", value: input.transactionId }],
+					data: {
+						delivery_status: "failed",
+						message: context.translate.english(failure.message) ?? null,
+						updated_at: new Date().toISOString(),
+					},
+				}),
+			]);
+			if (emailUpdateRes.error) return emailUpdateRes;
+			if (transactionUpdateRes.error) return transactionUpdateRes;
+
+			return { error: undefined, data: undefined };
+		});
+		if (failedRes.error) return failedRes;
 
 		return {
-			error: preSendError,
+			error: failure,
 			data: undefined,
 		};
 	}
@@ -187,50 +205,64 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		cleanedData = cleanedDataRes.data;
 	}
 
-	const [updateRes, emailTransactionRes] = await Promise.all([
-		Emails.updateSingle({
-			where: [
-				{
-					key: "id",
-					operator: "=",
-					value: emailRes.data.id,
-				},
-			],
-			data: {
-				current_status: result.deliveryStatus,
-				attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
-				last_attempted_at: new Date().toISOString(),
-				updated_at: new Date().toISOString(),
-				...(cleanedData !== undefined ? { data: cleanedData } : {}),
-			},
-		}),
-		EmailTransactions.updateSingle({
-			where: [
-				{
-					key: "id",
-					operator: "=",
-					value: input.transactionId,
-				},
-			],
-			data: {
-				delivery_status: result.deliveryStatus,
-				message: result.success
-					? null
-					: (context.translate.english(result.message) ?? null),
-				strategy_data: result.data,
-				external_message_id: result.externalMessageId,
-				updated_at: new Date().toISOString(),
-			},
-		}),
-	]);
+	//* Commit the email status and send result together for delivery events.
+	return withTransaction(context, async (context) => {
+		const Emails = new EmailsRepository(context.db);
+		const EmailTransactions = new EmailTransactionsRepository(context.db);
 
-	if (updateRes.error) return updateRes;
-	if (emailTransactionRes.error) return emailTransactionRes;
+		const newestRes = await isNewestSend(context, {
+			emailId: emailRes.data.id,
+			transactionId: input.transactionId,
+		});
+		if (newestRes.error) return newestRes;
 
-	return {
-		error: undefined,
-		data: undefined,
-	};
+		const [updateRes, emailTransactionRes] = await Promise.all([
+			Emails.updateSingle({
+				where: [
+					{
+						key: "id",
+						operator: "=",
+						value: emailRes.data.id,
+					},
+				],
+				data: {
+					...(newestRes.data && { current_status: result.deliveryStatus }),
+					attempt_count: (emailRes.data.attempt_count ?? 0) + 1,
+					last_attempted_at: new Date().toISOString(),
+					updated_at: new Date().toISOString(),
+					...(cleanedData !== undefined ? { data: cleanedData } : {}),
+				},
+			}),
+			EmailTransactions.updateSingle({
+				where: [
+					{
+						key: "id",
+						operator: "=",
+						value: input.transactionId,
+					},
+				],
+				data: {
+					delivery_status: result.deliveryStatus,
+					message: result.success
+						? null
+						: (context.translate.english(result.message) ?? null),
+					strategy_data: result.data,
+					external_message_id: result.externalMessageId,
+					//* Reset event ordering for the new message ID.
+					last_event_at: null,
+					updated_at: new Date().toISOString(),
+				},
+			}),
+		]);
+
+		if (updateRes.error) return updateRes;
+		if (emailTransactionRes.error) return emailTransactionRes;
+
+		return {
+			error: undefined,
+			data: undefined,
+		};
+	});
 };
 
 export const sendEmailJob = defineJob({

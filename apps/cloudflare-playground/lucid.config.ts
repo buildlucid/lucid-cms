@@ -38,7 +38,7 @@ export default defineConfig({
 					},
 				],
 			}),
-			cloudflareEmail(),
+			cloudflareEmail({ events: true }),
 			cloudflareImages(),
 			cloudflareKV(),
 			cloudflareQueues(),

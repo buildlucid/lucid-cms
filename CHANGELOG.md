@@ -170,6 +170,7 @@
 - Fixed media, documents and users restored from the bin, or binned again, shortly before their retention ran out still being deleted for good.
 - Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set.
 - Fixed plugin errors showing their translation key instead of their message, such as in logs.
+- Fixed a resent email's status being overwritten when an earlier send finished later.
 
 ## v0.19.0-alpha.0
 

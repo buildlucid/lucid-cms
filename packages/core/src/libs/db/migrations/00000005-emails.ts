@@ -127,6 +127,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				) // 'pending', 'delivered', 'failed'
 				.addColumn("message", adapter.getDataType("text"))
 				.addColumn("external_message_id", adapter.getDataType("text"))
+				.addColumn("last_event_at", adapter.getDataType("timestamp"))
 				.addColumn("strategy_identifier", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)

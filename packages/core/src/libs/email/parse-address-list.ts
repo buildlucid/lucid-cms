@@ -1,5 +1,7 @@
-/** Reads one address, keeping a display name such as `"Doe, Jane" <jane@example.com>`. */
-const parseAddress = (value: string): string | EmailAddress => {
+/** An address with its display name, or a bare address. */
+type ParsedAddress = string | { email: string; name: string };
+
+const parseAddress = (value: string): ParsedAddress => {
 	const match = /^(.*?)\s*<([^<>]+)>$/.exec(value);
 	if (!match?.[2]) return value;
 
@@ -12,10 +14,8 @@ const parseAddress = (value: string): string | EmailAddress => {
 	return name ? { email, name } : email;
 };
 
-/**
- * Splits an address list on commas outside quoted names and angle brackets.
- */
-const parseAddressList = (value: string): Array<string | EmailAddress> => {
+/** Splits an address list on commas outside quoted names and angle brackets. */
+const parseAddressList = (value: string): ParsedAddress[] => {
 	const addresses: string[] = [];
 	let current = "";
 	let quoted = false;

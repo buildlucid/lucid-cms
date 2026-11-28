@@ -5,3 +5,7 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/plugin-resend` to `@lucidcms/resend`, and versions now match `@lucidcms/core`.
+
+### Bug Fixes:
+
+- Fixed webhook events being ignored when they happened before Lucid stored the send.

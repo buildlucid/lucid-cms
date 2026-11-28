@@ -7,7 +7,10 @@ import constants, {
 	AGENT_RUNS_EXPORT,
 	REQUEST_SIGNAL_DEFAULT_DATE,
 } from "../constants.js";
-import type { AdapterOptions } from "../types.js";
+import type {
+	AdapterOptions,
+	CloudflareQueueBindingOptions,
+} from "../types.js";
 import {
 	mergeCloudflareBindings,
 	normalizeCloudflareBindings,
@@ -32,9 +35,8 @@ type LucidTrigger = Extract<
 >;
 
 /**
- * Adds Lucid's Worker configuration while preserving declared settings. Loads local secrets and
- * connects remote resources with `--remote`. Content Workers omit job triggers and reject Lucid
- * queue consumers and the `cache` option, which turns on the Worker's Workers Cache.
+ * Adds Lucid's Worker settings without overriding declared settings. `--remote` connects
+ * remote resources. Content Workers omit job triggers and reject Lucid queue consumers and caching.
  */
 const createWorkerConfig = (props: {
 	name: string;
@@ -74,6 +76,7 @@ const createWorkerConfig = (props: {
 	const workerEnv = props.worker?.env ?? {};
 	const env: WorkerEnv = {};
 	const triggers: WorkerTriggers = [];
+	const queueRoutes: Record<string, string> = {};
 
 	/** Adds a trigger unless the Worker runs no jobs or declares the same schedule or queue consumer itself. */
 	const addTrigger = (trigger: LucidTrigger) => {
@@ -87,6 +90,48 @@ const createWorkerConfig = (props: {
 					existing.name === trigger.name,
 		);
 		if (!declared) triggers.push(trigger);
+	};
+
+	const toQueueTrigger = (
+		name: string,
+		consumer: CloudflareQueueBindingOptions["consumer"],
+	): LucidTrigger => ({
+		type: "queue",
+		name,
+		...(consumer?.maxBatchSize !== undefined && {
+			maxBatchSize: consumer.maxBatchSize,
+		}),
+		...(consumer?.maxRetries !== undefined && {
+			maxRetries: consumer.maxRetries,
+		}),
+		...(consumer?.maxConcurrency !== undefined && {
+			maxConcurrency: consumer.maxConcurrency,
+		}),
+	});
+
+	const addQueueConsumer = (
+		name: string,
+		route: string,
+		consumer: CloudflareQueueBindingOptions["consumer"],
+	) => {
+		if (
+			props.role === "content" &&
+			props.worker?.triggers?.some(
+				(trigger) => trigger.type === "queue" && trigger.name === name,
+			)
+		) {
+			throw new LucidError({
+				message: `Content role Workers don't consume Lucid's queues. Remove the "${name}" queue consumer from the Worker's triggers.`,
+			});
+		}
+		if (Object.hasOwn(queueRoutes, name)) {
+			throw new LucidError({
+				message: `The "${name}" queue is used by both ${queueRoutes[name]} and ${route}. Give each its own queue.`,
+			});
+		}
+
+		addTrigger(toQueueTrigger(name, consumer));
+		queueRoutes[name] = route;
 	};
 
 	/** Adds a binding unless the Worker declares it, when `--remote` still connects its declaration of a Lucid resource. */
@@ -146,33 +191,21 @@ const createWorkerConfig = (props: {
 			(declared && declared.type === "queue" ? declared.name : undefined) ??
 			bindings.queues.queueName ??
 			defaultResourceName(props.name, bindings.queues.binding);
-		const consumer = bindings.queues.consumer;
-
-		if (
-			props.role === "content" &&
-			props.worker?.triggers?.some(
-				(trigger) => trigger.type === "queue" && trigger.name === name,
-			)
-		) {
-			throw new LucidError({
-				message: `Content role Workers don't run jobs. Remove the "${name}" queue consumer from the Worker's triggers.`,
-			});
-		}
 
 		addBinding(bindings.queues.binding, { type: "queue", name, ...dev });
-		addTrigger({
-			type: "queue",
+		addQueueConsumer(
 			name,
-			...(consumer?.maxBatchSize !== undefined && {
-				maxBatchSize: consumer.maxBatchSize,
-			}),
-			...(consumer?.maxRetries !== undefined && {
-				maxRetries: consumer.maxRetries,
-			}),
-			...(consumer?.maxConcurrency !== undefined && {
-				maxConcurrency: consumer.maxConcurrency,
-			}),
-		});
+			constants.JOBS_QUEUE_ROUTE,
+			bindings.queues.consumer,
+		);
+	}
+
+	for (const [consumerName, options] of Object.entries(bindings.consumers)) {
+		addQueueConsumer(
+			options.queueName ?? defaultResourceName(props.name, consumerName),
+			consumerName,
+			options.consumer,
+		);
 	}
 
 	if (bindings.images) {
@@ -187,6 +220,22 @@ const createWorkerConfig = (props: {
 			}),
 			...dev,
 		});
+	}
+
+	//* Check for binding and secret name collisions after both have been merged.
+	if (props.role !== "content" && Object.keys(queueRoutes).length > 0) {
+		if (
+			constants.QUEUE_ROUTES_BINDING in workerEnv ||
+			constants.QUEUE_ROUTES_BINDING in env
+		) {
+			throw new LucidError({
+				message: `\`${constants.QUEUE_ROUTES_BINDING}\` is reserved for Lucid's queue routing. Rename the binding or secret that uses it.`,
+			});
+		}
+		env[constants.QUEUE_ROUTES_BINDING] = {
+			type: "json",
+			value: queueRoutes,
+		};
 	}
 
 	const declaredFlags = [

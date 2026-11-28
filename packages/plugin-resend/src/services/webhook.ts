@@ -1,4 +1,5 @@
 import { copy } from "@lucidcms/core";
+import { recordEmailDeliveryEvent } from "@lucidcms/core/extension";
 import type { EmailDeliveryStatus, ServiceFn } from "@lucidcms/core/types";
 import { Webhook } from "svix";
 import { controllerSchemas } from "../schema/webhook.js";
@@ -87,37 +88,6 @@ const webhook: ServiceFn<
 		};
 	}
 
-	const transactionResult = await context.db
-		.query("resend.webhook.transaction.find", (db) =>
-			db
-				.selectFrom("lucid_email_transactions")
-				.select(["id", "email_id", "updated_at"])
-				.where("external_message_id", "=", body.data.data.email_id),
-		)
-		.first();
-	if (transactionResult.error) return transactionResult;
-	const transaction = transactionResult.data;
-	if (!transaction) {
-		return {
-			error: {
-				type: "basic",
-				status: 404,
-				message: copy("server:plugin.resend.transactions.not.found"),
-			},
-		};
-	}
-
-	const webhookTimestamp = new Date(body.data.created_at);
-	const lastUpdateTimestamp = new Date(transaction.updated_at ?? "");
-
-	if (webhookTimestamp <= lastUpdateTimestamp) {
-		//* ignore the old webhook
-		return {
-			error: undefined,
-			data: true,
-		};
-	}
-
 	let newDeliveryStatus: EmailDeliveryStatus;
 	switch (body.data.type) {
 		case "email.bounced":
@@ -152,34 +122,23 @@ const webhook: ServiceFn<
 			break;
 	}
 
-	const [transactionUpdate, emailUpdate] = await Promise.all([
-		context.db
-			.query("resend.webhook.transaction.update", (db) =>
-				db
-					.updateTable("lucid_email_transactions")
-					.set({
-						delivery_status: newDeliveryStatus,
-						updated_at: webhookTimestamp.toISOString(),
-					})
-					.where("id", "=", transaction.id),
-			)
-			.many(),
-		context.db
-			.query("resend.webhook.email.update", (db) =>
-				db
-					.updateTable("lucid_emails")
-					.set({
-						current_status: newDeliveryStatus,
-						updated_at: new Date().toISOString(),
-					})
-					.where("id", "=", transaction.email_id),
-			)
-			.many(),
-	]);
-	if (transactionUpdate.error) {
-		return { error: transactionUpdate.error, data: undefined };
+	const recordRes = await recordEmailDeliveryEvent(context, {
+		externalMessageId: body.data.data.email_id,
+		status: newDeliveryStatus,
+		occurredAt: new Date(body.data.created_at),
+	});
+	if (recordRes.error) return recordRes;
+	//* Resend retries failed webhooks, which covers events that arrive before the send stored its ID
+	if (recordRes.data === "not-found") {
+		return {
+			error: {
+				type: "basic",
+				status: 404,
+				message: copy("server:plugin.resend.transactions.not.found"),
+			},
+			data: undefined,
+		};
 	}
-	if (emailUpdate.error) return { error: emailUpdate.error, data: undefined };
 
 	return {
 		error: undefined,

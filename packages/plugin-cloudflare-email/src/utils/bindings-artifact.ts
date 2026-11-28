@@ -1,4 +1,5 @@
 import type { CloudflareBindingsArtifact } from "@lucidcms/cloudflare/types";
+import { EVENTS_CONSUMER } from "../constants.js";
 import type { PluginOptions } from "../types.js";
 
 export const createBindingsArtifact = (
@@ -13,6 +14,16 @@ export const createBindingsArtifact = (
 					allowedSenderAddresses: options.allowedSenderAddresses,
 				}),
 			},
+			...(options.events && {
+				consumers: {
+					[EVENTS_CONSUMER]: {
+						...(options.events !== true &&
+							options.events.queueName && {
+								queueName: options.events.queueName,
+							}),
+					},
+				},
+			}),
 		},
 	},
 });

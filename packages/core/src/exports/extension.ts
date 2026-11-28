@@ -15,6 +15,7 @@ export {
 } from "../libs/db/adapter-factory.js";
 export { codecs } from "../libs/db/client/index.js";
 export { EMAIL_PRIORITY_HEADERS } from "../libs/email/constants.js";
+export { default as parseEmailAddressList } from "../libs/email/parse-address-list.js";
 export { default as formatDocumentRoute } from "../libs/formatters/document-route.js";
 export { default as addContentSecurityPolicySources } from "../libs/http/utils/add-content-security-policy-sources.js";
 export {
@@ -44,6 +45,7 @@ export {
 export { default as pluginDirectory } from "../libs/plugins/plugin-directory.js";
 export { default as pluginPublicPath } from "../libs/plugins/plugin-public-path.js";
 export { resolveRelatedDocumentVersionType } from "../services/documents/helpers/resolve-relation-version-type.js";
+export { default as recordEmailDeliveryEvent } from "../services/email/record-delivery-event.js";
 export { default as getSiteUrl } from "../utils/helpers/get-site-url.js";
 export { default as getSiteUrls } from "../utils/helpers/get-site-urls.js";
 export { default as getUrlHosts } from "../utils/helpers/get-url-hosts.js";

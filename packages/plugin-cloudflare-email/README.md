@@ -42,10 +42,11 @@ The plugin adds a Send Email binding named `LUCID_EMAIL` to the Worker.
 
 ## Configuration
 
-| Property                 | Type       | Description                                                           |
-| ------------------------ | ---------- | --------------------------------------------------------------------- |
-| `binding`                | `string`   | The Send Email binding name. Defaults to `LUCID_EMAIL`                |
-| `allowedSenderAddresses` | `string[]` | Restricts the binding to these sender addresses, such as `email.from` |
+| Property                 | Type             | Description                                                            |
+| ------------------------ | ---------------- | ---------------------------------------------------------------------- |
+| `binding`                | `string`         | The Send Email binding name. Defaults to `LUCID_EMAIL`                 |
+| `allowedSenderAddresses` | `string[]`       | Restricts the binding to these sender addresses, such as `email.from`  |
+| `events`                 | `true \| object` | Records delivery events. Pass `{ queueName }` to name the events queue |
 
 ## Local development
 
@@ -57,4 +58,16 @@ The binding takes file contents rather than URLs, so the plugin downloads each a
 
 ## Delivery status
 
-Emails show as sent once Cloudflare accepts them. The plugin doesn't track later delivery, bounces or complaints yet.
+Emails show as sent once Cloudflare accepts them. Set `events: true` to also record when they're delivered, delayed, bounced, failed or marked as spam. Cloudflare publishes these events to a queue, which the plugin adds to the Worker as `<worker name>-lucid-email-events`. After deploying, subscribe the queue to your sending domain's events once:
+
+```bash
+npx wrangler queues subscription create <worker name>-lucid-email-events \
+  --source email.sending \
+  --events message.delivered,message.deferred,message.bounced,message.failed,message.rejected,message.complained \
+  --zone-id <zone id> \
+  --domain <sending domain>
+```
+
+This uses Wrangler, as the `cf` CLI can't subscribe to Email Sending events yet.
+
+Only the `to` addresses' events count, and bounce and failure reasons show with the send. Events that still match no send after Cloudflare's retries are dropped, and local development has no events.

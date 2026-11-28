@@ -29,6 +29,12 @@ export type CloudflareHostedLucid = Omit<HostedLucid, "createInvocation"> & {
 	withPlatform<Result>(platform: CloudflarePlatform, run: () => Result): Result;
 };
 
+/** Cloudflare queue batch fields used by the router. */
+export type QueueBatch = {
+	queue: string;
+	retryAll(): void;
+};
+
 /** Handles a Worker event, such as `queue`, with a Lucid invocation that lasts for the event. */
 export type CloudflareWorkerHandler<Event = unknown> = (props: {
 	event: Event;
@@ -64,6 +70,8 @@ export type CloudflareWorkerHandlerArtifact = RuntimeArtifactCustom<{
 	event: string;
 	/** Module whose default export is a `CloudflareWorkerHandler`. */
 	module: string;
+	/** Queue handler route. Use `jobs` for Lucid jobs or a name from `consumers`. */
+	queue?: string;
 }> & {
 	type: "cloudflare:worker-handler";
 };
@@ -134,6 +142,12 @@ export type CloudflareQueueBindingOptions = {
 	};
 };
 
+/** Options for a queue the Worker consumes without a producer binding. */
+export type CloudflareQueueConsumerOptions = Pick<
+	CloudflareQueueBindingOptions,
+	"queueName" | "consumer"
+>;
+
 export type CloudflareImagesBindingOptions = {
 	binding?: string;
 };
@@ -151,6 +165,8 @@ export type CloudflareBindingsOptions = {
 	queues?: true | string | CloudflareQueueBindingOptions;
 	images?: true | string | CloudflareImagesBindingOptions;
 	email?: true | string | CloudflareEmailBindingOptions;
+	/** Consumer-only queues. Queue names default to `<worker name>-<consumer name>`. */
+	consumers?: Record<string, CloudflareQueueConsumerOptions>;
 };
 
 export type CloudflareAdapterOptionsFactory = (
