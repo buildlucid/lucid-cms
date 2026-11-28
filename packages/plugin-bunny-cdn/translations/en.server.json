@@ -1,0 +1,3 @@
+{
+	"plugin.bunny.cdn.purge.failed": "Bunny didn't purge the pull zone, answering with status {{status}} {{statusText}}."
+}
