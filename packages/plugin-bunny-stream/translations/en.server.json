@@ -1,0 +1,7 @@
+{
+	"plugin.bunny.stream.api.failed": "Bunny Stream answered with status {{status}} {{statusText}}.",
+	"plugin.bunny.stream.video.unavailable": "This video has no file Lucid can read yet. Turn on MP4 fallback or original files for the library.",
+	"plugin.bunny.stream.webhook.invalid": "The webhook signature isn't valid.",
+	"plugin.bunny.stream.upload.unfinished": "The video hasn't finished uploading to Bunny Stream.",
+	"plugin.bunny.stream.upload.failed": "Bunny Stream couldn't take the video's upload. Try uploading it again."
+}
