@@ -90,6 +90,8 @@ export type AdapterKeys = {
 	mediaDelivery: string;
 	email: string;
 	database: string;
+	cdn: string | null;
+	captcha: string | null;
 };
 
 export type RuntimeSupport = {

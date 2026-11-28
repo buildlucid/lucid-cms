@@ -20,6 +20,7 @@
 	},
 	"dependencies": {
 		"@lucidcms/core": "*",
+		"@lucidcms/cloudflare-email": "*",
 		"@lucidcms/cloudflare-images": "*",
 		"@lucidcms/cloudflare-kv": "*",
 		"@lucidcms/cloudflare-queues": "*",

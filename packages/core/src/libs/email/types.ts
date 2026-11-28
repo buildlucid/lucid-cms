@@ -149,6 +149,7 @@ export type EmailAdapterSendParams = {
 	bcc?: string;
 	replyTo?: string;
 	priority: EmailPriority;
+	/** The reply address is passed separately as `replyTo`. */
 	headers?: EmailHeaders | null;
 	attachments?: EmailAttachment[];
 	data: Record<string, unknown>;

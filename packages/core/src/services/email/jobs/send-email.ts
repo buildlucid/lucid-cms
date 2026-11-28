@@ -129,6 +129,9 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 			data: null,
 		};
 	} else {
+		const { [constants.email.headers.replyTo]: replyTo, ...headers } =
+			emailRes.data.headers ?? {};
+
 		try {
 			result = await context.email.send(context, {
 				to: emailRes.data.to_address,
@@ -140,10 +143,9 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				html: htmlData ?? "",
 				cc: emailRes.data.cc ?? undefined,
 				bcc: emailRes.data.bcc ?? undefined,
-				replyTo:
-					emailRes.data.headers?.[constants.email.headers.replyTo] ?? undefined,
+				replyTo,
 				priority: emailRes.data.priority,
-				headers: emailRes.data.headers,
+				headers,
 				attachments: attachmentsRes.data,
 				data: sendData ?? {},
 				template: emailRes.data.template,

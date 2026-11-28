@@ -100,7 +100,8 @@ const createWorkerConfig = (props: {
 			(declared.type === "kv" ||
 				declared.type === "r2" ||
 				declared.type === "queue" ||
-				declared.type === "images")
+				declared.type === "images" ||
+				declared.type === "send-email")
 		) {
 			env[name] = { ...declared, dev: { ...declared.dev, remote: true } };
 		}
@@ -176,6 +177,16 @@ const createWorkerConfig = (props: {
 
 	if (bindings.images) {
 		addBinding(bindings.images.binding, { type: "images", ...dev });
+	}
+
+	if (bindings.email) {
+		addBinding(bindings.email.binding, {
+			type: "send-email",
+			...(bindings.email.allowedSenderAddresses && {
+				allowedSenderAddresses: bindings.email.allowedSenderAddresses,
+			}),
+			...dev,
+		});
 	}
 
 	const declaredFlags = [

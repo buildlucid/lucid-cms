@@ -261,6 +261,8 @@ const createLucidHost = async (
 			mediaDelivery: adapters.instances.mediaDelivery.key,
 			email: adapters.instances.email.key,
 			database: resolved.config.db.adapter,
+			cdn: adapters.instances.cdn?.key ?? null,
+			captcha: adapters.instances.captcha?.key ?? null,
 		},
 		adapters: adapters.instances,
 		translationStore,

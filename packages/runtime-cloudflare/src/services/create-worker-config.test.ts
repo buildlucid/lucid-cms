@@ -18,6 +18,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 				custom: {
 					bindings: {
 						queues: { queueName: "jobs", consumer: { maxBatchSize: 10 } },
+						email: { allowedSenderAddresses: ["hello@example.com"] },
 					},
 				},
 			},
@@ -42,6 +43,10 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 				exportName: "LucidAgentRuns",
 			},
 			LUCID_QUEUE: { type: "queue", name: "jobs" },
+			LUCID_EMAIL: {
+				type: "send-email",
+				allowedSenderAddresses: ["hello@example.com"],
+			},
 		},
 		exports: {
 			LucidAgentRuns: { type: "durable-object", storage: "sqlite" },
@@ -110,7 +115,7 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		options: { bindings: { kv: true, r2: true } },
+		options: { bindings: { kv: true, r2: true, email: true } },
 		artifacts: [],
 		secrets: [],
 		remote: true,
@@ -118,6 +123,7 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 			env: {
 				LUCID_KV: { type: "kv", id: "my-kv" },
 				LUCID_MEDIA_BUCKET: { type: "r2", name: "my-bucket" },
+				LUCID_EMAIL: { type: "send-email" },
 				OTHER_KV: { type: "kv", id: "other" },
 			},
 		},
@@ -132,6 +138,7 @@ test("connects the Worker's own declarations of Lucid's bindings for --remote", 
 			name: "my-bucket",
 			dev: { remote: true },
 		},
+		LUCID_EMAIL: { type: "send-email", dev: { remote: true } },
 	});
 });
 

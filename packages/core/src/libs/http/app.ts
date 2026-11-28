@@ -319,6 +319,8 @@ const createApp = async (props: {
 			mediaDelivery: props.adapters.mediaDelivery.key,
 			email: props.adapters.email.key,
 			database: props.config.db.adapter,
+			cdn: props.adapters.cdn?.key ?? null,
+			captcha: props.adapters.captcha?.key ?? null,
 		},
 		props.runtimeContext.support,
 	);

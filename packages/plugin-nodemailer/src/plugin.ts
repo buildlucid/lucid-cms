@@ -1,11 +1,7 @@
 import { copy, definePlugin } from "@lucidcms/core";
+import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance, LucidPlugin } from "@lucidcms/core/types";
-import {
-	PACKAGE_INFO,
-	PLUGIN_IDENTIFIER,
-	PLUGIN_KEY,
-	priorityHeaders,
-} from "./constants.js";
+import { PACKAGE_INFO, PLUGIN_IDENTIFIER, PLUGIN_KEY } from "./constants.js";
 import type { PluginOptions } from "./types/types.js";
 import isValidData from "./utils/is-valid-data.js";
 import { resolveNodemailerAttachments } from "./utils/remote-attachments.js";
@@ -74,7 +70,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 									replyTo: email.replyTo,
 									priority: email.priority,
 									headers: {
-										...priorityHeaders[email.priority],
+										...EMAIL_PRIORITY_HEADERS[email.priority],
 										...(email.headers || {}),
 									},
 									attachments: attachmentsRes.data,

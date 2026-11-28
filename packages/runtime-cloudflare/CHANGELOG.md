@@ -6,6 +6,7 @@
 
 - Plugins add Worker event handlers as modules with `cloudflare:worker-handler` artifacts.
 - Added the `cache` option, which serves public media from Workers Cache without running the Worker and purges it when media changes.
+- Added the `email` binding, which declares a Send Email binding for Cloudflare Email Service.
 
 ### Breaking Changes:
 

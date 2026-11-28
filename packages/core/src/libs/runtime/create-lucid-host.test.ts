@@ -159,6 +159,8 @@ describe("createLucidHost database ownership", () => {
 		expect(fixture.connect).not.toHaveBeenCalled();
 		expect(host.adapterKeys.database).toBe("test");
 		expect(Object.keys(host.adapterKeys).sort()).toEqual([
+			"captcha",
+			"cdn",
 			"database",
 			"email",
 			"kv",

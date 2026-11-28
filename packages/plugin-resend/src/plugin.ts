@@ -1,11 +1,11 @@
 import { copy, definePlugin } from "@lucidcms/core";
+import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance, LucidPlugin } from "@lucidcms/core/types";
 import {
 	PACKAGE_INFO,
 	PLUGIN_IDENTIFIER,
 	PLUGIN_KEY,
 	WEBHOOK_ENABLED,
-	priorityHeaders,
 } from "./constants.js";
 import routes from "./routes/index.js";
 import type { PluginOptions } from "./types/types.js";
@@ -50,7 +50,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 									...(email.replyTo && { reply_to: email.replyTo }),
 									...(email.text && { text: email.text }),
 									headers: {
-										...priorityHeaders[email.priority],
+										...EMAIL_PRIORITY_HEADERS[email.priority],
 										...(email.headers || {}),
 									},
 									attachments: email.attachments?.map((attachment) => ({

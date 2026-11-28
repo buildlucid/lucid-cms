@@ -93,6 +93,7 @@
 - Delivery adapters' `resolveVideo` now also runs for private videos. Those keep only sources named with `{ source }`, which `/cdn` serves through the new `redirect`.
 - Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached.
 - Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead.
+- Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header.
 
 ### Bug Fixes:
 

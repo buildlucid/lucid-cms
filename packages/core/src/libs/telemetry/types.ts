@@ -53,14 +53,15 @@ export type TelemetryEnvelope = {
 		is_ci: boolean;
 		adapters: {
 			database: FirstPartyRuntimeAdapterKey<"database"> | "custom";
-			media_storage?:
-				| FirstPartyRuntimeAdapterKey<"mediaStorage">
-				| "none"
-				| "custom";
+			media_storage?: Array<
+				FirstPartyRuntimeAdapterKey<"mediaStorage"> | "custom"
+			>;
 			media_delivery?: FirstPartyRuntimeAdapterKey<"mediaDelivery"> | "custom";
 			queue?: FirstPartyRuntimeAdapterKey<"queue"> | "custom";
 			kv?: FirstPartyRuntimeAdapterKey<"kv"> | "custom";
 			email?: FirstPartyRuntimeAdapterKey<"email"> | "custom";
+			cdn?: FirstPartyRuntimeAdapterKey<"cdn"> | "none" | "custom";
+			captcha?: FirstPartyRuntimeAdapterKey<"captcha"> | "none" | "custom";
 		};
 		features: {
 			localization: boolean;

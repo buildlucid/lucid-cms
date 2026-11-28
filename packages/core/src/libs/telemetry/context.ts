@@ -86,13 +86,12 @@ const getAdapters = (
 	),
 	...(adapterKeys
 		? {
-				media_storage:
-					adapterKeys.mediaStorage[0] === undefined
-						? ("none" as const)
-						: normalizeFirstPartyKey(
-								adapterKeys.mediaStorage[0],
-								firstPartyRuntimeAdapterKeys.mediaStorage,
-							),
+				media_storage: adapterKeys.mediaStorage.map((key) =>
+					normalizeFirstPartyKey(
+						key,
+						firstPartyRuntimeAdapterKeys.mediaStorage,
+					),
+				),
 				media_delivery: normalizeFirstPartyKey(
 					adapterKeys.mediaDelivery,
 					firstPartyRuntimeAdapterKeys.mediaDelivery,
@@ -109,6 +108,20 @@ const getAdapters = (
 					adapterKeys.email,
 					firstPartyRuntimeAdapterKeys.email,
 				),
+				cdn:
+					adapterKeys.cdn === null
+						? "none"
+						: normalizeFirstPartyKey(
+								adapterKeys.cdn,
+								firstPartyRuntimeAdapterKeys.cdn,
+							),
+				captcha:
+					adapterKeys.captcha === null
+						? "none"
+						: normalizeFirstPartyKey(
+								adapterKeys.captcha,
+								firstPartyRuntimeAdapterKeys.captcha,
+							),
 			}
 		: {}),
 });

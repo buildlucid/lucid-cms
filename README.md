@@ -64,6 +64,7 @@ AI features require a subscription with Lucid. This is planned to become publicl
 - [Google reCAPTCHA](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-google-recaptcha): protects login and other public forms with Google reCAPTCHA.
 - [Bunny Stream](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-bunny-stream): stores videos in Bunny Stream, which encodes them for streaming.
 - [Bunny CDN](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-bunny-cdn): serves public media through a Bunny pull zone.
+- [Cloudflare Email](https://github.com/buildlucid/lucid-cms/tree/master/packages/plugin-cloudflare-email): sends email through a Cloudflare Email Service binding in Workers.
 
 ## 🧩 Framework And Client Packages
 

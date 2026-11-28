@@ -138,11 +138,19 @@ export type CloudflareImagesBindingOptions = {
 	binding?: string;
 };
 
+export type CloudflareEmailBindingOptions = {
+	/** Send Email binding name. */
+	binding?: string;
+	/** Restricts the binding to these sender addresses. */
+	allowedSenderAddresses?: string[];
+};
+
 export type CloudflareBindingsOptions = {
 	kv?: true | string | CloudflareKVNamespaceBindingOptions;
 	r2?: true | string | CloudflareR2BucketBindingOptions;
 	queues?: true | string | CloudflareQueueBindingOptions;
 	images?: true | string | CloudflareImagesBindingOptions;
+	email?: true | string | CloudflareEmailBindingOptions;
 };
 
 export type CloudflareAdapterOptionsFactory = (

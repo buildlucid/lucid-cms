@@ -72,11 +72,13 @@ describe("telemetry context", () => {
 			},
 			adapterKeys: {
 				database: "sqlite",
-				mediaStorage: "private-media-storage-adapter",
+				mediaStorage: ["cloudflare-r2", "private-media-storage-adapter"],
 				mediaDelivery: "private-media-delivery-adapter",
 				queue: "worker",
 				kv: "redis",
-				email: "resend",
+				email: "cloudflare-email",
+				cdn: "bunny-cdn",
+				captcha: null,
 			},
 		});
 
@@ -86,11 +88,13 @@ describe("telemetry context", () => {
 		expect(context.is_ci).toBe(false);
 		expect(context.adapters).toEqual({
 			database: "sqlite",
-			media_storage: "custom",
+			media_storage: ["cloudflare-r2", "custom"],
 			media_delivery: "custom",
 			queue: "worker",
 			kv: "redis",
-			email: "resend",
+			email: "cloudflare-email",
+			cdn: "bunny-cdn",
+			captcha: "none",
 		});
 		expect(context.features).toEqual({
 			localization: true,

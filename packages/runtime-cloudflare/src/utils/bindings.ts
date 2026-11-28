@@ -1,4 +1,5 @@
 import {
+	DEFAULT_EMAIL_BINDING,
 	DEFAULT_IMAGES_BINDING,
 	DEFAULT_KV_BINDING,
 	DEFAULT_QUEUE_BINDING,
@@ -6,6 +7,7 @@ import {
 } from "../constants.js";
 import type {
 	CloudflareBindingsOptions,
+	CloudflareEmailBindingOptions,
 	CloudflareImagesBindingOptions,
 	CloudflareKVNamespaceBindingOptions,
 	CloudflareQueueBindingOptions,
@@ -23,7 +25,8 @@ const normalizeBinding = <
 		| CloudflareKVNamespaceBindingOptions
 		| CloudflareImagesBindingOptions
 		| CloudflareR2BucketBindingOptions
-		| CloudflareQueueBindingOptions,
+		| CloudflareQueueBindingOptions
+		| CloudflareEmailBindingOptions,
 >(
 	value: true | string | T | undefined,
 	defaultBinding: string,
@@ -64,6 +67,10 @@ export const normalizeCloudflareBindings = (
 		bindings?.images,
 		DEFAULT_IMAGES_BINDING,
 	),
+	email: normalizeBinding<CloudflareEmailBindingOptions>(
+		bindings?.email,
+		DEFAULT_EMAIL_BINDING,
+	),
 });
 
 const toObjectBinding = <T extends { binding?: string }>(
@@ -100,6 +107,7 @@ export const mergeCloudflareBindings = (
 		merged.r2 = mergeBinding(merged.r2, bindings?.r2);
 		merged.queues = mergeBinding(merged.queues, bindings?.queues);
 		merged.images = mergeBinding(merged.images, bindings?.images);
+		merged.email = mergeBinding(merged.email, bindings?.email);
 	}
 
 	return Object.values(merged).some((value) => value !== undefined)

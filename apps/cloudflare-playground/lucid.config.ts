@@ -1,4 +1,5 @@
 import { cloudflare } from "@lucidcms/cloudflare";
+import { cloudflareEmail } from "@lucidcms/cloudflare-email";
 import { cloudflareImages } from "@lucidcms/cloudflare-images";
 import { cloudflareKV } from "@lucidcms/cloudflare-kv";
 import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
@@ -37,6 +38,7 @@ export default defineConfig({
 					},
 				],
 			}),
+			cloudflareEmail(),
 			cloudflareImages(),
 			cloudflareKV(),
 			cloudflareQueues(),

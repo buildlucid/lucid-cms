@@ -166,7 +166,7 @@ Lucid's Worker entry runs Astro's Worker alongside Lucid's job scheduler and plu
 
 ## Bindings
 
-Cloudflare-aware Lucid packages can ask the runtime to generate their bindings. For example, `cloudflareKV()`, `cloudflareR2()`, `cloudflareQueues()`, and `cloudflareImages()` generate the matching KV, R2, Queue, and Images bindings with Lucid's convention names. Pass binding/resource details to the plugin or adapter that owns the feature:
+Cloudflare-aware Lucid packages can ask the runtime to generate their bindings. For example, `cloudflareKV()`, `cloudflareR2()`, `cloudflareQueues()`, `cloudflareImages()`, and `cloudflareEmail()` generate the matching KV, R2, Queue, Images, and Send Email bindings with Lucid's convention names. Pass binding/resource details to the plugin or adapter that owns the feature:
 
 ```typescript
 import { cloudflare } from "@lucidcms/cloudflare";
