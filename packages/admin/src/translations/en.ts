@@ -140,7 +140,6 @@ export default {
 	"common.document": "Document",
 	"common.select": "Select",
 	"common.close": "Close",
-	"common.section": "Section",
 	"common.details": "Details",
 	"common.options": "Options",
 	"common.scopes": "Scopes",

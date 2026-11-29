@@ -19,8 +19,8 @@
 - Added an `action` option to `toast`.
 - Added a `useSiteUrl` hook, which returns your website's address.
 - Added a `checkbox` item type to `ActionMenu`.
-- `Tabs` now scroll in one row, with fades and arrows, instead of wrapping when they don't fit.
-- Added a `variant="underline"` option to `Tabs.Root`, and arrow keys now move between its tabs.
+- `Tabs` and `Drawer.Tabs` now scroll in one row, with fades and arrows, instead of wrapping or switching to a select when they don't fit.
+- Added `variant="underline"` and an item `invalid` option to `Tabs.Root`, which now types `onChange` with its tab values, and arrow keys now move between its tabs.
 - `Alert` blocks are now tinted callouts with a plain icon, and its `pill` appearance is now `floating`.
 - Table rows are now 48px tall, so cells with two lines of text fit without growing the row.
 

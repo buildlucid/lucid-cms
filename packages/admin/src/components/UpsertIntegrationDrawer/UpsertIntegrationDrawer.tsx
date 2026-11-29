@@ -45,7 +45,9 @@ const UpsertIntegrationDrawer: Component<UpsertIntegrationPanelProps> = (
 		"never",
 	);
 	const [getScopes, setScopes] = createSignal<string[]>([]);
-	const [activeTab, setActiveTab] = createSignal("details");
+	const [activeTab, setActiveTab] = createSignal<"details" | "scopes">(
+		"details",
+	);
 
 	// ----------------------------------------
 	// Memos

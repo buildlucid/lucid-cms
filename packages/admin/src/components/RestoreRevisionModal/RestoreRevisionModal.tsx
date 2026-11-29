@@ -79,7 +79,7 @@ const RestoreRevisionModal: Component<{
 					<Tabs.Root
 						stretch={true}
 						value={mode()}
-						onChange={(value) => setMode(value as RestoreMode)}
+						onChange={setMode}
 						items={modes()}
 					/>
 				</Show>

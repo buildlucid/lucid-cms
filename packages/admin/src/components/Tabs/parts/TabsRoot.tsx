@@ -1,6 +1,5 @@
 import { A } from "@solidjs/router";
 import {
-	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
@@ -26,8 +25,8 @@ const SCROLL_FADE_WIDTH = 48;
 /** The thickness of the line under the current tab of an underline row. */
 const UNDERLINE_HEIGHT = 2;
 
-export interface TabsItem {
-	value: string;
+export interface TabsItem<TValue extends string = string> {
+	value: TValue;
 	label: JSXElement;
 	/** Renders the tab as a link. */
 	href?: string;
@@ -36,14 +35,17 @@ export interface TabsItem {
 	/** @default true */
 	show?: boolean;
 	disabled?: boolean;
+	/** Uses the danger style. */
+	invalid?: boolean;
 	class?: string;
 }
 
-export interface TabsRootProps {
-	items: TabsItem[];
+/** Infers tab values for `onChange` from `items` and `value`. */
+export interface TabsRootProps<TValue extends string = string> {
+	items: TabsItem<TValue>[];
 	/** Defaults to the first tab. */
-	value?: string;
-	onChange?: (_value: string) => void;
+	value?: TValue;
+	onChange?: (_value: NoInfer<TValue>) => void;
 	/**
 	 * `underline` suits tabs that section the content below them, as its labels line up with that
 	 * content. It always fills its row.
@@ -57,7 +59,9 @@ export interface TabsRootProps {
 }
 
 /** Tabs for switching between views. Arrow keys move between them. */
-export const TabsRoot: Component<TabsRootProps> = (props) => {
+export const TabsRoot = <TValue extends string>(
+	props: TabsRootProps<TValue>,
+): JSXElement => {
 	// ----------------------------------------
 	// State
 	const [indicatorStyle, setIndicatorStyle] = createSignal({
@@ -66,14 +70,14 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		x: 0,
 		y: 0,
 	});
-	const [hoveredKey, setHoveredKey] = createSignal<string>();
+	const [hoveredKey, setHoveredKey] = createSignal<TValue>();
 	const [isReady, setIsReady] = createSignal(false);
 	const [canScrollStart, setCanScrollStart] = createSignal(false);
 	const [canScrollEnd, setCanScrollEnd] = createSignal(false);
 
 	let containerRef!: HTMLDivElement;
 	let scrollerRef!: HTMLDivElement;
-	const itemRefs = new Map<string, HTMLElement>();
+	const itemRefs = new Map<TValue, HTMLElement>();
 	let indicatorFrame: number | undefined;
 	let indicatorRetryTimeouts: ReturnType<typeof setTimeout>[] = [];
 	let resizeObserver: ResizeObserver | undefined;
@@ -160,7 +164,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 			);
 		}
 	};
-	const setItemRef = (key: string, element: HTMLElement) => {
+	const setItemRef = (key: TValue, element: HTMLElement) => {
 		const previousElement = itemRefs.get(key);
 		if (previousElement && previousElement !== element) {
 			resizeObserver?.unobserve(previousElement);
@@ -172,7 +176,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 	// ----------------------------------------
 	// Functions
 	//* brings a tab out from under the fades, jumping rather than gliding on first paint
-	const scrollToItem = (key: string | undefined, instant = false) => {
+	const scrollToItem = (key: TValue | undefined, instant = false) => {
 		const item = key ? itemRefs.get(key) : undefined;
 		if (!item || scrollerRef.scrollWidth <= scrollerRef.clientWidth) return;
 
@@ -181,9 +185,12 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		const before = itemRect.left - (scrollerRect.left + SCROLL_FADE_WIDTH);
 		const after = itemRect.right - (scrollerRect.right - SCROLL_FADE_WIDTH);
 		const left = before < 0 ? before : Math.max(after, 0);
-		if (left === 0) return;
 
-		scrollerRef.scrollBy({ left, behavior: instant ? "instant" : undefined });
+		//* An absolute target replaces an in-progress scroll, even with zero offset.
+		scrollerRef.scrollTo({
+			left: scrollerRef.scrollLeft + left,
+			behavior: instant ? "instant" : undefined,
+		});
 	};
 	const isRtl = () => getComputedStyle(scrollerRef).direction === "rtl";
 	const scrollPage = (edge: "start" | "end") => {
@@ -193,9 +200,10 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 			left: towardsStart !== isRtl() ? -distance : distance,
 		});
 	};
-	const handleEnter = (key: string) => {
+	const handleEnter = (key: TValue) => {
 		if (underline()) return;
-		setHoveredKey(key);
+		//* Wrap the value to satisfy Solid's generic setter overload.
+		setHoveredKey(() => key);
 		scheduleIndicatorUpdate(key);
 	};
 	const handleLeave = () => {
@@ -204,7 +212,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 		scheduleIndicatorUpdate(activeKey());
 	};
 	//* arrow keys select the next tab, wrapping round, as tabs do
-	const moveFocus = (event: KeyboardEvent, value: string) => {
+	const moveFocus = (event: KeyboardEvent, value: TValue) => {
 		const enabled = items().filter((item) => !item.disabled);
 		const index = enabled.findIndex((item) => item.value === value);
 		const count = enabled.length;
@@ -223,9 +231,10 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 
 		event.preventDefault();
 		handleSelect(item);
-		itemRefs.get(item.value)?.focus();
+		//* Keep focus from interrupting the tab's scroll.
+		itemRefs.get(item.value)?.focus({ preventScroll: true });
 	};
-	const handleSelect = (item: TabsItem) => {
+	const handleSelect = (item: TabsItem<TValue>) => {
 		if (item.disabled) return;
 		props.onChange?.(item.value);
 		item.onClick?.();
@@ -302,6 +311,7 @@ export const TabsRoot: Component<TabsRootProps> = (props) => {
 									variant(),
 									stretch(),
 									targetKey() === item.value,
+									item.invalid === true,
 									item.class,
 								);
 

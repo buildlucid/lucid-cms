@@ -1,5 +1,4 @@
 import type { FieldError } from "@types";
-import classNames from "classnames";
 import { type Component, createMemo } from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
 import Tabs, { type TabsItem } from "@/components/Tabs/Tabs";
@@ -49,10 +48,7 @@ export const TabField: Component<{
 						<FieldErrorBadge count={errorCount} compact />
 					</>
 				),
-				class: classNames({
-					"text-danger-low-foreground! focus-visible:outline-danger!":
-						errorCount > 0,
-				}),
+				invalid: errorCount > 0,
 			};
 		}),
 	);

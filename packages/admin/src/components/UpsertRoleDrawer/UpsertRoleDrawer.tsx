@@ -37,7 +37,9 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 	const [name, setName] = createSignal("");
 	const [description, setDescription] = createSignal("");
 	const [requireTwoFactor, setRequireTwoFactor] = createSignal(false);
-	const [activeTab, setActiveTab] = createSignal("details");
+	const [activeTab, setActiveTab] = createSignal<"details" | "permissions">(
+		"details",
+	);
 
 	// ---------------------------------
 	// Query

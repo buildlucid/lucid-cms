@@ -62,6 +62,7 @@ export const tabsItemClasses = (
 	variant: TabsVariant,
 	stretch: boolean,
 	active: boolean,
+	invalid: boolean,
 	custom?: string,
 ) =>
 	classNames(
@@ -69,8 +70,9 @@ export const tabsItemClasses = (
 		variant === "underline" ? "h-9" : "h-8 rounded-sm px-3",
 		{
 			"w-full justify-center": stretch,
-			"text-title": active,
-			"text-body hover:text-title": !active,
+			"text-danger-low-foreground focus-visible:outline-danger!": invalid,
+			"text-title": active && !invalid,
+			"text-body hover:text-title": !active && !invalid,
 		},
 		custom,
 	);

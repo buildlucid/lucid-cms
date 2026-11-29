@@ -156,7 +156,7 @@ const ReauthenticateModal: Component = () => {
 					<Tabs.Root
 						stretch={true}
 						value={method()}
-						onChange={(value) => setChosenMethod(value as Method)}
+						onChange={setChosenMethod}
 						items={tabs()}
 					/>
 				</Show>

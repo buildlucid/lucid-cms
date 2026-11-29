@@ -70,7 +70,9 @@ const UpsertAgentRoutineDrawer: Component<{
 	const [toolSettings, setToolSettings] = createSignal<
 		AgentRoutine["toolSettings"]
 	>({});
-	const [activeTab, setActiveTab] = createSignal("task");
+	const [activeTab, setActiveTab] = createSignal<
+		"task" | "triggers" | "confirmations" | "options"
+	>("task");
 
 	// ----------------------------------------
 	// Queries & Mutations

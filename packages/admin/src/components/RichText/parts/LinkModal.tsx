@@ -78,16 +78,18 @@ const LinkModal: Component<{
 	const internalEnabled = createMemo(
 		() => internalLinkCollectionKeys().length > 0,
 	);
-	const linkKindTabs = createMemo<TabsItem[]>(() => [
-		{
-			value: "external",
-			label: T()("editor.rich.text.link.external"),
-		},
-		{
-			value: "document",
-			label: T()("editor.rich.text.link.document"),
-		},
-	]);
+	const linkKindTabs = createMemo<TabsItem<RichTextLinkUpdate["kind"]>[]>(
+		() => [
+			{
+				value: "external",
+				label: T()("editor.rich.text.link.external"),
+			},
+			{
+				value: "document",
+				label: T()("editor.rich.text.link.document"),
+			},
+		],
+	);
 	const selectedDocumentLabel = createMemo(() => {
 		const document = documentRef();
 		if (!document) return "";
@@ -200,10 +202,7 @@ const LinkModal: Component<{
 						<Tabs.Root
 							items={linkKindTabs()}
 							value={kind()}
-							onChange={(value) => {
-								if (value === "external" || value === "document")
-									changeKind(value);
-							}}
+							onChange={changeKind}
 							stretch={true}
 							class="mb-4"
 						/>

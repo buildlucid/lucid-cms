@@ -122,7 +122,7 @@ const DocumentUnpublishModal: Component<{
 					<Tabs.Root
 						stretch={true}
 						value={mode()}
-						onChange={(value) => setMode(value as UnpublishMode)}
+						onChange={setMode}
 						items={modes()}
 					/>
 				</Show>

@@ -132,7 +132,7 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 					<Tabs.Root
 						stretch={true}
 						value={mode()}
-						onChange={(value) => setMode(value as DeleteMode)}
+						onChange={setMode}
 						items={modes()}
 					/>
 				</Show>

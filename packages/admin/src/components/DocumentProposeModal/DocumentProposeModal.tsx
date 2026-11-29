@@ -108,7 +108,7 @@ const DocumentProposeModal: Component<{
 					<Tabs.Root
 						stretch={true}
 						value={mode()}
-						onChange={(value) => setMode(value as ProposeMode)}
+						onChange={setMode}
 						items={modes()}
 					/>
 				</Show>

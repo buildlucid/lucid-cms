@@ -190,7 +190,7 @@ const DocumentPublishModal: Component<{
 					<Tabs.Root
 						stretch={true}
 						value={mode()}
-						onChange={(value) => setMode(value as RequestMode)}
+						onChange={setMode}
 						items={modes().map((option) => ({
 							value: option.value,
 							label: option.label,
