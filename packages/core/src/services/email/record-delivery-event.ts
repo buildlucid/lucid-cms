@@ -1,6 +1,7 @@
-import parseAddressList from "../../libs/email/parse-address-list.js";
+import summarizeDeliveryStatus from "../../libs/email/summarize-delivery-status.js";
 import type { EmailDeliveryStatus } from "../../libs/email/types.js";
 import {
+	EmailRecipientsRepository,
 	EmailsRepository,
 	EmailTransactionsRepository,
 } from "../../libs/repositories/index.js";
@@ -8,21 +9,22 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import isNewestSend from "./helpers/is-newest-send.js";
 
-/** Matches delivery events by message ID and skips stale events or mismatched recipients. */
+/** Applies newer events to named recipients when the message ID matches the latest send. */
 const recordDeliveryEvent: ServiceFn<
 	[
 		{
 			externalMessageId: string;
+			recipients: string[];
 			status: EmailDeliveryStatus;
 			occurredAt: Date;
-			recipient?: string;
-			/** Provider reason shown with the send, such as a bounce response. */
+			/** Provider reason shown with the recipient, such as a bounce response. */
 			message?: string | null;
 		},
 	],
-	"updated" | "stale" | "not-found" | "other-recipient"
+	"updated" | "stale" | "not-found"
 > = async (context, data) => {
-	const Emails = new EmailsRepository(context.db);
+	if (data.recipients.length === 0) return { error: undefined, data: "stale" };
+
 	const EmailTransactions = new EmailTransactionsRepository(context.db);
 
 	const transactionRes = await EmailTransactions.selectSingle({
@@ -41,28 +43,11 @@ const recordDeliveryEvent: ServiceFn<
 	//* an event can arrive before the send has stored its message ID
 	if (!transaction) return { error: undefined, data: "not-found" };
 
-	if (data.recipient !== undefined) {
-		const emailRes = await Emails.selectSingle({
-			select: ["to_address"],
-			where: [{ key: "id", operator: "=", value: transaction.email_id }],
-		});
-		if (emailRes.error) return emailRes;
-
-		const recipient = data.recipient.toLowerCase();
-		const isRecipient = parseAddressList(emailRes.data?.to_address ?? "").some(
-			(address) =>
-				(typeof address === "string"
-					? address
-					: address.email
-				).toLowerCase() === recipient,
-		);
-		if (!isRecipient) return { error: undefined, data: "other-recipient" };
-	}
-
 	return withTransaction(
 		context,
 		async (context) => {
 			const Emails = new EmailsRepository(context.db);
+			const EmailRecipients = new EmailRecipientsRepository(context.db);
 			const EmailTransactions = new EmailTransactionsRepository(context.db);
 
 			const newestRes = await isNewestSend(context, {
@@ -71,25 +56,55 @@ const recordDeliveryEvent: ServiceFn<
 			});
 			if (newestRes.error) return newestRes;
 
-			const recordRes = await EmailTransactions.recordEvent({
-				id: transaction.id,
-				externalMessageId: data.externalMessageId,
+			//* Recheck the message ID under the email lock because a retry can replace it.
+			const currentRes = await EmailTransactions.selectSingle({
+				select: ["id"],
+				where: [
+					{ key: "id", operator: "=", value: transaction.id },
+					{
+						key: "external_message_id",
+						operator: "=",
+						value: data.externalMessageId,
+					},
+				],
+			});
+			if (currentRes.error) return currentRes;
+			if (!newestRes.data || !currentRes.data) {
+				return { error: undefined, data: "stale" };
+			}
+
+			const recordRes = await EmailRecipients.recordEvent({
+				emailId: transaction.email_id,
+				addresses: data.recipients,
 				status: data.status,
 				message: data.message,
 				occurredAt: data.occurredAt.toISOString(),
 			});
 			if (recordRes.error) return recordRes;
 			if (!recordRes.data) return { error: undefined, data: "stale" };
-			if (!newestRes.data) return { error: undefined, data: "updated" };
 
-			const emailUpdateRes = await Emails.updateSingle({
-				where: [{ key: "id", operator: "=", value: transaction.email_id }],
-				data: {
-					current_status: data.status,
-					updated_at: new Date().toISOString(),
-				},
+			const toRes = await EmailRecipients.selectMultiple({
+				select: ["delivery_status"],
+				where: [
+					{ key: "email_id", operator: "=", value: transaction.email_id },
+					{ key: "kind", operator: "=", value: "to" },
+				],
 			});
-			if (emailUpdateRes.error) return emailUpdateRes;
+			if (toRes.error) return toRes;
+
+			const status = summarizeDeliveryStatus(
+				toRes.data?.map((recipient) => recipient.delivery_status) ?? [],
+			);
+			if (status) {
+				const emailUpdateRes = await Emails.updateSingle({
+					where: [{ key: "id", operator: "=", value: transaction.email_id }],
+					data: {
+						current_status: status,
+						updated_at: new Date().toISOString(),
+					},
+				});
+				if (emailUpdateRes.error) return emailUpdateRes;
+			}
 
 			return { error: undefined, data: "updated" };
 		},

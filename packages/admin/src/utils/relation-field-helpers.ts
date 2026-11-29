@@ -20,9 +20,9 @@ export const emailResponseToRef = (email: Email): EmailRef => ({
 	subject: email.mailDetails.subject,
 	template: email.mailDetails.template,
 	from: email.mailDetails.from,
-	to: email.mailDetails.to,
-	cc: email.mailDetails.cc,
-	bcc: email.mailDetails.bcc,
+	to: email.mailDetails.to.map(({ address, name }) => ({ address, name })),
+	cc: email.mailDetails.cc.map(({ address, name }) => ({ address, name })),
+	bcc: email.mailDetails.bcc.map(({ address, name }) => ({ address, name })),
 	currentStatus: email.currentStatus,
 	createdAt: email.createdAt,
 });

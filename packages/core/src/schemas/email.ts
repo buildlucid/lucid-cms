@@ -25,6 +25,31 @@ export const emailPrioritySchema = z.union([
 	z.literal("high"),
 ]);
 
+export const emailRecipientKindSchema = z.union([
+	z.literal("to"),
+	z.literal("cc"),
+	z.literal("bcc"),
+]);
+
+const emailRecipientResponseSchema = z.object({
+	address: z.string().meta({
+		description: "The recipient's email address",
+		example: "user@example.com",
+	}),
+	name: z.string().nullable().meta({
+		description: "The recipient's display name",
+		example: "Ada Lovelace",
+	}),
+	deliveryStatus: emailDeliveryStatusSchema.meta({
+		description: "The delivery status for this recipient",
+		example: "delivered",
+	}),
+	message: z.string().nullable().meta({
+		description: "The provider's reason for the status, such as a bounce",
+		example: "550 5.1.1 User unknown",
+	}),
+});
+
 const emailResponseSchema = z.object({
 	id: z.number().meta({
 		description: "The email ID",
@@ -41,21 +66,18 @@ const emailResponseSchema = z.object({
 				example: "Admin",
 			}),
 		}),
-		to: z.string().meta({
-			description: "The recipient's email address",
-			example: "user@example.com",
+		to: z.array(emailRecipientResponseSchema).meta({
+			description: "The recipients",
 		}),
 		subject: z.string().meta({
 			description: "The email subject line",
 			example: "Welcome to Lucid CMS",
 		}),
-		cc: z.string().nullable().meta({
-			description: "Carbon copy recipients (comma-separated)",
-			example: "manager@example.com,team@example.com",
+		cc: z.array(emailRecipientResponseSchema).meta({
+			description: "The carbon copy recipients",
 		}),
-		bcc: z.string().nullable().meta({
-			description: "Blind carbon copy recipients (comma-separated)",
-			example: "logs@example.com",
+		bcc: z.array(emailRecipientResponseSchema).meta({
+			description: "The blind carbon copy recipients",
 		}),
 		template: z.string().meta({
 			description:
@@ -158,7 +180,7 @@ export const controllerSchemas = {
 					"filter[fromAddress]": queryString.schema.filter(false, {
 						example: "noreply@lucidcms.io",
 					}),
-					"filter[toAddress]": queryString.schema.filter(false, {
+					"filter[recipient]": queryString.schema.filter(false, {
 						example: "admin@lucidcms.io",
 					}),
 					"filter[subject]": queryString.schema.filter(false, {
@@ -202,7 +224,7 @@ export const controllerSchemas = {
 				filter: z
 					.strictObject({
 						fromAddress: queryFormatted.schema.filters.single.optional(),
-						toAddress: queryFormatted.schema.filters.single.optional(),
+						recipient: queryFormatted.schema.filters.single.optional(),
 						subject: queryFormatted.schema.filters.single.optional(),
 						currentStatus: queryFormatted.schema.filters.union.optional(),
 						type: queryFormatted.schema.filters.union.optional(), // internal | external

@@ -1,4 +1,7 @@
-import type { LucidEmails } from "../../db/tables/index.js";
+import type {
+	LucidEmailRecipients,
+	LucidEmails,
+} from "../../db/tables/index.js";
 import type { Select } from "../../db/types.js";
 import type { RefResourceTargets } from "../types.js";
 
@@ -8,14 +11,16 @@ export type EmailRefData = Array<
 		| "id"
 		| "from_address"
 		| "from_name"
-		| "to_address"
-		| "cc"
-		| "bcc"
 		| "subject"
 		| "template"
 		| "current_status"
 		| "created_at"
-	>
+	> & {
+		recipients: Pick<
+			Select<LucidEmailRecipients>,
+			"kind" | "address" | "name"
+		>[];
+	}
 >;
 
 export type EmailRefResolveInput = {

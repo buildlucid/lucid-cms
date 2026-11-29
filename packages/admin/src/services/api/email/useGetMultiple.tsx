@@ -9,7 +9,7 @@ import serviceHelpers from "@/utils/service-helpers";
 interface QueryParams {
 	queryString?: Accessor<string>;
 	filters?: {
-		toAddress?: Accessor<number>;
+		recipient?: Accessor<string>;
 		subject?: Accessor<string>;
 		currentStatus?: Accessor<string[]>;
 		type?: Accessor<string[]>;

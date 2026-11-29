@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import cloudflareEmailAdapter from "./adapter.js";
 
 const email: EmailAdapterSendParams = {
-	to: "user@example.com",
+	to: [{ email: "user@example.com" }],
 	from: { name: "Sender", email: "sender@example.com" },
 	subject: "Welcome",
 	html: "<p>Welcome</p>",
@@ -32,8 +32,11 @@ describe("Cloudflare email adapter", () => {
 			{
 				...email,
 				text: "Welcome",
-				cc: "one@example.com, two@example.com",
-				bcc: "three@example.com",
+				cc: [
+					{ email: "one@example.com", name: "One" },
+					{ email: "two@example.com" },
+				],
+				bcc: [{ email: "three@example.com" }],
 				replyTo: "reply@example.com",
 				priority: "high",
 				headers: { "X-Campaign": "welcome" },
@@ -46,7 +49,7 @@ describe("Cloudflare email adapter", () => {
 			subject: "Welcome",
 			html: "<p>Welcome</p>",
 			text: "Welcome",
-			cc: ["one@example.com", "two@example.com"],
+			cc: [{ email: "one@example.com", name: "One" }, "two@example.com"],
 			bcc: ["three@example.com"],
 			replyTo: "reply@example.com",
 			headers: {
@@ -90,21 +93,6 @@ describe("Cloudflare email adapter", () => {
 				data: { binding: "LUCID_EMAIL" },
 			}),
 		});
-	});
-
-	test("fails rather than drop reply-to addresses past the first", async () => {
-		const send = vi.fn();
-		const adapter = cloudflareEmailAdapter({});
-
-		const result = await adapter.send(
-			createContext({ env: { LUCID_EMAIL: { send } } }),
-			{ ...email, replyTo: "one@example.com, two@example.com" },
-		);
-
-		expect(result.message).toEqual(
-			copy("server:plugin.cloudflare.email.reply.to.multiple"),
-		);
-		expect(send).not.toHaveBeenCalled();
 	});
 
 	test("explains Cloudflare's daily limit and passes on other errors", async () => {

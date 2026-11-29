@@ -30,7 +30,7 @@ export const inputSchema = z.object({
 		.pipe(querySchema)
 		.meta({
 			description:
-				"All query fields are optional. Use {} for the newest emails first. filter is a list of conditions combined with AND: include only the conditions you need, eg. {filter:[{key:'currentStatus',value:['failed','bounced']}]} for delivery problems, {filter:[{key:'toAddress',value:'ada@example.com'}]} for one recipient or {filter:[{key:'template',value:'user-invite'}]} for one template. perPage max 50.",
+				"All query fields are optional. Use {} for the newest emails first. filter is a list of conditions combined with AND: include only the conditions you need, eg. {filter:[{key:'currentStatus',value:['failed','bounced']}]} for delivery problems, {filter:[{key:'recipient',value:'ada@example.com'}]} for one recipient on any line or {filter:[{key:'template',value:'user-invite'}]} for one template. perPage max 50.",
 		}),
 });
 

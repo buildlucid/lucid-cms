@@ -2,7 +2,6 @@
 	"plugin.cloudflare.email.send.success": "The email was successfully sent.",
 	"plugin.cloudflare.email.send.failed": "The email failed to send.",
 	"plugin.cloudflare.email.send.daily.limit": "This Cloudflare account reached its daily sending limit. Cloudflare raises the limit over time, or you can request an increase.",
-	"plugin.cloudflare.email.reply.to.multiple": "Cloudflare Email Service takes a single reply-to address.",
 	"plugin.cloudflare.email.binding.missing": "Cloudflare Send Email binding {{binding}} was not found in the runtime environment.",
 	"plugin.cloudflare.email.attachments.error.name": "Email Attachment Error",
 	"plugin.cloudflare.email.attachments.fetch.failed": "Attachment URL could not be fetched.",

@@ -149,11 +149,10 @@ const ViewEmailTransactionsPanelContent: Component<
 							key: "deliveryStatus",
 							type: "select",
 							options: [
+								{ label: T()("common.status.scheduled"), value: "scheduled" },
 								{ label: T()("common.status.sent"), value: "sent" },
 								{ label: T()("common.status.delivered"), value: "delivered" },
 								{ label: T()("common.status.failed"), value: "failed" },
-								{ label: T()("common.status.delayed"), value: "delayed" },
-								{ label: T()("common.status.bounced"), value: "bounced" },
 							],
 						},
 						{

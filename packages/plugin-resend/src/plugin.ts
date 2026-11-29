@@ -42,11 +42,16 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 
 								const emailPayload = {
 									from: `${email.from.name} <${email.from.email}>`,
-									to: email.to,
+									//* Resend documents display names only for `from`, so recipients go as bare addresses
+									to: email.to.map((recipient) => recipient.email),
 									subject: email.subject,
 									html: email.html,
-									...(email.cc && { cc: email.cc }),
-									...(email.bcc && { bcc: email.bcc }),
+									...(email.cc && {
+										cc: email.cc.map((recipient) => recipient.email),
+									}),
+									...(email.bcc && {
+										bcc: email.bcc.map((recipient) => recipient.email),
+									}),
 									...(email.replyTo && { reply_to: email.replyTo }),
 									...(email.text && { text: email.text }),
 									headers: {

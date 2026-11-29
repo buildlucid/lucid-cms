@@ -27,7 +27,7 @@ test("reads events as Lucid statuses, keeping the reason for failures", () => {
 		externalMessageId: "0101018f7d0c4d9a-msg-deadbeef",
 		status: "bounced",
 		occurredAt: new Date("2026-06-01T02:48:57.132Z"),
-		recipient: "user@example.net",
+		recipients: ["user@example.net"],
 		message: "550 No such user",
 	});
 	expect(

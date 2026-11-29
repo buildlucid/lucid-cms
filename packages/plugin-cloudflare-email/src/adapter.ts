@@ -1,14 +1,12 @@
 import { copy } from "@lucidcms/core";
-import {
-	EMAIL_PRIORITY_HEADERS,
-	parseEmailAddressList,
-} from "@lucidcms/core/extension";
+import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance } from "@lucidcms/core/types";
 import { ADAPTER_KEY, DEFAULT_EMAIL_BINDING } from "./constants.js";
 import type { PluginOptions } from "./types.js";
 import fetchAttachments from "./utils/fetch-attachments.js";
 import normalizeMessageId from "./utils/normalize-message-id.js";
 import { resolveBinding } from "./utils/resolve-binding.js";
+import toBindingAddress from "./utils/to-binding-address.js";
 
 /** Sends email through a Cloudflare Send Email binding. */
 const cloudflareEmailAdapter = (
@@ -38,16 +36,6 @@ const cloudflareEmailAdapter = (
 			};
 		}
 
-		//* The binding accepts a single reply-to address.
-		const replyTo = email.replyTo ? parseEmailAddressList(email.replyTo) : [];
-		if (replyTo.length > 1) {
-			return {
-				success: false,
-				deliveryStatus: "failed",
-				message: copy("server:plugin.cloudflare.email.reply.to.multiple"),
-			};
-		}
-
 		const attachmentsRes = await fetchAttachments(email.attachments);
 		if (attachmentsRes.error) {
 			return {
@@ -62,13 +50,13 @@ const cloudflareEmailAdapter = (
 		try {
 			const result = await binding.send({
 				from: email.from,
-				to: parseEmailAddressList(email.to),
+				to: email.to.map(toBindingAddress),
 				subject: email.subject,
 				html: email.html,
 				...(email.text && { text: email.text }),
-				...(email.cc && { cc: parseEmailAddressList(email.cc) }),
-				...(email.bcc && { bcc: parseEmailAddressList(email.bcc) }),
-				...(replyTo[0] && { replyTo: replyTo[0] }),
+				...(email.cc && { cc: email.cc.map(toBindingAddress) }),
+				...(email.bcc && { bcc: email.bcc.map(toBindingAddress) }),
+				...(email.replyTo && { replyTo: email.replyTo }),
 				headers: {
 					...EMAIL_PRIORITY_HEADERS[email.priority],
 					...email.headers,

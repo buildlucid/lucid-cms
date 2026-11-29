@@ -20,7 +20,11 @@ import api from "@/services/api";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
-import { buildSafeEmailHtml, emailStatusPills } from "@/utils/emails";
+import {
+	buildSafeEmailHtml,
+	emailStatusPills,
+	formatEmailRecipients,
+} from "@/utils/emails";
 
 /** Emails are designed around this width, so narrower cards scale the render down rather than reflowing it. */
 const EMAIL_LAYOUT_WIDTH = 600;
@@ -109,9 +113,9 @@ export const EmailPreviewCard: Component<{
 									&lt;{props.email.from.address}&gt;
 								</span>
 							</p>
-							<Show when={props.email.to}>
+							<Show when={props.email.to?.length}>
 								<p class="text-xs text-muted truncate">
-									{T()("common.to")}: {props.email.to}
+									{T()("common.to")}: {formatEmailRecipients(props.email.to)}
 								</p>
 							</Show>
 						</div>

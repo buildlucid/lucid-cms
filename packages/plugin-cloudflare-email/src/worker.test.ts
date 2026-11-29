@@ -36,7 +36,7 @@ test("acknowledges recorded events and retries ones whose send isn't stored yet"
 	record
 		.mockResolvedValueOnce({ error: undefined, data: "updated" })
 		.mockResolvedValueOnce({ error: undefined, data: "not-found" })
-		.mockResolvedValueOnce({ error: undefined, data: "other-recipient" });
+		.mockResolvedValueOnce({ error: undefined, data: "stale" });
 	const messages = [
 		createMessage(event),
 		createMessage(event),

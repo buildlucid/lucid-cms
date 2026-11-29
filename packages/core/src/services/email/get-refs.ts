@@ -20,31 +20,8 @@ const getEmailRefs: ServiceFn<
 	if (ids.length === 0) return { data: [], error: undefined };
 
 	const Emails = new EmailsRepository(context.db);
-	const emailsRes = await Emails.selectMultiple({
-		select: [
-			"id",
-			"from_address",
-			"from_name",
-			"to_address",
-			"cc",
-			"bcc",
-			"subject",
-			"template",
-			"current_status",
-			"created_at",
-		],
-		where: [
-			{
-				key: "id",
-				operator: "in",
-				value: ids,
-			},
-			{
-				key: "is_system",
-				operator: "=",
-				value: context.config.db.getDefault("boolean", "false"),
-			},
-		],
+	const emailsRes = await Emails.selectMultipleByIds({
+		ids,
 		validation: {
 			enabled: true,
 		},

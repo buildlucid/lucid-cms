@@ -1,5 +1,6 @@
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
-import { createTranslationStore } from "../../../libs/i18n/index.js";
+import type { EmailRecipientKind } from "../../../libs/email/types.js";
+import { copy, createTranslationStore } from "../../../libs/i18n/index.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import createServiceContext from "../../../utils/services/create-service-context.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
@@ -10,39 +11,59 @@ import { sendEmailJob } from "./send-email.js";
 const fixture = getTestConfig();
 
 let context: ServiceContext;
+/** Sends through an adapter that refuses Bob and Carol and sends to everyone else. */
+let refusingContext: ServiceContext;
 
 beforeAll(async () => {
 	const config = await fixture.getConfig();
+	const database = await fixture.getDatabase();
+	const translationStore = createTranslationStore({
+		defaultLocale: "en",
+		bundles: { en: { admin: {}, server: {} } },
+	});
+	//* the worker renders the template before it sends, so give it one
+	const email = {
+		...config.email,
+		templates: { "system-alert": "<p>{{name}}</p>" },
+	};
 	context = createServiceContext({
-		//* the worker renders the template before it sends, so give it one
-		config: {
-			...config,
-			email: {
-				...config.email,
-				templates: { "system-alert": "<p>{{name}}</p>" },
-			},
+		config: { ...config, email },
+		database,
+		translationStore,
+	});
+	refusingContext = createServiceContext({
+		config: { ...config, email: { ...email, simulate: false } },
+		database,
+		translationStore,
+		email: {
+			type: "email-adapter",
+			key: "refusing",
+			send: async () => ({
+				success: true,
+				deliveryStatus: "sent",
+				message: copy.literal("Sent"),
+				rejectedRecipients: [
+					{ email: "Bob@example.test", message: "550 No such user" },
+					{ email: "carol@example.test", message: null },
+				],
+			}),
 		},
-		database: await fixture.getDatabase(),
-		translationStore: createTranslationStore({
-			defaultLocale: "en",
-			bundles: { en: { admin: {}, server: {} } },
-		}),
 	});
 	await fixture.migrate();
 	expect((await syncLocales(context)).error).toBeUndefined();
 });
 afterAll(() => fixture.destroy());
 
-const createSystemEmail = (props: {
+const createSystemEmail = async (props: {
 	status: "scheduled" | "delivered";
 	attempts: number;
-}) =>
-	context.db.kysely
+	recipients?: Array<{ kind: EmailRecipientKind; address: string }>;
+}) => {
+	const email = await context.db.kysely
 		.insertInto("lucid_emails")
 		.values({
 			from_address: "noreply@example.test",
 			from_name: "Lucid",
-			to_address: "ops@example.test",
 			subject: "Storage is nearly full",
 			template: "system-alert",
 			priority: "normal",
@@ -57,22 +78,69 @@ const createSystemEmail = (props: {
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
+	await context.db.kysely
+		.insertInto("lucid_email_recipients")
+		.values(
+			(props.recipients ?? [{ kind: "to", address: "ops@example.test" }]).map(
+				(recipient) => ({
+					email_id: email.id,
+					kind: recipient.kind,
+					address: recipient.address,
+					name: null,
+					delivery_status: props.status,
+					message: null,
+				}),
+			),
+		)
+		.execute();
 
-test("delivers system emails, which are hidden from people but not from the worker", async () => {
-	const email = await createSystemEmail({ status: "scheduled", attempts: 0 });
-	const transaction = await context.db.kysely
+	return email;
+};
+
+/** Stores a send of the email, scheduled unless an outcome is given. */
+const createSend = (
+	emailId: number,
+	outcome: {
+		delivery_status: "scheduled" | "sent";
+		external_message_id: string | null;
+	} = {
+		delivery_status: "scheduled",
+		external_message_id: null,
+	},
+) =>
+	context.db.kysely
 		.insertInto("lucid_email_transactions")
 		.values({
-			email_id: email.id,
-			delivery_status: "scheduled",
+			email_id: emailId,
 			message: null,
 			strategy_identifier: context.email.key,
 			strategy_data: null,
-			external_message_id: null,
 			simulate: 1,
+			...outcome,
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
+
+/** Returns recipient statuses in insertion order. */
+const readStatus = async (emailId: number) => {
+	const email = await context.db.kysely
+		.selectFrom("lucid_emails")
+		.select(["current_status", "attempt_count"])
+		.where("id", "=", emailId)
+		.executeTakeFirstOrThrow();
+	const recipients = await context.db.kysely
+		.selectFrom("lucid_email_recipients")
+		.select(["address", "delivery_status", "message"])
+		.where("email_id", "=", emailId)
+		.orderBy("id", "asc")
+		.execute();
+
+	return { ...email, recipients };
+};
+
+test("delivers system emails, which are hidden from people but not from the worker", async () => {
+	const email = await createSystemEmail({ status: "scheduled", attempts: 0 });
+	const transaction = await createSend(email.id);
 
 	//* the inline queue runs the job before enqueueing returns
 	const enqueued = await createToolkit(context).jobs.enqueueJob({
@@ -81,12 +149,13 @@ test("delivers system emails, which are hidden from people but not from the work
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 
-	const delivered = await context.db.kysely
-		.selectFrom("lucid_emails")
-		.select(["current_status", "attempt_count"])
-		.where("id", "=", email.id)
-		.executeTakeFirstOrThrow();
-	expect(delivered).toEqual({ current_status: "sent", attempt_count: 1 });
+	expect(await readStatus(email.id)).toEqual({
+		current_status: "sent",
+		attempt_count: 1,
+		recipients: [
+			{ address: "ops@example.test", delivery_status: "sent", message: null },
+		],
+	});
 });
 
 test("leaves a newer send's status when an older send finishes late", async () => {
@@ -114,10 +183,94 @@ test("leaves a newer send's status when an older send finishes late", async () =
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 
-	const latest = await context.db.kysely
-		.selectFrom("lucid_emails")
-		.select(["current_status", "attempt_count"])
-		.where("id", "=", email.id)
-		.executeTakeFirstOrThrow();
-	expect(latest).toEqual({ current_status: "delivered", attempt_count: 2 });
+	expect(await readStatus(email.id)).toEqual({
+		current_status: "delivered",
+		attempt_count: 2,
+		recipients: [
+			{
+				address: "ops@example.test",
+				delivery_status: "delivered",
+				message: null,
+			},
+		],
+	});
+});
+
+test("doesn't send again when a job is redelivered after the provider accepted it", async () => {
+	const email = await createSystemEmail({ status: "delivered", attempts: 1 });
+	const accepted = await createSend(email.id, {
+		delivery_status: "sent",
+		external_message_id: "message-accepted",
+	});
+
+	const enqueued = await createToolkit(context).jobs.enqueueJob({
+		job: sendEmailJob,
+		payload: { emailId: email.id, transactionId: accepted.id },
+	});
+	assert(enqueued.data, JSON.stringify(enqueued.error));
+
+	expect(await readStatus(email.id)).toEqual({
+		current_status: "delivered",
+		attempt_count: 1,
+		recipients: [
+			{
+				address: "ops@example.test",
+				delivery_status: "delivered",
+				message: null,
+			},
+		],
+	});
+});
+
+test("fails the recipients a provider refuses, and the email when one is on the to line", async () => {
+	const ccRefused = await createSystemEmail({
+		status: "scheduled",
+		attempts: 0,
+		recipients: [
+			{ kind: "to", address: "ada@example.test" },
+			{ kind: "cc", address: "carol@example.test" },
+		],
+	});
+	const toRefused = await createSystemEmail({
+		status: "scheduled",
+		attempts: 0,
+		recipients: [
+			{ kind: "to", address: "ada@example.test" },
+			{ kind: "to", address: "bob@example.test" },
+		],
+	});
+
+	for (const email of [ccRefused, toRefused]) {
+		const transaction = await createSend(email.id);
+		const enqueued = await createToolkit(refusingContext).jobs.enqueueJob({
+			job: sendEmailJob,
+			payload: { emailId: email.id, transactionId: transaction.id },
+		});
+		assert(enqueued.data, JSON.stringify(enqueued.error));
+	}
+
+	expect(await readStatus(ccRefused.id)).toEqual({
+		current_status: "sent",
+		attempt_count: 1,
+		recipients: [
+			{ address: "ada@example.test", delivery_status: "sent", message: null },
+			{
+				address: "carol@example.test",
+				delivery_status: "failed",
+				message: null,
+			},
+		],
+	});
+	expect(await readStatus(toRefused.id)).toEqual({
+		current_status: "failed",
+		attempt_count: 1,
+		recipients: [
+			{ address: "ada@example.test", delivery_status: "sent", message: null },
+			{
+				address: "bob@example.test",
+				delivery_status: "failed",
+				message: "550 No such user",
+			},
+		],
+	});
 });

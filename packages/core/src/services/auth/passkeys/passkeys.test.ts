@@ -460,9 +460,14 @@ const readChallengeToken = (id: number) =>
 const countEmails = async (to: string, template: string) => {
 	const rows = await context.db.kysely
 		.selectFrom("lucid_emails")
-		.select("id")
-		.where("template", "=", template)
-		.where("to_address", "=", to)
+		.innerJoin(
+			"lucid_email_recipients",
+			"lucid_email_recipients.email_id",
+			"lucid_emails.id",
+		)
+		.select("lucid_emails.id")
+		.where("lucid_emails.template", "=", template)
+		.where("lucid_email_recipients.address", "=", to)
 		.execute();
 	return rows.length;
 };

@@ -64,6 +64,12 @@ export const controllerSchemas = {
 						reason: z.string(),
 					})
 					.optional(),
+				suppressed: z
+					.object({
+						message: z.string(),
+						type: z.string(),
+					})
+					.optional(),
 			}),
 		}),
 		query: undefined,

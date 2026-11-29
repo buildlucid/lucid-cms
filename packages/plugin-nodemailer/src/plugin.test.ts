@@ -1,3 +1,4 @@
+import type { EmailAdapterSendParams } from "@lucidcms/core/types";
 import type { Transporter } from "nodemailer";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -14,10 +15,10 @@ vi.mock("@lucidcms/core", async (importOriginal) => ({
 
 import plugin from "./plugin.js";
 
-const createTransporter = () =>
+const createTransporter = (info: object = { messageId: "message-id" }) =>
 	({
 		close: vi.fn(),
-		sendMail: vi.fn().mockResolvedValue({ messageId: "message-id" }),
+		sendMail: vi.fn().mockResolvedValue(info),
 		verify: vi.fn().mockResolvedValue(true),
 	}) as unknown as Transporter;
 
@@ -40,7 +41,7 @@ const runtimeContext = {
 } as const;
 
 const email = {
-	to: "user@example.com",
+	to: [{ email: "user@example.com" }],
 	subject: "Test email",
 	from: {
 		email: "sender@example.com",
@@ -50,7 +51,7 @@ const email = {
 	priority: "normal",
 	data: {},
 	template: "test",
-} as const;
+} satisfies EmailAdapterSendParams;
 
 describe("Nodemailer plugin", () => {
 	beforeEach(() => {
@@ -115,5 +116,25 @@ describe("Nodemailer plugin", () => {
 		expect(transporter.verify).not.toHaveBeenCalled();
 		expect(transporter.sendMail).toHaveBeenCalledTimes(1);
 		expect(result.success).toBe(true);
+	});
+
+	test("reports the recipients the server refused, with its reply", async () => {
+		const transporter = createTransporter({
+			messageId: "message-id",
+			rejected: ["missing@example.com"],
+			rejectedErrors: [
+				Object.assign(new Error("Recipient command failed"), {
+					recipient: "missing@example.com",
+					response: "550 5.1.1 No such user",
+				}),
+			],
+		});
+		const adapter = createAdapter(transporter);
+
+		const result = await adapter.send(runtimeContext as never, email);
+
+		expect(result.rejectedRecipients).toEqual([
+			{ email: "missing@example.com", message: "550 5.1.1 No such user" },
+		]);
 	});
 });

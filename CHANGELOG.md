@@ -94,6 +94,7 @@
 - Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached.
 - Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead.
 - Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header.
+- Email `to`, `cc` and `bcc` take an address, `{ email, name }` or a list of them, and each recipient is stored with its own delivery status. Adapters get them as `{ email, name }` lists, and the emails list filters by `recipient` instead of `toAddress`.
 
 ### Bug Fixes:
 

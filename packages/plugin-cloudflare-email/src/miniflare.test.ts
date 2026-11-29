@@ -56,11 +56,11 @@ describe("Cloudflare Send Email local binding", () => {
 				},
 			} as never,
 			{
-				to: "user@example.com",
+				to: [{ email: "user@example.com", name: "User" }],
 				from: { name: "Sender", email: "sender@example.com" },
 				subject: "Welcome",
 				html: '<p><img src="cid:logo"></p>',
-				cc: "one@example.com, two@example.com",
+				cc: [{ email: "one@example.com" }, { email: "two@example.com" }],
 				replyTo: "reply@example.com",
 				priority: "high",
 				headers: { "X-Campaign": "welcome" },

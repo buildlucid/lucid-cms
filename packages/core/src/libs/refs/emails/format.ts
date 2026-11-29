@@ -1,6 +1,14 @@
-import type { EmailRef } from "../../../exports/types.js";
+import type { EmailRecipientKind, EmailRef } from "../../../exports/types.js";
 import formatter from "../../formatters/helpers.js";
 import type { EmailRefData, EmailRefResolveInput } from "./types.js";
+
+const formatRecipients = (
+	recipients: EmailRefData[number]["recipients"],
+	kind: EmailRecipientKind,
+) =>
+	recipients
+		.filter((recipient) => recipient.kind === kind)
+		.map((recipient) => ({ address: recipient.address, name: recipient.name }));
 
 const formatEmailRefs = (
 	rows: EmailRefData,
@@ -16,9 +24,9 @@ const formatEmailRefs = (
 		},
 		...(context.delivery
 			? {
-					to: email.to_address,
-					cc: email.cc,
-					bcc: email.bcc,
+					to: formatRecipients(email.recipients, "to"),
+					cc: formatRecipients(email.recipients, "cc"),
+					bcc: formatRecipients(email.recipients, "bcc"),
 					currentStatus: email.current_status,
 				}
 			: {}),

@@ -3,6 +3,7 @@ import z from "zod";
 import {
 	emailDeliveryStatusSchema,
 	emailPrioritySchema,
+	emailRecipientKindSchema,
 	emailTypeSchema,
 } from "../../../schemas/email.js";
 import type { EmailStorageConfig } from "../../email/storage/types.js";
@@ -50,20 +51,8 @@ export const emailsTable = defineTable("lucid_emails", (adapter) => ({
 			schema: z.string(),
 			type: "text",
 		},
-		to_address: {
-			schema: z.string(),
-			type: "text",
-		},
 		subject: {
 			schema: z.string(),
-			type: "text",
-		},
-		cc: {
-			schema: z.string().nullable(),
-			type: "text",
-		},
-		bcc: {
-			schema: z.string().nullable(),
 			type: "text",
 		},
 		template: {
@@ -137,12 +126,24 @@ export const emailsTable = defineTable("lucid_emails", (adapter) => ({
 				)
 				.optional(),
 		},
+		recipients: {
+			schema: z
+				.array(
+					z.object({
+						kind: emailRecipientKindSchema,
+						address: z.string(),
+						name: z.string().nullable(),
+						delivery_status: emailDeliveryStatusSchema,
+						message: z.string().nullable(),
+					}),
+				)
+				.optional(),
+		},
 		strategy_data: {},
 	},
 	query: {
 		filters: {
 			fromAddress: "from_address",
-			toAddress: "to_address",
 			subject: "subject",
 			type: "type",
 			template: "template",
@@ -171,10 +172,7 @@ export interface LucidEmails {
 	id: Generated<number>;
 	from_address: string;
 	from_name: string;
-	to_address: string;
 	subject: string;
-	cc: string | null;
-	bcc: string | null;
 	template: string;
 	priority: EmailPriority;
 	headers: JSONColumnType<

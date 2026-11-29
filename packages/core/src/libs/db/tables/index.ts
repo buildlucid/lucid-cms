@@ -31,6 +31,7 @@ import { documentWorkflowsTable } from "./document-workflows.js";
 import { documentsTable } from "./documents.js";
 import { emailAttachmentsTable } from "./email-attachments.js";
 import { emailChangeRequestsTable } from "./email-change-requests.js";
+import { emailRecipientsTable } from "./email-recipients.js";
 import { emailTransactionsTable } from "./email-transactions.js";
 import { emailsTable } from "./emails.js";
 import { integrationScopesTable } from "./integration-scopes.js";
@@ -116,6 +117,7 @@ export * from "./deploy-runs.js";
 export * from "./deploy-triggers.js";
 export * from "./email-attachments.js";
 export * from "./email-change-requests.js";
+export * from "./email-recipients.js";
 export * from "./email-transactions.js";
 export * from "./emails.js";
 export * from "./integration-scopes.js";
@@ -203,6 +205,7 @@ export const coreTableDefinitions = [
 	documentsTable,
 	emailAttachmentsTable,
 	emailChangeRequestsTable,
+	emailRecipientsTable,
 	emailTransactionsTable,
 	emailsTable,
 	integrationScopesTable,

@@ -90,7 +90,16 @@ const emailsTo = async (userId: number) =>
 	(
 		await context.db.kysely
 			.selectFrom("lucid_emails")
-			.innerJoin("lucid_users", "lucid_users.email", "lucid_emails.to_address")
+			.innerJoin(
+				"lucid_email_recipients",
+				"lucid_email_recipients.email_id",
+				"lucid_emails.id",
+			)
+			.innerJoin(
+				"lucid_users",
+				"lucid_users.email",
+				"lucid_email_recipients.address",
+			)
 			.select("lucid_emails.id")
 			.where("lucid_users.id", "=", userId)
 			.execute()
@@ -467,7 +476,16 @@ test("a project template for a type replaces its email and gets the type and dat
 
 	const email = await context.db.kysely
 		.selectFrom("lucid_emails")
-		.innerJoin("lucid_users", "lucid_users.email", "lucid_emails.to_address")
+		.innerJoin(
+			"lucid_email_recipients",
+			"lucid_email_recipients.email_id",
+			"lucid_emails.id",
+		)
+		.innerJoin(
+			"lucid_users",
+			"lucid_users.email",
+			"lucid_email_recipients.address",
+		)
 		.select(["lucid_emails.template", "lucid_emails.data"])
 		.where("lucid_users.id", "=", editor)
 		.orderBy("lucid_emails.id", "desc")

@@ -26,8 +26,10 @@ import {
 	type NavigationGroup,
 } from "../navigation-groups";
 import NavigationAccountMenu from "./NavigationAccountMenu";
+import { NavigationBugReport } from "./NavigationBugReport";
 import { NavigationDeploys } from "./NavigationDeploys";
 import { NavigationSection } from "./NavigationSection";
+import { NavigationVersion } from "./NavigationVersion";
 
 /**
  * The scrollable link list and pinned account footer shared by the desktop
@@ -384,13 +386,26 @@ export const NavigationMenuContent: Component<{
 					{(user) => (
 						<NavigationAccountMenu
 							user={user()}
-							diagnostics={permissions().systemDiagnostics}
 							logoutPending={logout.action.isPending}
 							onLogout={() => logout.action.mutate({})}
 							onNavigate={props.onNavigate}
 						/>
 					)}
 				</Show>
+				<div
+					class={classNames("mt-2 flex items-center", {
+						"justify-between ps-2": permissions().systemDiagnostics,
+						"justify-center": !permissions().systemDiagnostics,
+					})}
+				>
+					<NavigationVersion
+						checkUpdates={permissions().systemDiagnostics}
+						onNavigate={props.onNavigate}
+					/>
+					<Show when={permissions().systemDiagnostics}>
+						<NavigationBugReport />
+					</Show>
+				</div>
 			</div>
 		</div>
 	);

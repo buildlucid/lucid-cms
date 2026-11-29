@@ -6,7 +6,6 @@
 	"plugin.resend.webhooks.signature.invalid": "Invalid webhook signature.",
 	"plugin.resend.webhooks.body.invalid": "Invalid webhook body.",
 	"plugin.resend.transactions.not.found": "Transaction not found.",
-	"plugin.resend.webhooks.event.type.invalid": "Invalid event type.",
 	"plugin.resend.webhooks.secret.not.configured": "Webhook secret not configured.",
 	"plugin.resend.webhooks.not.enabled": "Webhook not enabled."
 }

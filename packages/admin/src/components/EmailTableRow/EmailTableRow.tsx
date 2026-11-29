@@ -4,7 +4,7 @@ import Table from "@/components/Table/Table";
 import { Permissions } from "@/constants/permissions";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
 import T from "@/translations";
-import { emailStatusPills } from "@/utils/emails";
+import { emailStatusPills, formatEmailRecipients } from "@/utils/emails";
 
 interface EmailRowProps {
 	index: number;
@@ -89,8 +89,8 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 				maxLines={1}
 			/>
 			<Table.Text
-				column="toAddress"
-				text={props.email.mailDetails.to}
+				column="to"
+				text={formatEmailRecipients(props.email.mailDetails.to)}
 				minWidth={240}
 				maxLines={1}
 			/>

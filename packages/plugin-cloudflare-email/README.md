@@ -70,4 +70,4 @@ npx wrangler queues subscription create <worker name>-lucid-email-events \
 
 This uses Wrangler, as the `cf` CLI can't subscribe to Email Sending events yet.
 
-Only the `to` addresses' events count, and bounce and failure reasons show with the send. Events that still match no send after Cloudflare's retries are dropped, and local development has no events.
+Each recipient gets their own status, with bounce and failure reasons, and the email shows the most pressing status among its `to` recipients. Events that still match no send after Cloudflare's retries are dropped, and local development has no events.

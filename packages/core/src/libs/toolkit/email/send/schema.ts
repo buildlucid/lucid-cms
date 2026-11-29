@@ -1,4 +1,5 @@
 import z from "zod";
+import { emailRecipientsSchema } from "../../../email/recipients.js";
 import type { EmailSubject } from "../../../email/types.js";
 
 const attachment = z.object({
@@ -30,7 +31,7 @@ const storageRule = z.union([
 ]);
 
 export const inputSchema = z.object({
-	to: z.string().trim().min(1),
+	to: emailRecipientsSchema,
 	subject: z.union([
 		z.string(),
 		z.custom<Exclude<EmailSubject, string>>(
@@ -39,9 +40,9 @@ export const inputSchema = z.object({
 		),
 	]),
 	template: z.string().trim().min(1),
-	cc: z.string().trim().min(1).optional(),
-	bcc: z.string().trim().min(1).optional(),
-	replyTo: z.string().trim().min(1).optional(),
+	cc: emailRecipientsSchema.optional(),
+	bcc: emailRecipientsSchema.optional(),
+	replyTo: z.string().trim().pipe(z.email()).optional(),
 	priority: z.enum(["low", "normal", "high"]).optional(),
 	attachments: z
 		.array(

@@ -22,7 +22,11 @@ import Skeleton from "@/components/Skeleton/Skeleton";
 import api from "@/services/api";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
-import { buildSafeEmailHtml } from "@/utils/emails";
+import {
+	buildSafeEmailHtml,
+	emailStatusPills,
+	formatEmailRecipients,
+} from "@/utils/emails";
 
 const JSONPreview = lazy(() => import("@/components/JSONPreview/JSONPreview"));
 
@@ -37,7 +41,9 @@ interface PreviewEmailPanelProps {
 const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 	// ------------------------------
 	// State
-	const [activeTab, setActiveTab] = createSignal<"details" | "data">("details");
+	const [activeTab, setActiveTab] = createSignal<
+		"details" | "recipients" | "data"
+	>("details");
 
 	// ---------------------------------
 	// Queries
@@ -49,6 +55,9 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 		},
 		enabled: () => !!props.id(),
 	});
+
+	// ---------------------------------
+	// Memos
 	const previewHtml = createMemo(() =>
 		buildSafeEmailHtml(email.data?.data.html || ""),
 	);
@@ -56,6 +65,17 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 	const hasInlineAttachments = createMemo(() =>
 		attachments().some((attachment) => attachment.disposition === "inline"),
 	);
+	const recipients = createMemo(() => {
+		const details = email.data?.data.mailDetails;
+		if (!details) return [];
+
+		return (["to", "cc", "bcc"] as const).flatMap((line) =>
+			details[line].map((recipient) => ({
+				...recipient,
+				line: T()(`common.${line}`),
+			})),
+		);
+	});
 
 	// ---------------------------------
 	// Render
@@ -144,6 +164,7 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 				<Drawer.Tabs
 					items={[
 						{ value: "details", label: T()("common.details") },
+						{ value: "recipients", label: T()("common.recipients") },
 						{ value: "data", label: T()("common.data") },
 					]}
 					value={activeTab()}
@@ -168,7 +189,9 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 							},
 							{
 								label: T()("common.to"),
-								value: email.data?.data.mailDetails.to ?? undefined,
+								value:
+									formatEmailRecipients(email.data?.data.mailDetails.to) ||
+									undefined,
 							},
 							{
 								label: T()("common.from"),
@@ -192,6 +215,39 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 							},
 						]}
 					/>
+				</Show>
+				<Show when={activeTab() === "recipients"}>
+					<div class="grid grid-cols-1 gap-2">
+						<For each={recipients()}>
+							{(recipient) => (
+								<div class="min-w-0 bg-card border border-border rounded-md p-3 flex items-start justify-between gap-3">
+									<div class="min-w-0 flex-1">
+										<p class="text-sm font-medium text-title truncate">
+											{recipient.name ?? recipient.address}
+											<span class="text-muted font-normal">
+												{" "}
+												· {recipient.line}
+											</span>
+										</p>
+										<Show when={recipient.name}>
+											<p class="mt-1 text-xs text-muted truncate">
+												{recipient.address}
+											</p>
+										</Show>
+										<Show when={recipient.message}>
+											<p class="mt-1 text-xs text-muted">{recipient.message}</p>
+										</Show>
+									</div>
+									<Pill
+										class="shrink-0"
+										variant={emailStatusPills[recipient.deliveryStatus]}
+									>
+										{recipient.deliveryStatus}
+									</Pill>
+								</div>
+							)}
+						</For>
+					</div>
 				</Show>
 				<Show when={activeTab() === "data"}>
 					<div>

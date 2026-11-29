@@ -37,7 +37,7 @@ const parseDeliveryEvent = (body: unknown) => {
 		externalMessageId: normalizeMessageId(event.payload.messageId),
 		status,
 		occurredAt: new Date(event.metadata.eventTimestamp),
-		recipient: event.payload.recipient,
+		recipients: [event.payload.recipient],
 		//* a delivery clears an earlier deferral's reason
 		message:
 			status === "delivered"

@@ -16,14 +16,9 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("from_name", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				.addColumn("to_address", adapter.getDataType("text"), (col) =>
-					col.notNull(),
-				)
 				.addColumn("subject", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				.addColumn("cc", adapter.getDataType("text"))
-				.addColumn("bcc", adapter.getDataType("text"))
 				.addColumn("template", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
@@ -115,6 +110,54 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
+				.createTable("lucid_email_recipients")
+				.addColumn("id", adapter.getDataType("primary"), (col) =>
+					adapter.primaryKeyColumnBuilder(col),
+				)
+				.addColumn("email_id", adapter.getDataType("integer"), (col) =>
+					col.references("lucid_emails.id").onDelete("cascade").notNull(),
+				)
+				.addColumn("kind", adapter.getDataType("text"), (col) => col.notNull()) // 'to', 'cc' or 'bcc'
+				.addColumn("address", adapter.getDataType("text"), (col) =>
+					col.notNull(),
+				)
+				.addColumn("name", adapter.getDataType("text"))
+				.addColumn("delivery_status", adapter.getDataType("text"), (col) =>
+					col.notNull(),
+				)
+				.addColumn("message", adapter.getDataType("text"))
+				.addColumn("last_event_at", adapter.getDataType("timestamp"))
+				.addColumn("created_at", adapter.getDataType("timestamp"), (col) =>
+					col.defaultTo(
+						adapter.formatDefaultValue(
+							"timestamp",
+							adapter.getDefault("timestamp", "now"),
+						),
+					),
+				)
+				.addColumn("updated_at", adapter.getDataType("timestamp"), (col) =>
+					col.defaultTo(
+						adapter.formatDefaultValue(
+							"timestamp",
+							adapter.getDefault("timestamp", "now"),
+						),
+					),
+				)
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_email_recipients_email_id")
+				.on("lucid_email_recipients")
+				.column("email_id")
+				.execute();
+
+			await db.schema
+				.createIndex("idx_lucid_email_recipients_address")
+				.on("lucid_email_recipients")
+				.column("address")
+				.execute();
+
+			await db.schema
 				.createTable("lucid_email_transactions")
 				.addColumn("id", adapter.getDataType("primary"), (col) =>
 					adapter.primaryKeyColumnBuilder(col),
@@ -127,7 +170,6 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				) // 'pending', 'delivered', 'failed'
 				.addColumn("message", adapter.getDataType("text"))
 				.addColumn("external_message_id", adapter.getDataType("text"))
-				.addColumn("last_event_at", adapter.getDataType("timestamp"))
 				.addColumn("strategy_identifier", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)

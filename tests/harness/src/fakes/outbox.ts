@@ -3,7 +3,7 @@ export const OUTBOX_ADAPTER_KEY = "harness-outbox";
 
 /** One email the CMS sent, as the outbox keeps it. */
 export type OutboxEmail = {
-	to: string;
+	to: string[];
 	subject: string;
 	/** Where replies go, when the email names somewhere other than its sender. */
 	replyTo?: string;

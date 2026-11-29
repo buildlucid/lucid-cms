@@ -67,5 +67,6 @@ This listens to the following event types:
 - email.opened
 - email.scheduled
 - email.sent
+- email.suppressed, recorded as failed
 
-The webhook route is registered at `/api/v1/resend/webhook`.
+Other event types are acknowledged and ignored. The webhook route is registered at `/api/v1/resend/webhook`.

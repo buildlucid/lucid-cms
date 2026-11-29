@@ -5,6 +5,19 @@ import { Webhook } from "svix";
 import { controllerSchemas } from "../schema/webhook.js";
 import type { PluginOptions } from "../types/types.js";
 
+const eventStatuses = new Map<string, EmailDeliveryStatus>([
+	["email.scheduled", "scheduled"],
+	["email.sent", "sent"],
+	["email.delivered", "delivered"],
+	["email.delivery_delayed", "delayed"],
+	["email.bounced", "bounced"],
+	["email.complained", "complained"],
+	["email.failed", "failed"],
+	["email.suppressed", "failed"],
+	["email.opened", "opened"],
+	["email.clicked", "clicked"],
+]);
+
 const webhook: ServiceFn<
 	[
 		{
@@ -66,66 +79,20 @@ const webhook: ServiceFn<
 		};
 	}
 
-	const validEventTypes = [
-		"email.bounced",
-		"email.clicked",
-		"email.complained",
-		"email.delivered",
-		"email.delivery_delayed",
-		"email.failed",
-		"email.opened",
-		"email.scheduled",
-		"email.sent",
-	];
-	if (!validEventTypes.includes(body.data.type)) {
-		return {
-			error: {
-				type: "basic",
-				status: 400,
-				message: copy("server:plugin.resend.webhooks.event.type.invalid"),
-			},
-			data: undefined,
-		};
-	}
-
-	let newDeliveryStatus: EmailDeliveryStatus;
-	switch (body.data.type) {
-		case "email.bounced":
-			newDeliveryStatus = "bounced";
-			break;
-		case "email.complained":
-			newDeliveryStatus = "complained";
-			break;
-		case "email.delivered":
-			newDeliveryStatus = "delivered";
-			break;
-		case "email.delivery_delayed":
-			newDeliveryStatus = "delayed";
-			break;
-		case "email.failed":
-			newDeliveryStatus = "failed";
-			break;
-		case "email.opened":
-			newDeliveryStatus = "opened";
-			break;
-		case "email.scheduled":
-			newDeliveryStatus = "scheduled";
-			break;
-		case "email.sent":
-			newDeliveryStatus = "sent";
-			break;
-		case "email.clicked":
-			newDeliveryStatus = "clicked";
-			break;
-		default:
-			newDeliveryStatus = "sent";
-			break;
-	}
+	const status = eventStatuses.get(body.data.type);
+	//* Acknowledge untracked events so Resend skips retries.
+	if (!status) return { error: undefined, data: true };
 
 	const recordRes = await recordEmailDeliveryEvent(context, {
 		externalMessageId: body.data.data.email_id,
-		status: newDeliveryStatus,
+		recipients: body.data.data.to,
+		status,
 		occurredAt: new Date(body.data.created_at),
+		message:
+			body.data.data.bounce?.message ??
+			body.data.data.failed?.reason ??
+			body.data.data.suppressed?.message ??
+			null,
 	});
 	if (recordRes.error) return recordRes;
 	//* Resend retries failed webhooks, which covers events that arrive before the send stored its ID

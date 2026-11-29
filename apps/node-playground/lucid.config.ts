@@ -14,10 +14,10 @@ import { microsoftAuth } from "@lucidcms/microsoft-auth";
 import { node } from "@lucidcms/node";
 import { nodemailer } from "@lucidcms/nodemailer";
 import { pages } from "@lucidcms/pages";
+// import { resend } from "@lucidcms/resend";
 import { seo } from "@lucidcms/seo";
 import { sharp } from "@lucidcms/sharp";
 import { site } from "@lucidcms/site";
-// import { resend } from "@lucidcms/resend";
 // import { s3 } from "@lucidcms/s3";
 import { sqlite } from "@lucidcms/sqlite";
 import { sqliteKV } from "@lucidcms/sqlite-kv";
@@ -137,6 +137,9 @@ export default defineConfig({
 			// },
 			// altGeneration: false,
 		},
+		// email: {
+		// 	from: { email: "noreply@buildlucid.dev", name: "Build Lucid" },
+		// },
 		localization: {
 			locales: [
 				{
@@ -339,7 +342,6 @@ export default defineConfig({
 			// 	readOnlyApiKey: env.BUNNY_STREAM_READ_ONLY_API_KEY,
 			// 	originals: true,
 			// }),
-			//* the pull zone's origin must reach `url`, such as through a tunnel
 			// bunnyCdn({
 			// 	hostname: env.BUNNY_CDN_HOSTNAME ?? "",
 			// 	pullZoneId: env.BUNNY_CDN_PULL_ZONE_ID ?? "",

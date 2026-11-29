@@ -45,7 +45,6 @@ const getTransactions: ServiceFn<
 			"strategy_identifier",
 			"strategy_data",
 			"external_message_id",
-			"last_event_at",
 			"simulate",
 			"created_at",
 			"updated_at",

@@ -185,6 +185,18 @@ const documentUserRefResponseSchema = userDisplaySchema.extend({
 	}),
 });
 
+const documentEmailRefRecipientsSchema = z
+	.array(
+		z.object({
+			address: z.string(),
+			name: z.string().nullable(),
+		}),
+	)
+	.optional()
+	.meta({
+		description: "Only in admin responses; the content API leaves it out",
+	});
+
 const documentEmailRefResponseSchema = z.object({
 	id: z.number(),
 	subject: z.string(),
@@ -193,15 +205,9 @@ const documentEmailRefResponseSchema = z.object({
 		address: z.string(),
 		name: z.string(),
 	}),
-	to: z.string().optional().meta({
-		description: "Only in admin responses; the content API leaves it out",
-	}),
-	cc: z.string().nullable().optional().meta({
-		description: "Only in admin responses; the content API leaves it out",
-	}),
-	bcc: z.string().nullable().optional().meta({
-		description: "Only in admin responses; the content API leaves it out",
-	}),
+	to: documentEmailRefRecipientsSchema,
+	cc: documentEmailRefRecipientsSchema,
+	bcc: documentEmailRefRecipientsSchema,
 	currentStatus: emailDeliveryStatusSchema.optional().meta({
 		description: "Only in admin responses; the content API leaves it out",
 	}),

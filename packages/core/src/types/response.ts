@@ -265,6 +265,7 @@ export type {
 	RichTextUserVariableField,
 	Role,
 	SavedGeneratedMedia,
+	SentEmailRecipient,
 	Settings,
 	SettingsInclude,
 	ShareLinkAccess,

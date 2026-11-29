@@ -17,7 +17,7 @@ test("honours the final simulation setting before sending to Resend", async () =
 	const result = await adapter.send(
 		{ config: { email: { simulate: true } } } as never,
 		{
-			to: "user@example.com",
+			to: [{ email: "user@example.com" }],
 			from: { name: "Sender", email: "sender@example.com" },
 			subject: "Test",
 			html: "<p>Test</p>",

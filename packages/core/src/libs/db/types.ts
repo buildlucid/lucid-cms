@@ -38,6 +38,7 @@ import type {
 	LucidDeployTriggers,
 	LucidEmailAttachments,
 	LucidEmailChangeRequests,
+	LucidEmailRecipients,
 	LucidEmails,
 	LucidEmailTransactions,
 	LucidIntegrationScopes,
@@ -335,6 +336,7 @@ export interface LucidDB extends DynamicCollectionTables {
 	lucid_security_audit_logs: LucidSecurityAuditLogs;
 	lucid_emails: LucidEmails;
 	lucid_email_attachments: LucidEmailAttachments;
+	lucid_email_recipients: LucidEmailRecipients;
 	lucid_email_transactions: LucidEmailTransactions;
 	lucid_document_references: LucidDocumentReferences;
 	lucid_document_version_identities: LucidDocumentVersionIdentities;

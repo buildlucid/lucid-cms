@@ -22,7 +22,7 @@ const EmailsPage: Component = () => {
 		schema: {
 			filters: {
 				fromAddress: textFilter(),
-				toAddress: textFilter(),
+				recipient: textFilter(),
 				subject: textFilter(),
 				template: textFilter(),
 				currentStatus: textFilter(),
@@ -65,8 +65,8 @@ const EmailsPage: Component = () => {
 							type: "text",
 						},
 						{
-							label: T()("common.to"),
-							key: "toAddress",
+							label: T()("common.recipient"),
+							key: "recipient",
 							type: "text",
 						},
 						{

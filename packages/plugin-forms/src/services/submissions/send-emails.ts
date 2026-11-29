@@ -80,7 +80,7 @@ const sendEmails: ServiceFn<
 			: undefined;
 
 		const sent = await toolkit.email.send({
-			to: to.join(","),
+			to,
 			subject: renderTokens(email.subject, tokens),
 			template,
 			replyTo,

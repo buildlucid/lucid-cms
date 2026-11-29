@@ -3,6 +3,7 @@ import type { EmailStorageConfig } from "../../libs/email/storage/types.js";
 import type {
 	EmailAttachment,
 	EmailPriority,
+	EmailRecipient,
 	EmailSubject,
 } from "../../libs/email/types.js";
 import { copy } from "../../libs/i18n/index.js";
@@ -14,11 +15,11 @@ import sendEmail from "./send-email.js";
 const sendExternal: ServiceFn<
 	[
 		{
-			to: string;
+			to: EmailRecipient | EmailRecipient[];
 			subject: EmailSubject;
 			template: string;
-			cc?: string;
-			bcc?: string;
+			cc?: EmailRecipient | EmailRecipient[];
+			bcc?: EmailRecipient | EmailRecipient[];
 			replyTo?: string;
 			priority?: EmailPriority;
 			attachments?: EmailAttachment[];

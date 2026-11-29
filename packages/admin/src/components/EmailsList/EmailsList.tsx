@@ -83,7 +83,7 @@ export const EmailsList: Component<{
 						},
 						{
 							label: T()("common.to"),
-							key: "toAddress",
+							key: "to",
 							icon: <TbOutlineAt />,
 							minWidth: 240,
 						},

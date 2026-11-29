@@ -3,8 +3,10 @@ import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance, LucidPlugin } from "@lucidcms/core/types";
 import { PACKAGE_INFO, PLUGIN_IDENTIFIER, PLUGIN_KEY } from "./constants.js";
 import type { PluginOptions } from "./types/types.js";
+import getRejectedRecipients from "./utils/get-rejected-recipients.js";
 import isValidData from "./utils/is-valid-data.js";
 import { resolveNodemailerAttachments } from "./utils/remote-attachments.js";
+import toNodemailerAddress from "./utils/to-nodemailer-address.js";
 import verifyTransporter from "./utils/verify-transporter.js";
 
 /** Sends email through your Nodemailer transporter. Configure email.from in Lucid config. */
@@ -63,10 +65,10 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 
 								const data = await pluginOptions.transporter.sendMail({
 									from: `${email.from.name} <${email.from.email}>`,
-									to: email.to,
+									to: email.to.map(toNodemailerAddress),
 									subject: email.subject,
-									cc: email.cc,
-									bcc: email.bcc,
+									cc: email.cc?.map(toNodemailerAddress),
+									bcc: email.bcc?.map(toNodemailerAddress),
 									replyTo: email.replyTo,
 									priority: email.priority,
 									headers: {
@@ -82,6 +84,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 									deliveryStatus: "sent",
 									message: copy("server:plugin.nodemailer.email.send.success"),
 									data: isValidData(data) ? data : null,
+									rejectedRecipients: getRejectedRecipients(data),
 								};
 							} catch (error) {
 								return {

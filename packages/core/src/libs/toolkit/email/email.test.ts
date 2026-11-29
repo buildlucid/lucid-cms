@@ -63,7 +63,6 @@ const insertEmail = async (subject: string, isSystem: boolean) => {
 		.values({
 			from_address: "hello@example.test",
 			from_name: "Example",
-			to_address: "someone@example.test",
 			subject,
 			template: "contact-form",
 			priority: "normal",

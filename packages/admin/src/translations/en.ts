@@ -974,6 +974,10 @@ export default {
 	"email.templates.singular": "Template",
 	"common.subject": "Subject",
 	"common.to": "To",
+	"common.cc": "Cc",
+	"common.bcc": "Bcc",
+	"common.recipient": "Recipient",
+	"common.recipients": "Recipients",
 	"common.first.attempt": "First Attempt",
 	"common.last.attempt": "Last Attempt",
 	"common.from": "From",
@@ -2506,11 +2510,10 @@ export default {
 	"panels.jobs.schedules.runs.title": "Schedule Runs",
 	"panels.jobs.schedules.runs.description": "Jobs created by this schedule.",
 	"panels.email.transactions.title": "Email Transactions",
-	"panels.email.transactions.description":
-		"Delivery events recorded for this email.",
+	"panels.email.transactions.description": "Each attempt to send this email.",
 	"empty.states.email.transactions.title": "No Email Transactions",
 	"empty.states.email.transactions.description":
-		"No delivery events have been recorded for this email.",
+		"No attempts to send this email have been recorded.",
 	"toasts.jobs.schedule.paused.title": "Schedule paused",
 	"toasts.jobs.schedule.paused.message":
 		"The schedule will not create jobs until it is resumed.",

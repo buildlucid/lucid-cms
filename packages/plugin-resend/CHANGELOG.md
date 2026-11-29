@@ -9,3 +9,4 @@
 ### Bug Fixes:
 
 - Fixed webhook events being ignored when they happened before Lucid stored the send.
+- Suppressed emails now show as failed with Resend's reason, and event types Lucid doesn't track, such as inbound mail, no longer fail the webhook.

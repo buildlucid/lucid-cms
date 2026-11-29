@@ -14,7 +14,7 @@ export const outbox = (url: string | undefined) =>
 			send: async (_context, params) => {
 				if (url) {
 					const email: OutboxEmail = {
-						to: params.to,
+						to: params.to.map((recipient) => recipient.email),
 						subject: params.subject,
 						replyTo: params.replyTo,
 						template: params.template,

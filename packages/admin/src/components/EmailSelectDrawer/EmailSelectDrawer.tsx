@@ -33,7 +33,7 @@ import useQueryState, {
 } from "@/hooks/useQueryState/useQueryState";
 import api from "@/services/api";
 import T from "@/translations";
-import { emailStatusPills } from "@/utils/emails";
+import { emailStatusPills, formatEmailRecipients } from "@/utils/emails";
 import { emailResponseToRef } from "@/utils/relation-field-helpers";
 
 interface EmailSelectDrawerProps {
@@ -105,7 +105,7 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 		schema: {
 			filters: {
 				subject: textFilter(),
-				toAddress: textFilter(),
+				recipient: textFilter(),
 				template: textFilter(),
 				currentStatus: textFilter(),
 			},
@@ -221,8 +221,8 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 						type: "text",
 					},
 					{
-						label: T()("common.to"),
-						key: "toAddress",
+						label: T()("common.recipient"),
+						key: "recipient",
 						type: "text",
 					},
 					{
@@ -288,7 +288,7 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 						},
 						{
 							label: T()("common.to"),
-							key: "toAddress",
+							key: "to",
 							icon: <TbOutlineAt />,
 						},
 						{
@@ -330,8 +330,8 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 									maxLines={1}
 								/>
 								<Table.Text
-									column="toAddress"
-									text={email().mailDetails.to}
+									column="to"
+									text={formatEmailRecipients(email().mailDetails.to)}
 									maxLines={1}
 								/>
 								<Table.Text

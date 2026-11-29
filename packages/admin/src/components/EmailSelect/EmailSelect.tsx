@@ -22,7 +22,7 @@ import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import pageBuilderModalsStore from "@/store/pageBuilderModalsStore/pageBuilderModalsStore";
 import T from "@/translations";
 import { moveArrayItem } from "@/utils/array-helpers";
-import { emailStatusPills } from "@/utils/emails";
+import { emailStatusPills, formatEmailRecipients } from "@/utils/emails";
 import { normalizeFieldErrors } from "@/utils/error-helpers";
 
 interface EmailSelectProps {
@@ -323,7 +323,7 @@ const EmailSortableItem: Component<{
 						{props.email.subject}
 					</p>
 					<p class="truncate text-xs text-muted">
-						{props.email.to ?? props.email.from.address}
+						{formatEmailRecipients(props.email.to) || props.email.from.address}
 					</p>
 				</div>
 			</div>

@@ -30,6 +30,7 @@ export { default as DocumentWorkflowsRepository } from "./document-workflows.js"
 export { default as DocumentsRepository } from "./documents.js";
 export { default as EmailAttachmentsRepository } from "./email-attachments.js";
 export { default as EmailChangeRequestsRepository } from "./email-change-requests.js";
+export { default as EmailRecipientsRepository } from "./email-recipients.js";
 export { default as EmailTransactionsRepository } from "./email-transactions.js";
 export { default as EmailsRepository } from "./emails.js";
 export { default as IntegrationScopesRepository } from "./integration-scopes.js";

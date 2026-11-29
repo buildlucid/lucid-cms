@@ -20,6 +20,15 @@ export type EmailAttachment = {
 	contentId: string | null;
 };
 
+/** A sent email recipient and their delivery status. */
+export interface SentEmailRecipient {
+	address: string;
+	name: string | null;
+	deliveryStatus: EmailDeliveryStatus;
+	/** Provider reason for the status, such as a bounce response. */
+	message: string | null;
+}
+
 export interface EmailTransaction {
 	id: number;
 	emailId: number;
@@ -40,10 +49,10 @@ export interface Email {
 			address: string;
 			name: string;
 		};
-		to: string;
+		to: SentEmailRecipient[];
 		subject: string;
-		cc: null | string;
-		bcc: null | string;
+		cc: SentEmailRecipient[];
+		bcc: SentEmailRecipient[];
 		template: string;
 		priority: EmailPriority;
 	};
@@ -62,6 +71,9 @@ export interface Email {
 	updatedAt?: string | null;
 }
 
+/** A referenced email's recipient, without delivery details. */
+export type EmailRefRecipient = Pick<SentEmailRecipient, "address" | "name">;
+
 /** Referenced sent email without template data or HTML, with recipients and delivery status omitted from content API reads. */
 export interface EmailRef {
 	id: number;
@@ -71,9 +83,9 @@ export interface EmailRef {
 		address: string;
 		name: string;
 	};
-	to?: string;
-	cc?: string | null;
-	bcc?: string | null;
+	to?: EmailRefRecipient[];
+	cc?: EmailRefRecipient[];
+	bcc?: EmailRefRecipient[];
 	currentStatus?: EmailDeliveryStatus;
 	createdAt: string | null;
 }

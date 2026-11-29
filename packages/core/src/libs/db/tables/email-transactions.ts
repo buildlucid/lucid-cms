@@ -29,10 +29,6 @@ export const emailTransactionsTable = defineTable(
 				schema: z.string().nullable(),
 				type: "text",
 			},
-			last_event_at: {
-				schema: z.union([z.string(), z.date()]).nullable(),
-				type: "timestamp",
-			},
 			message: {
 				schema: z.string().nullable(),
 				type: "text",
@@ -90,8 +86,6 @@ export interface LucidEmailTransactions {
 	delivery_status: EmailDeliveryStatus;
 	message: string | null;
 	external_message_id: string | null;
-	/** When the latest recorded provider event occurred. */
-	last_event_at: TimestampMutable;
 	strategy_identifier: string;
 	strategy_data: JSONColumnType<
 		Record<string, unknown>,

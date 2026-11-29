@@ -2,6 +2,7 @@ import type { Markup as KilnMarkup } from "@lucidkiln/core";
 import type z from "zod";
 import type {
 	emailDeliveryStatusSchema,
+	emailRecipientKindSchema,
 	emailTypeSchema,
 } from "../../schemas/email.js";
 import type { ServiceContext } from "../../utils/services/types.js";
@@ -55,8 +56,12 @@ export type RenderedTemplates = {
 
 export type EmailDeliveryStatus = z.infer<typeof emailDeliveryStatusSchema>;
 export type EmailType = z.infer<typeof emailTypeSchema>;
+export type EmailRecipientKind = z.infer<typeof emailRecipientKindSchema>;
 export type EmailPriority = "low" | "normal" | "high";
 export type EmailHeaders = Record<string, string>;
+
+export type EmailAddress = { email: string; name?: string };
+export type EmailRecipient = string | EmailAddress;
 
 export type EmailContextData = {
 	brand: {
@@ -133,11 +138,13 @@ export type EmailStrategyResponse = {
 	externalMessageId?: string | null;
 	/** Provider metadata retained with the send result. */
 	data?: Record<string, unknown> | null;
+	/** Per-recipient refusals when the provider accepted the send. */
+	rejectedRecipients?: Array<{ email: string; message: string | null }>;
 };
 
 /** Rendered email and delivery options passed to the configured provider. */
 export type EmailAdapterSendParams = {
-	to: string;
+	to: EmailAddress[];
 	subject: string;
 	from: {
 		email: string;
@@ -145,8 +152,8 @@ export type EmailAdapterSendParams = {
 	};
 	html: string;
 	text?: string;
-	cc?: string;
-	bcc?: string;
+	cc?: EmailAddress[];
+	bcc?: EmailAddress[];
 	replyTo?: string;
 	priority: EmailPriority;
 	/** The reply address is passed separately as `replyTo`. */

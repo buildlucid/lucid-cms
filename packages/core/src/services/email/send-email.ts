@@ -1,6 +1,7 @@
 import constants from "../../constants/constants.js";
 import { normalizeEmailAttachments } from "../../libs/email/attachments.js";
 import isEmailSimulated from "../../libs/email/is-simulated.js";
+import { normalizeEmailRecipients } from "../../libs/email/recipients.js";
 import {
 	createStoredEmailData,
 	type EmailStorageConfig,
@@ -11,12 +12,14 @@ import type {
 	EmailAttachment,
 	EmailHeaders,
 	EmailPriority,
+	EmailRecipient,
 	EmailSubject,
 } from "../../libs/email/types.js";
 import { emailsFormatter } from "../../libs/formatters/index.js";
 import { enqueueJob } from "../../libs/jobs/enqueue.js";
 import {
 	EmailAttachmentsRepository,
+	EmailRecipientsRepository,
 	EmailsRepository,
 	EmailTransactionsRepository,
 } from "../../libs/repositories/index.js";
@@ -34,11 +37,11 @@ const sendEmail: ServiceFn<
 	[
 		{
 			type: "internal" | "external";
-			to: string | string[];
+			to: EmailRecipient | EmailRecipient[];
 			subject: EmailSubject;
 			template: string;
-			cc?: string;
-			bcc?: string;
+			cc?: EmailRecipient | EmailRecipient[];
+			bcc?: EmailRecipient | EmailRecipient[];
 			replyTo?: string;
 			priority?: EmailPriority;
 			headers?: EmailHeaders;
@@ -60,12 +63,12 @@ const sendEmail: ServiceFn<
 	const Emails = new EmailsRepository(context.db);
 	const EmailTransactions = new EmailTransactionsRepository(context.db);
 	const EmailAttachments = new EmailAttachmentsRepository(context.db);
+	const EmailRecipients = new EmailRecipientsRepository(context.db);
 
 	const baseUrl = getBaseUrl(context);
 	const emailFrom = getEmailFrom(context.config, baseUrl);
 	const fromAddress = data.from?.email ?? emailFrom.email;
 	const fromName = data.from?.name ?? emailFrom.name;
-	const toAddress = Array.isArray(data.to) ? data.to.join(",") : data.to;
 	const brandName = resolveEmailBrandName({
 		config: context.config,
 	});
@@ -85,6 +88,13 @@ const sendEmail: ServiceFn<
 	const attachmentsRes = normalizeEmailAttachments(data.attachments);
 	if (attachmentsRes.error) return attachmentsRes;
 
+	const toRes = normalizeEmailRecipients(data.to);
+	if (toRes.error) return toRes;
+	const ccRes = normalizeEmailRecipients(data.cc, { optional: true });
+	if (ccRes.error) return ccRes;
+	const bccRes = normalizeEmailRecipients(data.bcc, { optional: true });
+	if (bccRes.error) return bccRes;
+
 	const storageStrategyRes = normalizeEmailStorageConfig(data.storage);
 	if (storageStrategyRes.error) return storageStrategyRes;
 
@@ -99,7 +109,6 @@ const sendEmail: ServiceFn<
 		data: {
 			from_address: fromAddress,
 			from_name: fromName,
-			to_address: toAddress,
 			subject,
 			template: data.template,
 			priority: data.priority ?? "normal",
@@ -107,8 +116,6 @@ const sendEmail: ServiceFn<
 			headers: data.replyTo
 				? { ...data.headers, [constants.email.headers.replyTo]: data.replyTo }
 				: (data.headers ?? null),
-			cc: data.cc,
-			bcc: data.bcc,
 			data: storedDataRes.data,
 			storage_strategy: storageStrategyRes.data,
 			type: data.type,
@@ -126,6 +133,32 @@ const sendEmail: ServiceFn<
 		},
 	});
 	if (newEmailRes.error) return newEmailRes;
+
+	const recipientsRes = await EmailRecipients.createMultiple({
+		data: [
+			...toRes.data.map((recipient) => ({ kind: "to" as const, ...recipient })),
+			...ccRes.data.map((recipient) => ({ kind: "cc" as const, ...recipient })),
+			...bccRes.data.map((recipient) => ({
+				kind: "bcc" as const,
+				...recipient,
+			})),
+		].map((recipient) => ({
+			email_id: newEmailRes.data.id,
+			kind: recipient.kind,
+			address: recipient.email,
+			name: recipient.name ?? null,
+			delivery_status: "scheduled",
+			message: null,
+		})),
+		returnAll: true,
+		validation: {
+			enabled: true,
+			defaultError: {
+				status: 500,
+			},
+		},
+	});
+	if (recipientsRes.error) return recipientsRes;
 
 	if (attachmentsRes.data.length > 0) {
 		const attachmentsCreateRes = await EmailAttachments.createMultiple({
@@ -172,8 +205,14 @@ const sendEmail: ServiceFn<
 		},
 	});
 	if (queueRes.error) {
-		//* if queueing fails, update email and transaction to failed
 		await Promise.all([
+			EmailRecipients.updateMultiple({
+				where: [{ key: "email_id", operator: "=", value: newEmailRes.data.id }],
+				data: {
+					delivery_status: "failed",
+					updated_at: new Date().toISOString(),
+				},
+			}),
 			Emails.updateSingle({
 				where: [
 					{
@@ -220,7 +259,7 @@ const sendEmail: ServiceFn<
 		data: {
 			jobId: queueRes.data.jobId,
 			email: emailsFormatter.formatSingle({
-				email: newEmailRes.data,
+				email: { ...newEmailRes.data, recipients: recipientsRes.data },
 				data: previewDataRes.data,
 				attachments: attachmentsRes.data,
 				html: undefined,

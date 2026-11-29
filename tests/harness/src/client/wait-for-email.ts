@@ -21,7 +21,7 @@ export const listEmails = async (
 		const email = await readJson<OutboxEmail>(path.join(outbox, file)).catch(
 			() => undefined,
 		);
-		if (email?.to === match.to && email.template === match.template) {
+		if (email?.to.includes(match.to) && email.template === match.template) {
 			emails.push(email);
 		}
 	}

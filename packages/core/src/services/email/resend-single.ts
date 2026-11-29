@@ -3,8 +3,9 @@ import { getEmailResendState } from "../../libs/email/storage/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import { enqueueJob } from "../../libs/jobs/enqueue.js";
 import {
-	EmailsRepository,
+	EmailRecipientsRepository,
 	EmailTransactionsRepository,
+	EmailsRepository,
 } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -24,6 +25,7 @@ const resendSingle: ServiceFn<
 > = async (context, data) => {
 	const Emails = new EmailsRepository(context.db);
 	const EmailTransactions = new EmailTransactionsRepository(context.db);
+	const EmailRecipients = new EmailRecipientsRepository(context.db);
 
 	const emailRes = await Emails.selectSingleById({
 		id: data.id,
@@ -59,7 +61,7 @@ const resendSingle: ServiceFn<
 	const lockRes = await Emails.lockForUpdate({ id: emailRes.data.id });
 	if (lockRes.error) return lockRes;
 
-	const [updateEmailRes, transactionRes] = await Promise.all([
+	const [updateEmailRes, recipientsRes, transactionRes] = await Promise.all([
 		Emails.updateSingle({
 			where: [
 				{
@@ -70,6 +72,15 @@ const resendSingle: ServiceFn<
 			],
 			data: {
 				current_status: "scheduled",
+				updated_at: new Date().toISOString(),
+			},
+		}),
+		EmailRecipients.updateMultiple({
+			where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
+			data: {
+				delivery_status: "scheduled",
+				message: null,
+				last_event_at: null,
 				updated_at: new Date().toISOString(),
 			},
 		}),
@@ -91,6 +102,7 @@ const resendSingle: ServiceFn<
 	]);
 	if (transactionRes.error) return transactionRes;
 	if (updateEmailRes.error) return updateEmailRes;
+	if (recipientsRes.error) return recipientsRes;
 
 	const queueRes = await enqueueJob(context, {
 		job: sendEmailJob,
@@ -101,6 +113,13 @@ const resendSingle: ServiceFn<
 	});
 	if (queueRes.error) {
 		await Promise.all([
+			EmailRecipients.updateMultiple({
+				where: [{ key: "email_id", operator: "=", value: emailRes.data.id }],
+				data: {
+					delivery_status: "failed",
+					updated_at: new Date().toISOString(),
+				},
+			}),
 			Emails.updateSingle({
 				where: [
 					{

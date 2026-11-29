@@ -39,17 +39,18 @@ beforeAll(async () => {
 	admin = await insertUser({ super_admin: true });
 	support = await insertUser({});
 	sent = await insertEmail({
-		to_address: "ada@example.test",
+		to: "ada@example.test",
+		cc: "bob@elsewhere.test",
 		created_at: hoursAgo(3),
 	});
 	failed = await insertEmail({
-		to_address: "grace@example.test",
+		to: "grace@example.test",
 		current_status: "failed",
 		attempt_count: 2,
 		created_at: hoursAgo(2),
 	});
 	system = await insertEmail({
-		to_address: "ops@example.test",
+		to: "ops@example.test",
 		is_system: 1,
 		created_at: hoursAgo(1),
 	});
@@ -95,8 +96,13 @@ const insertUser = async (values: { super_admin?: boolean }) => {
 	return user.id;
 };
 
-const insertEmail = async (values: {
-	to_address: string;
+const insertEmail = async ({
+	to,
+	cc,
+	...values
+}: {
+	to: string;
+	cc?: string;
 	current_status?: "sent" | "failed";
 	attempt_count?: number;
 	is_system?: 0 | 1;
@@ -124,6 +130,21 @@ const insertEmail = async (values: {
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
+	await context.db.kysely
+		.insertInto("lucid_email_recipients")
+		.values(
+			[
+				{ kind: "to" as const, address: to },
+				...(cc ? [{ kind: "cc" as const, address: cc }] : []),
+			].map((recipient) => ({
+				email_id: email.id,
+				...recipient,
+				name: null,
+				delivery_status: values.current_status ?? "sent",
+				message: null,
+			})),
+		)
+		.execute();
 	return email.id;
 };
 
@@ -171,7 +192,7 @@ test("finds emails newest first, by delivery status, and shows system emails to 
 		attemptCount: 2,
 		mailDetails: {
 			from: { address: "noreply@localhost" },
-			to: "grace@example.test",
+			to: [expect.objectContaining({ address: "grace@example.test" })],
 			template: "user-invite",
 		},
 	});
@@ -185,6 +206,32 @@ test("finds emails newest first, by delivery status, and shows system emails to 
 			})
 		).map((email) => email.id),
 	).toEqual([failed]);
+	const byRecipient = async (
+		operator: "contains" | "not-contains",
+		value: string,
+	) => {
+		const result = await callAgent(support, agentTools.emails.find(), {
+			query: {
+				filter: [{ key: "recipient", value, operator }],
+				perPage: 1,
+			},
+		});
+		assert(result.type === "success", JSON.stringify(result));
+		const { data, pagination } = findOutputSchema.parse(result.data.output);
+		return { ids: data.map((email) => email.id), count: pagination.count };
+	};
+	expect(await byRecipient("contains", "elsewhere")).toEqual({
+		ids: [sent],
+		count: 1,
+	});
+	expect(await byRecipient("not-contains", "elsewhere")).toEqual({
+		ids: [failed],
+		count: 1,
+	});
+	expect(await byRecipient("contains", "example.test")).toEqual({
+		ids: [failed],
+		count: 2,
+	});
 	expect((await findAs(admin, {})).map((email) => email.id)).toContain(system);
 
 	expect(
@@ -245,7 +292,7 @@ test("resends a stored email after confirmation, but not one outside the resend 
 	expect(deliveries).toHaveLength(1);
 
 	const stale = await insertEmail({
-		to_address: "old@example.test",
+		to: "old@example.test",
 		created_at: "2020-01-01T00:00:00.000Z",
 	});
 	expect(

@@ -2,6 +2,7 @@ import type {
 	EmailAttachment as EmailAttachmentInput,
 	EmailDeliveryStatus,
 	EmailPriority,
+	EmailRecipientKind,
 	EmailStorageConfig,
 	EmailType,
 } from "../../exports/types.js";
@@ -15,10 +16,7 @@ interface EmailPropT {
 	id: number;
 	from_address: string;
 	from_name: string;
-	to_address: string;
 	subject: string;
-	cc: string | null;
-	bcc: string | null;
 	template: string;
 	priority: EmailPriority;
 	type: EmailType;
@@ -29,7 +27,16 @@ interface EmailPropT {
 	updated_at: Date | string | null;
 	data?: Record<string, unknown> | null;
 	storage_strategy?: EmailStorageConfig | null;
+	recipients: EmailRecipientRowPropT[];
 	attachments?: EmailAttachmentRowPropT[];
+}
+
+interface EmailRecipientRowPropT {
+	kind: EmailRecipientKind;
+	address: string;
+	name: string | null;
+	delivery_status: EmailDeliveryStatus;
+	message: string | null;
 }
 
 interface EmailAttachmentRowPropT {
@@ -66,6 +73,19 @@ const formatAttachment = (
 	};
 };
 
+const formatRecipients = (
+	recipients: EmailRecipientRowPropT[],
+	kind: EmailRecipientKind,
+): Email["mailDetails"]["to"] =>
+	recipients
+		.filter((recipient) => recipient.kind === kind)
+		.map((recipient) => ({
+			address: recipient.address,
+			name: recipient.name,
+			deliveryStatus: recipient.delivery_status,
+			message: recipient.message,
+		}));
+
 const formatMultiple = (props: {
 	emails: EmailPropT[];
 	resendWindowDays: number;
@@ -100,10 +120,10 @@ const formatSingle = (props: {
 				address: props.email.from_address,
 				name: props.email.from_name,
 			},
-			to: props.email.to_address,
+			to: formatRecipients(props.email.recipients, "to"),
 			subject: props.email.subject,
-			cc: props.email.cc,
-			bcc: props.email.bcc,
+			cc: formatRecipients(props.email.recipients, "cc"),
+			bcc: formatRecipients(props.email.recipients, "bcc"),
 			template: props.email.template,
 			priority: props.email.priority,
 		},

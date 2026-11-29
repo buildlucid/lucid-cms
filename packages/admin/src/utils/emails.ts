@@ -1,4 +1,4 @@
-import type { EmailDeliveryStatus } from "@types";
+import type { EmailDeliveryStatus, SentEmailRecipient } from "@types";
 import DOMPurify from "dompurify";
 import type { PillVariant } from "@/components/Pill/Pill";
 
@@ -13,6 +13,11 @@ export const emailStatusPills: Record<EmailDeliveryStatus, PillVariant> = {
 	delayed: "outline",
 	scheduled: "outline",
 };
+
+/** Joins recipient addresses for display. */
+export const formatEmailRecipients = (
+	recipients: Pick<SentEmailRecipient, "address">[] | undefined,
+) => recipients?.map((recipient) => recipient.address).join(", ") ?? "";
 
 const PREVIEW_DISABLE_LINKS_STYLE =
 	"<style>a,area{pointer-events:none!important;cursor:default!important;}</style>";

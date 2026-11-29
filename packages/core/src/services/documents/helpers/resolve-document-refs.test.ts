@@ -49,7 +49,6 @@ beforeAll(async () => {
 		.values({
 			from_address: "hello@example.test",
 			from_name: "Example",
-			to_address: "someone@example.test",
 			subject: "Thanks for getting in touch",
 			template: "contact-form",
 			priority: "normal",
@@ -61,6 +60,17 @@ beforeAll(async () => {
 		.returning("id")
 		.executeTakeFirstOrThrow();
 	emailId = email.id;
+	await context.db.kysely
+		.insertInto("lucid_email_recipients")
+		.values({
+			email_id: email.id,
+			kind: "to",
+			address: "someone@example.test",
+			name: null,
+			delivery_status: "delivered",
+			message: null,
+		})
+		.execute();
 });
 afterAll(() => fixture.destroy());
 
@@ -94,7 +104,7 @@ test("admin refs show user emails and email delivery details only with the match
 	assert(allowed.data, JSON.stringify(allowed.error));
 	expect(allowed.data.refs?.users?.[0]?.email).toEqual(expect.any(String));
 	expect(allowed.data.refs?.emails?.[0]).toMatchObject({
-		to: "someone@example.test",
+		to: [{ address: "someone@example.test", name: null }],
 		currentStatus: "delivered",
 	});
 });

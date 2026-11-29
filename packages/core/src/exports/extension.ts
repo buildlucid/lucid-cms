@@ -15,7 +15,6 @@ export {
 } from "../libs/db/adapter-factory.js";
 export { codecs } from "../libs/db/client/index.js";
 export { EMAIL_PRIORITY_HEADERS } from "../libs/email/constants.js";
-export { default as parseEmailAddressList } from "../libs/email/parse-address-list.js";
 export { default as formatDocumentRoute } from "../libs/formatters/document-route.js";
 export { default as addContentSecurityPolicySources } from "../libs/http/utils/add-content-security-policy-sources.js";
 export {
