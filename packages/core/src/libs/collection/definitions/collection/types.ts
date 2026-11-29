@@ -24,7 +24,7 @@ export type CollectionLabelFieldOptions = CollectionListFieldOptions & {
 	/** Use this field when displaying a document label. */
 	useAsLabel?: UseAsLabel;
 };
-/** A navigation group key, or a key with display copy and sort order. */
+/** Navigation group key with optional display label and collection order. */
 export type CollectionGroupOptions =
 	| string
 	| {
@@ -32,7 +32,7 @@ export type CollectionGroupOptions =
 			key: string;
 			/** Display label for the navigation group. */
 			label?: AdminCopyInput;
-			/** Navigation order. Lower values appear first. */
+			/** Collection order within the group. The lowest order also places the group. Unordered collections follow. */
 			order?: number;
 	  };
 export type CollectionGroupConfig = {

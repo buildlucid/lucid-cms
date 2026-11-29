@@ -82,24 +82,11 @@ export const NavigationMenuContent: Component<{
 			deploys: canViewDeploys() && (deploys.data?.data.length ?? 0) > 0,
 		};
 	});
-	const visibleCollections = createMemo(() => {
-		const collectionList = collections.data?.data ?? [];
-		return [
-			...collectionList.filter((collection) => collection.mode === "multiple"),
-			...collectionList.filter(
-				(collection) =>
-					collection.mode === "single" && canOpenSingle(collection),
-			),
-		];
-	});
-	const ungroupedCollections = createMemo(() =>
-		visibleCollections().filter((collection) => !collection.group),
-	);
-	const showFallbackCollections = createMemo(
-		() =>
-			collections.isLoading ||
-			collections.isError ||
-			ungroupedCollections().length > 0,
+	const visibleCollections = createMemo(() =>
+		(collections.data?.data ?? []).filter(
+			(collection) =>
+				collection.mode === "multiple" || canOpenSingle(collection),
+		),
 	);
 	const navigationGroups = createMemo(() =>
 		getNavigationGroups({
@@ -110,6 +97,7 @@ export const NavigationMenuContent: Component<{
 					!route.permission ||
 					userStore.get.meetsRequirement(route.permission),
 			),
+			collectionsLabel: T()("common.collections"),
 			extensionsLabel: T()("common.extensions"),
 		}),
 	);
@@ -210,6 +198,29 @@ export const NavigationMenuContent: Component<{
 						</NavigationSection>
 					</Show>
 
+					<Show when={collections.isLoading || collections.isError}>
+						<NavigationSection
+							id="lucid:collections"
+							title={T()("common.collections")}
+							keepTitle={true}
+						>
+							<Switch>
+								<Match when={collections.isLoading}>
+									<li class="skeleton block h-7.5 w-full mb-0.5" />
+									<li class="skeleton block h-7.5 w-full mb-0.5" />
+									<li class="skeleton block h-7.5 w-full" />
+								</Match>
+								<Match when={collections.isError}>
+									<li class="bg-background rounded-md p-2">
+										<p class="text-xs text-center">
+											{T()("errors.collections.load.failed")}
+										</p>
+									</li>
+								</Match>
+							</Switch>
+						</NavigationSection>
+					</Show>
+
 					{/* Collection and extension groups */}
 					<For each={navigationGroups()}>
 						{(group) => (
@@ -217,6 +228,7 @@ export const NavigationMenuContent: Component<{
 								id={group.key}
 								title={getGroupName(group) || group.key}
 								capitalize={!getGroupName(group)}
+								keepTitle={true}
 								active={group.items.some((item) =>
 									isActive(
 										item.kind === "collection"
@@ -243,38 +255,6 @@ export const NavigationMenuContent: Component<{
 							</NavigationSection>
 						)}
 					</For>
-
-					<Show when={showFallbackCollections()}>
-						<NavigationSection
-							id="lucid:collections"
-							title={T()("common.collections")}
-							active={ungroupedCollections().some((collection) =>
-								isActive(getCollectionNavigationHref(collection)),
-							)}
-						>
-							<Switch>
-								<Match when={collections.isLoading}>
-									<li class="skeleton block h-7.5 w-full mb-0.5" />
-									<li class="skeleton block h-7.5 w-full mb-0.5" />
-									<li class="skeleton block h-7.5 w-full" />
-								</Match>
-								<Match when={collections.isError}>
-									<li class="bg-background rounded-md p-2">
-										<p class="text-xs text-center">
-											{T()("errors.collections.load.failed")}
-										</p>
-									</li>
-								</Match>
-								<Match when={true}>
-									<For each={ungroupedCollections()}>
-										{(collection) => (
-											<CollectionNavLink collection={collection} />
-										)}
-									</For>
-								</Match>
-							</Switch>
-						</NavigationSection>
-					</Show>
 
 					<Show when={permissions().users || permissions().roles}>
 						<NavigationSection

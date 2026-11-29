@@ -188,7 +188,6 @@ const routeNavigation = z.strictObject({
 			z.strictObject({
 				key: groupKey,
 				label: adminCopyInputSchema.optional(),
-				order: z.number().optional(),
 			}),
 		])
 		.optional(),

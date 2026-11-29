@@ -13,10 +13,8 @@ import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesSt
 import T from "@/translations";
 
 /**
- * A titled, collapsible group of `NavigationLink`s. Its open state is saved per
- * user under `id`, so built-in sections use a `lucid:` prefix to avoid clashing
- * with collection and extension group keys. A section left with one link shows
- * just that link, as a title over a single link only adds a row.
+ * Collapsible navigation group with open state saved per user by `id`.
+ * Built-in sections use `lucid:` IDs to avoid collisions with custom groups.
  */
 export const NavigationSection: Component<{
 	id: string;
@@ -24,6 +22,8 @@ export const NavigationSection: Component<{
 	/** Whether the current page belongs to this section. */
 	active?: boolean;
 	capitalize?: boolean;
+	/** Keep the heading when the section has one link. */
+	keepTitle?: boolean;
 	/** Whether the section starts open, until the user changes it. @default true */
 	defaultOpen?: boolean;
 	children: JSXElement;
@@ -41,7 +41,9 @@ export const NavigationSection: Component<{
 
 	// ----------------------------------
 	// Memos
-	const single = createMemo(() => links.toArray().length === 1);
+	const single = createMemo(
+		() => !props.keepTitle && links.toArray().length === 1,
+	);
 
 	// ----------------------------------
 	// Render

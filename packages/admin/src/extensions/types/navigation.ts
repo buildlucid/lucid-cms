@@ -31,15 +31,13 @@ export type AdminNavigationGroup =
 	| {
 			key: string;
 			label?: string | ResolvedAdminCopy;
-			/** Lower values appear first; unordered groups follow. */
-			order?: number;
 	  };
 
 export type AdminRouteNavigation = {
 	label: string | ResolvedAdminCopy;
 	/** Omit to place the link under Extensions. */
 	group?: AdminNavigationGroup;
-	/** Lower values appear first; unordered links follow in registration order. */
+	/** Link order within the group. The lowest order also places the group. Unordered links follow. */
 	order?: number;
 	/** Defaults to the extension icon. */
 	icon?: AdminNavigationIcon;
