@@ -2,7 +2,9 @@ import {
 	TbOutlineAlertTriangle,
 	TbOutlineFile,
 	TbOutlineLink,
+	TbOutlineMoon,
 	TbOutlinePhoto,
+	TbOutlineSun,
 } from "solid-icons/tb";
 import {
 	type Accessor,
@@ -13,17 +15,21 @@ import {
 	lazy,
 	Show,
 	Loading,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
 import Drawer from "@/components/Drawer/Drawer";
 import Pill from "@/components/Pill/Pill";
 import Skeleton from "@/components/Skeleton/Skeleton";
+import Tabs from "@/components/Tabs/Tabs";
 import api from "@/services/api";
+import themeStore from "@/store/themeStore/themeStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
 import {
 	buildSafeEmailHtml,
+	type EmailColorScheme,
 	emailStatusPills,
 	formatEmailRecipients,
 } from "@/utils/emails";
@@ -44,6 +50,10 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 	const [activeTab, setActiveTab] = createSignal<
 		"details" | "recipients" | "data"
 	>("details");
+	//* Use the admin theme as the preview's initial scheme.
+	const [colorScheme, setColorScheme] = createSignal<EmailColorScheme>(
+		untrack(() => themeStore.resolved()),
+	);
 
 	// ---------------------------------
 	// Queries
@@ -59,7 +69,7 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 	// ---------------------------------
 	// Memos
 	const previewHtml = createMemo(() =>
-		buildSafeEmailHtml(email.data?.data.html || ""),
+		buildSafeEmailHtml(email.data?.data.html || "", colorScheme()),
 	);
 	const attachments = createMemo(() => email.data?.data.attachments || []);
 	const hasInlineAttachments = createMemo(() =>
@@ -93,12 +103,34 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 				<div class="relative border border-border rounded-md overflow-hidden">
 					<iframe
 						class="w-full h-96 bg-white"
+						style={{ "color-scheme": colorScheme() }}
 						srcdoc={previewHtml()}
 						title="Preview"
 						sandbox="allow-same-origin"
 						referrerpolicy="no-referrer"
 						tabindex={-1}
 					/>
+					<div class="absolute top-3 right-3 z-10">
+						<Tabs.Root
+							size="xs"
+							iconOnly
+							label={T()("email.preview.color.scheme")}
+							value={colorScheme()}
+							onChange={setColorScheme}
+							items={[
+								{
+									value: "light",
+									label: T()("settings.interface.cms.appearance.light"),
+									icon: <TbOutlineSun size={12} />,
+								},
+								{
+									value: "dark",
+									label: T()("settings.interface.cms.appearance.dark"),
+									icon: <TbOutlineMoon size={12} />,
+								},
+							]}
+						/>
+					</div>
 					<Show when={hasInlineAttachments()}>
 						<div class="absolute bottom-3 left-3 z-10 pointer-events-none max-w-[calc(100%-1.5rem)]">
 							<Pill

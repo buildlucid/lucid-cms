@@ -78,6 +78,7 @@ const sendEmail: ServiceFn<
 			brand: {
 				name: brandName ?? "",
 				logoPath: constants.email.assets.logo,
+				logoDarkPath: constants.email.assets.logoDark,
 			},
 			host: baseUrl,
 		},

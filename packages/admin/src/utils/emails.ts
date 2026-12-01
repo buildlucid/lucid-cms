@@ -19,6 +19,8 @@ export const formatEmailRecipients = (
 	recipients: Pick<SentEmailRecipient, "address">[] | undefined,
 ) => recipients?.map((recipient) => recipient.address).join(", ") ?? "";
 
+export type EmailColorScheme = "light" | "dark";
+
 const PREVIEW_DISABLE_LINKS_STYLE =
 	"<style>a,area{pointer-events:none!important;cursor:default!important;}</style>";
 
@@ -35,10 +37,17 @@ const disablePreviewLinkInteractions = (html: string) => {
 	return `${PREVIEW_DISABLE_LINKS_STYLE}${html}`;
 };
 
-/** Sanitises rendered email HTML for a sandboxed `srcdoc` preview, removing scripts and embeds and disabling links. */
-export const buildSafeEmailHtml = (unsafeHtml: string) => {
-	if (typeof window === "undefined") return "";
+/** Pins `prefers-color-scheme` queries to the preview setting. */
+const pinColorScheme = (html: string, colorScheme: EmailColorScheme) =>
+	html.replace(
+		/\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)/gi,
+		(_, scheme: string) =>
+			scheme.toLowerCase() === colorScheme
+				? "(min-width: 0px)"
+				: "(max-width: 0px)",
+	);
 
+const sanitizeEmailHtml = (unsafeHtml: string) => {
 	try {
 		const sanitized = DOMPurify.sanitize(
 			stripPreviewScripts(unsafeHtml || ""),
@@ -65,4 +74,16 @@ export const buildSafeEmailHtml = (unsafeHtml: string) => {
 			stripPreviewScripts(unsafeHtml || ""),
 		);
 	}
+};
+
+/**
+ * Sanitises email HTML for a sandboxed preview, disables links and applies the chosen scheme.
+ */
+export const buildSafeEmailHtml = (
+	unsafeHtml: string,
+	colorScheme: EmailColorScheme,
+) => {
+	if (typeof window === "undefined") return "";
+
+	return pinColorScheme(sanitizeEmailHtml(unsafeHtml), colorScheme);
 };

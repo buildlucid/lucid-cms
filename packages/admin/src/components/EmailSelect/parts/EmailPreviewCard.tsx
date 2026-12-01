@@ -16,6 +16,7 @@ import Skeleton from "@/components/Skeleton/Skeleton";
 import { userAvatarClasses } from "@/components/UserDisplay/UserDisplay";
 import { Permissions } from "@/constants/permissions";
 import api from "@/services/api";
+import themeStore from "@/store/themeStore/themeStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import dateHelpers from "@/utils/date-helpers";
@@ -66,7 +67,7 @@ export const EmailPreviewCard: Component<{
 		enabled: () => canReadEmails(),
 	});
 	const previewHtml = createMemo(() =>
-		buildSafeEmailHtml(email.data?.data.html || ""),
+		buildSafeEmailHtml(email.data?.data.html || "", themeStore.resolved()),
 	);
 
 	// ----------------------------------------
@@ -156,6 +157,7 @@ export const EmailPreviewCard: Component<{
 								<iframe
 									class="pointer-events-none absolute top-0 left-0 block border-0 bg-white"
 									style={{
+										"color-scheme": themeStore.resolved(),
 										width: `${Math.max(EMAIL_LAYOUT_WIDTH, frameWidth())}px`,
 										height: `${PREVIEW_HEIGHT / scale()}px`,
 										transform: `scale(${scale()})`,

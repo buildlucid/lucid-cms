@@ -1,0 +1,7 @@
+<mj-section padding="24px 0 40px 0">
+  <mj-column width="100%">
+    <mj-text mj-class="muted">
+      Powered by <a href="https://lucidjs.build/en/" class="lc-link" style="color:#6B6B6B;text-decoration:underline;">Lucid CMS</a>
+    </mj-text>
+  </mj-column>
+</mj-section>

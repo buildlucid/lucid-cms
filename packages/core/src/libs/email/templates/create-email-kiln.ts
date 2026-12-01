@@ -5,6 +5,7 @@ const defaultContext: EmailContextData = {
 	brand: {
 		name: "",
 		logoPath: "",
+		logoDarkPath: "",
 	},
 	host: "",
 };

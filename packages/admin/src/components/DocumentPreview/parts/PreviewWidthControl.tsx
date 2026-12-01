@@ -5,9 +5,7 @@ import {
 	TbOutlineDeviceTablet,
 } from "solid-icons/tb";
 import { type Accessor, type Component, createMemo } from "solid-js";
-import SegmentedControl, {
-	type SegmentedControlOption,
-} from "@/components/SegmentedControl/SegmentedControl";
+import Tabs from "@/components/Tabs/Tabs";
 import T from "@/translations";
 import type {
 	PreviewWidthOption,
@@ -33,23 +31,21 @@ export const PreviewWidthControl: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
-	const widthSwitchOptions = createMemo(
-		(): SegmentedControlOption<string>[] => [
-			{
-				value: "fit",
-				label: T()("preview.width.fit"),
-				icon: <TbOutlineArrowsHorizontal size={12} />,
-			},
-			...props.widthOptions().map((option) => ({
-				value: `breakpoint:${option.key}`,
-				label: option.label,
-				icon: breakpointIcon(option.width),
-			})),
-		],
-	);
+	const widthSwitchItems = createMemo(() => [
+		{
+			value: "fit",
+			label: T()("preview.width.fit"),
+			icon: <TbOutlineArrowsHorizontal size={12} />,
+		},
+		...props.widthOptions().map((option) => ({
+			value: `breakpoint:${option.key}`,
+			label: option.label,
+			icon: breakpointIcon(option.width),
+		})),
+	]);
 	const widthSwitchValue = createMemo(() => {
 		const selection = props.selectedWidth();
-		if (selection === "custom") return undefined;
+		if (selection === "custom") return null;
 		return selection === "fit" ? "fit" : `breakpoint:${selection.key}`;
 	});
 
@@ -57,10 +53,12 @@ export const PreviewWidthControl: Component<{
 	// Render
 	return (
 		<>
-			<SegmentedControl
+			<Tabs.Root
+				size="xs"
+				iconOnly
 				label={T()("preview.width.mode")}
 				value={widthSwitchValue()}
-				options={widthSwitchOptions()}
+				items={widthSwitchItems()}
 				onChange={(value) =>
 					props.onSelectWidth(
 						value === "fit"

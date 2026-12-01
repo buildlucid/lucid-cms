@@ -17,6 +17,10 @@ type Output = {
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const packageDir = path.resolve(currentDir, "..");
 const templatesDir = path.join(packageDir, "templates");
+/**
+ * Shared MJML includes. The light palette and logo must stay readable in clients that invert colours.
+ */
+const partialsDir = path.join(templatesDir, "partials");
 const coreDir = path.resolve(packageDir, "../core");
 const coreTemplatesDir = path.join(coreDir, "templates");
 const coreSchemaPath = path.join(
@@ -43,6 +47,10 @@ const renderTemplate = async (file: string): Promise<RenderedTemplate> => {
 	const props = source.match(propsTag)?.[0] ?? "";
 	const result = await mjml2html(source.slice(props.length), {
 		filePath: inputPath,
+		ignoreIncludes: false,
+		includePath: partialsDir,
+		//* Skip MJML's external font links.
+		fonts: {},
 	});
 	const errors = result.errors ?? [];
 

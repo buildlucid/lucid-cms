@@ -8,12 +8,14 @@ import {
 	onSettled,
 	Show,
 } from "solid-js";
+import Tooltip from "@/components/Tooltip/Tooltip";
 import {
 	tabsIndicatorClasses,
 	tabsItemClasses,
 	tabsListClasses,
 	tabsRootClasses,
 	tabsScrollerClasses,
+	type TabsSize,
 	type TabsVariant,
 } from "../tabsClasses";
 import { TabsScrollButton } from "./TabsScrollButton";
@@ -26,6 +28,8 @@ const UNDERLINE_HEIGHT = 2;
 export interface TabsItem<TValue extends string = string> {
 	value: TValue;
 	label: JSX.Element;
+	/** Shown before the label. */
+	icon?: JSX.Element;
 	/** Renders the tab as a link. */
 	href?: string;
 	id?: string;
@@ -38,23 +42,46 @@ export interface TabsItem<TValue extends string = string> {
 	class?: string;
 }
 
-/** Infers tab values for `onChange` from `items` and `value`. */
-export interface TabsRootProps<TValue extends string = string> {
-	items: TabsItem<TValue>[];
-	/** Defaults to the first tab. */
-	value?: TValue;
+/** An icon-only tab with a label for its tooltip and accessible name. */
+export type TabsIconItem<TValue extends string = string> = TabsItem<TValue> & {
+	label: string;
+	icon: JSX.Element;
+};
+
+interface TabsRootBaseProps<TValue extends string> {
+	/** Defaults to the first tab. `null` selects none. */
+	value?: TValue | null;
 	onChange?: (_value: NoInfer<TValue>) => void;
+	/** Names the tabs for screen readers. */
+	label?: string;
 	/**
 	 * `underline` suits tabs that section the content below them, as its labels line up with that
 	 * content. It always fills its row.
 	 * @default "segmented"
 	 */
 	variant?: TabsVariant;
+	/**
+	 * Segmented tabs only. `xs` suits toolbars and `sm` page headers.
+	 * @default "md"
+	 */
+	size?: TabsSize;
 	fullWidth?: boolean;
 	/** Makes each tab the same width. Implies `fullWidth`. */
 	stretch?: boolean;
 	class?: string;
 }
+
+/** Infers tab values for `onChange` from `items` and `value`. */
+export type TabsRootProps<TValue extends string = string> =
+	TabsRootBaseProps<TValue> &
+		(
+			| { items: TabsItem<TValue>[]; iconOnly?: false }
+			| {
+					items: TabsIconItem<TValue>[];
+					/** Shows icons with tooltips. */
+					iconOnly: true;
+			  }
+		);
 
 /** Tabs for switching between views. Arrow keys move between them. */
 export const TabsRoot = <TValue extends string>(
@@ -83,19 +110,28 @@ export const TabsRoot = <TValue extends string>(
 	// ----------------------------------------
 	// Memos
 	const variant = createMemo(() => props.variant ?? "segmented");
+	const size = createMemo(() => props.size ?? "md");
 	const underline = createMemo(() => variant() === "underline");
 	const stretch = createMemo(() => props.stretch === true);
 	const fill = createMemo(() => props.fullWidth === true || stretch());
-	const items = createMemo(() => props.items.filter((i) => i.show !== false));
+	const items = createMemo(() => {
+		const all: TabsItem<TValue>[] = props.items;
+		return all.filter((item) => item.show !== false);
+	});
 	//* links navigate rather than show a panel, so they skip the tab roles
 	const isNavigation = createMemo(() => items().some((item) => item.href));
 	const activeKey = createMemo(() => {
 		const requestedKey = props.value;
+		if (requestedKey === null) return undefined;
 		if (requestedKey && items().some((item) => item.value === requestedKey)) {
 			return requestedKey;
 		}
 		return items()[0]?.value;
 	});
+	//* Without a selection, Tab reaches the first enabled tab.
+	const focusKey = createMemo(
+		() => activeKey() ?? items().find((item) => !item.disabled)?.value,
+	);
 	//* the thumb follows the pointer, while an underline stays on the current tab
 	const targetKey = createMemo(() =>
 		underline() ? activeKey() : (hoveredKey() ?? activeKey()),
@@ -273,7 +309,7 @@ export const TabsRoot = <TValue extends string>(
 			ref={containerRef}
 			data-tabs
 			data-tabs-variant={variant()}
-			class={tabsRootClasses(variant(), fill(), props.class)}
+			class={tabsRootClasses(variant(), size(), fill(), props.class)}
 		>
 			<div
 				ref={scrollerRef}
@@ -287,6 +323,7 @@ export const TabsRoot = <TValue extends string>(
 						variant(),
 						isReady(),
 						hoveredKey() !== undefined,
+						targetKey() !== undefined,
 					)}
 					style={{
 						height: `${indicatorStyle().height}px`,
@@ -297,49 +334,81 @@ export const TabsRoot = <TValue extends string>(
 				/>
 				<ul
 					data-tabs-list
-					class={tabsListClasses(variant(), stretch())}
+					class={tabsListClasses(variant(), size(), stretch())}
 					onMouseLeave={handleLeave}
 					role={isNavigation() ? undefined : "tablist"}
+					aria-label={props.label}
 				>
 					<For each={items()}>
 						{(item) => {
 							const itemClass = () =>
 								tabsItemClasses(
 									variant(),
+									size(),
 									stretch(),
 									targetKey() === item.value,
 									item.invalid === true,
 									item.class,
 								);
+							const content = () => (
+								<>
+									{item.icon}
+									<Show when={props.iconOnly} fallback={item.label}>
+										<span class="sr-only">{item.label}</span>
+									</Show>
+								</>
+							);
+							const tabProps = {
+								ref: (element: HTMLElement) => setItemRef(item.value, element),
+								get id() {
+									return item.id;
+								},
+								"data-tabs-item": "",
+								get class() {
+									return itemClass();
+								},
+								get disabled() {
+									return item.disabled;
+								},
+								onClick: () => handleSelect(item),
+								onMouseEnter: () => handleEnter(item.value),
+								onFocus: () => {
+									handleEnter(item.value);
+									scrollToItem(item.value);
+								},
+								onBlur: handleLeave,
+								onKeyDown: (event: KeyboardEvent) =>
+									moveFocus(event, item.value),
+								role: "tab",
+								get "aria-selected"() {
+									return activeKey() === item.value ? "true" : "false";
+								},
+								get tabindex() {
+									return focusKey() === item.value ? 0 : -1;
+								},
+							} satisfies JSX.ButtonHTMLAttributes<HTMLButtonElement>;
 
 							return (
 								<li role={isNavigation() ? undefined : "presentation"}>
 									<Show
 										when={item.href}
 										fallback={
-											<button
-												ref={(element) => setItemRef(item.value, element)}
-												id={item.id}
-												data-tabs-item
-												type="button"
-												class={itemClass()}
-												disabled={item.disabled}
-												onClick={() => handleSelect(item)}
-												onMouseEnter={() => handleEnter(item.value)}
-												onFocus={() => {
-													handleEnter(item.value);
-													scrollToItem(item.value);
-												}}
-												onBlur={handleLeave}
-												onKeyDown={(event) => moveFocus(event, item.value)}
-												role="tab"
-												aria-selected={
-													activeKey() === item.value ? "true" : "false"
-												}
-												tabindex={activeKey() === item.value ? 0 : -1}
-											>
-												{item.label}
-											</button>
+											props.iconOnly ? (
+												<Tooltip
+													content={
+														typeof item.label === "string"
+															? item.label
+															: undefined
+													}
+													{...tabProps}
+												>
+													{content()}
+												</Tooltip>
+											) : (
+												<button type="button" {...tabProps}>
+													{content()}
+												</button>
+											)
 										}
 									>
 										{(href) => (
@@ -360,7 +429,7 @@ export const TabsRoot = <TValue extends string>(
 													activeKey() === item.value ? "page" : undefined
 												}
 											>
-												{item.label}
+												{content()}
 											</a>
 										)}
 									</Show>
@@ -374,6 +443,7 @@ export const TabsRoot = <TValue extends string>(
 				<TabsScrollButton
 					edge="start"
 					variant={variant()}
+					size={size()}
 					onClick={() => scrollPage("start")}
 				/>
 			</Show>
@@ -381,6 +451,7 @@ export const TabsRoot = <TValue extends string>(
 				<TabsScrollButton
 					edge="end"
 					variant={variant()}
+					size={size()}
 					onClick={() => scrollPage("end")}
 				/>
 			</Show>

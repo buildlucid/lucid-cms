@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { TbOutlineChevronLeft, TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
-import type { TabsVariant } from "../tabsClasses";
+import type { TabsSize, TabsVariant } from "../tabsClasses";
 
 /**
  * Scrolls overflowing tabs. The edges fade into the track or `--tabs-surface`.
@@ -10,6 +10,7 @@ import type { TabsVariant } from "../tabsClasses";
 export const TabsScrollButton: Component<{
 	edge: "start" | "end";
 	variant: TabsVariant;
+	size: TabsSize;
 	onClick: () => void;
 }> = (props) => {
 	// ----------------------------------------
@@ -24,10 +25,17 @@ export const TabsScrollButton: Component<{
 					: "justify-end bg-linear-to-l rtl:bg-linear-to-r",
 				props.variant === "segmented"
 					? [
-							"inset-y-1 w-12 from-card",
+							"w-12 from-card",
+							props.size === "md" ? "inset-y-1" : "inset-y-0.5",
 							props.edge === "start"
-								? "inset-s-1 rounded-s-sm"
-								: "inset-e-1 rounded-e-sm",
+								? [
+										"rounded-s-sm",
+										props.size === "md" ? "inset-s-1" : "inset-s-0.5",
+									]
+								: [
+										"rounded-e-sm",
+										props.size === "md" ? "inset-e-1" : "inset-e-0.5",
+									],
 						]
 					: [
 							"inset-y-0 w-[calc(3rem_+_var(--tabs-inset,0px))] from-[var(--tabs-surface,var(--color-background))] px-[max(0px,calc(var(--tabs-inset,0px)_-_0.25rem))]",

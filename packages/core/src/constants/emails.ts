@@ -1,6 +1,9 @@
 const emailConstants = Object.freeze({
 	assets: {
-		logo: "/admin/_assets/email-logo.png",
+		/** The light logo's built-in white padding keeps it readable when clients invert colours. */
+		logo: "/admin/_assets/email-logo-light.png",
+		/** Keeps the original logo URL working for previously sent emails. */
+		logoDark: "/admin/_assets/email-logo.png",
 	},
 	locations: {
 		resetPassword: "/admin/reset-password",

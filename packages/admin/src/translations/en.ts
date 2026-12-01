@@ -25,6 +25,7 @@ export default {
 	"common.filename": "Filename",
 	"email.preview.inline.attachments.warning":
 		"Inline attachments are not shown in this preview.",
+	"email.preview.color.scheme": "Preview appearance",
 	"common.promoted.from": "Promoted From",
 	"documents.revisions.name": "Revision name",
 	"common.duplicate": "Duplicate",

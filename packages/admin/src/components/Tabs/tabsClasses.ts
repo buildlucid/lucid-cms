@@ -6,9 +6,18 @@ import classNames from "classnames";
  * scroll fade colour and defaults to the page background.
  */
 export type TabsVariant = "segmented" | "underline";
+/** Segmented tab sizes. `xs` matches 28px controls and `sm` matches 32px controls. */
+export type TabsSize = "xs" | "sm" | "md";
+
+const segmentedSizes = {
+	xs: { root: "p-0.5", list: "gap-0.5", item: "h-5.5 px-2 text-xs" },
+	sm: { root: "p-0.5", list: "gap-0.5", item: "h-6.5 px-2.5 text-xs" },
+	md: { root: "p-1", list: "gap-1", item: "h-8 px-3 text-sm" },
+} satisfies Record<TabsSize, Record<"root" | "list" | "item", string>>;
 
 export const tabsRootClasses = (
 	variant: TabsVariant,
+	size: TabsSize,
 	fill: boolean,
 	custom?: string,
 ) =>
@@ -16,7 +25,8 @@ export const tabsRootClasses = (
 		"relative flex items-center",
 		variant === "segmented"
 			? [
-					"rounded-md border border-border bg-card p-1",
+					"rounded-md border border-border bg-card",
+					segmentedSizes[size].root,
 					fill ? "w-full" : "max-w-max",
 				]
 			: "border-b border-border",
@@ -30,10 +40,16 @@ export const tabsScrollerClasses = (variant: TabsVariant) =>
 		{ "-mb-px": variant === "underline" },
 	);
 
-export const tabsListClasses = (variant: TabsVariant, stretch: boolean) =>
+export const tabsListClasses = (
+	variant: TabsVariant,
+	size: TabsSize,
+	stretch: boolean,
+) =>
 	classNames(
 		"relative z-10 flex w-max min-w-full flex-row items-center",
-		variant === "underline" ? "gap-5 px-(--tabs-inset)" : "gap-1",
+		variant === "underline"
+			? "gap-5 px-(--tabs-inset)"
+			: segmentedSizes[size].list,
 		{
 			"[&>li]:grow": stretch,
 		},
@@ -43,11 +59,13 @@ export const tabsIndicatorClasses = (
 	variant: TabsVariant,
 	ready: boolean,
 	hovered: boolean,
+	visible: boolean,
 ) =>
 	classNames(
 		"pointer-events-none absolute top-0 left-0",
 		variant === "segmented" ? "rounded-sm" : "rounded-full bg-primary",
 		{
+			"opacity-0": !visible,
 			"transition-none": !ready,
 			"transition-[transform,width,height,background-color] duration-200 ease-out will-change-transform":
 				ready,
@@ -60,14 +78,17 @@ export const tabsIndicatorClasses = (
 
 export const tabsItemClasses = (
 	variant: TabsVariant,
+	size: TabsSize,
 	stretch: boolean,
 	active: boolean,
 	invalid: boolean,
 	custom?: string,
 ) =>
 	classNames(
-		"relative z-10 flex items-center gap-1.5 text-sm font-medium whitespace-nowrap focus-ring-inset transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-		variant === "underline" ? "h-9" : "h-8 rounded-sm px-3",
+		"relative z-10 flex items-center gap-1.5 font-medium whitespace-nowrap focus-ring-inset transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+		variant === "underline"
+			? "h-9 text-sm"
+			: ["rounded-sm", segmentedSizes[size].item],
 		{
 			"w-full justify-center": stretch,
 			"text-danger-low-foreground focus-visible:outline-danger!": invalid,

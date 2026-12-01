@@ -195,6 +195,9 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				}));
 		const cc = recipientsOf("cc");
 		const bcc = recipientsOf("bcc");
+		//* Load `html-to-text` on demand to keep it out of startup.
+		const { default: htmlToText } =
+			await import("../../../libs/email/html-to-text.js");
 
 		try {
 			result = await context.email.send(context, {
@@ -205,6 +208,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 					name: emailRes.data.from_name,
 				},
 				html: htmlData ?? "",
+				text: htmlToText(htmlData ?? ""),
 				...(cc.length > 0 && { cc }),
 				...(bcc.length > 0 && { bcc }),
 				replyTo,

@@ -66,7 +66,10 @@ export type EmailRecipient = string | EmailAddress;
 export type EmailContextData = {
 	brand: {
 		name: string;
+		/** Logo for light backgrounds, relative to `host`. */
 		logoPath: string;
+		/** Logo for dark mode, relative to `host`. */
+		logoDarkPath: string;
 	};
 	host: string;
 };
@@ -151,6 +154,7 @@ export type EmailAdapterSendParams = {
 		name: string;
 	};
 	html: string;
+	/** Plain-text alternative to `html`. */
 	text?: string;
 	cc?: EmailAddress[];
 	bcc?: EmailAddress[];

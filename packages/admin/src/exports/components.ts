@@ -287,6 +287,7 @@ export {
 } from "../components/Table/Table.js";
 export {
 	default as Tabs,
+	type TabsIconItem,
 	type TabsItem,
 	type TabsNavItem,
 	type TabsNavProps,

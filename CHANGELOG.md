@@ -46,6 +46,7 @@
 - Added `cdn.adapter` for putting a CDN in front of Lucid, which serves public media and is purged after changes, with a new Bunny CDN plugin.
 - Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos.
 - The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`.
+- Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML.
 
 ### Breaking Changes:
 
@@ -173,6 +174,7 @@
 - Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set.
 - Fixed plugin errors showing their translation key instead of their message, such as in logs.
 - Fixed a resent email's status being overwritten when an earlier send finished later.
+- Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolour them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either.
 
 ## v0.19.0-alpha.0
 

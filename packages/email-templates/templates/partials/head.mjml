@@ -1,0 +1,102 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" />
+      <mj-body background-color="#F5F5F5" css-class="lc-page" />
+      <mj-section padding="0" />
+      <mj-text color="#525252" font-size="16px" line-height="24px" padding="0" align="center" css-class="lc-text" />
+      <mj-divider border-color="#E5E5E5" border-width="1px" css-class="lc-divider" />
+      <mj-button background-color="#0A0A0A" color="#FFFFFF" font-size="14px" font-weight="500" border-radius="8px" inner-padding="12px 24px" css-class="lc-button" />
+      <mj-class name="card" background-color="#FFFFFF" border="1px solid #E5E5E5" border-radius="12px" padding="40px 30px" css-class="lc-card" />
+      <mj-class name="heading" color="#0A0A0A" font-size="24px" font-weight="600" css-class="lc-heading" />
+      <mj-class name="muted" color="#6B6B6B" font-size="13px" css-class="lc-muted" />
+    </mj-attributes>
+    <mj-style>
+      .lc-link:hover {
+        color: #629F3F !important;
+      }
+    </mj-style>
+    <mj-raw>
+      <meta name="color-scheme" content="light dark">
+      <meta name="supported-color-schemes" content="light dark">
+    </mj-raw>
+    <mj-raw>
+      <style type="text/css">
+        :root {
+          color-scheme: light dark;
+          supported-color-schemes: light dark;
+        }
+
+        @media (prefers-color-scheme: dark) {
+          .lc-page,
+          .lc-page > div {
+            background-color: #0A0A0A !important;
+          }
+
+          .lc-card,
+          .lc-card > table {
+            background: #0F0F0F !important;
+          }
+
+          .lc-card > table > tbody > tr > td {
+            border-color: #1F1F1F !important;
+          }
+
+          .lc-heading > div,
+          .lc-strong,
+          .lc-strong > div {
+            color: #F1F1F1 !important;
+          }
+
+          .lc-text > div {
+            color: #A1A1A1 !important;
+          }
+
+          .lc-muted > div,
+          .lc-link {
+            color: #8A8A8A !important;
+          }
+
+          .lc-link:hover {
+            color: #97F85F !important;
+          }
+
+          .lc-divider > p {
+            border-top-color: #262626 !important;
+          }
+
+          .lc-button td,
+          .lc-button a {
+            background: #E5E5E5 !important;
+            color: #171717 !important;
+          }
+
+          .lc-code {
+            background-color: #171717 !important;
+            border-color: #262626 !important;
+            color: #F1F1F1 !important;
+          }
+
+          .lc-logo-light {
+            display: none !important;
+          }
+
+          .lc-logo-dark {
+            display: inline-block !important;
+          }
+        }
+      </style>
+    </mj-raw>
+    <mj-raw>
+      <style type="text/css">
+        [data-ogsc] .lc-logo-light {
+          display: none !important;
+        }
+
+        [data-ogsc] .lc-logo-dark {
+          display: inline-block !important;
+        }
+      </style>
+    </mj-raw>
+  </mj-head>
+</mjml>

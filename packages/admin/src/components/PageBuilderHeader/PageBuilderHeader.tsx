@@ -31,9 +31,7 @@ import Button from "@/components/Button/Button";
 import { getButtonClasses } from "@/components/Button/classes";
 import ContentLocaleSelect from "@/components/ContentLocaleSelect/ContentLocaleSelect";
 import RevokePreviewLinksModal from "@/components/RevokePreviewLinksModal/RevokePreviewLinksModal";
-import SegmentedControl, {
-	type SegmentedControlOption,
-} from "@/components/SegmentedControl/SegmentedControl";
+import Tabs, { type TabsIconItem } from "@/components/Tabs/Tabs";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type { UseBuilderEdits } from "@/hooks/useBuilderEdits/useBuilderEdits";
@@ -660,39 +658,37 @@ export const PageBuilderHeader: Component<{
 				})
 			: props.state.collectionName();
 	});
-	const viewSwitchOptions = createMemo(
-		(): SegmentedControlOption<BuilderView>[] => {
-			const offered = props.view?.options() ?? [];
-			return [
-				{
-					value: "fields",
-					label: T()("builder.view.fields"),
-					icon: <TbOutlineForms size={12} />,
-				},
-				...(offered.includes("preview")
-					? [
-							{
-								value: "preview" as const,
-								label: `${T()("common.preview")} (${formatForDisplay(shortcuts.togglePreview.hotkey)})`,
-								icon: <TbOutlineEye size={12} />,
-							},
-						]
-					: []),
-				...(offered.includes("compare")
-					? [
-							{
-								value: "compare" as const,
-								label: props.view?.disabled?.().includes("compare")
-									? T()("documents.compare.none")
-									: T()("documents.compare.action"),
-								icon: <TbOutlineLayoutColumns size={12} />,
-								disabled: props.view?.disabled?.().includes("compare"),
-							},
-						]
-					: []),
-			];
-		},
-	);
+	const viewSwitchItems = createMemo((): TabsIconItem<BuilderView>[] => {
+		const offered = props.view?.options() ?? [];
+		return [
+			{
+				value: "fields",
+				label: T()("builder.view.fields"),
+				icon: <TbOutlineForms size={12} />,
+			},
+			...(offered.includes("preview")
+				? [
+						{
+							value: "preview" as const,
+							label: `${T()("common.preview")} (${formatForDisplay(shortcuts.togglePreview.hotkey)})`,
+							icon: <TbOutlineEye size={12} />,
+						},
+					]
+				: []),
+			...(offered.includes("compare")
+				? [
+						{
+							value: "compare" as const,
+							label: props.view?.disabled?.().includes("compare")
+								? T()("documents.compare.none")
+								: T()("documents.compare.action"),
+							icon: <TbOutlineLayoutColumns size={12} />,
+							disabled: props.view?.disabled?.().includes("compare"),
+						},
+					]
+				: []),
+		];
+	});
 	const headerStyle = createMemo((): JSX.CSSProperties | undefined =>
 		condensing()
 			? {
@@ -987,10 +983,12 @@ export const PageBuilderHeader: Component<{
 	const viewSwitch = (): JSX.Element => (
 		<Show when={props.view}>
 			{(view) => (
-				<SegmentedControl
+				<Tabs.Root
+					size="xs"
+					iconOnly
 					label={T()("builder.view.label")}
 					value={view().value()}
-					options={viewSwitchOptions()}
+					items={viewSwitchItems()}
 					onChange={(next) => view().onChange(next)}
 				/>
 			)}

@@ -1,6 +1,6 @@
 {% props title: string, paragraphs = [], rows = [], submissionLink: string = "" %}
 <!doctype html>
-<html lang="und" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" dir="auto" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
   <head>
     <title>{{ title }}</title>
     <!--[if !mso]><!-->
@@ -31,14 +31,6 @@
     </style>
     <![endif]-->
     
-      <!--[if !mso]><!-->
-        <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" rel="stylesheet" type="text/css">
-        <style type="text/css">
-          @import url(https://fonts.googleapis.com/css?family=Roboto:300,400,500,700);
-        </style>
-      <!--<![endif]-->
-
-    
     
     <style type="text/css">
       @media only screen and (min-width:480px) {
@@ -54,22 +46,92 @@
     
      
     <style type="text/css">
-.answer {
-        white-space: pre-wrap;
-      }
-
-      .file-link {
-        color: #F1F1F1 !important;
-        text-decoration: underline;
+.lc-link:hover {
+        color: #629F3F !important;
       }
     </style>
-    
+    <meta name="color-scheme" content="light dark">
+      <meta name="supported-color-schemes" content="light dark">
+<style type="text/css">
+        :root {
+          color-scheme: light dark;
+          supported-color-schemes: light dark;
+        }
+
+        @media (prefers-color-scheme: dark) {
+          .lc-page,
+          .lc-page > div {
+            background-color: #0A0A0A !important;
+          }
+
+          .lc-card,
+          .lc-card > table {
+            background: #0F0F0F !important;
+          }
+
+          .lc-card > table > tbody > tr > td {
+            border-color: #1F1F1F !important;
+          }
+
+          .lc-heading > div,
+          .lc-strong,
+          .lc-strong > div {
+            color: #F1F1F1 !important;
+          }
+
+          .lc-text > div {
+            color: #A1A1A1 !important;
+          }
+
+          .lc-muted > div,
+          .lc-link {
+            color: #8A8A8A !important;
+          }
+
+          .lc-link:hover {
+            color: #97F85F !important;
+          }
+
+          .lc-divider > p {
+            border-top-color: #262626 !important;
+          }
+
+          .lc-button td,
+          .lc-button a {
+            background: #E5E5E5 !important;
+            color: #171717 !important;
+          }
+
+          .lc-code {
+            background-color: #171717 !important;
+            border-color: #262626 !important;
+            color: #F1F1F1 !important;
+          }
+
+          .lc-logo-light {
+            display: none !important;
+          }
+
+          .lc-logo-dark {
+            display: inline-block !important;
+          }
+        }
+      </style>
+<style type="text/css">
+        [data-ogsc] .lc-logo-light {
+          display: none !important;
+        }
+
+        [data-ogsc] .lc-logo-dark {
+          display: inline-block !important;
+        }
+      </style>
   </head>
   
-      <body  style="word-spacing:normal;background-color:#0A0A0A;">
+      <body  class="lc-page" style="word-spacing:normal;background-color:#F5F5F5;">
         
         <div
-           aria-label="{{ title }}" aria-roledescription="email" role="article" lang="und" dir="auto" style="word-spacing:normal;background-color:#0A0A0A;"
+           aria-label="{{ title }}" aria-roledescription="email" role="article" lang="en" dir="auto" style="word-spacing:normal;background-color:#F5F5F5;"
         >
         
       
@@ -95,20 +157,20 @@
       </div>
     
       
-      <!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:600px;" width="600" bgcolor="#0F0F0F" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
+      <!--[if mso | IE]></td></tr></table><table align="center" border="0" cellpadding="0" cellspacing="0" class="lc-card-outlook" role="presentation" style="width:600px;" width="600" bgcolor="#FFFFFF" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
     
       
-      <div  style="background:#0F0F0F;background-color:#0F0F0F;margin:0px auto;max-width:600px;border-radius:12px;overflow:hidden;">
+      <div  class="lc-card" style="background:#FFFFFF;background-color:#FFFFFF;margin:0px auto;max-width:600px;border-radius:12px;overflow:hidden;">
         
         <table
-           align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#0F0F0F;background-color:#0F0F0F;width:100%;border-collapse:separate;"
+           align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background:#FFFFFF;background-color:#FFFFFF;width:100%;border-collapse:separate;"
         >
           <tbody>
             <tr>
               <td
-                 style="border-radius:12px;direction:ltr;font-size:0px;padding:40px 30px;text-align:center;"
+                 style="border:1px solid #E5E5E5;border-radius:12px;direction:ltr;font-size:0px;padding:40px 30px;text-align:center;"
               >
-                <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" style="vertical-align:top;width:540px;" ><![endif]-->
+                <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><tr><td class="" style="vertical-align:top;width:538px;" ><![endif]-->
             
       <div
          class="mj-column-per-100 mj-outlook-group-fix" style="font-size:0px;text-align:left;direction:ltr;display:inline-block;vertical-align:top;width:100%;"
@@ -121,11 +183,11 @@
           
               <tr>
                 <td
-                   align="left" style="font-size:0px;padding:0;padding-bottom:16px;word-break:break-word;"
+                   align="left" class="lc-heading" style="font-size:0px;padding:0;padding-bottom:16px;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:24px;font-weight:600;line-height:24px;text-align:left;color:#F1F1F1;"
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:24px;font-weight:600;line-height:24px;text-align:left;color:#0A0A0A;"
       >{{ title }}</div>
     
                 </td>
@@ -133,27 +195,27 @@
             {% for paragraph in paragraphs %}
               <tr>
                 <td
-                   align="left" class="answer" style="font-size:0px;padding:0;padding-bottom:16px;word-break:break-word;"
+                   align="left" class="lc-text" style="font-size:0px;padding:0;padding-bottom:16px;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#a1a1a1;"
-      >{{ paragraph }}</div>
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#525252;"
+      >{{ paragraph | nl2br }}</div>
     
                 </td>
               </tr>
             {% endfor %}{% for row in rows %}
               <tr>
                 <td
-                   align="center" style="font-size:0px;padding:8px 0 16px 0;word-break:break-word;"
+                   align="center" class="lc-divider" style="font-size:0px;padding:8px 0 16px 0;word-break:break-word;"
                 >
                   
       <p
-         style="border-top:solid 1px rgba(255, 255, 255, 0.1);font-size:1px;margin:0px auto;width:100%;"
+         style="border-top:solid 1px #E5E5E5;font-size:1px;margin:0px auto;width:100%;"
       >
       </p>
       
-      <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" style="border-top:solid 1px rgba(255, 255, 255, 0.1);font-size:1px;margin:0px auto;width:540px;" role="presentation" width="540px" ><tr><td style="height:0;line-height:0;"> &nbsp;
+      <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" style="border-top:solid 1px #E5E5E5;font-size:1px;margin:0px auto;width:538px;" role="presentation" width="538px" ><tr><td style="height:0;line-height:0;"> &nbsp;
 </td></tr></table><![endif]-->
     
     
@@ -162,11 +224,11 @@
             
               <tr>
                 <td
-                   align="left" style="font-size:0px;padding:0;padding-bottom:4px;word-break:break-word;"
+                   align="left" class="lc-muted" style="font-size:0px;padding:0;padding-bottom:4px;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:13px;font-weight:600;line-height:24px;text-align:left;color:#6b6b6b;"
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:13px;font-weight:600;line-height:24px;text-align:left;color:#6B6B6B;"
       >{{ row.label }}</div>
     
                 </td>
@@ -174,31 +236,31 @@
             {% if row.links %}
               <tr>
                 <td
-                   align="left" style="font-size:0px;padding:0;word-break:break-word;"
+                   align="left" class="lc-strong" style="font-size:0px;padding:0;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#F1F1F1;"
-      >{% for link in row.links %}<a href="{{ link.url }}" class="file-link">{{ link.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#0A0A0A;"
+      >{% for link in row.links %}<a href="{{ link.url }}" class="lc-strong" style="color:#0A0A0A;text-decoration:underline;">{{ link.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>
     
                 </td>
               </tr>
             {% else %}
               <tr>
                 <td
-                   align="left" class="answer" style="font-size:0px;padding:0;word-break:break-word;"
+                   align="left" class="lc-strong" style="font-size:0px;padding:0;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#F1F1F1;"
-      >{{ row.value }}</div>
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:16px;line-height:24px;text-align:left;color:#0A0A0A;"
+      >{{ row.value | nl2br }}</div>
     
                 </td>
               </tr>
             {% endif %}{% endfor %}{% if submissionLink %}
               <tr>
                 <td
-                   align="center" style="font-size:0px;padding:32px 0 0 0;word-break:break-word;"
+                   align="center" class="lc-button" style="font-size:0px;padding:32px 0 0 0;word-break:break-word;"
                 >
                   
       <table
@@ -207,10 +269,10 @@
         <tbody>
           <tr>
             <td
-               align="center" bgcolor="#E5E5E5" role="presentation" style="border:none;border-radius:8px;cursor:auto;mso-padding-alt:12px 24px;background:#E5E5E5;" valign="middle"
+               align="center" bgcolor="#0A0A0A" role="presentation" style="border:none;border-radius:8px;cursor:auto;mso-padding-alt:12px 24px;background:#0A0A0A;" valign="middle"
             >
               <a
-                 href="{{ submissionLink }}" style="display:inline-block;background:#E5E5E5;color:#171717;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:14px;font-weight:500;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:12px 24px;mso-padding-alt:0px;border-radius:8px;" target="_blank"
+                 href="{{ submissionLink }}" style="display:inline-block;background:#0A0A0A;color:#FFFFFF;font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:14px;font-weight:500;line-height:120%;margin:0;text-decoration:none;text-transform:none;padding:12px 24px;mso-padding-alt:0px;border-radius:8px;" target="_blank"
               >
                 View submission
               </a>
@@ -266,11 +328,11 @@
           
               <tr>
                 <td
-                   align="center" style="font-size:0px;padding:0;word-break:break-word;"
+                   align="center" class="lc-muted" style="font-size:0px;padding:0;word-break:break-word;"
                 >
                   
       <div
-         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:13px;line-height:24px;text-align:center;color:#6b6b6b;"
+         style="font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;font-size:13px;line-height:24px;text-align:center;color:#6B6B6B;"
       >Sent from {{ context.brand.name }}</div>
     
                 </td>

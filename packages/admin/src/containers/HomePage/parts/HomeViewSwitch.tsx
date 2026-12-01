@@ -1,27 +1,12 @@
-import { Dynamic } from "@solidjs/web";
-import classnames from "classnames";
-import type { IconTypes } from "solid-icons";
 import { TbOutlineLayoutGrid, TbOutlineWand } from "solid-icons/tb";
-import { type Component, For } from "solid-js";
+import type { Component } from "solid-js";
+import Tabs from "@/components/Tabs/Tabs";
 import userPreferencesStore, {
 	type HomeView,
 } from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
 import { getHomeView } from "@/utils/home-view";
 import { startViewTransition } from "@/utils/view-transition";
-
-const views = [
-	{ value: "ask", label: "home.view.ask", icon: TbOutlineWand },
-	{
-		value: "overview",
-		label: "home.view.overview",
-		icon: TbOutlineLayoutGrid,
-	},
-] as const satisfies ReadonlyArray<{
-	value: HomeView;
-	label: string;
-	icon: IconTypes;
-}>;
 
 /** Switches Home between the chat box and the overview, and remembers the choice. */
 const HomeViewSwitch: Component<{ class?: string }> = (props) => {
@@ -37,34 +22,25 @@ const HomeViewSwitch: Component<{ class?: string }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<fieldset
-			class={classnames(
-				"inline-flex h-8 shrink-0 items-stretch gap-0.5 rounded-md border border-border bg-input p-0.5",
-				props.class,
-			)}
-		>
-			<legend class="sr-only">{T()("home.view.label")}</legend>
-			<For each={views}>
-				{(view) => (
-					<button
-						type="button"
-						aria-pressed={getHomeView() === view.value ? "true" : "false"}
-						onClick={() => select(view.value)}
-						class={classnames(
-							"flex items-center gap-1.5 rounded-sm px-2.5 text-xs transition-colors focus-ring",
-							{
-								"bg-card text-title shadow-raised":
-									getHomeView() === view.value,
-								"text-muted hover:text-body": getHomeView() !== view.value,
-							},
-						)}
-					>
-						<Dynamic component={view.icon} size={11} />
-						{T()(view.label)}
-					</button>
-				)}
-			</For>
-		</fieldset>
+		<Tabs.Root
+			size="sm"
+			label={T()("home.view.label")}
+			value={getHomeView()}
+			onChange={select}
+			class={props.class}
+			items={[
+				{
+					value: "ask",
+					label: T()("home.view.ask"),
+					icon: <TbOutlineWand size={11} />,
+				},
+				{
+					value: "overview",
+					label: T()("home.view.overview"),
+					icon: <TbOutlineLayoutGrid size={11} />,
+				},
+			]}
+		/>
 	);
 };
 
