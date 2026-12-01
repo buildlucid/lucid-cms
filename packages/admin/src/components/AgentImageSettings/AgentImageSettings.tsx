@@ -5,7 +5,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
 } from "solid-js";
 import { mediaAlt, mediaLabel } from "@/components/AgentMediaPreview/helpers";
@@ -96,31 +95,30 @@ const AgentImageSettings: Component<
 
 	// ----------------------------------------
 	// Effects
-	createEffect(
-		on(data, (value) => {
-			if (!value) return;
-			const { editMediaId: _editMediaId, ...initial } = value;
-			setSettings(initial);
-		}),
-	);
-	createEffect(() => {
-		const interaction = props.interaction;
-		if (interaction?.status !== "active") return;
-
-		const current = fitted();
-		const instruction = current?.instruction.trim();
-		const title = current?.title.trim();
-		interaction.setResponse(
-			current && instruction && title
-				? {
-						...current,
-						instruction,
-						title,
-						alt: current.alt?.trim() || null,
-					}
-				: undefined,
-		);
+	createEffect(data, (value) => {
+		if (!value) return;
+		const { editMediaId: _editMediaId, ...initial } = value;
+		setSettings(initial);
 	});
+	createEffect(
+		() => [props.interaction, fitted()] as const,
+		([interaction, current]) => {
+			if (interaction?.status !== "active") return;
+
+			const instruction = current?.instruction.trim();
+			const title = current?.title.trim();
+			interaction.setResponse(
+				current && instruction && title
+					? {
+							...current,
+							instruction,
+							title,
+							alt: current.alt?.trim() || null,
+						}
+					: undefined,
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

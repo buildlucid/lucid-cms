@@ -1,5 +1,5 @@
-import { createSignal, Show } from "solid-js";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
+import { createSignal, flush, onSettled, Show } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import type { BuilderPreview } from "@/hooks/useBuilderPreview/useBuilderPreview";
 import {
@@ -28,11 +28,16 @@ const Part = () => {
 	// ----------------------------------------
 	// State & Hooks
 	const context = usePreviewContext();
-	context.addToolbarItems(
-		(["zoom", "edit", "open"] as const).map((key) => ({
-			key,
-			render: () => <button type="button">{key}</button>,
-		})),
+
+	// ----------------------------------------
+	// Effects
+	onSettled(() =>
+		context.addToolbarItems(
+			(["zoom", "edit", "open"] as const).map((key) => ({
+				key,
+				render: () => <button type="button">{key}</button>,
+			})),
+		),
 	);
 
 	// ----------------------------------------
@@ -83,5 +88,6 @@ test("places plugin items among the built-in items the mounted parts add", () =>
 	expect(labels()).toEqual(["zoom", "inspect", "edit", "open"]);
 	expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
 	setMounted(false);
+	flush();
 	expect(labels()).toEqual(["inspect"]);
 });

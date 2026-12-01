@@ -1,5 +1,6 @@
+import { render } from "@solidjs/web";
 import type { Collection, Locale } from "@types";
-import { render } from "solid-js/web";
+import { flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import {
@@ -26,12 +27,15 @@ afterEach(() => {
 });
 
 test("a locale-limited proposal opens in its locale, and other locales can still be viewed", () => {
-	contentLocaleStore.set("locales", [
-		locale("en", "English"),
-		locale("fr", "French"),
-		locale("de", "German"),
-	]);
+	contentLocaleStore.set((state) => {
+		state.locales = [
+			locale("en", "English"),
+			locale("fr", "French"),
+			locale("de", "German"),
+		];
+	});
 	contentLocaleStore.get.setContentLocale("en");
+	flush();
 
 	let localization: ReturnType<typeof useDocumentLocalization> | undefined;
 	const container = document.createElement("div");
@@ -51,9 +55,11 @@ test("a locale-limited proposal opens in its locale, and other locales can still
 			container,
 		),
 	);
+	flush();
 	expect(localization?.contentLocale()).toBe("fr");
 
 	contentLocaleStore.get.setContentLocale("de");
+	flush();
 	expect(localization?.contentLocale()).toBe("de");
 	expect(localization?.editableLocales()).toEqual(["fr"]);
 });

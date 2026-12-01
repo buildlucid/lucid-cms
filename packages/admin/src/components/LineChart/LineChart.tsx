@@ -9,7 +9,7 @@ import {
 	createEffect,
 	createSignal,
 	onCleanup,
-	onMount,
+	onSettled,
 } from "solid-js";
 
 let chartRegistered = false;
@@ -38,7 +38,7 @@ export const LineChart: Component<{
 
 	// ----------------------------------
 	// Lifecycle
-	onMount(() => {
+	onSettled(() => {
 		registerChart();
 		animationFrame = window.requestAnimationFrame(() => setIsReady(true));
 	});
@@ -52,45 +52,53 @@ export const LineChart: Component<{
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		if (!isReady()) return;
-		if (!canvasRef?.isConnected) return;
-		if (!canvasRef.ownerDocument.defaultView) return;
-
-		const data = props.data;
-		const options = props.options;
-		const animate = props.animate !== false;
-
-		if (updateFrame) window.cancelAnimationFrame(updateFrame);
-		updateFrame = window.requestAnimationFrame(() => {
-			updateFrame = undefined;
-
+	createEffect(
+		() =>
+			isReady()
+				? {
+						data: props.data,
+						options: props.options,
+						animate: props.animate !== false,
+					}
+				: undefined,
+		(next) => {
+			if (!next) return;
 			if (!canvasRef?.isConnected) return;
 			if (!canvasRef.ownerDocument.defaultView) return;
 
-			if (!chart) {
-				const context = canvasRef.getContext("2d");
-				if (!context) return;
+			const { data, options, animate } = next;
 
-				chart = new Chart(context, {
-					type: "line",
-					data,
-					options,
-				});
-				return;
-			}
+			if (updateFrame) window.cancelAnimationFrame(updateFrame);
+			updateFrame = window.requestAnimationFrame(() => {
+				updateFrame = undefined;
 
-			chart.stop();
-			chart.data = data;
-			chart.options = options ?? {};
+				if (!canvasRef?.isConnected) return;
+				if (!canvasRef.ownerDocument.defaultView) return;
 
-			if (animate) {
-				chart.update();
-			} else {
-				chart.update("none");
-			}
-		});
-	});
+				if (!chart) {
+					const context = canvasRef.getContext("2d");
+					if (!context) return;
+
+					chart = new Chart(context, {
+						type: "line",
+						data,
+						options,
+					});
+					return;
+				}
+
+				chart.stop();
+				chart.data = data;
+				chart.options = options ?? {};
+
+				if (animate) {
+					chart.update();
+				} else {
+					chart.update("none");
+				}
+			});
+		},
+	);
 
 	// ----------------------------------
 	// Render

@@ -1,6 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQueryClient } from "@tanstack/solid-query";
 import type { RequestExecution, ResponseBody } from "@types";
 import { type Accessor, createEffect } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 import { requestChangeKeys } from "./change-keys";
@@ -35,30 +36,34 @@ const useGetExecution = (params: {
 	}));
 
 	let refreshed: string | undefined;
-	createEffect(() => {
-		const id = params.id();
-		const jobId = params.jobId();
-		if (id === undefined || !jobId || !query.isSuccess || query.isFetching) {
-			return;
-		}
-		const execution = query.data?.data;
-		if (
-			execution?.jobId === jobId &&
-			(execution.status === "queued" || execution.status === "running")
-		) {
-			return;
-		}
+	createEffect(
+		() => {
+			const id = params.id();
+			const jobId = params.jobId();
+			if (id === undefined || !jobId || !query.isSuccess || query.isFetching) {
+				return undefined;
+			}
+			const execution = query.data?.data;
+			if (
+				execution?.jobId === jobId &&
+				(execution.status === "queued" || execution.status === "running")
+			) {
+				return undefined;
+			}
 
-		const attempt = `${id}:${jobId}`;
-		if (refreshed === attempt) return;
-		refreshed = attempt;
-		for (const queryKey of [
-			...requestChangeKeys(),
-			queryKeys.documents.all(),
-		]) {
-			queryClient.invalidateQueries({ queryKey });
-		}
-	});
+			return `${id}:${jobId}`;
+		},
+		(attempt) => {
+			if (attempt === undefined || refreshed === attempt) return;
+			refreshed = attempt;
+			for (const queryKey of [
+				...requestChangeKeys(),
+				queryKeys.documents.all(),
+			]) {
+				queryClient.invalidateQueries({ queryKey });
+			}
+		},
+	);
 
 	return query;
 };

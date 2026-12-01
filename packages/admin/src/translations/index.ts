@@ -1,7 +1,13 @@
 import type { ResolvedAdminCopy } from "@types";
 import i18next from "i18next";
-import { createMemo, createRoot, createSignal } from "solid-js";
-import { createStore, reconcile } from "solid-js/store";
+import {
+	createMemo,
+	createRoot,
+	createSignal,
+	createStore,
+	reconcile,
+	runWithOwner,
+} from "solid-js";
 // locales
 import en from "./en";
 
@@ -100,27 +106,30 @@ const syncDocumentLocale = (locale: string, direction: InterfaceDirection) => {
 	document.documentElement.dir = direction;
 };
 
-const { getDirection, T } = createRoot(() => {
-	const getDirection = createMemo<InterfaceDirection>(() => {
-		return (
-			localesConfig.find((locale) => locale.code === getLocale())?.direction ??
-			"ltr"
-		);
-	});
+//* unowned, so the memos last as long as the module, whatever evaluates it
+const { getDirection, T } = runWithOwner(null, () =>
+	createRoot(() => {
+		const getDirection = createMemo<InterfaceDirection>(() => {
+			return (
+				localesConfig.find((locale) => locale.code === getLocale())
+					?.direction ?? "ltr"
+			);
+		});
 
-	const T = createMemo(() => {
-		getTranslationVersion();
-		i18next.changeLanguage(getLocale());
-		syncDocumentLocale(getLocale(), getDirection());
+		const T = createMemo(() => {
+			getTranslationVersion();
+			i18next.changeLanguage(getLocale());
+			syncDocumentLocale(getLocale(), getDirection());
 
-		return i18next.t.bind(i18next) as (
-			key: TranslationKeys,
-			data?: Record<string, string | number | undefined>,
-		) => string;
-	});
+			return i18next.t.bind(i18next) as (
+				key: TranslationKeys,
+				data?: Record<string, string | number | undefined>,
+			) => string;
+		});
 
-	return { getDirection, T };
-});
+		return { getDirection, T };
+	}),
+);
 
 const syncTranslations = (
 	payload: AdminTranslationsPayload,
@@ -151,6 +160,7 @@ const syncTranslations = (
 				default: locale.isDefault,
 				isDefault: locale.isDefault,
 			})),
+			"code",
 		),
 	);
 	setLocaleSignal(payload.locale);

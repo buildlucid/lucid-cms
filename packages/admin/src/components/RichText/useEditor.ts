@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	onCleanup,
 	untrack,
 } from "solid-js";
@@ -109,7 +108,6 @@ const useEditor = (config: {
 	const [container, setContainer] = createSignal<HTMLElement>();
 	const editorOptions = createMemo(
 		() => getEditorOptions(() => config.options),
-		undefined,
 		{
 			equals: (previous, next) =>
 				safeDeepEqual(
@@ -120,8 +118,8 @@ const useEditor = (config: {
 	);
 
 	const editor = createTiptapEditor(() => {
-		// oxlint-disable-next-line typescript/no-non-null-assertion -- Solid assigns the element ref before Tiptap's effect runs.
-		const element = container()!;
+		//* the editor waits for the element ref
+		const element = container();
 		const options = editorOptions();
 
 		return untrack(() => ({
@@ -154,31 +152,26 @@ const useEditor = (config: {
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => config.value,
-			(value) => {
-				const instance = editor();
-				if (!instance) return;
-				if (safeDeepEqual(instance.getJSON(), value)) return;
-				//* avoid resetting the document while the user is actively editing,
-				//* which can move the caret to the end and create unexpected blocks.
-				if (instance.isFocused) return;
-				instance.commands.setContent(value, {
-					emitUpdate: false,
-				});
-				resetHistory(instance);
-			},
-		),
+		() => config.value,
+		(value) => {
+			const instance = editor();
+			if (!instance) return;
+			if (safeDeepEqual(instance.getJSON(), value)) return;
+			//* Skip resets while editing to preserve the caret and document.
+			if (instance.isFocused) return;
+			instance.commands.setContent(value, {
+				emitUpdate: false,
+			});
+			resetHistory(instance);
+		},
 	);
 	createEffect(
-		on(
-			() => config.disabled,
-			(disabled) => {
-				const instance = editor();
-				if (!instance) return;
-				instance.setEditable(!disabled);
-			},
-		),
+		() => config.disabled,
+		(disabled) => {
+			const instance = editor();
+			if (!instance) return;
+			instance.setEditable(!disabled);
+		},
 	);
 
 	// ----------------------------------------

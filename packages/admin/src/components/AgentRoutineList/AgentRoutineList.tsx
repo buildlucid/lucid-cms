@@ -8,7 +8,7 @@ import {
 	TbOutlineRobot,
 	TbOutlineUser,
 } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, Index } from "solid-js";
+import { type Component, createMemo, createSignal, For } from "solid-js";
 import AgentRoutineTableRow from "@/components/AgentRoutineTableRow/AgentRoutineTableRow";
 import DeleteAgentRoutineModal from "@/components/DeleteAgentRoutineModal/DeleteAgentRoutineModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -141,7 +141,7 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 						},
 					]}
 				>
-					<Index each={routines.data?.data ?? []}>
+					<For keyed={false} each={routines.data?.data ?? []}>
 						{(routine, index) => (
 							<AgentRoutineTableRow
 								index={index}
@@ -164,7 +164,7 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 								}
 							/>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

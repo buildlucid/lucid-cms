@@ -24,8 +24,10 @@ const GeneratingImage: Component<{
 			role="img"
 			aria-label={label()}
 			title={label()}
-			class="rectangle-background relative w-full overflow-hidden rounded-lg border border-border transition-[aspect-ratio] duration-300 ease-emphasized motion-reduce:transition-none"
-			classList={{ "h-72": props.ratio === undefined }}
+			class={[
+				"rectangle-background relative w-full overflow-hidden rounded-lg border border-border transition-[aspect-ratio] duration-300 ease-emphasized motion-reduce:transition-none",
+				{ "h-72": props.ratio === undefined },
+			]}
 			style={{ "aspect-ratio": props.ratio }}
 		>
 			<Show when={!props.paused}>

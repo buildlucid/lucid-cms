@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { MediaFolderBreadcrumb } from "@types";
 import { TbOutlineChevronRight, TbOutlineHome } from "solid-icons/tb";
 import { type Accessor, type Component, For, Match, Switch } from "solid-js";
@@ -18,9 +17,9 @@ export const MediaBreadcrumbs: Component<{
 			aria-label={T()("common.breadcrumbs")}
 		>
 			<li>
-				<A href={"/admin"} class="hover:text-title text-sm">
+				<a href={"/admin"} class="hover:text-title text-sm">
 					<TbOutlineHome />
-				</A>
+				</a>
 			</li>
 			<li aria-hidden="true" class="px-1">
 				<TbOutlineChevronRight size={10} class="mt-px" />
@@ -28,13 +27,9 @@ export const MediaBreadcrumbs: Component<{
 			<li>
 				<Switch>
 					<Match when={props.state.parentFolderId() !== ""}>
-						<A
-							href={"/admin/media"}
-							class="hover:text-title text-sm"
-							noScroll={true}
-						>
+						<a href={"/admin/media"} class="hover:text-title text-sm" noscroll>
 							<span>{T()("media.library.title")}</span>
-						</A>
+						</a>
 					</Match>
 					<Match when={props.state.parentFolderId() === ""}>
 						<span class="font-medium text-body text-sm">
@@ -52,13 +47,13 @@ export const MediaBreadcrumbs: Component<{
 						<li>
 							<Switch>
 								<Match when={i() !== props.state.breadcrumbs.length - 1}>
-									<A
+									<a
 										href={`/admin/media/${breadcrumb.id}`}
 										class="hover:text-title text-sm"
-										noScroll={true}
+										noscroll
 									>
 										<span>{breadcrumb.title}</span>
-									</A>
+									</a>
 								</Match>
 								<Match when={i() === props.state.breadcrumbs.length - 1}>
 									<span class="font-medium text-subtitle text-sm">

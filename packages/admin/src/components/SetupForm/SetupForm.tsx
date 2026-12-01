@@ -41,7 +41,7 @@ const SetupForm: Component = () => {
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
-					setup.action.mutateAsync({
+					setup.action.mutate({
 						email: email(),
 						username: username(),
 						firstName: firstName() || undefined,

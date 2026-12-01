@@ -61,22 +61,31 @@ const UpdateMediaFolderModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) {
+	createEffect(
+		() => {
+			if (!props.state.open) return undefined;
 			const currentId = props.id();
 			const folders = foldersHierarchy.data?.data || [];
 			const current = folders.find((f) => f.id === currentId);
-			if (current) {
-				setTitle(current.title);
-				setSelectedParentId(current.parentFolderId ?? null);
+			return {
+				current: current
+					? { title: current.title, parentFolderId: current.parentFolderId }
+					: undefined,
+			};
+		},
+		(opened) => {
+			if (opened) {
+				if (opened.current) {
+					setTitle(opened.current.title);
+					setSelectedParentId(opened.current.parentFolderId ?? null);
+				}
+				return;
 			}
-		}
-		if (!props.state.open) {
 			updateFolder.reset();
 			setTitle("");
 			setSelectedParentId(undefined);
-		}
-	});
+		},
+	);
 
 	// -----------------------------
 	// Render

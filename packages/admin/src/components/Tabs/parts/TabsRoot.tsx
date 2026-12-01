@@ -1,13 +1,11 @@
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
 	createEffect,
 	createMemo,
 	createSignal,
 	For,
-	type JSXElement,
-	on,
 	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import {
@@ -27,7 +25,7 @@ const UNDERLINE_HEIGHT = 2;
 
 export interface TabsItem<TValue extends string = string> {
 	value: TValue;
-	label: JSXElement;
+	label: JSX.Element;
 	/** Renders the tab as a link. */
 	href?: string;
 	id?: string;
@@ -61,7 +59,7 @@ export interface TabsRootProps<TValue extends string = string> {
 /** Tabs for switching between views. Arrow keys move between them. */
 export const TabsRoot = <TValue extends string>(
 	props: TabsRootProps<TValue>,
-): JSXElement => {
+): JSX.Element => {
 	// ----------------------------------------
 	// State
 	const [indicatorStyle, setIndicatorStyle] = createSignal({
@@ -242,7 +240,7 @@ export const TabsRoot = <TValue extends string>(
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		scheduleIndicatorRetries();
 		requestAnimationFrame(() => scrollToItem(activeKey(), true));
 		if (typeof ResizeObserver !== "undefined") {
@@ -253,20 +251,19 @@ export const TabsRoot = <TValue extends string>(
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => setIsReady(true));
 		});
+		return () => resizeObserver?.disconnect();
 	});
-	onCleanup(() => {
-		clearScheduledIndicatorUpdates();
-		resizeObserver?.disconnect();
-	});
+	onCleanup(clearScheduledIndicatorUpdates);
 	createEffect(
-		on(
-			() => [activeKey(), itemSignature()],
-			() => {
-				scheduleIndicatorRetries();
-				scrollToItem(activeKey());
-			},
-			{ defer: true },
-		),
+		() => {
+			itemSignature();
+			return activeKey();
+		},
+		(key) => {
+			scheduleIndicatorRetries();
+			scrollToItem(key);
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------
@@ -336,15 +333,17 @@ export const TabsRoot = <TValue extends string>(
 												onBlur={handleLeave}
 												onKeyDown={(event) => moveFocus(event, item.value)}
 												role="tab"
-												aria-selected={activeKey() === item.value}
-												tabIndex={activeKey() === item.value ? 0 : -1}
+												aria-selected={
+													activeKey() === item.value ? "true" : "false"
+												}
+												tabindex={activeKey() === item.value ? 0 : -1}
 											>
 												{item.label}
 											</button>
 										}
 									>
 										{(href) => (
-											<A
+											<a
 												ref={(element) => setItemRef(item.value, element)}
 												id={item.id}
 												data-tabs-item
@@ -357,13 +356,12 @@ export const TabsRoot = <TValue extends string>(
 													scrollToItem(item.value);
 												}}
 												onBlur={handleLeave}
-												end
 												aria-current={
 													activeKey() === item.value ? "page" : undefined
 												}
 											>
 												{item.label}
-											</A>
+											</a>
 										)}
 									</Show>
 								</li>

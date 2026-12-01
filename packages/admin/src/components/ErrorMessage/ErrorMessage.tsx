@@ -1,7 +1,8 @@
-import { Alert } from "@kobalte/core";
+import { Alert } from "@kobalte/core/alert";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineAlertTriangle } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 
 interface ErrorMessageProps {
 	message?: string;
@@ -10,7 +11,7 @@ interface ErrorMessageProps {
 	/** Shows the warning icon on the inline theme. Defaults to true. */
 	icon?: boolean;
 	/** Shown at the end of the inline theme, eg. a retry button. */
-	action?: JSXElement;
+	action?: JSX.Element;
 	classes?: string;
 }
 
@@ -19,7 +20,7 @@ const ErrorMessage: Component<ErrorMessageProps> = (props) => {
 	// Render
 	return (
 		<Show when={props.message}>
-			<Alert.Root
+			<Alert
 				class={classNames(
 					"",
 					{
@@ -50,7 +51,7 @@ const ErrorMessage: Component<ErrorMessageProps> = (props) => {
 				<Show when={props.theme === "inline" && props.action}>
 					<div class="-my-1.5 shrink-0">{props.action}</div>
 				</Show>
-			</Alert.Root>
+			</Alert>
 		</Show>
 	);
 };

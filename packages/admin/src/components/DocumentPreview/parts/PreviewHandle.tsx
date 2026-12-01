@@ -127,8 +127,10 @@ export const PreviewHandle: Component<{
 	return (
 		<div
 			ref={props.ref}
-			class="pointer-events-auto absolute top-0 left-0 flex items-center gap-px rounded-md border border-border bg-background p-px shadow-floating transition-opacity duration-100 animate-dropdown"
-			classList={{ "opacity-0": props.hidden }}
+			class={[
+				"pointer-events-auto absolute top-0 left-0 flex items-center gap-px rounded-md border border-border bg-background p-px shadow-floating transition-opacity duration-100 animate-dropdown",
+				{ "opacity-0": props.hidden },
+			]}
 			style={{
 				translate: `${Math.round(props.position.x)}px ${Math.round(props.position.y)}px`,
 				width: `${HANDLE_SIZE.width}px`,

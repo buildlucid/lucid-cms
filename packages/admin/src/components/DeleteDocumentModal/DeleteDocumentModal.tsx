@@ -89,15 +89,18 @@ const DeleteDocumentModal: Component<DeleteDocumentProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		untrack(() => {
-			setMode(modes()[0]?.value ?? "now");
-			setTitle("");
-			deleteDocument.reset();
-			request.reset();
-		});
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			untrack(() => {
+				setMode(modes()[0]?.value ?? "now");
+				setTitle("");
+				deleteDocument.reset();
+				request.reset();
+			});
+		},
+	);
 
 	// ----------------------------------------
 	// Functions

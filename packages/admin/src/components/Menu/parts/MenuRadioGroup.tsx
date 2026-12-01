@@ -1,10 +1,11 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
-import type { Component, JSXElement } from "solid-js";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 
 export interface MenuRadioGroupProps {
 	value?: string;
 	onChange: (_value: string) => void;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** A group of radio items where one can be selected. */

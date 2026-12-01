@@ -1,16 +1,21 @@
 import { clientSlot, defineUiRenderer } from "@lucidcms/site/ui";
-import { type Component, Suspense } from "solid-js";
 import {
 	createComponent,
 	generateHydrationScript,
-	NoHydration,
-	renderToStringAsync,
+	renderToStream,
 	ssr,
-} from "solid-js/web";
+} from "@solidjs/web";
+import { type Component, Loading, NoHydration } from "solid-js";
 
 const slot = (name: string, html: string) => ssr(clientSlot(name, html));
 
-/** Renders Solid after resources resolve, emitting hydration keys and a script before serialised data only for hydrated components; repeated scripts initialise state once per page. */
+//* Hydrated lazy components load in the browser because the site plugin supplies assets without a Solid manifest.
+const noAssets = () => null;
+
+/**
+ * Waits for async data before rendering. Hydrated components get hydration keys and an
+ * initialisation script.
+ */
 export default defineUiRenderer<Component<Record<string, unknown>>>({
 	render: async (component, props, slots, { id, hydrate }) => {
 		const { default: children, ...named } = slots;
@@ -22,12 +27,10 @@ export default defineUiRenderer<Component<Record<string, unknown>>>({
 				),
 				...(children !== undefined && { children: slot("default", children) }),
 			});
-		// Pass `noScripts` through a variable because Solid supports it without declaring its type, omitting resource scripts for server-only components.
-		const options = { renderId: id, noScripts: !hydrate };
-		// Suspense makes the render wait for resources; the client wraps components the same way to match.
-		const html = await renderToStringAsync(
+		// Wait for all boundaries. Match the client's `Loading` wrapper to align hydration keys.
+		const html = await renderToStream(
 			() =>
-				createComponent(Suspense, {
+				createComponent(Loading, {
 					get children() {
 						return hydrate
 							? app()
@@ -38,7 +41,7 @@ export default defineUiRenderer<Component<Record<string, unknown>>>({
 								});
 					},
 				}),
-			options,
+			{ renderId: id, noScripts: !hydrate, manifest: noAssets },
 		);
 		return hydrate ? generateHydrationScript() + html : html;
 	},

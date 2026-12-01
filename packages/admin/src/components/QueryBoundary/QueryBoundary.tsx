@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineAlertTriangle, TbOutlineFilterOff } from "solid-icons/tb";
-import { type Component, type JSXElement, Match, Switch } from "solid-js";
+import { type Component, Match, Switch } from "solid-js";
 import Button from "@/components/Button/Button";
 import CardState from "@/components/CardState/CardState";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -33,14 +34,14 @@ export interface QueryBoundaryProps {
 	 * Skeleton shapes sized like the content, built from `.skeleton` blocks. They are wrapped in `Skeleton`, which
 	 * announces loading. Without them, a heading and a few lines are shown.
 	 */
-	loadingFallback?: JSXElement;
-	errorFallback?: JSXElement;
+	loadingFallback?: JSX.Element;
+	errorFallback?: JSX.Element;
 	/** For the `inline` and `card` appearances, pass a `StateNote`, and for `contained`, a `CardState`. */
-	emptyFallback?: JSXElement;
+	emptyFallback?: JSX.Element;
 	/** @default "page" */
 	appearance?: QueryBoundaryAppearance;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**
@@ -83,7 +84,7 @@ const QueryBoundary: Component<QueryBoundaryProps> = (props) => {
 		props.onResetFilters
 			? props.onResetFilters()
 			: props.queryState?.resetFilters();
-	const frame = (children: JSXElement) => (
+	const frame = (children: JSX.Element) => (
 		<div
 			class={classnames({
 				"flex flex-1 items-center justify-center": page(),

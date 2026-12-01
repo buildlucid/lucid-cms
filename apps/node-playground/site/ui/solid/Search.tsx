@@ -1,9 +1,30 @@
-import { createResource, createSignal, For, onMount, Show } from "solid-js";
+import {
+	createMemo,
+	createSignal,
+	Errored,
+	For,
+	isPending,
+	Loading,
+	onSettled,
+	Show,
+} from "solid-js";
 
 type SearchHit = {
 	id: string;
 	title?: string;
 	path?: string;
+};
+
+/** Fetches matching published pages. Route errors go to `Errored`. */
+const fetchHits = async (query: string, locale: string) => {
+	const url = new URL("/api/v1/content/e/site-search", location.origin);
+	url.search = new URLSearchParams({ query, locale }).toString();
+	const response = await fetch(url, {
+		headers: { Accept: "application/json" },
+	});
+	if (!response.ok) throw new Error(`Search failed with ${response.status}.`);
+	const body: { data: SearchHit[] } = await response.json();
+	return body.data;
 };
 
 /** Searches published pages via the public `/api/v1/content/e/site-search` route; the form submits `?q=` without JavaScript for the island to read on load. */
@@ -18,24 +39,13 @@ export default function Search(props: {
 	};
 }) {
 	const [query, setQuery] = createSignal("");
-	const [results] = createResource(
-		() => query() || false,
-		async (value) => {
-			const url = new URL("/api/v1/content/e/site-search", location.origin);
-			url.search = new URLSearchParams({
-				query: value,
-				locale: props.locale,
-			}).toString();
-			const response = await fetch(url, {
-				headers: { Accept: "application/json" },
-			});
-			if (!response.ok) throw new Error(props.labels.failed);
-			const body: { data: SearchHit[] } = await response.json();
-			return body.data;
-		},
-	);
+	//* Skip empty searches to keep server rendering synchronous.
+	const results = createMemo(() => {
+		const value = query();
+		return value ? fetchHits(value, props.locale) : undefined;
+	});
 
-	onMount(() => {
+	onSettled(() => {
 		setQuery(new URLSearchParams(location.search).get("q")?.trim() ?? "");
 	});
 
@@ -69,30 +79,33 @@ export default function Search(props: {
 				</form>
 			</search>
 			<div aria-live="polite">
-				<Show when={results.loading}>
-					<p>{props.labels.searching}</p>
-				</Show>
-				<Show when={results.error}>
-					<p>{props.labels.failed}</p>
-				</Show>
-				<Show when={!results.loading && !results.error && results()}>
-					{(hits) => (
+				<Errored fallback={<p>{props.labels.failed}</p>}>
+					<Loading fallback={<p>{props.labels.searching}</p>}>
 						<Show
-							when={hits().length > 0}
-							fallback={<p>{props.labels.empty}</p>}
+							when={!isPending(() => results())}
+							fallback={<p>{props.labels.searching}</p>}
 						>
-							<ul class="search__results">
-								<For each={hits()}>
-									{(hit) => (
-										<li>
-											<a href={hit.path}>{hit.title || hit.path}</a>
-										</li>
-									)}
-								</For>
-							</ul>
+							<Show when={results()}>
+								{(hits) => (
+									<Show
+										when={hits().length > 0}
+										fallback={<p>{props.labels.empty}</p>}
+									>
+										<ul class="search__results">
+											<For each={hits()}>
+												{(hit) => (
+													<li>
+														<a href={hit.path}>{hit.title || hit.path}</a>
+													</li>
+												)}
+											</For>
+										</ul>
+									</Show>
+								)}
+							</Show>
 						</Show>
-					)}
-				</Show>
+					</Loading>
+				</Errored>
 			</div>
 		</div>
 	);

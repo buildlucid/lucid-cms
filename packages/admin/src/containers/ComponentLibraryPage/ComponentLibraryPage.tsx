@@ -1,5 +1,6 @@
 import textLogo from "@assets/svgs/text-logo-light.svg?url";
 import type { RichTextJSON } from "@lucidcms/richtext";
+import type { JSX } from "@solidjs/web";
 import {
 	TbOutlineAlertTriangle,
 	TbOutlineEye,
@@ -11,13 +12,7 @@ import {
 	TbOutlineTrash,
 	TbOutlineX,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createSignal,
-	For,
-	Index,
-	type JSXElement,
-} from "solid-js";
+import { type Component, createSignal, For, Repeat } from "solid-js";
 import ActionMenu, {
 	type ActionMenuItem,
 	type ActionMenuSize,
@@ -352,12 +347,16 @@ const multipleOptions: SelectMultipleOption[] = [
 ];
 
 /** A stacked row of examples with the value each one is showing. */
-const Row: Component<{ label: string; children: JSXElement }> = (props) => (
-	<div class="flex flex-wrap items-center gap-2">
-		<code class="w-44 shrink-0 text-xs text-muted">{props.label}</code>
-		{props.children}
-	</div>
-);
+const Row: Component<{ label: string; children: JSX.Element }> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<div class="flex flex-wrap items-center gap-2">
+			<code class="w-44 shrink-0 text-xs text-muted">{props.label}</code>
+			{props.children}
+		</div>
+	);
+};
 
 const ComponentLibraryPage: Component = () => {
 	// ----------------------------------------
@@ -998,13 +997,13 @@ const ComponentLibraryPage: Component = () => {
 												{`columns={${columns}}`}
 											</code>
 											<Grid columns={columns}>
-												<Index each={Array.from({ length: columns })}>
-													{(_, index) => (
+												<Repeat count={columns}>
+													{(index) => (
 														<li class="rounded-md border border-border bg-card p-4 text-sm">
 															{`Card ${index + 1}`}
 														</li>
 													)}
-												</Index>
+												</Repeat>
 											</Grid>
 										</div>
 									)}
@@ -1901,7 +1900,7 @@ const ComponentLibraryPage: Component = () => {
 									{ key: "createdAt", label: "Created at", sortable: true },
 								]}
 							>
-								<Index each={demoRows}>
+								<For keyed={false} each={demoRows}>
 									{(row, index) => (
 										<Table.Row index={index} actions={demoActions}>
 											<Table.Text column="name" text={row().name} />
@@ -1917,7 +1916,7 @@ const ComponentLibraryPage: Component = () => {
 											<Table.Date column="createdAt" date={row().createdAt} />
 										</Table.Row>
 									)}
-								</Index>
+								</For>
 							</Table.Root>
 						</InfoRow.Content>
 						<InfoRow.Content title={"Selectable"}>
@@ -1933,14 +1932,14 @@ const ComponentLibraryPage: Component = () => {
 									{ key: "status", label: "Status" },
 								]}
 							>
-								<Index each={demoRows}>
+								<For keyed={false} each={demoRows}>
 									{(row, index) => (
 										<Table.Row index={index}>
 											<Table.Text column="name" text={row().name} />
 											<Table.Text column="status" text={row().status} />
 										</Table.Row>
 									)}
-								</Index>
+								</For>
 							</Table.Root>
 						</InfoRow.Content>
 						<InfoRow.Content title={"Loading"}>
@@ -1967,14 +1966,14 @@ const ComponentLibraryPage: Component = () => {
 									{ key: "status", label: "Status" },
 								]}
 							>
-								<Index each={demoRows}>
+								<For keyed={false} each={demoRows}>
 									{(row, index) => (
 										<Table.Row index={index}>
 											<Table.Text column="name" text={row().name} />
 											<Table.Text column="status" text={row().status} />
 										</Table.Row>
 									)}
-								</Index>
+								</For>
 							</Table.Root>
 						</InfoRow.Content>
 					</InfoRow.Root>

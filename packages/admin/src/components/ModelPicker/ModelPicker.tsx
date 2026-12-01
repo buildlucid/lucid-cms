@@ -1,18 +1,11 @@
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import {
 	TbOutlineChevronDown,
 	TbOutlineRotateClockwise2,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	For,
-	type JSXElement,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
+import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
 import { composerTriggerClasses } from "@/components/ComposerTriggerLabel/classes";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
 import Spinner from "@/components/Spinner/Spinner";
@@ -41,11 +34,11 @@ const ModelPicker: Component<{
 	onRetry?: () => void;
 	disabled?: boolean;
 	/** Shown on the trigger after the model name, such as a reasoning effort. */
-	triggerEnd?: JSXElement;
+	triggerEnd?: JSX.Element;
 	/** Shown above the list, such as a note that the saved model was removed. */
-	notice?: JSXElement;
+	notice?: JSX.Element;
 	/** Shown below the list, such as further settings for the checked model. */
-	footer?: JSXElement;
+	footer?: JSX.Element;
 	class?: string;
 }> = (props) => {
 	// ----------------------------------------
@@ -62,7 +55,7 @@ const ModelPicker: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Popover.Root
+		<Popover
 			placement="top-end"
 			gutter={8}
 			open={props.open}
@@ -153,7 +146,7 @@ const ModelPicker: Component<{
 					{props.footer}
 				</Popover.Content>
 			</Popover.Portal>
-		</Popover.Root>
+		</Popover>
 	);
 };
 

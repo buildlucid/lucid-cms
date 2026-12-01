@@ -74,17 +74,20 @@ const DuplicateDocumentModal: Component<DuplicateDocumentProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		untrack(() =>
-			setTitle(
-				T()("modals.documents.duplicate.request.default", {
-					name: collectionSingularName(),
-					id: sourceId() ?? "",
-				}),
-			),
-		);
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			untrack(() =>
+				setTitle(
+					T()("modals.documents.duplicate.request.default", {
+						name: collectionSingularName(),
+						id: sourceId() ?? "",
+					}),
+				),
+			);
+		},
+	);
 
 	// ------------------------------
 	// Render

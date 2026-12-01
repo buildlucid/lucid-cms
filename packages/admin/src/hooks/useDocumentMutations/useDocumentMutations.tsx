@@ -5,10 +5,11 @@ import type {
 	Collection,
 	DocumentVersionType,
 	DocumentVersionUpdateResponse,
+	ErrorResponse,
 	FieldError,
 	InternalCollectionDocument,
 } from "@types";
-import { type Accessor, createEffect, createSignal, on } from "solid-js";
+import { type Accessor, createEffect, createSignal, flush } from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
@@ -28,6 +29,8 @@ export function useDocumentMutations(props: {
 	/** Called when a save is refused because another tab took over the document. */
 	onHeld?: () => void;
 }) {
+	// ----------------------------------------
+	// State & Hooks
 	const brickStore = useBrickStore();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -38,18 +41,14 @@ export function useDocumentMutations(props: {
 	const [autoSaveMetadata, setAutoSaveMetadata] =
 		createSignal<DocumentVersionUpdateResponse | null>(null);
 
-	createEffect(
-		on(
-			() => [props.documentId(), props.versionId()],
-			() => setAutoSaveMetadata(null),
-		),
-	);
-
+	// ----------------------------------------
+	// Queries & Mutations
 	const createDocumentMutation = api.documents.useCreateSingle({
 		onSuccess: (data) => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 			brickStore.get.captureInitialSnapshot();
+			//* applied now, so the navigation guard sees the saved state rather than the edits it replaced
+			flush();
 			navigate(
 				getDocumentRoute("edit", {
 					collectionKey: props.collectionKey(),
@@ -63,34 +62,20 @@ export function useDocumentMutations(props: {
 			return;
 		},
 		onError: (errors) => {
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			showSaveErrors(errors);
 		},
 		getCollectionName: props.collectionSingularName,
 	});
 
 	const requestDocumentMutation = api.documents.useRequestSingle({
 		onSuccess: (data) => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 			brickStore.get.captureInitialSnapshot();
+			flush();
 			navigate(getRequestRoute({ requestId: data.data.requestId }));
 		},
 		onError: (errors) => {
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			showSaveErrors(errors);
 		},
 		getCollectionName: props.collectionSingularName,
 	});
@@ -98,9 +83,9 @@ export function useDocumentMutations(props: {
 	//* the proposal holds the changes now, so the editor carries on in it
 	const proposeMutation = api.documents.useProposeSingle({
 		onSuccess: (data) => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 			brickStore.get.captureInitialSnapshot();
+			flush();
 			const documentId = props.documentId();
 			if (documentId === undefined) return;
 			navigate(
@@ -111,24 +96,22 @@ export function useDocumentMutations(props: {
 			);
 		},
 		onError: (errors) => {
-			if (errors?.status === 409) brickStore.set("contentChanged", true);
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			if (errors?.status === 409) {
+				brickStore.set((state) => {
+					state.contentChanged = true;
+				});
+			}
+			showSaveErrors(errors);
 		},
 	});
 
 	const createSingleVersionMutation = api.documents.useCreateSingleVersion({
 		onSuccess: () => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
-			//* the response has no content ID, so the next load sets the base
-			brickStore.set("baseContentId", null);
+			clearSaveErrors();
+			brickStore.set((state) => {
+				//* the response has no content ID, so the next load sets the base
+				state.baseContentId = null;
+			});
 			brickStore.get.captureInitialSnapshot();
 		},
 		onError: (errors) => {
@@ -136,15 +119,12 @@ export function useDocumentMutations(props: {
 				props.onHeld?.();
 				return;
 			}
-			if (errors?.status === 409) brickStore.set("contentChanged", true);
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			if (errors?.status === 409) {
+				brickStore.set((state) => {
+					state.contentChanged = true;
+				});
+			}
+			showSaveErrors(errors);
 		},
 		getCollectionName: props.collectionSingularName,
 	});
@@ -170,9 +150,10 @@ export function useDocumentMutations(props: {
 				return;
 			}
 
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
-			brickStore.set("baseContentId", data.data.contentId);
+			clearSaveErrors();
+			brickStore.set((state) => {
+				state.baseContentId = data.data.contentId;
+			});
 			setAutoSaveMetadata(data.data);
 
 			// If new edits landed after this autosave started, keep the current
@@ -199,15 +180,12 @@ export function useDocumentMutations(props: {
 				props.onHeld?.();
 				return;
 			}
-			if (errors?.status === 409) brickStore.set("contentChanged", true);
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			if (errors?.status === 409) {
+				brickStore.set((state) => {
+					state.contentChanged = true;
+				});
+			}
+			showSaveErrors(errors);
 		},
 		getCollectionName: props.collectionSingularName,
 	});
@@ -221,8 +199,7 @@ export function useDocumentMutations(props: {
 				return;
 			}
 
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 			brickStore.get.mergeDraftCheckResponse(data.data);
 		},
 		onError: (errors, params) => {
@@ -233,14 +210,7 @@ export function useDocumentMutations(props: {
 				return;
 			}
 
-			brickStore.set(
-				"fieldsErrors",
-				getBodyError<FieldError[]>("fields", errors) || [],
-			);
-			brickStore.set(
-				"brickErrors",
-				getBodyError<BrickError[]>("bricks", errors) || [],
-			);
+			showSaveErrors(errors);
 		},
 	});
 
@@ -253,8 +223,7 @@ export function useDocumentMutations(props: {
 	//* a revision proposed in a request opens its proposal, otherwise latest shows what was restored
 	const restoreRevision = api.documents.useRestoreRevision({
 		onSuccess: (data) => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 			const documentId = props.documentId();
 			navigate(
 				data.data.requestId !== null && documentId !== undefined
@@ -270,11 +239,26 @@ export function useDocumentMutations(props: {
 			);
 		},
 		onError: () => {
-			brickStore.set("fieldsErrors", []);
-			brickStore.set("brickErrors", []);
+			clearSaveErrors();
 		},
 		getCollectionName: props.collectionSingularName,
 	});
+
+	// ----------------------------------------
+	// Functions
+	const clearSaveErrors = () => {
+		brickStore.set((state) => {
+			state.fieldsErrors = [];
+			state.brickErrors = [];
+		});
+	};
+	/** Shows the field and brick errors a refused save came back with. */
+	const showSaveErrors = (errors: ErrorResponse | undefined) => {
+		brickStore.set((state) => {
+			state.fieldsErrors = getBodyError<FieldError[]>("fields", errors) || [];
+			state.brickErrors = getBodyError<BrickError[]>("bricks", errors) || [];
+		});
+	};
 
 	const autoSaveDocument = async (versionId: number) => {
 		updateSingleVersionMutation.action.mutate({
@@ -365,7 +349,7 @@ export function useDocumentMutations(props: {
 	const publishDocumentAction = async (environment: DocumentVersionType) => {
 		const id = props.documentId();
 		if (id === undefined) return;
-		await publishMutation.action.mutateAsync({
+		await publishMutation.action.mutate({
 			collectionKey: props.collectionKey(),
 			id,
 			body: {
@@ -391,7 +375,7 @@ export function useDocumentMutations(props: {
 			return;
 		}
 
-		const res = await restoreRevision.action.mutateAsync({
+		const res = await restoreRevision.action.mutate({
 			collectionKey: props.collectionKey(),
 			id: documentId,
 			versionId: versionId,
@@ -410,13 +394,24 @@ export function useDocumentMutations(props: {
 			return;
 		}
 
-		return await updateWorkflowMutation.action.mutateAsync({
+		return await updateWorkflowMutation.action.mutate({
 			collectionKey: props.collectionKey(),
 			id: props.documentId() as number,
 			body: { ...body, versionId: props.document?.()?.versionId ?? undefined },
 		});
 	};
 
+	// ----------------------------------------
+	// Effects
+	createEffect(
+		() => [props.documentId(), props.versionId()],
+		() => {
+			setAutoSaveMetadata(null);
+		},
+	);
+
+	// ----------------------------------------
+	// Return
 	return {
 		createDocumentMutation,
 		requestDocumentMutation,

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type {
 	Collection,
 	DocumentRef,
@@ -16,9 +17,9 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	type JSXElement,
+	For,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DocumentSelectSingle from "@/components/DocumentSelectSingle/DocumentSelectSingle";
@@ -124,7 +125,7 @@ interface DocumentSelectContentProps {
 	selectedRefs?: DocumentRef[];
 	excludeDocument?: RelationFieldValue;
 	disabledDocuments?: RelationFieldValue[];
-	topbarSlot?: JSXElement;
+	topbarSlot?: JSX.Element;
 	onClose: () => void;
 	onSelect: (selection: {
 		value: RelationFieldValue[];
@@ -138,8 +139,9 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 ) => {
 	// ----------------------------------------
 	// State & Hooks
+	//* follows the refs passed in, and the user's picks until they change
 	const [selectedDocuments, setSelectedDocuments] = createSignal<DocumentRef[]>(
-		[],
+		() => props.selectedRefs ?? [],
 	);
 	//* the listed records behind the selected refs, keyed by collection and ID
 	const [selectedRecords, setSelectedRecords] = createSignal<
@@ -413,80 +415,89 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const allowed = allowedCollectionKeys();
-		const active = activeCollectionKey();
+	createEffect(
+		() => {
+			const allowed = allowedCollectionKeys();
+			const active = activeCollectionKey();
 
-		if (allowed.length === 0) {
-			setActiveCollectionKey(undefined);
-			return;
-		}
+			if (allowed.length === 0) return { key: undefined };
+			if (active && allowed.includes(active)) return null;
 
-		if (!active || !allowed.includes(active)) {
 			const selectedCollectionKey =
 				props.selectedRefs?.[0]?.collectionKey ??
 				props.selected?.[0]?.collectionKey;
 
-			setActiveCollectionKey(
-				selectedCollectionKey &&
+			return {
+				key:
+					selectedCollectionKey &&
 					allowed.includes(selectedCollectionKey) &&
 					canReadCollection(selectedCollectionKey)
-					? selectedCollectionKey
-					: (allowed.find(canReadCollection) ?? allowed[0]),
+						? selectedCollectionKey
+						: (allowed.find(canReadCollection) ?? allowed[0]),
+			};
+		},
+		(next) => {
+			if (next) setActiveCollectionKey(next.key);
+		},
+	);
+	createEffect(
+		() => {
+			const active = collectionKey();
+			//* Build filters only after the active collection's config loads.
+			return Boolean(
+				active &&
+				activeCollection()?.key === active &&
+				filterSchemaContextKey() !== filterSchemaContext(),
 			);
-		}
-	});
-	createEffect(() => {
-		const active = collectionKey();
-		//* wait for the active collection's own config - a cached previous
-		//* collection would build the wrong filter schema
-		if (
-			active &&
-			activeCollection()?.key === active &&
-			filterSchemaContextKey() !== filterSchemaContext()
-		) {
-			const filterSchema = buildDocumentFilterSchema(getFilterFields());
-			const excludedId = excludedDocumentId();
-			if (excludedId !== undefined) {
-				filterSchema.id = numberFilter({
-					defaultValue: excludedId,
-					defaultOperator: "!=",
-				});
-			}
-			searchParams.setSchema({
-				filters: filterSchema,
-			});
-			searchParams.resetFilters();
-			searchParams.setParams({
-				sorts: {
-					updatedAt: "desc",
-				},
-				pagination: {
-					page: 1,
-					perPage: searchParams.pagination().perPage,
-				},
-			});
-			setFilterPanelOpen(false);
-			//* opens the documents query gate last - filters are clean by now
-			setFilterSchemaContextKey(filterSchemaContext());
-		}
-	});
-	createEffect(() => {
-		setSelectedDocuments(props.selectedRefs ?? []);
-	});
-	createEffect(() => {
-		const active = collectionKey();
-		if (!active) return;
+		},
+		(stale) => {
+			if (!stale) return;
+			untrack(resetFilterSchema);
+		},
+	);
+	createEffect(
+		() => [collectionKey(), isMultiple()] as const,
+		([active, multiple]) => {
+			if (!active) return;
 
-		const changed =
-			previousActiveCollectionKey !== undefined &&
-			previousActiveCollectionKey !== active;
-		previousActiveCollectionKey = active;
+			const changed =
+				previousActiveCollectionKey !== undefined &&
+				previousActiveCollectionKey !== active;
+			previousActiveCollectionKey = active;
 
-		if (changed && !isMultiple()) setSelectedDocuments([]);
-	});
+			if (changed && !multiple) setSelectedDocuments([]);
+		},
+	);
+
 	// ----------------------------------------
 	// Functions
+	/** Resets search and builds filters before enabling the documents query. */
+	const resetFilterSchema = () => {
+		const filterSchema = buildDocumentFilterSchema(getFilterFields());
+		const excludedId = excludedDocumentId();
+		if (excludedId !== undefined) {
+			filterSchema.id = numberFilter({
+				defaultValue: excludedId,
+				defaultOperator: "!=",
+			});
+		}
+		searchParams.setSchema({
+			filters: filterSchema,
+		});
+		searchParams.resetFilters();
+		searchParams.setParams({
+			sorts: {
+				updatedAt: "desc",
+			},
+			pagination: {
+				page: 1,
+				perPage: searchParams.pagination().perPage,
+			},
+		});
+		setFilterPanelOpen(false);
+		setFilterSchemaContextKey(filterSchemaContext());
+	};
+
 	const toggleSelectedDocument = (document: InternalCollectionDocument) => {
 		const nextRef = documentResponseToRef(document);
 		setSelectedRecords((prev) => {
@@ -659,7 +670,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 									padding="sm"
 									variant="secondary"
 								>
-									<Index each={documents.data?.data || []}>
+									<For keyed={false} each={documents.data?.data || []}>
 										{(doc, i) => (
 											<DocumentTableRow
 												index={i}
@@ -687,7 +698,7 @@ export const DocumentSelectContent: Component<DocumentSelectContentProps> = (
 												}}
 											/>
 										)}
-									</Index>
+									</For>
 								</Table.Root>
 							</QueryBoundary>
 							<Pagination

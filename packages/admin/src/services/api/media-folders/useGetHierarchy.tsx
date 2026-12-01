@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { MediaFolder, ResponseBody } from "@types";
 import { createMemo } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";

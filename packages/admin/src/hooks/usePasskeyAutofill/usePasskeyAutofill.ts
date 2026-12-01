@@ -5,11 +5,10 @@ import {
 } from "@simplewebauthn/browser";
 import {
 	type Accessor,
-	batch,
 	createEffect,
 	createSignal,
 	onCleanup,
-	onMount,
+	onSettled,
 } from "solid-js";
 import api from "@/services/api";
 import { LucidError } from "@/utils/error-handling";
@@ -53,35 +52,42 @@ export const usePasskeyAutofill = (props: {
 		attempt = controller;
 		setRunning(true);
 		login.action
-			.mutateAsync({ autofill: true, signal: controller.signal })
+			.mutate({ autofill: true, signal: controller.signal })
 			.catch((error: unknown) => {
 				if (disposed || attempt !== controller) return;
-				//* Batch updates to prevent the effect restarting before stopped is set.
-				batch(() => {
-					setRunning(false);
-					if (!canRestart(error, controller.signal)) setStopped(true);
-				});
+				//* Both writes land in one flush, so the effect doesn't restart before stopped is set.
+				setRunning(false);
+				if (!canRestart(error, controller.signal)) setStopped(true);
 			});
 	};
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		void browserSupportsWebAuthnAutofill().then((value) => {
 			if (!disposed) setSupported(value);
 		});
 	});
 
 	//* Abort pending autofill before another prompt opens.
-	createEffect(() => {
-		if (props.paused()) attempt?.abort();
-	});
+	createEffect(
+		() => props.paused(),
+		(paused) => {
+			if (paused) attempt?.abort();
+		},
+	);
 
-	createEffect(() => {
-		if (!props.enabled() || !supported() || props.paused()) return;
-		if (running() || stopped()) return;
-		start();
-	});
+	createEffect(
+		() =>
+			props.enabled() &&
+			supported() &&
+			!props.paused() &&
+			!running() &&
+			!stopped(),
+		(ready) => {
+			if (ready) start();
+		},
+	);
 
 	onCleanup(() => {
 		disposed = true;

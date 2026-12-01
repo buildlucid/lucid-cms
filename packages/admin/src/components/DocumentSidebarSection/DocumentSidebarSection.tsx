@@ -1,7 +1,8 @@
-import { Collapsible } from "@kobalte/core";
+import { Collapsible } from "@kobalte/core/collapsible";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import useUserPreference from "@/hooks/useUserPreference/useUserPreference";
 import userPreferencesStore, {
 	type SectionPreferenceKey,
@@ -9,12 +10,12 @@ import userPreferencesStore, {
 
 export interface DocumentSidebarSectionProps {
 	title: string;
-	icon: JSXElement;
+	icon: JSX.Element;
 	/** Remembers whether the section is open. Slot sections use the one their props give. */
 	preferenceKey: SectionPreferenceKey;
 	/** A short fact shown beside the title, such as a count. */
 	meta?: string | number;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**
@@ -55,7 +56,7 @@ const DocumentSidebarSection: Component<DocumentSidebarSectionProps> = (
 	// ----------------------------------
 	// Render
 	return (
-		<Collapsible.Root open={open()} onOpenChange={setOpen}>
+		<Collapsible open={open()} onOpenChange={setOpen}>
 			<section>
 				<Collapsible.Trigger class="group flex w-full items-center gap-2 rounded-md text-left focus-ring">
 					<span class="flex size-4 shrink-0 items-center justify-center text-icon transition-colors group-hover:text-icon-hover [&_svg]:size-3">
@@ -81,7 +82,7 @@ const DocumentSidebarSection: Component<DocumentSidebarSectionProps> = (
 					<div class="pt-4">{props.children}</div>
 				</Collapsible.Content>
 			</section>
-		</Collapsible.Root>
+		</Collapsible>
 	);
 };
 

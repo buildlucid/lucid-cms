@@ -1,4 +1,4 @@
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import type { RichTextJSON } from "@lucidcms/richtext";
 import type { RequestDetails } from "@types";
 import {
@@ -88,7 +88,7 @@ export const RequestRichTextContent: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Popover.Root
+		<Popover
 			open={open() && user() !== undefined}
 			onOpenChange={setOpen}
 			anchorRef={anchor}
@@ -126,6 +126,6 @@ export const RequestRichTextContent: Component<{
 					</Show>
 				</Popover.Content>
 			</Popover.Portal>
-		</Popover.Root>
+		</Popover>
 	);
 };

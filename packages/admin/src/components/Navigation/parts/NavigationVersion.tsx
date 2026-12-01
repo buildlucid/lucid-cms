@@ -1,5 +1,4 @@
 import packageJson from "@lucidcms/admin/package.json" with { type: "json" };
-import { A } from "@solidjs/router";
 import { type Component, createMemo, Show } from "solid-js";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import api from "@/services/api";
@@ -38,7 +37,7 @@ export const NavigationVersion: Component<{
 				</small>
 			}
 		>
-			<A
+			<a
 				href="/admin/system/diagnostics"
 				title={T()("diagnostics.packages.updates.available")}
 				class="inline-flex items-center gap-1.5 rounded-sm py-1 text-3xs leading-none text-muted transition-colors hover:text-title focus-ring"
@@ -53,7 +52,7 @@ export const NavigationVersion: Component<{
 				<span class="sr-only">
 					{T()("diagnostics.packages.updates.available")}
 				</span>
-			</A>
+			</a>
 		</Show>
 	);
 };

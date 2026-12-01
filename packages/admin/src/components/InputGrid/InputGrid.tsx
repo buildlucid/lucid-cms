@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 interface InputGridProps {
 	columns: number;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 const InputGrid: Component<InputGridProps> = (props) => {

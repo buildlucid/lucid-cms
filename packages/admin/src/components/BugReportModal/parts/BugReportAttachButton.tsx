@@ -21,7 +21,7 @@ const BugReportAttachButton: Component<{
 				accept="image/*"
 				multiple
 				class="hidden"
-				tabIndex={-1}
+				tabindex={-1}
 				aria-hidden="true"
 				onChange={(event) => {
 					props.onAdd(Array.from(event.currentTarget.files ?? []));

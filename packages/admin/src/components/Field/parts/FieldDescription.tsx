@@ -1,6 +1,12 @@
-import { type Component, createEffect, onCleanup, Show } from "solid-js";
+import {
+	type Component,
+	createEffect,
+	onCleanup,
+	Show,
+	useContext,
+} from "solid-js";
 import { FieldDescription as FieldDescriptionText } from "@/components/FieldDescription/FieldDescription";
-import { useFieldContext } from "../FieldContext";
+import { FieldContext } from "../FieldContext";
 
 export interface FieldDescriptionProps {
 	class?: string;
@@ -15,7 +21,7 @@ export interface FieldDescriptionProps {
 export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { id, field, setDescription, labelled } = useFieldContext();
+	const { id, field, setDescription, labelled } = useContext(FieldContext);
 
 	// ----------------------------------------
 	// Derived State
@@ -23,7 +29,12 @@ export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => setDescription(text() || undefined));
+	createEffect(
+		() => text() || undefined,
+		(description) => {
+			setDescription(description);
+		},
+	);
 	onCleanup(() => setDescription(undefined));
 
 	// ----------------------------------------

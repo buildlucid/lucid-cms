@@ -1,9 +1,5 @@
-import {
-	type Component,
-	createSignal,
-	type JSXElement,
-	onCleanup,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, createSignal, onCleanup } from "solid-js";
 import Button, {
 	type ButtonShape,
 	type ButtonSize,
@@ -12,7 +8,7 @@ import Button, {
 import T from "@/translations";
 
 interface ConfirmActionButtonProps {
-	children: JSXElement;
+	children: JSX.Element;
 	onConfirm: () => void;
 	confirmationText?: string;
 	/** @default "primary" */

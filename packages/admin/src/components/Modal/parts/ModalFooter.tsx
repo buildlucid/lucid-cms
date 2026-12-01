@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export interface ModalFooterProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The bottom of the modal, for messages and `Modal.Actions`. Stays in view while the rest of the modal scrolls. */

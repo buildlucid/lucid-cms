@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { Deploy, DeployRun } from "@types";
 import classNames from "classnames";
 import {
@@ -5,13 +6,7 @@ import {
 	TbOutlineInfoCircle,
 	TbOutlineRocket,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	For,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import Button from "@/components/Button/Button";
 import Copy from "@/components/Copy/Copy";
@@ -31,12 +26,16 @@ import {
 import formatDuration from "@/utils/format-duration";
 import helpers from "@/utils/helpers";
 
-const Fact: Component<{ label: string; children: JSXElement }> = (props) => (
-	<div class="flex min-w-0 items-baseline gap-1.5">
-		<dt class="shrink-0 text-muted">{props.label}</dt>
-		<dd class="min-w-0 text-subtitle">{props.children}</dd>
-	</div>
-);
+const Fact: Component<{ label: string; children: JSX.Element }> = (props) => {
+	// ----------------------------------------
+	// Render
+	return (
+		<div class="flex min-w-0 items-baseline gap-1.5">
+			<dt class="shrink-0 text-muted">{props.label}</dt>
+			<dd class="min-w-0 text-subtitle">{props.children}</dd>
+		</div>
+	);
+};
 
 /** Shows deploy configuration, current status, recent runs and actions. */
 const DeployCard: Component<{

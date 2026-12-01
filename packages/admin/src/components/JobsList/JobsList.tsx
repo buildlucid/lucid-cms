@@ -4,7 +4,7 @@ import {
 	TbOutlineLetterT,
 	TbOutlineListNumbers,
 } from "solid-icons/tb";
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import JobDetailsDrawer from "@/components/JobDetailsDrawer/JobDetailsDrawer";
 import JobTableRow from "@/components/JobTableRow/JobTableRow";
@@ -288,11 +288,11 @@ export const JobsList: Component = () => {
 							variant="contained"
 							class="border-y-0"
 						>
-							<Index each={jobs.data?.data || []}>
+							<For keyed={false} each={jobs.data?.data || []}>
 								{(job, i) => (
 									<JobTableRow index={i} job={job()} rowTarget={rowTarget} />
 								)}
-							</Index>
+							</For>
 						</Table.Root>
 						<JobDetailsDrawer
 							id={rowTarget.getTargetId}

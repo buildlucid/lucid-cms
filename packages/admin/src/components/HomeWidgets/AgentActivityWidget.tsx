@@ -38,11 +38,13 @@ const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (conversations.isSuccess) {
-			homeMemory.rememberRows(widgetKey, conversations.data.data.length);
-		}
-	});
+	createEffect(
+		() =>
+			conversations.isSuccess ? conversations.data.data.length : undefined,
+		(count) => {
+			if (count !== undefined) homeMemory.rememberRows(widgetKey, count);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

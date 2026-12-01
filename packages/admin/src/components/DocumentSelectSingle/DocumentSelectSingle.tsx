@@ -81,10 +81,12 @@ const DocumentSelectSingle: Component<DocumentSelectSingleProps> = (props) => {
 						<span class="pointer-events-none absolute inset-0 rounded-lg peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-primary-low-border" />
 						<div class="flex items-start gap-3 px-3 py-2.5">
 							<span
-								class="flex h-5 w-5 min-w-5 items-center justify-center rounded-md border border-border bg-input text-secondary-foreground transition-colors"
-								classList={{
-									"border-secondary-hover bg-secondary": props.selected,
-								}}
+								class={[
+									"flex h-5 w-5 min-w-5 items-center justify-center rounded-md border border-border bg-input text-secondary-foreground transition-colors",
+									{
+										"border-secondary-hover bg-secondary": props.selected,
+									},
+								]}
 								aria-hidden="true"
 							>
 								<Show when={props.selected}>
@@ -97,20 +99,24 @@ const DocumentSelectSingle: Component<DocumentSelectSingleProps> = (props) => {
 						</div>
 						<Show when={previewFields().length > 0}>
 							<div
-								class="grid grid-cols-1 border-border border-t"
-								classList={{
-									"sm:grid-cols-2": previewFields().length === 2,
-									"sm:grid-cols-3": previewFields().length >= 3,
-								}}
+								class={[
+									"grid grid-cols-1 border-border border-t",
+									{
+										"sm:grid-cols-2": previewFields().length === 2,
+										"sm:grid-cols-3": previewFields().length >= 3,
+									},
+								]}
 							>
 								<For each={previewFields()}>
 									{(field, index) => (
 										<div
-											class="min-w-0 border-border px-3 py-2.5 sm:not-first:border-l"
-											classList={{
-												"border-t": index() > 0,
-												"sm:border-t-0": index() > 0,
-											}}
+											class={[
+												"min-w-0 border-border px-3 py-2.5 sm:not-first:border-l",
+												{
+													"border-t": index() > 0,
+													"sm:border-t-0": index() > 0,
+												},
+											]}
 											title={`${field.label}: ${field.value}`}
 										>
 											<p class="truncate text-2xs font-medium text-muted mb-0!">

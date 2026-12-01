@@ -8,7 +8,7 @@ import {
 	TbOutlineStack2,
 	TbOutlineTag,
 } from "solid-icons/tb";
-import { type Component, Index } from "solid-js";
+import { type Component, For } from "solid-js";
 import DeleteEmailModal from "@/components/DeleteEmailModal/DeleteEmailModal";
 import EmailTableRow from "@/components/EmailTableRow/EmailTableRow";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -123,11 +123,11 @@ export const EmailsList: Component<{
 					loading={emails.isLoading}
 					stale={emails.isPlaceholderData}
 				>
-					<Index each={emails.data?.data || []}>
+					<For keyed={false} each={emails.data?.data || []}>
 						{(email, i) => (
 							<EmailTableRow index={i} email={email()} rowTarget={rowTarget} />
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 				<PreviewEmailDrawer
 					id={rowTarget.getTargetId}

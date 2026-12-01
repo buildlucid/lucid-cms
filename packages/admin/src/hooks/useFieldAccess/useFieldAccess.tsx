@@ -12,10 +12,12 @@ const FieldAccessContext = createContext(editable);
 export const FieldAccessProvider: ParentComponent<{
 	access: Accessor<FieldAccess>;
 }> = (props) => {
+	// ----------------------------------------
+	// Render
 	return (
-		<FieldAccessContext.Provider value={props.access}>
+		<FieldAccessContext value={props.access}>
 			{props.children}
-		</FieldAccessContext.Provider>
+		</FieldAccessContext>
 	);
 };
 

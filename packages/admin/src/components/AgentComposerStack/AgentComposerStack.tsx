@@ -1,4 +1,5 @@
 import type { AgentInput } from "@lucidcms/types";
+import type { JSX } from "@solidjs/web";
 import {
 	TbOutlineBolt,
 	TbOutlineClock,
@@ -8,7 +9,7 @@ import {
 	TbOutlineTrash,
 	TbOutlineX,
 } from "solid-icons/tb";
-import { type Component, createMemo, For, type JSX, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import Spinner from "@/components/Spinner/Spinner";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";

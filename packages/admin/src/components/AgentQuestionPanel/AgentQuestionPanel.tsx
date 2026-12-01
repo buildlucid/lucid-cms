@@ -10,7 +10,8 @@ import {
 	createSignal,
 	createUniqueId,
 	For,
-	onMount,
+	flush,
+	onSettled,
 } from "solid-js";
 import AgentInteractionBar from "@/components/AgentInteractionBar/AgentInteractionBar";
 import AgentMarkdown from "@/components/AgentMarkdown/AgentMarkdown";
@@ -82,10 +83,13 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 		const value = text().trim();
 		if (!value) return;
 		setText("");
+		//* Write the text before measuring the box.
+		flush();
 		resize();
 		const accepted = await run(() => props.onSubmit(value));
 		if (accepted === false && blank()) {
 			setText(value);
+			flush();
 			resize();
 		}
 	};
@@ -108,14 +112,16 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 	// ----------------------------------------
 	// Effects
 	//* the box appears when the question does, so typing carries straight on into it
-	onMount(() => input?.focus());
+	onSettled(() => {
+		input?.focus();
+	});
 
 	// ----------------------------------------
 	// Render
 	return (
 		<section
 			aria-labelledby={`${id}-question`}
-			aria-busy={submitting()}
+			aria-busy={submitting() ? "true" : undefined}
 			class={classnames(
 				//* a primary edge marks that the agent is waiting on an answer, and turns solid on focus like the chat box
 				"overflow-hidden rounded-2xl border border-primary-low-border bg-card shadow-raised transition-colors focus-field",
@@ -148,7 +154,7 @@ const AgentQuestionPanel: Component<AgentQuestionPanelProps> = (props) => {
 										"flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-start transition-colors focus-ring disabled:opacity-50",
 										{ "bg-card-hover": active() === index() },
 									)}
-									aria-current={active() === index() || undefined}
+									aria-current={active() === index() ? "true" : undefined}
 									onPointerEnter={() => setActive(index())}
 									onFocus={() => setActive(index())}
 									onClick={() => choose(index())}

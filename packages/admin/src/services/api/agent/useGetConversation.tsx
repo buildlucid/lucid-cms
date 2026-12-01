@@ -1,7 +1,8 @@
-import { queryOptions, useQuery } from "@tanstack/solid-query";
+import { queryOptions } from "@tanstack/solid-query";
 import type { AgentConversation, ResponseBody } from "@types";
 import type { Accessor } from "solid-js";
 import constants from "@/constants";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 

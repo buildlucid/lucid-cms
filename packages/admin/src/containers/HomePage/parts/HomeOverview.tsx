@@ -1,3 +1,4 @@
+import { Dynamic } from "@solidjs/web";
 import type { HomeWidgetPreference } from "@types";
 import classnames from "classnames";
 import {
@@ -8,7 +9,6 @@ import {
 	For,
 	Show,
 } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import Button from "@/components/Button/Button";
 import DragDrop from "@/components/DragDrop/DragDrop";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -153,11 +153,15 @@ const HomeOverview: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (collections.isSuccess) {
-			homeMemory.rememberWidgets(available().map((widget) => widget.key));
-		}
-	});
+	createEffect(
+		() =>
+			collections.isSuccess
+				? available().map((widget) => widget.key)
+				: undefined,
+		(keys) => {
+			if (keys) homeMemory.rememberWidgets(keys);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -199,7 +203,7 @@ const HomeOverview: Component<{
 											<div
 												data-dragkey={dragKey}
 												data-dragref={key}
-												draggable={props.editing}
+												draggable={props.editing ? "true" : "false"}
 												class={classnames(
 													"flex min-w-0 flex-col gap-1.5",
 													spans[item().size],

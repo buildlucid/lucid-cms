@@ -34,11 +34,14 @@ const StyleNotesModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		setInstructions(untrack(() => props.instructions));
-		update.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			setInstructions(untrack(() => props.instructions));
+			update.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

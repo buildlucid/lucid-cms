@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { createMemo, type JSXElement, Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 import Tabs, { type TabsItem } from "@/components/Tabs/Tabs";
 import T from "@/translations";
 
@@ -22,7 +23,7 @@ export interface DrawerTabsProps<TValue extends string = string> {
 /** Scrollable drawer tabs with arrow-key navigation. */
 export const DrawerTabs = <TValue extends string>(
 	props: DrawerTabsProps<TValue>,
-): JSXElement => {
+): JSX.Element => {
 	// ----------------------------------
 	// Memos
 	const items = createMemo<TabsItem<TValue>[]>(() =>

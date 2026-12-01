@@ -1,11 +1,5 @@
 import type { FieldError, InternalDocumentField, LinkResValue } from "@types";
-import {
-	batch,
-	type Component,
-	createEffect,
-	createMemo,
-	createSignal,
-} from "solid-js";
+import { type Component, createMemo, createSignal } from "solid-js";
 import { LinkSelect } from "@/components/LinkSelect/LinkSelect";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { useFieldRenderState } from "@/hooks/useFieldRenderState/useFieldRenderState";
@@ -31,9 +25,6 @@ export const LinkField: Component<LinkFieldProps> = (props) => {
 	// State & Hooks
 	const brickStore = useBrickStore();
 	const fieldRenderState = useFieldRenderState();
-	const [getValue, setValue] = createSignal<
-		NonNullable<LinkResValue> | undefined | null
-	>();
 
 	// -------------------------------
 	// Memos
@@ -47,15 +38,11 @@ export const LinkField: Component<LinkFieldProps> = (props) => {
 			contentLocale: fieldRenderState.contentLocale(),
 		});
 	});
+	//* follows the stored value, and holds a pick until the store catches up
+	const [getValue, setValue] = createSignal(fieldValue);
 	const disabled = createMemo(
 		() => props.state.fieldConfig.ui?.disabled || brickStore.get.locked,
 	);
-
-	// -------------------------------
-	// Effects
-	createEffect(() => {
-		setValue(fieldValue());
-	});
 
 	// -------------------------------
 	// Render
@@ -69,18 +56,16 @@ export const LinkField: Component<LinkFieldProps> = (props) => {
 			})}
 			value={getValue()}
 			onChange={(value) => {
-				batch(() => {
-					brickStore.get.setFieldValue({
-						brickIndex: fieldRenderState.brickIndex(),
-						fieldConfig: props.state.fieldConfig,
-						key: props.state.fieldConfig.key,
-						ref: props.state.groupRef,
-						repeaterKey: props.state.repeaterKey,
-						value: value,
-						contentLocale: fieldRenderState.contentLocale(),
-					});
-					setValue(value);
+				brickStore.get.setFieldValue({
+					brickIndex: fieldRenderState.brickIndex(),
+					fieldConfig: props.state.fieldConfig,
+					key: props.state.fieldConfig.key,
+					ref: props.state.groupRef,
+					repeaterKey: props.state.repeaterKey,
+					value: value,
+					contentLocale: fieldRenderState.contentLocale(),
 				});
+				setValue(value);
 			}}
 			copy={{
 				label: helpers.getLocaleValue({

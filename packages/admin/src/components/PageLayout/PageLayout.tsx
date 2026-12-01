@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import { PageLayoutCorners } from "./parts/PageLayoutCorners";
 
 export interface PageLayoutRootProps {
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 export interface PageLayoutHeaderProps {
@@ -12,9 +13,9 @@ export interface PageLayoutHeaderProps {
 	description?: string;
 	/** Shows title and description skeletons while loading. */
 	loading?: boolean;
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	/** Shown under the title, such as tabs or a toolbar. */
-	children?: JSXElement;
+	children?: JSX.Element;
 	class?: string;
 }
 
@@ -22,7 +23,7 @@ export interface PageLayoutBodyProps {
 	/** @default "none" */
 	padding?: "none" | "sm" | "md";
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**
@@ -86,7 +87,10 @@ const PageLayoutHeader: Component<PageLayoutHeaderProps> = (props) => {
 					},
 				)}
 			>
-				<div class="w-full min-w-0 md:grow" aria-busy={props.loading}>
+				<div
+					class="w-full min-w-0 md:grow"
+					aria-busy={props.loading ? "true" : undefined}
+				>
 					<Show
 						when={!props.loading}
 						fallback={

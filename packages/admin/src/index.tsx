@@ -3,7 +3,7 @@
 import "./index.css";
 // @ts-expect-error
 import "virtual:lucid-admin-assets";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 // @ts-expect-error
 import "@/store/themeStore/themeStore";
 import App from "./App";

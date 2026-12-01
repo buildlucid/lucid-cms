@@ -77,7 +77,7 @@ const HomeWidgetControls: Component<{
 					{(size) => (
 						<Tooltip
 							type="button"
-							aria-pressed={props.size === size}
+							aria-pressed={props.size === size ? "true" : "false"}
 							content={T()(sizeLabels[size].long)}
 							aria-label={T()(sizeLabels[size].long)}
 							onClick={() => props.onResize(size)}

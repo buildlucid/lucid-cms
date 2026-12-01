@@ -58,9 +58,7 @@ const AgentConfirmationGroup: Component<{
 						{translateAdminCopy(props.group.latest.interaction.title)}
 						<For each={counts()}>
 							{(count) => (
-								<span
-									classList={{ "text-primary": count.status === "pending" }}
-								>
+								<span class={{ "text-primary": count.status === "pending" }}>
 									{" "}
 									· {count.label}
 								</span>

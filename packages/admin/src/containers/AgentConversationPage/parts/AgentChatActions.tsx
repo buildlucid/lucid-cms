@@ -1,6 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import { TbOutlineInfoCircle, TbOutlineRepeat } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
-import { Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import Button from "@/components/Button/Button";
 import T from "@/translations";
@@ -66,7 +66,7 @@ const SidebarToggle: Component<{
 	label: string;
 	open: boolean;
 	onToggle: () => void;
-	icon: JSXElement;
+	icon: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
@@ -76,7 +76,7 @@ const SidebarToggle: Component<{
 				size="xs"
 				shape="square"
 				variant={props.open ? "outline" : "ghost"}
-				aria-pressed={props.open}
+				aria-pressed={props.open ? "true" : "false"}
 				aria-label={props.label}
 				tooltip={props.label}
 				onClick={() => props.onToggle()}

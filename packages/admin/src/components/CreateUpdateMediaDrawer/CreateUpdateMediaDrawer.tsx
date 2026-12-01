@@ -22,7 +22,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
 	untrack,
 } from "solid-js";
@@ -111,7 +110,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 	const [activePosterCropSource, setActivePosterCropSource] =
 		createSignal<ImageCropSource | null>(null);
 	const [hydratedMediaId, setHydratedMediaId] = createSignal<number>();
-	const [activeTab, setActiveTab] = createSignal<MediaDrawerTab>("details");
 	const createMedia = useCreateMedia();
 	const createPosterMedia = useCreateMedia();
 	const updateMedia = props.id ? useUpdateMedia(props.id) : null;
@@ -215,7 +213,6 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 				sources: item.type === "video" ? item.sources : undefined,
 			};
 		},
-		undefined,
 		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
 	);
 	//* personal and system media stays private and out of folders
@@ -599,6 +596,11 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		if (props.id !== undefined) tabs.push("meta");
 		return tabs;
 	});
+	//* Fall back to details when the selected tab is hidden.
+	const [activeTab, setActiveTab] = createSignal<MediaDrawerTab>(
+		(current = "details") =>
+			visibleTabs().includes(current) ? current : "details",
+	);
 
 	const targetAction = createMemo(() => {
 		return panelMode() === "create" ? createMedia : updateMedia;
@@ -972,7 +974,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 		);
 		if (!changed) return true;
 
-		await updatePosterAlt.action.mutateAsync({
+		await updatePosterAlt.action.mutate({
 			id: poster.id,
 			body: {
 				alt: posterAlt(),
@@ -1062,46 +1064,45 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 
 	// ---------------------------------
 	// Effects
-	createEffect(() => {
-		const file = MediaFile.getFile();
-		const panelOpen = props.state.open;
-		const captureId = ++posterCaptureId;
+	createEffect(
+		() => [MediaFile.getFile(), props.state.open] as const,
+		([file, panelOpen]) => {
+			const captureId = ++posterCaptureId;
 
-		if (!panelOpen || !file || helpers.getMediaType(file.type) !== "video") {
-			untrack(() => {
-				if (
-					autoCapturedPoster &&
-					PosterFile.getFile() === autoCapturedPoster.posterFile
-				) {
-					PosterFile.setGetFile(null);
-					PosterFile.setFocalPoint(null);
-				}
-				autoCapturedPoster = undefined;
-			});
-			return;
-		}
-		if (untrack(() => posterPreview() !== null)) return;
-
-		const shouldCapture = untrack(() => {
-			const currentPosterFile = PosterFile.getFile();
-			return (
-				currentPosterFile === null ||
-				currentPosterFile === autoCapturedPoster?.posterFile
-			);
-		});
-		if (!shouldCapture) return;
-
-		void captureVideoPosterFrame(file)
-			.then((posterFile) => {
-				if (
-					captureId !== posterCaptureId ||
-					posterFile === null ||
-					MediaFile.getFile() !== file
-				) {
-					return;
-				}
-
+			if (!panelOpen || !file || helpers.getMediaType(file.type) !== "video") {
 				untrack(() => {
+					if (
+						autoCapturedPoster &&
+						PosterFile.getFile() === autoCapturedPoster.posterFile
+					) {
+						PosterFile.setGetFile(null);
+						PosterFile.setFocalPoint(null);
+					}
+					autoCapturedPoster = undefined;
+				});
+				return;
+			}
+			if (untrack(() => posterPreview() !== null)) return;
+
+			const shouldCapture = untrack(() => {
+				const currentPosterFile = PosterFile.getFile();
+				return (
+					currentPosterFile === null ||
+					currentPosterFile === autoCapturedPoster?.posterFile
+				);
+			});
+			if (!shouldCapture) return;
+
+			void captureVideoPosterFrame(file)
+				.then((posterFile) => {
+					if (
+						captureId !== posterCaptureId ||
+						posterFile === null ||
+						MediaFile.getFile() !== file
+					) {
+						return;
+					}
+
 					const currentPosterFile = PosterFile.getFile();
 					if (
 						currentPosterFile !== null &&
@@ -1117,19 +1118,19 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 						posterFile,
 					};
 					setUploadErrors(undefined);
+				})
+				.catch(() => {
+					if (captureId !== posterCaptureId) return;
 				});
-			})
-			.catch(() => {
-				if (captureId !== posterCaptureId) return;
-			});
-	});
+		},
+	);
 
 	createEffect(
-		on(
-			//* Hydrate on open or media change to preserve unsaved edits during polls.
-			[() => props.state.open, panelMode, loadedMediaId],
-			([open, mode, id]) => {
-				if (!open || id === undefined || mode !== "update") return;
+		//* Hydrate on open or media change to preserve unsaved edits during polls.
+		() => [props.state.open, panelMode(), loadedMediaId()] as const,
+		([open, mode, id]) => {
+			if (!open || id === undefined || mode !== "update") return;
+			untrack(() => {
 				const mediaData = media.data?.data;
 				if (!mediaData) return;
 
@@ -1233,61 +1234,58 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 					});
 				}
 				setHydratedMediaId(mediaData.id);
-			},
-		),
+			});
+		},
 	);
 	//* Refresh the preview when processing status or playback sources change.
 	createEffect(
-		on(
-			loadedFileState,
-			(state) => {
-				if (!state || hydratedMediaId() !== loadedMediaId()) return;
-				MediaFile.updateCurrentFile(state);
-			},
-			{ defer: true },
-		),
+		loadedFileState,
+		(state) => {
+			if (!state || untrack(() => hydratedMediaId() !== loadedMediaId())) {
+				return;
+			}
+			MediaFile.updateCurrentFile(state);
+		},
+		{ defer: true },
 	);
 
-	createEffect(() => {
-		if (panelMode() === "create") {
-			const newFolderId = resolvedDefaultFolderId();
-			if (createMedia.state.folderId() !== newFolderId) {
+	createEffect(
+		() => [panelMode(), props.state.open, resolvedDefaultFolderId()] as const,
+		([mode, open, newFolderId]) => {
+			if (mode !== "create" || !open) return;
+			if (untrack(createMedia.state.folderId) !== newFolderId) {
 				createMedia.setFolderId(newFolderId);
 			}
-		}
-	});
+		},
+	);
 
-	createEffect(() => {
-		const initialFile = props.initialFile?.();
-		if (!props.state.open || panelMode() !== "create" || !initialFile) return;
-
-		untrack(() => {
-			if (MediaFile.getFile() === initialFile) return;
+	createEffect(
+		() =>
+			props.state.open && panelMode() === "create"
+				? props.initialFile?.()
+				: undefined,
+		(initialFile) => {
+			if (!initialFile || untrack(MediaFile.getFile) === initialFile) return;
 			MediaFile.setGetFile(initialFile);
 			MediaFile.setGetRemovedCurrent(false);
 			MediaFile.setFocalPoint(null);
 			setUploadErrors(undefined);
-		});
-	});
+		},
+	);
 
-	createEffect(() => {
-		if (
-			!props.state.open ||
-			panelMode() !== "create" ||
-			props.openMediaGenerationOnCreate?.() !== true
-		) {
-			return;
-		}
-
-		props.callbacks?.onMediaGenerationOpened?.();
-		MediaFile.openMediaGeneration();
-	});
-
-	createEffect(() => {
-		if (!visibleTabs().includes(activeTab())) {
-			setActiveTab("details");
-		}
-	});
+	createEffect(
+		() =>
+			props.state.open &&
+			panelMode() === "create" &&
+			props.openMediaGenerationOnCreate?.() === true,
+		(openGeneration) => {
+			if (!openGeneration) return;
+			untrack(() => {
+				props.callbacks?.onMediaGenerationOpened?.();
+				MediaFile.openMediaGeneration();
+			});
+		},
+	);
 
 	// ---------------------------------
 	// Render

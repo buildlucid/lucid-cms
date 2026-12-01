@@ -1,8 +1,8 @@
 import type { UiHydrate } from "@lucidcms/site/ui";
-import { type Component, Suspense } from "solid-js";
-import { createComponent, hydrate, render as renderInto } from "solid-js/web";
+import { createComponent, hydrate, render as renderInto } from "@solidjs/web";
+import { type Component, Loading } from "solid-js";
 
-/** Hydrates Solid inside Suspense to match the server, preserving slot elements, or renders for `client: "only"`. */
+/** Hydrates Solid inside Loading to match the server, preserving slot elements, or renders for `client: "only"`. */
 const hydrateComponent: UiHydrate<Component<Record<string, unknown>>> = (
 	element,
 	component,
@@ -12,7 +12,7 @@ const hydrateComponent: UiHydrate<Component<Record<string, unknown>>> = (
 ) => {
 	const { default: children, ...named } = slots;
 	const app = () =>
-		createComponent(Suspense, {
+		createComponent(Loading, {
 			get children() {
 				return createComponent(component, {
 					...props,

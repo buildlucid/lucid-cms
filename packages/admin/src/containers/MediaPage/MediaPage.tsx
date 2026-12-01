@@ -230,8 +230,8 @@ const MediaPage: Component = () => {
 		};
 	});
 
-	createEffect(() => {
-		if (showingDeleted()) {
+	createEffect(showingDeleted, (deleted) => {
+		if (deleted) {
 			mediaStore.get.reset();
 			return;
 		}

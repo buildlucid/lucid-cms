@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/solid-query";
-import { createEffect } from "solid-js";
+import { createEffect, untrack } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queries } from "@/services/queries";
 import userStore from "@/store/userStore/userStore";
 import { LucidError } from "@/utils/error-handling";
@@ -19,14 +19,26 @@ import { LucidError } from "@/utils/error-handling";
 export const useSession = () => {
 	const query = useQuery(queries.account.session);
 
-	createEffect(() => {
-		if (query.isSuccess) userStore.set("user", query.data.data);
-		else if (
-			query.error instanceof LucidError &&
-			query.error.errorRes.status === 401
-		)
-			userStore.get.reset();
-	});
+	createEffect(
+		() => {
+			if (query.isSuccess) return query.data.data;
+			if (
+				query.error instanceof LucidError &&
+				query.error.errorRes.status === 401
+			) {
+				return null;
+			}
+		},
+		(user) => {
+			if (user === null) {
+				untrack(() => userStore.get.reset());
+			} else if (user) {
+				userStore.set((state) => {
+					state.user = user;
+				});
+			}
+		},
+	);
 
 	return {
 		user: () => (query.isSuccess ? query.data.data : null),

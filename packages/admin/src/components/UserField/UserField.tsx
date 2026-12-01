@@ -1,6 +1,5 @@
 import type { FieldError, InternalDocumentField } from "@types";
 import {
-	batch,
 	type Component,
 	createEffect,
 	createMemo,
@@ -33,7 +32,6 @@ export const UserField: Component<UserFieldProps> = (props) => {
 	// State & Hooks
 	const brickStore = useBrickStore();
 	const fieldRenderState = useFieldRenderState();
-	const [getValue, setValue] = createSignal<number[] | undefined>();
 
 	// -------------------------------
 	// Memos
@@ -49,6 +47,8 @@ export const UserField: Component<UserFieldProps> = (props) => {
 			}) ?? undefined
 		);
 	});
+	//* follows the stored value, and holds a selection until the store catches up
+	const [getValue, setValue] = createSignal(fieldValue);
 	const fieldRef = createMemo(() => {
 		return brickHelpers.getFieldRefs({
 			refs: brickStore.get.refs,
@@ -65,17 +65,16 @@ export const UserField: Component<UserFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		setValue(fieldValue());
-	});
 	//* values written without display data, eg. by a field slot, fetch what's missing
-	createEffect(() => {
-		brickStore.requestRefs({
+	createEffect(
+		() => ({
 			collectionKey: fieldRenderState.collectionKey(),
-			resource: "users",
 			value: fieldValue(),
-		});
-	});
+		}),
+		(request) => {
+			brickStore.requestRefs({ ...request, resource: "users" });
+		},
+	);
 
 	// -------------------------------
 	// Render
@@ -103,35 +102,33 @@ export const UserField: Component<UserFieldProps> = (props) => {
 						)
 					: undefined;
 
-				batch(() => {
-					if (refs.length) {
-						brickStore.get.addRef({
-							resource: props.state.fieldConfig.resource,
-							ref: refs,
-						});
-					}
-					if (removedSelection) {
-						brickStore.get.clearFieldErrors({
-							brickIndex: fieldRenderState.brickIndex(),
-							fieldConfig: props.state.fieldConfig,
-							key: props.state.fieldConfig.key,
-							ref: props.state.groupRef,
-							contentLocale: fieldRenderState.contentLocale(),
-							clearFromItemIndex,
-						});
-					}
-					brickStore.get.setFieldValue({
+				if (refs.length) {
+					brickStore.get.addRef({
+						resource: props.state.fieldConfig.resource,
+						ref: refs,
+					});
+				}
+				if (removedSelection) {
+					brickStore.get.clearFieldErrors({
 						brickIndex: fieldRenderState.brickIndex(),
 						fieldConfig: props.state.fieldConfig,
 						key: props.state.fieldConfig.key,
 						ref: props.state.groupRef,
-						repeaterKey: props.state.repeaterKey,
-						value: value,
 						contentLocale: fieldRenderState.contentLocale(),
 						clearFromItemIndex,
 					});
-					setValue(value);
+				}
+				brickStore.get.setFieldValue({
+					brickIndex: fieldRenderState.brickIndex(),
+					fieldConfig: props.state.fieldConfig,
+					key: props.state.fieldConfig.key,
+					ref: props.state.groupRef,
+					repeaterKey: props.state.repeaterKey,
+					value: value,
+					contentLocale: fieldRenderState.contentLocale(),
+					clearFromItemIndex,
 				});
+				setValue(value);
 			}}
 			copy={{
 				label: helpers.getLocaleValue({

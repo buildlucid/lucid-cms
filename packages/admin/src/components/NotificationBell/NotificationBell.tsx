@@ -1,5 +1,5 @@
-import { Popover } from "@kobalte/core";
-import { A, useLocation } from "@solidjs/router";
+import { Popover } from "@kobalte/core/popover";
+import { useLocation } from "@solidjs/router";
 import {
 	TbOutlineBell,
 	TbOutlineChecks,
@@ -69,16 +69,19 @@ const NotificationBell: Component<NotificationBellProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		location.pathname;
-		setOpen(false);
-	});
+	createEffect(
+		() => location.pathname,
+		() => {
+			setOpen(false);
+		},
+		{ defer: true },
+	);
 
 	// ----------------------------------------
 	// Render
 	return (
 		<>
-			<Popover.Root
+			<Popover
 				open={open()}
 				onOpenChange={setOpen}
 				placement="bottom-end"
@@ -136,7 +139,7 @@ const NotificationBell: Component<NotificationBellProps> = (props) => {
 									<TbOutlineChecks class="size-3" />
 								</Button>
 							</Show>
-							<A
+							<a
 								href="/admin/account"
 								class={getButtonClasses({
 									variant: "ghost",
@@ -147,11 +150,11 @@ const NotificationBell: Component<NotificationBellProps> = (props) => {
 								title={T()("notifications.preferences.link")}
 							>
 								<TbOutlineSettings class="size-3" />
-							</A>
+							</a>
 						</div>
 					</footer>
 				</Popover.Content>
-			</Popover.Root>
+			</Popover>
 			<ArchiveNotificationModal
 				id={rowTarget.getTargetId}
 				state={{

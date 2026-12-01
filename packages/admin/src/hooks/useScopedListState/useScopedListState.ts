@@ -7,7 +7,8 @@ import {
 } from "solid-js";
 
 interface ListQuery {
-	data: unknown;
+	/** Which query key the rows on screen belong to (see the admin `useQuery`). Query 6 keeps the same data object across keys, so this tells them apart. */
+	dataHash: string | undefined;
 	isLoading: boolean;
 	isPlaceholderData: boolean;
 	isSuccess: boolean;
@@ -35,14 +36,19 @@ const useScopedListState = (query: ListQuery, scope: Accessor<unknown>) => {
 	// State
 	const [settled, setSettled] = createSignal<{
 		scope: unknown;
-		data: unknown;
+		hash: string | undefined;
 	}>();
 
 	// ----------------------------------------
 	// Memos
+	//* kept rows count as this record's only when they're the rows that last settled for it
 	const inScope = createMemo(() => {
 		const current = settled();
-		return current !== undefined && current.scope === scope();
+		return (
+			current !== undefined &&
+			current.scope === scope() &&
+			current.hash === query.dataHash
+		);
 	});
 	const loading = createMemo(
 		() => query.isLoading || (query.isPlaceholderData && !inScope()),
@@ -51,18 +57,20 @@ const useScopedListState = (query: ListQuery, scope: Accessor<unknown>) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!query.isSuccess || query.isPlaceholderData) return;
+	createEffect(
+		() =>
+			query.isSuccess && !query.isPlaceholderData
+				? { scope: scope(), hash: query.dataHash }
+				: undefined,
+		(next) => {
+			if (!next) return;
+			//* the same rows are already settled. That includes the moment a scope
+			//* changes before its query does, when the rows are still the old record's
+			if (untrack(settled)?.hash === next.hash) return;
 
-		const data = query.data;
-		const nextScope = scope();
-		const current = untrack(settled);
-		//* the same rows are already settled. That includes the moment a scope
-		//* changes before its query does, when the data is still the old record's
-		if (current !== undefined && current.data === data) return;
-
-		setSettled({ scope: nextScope, data });
-	});
+			setSettled(next);
+		},
+	);
 
 	return { loading, stale };
 };

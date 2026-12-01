@@ -1,11 +1,12 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export interface KbdProps {
 	/** `inverse` suits dark surfaces such as tooltips. @default "default" */
 	variant?: "default" | "inverse";
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**

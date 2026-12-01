@@ -24,12 +24,9 @@ const ResetPasswordPage: Component = () => {
 	const navigate = useNavigate();
 
 	// get token from url
-	const urlParams = new URLSearchParams(location.search);
-	const token = urlParams.get("token");
-
-	if (!token) {
-		navigate("/admin/login");
-	}
+	const token = createMemo(() =>
+		new URLSearchParams(location.search).get("token"),
+	);
 
 	// ----------------------------------------
 	// Queries / Mutations
@@ -41,10 +38,12 @@ const ResetPasswordPage: Component = () => {
 	const checkToken = api.account.useVerifyResetToken({
 		queryParams: {
 			location: {
-				token: token as string,
+				get token() {
+					return token() ?? "";
+				},
 			},
 		},
-		enabled: () => token !== null,
+		enabled: () => token() !== null,
 	});
 
 	// ----------------------------------------
@@ -57,11 +56,14 @@ const ResetPasswordPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (providers.isSuccess && providers.data?.data.disablePassword === true) {
-			navigate("/admin/login");
-		}
-	});
+	createEffect(
+		() =>
+			!token() ||
+			(providers.isSuccess && providers.data?.data.disablePassword === true),
+		(leave) => {
+			if (leave) navigate("/admin/login");
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -97,7 +99,7 @@ const ResetPasswordPage: Component = () => {
 					{T()("routes.auth.reset.password.description")}
 				</p>
 				<div class="my-10">
-					<ResetPasswordForm token={token as string} />
+					<ResetPasswordForm token={token() as string} />
 				</div>
 			</Match>
 		</Switch>

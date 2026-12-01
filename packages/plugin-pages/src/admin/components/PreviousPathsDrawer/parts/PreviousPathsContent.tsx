@@ -24,9 +24,9 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	on,
+	For,
 	Show,
+	untrack,
 } from "solid-js";
 import type { PreviousPath } from "../../../../schema/previous-paths.js";
 import usePreviousPaths from "../../../hooks/use-previous-paths.js";
@@ -137,13 +137,11 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 	// ----------------------------------
 	// Effects
 	//* nothing is left to show once the page's last path goes, however it went. `before` is undefined on the first run
-	createEffect(
-		on(paths, (current, before) => {
-			if (before !== undefined && before.length > 0 && current.length === 0) {
-				props.onClose();
-			}
-		}),
-	);
+	createEffect(paths, (current, before) => {
+		if (before !== undefined && before.length > 0 && current.length === 0) {
+			untrack(() => props.onClose());
+		}
+	});
 
 	// ----------------------------------
 	// Render
@@ -193,7 +191,7 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 					padding="sm"
 					variant="secondary"
 				>
-					<Index each={page().rows}>
+					<For keyed={false} each={page().rows}>
 						{(path, index) => (
 							<Table.Row
 								index={index}
@@ -224,7 +222,7 @@ const PreviousPathsContent: Component<{ onClose: () => void }> = (props) => {
 								</Show>
 							</Table.Row>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

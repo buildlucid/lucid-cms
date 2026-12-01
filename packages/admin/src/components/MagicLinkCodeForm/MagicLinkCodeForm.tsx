@@ -1,4 +1,4 @@
-import { A, useLocation } from "@solidjs/router";
+import { useLocation } from "@solidjs/router";
 import {
 	type Component,
 	createMemo,
@@ -78,7 +78,7 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 	};
 	const resend = () => {
 		void captcha.submit((captchaToken) =>
-			sendMagicLink.action.mutateAsync({
+			sendMagicLink.action.mutate({
 				email: props.email,
 				redirectPath: getLoginReturnPath(location.search),
 				captchaToken,
@@ -164,12 +164,12 @@ const MagicLinkCodeForm: Component<MagicLinkCodeFormProps> = (props) => {
 						</button>
 					</Show>
 				</p>
-				<A
+				<a
 					class="text-sm hover:text-primary-hover transition-colors"
 					href={`/admin/login${location.search}`}
 				>
 					{T()("common.back.to.login")}
-				</A>
+				</a>
 			</div>
 			{/* only needed for resending, so it waits until that's possible */}
 			<Show when={resendSeconds() === 0}>

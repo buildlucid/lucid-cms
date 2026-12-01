@@ -1,4 +1,4 @@
-import type { JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { type Component, createMemo, For } from "solid-js";
 import { maintenanceSlots } from "virtual:lucid-admin";
 import AdminExtensionBoundary from "@/components/AdminExtensionBoundary/AdminExtensionBoundary";
@@ -16,7 +16,7 @@ export interface MaintenanceTileEntry {
 	/** @default "rebuild" */
 	group?: MaintenanceGroup;
 	/** Renders the tile, usually a `MaintenanceTile`. */
-	render: () => JSXElement;
+	render: () => JSX.Element;
 }
 
 /** The admin's maintenance tiles and plugins' `maintenance.action` slots, in labelled groups. */

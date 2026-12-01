@@ -9,9 +9,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
-	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
@@ -119,29 +117,27 @@ const UpsertAgentRoutineDrawer: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (!open) return;
-				const routine = untrack(existing);
-				setAgentKey(routine?.agentKey ?? untrack(agents)[0]?.key);
-				setToolSettings(routine?.toolSettings ?? {});
-				setName(routine ? translateAdminCopy(routine.name) : "");
-				setInstructions(routine?.instructions ?? "");
-				setConversationMode(routine?.conversationMode ?? "new");
-				setModelSelection(routine?.modelSelection ?? null);
-				setScheduled(routine ? routine.schedule !== null : true);
-				setSchedule(
-					routine?.schedule
-						? parseSchedule(routine.schedule.cron)
-						: defaultSchedule,
-				);
-				setTimezone(routine?.schedule?.timezone ?? getDefaultTimezone());
-				setEvents(routine?.events.map(toRoutineEventDraft) ?? []);
-				setEnabled(routine?.enabled ?? true);
-				setActiveTab(props.focusConfirmations ? "confirmations" : "task");
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			const routine = existing();
+			setAgentKey(routine?.agentKey ?? agents()[0]?.key);
+			setToolSettings(routine?.toolSettings ?? {});
+			setName(routine ? translateAdminCopy(routine.name) : "");
+			setInstructions(routine?.instructions ?? "");
+			setConversationMode(routine?.conversationMode ?? "new");
+			setModelSelection(routine?.modelSelection ?? null);
+			setScheduled(routine ? routine.schedule !== null : true);
+			setSchedule(
+				routine?.schedule
+					? parseSchedule(routine.schedule.cron)
+					: defaultSchedule,
+			);
+			setTimezone(routine?.schedule?.timezone ?? getDefaultTimezone());
+			setEvents(routine?.events.map(toRoutineEventDraft) ?? []);
+			setEnabled(routine?.enabled ?? true);
+			setActiveTab(props.focusConfirmations ? "confirmations" : "task");
+		},
 	);
 
 	// ----------------------------------------

@@ -1,13 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import type { AgentReference, AgentWidgetPart } from "@types";
 import { TbOutlineLink } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import AgentReferenceRow from "@/components/AgentReferenceRow/AgentReferenceRow";
 import DeployReferenceStatus from "@/components/DeployReferenceStatus/DeployReferenceStatus";
 import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems";
@@ -80,7 +74,7 @@ const AgentReferencesV1: Component<{
 			.filter(Boolean)
 			.join(" · ");
 	};
-	const details = (reference: AgentReference): JSXElement => {
+	const details = (reference: AgentReference): JSX.Element => {
 		switch (reference.type) {
 			case "media":
 				return mediaDetails(reference);

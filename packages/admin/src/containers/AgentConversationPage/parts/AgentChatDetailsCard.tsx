@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { AgentConversation } from "@types";
 import {
 	type Component,
@@ -104,7 +103,7 @@ const AgentChatDetailsCard: Component<{
 				</AgentCardDetail>
 				<Show when={canViewUsage()}>
 					<AgentCardDetail label={T()("agent.chat.details.usage")}>
-						<A
+						<a
 							href={aiUsageSessionHref({
 								type: "agent",
 								id: props.conversation.id,
@@ -112,7 +111,7 @@ const AgentChatDetailsCard: Component<{
 							class="rounded-sm text-xs text-body underline-offset-2 transition-colors hover:text-title hover:underline focus-ring"
 						>
 							{T()("agent.chat.details.usage.view")}
-						</A>
+						</a>
 					</AgentCardDetail>
 				</Show>
 			</dl>
@@ -167,7 +166,7 @@ const AgentChatDetailsCard: Component<{
 							<button
 								type="button"
 								class="self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring"
-								aria-expanded={showAll()}
+								aria-expanded={showAll() ? "true" : "false"}
 								onClick={() => setShowAll((value) => !value)}
 							>
 								{showAll()

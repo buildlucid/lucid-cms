@@ -117,7 +117,7 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 						<button
 							type="button"
 							class="mt-2 flex max-w-full items-center gap-1.5 text-xs text-muted transition-colors hover:text-body focus-ring rounded-md"
-							aria-expanded={rolesOpen()}
+							aria-expanded={rolesOpen() ? "true" : "false"}
 							onClick={() => setRolesOpen((open) => !open)}
 						>
 							<span class="shrink-0">

@@ -145,13 +145,17 @@ const AgentBuilderChanges: Component<{
 	const visibleRows = createMemo(() =>
 		expanded() ? rows() : rows().slice(0, shownRows),
 	);
+	/** Reads the undo stack directly so each step sees the latest state. */
+	const isRunStep = () => {
+		const next = brickStore.edits.peekUndo();
+		return next?.source.type === "agent" && next.source.runId === props.runId;
+	};
 	/** Whether the next undo step is this run's, in the builder this tab shows for the document. */
 	const undoable = createMemo(() => {
 		const screen = session.screen.current();
 		if (!screen || !showsDocument(screen, props.data.document)) return false;
 		if (brickStore.get.locked) return false;
-		const next = brickStore.edits.peekUndo();
-		return next?.source.type === "agent" && next.source.runId === props.runId;
+		return isRunStep();
 	});
 
 	// ----------------------------------------
@@ -161,7 +165,10 @@ const AgentBuilderChanges: Component<{
 	};
 	/** Undoes this run's latest consecutive steps, then reveals its first changed field or brick. */
 	const undo = () => {
-		while (undoable()) brickStore.edits.undo();
+		if (!undoable()) return;
+		while (isRunStep()) {
+			if (!brickStore.edits.undo()) break;
+		}
 
 		const change = props.data.changes[0];
 		const target =
@@ -244,7 +251,7 @@ const AgentBuilderChanges: Component<{
 				<button
 					type="button"
 					class="w-full rounded-b-2xl border-t border-border px-3.5 py-2 text-start text-xs text-muted transition-colors hover:text-body focus-ring"
-					aria-expanded={expanded()}
+					aria-expanded={expanded() ? "true" : "false"}
 					onClick={() => setExpanded((value) => !value)}
 				>
 					{expanded()

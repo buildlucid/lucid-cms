@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { AgentRoutine } from "@types";
 import classnames from "classnames";
 import { TbOutlineArrowDown } from "solid-icons/tb";
@@ -5,7 +6,6 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	type JSXElement,
 	Match,
 	Show,
 	Switch,
@@ -36,7 +36,7 @@ const AgentChatThread: Component<{
 	variant: "page" | "panel";
 	routine?: AgentRoutine;
 	/** Offered when the chat can't be loaded, eg. a link to a new chat. */
-	missingAction: JSXElement;
+	missingAction: JSX.Element;
 	onEditRoutineConfirmations?: () => void;
 	/** Opens the new branch using its conversation ID. */
 	onBranched: (conversationId: string) => void;

@@ -10,6 +10,7 @@ import {
 	Match,
 	Show,
 	Switch,
+	untrack,
 } from "solid-js";
 import AcceptInvitationForm from "@/components/AcceptInvitationForm/AcceptInvitationForm";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
@@ -48,7 +49,9 @@ const AcceptInvitationPage: Component = () => {
 	const validateInvitation = api.auth.useValidateInvitation({
 		queryParams: {
 			location: {
-				token: token() as string,
+				get token() {
+					return token() ?? "";
+				},
 			},
 		},
 		enabled: () => token() !== null,
@@ -93,39 +96,46 @@ const AcceptInvitationPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const urlParams = new URLSearchParams(location.search);
+	createEffect(
+		() => [location.search, location.pathname, !token()] as const,
+		([search, pathname, missingToken]) => {
+			const urlParams = new URLSearchParams(search);
 
-		if (!token()) {
-			navigate("/admin/login");
-		}
+			if (missingToken) {
+				navigate("/admin/login");
+			}
 
-		const errorName = urlParams.get(constants.errorQueryParams.errorName);
-		const errorMessage = urlParams.get(constants.errorQueryParams.errorMessage);
-
-		if (errorName || errorMessage) {
-			spawnToast({
-				title: errorName ?? T()("errors.generic.title"),
-				message: errorMessage ?? undefined,
-				status: "error",
-			});
-			urlParams.delete(constants.errorQueryParams.errorName);
-			urlParams.delete(constants.errorQueryParams.errorMessage);
-
-			navigate(
-				`${location.pathname}${urlParams.size > 0 ? `?${urlParams.toString()}` : ""}`,
+			const errorName = urlParams.get(constants.errorQueryParams.errorName);
+			const errorMessage = urlParams.get(
+				constants.errorQueryParams.errorMessage,
 			);
-		}
-	});
 
-	createEffect(() => {
-		if (
+			if (errorName || errorMessage) {
+				untrack(() => {
+					spawnToast({
+						title: errorName ?? T()("errors.generic.title"),
+						message: errorMessage ?? undefined,
+						status: "error",
+					});
+				});
+				urlParams.delete(constants.errorQueryParams.errorName);
+				urlParams.delete(constants.errorQueryParams.errorMessage);
+
+				navigate(
+					`${pathname}${urlParams.size > 0 ? `?${urlParams.toString()}` : ""}`,
+				);
+			}
+		},
+	);
+
+	createEffect(
+		() =>
 			!initiateProvider.action.isPending &&
-			(initiateProvider.action.isSuccess || initiateProvider.action.isError)
-		) {
-			setTargetProviderKey(null);
-		}
-	});
+			(initiateProvider.action.isSuccess || initiateProvider.action.isError),
+		(settled) => {
+			if (settled) setTargetProviderKey(null);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

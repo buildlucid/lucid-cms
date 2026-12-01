@@ -1,10 +1,10 @@
+import { Dynamic, type JSX } from "@solidjs/web";
 import { TbOutlineChevronDown, TbOutlineChevronRight } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import type { Component } from "solid-js";
 
 /** Renders a trigger icon, label and chevron; provide a title because narrow composers can hide the label. */
 const ComposerTriggerLabel: Component<{
-	icon: JSXElement;
+	icon: JSX.Element;
 	label: string;
 	alwaysShowLabel?: boolean;
 	/** `right` for triggers that open somewhere else rather than a menu. @default "down" */

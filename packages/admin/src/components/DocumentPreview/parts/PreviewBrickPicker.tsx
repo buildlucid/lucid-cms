@@ -1,4 +1,4 @@
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import classNames from "classnames";
 import { TbOutlineBox, TbOutlineSearch } from "solid-icons/tb";
 import {
@@ -8,7 +8,6 @@ import {
 	createSignal,
 	createUniqueId,
 	For,
-	on,
 	Show,
 } from "solid-js";
 import Kbd from "@/components/Kbd/Kbd";
@@ -88,19 +87,19 @@ export const PreviewBrickPicker: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.open,
-			(open) => {
-				if (open) setQuery("");
-			},
-		),
+		() => props.open,
+		(open) => {
+			if (open) setQuery("");
+		},
 	);
-	createEffect(on(matches, () => setActive(0)));
+	createEffect(matches, () => {
+		setActive(0);
+	});
 
 	// ----------------------------------------
 	// Render
 	return (
-		<Popover.Root
+		<Popover
 			open={props.open}
 			onOpenChange={props.onOpenChange}
 			//* modal, so a press anywhere else closes it, the preview's page included
@@ -160,8 +159,8 @@ export const PreviewBrickPicker: Component<{
 									id={optionId(index())}
 									role="option"
 									//* focus stays in the search, which points at the active option
-									tabIndex={-1}
-									aria-selected={index() === active()}
+									tabindex={-1}
+									aria-selected={index() === active() ? "true" : "false"}
 									class={classNames(
 										"flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm transition-colors duration-100",
 										index() === active()
@@ -202,6 +201,6 @@ export const PreviewBrickPicker: Component<{
 					</div>
 				</Popover.Content>
 			</Popover.Portal>
-		</Popover.Root>
+		</Popover>
 	);
 };

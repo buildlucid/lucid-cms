@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 /**
  * Whether a component has painted once. Gate size transitions on it, so a
@@ -8,7 +8,7 @@ import { createSignal, onCleanup, onMount } from "solid-js";
  * ```tsx
  * const painted = useFirstPaint();
  *
- * return <div classList={{ "transition-[height]": painted() }} />;
+ * return <div class={{ "transition-[height]": painted() }} />;
  * ```
  */
 export const useFirstPaint = () => {
@@ -18,12 +18,14 @@ export const useFirstPaint = () => {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		//* the first frame lays out the opening state, the second follows its paint
 		let frame = requestAnimationFrame(() => {
 			frame = requestAnimationFrame(() => setPainted(true));
 		});
-		onCleanup(() => cancelAnimationFrame(frame));
+		return () => {
+			cancelAnimationFrame(frame);
+		};
 	});
 
 	return painted;

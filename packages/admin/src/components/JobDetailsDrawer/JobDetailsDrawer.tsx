@@ -5,9 +5,8 @@ import {
 	createMemo,
 	createSignal,
 	lazy,
-	on,
 	Show,
-	Suspense,
+	Loading,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
@@ -91,7 +90,12 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 
 	// ---------------------------------
 	// Effects
-	createEffect(on(props.id, () => setActiveTab("details")));
+	createEffect(
+		() => props.id(),
+		() => {
+			setActiveTab("details");
+		},
+	);
 
 	// ---------------------------------
 	// Render
@@ -248,7 +252,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 					</div>
 				</Show>
 				<Show when={activeTab() === "input"}>
-					<Suspense
+					<Loading
 						fallback={
 							<Skeleton>
 								<span class="skeleton block h-40 w-full" />
@@ -256,7 +260,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 						}
 					>
 						<JSONPreview json={data()?.displayData || {}} />
-					</Suspense>
+					</Loading>
 				</Show>
 				<Show when={activeTab() === "schedule"}>
 					<DetailsList

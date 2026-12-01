@@ -5,8 +5,8 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
@@ -237,7 +237,7 @@ const CreateUpdateProfilePictureDrawer: Component<
 				scope: `profile-picture:${props.state.userId ?? "me"}`,
 				start: () =>
 					props.state.userId !== undefined
-						? userCreateUploadSession.action.mutateAsync({
+						? userCreateUploadSession.action.mutate({
 								userId: props.state.userId,
 								body: {
 									fileName: file.name,
@@ -245,7 +245,7 @@ const CreateUpdateProfilePictureDrawer: Component<
 									size: file.size,
 								},
 							})
-						: accountCreateUploadSession.action.mutateAsync({
+						: accountCreateUploadSession.action.mutate({
 								body: {
 									fileName: file.name,
 									mimeType: file.type,
@@ -326,14 +326,14 @@ const CreateUpdateProfilePictureDrawer: Component<
 		};
 
 		if (props.state.userId !== undefined) {
-			await userUpdateProfilePicture.action.mutateAsync({
+			await userUpdateProfilePicture.action.mutate({
 				userId: props.state.userId,
 				body,
 			});
 			return true;
 		}
 
-		await accountUpdateProfilePicture.action.mutateAsync(body);
+		await accountUpdateProfilePicture.action.mutate(body);
 		return true;
 	}
 	function hydrateProfilePictureState() {
@@ -388,12 +388,13 @@ const CreateUpdateProfilePictureDrawer: Component<
 	// ---------------------------------
 	// Effects
 	createEffect(
-		on(
-			[() => props.state.open, () => profilePictureMedia()?.id ?? null],
-			([open]) => {
-				if (open) hydrateProfilePictureState();
-			},
-		),
+		() => {
+			profilePictureMedia()?.id;
+			return props.state.open;
+		},
+		(open) => {
+			if (open) untrack(hydrateProfilePictureState);
+		},
 	);
 
 	// ---------------------------------

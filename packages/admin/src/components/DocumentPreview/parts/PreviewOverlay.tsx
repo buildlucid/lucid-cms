@@ -5,9 +5,10 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
+	flush,
 	onCleanup,
 	Show,
+	untrack,
 } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
@@ -330,9 +331,10 @@ export const PreviewOverlay: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.hover,
-			(hover) => {
+		() => props.hover,
+		(hover) => {
+			//* weighs what the page reports against the controls' current state
+			untrack(() => {
 				if (hover) {
 					absorb(hover);
 					return;
@@ -340,31 +342,30 @@ export const PreviewOverlay: Component<{
 				for (const key of heldKeys) cancelLeave(key);
 				stopInteracting();
 				setHeld(nothingHeld);
-			},
-		),
+			});
+		},
 	);
 	createEffect(
-		on(
-			() => props.canChangeStructure,
-			(canChange) => {
-				if (!canChange) stopInteracting();
-			},
-		),
+		() => props.canChangeStructure,
+		(canChange) => {
+			if (!canChange) untrack(stopInteracting);
+		},
 	);
 	//* once a menu, picker or drag is done, controls go unless the pointer is on them or the page reports otherwise
-	createEffect(
-		on(busy, (now, before) => {
-			if (before && !now) leaveAll();
-		}),
-	);
-	createEffect(() => {
-		if (!drag()) return;
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") endDrag(false);
-		};
-		window.addEventListener("keydown", onKeyDown);
-		onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+	createEffect(busy, (now, before) => {
+		if (before && !now) untrack(leaveAll);
 	});
+	createEffect(
+		() => drag() !== null,
+		(dragging) => {
+			if (!dragging) return;
+			const onKeyDown = (event: KeyboardEvent) => {
+				if (event.key === "Escape") endDrag(false);
+			};
+			window.addEventListener("keydown", onKeyDown);
+			return () => window.removeEventListener("keydown", onKeyDown);
+		},
+	);
 	onCleanup(() => {
 		for (const key of heldKeys) cancelLeave(key);
 		endDrag(false);
@@ -399,9 +400,11 @@ export const PreviewOverlay: Component<{
 				props.onChange(block().target, { action: "move", place, anchor })
 			}
 			onRemove={() => remove(kind, block())}
-			onDragStart={() =>
-				setDrag({ block: block(), name: nameOf(block().target), point: null })
-			}
+			onDragStart={() => {
+				setDrag({ block: block(), name: nameOf(block().target), point: null });
+				//* Flush before the first drag move reads this state.
+				flush();
+			}}
 			onDrag={dragTo}
 			onDragEnd={endDrag}
 		/>
@@ -435,8 +438,8 @@ export const PreviewOverlay: Component<{
 										hasPreviewError(props.errors, brick().target)
 											? "shadow-[inset_0_0_0_1px_rgba(232,72,72,0.7)]"
 											: "shadow-[inset_0_0_0_1px_rgba(120,120,128,0.45)]",
+										{ hidden: hidden() },
 									)}
-									classList={{ hidden: hidden() }}
 									style={{
 										translate: `${Math.round(outline().x)}px ${Math.round(outline().y)}px`,
 										width: `${Math.round(outline().width)}px`,

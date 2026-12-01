@@ -43,7 +43,7 @@ const TextGuidance: SlotComponent<
 				<span>
 					{t("plugin.seo.guidance.count", { count: assessment().count })}
 				</span>
-				<span classList={{ "text-warning": assessment().status === "long" }}>
+				<span class={{ "text-warning": assessment().status === "long" }}>
 					{t(`plugin.seo.guidance.${assessment().status}`)}
 				</span>
 			</div>

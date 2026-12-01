@@ -1,4 +1,4 @@
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import { createHotkey, formatForDisplay } from "@tanstack/solid-hotkeys";
 import type {
 	Collection,
@@ -17,16 +17,13 @@ import {
 	TbOutlineLayoutColumns,
 	TbOutlineLock,
 } from "solid-icons/tb";
-import type { Accessor, JSX } from "solid-js";
 import {
+	type Accessor,
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSXElement,
-	on,
-	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 	untrack,
 } from "solid-js";
@@ -125,7 +122,7 @@ export const PageBuilderHeader: Component<{
 		ui: UseDocumentUIState;
 		autoSave?: UseDocumentAutoSave;
 		autoSaveUserEnabled?: Accessor<boolean>;
-		showRevisionNavigation: UseDocumentUIState["showRevisionNavigation"];
+		showRevisionNavigation: Accessor<boolean>;
 		isDocumentMutated?: Accessor<boolean>;
 	};
 	actions: {
@@ -749,6 +746,16 @@ export const PageBuilderHeader: Component<{
 		props.state.ui.setPublishAction(option.action ?? "publish");
 		props.state.ui.setPublishOpen(true);
 	};
+	//* Subtract header content that scrolls away from the sticky offset.
+	const updateHeight = () => {
+		const header = headerRef;
+		if (!header) return;
+		const top = Number.parseFloat(getComputedStyle(header).top) || 0;
+		document.documentElement.style.setProperty(
+			"--document-header-bar-height",
+			`${header.offsetHeight + Math.min(top, 0)}px`,
+		);
+	};
 	const copyPreviewUrl = async (mode: PreviewMode) => {
 		const documentId = props.state.documentID();
 		if (documentId === undefined) return;
@@ -762,7 +769,7 @@ export const PageBuilderHeader: Component<{
 		}
 
 		try {
-			const response = await createPreview.action.mutateAsync({
+			const response = await createPreview.action.mutate({
 				collectionKey: props.state.collectionKey(),
 				documentId,
 				versionType: props.version?.() ?? "latest",
@@ -804,40 +811,40 @@ export const PageBuilderHeader: Component<{
 			),
 		() => ({ enabled: props.view?.options().includes("preview") === true }),
 	);
-	onMount(() => {
+	onSettled(() => {
 		if (!headerRef) return;
 		const header = headerRef;
 
-		//* Subtract header content that scrolls away from the sticky offset.
-		const updateHeight = () => {
-			const top = Number.parseFloat(getComputedStyle(header).top) || 0;
-			document.documentElement.style.setProperty(
-				"--document-header-bar-height",
-				`${header.offsetHeight + Math.min(top, 0)}px`,
-			);
-		};
 		const resizeObserver = new ResizeObserver(() => {
 			setOneRow(header.clientWidth >= 768);
 			updateHeight();
 		});
 		resizeObserver.observe(header);
-		//* the offset changes with the layout rather than the size
-		createEffect(on([condensing, hasSecondRow], updateHeight));
 		//* keeps the subtitle's "updated" time current
 		const clock = setInterval(() => setNow(Date.now()), 60_000);
 
-		onCleanup(() => {
+		return () => {
 			resizeObserver.disconnect();
 			clearInterval(clock);
 			document.documentElement.style.removeProperty(
 				"--document-header-bar-height",
 			);
-		});
+		};
 	});
+	//* the offset changes with the layout rather than the size
+	createEffect(
+		() => {
+			condensing();
+			hasSecondRow();
+		},
+		() => {
+			updateHeight();
+		},
+	);
 
 	// ----------------------------------
 	// Render
-	const title = (): JSXElement => (
+	const title = (): JSX.Element => (
 		<div class="flex min-h-9 min-w-0 items-center gap-2">
 			<Show when={props.mode === "create"}>
 				<h2 class="truncate text-base font-medium text-title">
@@ -864,7 +871,7 @@ export const PageBuilderHeader: Component<{
 			<div class="flex shrink-0 items-center empty:hidden">
 				<Show when={props.requestLink}>
 					{(href) => (
-						<A
+						<a
 							href={href()}
 							title={T()("requests.view")}
 							aria-label={T()("requests.view")}
@@ -878,7 +885,7 @@ export const PageBuilderHeader: Component<{
 							)}
 						>
 							<TbOutlineExternalLink size={14} />
-						</A>
+						</a>
 					)}
 				</Show>
 				<Show
@@ -896,7 +903,7 @@ export const PageBuilderHeader: Component<{
 			</div>
 		</div>
 	);
-	const edits = (): JSXElement => (
+	const edits = (): JSX.Element => (
 		<Show when={props.edits}>
 			{(edits) => (
 				<div class="flex shrink-0 items-center gap-1">
@@ -930,10 +937,10 @@ export const PageBuilderHeader: Component<{
 			)}
 		</Show>
 	);
-	const divider = (): JSXElement => (
+	const divider = (): JSX.Element => (
 		<span aria-hidden="true" class="mx-1 h-4 w-px shrink-0 bg-border" />
 	);
-	const locale = (): JSXElement => (
+	const locale = (): JSX.Element => (
 		<Show when={props.mode !== undefined}>
 			<Show
 				when={
@@ -944,7 +951,7 @@ export const PageBuilderHeader: Component<{
 						{(locale) => (
 							<Tooltip
 								as="span"
-								tabIndex={0}
+								tabindex={0}
 								content={T()("builder.locale.label", {
 									locale: `${locale().name} (${locale().code})`,
 								})}
@@ -977,7 +984,7 @@ export const PageBuilderHeader: Component<{
 			</Show>
 		</Show>
 	);
-	const viewSwitch = (): JSXElement => (
+	const viewSwitch = (): JSX.Element => (
 		<Show when={props.view}>
 			{(view) => (
 				<SegmentedControl
@@ -989,7 +996,7 @@ export const PageBuilderHeader: Component<{
 			)}
 		</Show>
 	);
-	const actions = (): JSXElement => (
+	const actions = (): JSX.Element => (
 		<Show when={showActions()}>
 			<DocumentActions
 				variant="toolbar"
@@ -1070,7 +1077,7 @@ export const PageBuilderHeader: Component<{
 			/>
 		</Show>
 	);
-	const primaryActions = (): JSXElement => (
+	const primaryActions = (): JSX.Element => (
 		<div class="flex shrink-0 items-center gap-2">
 			<Show when={currentEnvironmentPublishOption()}>
 				{(option) => (
@@ -1078,7 +1085,7 @@ export const PageBuilderHeader: Component<{
 						type="button"
 						variant="secondary"
 						size="sm"
-						aria-disabled={option().disabled === true}
+						aria-disabled={option().disabled === true ? "true" : undefined}
 						class={classNames(actionButtonClass, {
 							"cursor-not-allowed opacity-80": option().disabled === true,
 						})}

@@ -10,9 +10,9 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	on,
+	For,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import CompactImageUpload from "@/components/CompactImageUpload/CompactImageUpload";
@@ -122,10 +122,17 @@ const UpsertOAuthClientDrawer: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on([() => props.state.open, () => client.data?.data.id], ([open]) => {
-			if (!open || mode() !== "update" || !client.data?.data) return;
+		() => {
+			client.data?.data.id;
+			return props.state.open;
+		},
+		(open) => {
+			//* the client as it is now, so a refetch of the same client doesn't reset the form
+			const value = untrack(() =>
+				mode() === "update" ? client.data?.data : undefined,
+			);
+			if (!open || !value) return;
 
-			const value = client.data.data;
 			setName(value.name);
 			setClientUri(value.clientUri ?? "");
 			setAuthMethod(value.authMethod);
@@ -145,7 +152,7 @@ const UpsertOAuthClientDrawer: Component<{
 						}
 					: undefined,
 			);
-		}),
+		},
 	);
 
 	// ----------------------------------------
@@ -181,7 +188,7 @@ const UpsertOAuthClientDrawer: Component<{
 					file,
 					scope: `oauth-client-logo:${props.id?.() ?? "create"}`,
 					start: () =>
-						createUploadSession.action.mutateAsync({
+						createUploadSession.action.mutate({
 							id: props.id?.(),
 							body: {
 								fileName: file.name,
@@ -343,7 +350,7 @@ const UpsertOAuthClientDrawer: Component<{
 							theme="basic"
 						/>
 						<div class="space-y-2.5">
-							<Index each={redirectUris()}>
+							<For keyed={false} each={redirectUris()}>
 								{(uri, index) => (
 									<div class="flex w-full items-center gap-2.5">
 										<div class="min-w-0 flex-1">
@@ -387,7 +394,7 @@ const UpsertOAuthClientDrawer: Component<{
 										</div>
 									</div>
 								)}
-							</Index>
+							</For>
 						</div>
 					</div>
 

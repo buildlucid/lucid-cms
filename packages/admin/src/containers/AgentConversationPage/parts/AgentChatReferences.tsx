@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { AgentReference } from "@types";
 import { TbOutlineLock } from "solid-icons/tb";
 import {
@@ -5,8 +6,8 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	type JSXElement,
 	Match,
+	Repeat,
 	Show,
 	Switch,
 } from "solid-js";
@@ -112,7 +113,7 @@ const AgentChatReferences: Component<{
 		});
 	const rowDetails = (
 		reference: Exclude<AgentReference, { type: "media" }>,
-	): JSXElement => {
+	): JSX.Element => {
 		switch (reference.type) {
 			case "deploy":
 				return (
@@ -209,14 +210,14 @@ const AgentChatReferences: Component<{
 								)}
 							</For>
 							{/* placeholders complete the last row, so a few files do not leave a ragged grid */}
-							<For each={Array.from({ length: ghostTiles() })}>
+							<Repeat count={ghostTiles()}>
 								{() => (
 									<li
 										aria-hidden="true"
 										class="aspect-square rounded-md border border-dashed border-border"
 									/>
 								)}
-							</For>
+							</Repeat>
 						</ul>
 					</Show>
 					<Show when={rows().length}>
@@ -264,7 +265,7 @@ const AgentChatReferences: Component<{
 						<button
 							type="button"
 							class="self-start rounded-sm text-2xs text-muted hover:text-body focus-ring"
-							aria-expanded={showAll()}
+							aria-expanded={showAll() ? "true" : "false"}
 							onClick={() => setShowAll((value) => !value)}
 						>
 							{showAll()

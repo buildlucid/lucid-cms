@@ -1,11 +1,5 @@
-import {
-	createSignal,
-	For,
-	type JSX,
-	onCleanup,
-	onMount,
-	Show,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import {
 	createOAuthTransaction,
 	decodeAccessToken,
@@ -343,11 +337,10 @@ export default function Integrations(props: {
 		return `${name}, grant ${claims.grant_id ?? "—"}`;
 	};
 
-	onMount(async () => {
+	onSettled(() => {
 		const timer = setInterval(() => setNow(Date.now()), 1000);
-		onCleanup(() => clearInterval(timer));
-		await handleCallback();
-		await discover();
+		void handleCallback().then(discover);
+		return () => clearInterval(timer);
 	});
 
 	return (
@@ -508,7 +501,7 @@ export default function Integrations(props: {
 						<input
 							type="password"
 							autocomplete="off"
-							spellcheck={false}
+							spellcheck="false"
 							value={apiKey()}
 							onInput={(event) => setApiKey(event.currentTarget.value)}
 						/>
@@ -530,7 +523,7 @@ export default function Integrations(props: {
 						Path
 						<input
 							type="text"
-							spellcheck={false}
+							spellcheck="false"
 							value={path()}
 							onInput={(event) => setPath(event.currentTarget.value)}
 							list="integrations-paths"
@@ -548,7 +541,7 @@ export default function Integrations(props: {
 						JSON body
 						<textarea
 							rows="5"
-							spellcheck={false}
+							spellcheck="false"
 							value={body()}
 							onInput={(event) => setBody(event.currentTarget.value)}
 						/>
@@ -559,7 +552,7 @@ export default function Integrations(props: {
 				</button>
 				<Show when={response()}>
 					{(current) => (
-						<div class="integrations__response" data-ok={current().ok}>
+						<div class="integrations__response" data-ok={String(current().ok)}>
 							<p>
 								<strong>{current().status}</strong> in {current().duration} ms
 							</p>

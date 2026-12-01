@@ -37,9 +37,6 @@ export function useDocumentHistoryState() {
 		singleSort: true,
 	});
 
-	const [accumulatedRevisions, setAccumulatedRevisions] = createSignal<
-		DocumentVersion[]
-	>([]);
 	const [revisionName, setRevisionName] = createSignal("");
 	const [selectedItem, setSelectedItem] = createSignal<TimelineItem | null>(
 		null,
@@ -144,6 +141,19 @@ export function useDocumentHistoryState() {
 	// ------------------------------------------
 	// Memos
 	const collection = createMemo(() => collectionQuery.data?.data);
+	//* Accumulate revisions until the first page reloads.
+	const accumulatedRevisions = createMemo<DocumentVersion[]>(
+		(previous = []) => {
+			const data = revisionsQuery.data?.data;
+			if (!data) return previous;
+			if (searchParams.pagination().page === 1) return data;
+			const existingIds = new Set(previous.map((revision) => revision.id));
+			return [
+				...previous,
+				...data.filter((revision) => !existingIds.has(revision.id)),
+			];
+		},
+	);
 	const latestAccess = createMemo(() => getLatestAccess(collection()));
 	const isLoading = createMemo(() => {
 		return (
@@ -349,31 +359,19 @@ export function useDocumentHistoryState() {
 		return selected.id === item.id && selected.type === item.type;
 	};
 
-	createEffect(() => {
-		const data = timelineData();
-		if (data.length > 0 && data[0].items.length > 0 && !selectedItem()) {
-			setSelectedItem(data[0].items[0]);
-		}
-	});
-
 	// ------------------------------------------
 	// Effects
-	createEffect(() => {
-		const data = revisionsQuery.data?.data;
-		const currentPage = searchParams.pagination().page;
-
-		if (data) {
-			if (currentPage === 1) {
-				setAccumulatedRevisions(data);
-			} else {
-				setAccumulatedRevisions((prev) => {
-					const existingIds = new Set(prev.map((r) => r.id));
-					const newRevisions = data.filter((r) => !existingIds.has(r.id));
-					return [...prev, ...newRevisions];
-				});
+	createEffect(
+		() => {
+			const data = timelineData();
+			if (data.length > 0 && data[0].items.length > 0 && !selectedItem()) {
+				return data[0].items[0];
 			}
-		}
-	});
+		},
+		(first) => {
+			if (first) setSelectedItem(first);
+		},
+	);
 
 	// ------------------------------------------
 	// Handlers
@@ -404,7 +402,7 @@ export function useDocumentHistoryState() {
 		const id = documentId();
 		if (!id) return;
 
-		const restored = await restoreRevision.action.mutateAsync({
+		const restored = await restoreRevision.action.mutate({
 			collectionKey: collectionKey(),
 			id,
 			versionId,

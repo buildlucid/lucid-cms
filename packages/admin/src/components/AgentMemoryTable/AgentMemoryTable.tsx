@@ -4,7 +4,7 @@ import {
 	TbOutlineLetterT,
 	TbOutlineUser,
 } from "solid-icons/tb";
-import { type Component, createMemo, Index } from "solid-js";
+import { type Component, createMemo, For } from "solid-js";
 import AgentMemoryTableRow from "@/components/AgentMemoryTableRow/AgentMemoryTableRow";
 import Table, { type TableSelectActionItem } from "@/components/Table/Table";
 import { useTableSelection } from "@/hooks/useTableSelection/useTableSelection";
@@ -44,7 +44,7 @@ const AgentMemoryTable: Component<{
 						},
 						onClick: async (rows) => {
 							if (rows.length === 0) return;
-							await deleteMemories.action.mutateAsync({
+							await deleteMemories.action.mutate({
 								ids: rows.map((memory) => memory.id),
 							});
 						},
@@ -88,7 +88,7 @@ const AgentMemoryTable: Component<{
 					},
 				]}
 			>
-				<Index each={props.memories}>
+				<For keyed={false} each={props.memories}>
 					{(memory, index) => (
 						<AgentMemoryTableRow
 							index={index}
@@ -98,7 +98,7 @@ const AgentMemoryTable: Component<{
 							onDelete={() => props.onDelete(memory())}
 						/>
 					)}
-				</Index>
+				</For>
 			</Table.Root>
 		</div>
 	);

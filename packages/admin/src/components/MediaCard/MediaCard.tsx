@@ -1,4 +1,3 @@
-import { createDraggable } from "@thisbeyond/solid-dnd";
 import type { Media } from "@types";
 import classNames from "classnames";
 import { TbOutlineSettings, TbOutlineUserShield } from "solid-icons/tb";
@@ -9,6 +8,7 @@ import ActionMenu, {
 import AspectRatio from "@/components/AspectRatio/AspectRatio";
 import Checkbox from "@/components/Checkbox/Checkbox";
 import Copy from "@/components/Copy/Copy";
+import type { MediaDrag } from "@/components/MediaList/MediaList";
 import MediaPreview from "@/components/MediaPreview/MediaPreview";
 import { mediaStatusBorderClass } from "@/components/MediaStatusPreview/MediaStatusPreview";
 import { Permissions } from "@/constants/permissions";
@@ -44,7 +44,7 @@ interface MediaCardProps {
 	showingDeleted?: Accessor<boolean>;
 	/** Whether the media can be added to the agent's chat, which makes it selectable. */
 	canAddToChat?: (media: Media) => boolean;
-	isDragging: Accessor<boolean>;
+	dragDrop: MediaDrag;
 	onGenerateAlt?: (_media: Media) => void;
 	onCrop?: (_media: Media) => void;
 	aiAltAccessState?: AiFeatureAccessState;
@@ -68,11 +68,6 @@ export const MediaCardLoading: Component = () => {
 };
 
 const MediaCard: Component<MediaCardProps> = (props) => {
-	// ----------------------------------
-	// Hooks
-	// oxlint-disable-next-line no-unused-vars -- it is being used
-	const draggable = createDraggable(`media:${props.media.id}`);
-
 	// ----------------------------------
 	// Functions
 	const openMediaAction = (
@@ -345,8 +340,7 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 	// Return
 	return (
 		<li
-			// @ts-expect-error
-			use:draggable
+			ref={props.dragDrop.draggable({ type: "media", id: props.media.id })}
 			class={classNames(
 				"bg-card hover:bg-background-hover border rounded-md group overflow-hidden relative transition-colors",
 				mediaStatusBorderClass(props.media.status),
@@ -355,7 +349,6 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 				},
 			)}
 			onClick={(event) => {
-				if (props.isDragging()) return;
 				if (event.shiftKey && canSelect()) {
 					if (isSelected()) {
 						mediaStore.get.removeSelectedMedia(props.media.id);

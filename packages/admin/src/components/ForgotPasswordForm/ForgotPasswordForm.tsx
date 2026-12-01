@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import { type Component, createSignal, Show } from "solid-js";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
@@ -46,7 +45,7 @@ const ForgotPasswordForm: Component<ForgotPasswordFormProps> = (props) => {
 				}}
 				onSubmit={() => {
 					void captcha.submit((captchaToken) =>
-						forgotPassword.action.mutateAsync({ email: email(), captchaToken }),
+						forgotPassword.action.mutate({ email: email(), captchaToken }),
 					);
 				}}
 			>
@@ -66,12 +65,12 @@ const ForgotPasswordForm: Component<ForgotPasswordFormProps> = (props) => {
 				<CaptchaWidget captcha={captcha} />
 			</Form>
 			<Show when={props.showBackToLogin}>
-				<A
+				<a
 					class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
 					href="/admin/login"
 				>
 					{T()("common.back.to.login")}
-				</A>
+				</a>
 			</Show>
 		</>
 	);

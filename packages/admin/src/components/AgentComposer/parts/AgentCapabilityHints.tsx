@@ -1,4 +1,5 @@
-import { Tooltip } from "@kobalte/core";
+import { Tooltip } from "@kobalte/core/tooltip";
+import type { JSX } from "@solidjs/web";
 import type { AgentCapabilities } from "@types";
 import classnames from "classnames";
 import {
@@ -8,7 +9,7 @@ import {
 	TbOutlineVolume,
 	TbOutlineWorld,
 } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import T from "@/translations";
 import {
 	describeReadableMedia,
@@ -19,15 +20,15 @@ const CapabilityHint: Component<{
 	active: boolean;
 	title: string;
 	description: string;
-	icon: JSXElement;
+	icon: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Tooltip.Root openDelay={300} placement="top">
+		<Tooltip openDelay={300} placement="top">
 			<Tooltip.Trigger
 				as="span"
-				tabIndex={0}
+				tabindex={0}
 				class={classnames(
 					"flex size-7 cursor-help items-center justify-center rounded-md transition-colors focus-ring-inset",
 					props.active
@@ -48,7 +49,7 @@ const CapabilityHint: Component<{
 					</p>
 				</Tooltip.Content>
 			</Tooltip.Portal>
-		</Tooltip.Root>
+		</Tooltip>
 	);
 };
 

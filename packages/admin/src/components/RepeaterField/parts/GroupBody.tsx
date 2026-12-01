@@ -7,8 +7,9 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
@@ -67,8 +68,9 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		collectionKey: fieldRenderState.collectionKey,
 		locales: fieldRenderState.contentLocales,
 	});
+	//* starts from the group's first state, then stays mounted once opened
 	const [childrenMounted, setChildrenMounted] = createSignal(
-		props.group()?.open === true,
+		untrack(() => props.group()?.open === true),
 	);
 
 	// -------------------------------
@@ -151,8 +153,8 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		if (groupOpen()) setChildrenMounted(true);
+	createEffect(groupOpen, (open) => {
+		if (open) setChildrenMounted(true);
 	});
 
 	// -------------------------------
@@ -195,7 +197,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 		>
 			<div
 				id={previewTriggerId()}
-				data-preview-focus-open={groupOpen()}
+				data-preview-focus-open={groupOpen() ? "true" : "false"}
 				class={classNames(
 					"w-full bg-card hover:bg-card-hover focus-ring-inset cursor-pointer px-3 py-3 flex justify-between items-center transition-colors",
 					{
@@ -211,10 +213,10 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 						toggleDropdown();
 					}
 				}}
-				aria-expanded={groupOpen()}
+				aria-expanded={groupOpen() ? "true" : "false"}
 				aria-controls={`accordion-content-${ref()}`}
 				role="button"
-				tabIndex="0"
+				tabindex="0"
 			>
 				<div class="flex items-center min-w-0 gap-2">
 					<Tooltip
@@ -234,7 +236,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 							})
 						}
 						onDragOver={(e) => props.dragDrop.onDragOver(e)}
-						draggable={disabled() === false}
+						draggable={disabled() === false ? "true" : "false"}
 						disabled={disabled()}
 					>
 						<TbOutlineGripHorizontal size={14} />
@@ -277,7 +279,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 						variant="ghost"
 						size="xs"
 						shape="square"
-						tabIndex="-1"
+						tabindex="-1"
 						tooltip={
 							groupOpen() ? T()("builder.collapse") : T()("builder.expand")
 						}
@@ -315,7 +317,10 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 					}}
 				>
 					<div class="border-t border-border p-3 md:p-4 grid grid-cols-12 gap-3">
-						<Index each={childrenMounted() ? configChildrenFields() : []}>
+						<For
+							keyed={false}
+							each={childrenMounted() ? configChildrenFields() : []}
+						>
 							{(config) => (
 								<props.renderField
 									fieldConfig={config()}
@@ -330,7 +335,7 @@ export const GroupBody: Component<GroupBodyProps> = (props) => {
 									conditionScopes={conditionScopes}
 								/>
 							)}
-						</Index>
+						</For>
 					</div>
 				</FieldScopeProvider>
 			</div>

@@ -45,6 +45,7 @@
 - Media now shows as processing while its storage provider prepares it, such as a video being encoded.
 - Added `cdn.adapter` for putting a CDN in front of Lucid, which serves public media and is purged after changes, with a new Bunny CDN plugin.
 - Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos.
+- The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`.
 
 ### Breaking Changes:
 

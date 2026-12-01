@@ -110,7 +110,7 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 	// Render
 	return (
 		<div
-			contentEditable={false}
+			contenteditable="false"
 			class={classNames(
 				"group relative my-3 flex w-full select-none items-center gap-3 rounded-xl border bg-card p-3 transition-[border-color,box-shadow,background-color] duration-150 hover:border-primary-low-border [.ProseMirror-focused_&.ProseMirror-selectednode]:border-primary [.ProseMirror-focused_&.ProseMirror-selectednode]:ring-2 [.ProseMirror-focused_&.ProseMirror-selectednode]:ring-primary-low-border",
 				{
@@ -218,7 +218,7 @@ const MediaNodeView: Component<MediaNodeViewProps> = (props) => {
 											src={reference().url}
 											alt={alt()}
 											class="relative z-10 max-h-64 h-auto w-auto max-w-full object-contain"
-											draggable={false}
+											draggable="false"
 										/>
 									</Match>
 									<Match when={reference().type === "audio"}>

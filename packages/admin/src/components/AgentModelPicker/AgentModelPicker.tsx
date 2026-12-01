@@ -1,4 +1,4 @@
-import { Slider as KobalteSlider } from "@kobalte/core";
+import { Slider as KobalteSlider } from "@kobalte/core/slider";
 import type { AiModelSelection } from "@types";
 import {
 	type Component,
@@ -6,7 +6,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
 } from "solid-js";
 import ModelPicker from "@/components/ModelPicker/ModelPicker";
@@ -81,11 +80,11 @@ const AgentModelPicker: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.value,
-			() => setCommitted(undefined),
-			{ defer: true },
-		),
+		() => props.value,
+		() => {
+			setCommitted(undefined);
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------
@@ -130,7 +129,7 @@ const AgentModelPicker: Component<{
 				<Show when={efforts().length ? shown().model : undefined}>
 					{(current) => (
 						<div class="shrink-0 border-t border-border px-3.5 pt-2.5 pb-3.5">
-							<KobalteSlider.Root
+							<KobalteSlider
 								value={[effortIndex()]}
 								minValue={0}
 								maxValue={Math.max(efforts().length - 1, 1)}
@@ -176,7 +175,7 @@ const AgentModelPicker: Component<{
 										</KobalteSlider.Thumb>
 									</KobalteSlider.Track>
 								</div>
-							</KobalteSlider.Root>
+							</KobalteSlider>
 						</div>
 					)}
 				</Show>

@@ -9,7 +9,7 @@ export const adminRoot = path.dirname(
 
 const compilerDependencies = new Set([
 	"vite",
-	"vite-plugin-solid",
+	"@solidjs/vite-plugin",
 	"tailwindcss",
 	"@tailwindcss/vite",
 ]);
@@ -19,8 +19,6 @@ const browserEntrypoints: Record<string, string[]> = {
 	"@kobalte/core": [],
 	"@lucidcms/admin": [],
 	"@solidjs/router": [],
-	"@thisbeyond/solid-dnd": [],
-	"solid-toast": [],
 	"solid-icons": [],
 	"@lucidcms/richtext": ["@lucidcms/richtext/browser"],
 	"@tiptap/pm": ["@tiptap/pm/gapcursor", "@tiptap/pm/state"],
@@ -48,18 +46,15 @@ export const adminOptimizeDeps = {
 	exclude: Object.entries(browserEntrypoints)
 		.filter(([, entries]) => entries.length === 0)
 		.map(([name]) => name),
-	include: [
-		...Object.keys(packageJson.dependencies)
-			.filter((name) => !compilerDependencies.has(name))
-			.flatMap((name) => browserEntrypoints[name] ?? [name]),
-		"solid-js/web",
-		"solid-js/store",
-	],
+	include: Object.keys(packageJson.dependencies)
+		.filter((name) => !compilerDependencies.has(name))
+		.flatMap((name) => browserEntrypoints[name] ?? [name]),
 };
 
 /** Packages that must load once, so admin and extension code share their state. */
 export const adminDedupe = [
 	"solid-js",
+	"@solidjs/web",
 	"@solidjs/router",
 	"@tanstack/solid-query",
 ];

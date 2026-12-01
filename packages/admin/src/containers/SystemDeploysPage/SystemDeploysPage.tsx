@@ -6,8 +6,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
-	onCleanup,
 } from "solid-js";
 import CancelDeployRunModal from "@/components/CancelDeployRunModal/CancelDeployRunModal";
 import DeployCard from "@/components/DeployCard/DeployCard";
@@ -67,7 +65,8 @@ const SystemDeploysPage: Component = () => {
 	// Effects
 	//* links such as the navigation's land on the deploy's card and ring it for a moment
 	createEffect(
-		on([() => location.hash, loaded], ([hash, ready]) => {
+		() => [location.hash, loaded()] as const,
+		([hash, ready]) => {
 			if (!ready || !hash.startsWith("#deploy-")) return;
 			const element = document.getElementById(hash.slice(1));
 			if (!element) return;
@@ -81,8 +80,8 @@ const SystemDeploysPage: Component = () => {
 			});
 			setHighlighted(hash.slice("#deploy-".length));
 			const timer = setTimeout(() => setHighlighted(undefined), 2_400);
-			onCleanup(() => clearTimeout(timer));
-		}),
+			return () => clearTimeout(timer);
+		},
 	);
 
 	// ----------------------------------------

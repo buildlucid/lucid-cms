@@ -1,12 +1,6 @@
-import { A, type AnchorProps } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	type JSX,
-	mergeProps,
-	splitProps,
-} from "solid-js";
+import { type Component, createMemo, omit } from "solid-js";
 import { getButtonClasses } from "@/components/Button/classes";
 import {
 	checkPermission,
@@ -26,7 +20,10 @@ export type LinkSize = "xs" | "sm" | "md" | "lg";
 
 export type LinkShape = "standard" | "square" | "circle";
 
-export interface LinkProps extends Omit<AnchorProps, "href" | "shape"> {
+export interface LinkProps extends Omit<
+	JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
+	"href" | "shape"
+> {
 	/** @default "primary" */
 	variant?: LinkVariant;
 	/** @default "md" */
@@ -62,15 +59,9 @@ export interface LinkProps extends Omit<AnchorProps, "href" | "shape"> {
 const Link: Component<LinkProps> = (props) => {
 	// ----------------------------------------
 	// Props
-	const merged = mergeProps(
-		{
-			variant: "primary" as LinkVariant,
-			size: "md" as LinkSize,
-			shape: "standard" as LinkShape,
-		},
+	//* defaults are applied where each prop is read, as callers may forward an explicit undefined
+	const rest = omit(
 		props,
-	);
-	const [local, rest] = splitProps(merged, [
 		"variant",
 		"size",
 		"shape",
@@ -79,16 +70,16 @@ const Link: Component<LinkProps> = (props) => {
 		"children",
 		"href",
 		"onClick",
-	]);
+	);
 
 	// ----------------------------------------
 	// Memos
-	const access = createMemo(() => checkPermission(local.permission));
+	const access = createMemo(() => checkPermission(props.permission));
 	const classes = createMemo(() =>
 		getButtonClasses({
-			variant: local.variant,
-			size: local.size,
-			shape: local.shape,
+			variant: props.variant ?? "primary",
+			size: props.size ?? "md",
+			shape: props.shape ?? "standard",
 			permitted: access().permitted,
 		}),
 	);
@@ -103,22 +94,22 @@ const Link: Component<LinkProps> = (props) => {
 			return;
 		}
 
-		if (typeof local.onClick === "function") local.onClick(e);
-		else if (local.onClick) local.onClick[0](local.onClick[1], e);
+		if (typeof props.onClick === "function") props.onClick(e);
+		else if (props.onClick) props.onClick[0](props.onClick[1], e);
 	};
 
 	// ----------------------------------------
 	// Render
 	return (
-		<A
+		<a
 			{...rest}
 			data-link
-			class={classnames(classes(), local.class)}
-			href={local.href || ""}
+			class={classnames(classes(), props.class)}
+			href={props.href || ""}
 			onClick={linkOnClick}
 		>
-			{local.children}
-		</A>
+			{props.children}
+		</a>
 	);
 };
 

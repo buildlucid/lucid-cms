@@ -1,4 +1,4 @@
-import { A } from "@solidjs/router";
+import { Dynamic } from "@solidjs/web";
 import type { Notification } from "@types";
 import classnames from "classnames";
 import {
@@ -7,7 +7,6 @@ import {
 	TbOutlineMailOpened,
 } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import Button from "@/components/Button/Button";
 import NotificationIcon from "@/components/NotificationIcon/NotificationIcon";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
@@ -58,7 +57,7 @@ const NotificationRow: Component<NotificationRowProps> = (props) => {
 	return (
 		<li class="group relative flex items-center" data-notification-row>
 			<Dynamic
-				component={props.notification.href ? (external() ? "a" : A) : "button"}
+				component={props.notification.href ? "a" : "button"}
 				href={props.notification.href ?? undefined}
 				target={external() ? "_blank" : undefined}
 				rel={external() ? "noopener noreferrer" : undefined}

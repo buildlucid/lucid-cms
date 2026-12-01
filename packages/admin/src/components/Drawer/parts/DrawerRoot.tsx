@@ -1,4 +1,5 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
+import type { JSX } from "@solidjs/web";
 import type { Locale } from "@types";
 import classNames from "classnames";
 import { TbOutlineAlertTriangle } from "solid-icons/tb";
@@ -8,7 +9,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSXElement,
 	Match,
 	onCleanup,
 	Switch,
@@ -58,8 +58,8 @@ export interface DrawerRootProps {
 	class?: string;
 	/** Pass a function to receive the selected content locale. */
 	children:
-		| JSXElement
-		| ((_locale: Accessor<string | undefined>) => JSXElement);
+		| JSX.Element
+		| ((_locale: Accessor<string | undefined>) => JSX.Element);
 }
 
 export const DrawerRoot: Component<DrawerRootProps> = (props) => {
@@ -96,7 +96,7 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 		if (typeof children === "function" && children.length > 0) {
 			return untrack(() => children(locale));
 		}
-		return children as JSXElement;
+		return children as JSX.Element;
 	};
 	const defaultLocale = () => {
 		const activeLocale = contentLocaleStore.get.contentLocale;
@@ -158,37 +158,44 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 
 	// ------------------------------
 	// Effects
-	createEffect(() => {
-		parentDrawer?.setChildOpen(drawerId, props.open, side());
-	});
+	createEffect(
+		() => [props.open, side()] as const,
+		([open, childSide]) => {
+			parentDrawer?.setChildOpen(drawerId, open, childSide);
+		},
+	);
 	onCleanup(() => parentDrawer?.setChildOpen(drawerId, false, side()));
 
 	let wasOpen = false;
-	createEffect(() => {
-		if (props.open) {
-			if (!wasOpen) setLastFocusedElement(document.activeElement);
-			wasOpen = true;
-			setLocale(defaultLocale());
-			return;
-		}
-		wasOpen = false;
-		props.onReset?.();
-	});
+	createEffect(
+		() => (props.open ? { locale: defaultLocale() } : null),
+		(opened) => {
+			if (opened) {
+				if (!wasOpen) setLastFocusedElement(document.activeElement);
+				wasOpen = true;
+				setLocale(opened.locale);
+				return;
+			}
+			wasOpen = false;
+			untrack(() => props.onReset?.());
+		},
+	);
 
-	createEffect(() => {
-		const fallback = defaultLocale();
-		if (
-			!locales().some((item) => item.code === locale()) &&
-			fallback !== undefined
-		) {
-			setLocale(fallback);
-		}
-	});
+	createEffect(
+		() =>
+			[
+				defaultLocale(),
+				locales().some((item) => item.code === locale()),
+			] as const,
+		([fallback, known]) => {
+			if (!known && fallback !== undefined) setLocale(fallback);
+		},
+	);
 
 	// ------------------------------
 	// Render
 	return (
-		<Dialog.Root open={props.open} onOpenChange={props.onOpenChange}>
+		<Dialog open={props.open} onOpenChange={props.onOpenChange}>
 			<Dialog.Portal>
 				<Dialog.Overlay
 					data-drawer-overlay
@@ -275,9 +282,9 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 								</div>
 							</Match>
 							<Match when={props.open}>
-								<DrawerNestingContext.Provider value={nestingState}>
-									<LayerContext.Provider value={zIndex}>
-										<DrawerContext.Provider
+								<DrawerNestingContext value={nestingState}>
+									<LayerContext value={zIndex}>
+										<DrawerContext
 											value={{
 												side,
 												padding,
@@ -288,14 +295,14 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 											}}
 										>
 											{content()}
-										</DrawerContext.Provider>
-									</LayerContext.Provider>
-								</DrawerNestingContext.Provider>
+										</DrawerContext>
+									</LayerContext>
+								</DrawerNestingContext>
 							</Match>
 						</Switch>
 					</Dialog.Content>
 				</div>
 			</Dialog.Portal>
-		</Dialog.Root>
+		</Dialog>
 	);
 };

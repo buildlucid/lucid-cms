@@ -8,6 +8,7 @@ import {
 	createSignal,
 	For,
 	Show,
+	untrack,
 } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import { AppearancePreference } from "@/components/AppearancePreference/AppearancePreference";
@@ -232,45 +233,49 @@ export const AccountContent: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!initiateProvider.action.isPending) {
-			setLinkingProviderKey(undefined);
-		}
-	});
+	createEffect(
+		() => initiateProvider.action.isPending,
+		(pending) => {
+			if (!pending) {
+				setLinkingProviderKey(undefined);
+			}
+		},
+	);
 
-	createEffect(() => {
-		const search = location.search;
-		if (!search) {
-			return;
-		}
+	createEffect(
+		() => [location.search, location.pathname] as const,
+		([search, pathname]) => {
+			if (!search) {
+				return;
+			}
 
-		const urlParams = new URLSearchParams(search);
-		const errorName = urlParams.get(constants.errorQueryParams.errorName);
-		const errorMessage = urlParams.get(constants.errorQueryParams.errorMessage);
-		const hasError = errorName !== null || errorMessage !== null;
+			const urlParams = new URLSearchParams(search);
+			const errorName = urlParams.get(constants.errorQueryParams.errorName);
+			const errorMessage = urlParams.get(
+				constants.errorQueryParams.errorMessage,
+			);
+			const hasError = errorName !== null || errorMessage !== null;
 
-		if (!hasError) {
-			return;
-		}
+			if (!hasError) {
+				return;
+			}
 
-		const title = errorName ?? T()("errors.generic.title");
-		const message = errorMessage ?? T()("errors.generic.message");
+			untrack(() => {
+				spawnToast({
+					title: errorName ?? T()("errors.generic.title"),
+					message: errorMessage ?? T()("errors.generic.message"),
+					status: "error",
+				});
+			});
 
-		spawnToast({
-			title,
-			message,
-			status: "error",
-		});
+			urlParams.delete(constants.errorQueryParams.errorName);
+			urlParams.delete(constants.errorQueryParams.errorMessage);
 
-		urlParams.delete(constants.errorQueryParams.errorName);
-		urlParams.delete(constants.errorQueryParams.errorMessage);
-
-		navigate(
-			`${location.pathname}${
-				urlParams.size > 0 ? `?${urlParams.toString()}` : ""
-			}`,
-		);
-	});
+			navigate(
+				`${pathname}${urlParams.size > 0 ? `?${urlParams.toString()}` : ""}`,
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

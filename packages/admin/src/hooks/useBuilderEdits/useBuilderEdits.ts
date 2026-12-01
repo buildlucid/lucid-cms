@@ -1,5 +1,5 @@
 import type { Collection } from "@types";
-import { type Accessor, onCleanup, onMount } from "solid-js";
+import { type Accessor, onSettled } from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type { BrickData } from "@/store/brickStore/brickStore";
 import type {
@@ -165,15 +165,15 @@ export const useBuilderEdits = (props: {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		const capture = (event: KeyboardEvent) => handleKeyDown(event, "capture");
 		const bubble = (event: KeyboardEvent) => handleKeyDown(event, "bubble");
 		window.addEventListener("keydown", capture, true);
 		window.addEventListener("keydown", bubble);
-		onCleanup(() => {
+		return () => {
 			window.removeEventListener("keydown", capture, true);
 			window.removeEventListener("keydown", bubble);
-		});
+		};
 	});
 
 	// ----------------------------------------

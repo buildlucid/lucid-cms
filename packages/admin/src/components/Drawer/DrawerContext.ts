@@ -14,8 +14,10 @@ export interface DrawerNestingState {
 	) => void;
 }
 
-/** Lets a drawer find the drawer it was opened from. */
-export const DrawerNestingContext = createContext<DrawerNestingState>();
+/** Lets a drawer find the drawer it was opened from. Null for a drawer that wasn't. */
+export const DrawerNestingContext = createContext<DrawerNestingState | null>(
+	null,
+);
 
 export interface DrawerContextValue {
 	side: Accessor<"right" | "bottom">;
@@ -26,16 +28,8 @@ export interface DrawerContextValue {
 	close: () => void;
 }
 
+/** The state Drawer.Root shares with its parts. Reading it outside a drawer throws. */
 export const DrawerContext = createContext<DrawerContextValue>();
-
-/** Reads the state Drawer.Root shares with its parts. */
-export const useDrawerContext = (): DrawerContextValue => {
-	const context = useContext(DrawerContext);
-	if (!context) {
-		throw new Error("Drawer parts must be rendered inside <Drawer.Root>.");
-	}
-	return context;
-};
 
 /**
  * Returns the content locale selected in the drawer, and the locales it can
@@ -62,6 +56,6 @@ export const useDrawerContext = (): DrawerContextValue => {
  * ```
  */
 export const useDrawerLocale = () => {
-	const { locale, setLocale, locales } = useDrawerContext();
+	const { locale, setLocale, locales } = useContext(DrawerContext);
 	return { locale, setLocale, locales };
 };

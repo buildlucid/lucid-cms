@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createEffect } from "solid-js";
 
 const RESTORE_TIMEOUT_MS = 2000;
 
@@ -6,8 +6,8 @@ const RESTORE_TIMEOUT_MS = 2000;
  * Pins the page behind an open dialog to where the user left it.
  */
 export const usePageScrollPin = (active: () => boolean) => {
-	createEffect(() => {
-		if (!active()) return;
+	createEffect(active, (isActive) => {
+		if (!isActive) return;
 
 		const left = window.scrollX;
 		const top = window.scrollY;
@@ -35,10 +35,10 @@ export const usePageScrollPin = (active: () => boolean) => {
 		};
 
 		window.addEventListener("scroll", onScroll, { passive: true });
-		onCleanup(() => {
+		return () => {
 			window.removeEventListener("scroll", onScroll);
 			if (frame !== undefined) cancelAnimationFrame(frame);
-		});
+		};
 	});
 };
 

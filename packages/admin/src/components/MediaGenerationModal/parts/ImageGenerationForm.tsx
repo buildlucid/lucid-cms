@@ -1,4 +1,5 @@
-import { HoverCard } from "@kobalte/core";
+import { HoverCard } from "@kobalte/core/hover-card";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResultObj, MediaGenerationModels } from "@types";
 import {
 	TbOutlinePhoto,
@@ -12,11 +13,9 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	type JSX,
-	type JSXElement,
-	on,
 	onCleanup,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
@@ -54,7 +53,7 @@ const ImageGenerationForm: Component<{
 	) => ErrorResultObj | undefined;
 	instructionError?: ErrorResultObj;
 	/** The model picker, shown beside the send button. */
-	modelPicker: JSXElement;
+	modelPicker: JSX.Element;
 	/** Called whenever a value changes, so a new request gets a new idempotency key. */
 	onChange: () => void;
 	onGenerate: (_values: ImageGenerationValues) => void;
@@ -67,7 +66,6 @@ const ImageGenerationForm: Component<{
 	const [chosenOptions, setChosenOptions] = createSignal<Partial<ImageOptions>>(
 		{},
 	);
-	const [sourcePreviewUrl, setSourcePreviewUrl] = createSignal<string>();
 	const [sourceError, setSourceError] = createSignal<string>();
 	let sourceInputRef: HTMLInputElement | undefined;
 
@@ -80,6 +78,15 @@ const ImageGenerationForm: Component<{
 		props.model ? imageOptionSelects(props.model) : [],
 	);
 	const acceptsSource = createMemo(() => props.model?.sourceImage !== false);
+	//* Revoke the source URL when the source changes or the form unmounts.
+	const sourcePreviewUrl = createMemo(() => {
+		const image = props.source?.image;
+		if (!image?.file) return image?.url ?? undefined;
+
+		const url = URL.createObjectURL(image.file);
+		onCleanup(() => URL.revokeObjectURL(url));
+		return url;
+	});
 	const canGenerate = createMemo(
 		() => !props.disabled && instruction().trim().length > 0,
 	);
@@ -126,30 +133,24 @@ const ImageGenerationForm: Component<{
 	// -----------------------------
 	// Effects
 	createEffect(
-		on(
-			() => [instruction(), guidance(), options(), props.source?.id],
-			() => props.onChange(),
-			{ defer: true },
-		),
+		() => {
+			instruction();
+			guidance();
+			options();
+			props.source?.id;
+		},
+		() => {
+			untrack(() => props.onChange());
+		},
+		{ defer: true },
 	);
 	createEffect(
-		on(
-			() => props.source,
-			() => setSourceError(undefined),
-			{ defer: true },
-		),
+		() => props.source,
+		() => {
+			setSourceError(undefined);
+		},
+		{ defer: true },
 	);
-	createEffect(() => {
-		const file = props.source?.image.file;
-		if (file) {
-			const objectUrl = URL.createObjectURL(file);
-			setSourcePreviewUrl(objectUrl);
-			onCleanup(() => URL.revokeObjectURL(objectUrl));
-			return;
-		}
-
-		setSourcePreviewUrl(props.source?.image.url ?? undefined);
-	});
 
 	// -----------------------------
 	// Render
@@ -312,13 +313,13 @@ const ImageGenerationForm: Component<{
 							);
 
 							return (
-								<HoverCard.Root>
+								<HoverCard>
 									<HoverCard.Trigger
 										as={(triggerProps: Omit<PillButtonProps, "as">) => (
 											<Pill {...triggerProps} as="button" />
 										)}
 										variant={selected() ? "primary-subtle" : "outline"}
-										aria-pressed={selected()}
+										aria-pressed={selected() ? "true" : "false"}
 										disabled={props.loading}
 										onClick={() =>
 											setGuidance(selected() ? undefined : option.key)
@@ -334,7 +335,7 @@ const ImageGenerationForm: Component<{
 											<p class="text-sm text-body">{optionInstruction()}</p>
 										</HoverCard.Content>
 									</HoverCard.Portal>
-								</HoverCard.Root>
+								</HoverCard>
 							);
 						}}
 					</For>

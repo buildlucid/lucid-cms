@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import AgentChatHeader from "@/components/AgentChatHeader/AgentChatHeader";
@@ -60,29 +59,36 @@ const AgentPanelContent: Component<{
 	const [details, setDetails] = createSignal<HTMLElement>();
 	const [panel, setPanel] = createSignal<HTMLElement>();
 	//* opening slides it in, unless it was already showing as a peek, as when it's pinned
-	const opening = createMemo(
-		(previous: { revealed: boolean; slides: boolean }) =>
+	const opening = createMemo<{ revealed: boolean; slides: boolean }>(
+		(previous = { revealed: false, slides: false }) =>
 			props.peek
 				? { revealed: props.peek.revealed, slides: false }
 				: { revealed: false, slides: !previous.revealed },
-		{ revealed: false, slides: false },
 	);
 
 	// ----------------------------------------
 	// Effects
-	createEffect(on(conversationId, () => scroll.scrollToEnd(), { defer: true }));
+	createEffect(
+		conversationId,
+		() => {
+			scroll.scrollToEnd();
+		},
+		{ defer: true },
+	);
 	//* Resolve the peek element on entry; the panel may have started open.
-	createEffect(() => {
-		const element = panel();
-		if (element) props.peek?.ref(element);
-	});
+	createEffect(
+		() => [panel(), props.peek] as const,
+		([element, peek]) => {
+			if (element) peek?.ref(element);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
 	return (
 		//* drawers, dialogs and menus opened from the panel stack above it while it floats
-		<LayerContext.Provider value={() => panelLayer}>
-			<AgentTranscriptContext.Provider
+		<LayerContext value={() => panelLayer}>
+			<AgentTranscriptContext
 				value={{
 					selected: view.selectedId,
 					select: view.setSelectedId,
@@ -184,8 +190,8 @@ const AgentPanelContent: Component<{
 					conversationId={conversationId()}
 					ref={setDetails}
 				/>
-			</AgentTranscriptContext.Provider>
-		</LayerContext.Provider>
+			</AgentTranscriptContext>
+		</LayerContext>
 	);
 };
 

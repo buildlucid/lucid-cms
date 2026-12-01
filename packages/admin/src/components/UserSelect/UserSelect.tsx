@@ -306,7 +306,7 @@ const UserSortableItem: Component<{
 					"cursor-grab active:cursor-grabbing": props.disabled !== true,
 				},
 			)}
-			draggable={props.disabled !== true}
+			draggable={props.disabled !== true ? "true" : "false"}
 			onDragStart={(e) => {
 				brickStore.get.startRelationFieldDrag();
 				props.dragDrop.onDragStart(e, {

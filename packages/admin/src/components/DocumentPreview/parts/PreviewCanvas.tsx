@@ -1,16 +1,14 @@
 import { previewFrameName } from "@lucidcms/client/contract";
+import type { JSX } from "@solidjs/web";
 import type { CollectionPreviewBreakpoint } from "@types";
 import {
 	type Accessor,
 	type Component,
 	createEffect,
 	createMemo,
-	createRenderEffect,
 	createSignal,
-	type JSXElement,
-	on,
 	onCleanup,
-	onMount,
+	onSettled,
 	type Setter,
 	Show,
 	untrack,
@@ -89,7 +87,7 @@ export const PreviewCanvas: Component<{
 	overlay?: (viewport: {
 		scale: Accessor<number>;
 		width: Accessor<number>;
-	}) => JSXElement;
+	}) => JSX.Element;
 }> = (props) => {
 	// ----------------------------------
 	// Refs
@@ -106,7 +104,7 @@ export const PreviewCanvas: Component<{
 	// State & Hooks
 	const context = usePreviewContext();
 	const [canvasWidth, setCanvasWidth] = createSignal(0);
-	const [selectedWidth, setSelectedWidth] =
+	const [chosenWidth, setSelectedWidth] =
 		createSignal<PreviewWidthSelection>("fit");
 	const [customWidth, setCustomWidth] = createSignal(768);
 	const [zoom, setZoom] = createSignal<PreviewZoom>("fit");
@@ -135,6 +133,13 @@ export const PreviewCanvas: Component<{
 			width: breakpoint.width,
 			label: translateAdminCopy(breakpoint.label),
 		}));
+	});
+	const selectedWidth = createMemo(() => {
+		const selection = chosenWidth();
+		return typeof selection === "object" &&
+			!widthOptions().some((option) => option.key === selection.key)
+			? "fit"
+			: selection;
 	});
 	//* a breakpoint or custom width, or null while the page fills the canvas
 	const explicitWidth = createMemo(() => {
@@ -255,7 +260,8 @@ export const PreviewCanvas: Component<{
 	const setZooming = (next: boolean) => {
 		if (zooming === next) return;
 		zooming = next;
-		props.onZoomingChange?.(next);
+		//* called from the zoom effect, so the parent's handler reads its state as a snapshot
+		untrack(() => props.onZoomingChange?.(next));
 	};
 	const stopZoom = () => {
 		if (zoomFrame !== undefined) cancelAnimationFrame(zoomFrame);
@@ -307,57 +313,49 @@ export const PreviewCanvas: Component<{
 	// Effects
 	//* zooming out or back in eases there; other changes, such as the canvas resizing, apply at once
 	createEffect(
-		on(
-			() => [targetScale(), props.zoomedOut?.() === true] as const,
-			([target, zoomedOut], previous) => {
-				stopZoom();
-				const from = untrack(displayScale);
-				const reducedMotion = window.matchMedia(
-					"(prefers-reduced-motion: reduce)",
-				).matches;
-				if (
-					previous === undefined ||
-					previous[1] === zoomedOut ||
-					from === target ||
-					reducedMotion
-				) {
-					setDisplayScale(target);
-					setZooming(false);
+		() => [targetScale(), props.zoomedOut?.() === true] as const,
+		([target, zoomedOut], previous) => {
+			stopZoom();
+			const from = untrack(displayScale);
+			const reducedMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches;
+			if (
+				previous === undefined ||
+				previous[1] === zoomedOut ||
+				from === target ||
+				reducedMotion
+			) {
+				setDisplayScale(target);
+				setZooming(false);
+				return;
+			}
+			setZooming(true);
+			const start = performance.now();
+			const step = (now: number) => {
+				const progress = Math.min((now - start) / ZOOM_MS, 1);
+				const eased = 1 - (1 - progress) ** 3;
+				setDisplayScale(from + (target - from) * eased);
+				if (progress < 1) {
+					zoomFrame = requestAnimationFrame(step);
 					return;
 				}
-				setZooming(true);
-				const start = performance.now();
-				const step = (now: number) => {
-					const progress = Math.min((now - start) / ZOOM_MS, 1);
-					const eased = 1 - (1 - progress) ** 3;
-					setDisplayScale(from + (target - from) * eased);
-					if (progress < 1) {
-						zoomFrame = requestAnimationFrame(step);
-						return;
-					}
-					zoomFrame = undefined;
-					setZooming(false);
-				};
-				zoomFrame = requestAnimationFrame(step);
-			},
-		),
+				zoomFrame = undefined;
+				setZooming(false);
+			};
+			zoomFrame = requestAnimationFrame(step);
+		},
 	);
-	createEffect(() => {
-		const selection = selectedWidth();
-		if (
-			typeof selection === "object" &&
-			!widthOptions().some((option) => option.key === selection.key)
-		) {
-			setSelectedWidth("fit");
-		}
-	});
-	createRenderEffect(() => {
-		if (props.resizable) context.addToolbarItems(sizeItems);
-	});
+	createEffect(
+		() => props.resizable,
+		(resizable) => {
+			if (resizable) return context.addToolbarItems(sizeItems);
+		},
+	);
 
 	// ----------------------------------
 	// Lifecycle
-	onMount(() => {
+	onSettled(() => {
 		resizeObserver = new ResizeObserver(updateCanvasSize);
 		if (canvasRef) resizeObserver.observe(canvasRef);
 		updateCanvasSize();

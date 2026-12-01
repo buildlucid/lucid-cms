@@ -5,7 +5,7 @@ import type {
 	AgentRunStatus,
 	ResolvedAdminCopy,
 } from "@types";
-import { createMemo, createRoot } from "solid-js";
+import { createMemo, createRoot, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import {
 	awaitsDelivery,
@@ -24,6 +24,7 @@ const apply = (events: AgentStreamEvent[], messages: AgentMessage[] = []) => {
 	const transcript = createAgentMessages();
 	transcript.replace(messages);
 	for (const event of events) transcript.apply(event, conversationId);
+	flush();
 	return transcript.messages;
 };
 
@@ -446,54 +447,58 @@ describe("awaitsDelivery", () => {
 });
 
 it("text deltas keep row identities and do not recompute the tool list", () => {
-	createRoot((dispose) => {
-		try {
-			const transcript = createAgentMessages();
-			transcript.replace(
-				Array.from({ length: 1000 }, (_, index) => ({
-					id: String(index),
-					conversationId,
-					runId: "old",
-					role: "assistant",
-					position: index + 1,
-					parts: [{ type: "text", text: "Saved message" }],
-					createdAt: null,
-				})),
+	const transcript = createAgentMessages();
+	transcript.replace(
+		Array.from({ length: 1000 }, (_, index) => ({
+			id: String(index),
+			conversationId,
+			runId: "old",
+			role: "assistant",
+			position: index + 1,
+			parts: [{ type: "text", text: "Saved message" }],
+			createdAt: null,
+		})),
+	);
+	transcript.apply(
+		{ type: "start", runId: "run", messageId: "reply" },
+		conversationId,
+	);
+	transcript.apply(
+		{ type: "text-delta", messageId: "reply", text: "First" },
+		conversationId,
+	);
+	flush();
+	const first = transcript.messages[0];
+	const reply = transcript.messages.at(-1);
+	let scans = 0;
+	const { tools, dispose } = createRoot((dispose) => ({
+		tools: createMemo(() => {
+			scans++;
+			return transcript.messages.flatMap((message) =>
+				message.parts.filter(isToolRow),
 			);
+		}),
+		dispose,
+	}));
+	try {
+		expect(tools()).toEqual([]);
+		for (let index = 0; index < 100; index++) {
 			transcript.apply(
-				{ type: "start", runId: "run", messageId: "reply" },
+				{ type: "text-delta", messageId: "reply", text: "." },
 				conversationId,
 			);
-			transcript.apply(
-				{ type: "text-delta", messageId: "reply", text: "First" },
-				conversationId,
-			);
-			const first = transcript.messages[0];
-			const reply = transcript.messages.at(-1);
-			let scans = 0;
-			const tools = createMemo(() => {
-				scans++;
-				return transcript.messages.flatMap((message) =>
-					message.parts.filter(isToolRow),
-				);
-			});
-			for (let index = 0; index < 100; index++) {
-				transcript.apply(
-					{ type: "text-delta", messageId: "reply", text: "." },
-					conversationId,
-				);
-			}
-			expect(transcript.messages[0]).toBe(first);
-			expect(transcript.messages.at(-1)).toBe(reply);
-			expect(reply?.parts).toEqual([
-				{ type: "text", text: `First${".".repeat(100)}` },
-			]);
-			expect(tools()).toEqual([]);
-			expect(scans).toBe(1);
-		} finally {
-			dispose();
 		}
-	});
+		flush();
+		expect(transcript.messages[0]).toBe(first);
+		expect(transcript.messages.at(-1)).toBe(reply);
+		expect(reply?.parts).toEqual([
+			{ type: "text", text: `First${".".repeat(100)}` },
+		]);
+		expect(tools()).toEqual([]);
+		expect(scans).toBe(1);
+	} finally {
+		dispose();
+	}
 });
 
 it("streamed updates do not mutate the saved query data", () => {
@@ -512,6 +517,7 @@ it("streamed updates do not mutate the saved query data", () => {
 		{ type: "text-delta", messageId: "reply", text: " delta" },
 		conversationId,
 	);
+	flush();
 	expect(saved.parts).toEqual([{ type: "text", text: "Saved" }]);
 	expect(transcript.messages[0].parts).toEqual([
 		{ type: "text", text: "Saved delta" },

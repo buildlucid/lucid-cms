@@ -8,6 +8,8 @@ export { useDocumentEditor } from "../hooks/useDocumentEditor/useDocumentEditor.
 export { useDocumentPreview } from "../hooks/useDocumentPreview/useDocumentPreview.js";
 export { usePageTitle } from "../hooks/usePageTitle/usePageTitle.js";
 export { usePermissions } from "../hooks/usePermissions/usePermissions.js";
+export { useMutation } from "../hooks/useMutation/useMutation.js";
+export { useQuery } from "../hooks/useQuery/useQuery.js";
 export * from "../hooks/useQueryState/useQueryState.js";
 export { default as useQueryState } from "../hooks/useQueryState/useQueryState.js";
 export { useSession } from "../hooks/useSession/useSession.js";

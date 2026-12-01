@@ -1,12 +1,14 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	type JSXElement,
+	flush,
+	For,
 	onCleanup,
-	onMount,
+	onSettled,
+	Repeat,
 	Show,
 } from "solid-js";
 import TableColumnToggle from "@/components/Table/parts/TableColumnToggle";
@@ -79,7 +81,7 @@ export interface TableRootProps<TRow extends { id: TableRowId }> {
 	) => void | Promise<void>;
 	/** Applied to the scroll container. */
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 const tableScrollPositions = new Map<string, number>();
@@ -91,11 +93,11 @@ const [selectionOwner, setSelectionOwner] = createSignal<symbol>();
 /** The table, which holds its columns, rows and shared state. */
 const TableRoot = <TRow extends { id: TableRowId }>(
 	props: TableRootProps<TRow>,
-): JSXElement => {
+): JSX.Element => {
 	let overflowRef: HTMLDivElement | undefined;
 	let bodyRef: HTMLTableSectionElement | undefined;
 
-	const selectionKey = Symbol(props.id);
+	const selectionKey = Symbol();
 	const [dragIndex, setDragIndex] = createSignal<number | null>(null);
 	const [dropTargetIndex, setDropTargetIndex] = createSignal<number | null>(
 		null,
@@ -195,6 +197,8 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			setDragIndex(null);
 			setDropTargetIndex(null);
 			void props.onReorder?.(from, to);
+			//* the view transition captures the DOM when this returns
+			flush();
 		};
 
 		if ("startViewTransition" in document) {
@@ -277,26 +281,33 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		window.addEventListener("resize", setOverflowState);
-		onCleanup(() => window.removeEventListener("resize", setOverflowState));
+		return () => window.removeEventListener("resize", setOverflowState);
 	});
 	//* new rows may change whether the table overflows
-	createEffect(() => {
-		props.data;
-		props.rowCount;
-		setOverflowState();
-	});
-	createEffect(() => {
-		props.id;
-		props.rowCount;
-		props.loading;
-
-		restoreScrollPosition();
-	});
+	createEffect(
+		() => {
+			props.data;
+			props.rowCount;
+		},
+		() => {
+			setOverflowState();
+		},
+	);
+	createEffect(
+		() => {
+			props.id;
+			props.rowCount;
+			props.loading;
+		},
+		() => {
+			restoreScrollPosition();
+		},
+	);
 	//* loading rows match the height real rows had, so the lines don't move when
 	//* data lands. Watched for size, as cells can fill in after their rows render
-	onMount(() => {
+	onSettled(() => {
 		if (!bodyRef) return;
 
 		const observer = new ResizeObserver(() => {
@@ -311,19 +322,29 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 			}
 		});
 		observer.observe(bodyRef);
-		onCleanup(() => observer.disconnect());
+		return () => observer.disconnect();
 	});
-	createEffect(() => {
-		if (isSelectable()) return;
-		props.selection?.clear();
+	createEffect(
+		() => (isSelectable() ? undefined : props.selection),
+		(selection) => {
+			selection?.clear();
+		},
+	);
+	createEffect(selectedCount, (count) => {
+		if (count > 0) setSelectionOwner(selectionKey);
 	});
-	createEffect(() => {
-		if (selectedCount() > 0) setSelectionOwner(selectionKey);
-	});
-	createEffect(() => {
-		if (selectionOwner() === selectionKey) return;
-		props.selection?.clear();
-	});
+	//* Another table can take ownership. A remount can reclaim its saved selection.
+	createEffect(
+		() => {
+			const owner = selectionOwner();
+			return owner !== undefined && owner !== selectionKey
+				? props.selection
+				: undefined;
+		},
+		(selection) => {
+			selection?.clear();
+		},
+	);
 	onCleanup(() => {
 		if (selectionOwner() === selectionKey) setSelectionOwner(undefined);
 	});
@@ -331,7 +352,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 	// ----------------------------------------
 	// Render
 	return (
-		<TableContext.Provider value={context}>
+		<TableContext value={context}>
 			{/* Table */}
 			<div
 				data-table
@@ -378,7 +399,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 									onChange={onSelectChange}
 								/>
 							</Show>
-							<Index each={props.columns}>
+							<For keyed={false} each={props.columns}>
 								{(head) => (
 									<TableHeaderCell
 										column={head().key}
@@ -390,7 +411,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 										sortable={head().sortable}
 									/>
 								)}
-							</Index>
+							</For>
 							<TableHeaderCell class="text-right right-0">
 								<TableColumnToggle
 									columns={includeRows() || []}
@@ -404,12 +425,12 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 						class={classNames("transition-opacity", {
 							"list-stale": props.stale && !props.loading,
 						})}
-						aria-busy={props.loading || props.stale}
+						aria-busy={props.loading || props.stale ? "true" : undefined}
 					>
 						<Show
 							when={!props.loading}
 							fallback={
-								<Index each={Array.from({ length: loadingRowCount() })}>
+								<Repeat count={loadingRowCount()}>
 									{() => (
 										<TableLoadingRow
 											columns={props.columns.map((head) => head.key)}
@@ -417,7 +438,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 											height={loadingRowHeight()}
 										/>
 									)}
-								</Index>
+								</Repeat>
 							}
 						>
 							{props.children}
@@ -440,7 +461,7 @@ const TableRoot = <TRow extends { id: TableRowId }>(
 					deletePermanently: props.onDeletePermanentlyRows,
 				}}
 			/>
-		</TableContext.Provider>
+		</TableContext>
 	);
 };
 

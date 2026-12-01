@@ -27,11 +27,11 @@ import type {
 } from "./types";
 
 /**
- * Query options for reading Lucid data with TanStack Query.
+ * Query options for reading Lucid data with TanStack Query, through the admin's `useQuery`.
  *
  * @example
  * ```ts
- * import { useQuery } from "@tanstack/solid-query";
+ * import { useQuery } from "@lucidcms/admin/hooks";
  * import { queries } from "@lucidcms/admin/services";
  *
  * const media = useQuery(() => queries.media.list({ perPage: 20 }));

@@ -1,5 +1,5 @@
-import { Popover } from "@kobalte/core";
-import { A, useLocation } from "@solidjs/router";
+import { Popover } from "@kobalte/core/popover";
+import { useLocation } from "@solidjs/router";
 import type { Deploy } from "@types";
 import classNames from "classnames";
 import {
@@ -13,7 +13,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -106,7 +105,7 @@ const DeployRow: Component<{
 	// Render
 	return (
 		<div class="mb-2 flex items-center gap-2 rounded-xl pe-1.5 transition-colors hover:bg-background-hover">
-			<A
+			<a
 				href={getDeployHref(props.deploy.key)}
 				class="flex min-w-0 flex-1 rounded-xl py-2 ps-3 focus-ring"
 				onClick={() => props.onNavigate?.()}
@@ -117,7 +116,7 @@ const DeployRow: Component<{
 					summary={summary()}
 					deploy={props.deploy}
 				/>
-			</A>
+			</a>
 			<RunButton deploy={props.deploy} onRun={props.onRun} />
 		</div>
 	);
@@ -138,7 +137,7 @@ const DeployMenuItem: Component<{
 	// Render
 	return (
 		<div class="flex items-center gap-1 rounded-md pe-1 transition-colors hover:bg-card-hover">
-			<A
+			<a
 				href={getDeployHref(props.deploy.key)}
 				class="flex min-w-0 flex-1 flex-col rounded-md px-2 py-1.5 focus-ring"
 				onClick={props.onNavigate}
@@ -152,7 +151,7 @@ const DeployMenuItem: Component<{
 				>
 					{summary().detail}
 				</span>
-			</A>
+			</a>
 			<RunButton deploy={props.deploy} onRun={props.onRun} />
 		</div>
 	);
@@ -199,11 +198,11 @@ export const NavigationDeploys: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => location.pathname + location.hash,
-			() => setListOpen(false),
-			{ defer: true },
-		),
+		() => location.pathname + location.hash,
+		() => {
+			setListOpen(false);
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------
@@ -215,7 +214,7 @@ export const NavigationDeploys: Component<{
 				fallback={
 					<Show when={leading()}>
 						{(leading) => (
-							<Popover.Root
+							<Popover
 								open={listOpen()}
 								onOpenChange={setListOpen}
 								placement="top-start"
@@ -259,17 +258,17 @@ export const NavigationDeploys: Component<{
 											</For>
 										</ul>
 										<hr class="-mx-1.5 my-2 h-px border-0 bg-border" />
-										<A
+										<a
 											href="/admin/system/deploys"
 											class={menuItemClasses({})}
 											onClick={navigate}
 										>
 											<span class="flex-1">{T()("deploys.menu.view.all")}</span>
 											<TbOutlineArrowRight class="size-3 shrink-0 text-muted rtl:rotate-180" />
-										</A>
+										</a>
 									</Popover.Content>
 								</Popover.Portal>
-							</Popover.Root>
+							</Popover>
 						)}
 					</Show>
 				}

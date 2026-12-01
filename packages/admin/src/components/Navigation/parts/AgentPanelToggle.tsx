@@ -43,7 +43,7 @@ export const AgentPanelToggle: Component<{
 				type="button"
 				class={getNavigationActionClasses(props)}
 				disabled={!session.panel.available()}
-				aria-pressed={open()}
+				aria-pressed={open() ? "true" : "false"}
 				aria-label={label()}
 				content={
 					session.panel.available()

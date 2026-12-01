@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import AgentComposer, {
@@ -145,28 +144,30 @@ const AgentChatComposer: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.conversationId,
-			() => setRedirecting(undefined),
-			{ defer: true },
-		),
+		() => props.conversationId,
+		() => {
+			setRedirecting(undefined);
+		},
+		{ defer: true },
 	);
 	//* a first message the agent did not accept comes back to its chat box
-	createEffect(() => {
-		const message = session.returned();
-		const handle = composer();
-		if (!handle || message?.conversationId !== props.conversationId) return;
-		session.takeReturned();
-		handle.insert(message.text, message.references);
-	});
+	createEffect(
+		() => [session.returned(), composer(), props.conversationId] as const,
+		([message, handle, conversationId]) => {
+			if (!handle || message?.conversationId !== conversationId) return;
+			session.takeReturned();
+			handle.insert(message.text, message.references);
+		},
+	);
 	//* resources added from a page, eg. selected media, wait for the box while an interaction replaces it
-	createEffect(() => {
-		const references = session.attached();
-		const handle = composer();
-		if (!handle || !references) return;
-		session.takeAttached();
-		handle.attach(references);
-	});
+	createEffect(
+		() => [session.attached(), composer()] as const,
+		([references, handle]) => {
+			if (!handle || !references) return;
+			session.takeAttached();
+			handle.attach(references);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -300,11 +301,12 @@ const AgentChatComposer: Component<{
 											value={current().modelSelection}
 											onChange={async (modelSelection) => {
 												const chat = current();
-												const response =
-													await updateConversation.action.mutateAsync({
+												const response = await updateConversation.action.mutate(
+													{
 														id: props.conversationId,
 														body: { modelSelection },
-													});
+													},
+												);
 												if (!chat.routineId && response.data.modelSelection) {
 													userPreferencesStore.setAgentModelSelection(
 														chat.agentKey,
@@ -323,8 +325,10 @@ const AgentChatComposer: Component<{
 				<Show when={composerWidget()}>
 					{(pending) => (
 						<div
-							class="motion-safe:animate-rise-in"
-							classList={{ hidden: !activeWidget() }}
+							class={[
+								"motion-safe:animate-rise-in",
+								{ hidden: !activeWidget() },
+							]}
 						>
 							<AgentWidget
 								widget={pending().widget}

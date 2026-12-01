@@ -1,15 +1,10 @@
-import { Checkbox as KobalteCheckbox, Tooltip } from "@kobalte/core";
+import { Checkbox as KobalteCheckbox } from "@kobalte/core/checkbox";
+import { Tooltip } from "@kobalte/core/tooltip";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { TbOutlineCheck, TbOutlineMinus } from "solid-icons/tb";
-import {
-	type Component,
-	createSignal,
-	type JSX,
-	type JSXElement,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, createSignal, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
 
 /**
@@ -32,7 +27,7 @@ export interface CheckboxProps extends JSX.AriaAttributes {
 	label?: string;
 	/** @default "default" */
 	variant?: CheckboxVariant;
-	labelStart?: JSXElement;
+	labelStart?: JSX.Element;
 	description?: string;
 	tooltip?: string;
 	errors?: ErrorResult | FieldError;
@@ -65,7 +60,8 @@ export interface CheckboxProps extends JSX.AriaAttributes {
 const Checkbox: Component<CheckboxProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -80,7 +76,11 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 		"required",
 		"disabled",
 		"class",
-	]);
+		//* passed on below, as the input only takes strings for these
+		"aria-label",
+		"aria-labelledby",
+		"aria-describedby",
+	);
 	const [focused, setFocused] = createSignal(false);
 	const [tooltipOpen, setTooltipOpen] = createSignal(false);
 
@@ -94,7 +94,7 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	const root = () => (
-		<KobalteCheckbox.Root
+		<KobalteCheckbox
 			data-checkbox
 			class={classnames("group flex items-center gap-2.5", {
 				"relative min-h-9 max-w-full cursor-pointer rounded-md border px-3 py-1.5 text-sm transition-colors":
@@ -124,6 +124,9 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 		>
 			<KobalteCheckbox.Input
 				{...ariaProps}
+				aria-label={props["aria-label"] || undefined}
+				aria-labelledby={props["aria-labelledby"] || undefined}
+				aria-describedby={props["aria-describedby"] || undefined}
 				onFocus={(event) => {
 					setFocused(true);
 					if (event.currentTarget.matches(":focus-visible")) {
@@ -184,7 +187,7 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 					{props.tooltip}
 				</KobalteCheckbox.Description>
 			</Show>
-		</KobalteCheckbox.Root>
+		</KobalteCheckbox>
 	);
 
 	return (
@@ -198,7 +201,7 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 			<div class="flex">
 				<Show when={props.tooltip} fallback={root()}>
 					{(tooltip) => (
-						<Tooltip.Root
+						<Tooltip
 							open={tooltipOpen()}
 							onOpenChange={setTooltipOpen}
 							openDelay={400}
@@ -212,7 +215,7 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 									<p class="text-sm text-body">{tooltip()}</p>
 								</Tooltip.Content>
 							</Tooltip.Portal>
-						</Tooltip.Root>
+						</Tooltip>
 					)}
 				</Show>
 			</div>

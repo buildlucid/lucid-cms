@@ -15,6 +15,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	flush,
 	For,
 	Show,
 } from "solid-js";
@@ -450,6 +451,8 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 				}
 				updateItem(id, { state: "done", ...settleOutcome(item, result) });
 			}
+			//* the passes read the last entry's outcome
+			flush();
 
 			//* held back links are made once what they point to exists. Passes repeat while they
 			//* unlock more entries, then a last pass makes what it can and reports the rest missing.
@@ -598,17 +601,20 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.open) return;
-		setUploads([]);
-		setChecks([]);
-		setItems([]);
-		setMode("upsert");
-		setCheckedMode("upsert");
-		setPhase("choose");
-		setErrors([]);
-		resetInput();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (open) return;
+			setUploads([]);
+			setChecks([]);
+			setItems([]);
+			setMode("upsert");
+			setCheckedMode("upsert");
+			setPhase("choose");
+			setErrors([]);
+			resetInput();
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -702,7 +708,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 								"divide-y divide-border overflow-hidden rounded-md border border-border bg-card transition-opacity",
 								{ "pointer-events-none opacity-60": checking() },
 							)}
-							aria-busy={checking()}
+							aria-busy={checking() ? "true" : undefined}
 						>
 							<ImportMediaGroup
 								items={mediaItems()}

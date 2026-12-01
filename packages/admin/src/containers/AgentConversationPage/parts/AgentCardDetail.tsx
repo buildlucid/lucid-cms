@@ -1,6 +1,7 @@
-import type { Component, JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 
-const AgentCardDetail: Component<{ label: string; children: JSXElement }> = (
+const AgentCardDetail: Component<{ label: string; children: JSX.Element }> = (
 	props,
 ) => {
 	// ----------------------------------------

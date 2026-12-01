@@ -13,25 +13,37 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import solid from "@solidjs/vite-plugin";
 import { build, createServer } from "vite";
-import solid from "vite-plugin-solid";
 import { expect, test } from "vitest";
 import { adminExtensionsPlugin } from "./plugin.js";
+
+/** Links both Solid runtime packages into the test project. */
+const linkSolid = async (nodeModules: string) => {
+	const require = createRequire(import.meta.url);
+	//* Resolve `@solidjs/web` alongside `solid-js` since it hides its package manifest.
+	const installed = path.dirname(
+		path.dirname(require.resolve("solid-js/package.json")),
+	);
+	await mkdir(path.join(nodeModules, "@solidjs"), { recursive: true });
+	for (const name of ["solid-js", "@solidjs/web"]) {
+		await symlink(
+			path.join(installed, name),
+			path.join(nodeModules, name),
+			"dir",
+		);
+	}
+};
 
 test("bundles project and browser package entries without executing them, including scripts and styles", async () => {
 	const root = await realpath(
 		await mkdtemp(path.join(os.tmpdir(), "lucid-admin-")),
 	);
 	try {
-		const require = createRequire(import.meta.url);
 		await mkdir(path.join(root, "node_modules/test-plugin"), {
 			recursive: true,
 		});
-		await symlink(
-			path.dirname(require.resolve("solid-js/package.json")),
-			path.join(root, "node_modules/solid-js"),
-			"dir",
-		);
+		await linkSolid(path.join(root, "node_modules"));
 		await writeFile(
 			path.join(root, "node_modules/test-plugin/package.json"),
 			JSON.stringify({
@@ -186,16 +198,11 @@ test.each(["lucid.config.js", "lucid.config.ts"])(
 		const projectRoot = path.join(workspace, "apps/cms");
 		const adminRoot = path.join(workspace, "packages/admin");
 		const configPath = path.join(projectRoot, configName);
-		const require = createRequire(import.meta.url);
 		try {
 			await mkdir(projectRoot, { recursive: true });
 			await mkdir(adminRoot, { recursive: true });
 			await mkdir(path.join(workspace, "node_modules"), { recursive: true });
-			await symlink(
-				path.dirname(require.resolve("solid-js/package.json")),
-				path.join(workspace, "node_modules/solid-js"),
-				"dir",
-			);
+			await linkSolid(path.join(workspace, "node_modules"));
 			await writeFile(
 				configPath,
 				'throw new Error("the plugin must not execute the config");',

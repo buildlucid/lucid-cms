@@ -1,7 +1,6 @@
 import type { AuthProviders, User } from "@types";
 import { TbOutlineLink, TbOutlineUnlink, TbOutlineUser } from "solid-icons/tb";
-import type { Component } from "solid-js";
-import { createMemo, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import ConfirmActionButton from "@/components/ConfirmActionButton/ConfirmActionButton";
 import RowIcon from "@/components/RowIcon/RowIcon";

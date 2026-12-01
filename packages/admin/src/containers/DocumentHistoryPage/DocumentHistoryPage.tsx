@@ -70,21 +70,18 @@ const DocumentHistoryPage: Component = () => {
 	});
 
 	//* Redirect out of the history view when the document/collection isn't available.
-	createEffect(() => {
-		if (state.collectionAccessError()) {
-			navigate("/admin", { replace: true });
-			return;
-		}
-		if (state.documentAccessError()) {
-			if (state.collection()?.mode === "multiple") {
-				navigate(`/admin/collections/${state.collectionKey()}`, {
-					replace: true,
-				});
-				return;
-			}
-			navigate("/admin", { replace: true });
-		}
-	});
+	createEffect(
+		() => {
+			if (state.collectionAccessError()) return "/admin";
+			if (!state.documentAccessError()) return undefined;
+			return state.collection()?.mode === "multiple"
+				? `/admin/collections/${state.collectionKey()}`
+				: "/admin";
+		},
+		(redirect) => {
+			if (redirect) navigate(redirect, { replace: true });
+		},
+	);
 
 	// ----------------------------------
 	// Render

@@ -26,11 +26,12 @@ const SetupPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (setupRequired.isSuccess && !setupRequired.data.data.setupRequired) {
-			navigate("/admin/login");
-		}
-	});
+	createEffect(
+		() => setupRequired.isSuccess && !setupRequired.data.data.setupRequired,
+		(complete) => {
+			if (complete) navigate("/admin/login");
+		},
+	);
 
 	// ----------------------------------------
 	// Render

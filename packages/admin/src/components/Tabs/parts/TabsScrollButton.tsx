@@ -37,7 +37,7 @@ export const TabsScrollButton: Component<{
 		>
 			<button
 				type="button"
-				tabIndex={-1}
+				tabindex={-1}
 				class="pointer-events-auto flex size-6 items-center justify-center rounded-sm text-muted transition-colors hover:bg-card-hover hover:text-title"
 				onClick={() => props.onClick()}
 			>

@@ -1,4 +1,5 @@
 import { useLocation } from "@solidjs/router";
+import { Dynamic } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBell,
@@ -26,7 +27,6 @@ import {
 	TbOutlineWand,
 } from "solid-icons/tb";
 import { type Component, createEffect, createMemo, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import type { AdminNavigationIcon } from "@/extensions/types/navigation";
 import {
 	isNavigationLinkActive,
@@ -82,12 +82,14 @@ export const NavigationLink: Component<{
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		const active = props.active || routeIsActive();
-		if (!linkElement) return;
+	createEffect(
+		() => props.active || routeIsActive(),
+		(active) => {
+			if (!linkElement) return;
 
-		setNavigationLinkActiveState(linkElement, active);
-	});
+			setNavigationLinkActiveState(linkElement, active);
+		},
+	);
 
 	// ----------------------------------
 	// Render

@@ -52,9 +52,9 @@ const HomePage: Component = () => {
 							<div class="flex justify-end md:-mt-1">
 								<HomeViewSwitch />
 							</div>
-							<LazyPageFallback.Provider value={() => null}>
+							<LazyPageFallback value={() => null}>
 								<AgentHome />
-							</LazyPageFallback.Provider>
+							</LazyPageFallback>
 						</div>
 					</PageLayout.Body>
 				</PageLayout.Root>

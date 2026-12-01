@@ -153,15 +153,26 @@ const UpsertIntegrationDrawer: Component<UpsertIntegrationPanelProps> = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open && integration.isSuccess) {
-			setName(integration.data?.data.name || "");
-			setDescription(integration.data?.data.description || "");
-			setEnabled(integration.data?.data.enabled || false);
-			setExpiry(undefined);
-			setScopes(integration.data?.data.scopes || []);
-		}
-	});
+	createEffect(
+		() =>
+			props.state.open && integration.isSuccess
+				? {
+						name: integration.data?.data.name || "",
+						description: integration.data?.data.description || "",
+						enabled: integration.data?.data.enabled || false,
+						scopes: integration.data?.data.scopes || [],
+					}
+				: undefined,
+		(loaded) => {
+			if (loaded) {
+				setName(loaded.name);
+				setDescription(loaded.description);
+				setEnabled(loaded.enabled);
+				setExpiry(undefined);
+				setScopes(loaded.scopes);
+			}
+		},
+	);
 
 	// ----------------------------------------
 	// Functions

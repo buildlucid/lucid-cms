@@ -8,6 +8,7 @@ import {
 	createSignal,
 	For,
 	Match,
+	onSettled,
 	Show,
 	Switch,
 } from "solid-js";
@@ -100,15 +101,16 @@ const LoginPage: Component = () => {
 		paused: () => passkeyLogin.action.isPending,
 	});
 
-	createEffect(() => {
-		if (setupRequired.isSuccess && setupRequired.data.data.setupRequired) {
-			navigate("/admin/setup");
-		}
-	});
+	createEffect(
+		() => setupRequired.isSuccess && setupRequired.data.data.setupRequired,
+		(required) => {
+			if (required) navigate("/admin/setup");
+		},
+	);
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
+	onSettled(() => {
 		const urlParams = new URLSearchParams(location.search);
 
 		const errorName = urlParams.get(constants.errorQueryParams.errorName);
@@ -129,14 +131,14 @@ const LoginPage: Component = () => {
 		}
 	});
 
-	createEffect(() => {
-		if (
+	createEffect(
+		() =>
 			!initiateProvider.action.isPending &&
-			(initiateProvider.action.isSuccess || initiateProvider.action.isError)
-		) {
-			setTargetProviderKey(null);
-		}
-	});
+			(initiateProvider.action.isSuccess || initiateProvider.action.isError),
+		(settled) => {
+			if (settled) setTargetProviderKey(null);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

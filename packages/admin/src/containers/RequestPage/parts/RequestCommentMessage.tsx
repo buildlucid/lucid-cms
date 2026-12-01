@@ -1,13 +1,8 @@
 import type { RichTextJSON } from "@lucidcms/richtext";
+import type { JSX } from "@solidjs/web";
 import type { RequestCommentReply, RequestDetails } from "@types";
 import classNames from "classnames";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
 import DateText from "@/components/DateText/DateText";
@@ -27,7 +22,7 @@ export const RequestCommentMessage: Component<{
 	/** Replies deleted along with it. */
 	replies?: number;
 	/** Shown at the end of the header, after the actions, such as the thread's status. */
-	status?: JSXElement;
+	status?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks

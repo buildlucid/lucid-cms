@@ -68,22 +68,22 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 		resolveTheme(getThemePreference(), mediaQuery?.matches ?? false),
 	);
 
-	const syncTheme = () => {
-		const resolved = resolveTheme(
-			getThemePreference(),
-			mediaQuery?.matches ?? false,
-		);
+	//* takes the preference, as reading the signal straight after a write returns the old one until the next flush
+	const syncTheme = (preference: ThemePreference) => {
+		const resolved = resolveTheme(preference, mediaQuery?.matches ?? false);
 		applyTheme(themeDocument, resolved);
 		setResolvedTheme(resolved);
 	};
 
 	const reloadStoredPreference = () => {
-		setThemePreferenceSignal(getStoredPreference(storage));
-		syncTheme();
+		const preference = getStoredPreference(storage);
+		setThemePreferenceSignal(preference);
+		syncTheme(preference);
 	};
 
 	const handleSystemThemeChange = () => {
-		if (getThemePreference() === "system") syncTheme();
+		const preference = getThemePreference();
+		if (preference === "system") syncTheme(preference);
 	};
 
 	const handleStorageChange = (event: StorageEvent) => {
@@ -92,7 +92,7 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 
 	mediaQuery?.addEventListener("change", handleSystemThemeChange);
 	eventTarget?.addEventListener("storage", handleStorageChange);
-	syncTheme();
+	syncTheme(getThemePreference());
 
 	return {
 		get preference() {
@@ -112,7 +112,7 @@ export const createThemeController = (options: ThemeControllerOptions = {}) => {
 			} catch {
 				// The active session can still use the selected appearance.
 			}
-			syncTheme();
+			syncTheme(preference);
 		},
 		reload: reloadStoredPreference,
 		destroy() {

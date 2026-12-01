@@ -1,6 +1,6 @@
 import { useLocation } from "@solidjs/router";
 import { useQueryClient } from "@tanstack/solid-query";
-import { type Component, createMemo, createSignal } from "solid-js";
+import { type Component, createMemo, createSignal, untrack } from "solid-js";
 import AgentHistoryList from "@/components/AgentHistoryList/AgentHistoryList";
 import CreateMenu, {
 	type CreateMenuAction,
@@ -30,7 +30,7 @@ const AgentHistoryPage: Component = () => {
 	//* the agent home's search link opens this page with the filters showing
 	const location = useLocation<{ filtersOpen?: boolean }>();
 	const [filtersOpen, setFiltersOpen] = createSignal(
-		location.state?.filtersOpen === true,
+		untrack(() => location.state?.filtersOpen === true),
 	);
 	const searchParams = useQueryState({
 		mode: "url",

@@ -5,7 +5,7 @@ import type {
 	MediaImageMeta,
 	MediaTranslation,
 } from "@types";
-import { createMemo, createSignal } from "solid-js";
+import { createMemo, createSignal, flush } from "solid-js";
 import api from "@/services/api";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
@@ -49,7 +49,7 @@ export const useCreateMedia = () => {
 				file,
 				scope: `media:create:${publicValue}`,
 				start: () =>
-					createUploadSession.action.mutateAsync({
+					createUploadSession.action.mutate({
 						body: {
 							fileName: file.name,
 							mimeType: file.type,
@@ -113,6 +113,8 @@ export const useCreateMedia = () => {
 			};
 		},
 	): Promise<Media | null> => {
+		//* callers often set fields just before saving, and reads only show those writes once they're flushed
+		flush();
 		let fileKey = getKey();
 		const owned = getOwned();
 		const isPublic = owned ? false : (options?.public ?? getPublic());
@@ -133,7 +135,7 @@ export const useCreateMedia = () => {
 			? await uploadFile(options.crop.file, isPublic, false)
 			: undefined;
 		if (options?.crop && !cropKey) return null;
-		const result = await createSingle.action.mutateAsync({
+		const result = await createSingle.action.mutate({
 			key: fileKey,
 			fileName: file?.name,
 			title: options?.title ?? getTitle(),

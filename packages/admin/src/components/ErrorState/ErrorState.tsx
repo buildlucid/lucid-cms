@@ -1,15 +1,16 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import HaloIcon from "@/components/HaloIcon/HaloIcon";
 import T from "@/translations";
 
 export interface ErrorStateProps {
 	/** An icon shown on a dotted halo above the title. */
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	/** @default "Something went wrong" */
 	title?: string;
 	description?: string;
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
 }
 

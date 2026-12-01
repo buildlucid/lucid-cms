@@ -4,7 +4,7 @@ import {
 	TbOutlineCircleCheck,
 	TbOutlineLetterT,
 } from "solid-icons/tb";
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import JobScheduleTableRow from "@/components/JobScheduleTableRow/JobScheduleTableRow";
 import Pagination from "@/components/Pagination/Pagination";
@@ -164,7 +164,7 @@ export const JobSchedulesList: Component = () => {
 							variant="contained"
 							class="border-y-0"
 						>
-							<Index each={schedules.data?.data ?? []}>
+							<For keyed={false} each={schedules.data?.data ?? []}>
 								{(schedule, index) => (
 									<JobScheduleTableRow
 										index={index}
@@ -176,7 +176,7 @@ export const JobSchedulesList: Component = () => {
 										}
 									/>
 								)}
-							</Index>
+							</For>
 						</Table.Root>
 					</QueryBoundary>
 					<Pagination

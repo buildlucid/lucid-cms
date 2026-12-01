@@ -339,7 +339,7 @@ export const AiUsageChart: Component = () => {
 							class="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-input py-2 pl-3 pr-8 text-left text-sm transition-colors focus-field"
 							onClick={() => setUserPickerOpen(true)}
 							aria-haspopup="dialog"
-							aria-expanded={userPickerOpen()}
+							aria-expanded={userPickerOpen() ? "true" : "false"}
 						>
 							<Show when={user()}>
 								{(selected) => (

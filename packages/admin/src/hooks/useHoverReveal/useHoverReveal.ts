@@ -49,8 +49,8 @@ export const useHoverReveal = (options: {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!enabled()) conceal();
+	createEffect(enabled, (on) => {
+		if (!on) conceal();
 	});
 	onCleanup(() => clearTimeout(timer));
 

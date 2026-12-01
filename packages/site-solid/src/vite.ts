@@ -1,5 +1,5 @@
 import { defineUiVite } from "@lucidcms/site/ui";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 
-/** vite-plugin-solid, compiling components for hydration on the server and in the browser. */
-export default defineUiVite((files) => [solidPlugin({ ssr: true, ...files })]);
+/** Compiles Solid components for server rendering and client hydration. */
+export default defineUiVite((files) => solidPlugin({ ssr: true, ...files }));

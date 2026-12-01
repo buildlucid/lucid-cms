@@ -41,7 +41,7 @@ const ResetPasswordForm: Component<ResetPasswordFormProps> = (props) => {
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
-					resetPassword.action.mutateAsync({
+					resetPassword.action.mutate({
 						token: props.token,
 						password: password(),
 						passwordConfirmation: passwordConfirmation(),

@@ -118,7 +118,7 @@ const OAuthConnectionRow: Component<{
 								<button
 									type="button"
 									class="inline-flex items-center gap-1 rounded-sm text-xs text-body hover:text-title"
-									aria-expanded={detailsOpen()}
+									aria-expanded={detailsOpen() ? "true" : "false"}
 									onClick={() => setDetailsOpen(!detailsOpen())}
 								>
 									<TbOutlineShieldHalf class="size-2.5" />
@@ -129,8 +129,10 @@ const OAuthConnectionRow: Component<{
 										{ count: permissionCount() },
 									)}
 									<TbOutlineChevronDown
-										class="size-2 transition-transform"
-										classList={{ "rotate-180": detailsOpen() }}
+										class={[
+											"size-2 transition-transform",
+											{ "rotate-180": detailsOpen() },
+										]}
 									/>
 								</button>
 								<span class="inline-flex items-center gap-1">

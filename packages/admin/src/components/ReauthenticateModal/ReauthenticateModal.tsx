@@ -4,8 +4,8 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	flush,
 	Match,
-	on,
 	Show,
 	Switch,
 } from "solid-js";
@@ -127,21 +127,17 @@ const ReauthenticateModal: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(
-		on(reauthenticationStore.isOpen, (open) => {
-			if (!open) return;
-			reauthenticate.reset();
-			setChosenMethod(undefined);
-			setCodeMethod("code");
-			setPassword("");
-			setCode("");
-		}),
-	);
-	createEffect(
-		on(reauthenticate.errors, (errors) => {
-			if (errors) setCode("");
-		}),
-	);
+	createEffect(reauthenticationStore.isOpen, (open) => {
+		if (!open) return;
+		reauthenticate.reset();
+		setChosenMethod(undefined);
+		setCodeMethod("code");
+		setPassword("");
+		setCode("");
+	});
+	createEffect(reauthenticate.errors, (errors) => {
+		if (errors) setCode("");
+	});
 
 	// ----------------------------------------
 	// Render
@@ -205,6 +201,8 @@ const ReauthenticateModal: Component = () => {
 										value={code()}
 										onChange={(next) => {
 											setCode(next);
+											//* Flush the code update before validation.
+											flush();
 											if (codeMethod() === "code") submit();
 										}}
 										errors={reauthenticate.errors}

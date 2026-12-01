@@ -1,7 +1,8 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineCheck } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import { menuItemClasses } from "@/components/Menu/itemClasses";
 
 export interface MenuCheckboxItemProps {
@@ -13,9 +14,9 @@ export interface MenuCheckboxItemProps {
 	/** Text used for typeahead when the children are not plain text. */
 	textValue?: string;
 	/** Shown at the start like other items' icons, which moves the checkbox to the end. */
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** A menu item with a checkbox. */

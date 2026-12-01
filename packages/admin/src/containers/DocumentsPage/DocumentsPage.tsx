@@ -6,7 +6,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import Alert from "@/components/Alert/Alert";
@@ -230,70 +229,74 @@ const DocumentsPage: Component = () => {
 	//* reset order mode and the filter section when switching collections -
 	//* closing the section also clears its uncommitted draft rows
 	createEffect(
-		on(
-			collectionKey,
-			() => {
-				setOrderMode(false);
-				setFilterPanelOpen(false);
-			},
-			{ defer: true },
-		),
+		collectionKey,
+		() => {
+			setOrderMode(false);
+			setFilterPanelOpen(false);
+		},
+		{ defer: true },
 	);
-	createEffect(() => {
-		if (!collectionData()) return;
-		if (
-			contentLocaleStore.get.contentLocale ===
-			documentLocalization.contentLocale()
-		) {
-			return;
-		}
-		contentLocaleStore.get.setContentLocale(
-			documentLocalization.contentLocale(),
-		);
-	});
-	createEffect(() => {
-		const activeCollection = collectionData();
-		if (collectionIsSuccess() && activeCollection) {
-			if (activeCollection.mode === "single") {
-				navigate(
-					activeCollection.documentId
-						? getDocumentRoute("edit", {
-								collectionKey: activeCollection.key,
-								documentId: activeCollection.documentId,
-							})
-						: getDocumentRoute("create", {
-								collectionKey: activeCollection.key,
-							}),
-					{
-						replace: true,
-					},
-				);
+	createEffect(
+		() => {
+			if (!collectionData()) return null;
+			const locale = documentLocalization.contentLocale();
+			return contentLocaleStore.get.contentLocale === locale
+				? null
+				: { locale };
+		},
+		(change) => {
+			if (change) contentLocaleStore.get.setContentLocale(change.locale);
+		},
+	);
+	createEffect(
+		() => {
+			const activeCollection = collectionData();
+			if (!collectionIsSuccess() || activeCollection?.mode !== "single") {
+				return undefined;
 			}
-		}
-	});
-	createEffect(() => {
-		const activeCollectionKey = collectionKey();
-		const activeCollection = collectionData();
-		if (!collectionIsSuccess() || !activeCollection || !activeCollectionKey) {
-			return;
-		}
+			return activeCollection.documentId
+				? getDocumentRoute("edit", {
+						collectionKey: activeCollection.key,
+						documentId: activeCollection.documentId,
+					})
+				: getDocumentRoute("create", {
+						collectionKey: activeCollection.key,
+					});
+		},
+		(route) => {
+			if (route) navigate(route, { replace: true });
+		},
+	);
+	createEffect(
+		() => {
+			const activeCollectionKey = collectionKey();
+			const activeCollection = collectionData();
+			if (!collectionIsSuccess() || !activeCollection || !activeCollectionKey) {
+				return undefined;
+			}
 
-		const filterFields = getFilterFields();
-		const nextFilterSchemaKey = JSON.stringify({
-			collectionKey: activeCollectionKey,
-			fields: filterFields.map((field) => ({
-				key: field.key,
-				type: field.type,
-			})),
-			workflow: activeCollection.publishing.workflow !== undefined,
-		});
-		if (filterSchemaKey === nextFilterSchemaKey) return;
-		filterSchemaKey = nextFilterSchemaKey;
+			const filterFields = getFilterFields();
+			return {
+				filterFields,
+				key: JSON.stringify({
+					collectionKey: activeCollectionKey,
+					fields: filterFields.map((field) => ({
+						key: field.key,
+						type: field.type,
+					})),
+					workflow: activeCollection.publishing.workflow !== undefined,
+				}),
+			};
+		},
+		(next) => {
+			if (!next || filterSchemaKey === next.key) return;
+			filterSchemaKey = next.key;
 
-		searchParams.setSchema({
-			filters: buildDocumentFilterSchema(filterFields),
-		});
-	});
+			searchParams.setSchema({
+				filters: buildDocumentFilterSchema(next.filterFields),
+			});
+		},
+	);
 
 	// ----------------------------------
 	// Memos
@@ -433,7 +436,7 @@ const DocumentsPage: Component = () => {
 							shape={orderMode() ? "standard" : "square"}
 							type="button"
 							class="gap-2"
-							aria-pressed={orderMode()}
+							aria-pressed={orderMode() ? "true" : "false"}
 							aria-label={
 								orderMode() ? undefined : T()("documents.order.mode.action")
 							}

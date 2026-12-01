@@ -6,7 +6,6 @@ import {
 	createMemo,
 	createSignal,
 	Show,
-	untrack,
 } from "solid-js";
 import AiDraftReviewPill from "@/components/AiDraftReviewPill/AiDraftReviewPill";
 import AiIconButton from "@/components/AiIconButton/AiIconButton";
@@ -64,18 +63,20 @@ const RenameAgentConversationModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const id = props.state.open ? props.conversation()?.id : undefined;
-		if (id === openedId) return;
-		openedId = id;
-		openingId += 1;
-		setOriginalTitle(undefined);
-		if (id) setTitle(untrack(() => props.conversation()?.title ?? ""));
-		else {
-			update.reset();
-			generate.reset();
-		}
-	});
+	createEffect(
+		() => (props.state.open ? props.conversation()?.id : undefined),
+		(id) => {
+			if (id === openedId) return;
+			openedId = id;
+			openingId += 1;
+			setOriginalTitle(undefined);
+			if (id) setTitle(props.conversation()?.title ?? "");
+			else {
+				update.reset();
+				generate.reset();
+			}
+		},
+	);
 
 	// ----------------------------------------
 	// Render

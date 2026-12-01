@@ -1,5 +1,5 @@
 import type { Locale } from "@types";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 type ContentLangStoreT = {
 	contentLocale: string | undefined;
@@ -24,7 +24,9 @@ const [get, set] = createStore<ContentLangStoreT>({
 
 	syncContentLocale(locales: Locale[]) {
 		if (locales.length === 0) {
-			set("contentLocale", undefined);
+			set((state) => {
+				state.contentLocale = undefined;
+			});
 			return;
 		}
 
@@ -32,19 +34,23 @@ const [get, set] = createStore<ContentLangStoreT>({
 		if (contentLocal) {
 			const localeExists = locales.find((l) => l.code === contentLocal);
 			if (localeExists !== undefined) {
-				set("contentLocale", contentLocal);
+				set((state) => {
+					state.contentLocale = contentLocal;
+				});
 				return;
 			}
 		}
-		set(
-			"contentLocale",
-			locales.find((locale) => locale.isDefault)?.code ?? locales[0]?.code,
-		);
+		set((state) => {
+			state.contentLocale =
+				locales.find((locale) => locale.isDefault)?.code ?? locales[0]?.code;
+		});
 	},
 	setContentLocale(contentLocale?: string | null) {
 		if (contentLocale == null) localStorage.removeItem(CONTENT_LOCALE_KEY);
 		else localStorage.setItem(CONTENT_LOCALE_KEY, String(contentLocale));
-		set("contentLocale", contentLocale ?? undefined);
+		set((state) => {
+			state.contentLocale = contentLocale ?? undefined;
+		});
 	},
 });
 

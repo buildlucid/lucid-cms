@@ -10,8 +10,7 @@ import type {
 	InternalDocumentBrick,
 	InternalDocumentField,
 } from "@types";
-import { type Accessor, createMemo, onCleanup, onMount } from "solid-js";
-import { unwrap } from "solid-js/store";
+import { type Accessor, createMemo, onSettled, snapshot } from "solid-js";
 import {
 	type BuilderFocus,
 	useAgentSession,
@@ -75,7 +74,7 @@ const toInternalContent = (content: AgentBuilderContent) => ({
 /** The builder's content in the shape the admin saves. */
 const currentContent = (): AgentBuilderContent =>
 	structuredClone(
-		unwrap({
+		snapshot({
 			fields: brickHelpers.getCollectionPseudoBrickFields(),
 			bricks: brickHelpers.getUpsertBricks(),
 		}),
@@ -207,8 +206,8 @@ export const useBuilderTools = (props: {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
-		const unregister = session.screen.register({
+	onSettled(() =>
+		session.screen.register({
 			screen,
 			answer: async (call, runId) => {
 				switch (call.action) {
@@ -229,7 +228,6 @@ export const useBuilderTools = (props: {
 				}
 			},
 			focus,
-		});
-		onCleanup(unregister);
-	});
+		}),
+	);
 };

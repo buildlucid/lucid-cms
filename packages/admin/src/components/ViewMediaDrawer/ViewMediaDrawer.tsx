@@ -163,11 +163,12 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 
 	// ---------------------------------
 	// Effects
-	createEffect(() => {
-		if (!visibleTabs().includes(activeTab())) {
-			setActiveTab("details");
-		}
-	});
+	createEffect(
+		() => visibleTabs().includes(activeTab()),
+		(visible) => {
+			if (!visible) setActiveTab("details");
+		},
+	);
 
 	// ---------------------------------
 	// Render

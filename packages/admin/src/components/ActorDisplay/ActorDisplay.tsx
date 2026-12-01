@@ -1,4 +1,4 @@
-import { HoverCard } from "@kobalte/core";
+import { HoverCard } from "@kobalte/core/hover-card";
 import type { AgentActor } from "@types";
 import classNames from "classnames";
 import { TbOutlineExternalLink, TbOutlineRobot } from "solid-icons/tb";
@@ -67,7 +67,7 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 			}
 		>
 			{(agent) => (
-				<HoverCard.Root openDelay={300} closeDelay={150} gutter={6}>
+				<HoverCard openDelay={300} closeDelay={150} gutter={6}>
 					<HoverCard.Trigger
 						as="span"
 						data-actor-display
@@ -114,7 +114,7 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 							</div>
 						</HoverCard.Content>
 					</HoverCard.Portal>
-				</HoverCard.Root>
+				</HoverCard>
 			)}
 		</Show>
 	);

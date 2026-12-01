@@ -1,7 +1,7 @@
-import { Navigate } from "@solidjs/router";
 import { type Component, Show } from "solid-js";
 import AgentHome from "@/components/AgentHome/AgentHome";
 import PageLayout from "@/components/PageLayout/PageLayout";
+import Redirect from "@/components/Redirect/Redirect";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import T from "@/translations";
 import { getAgentAccess } from "@/utils/agent-access";
@@ -18,7 +18,7 @@ const AgentPage: Component = () => {
 			<PageLayout.Body padding="md" class="blur-background">
 				<Show
 					when={getAgentAccess().chat.length > 0}
-					fallback={<Navigate href="/admin/agent/routines" />}
+					fallback={<Redirect href="/admin/agent/routines" />}
 				>
 					<AgentHome />
 				</Show>

@@ -81,15 +81,18 @@ const UsersPage: Component = () => {
 			label: role.name,
 		})),
 	);
-	createEffect(() => {
-		if (!showingDeleted()) searchParams.clearFilter("deletedBy");
-		if (
-			!userStore.get.user?.superAdmin &&
-			searchParams.getFilter("superAdmin") !== undefined
-		) {
-			searchParams.clearFilter("superAdmin");
-		}
-	});
+	createEffect(
+		() =>
+			[
+				!showingDeleted(),
+				!userStore.get.user?.superAdmin &&
+					searchParams.getFilter("superAdmin") !== undefined,
+			] as const,
+		([clearDeleted, clearSuperAdmin]) => {
+			if (clearDeleted) searchParams.clearFilter("deletedBy");
+			if (clearSuperAdmin) searchParams.clearFilter("superAdmin");
+		},
+	);
 
 	// ----------------------------------
 	// Memos

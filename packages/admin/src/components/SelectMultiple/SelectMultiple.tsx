@@ -1,4 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import {
@@ -8,14 +9,13 @@ import {
 } from "solid-icons/tb";
 import {
 	createEffect,
+	createMemo,
 	createSignal,
 	For,
-	type JSX,
-	type JSXElement,
 	Match,
+	omit,
 	Show,
 	Switch,
-	splitProps,
 } from "solid-js";
 import Field from "@/components/Field/Field";
 import Menu from "@/components/Menu/Menu";
@@ -51,15 +51,15 @@ export interface SelectMultipleProps<
 	search?: SelectSearch;
 	/** Shows selected options as chips, or as a list of rows. @default "default" */
 	variant?: SelectMultipleVariant;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-select-multiple-trigger]` for the trigger. */
 	class?: string;
 	renderValue?: (_props: {
 		value: Option;
 		removeValue: () => void;
-	}) => JSXElement;
-	renderOption?: (_props: { option: Option; selected: boolean }) => JSXElement;
+	}) => JSX.Element;
+	renderOption?: (_props: { option: Option; selected: boolean }) => JSX.Element;
 }
 
 /**
@@ -90,7 +90,8 @@ function SelectMultiple<
 >(props: SelectMultipleProps<Option>) {
 	// ----------------------------------------
 	// State & Hooks
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"values",
@@ -109,8 +110,11 @@ function SelectMultiple<
 		"class",
 		"renderValue",
 		"renderOption",
-	]);
+	);
 	const [open, setOpen] = createSignal(false);
+	//* typed text, so re-rendering the input doesn't put back the value from before the debounce
+	const searchValue = createMemo(() => props.search?.value ?? "");
+	const [searchDraft, setSearchDraft] = createSignal(searchValue);
 	const stacked = () => props.variant === "list";
 
 	// ----------------------------------------
@@ -146,11 +150,14 @@ function SelectMultiple<
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.disabled) {
-			setOpen(false);
-		}
-	});
+	createEffect(
+		() => props.disabled,
+		(disabled) => {
+			if (disabled) {
+				setOpen(false);
+			}
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -228,7 +235,7 @@ function SelectMultiple<
 													>
 														<span
 															role="button"
-															tabIndex={0}
+															tabindex={0}
 															data-select-multiple-remove
 															aria-label={`${T()("common.remove")} ${value.label}`}
 															class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-current hover:bg-danger hover:text-danger-foreground focus-ring"
@@ -285,10 +292,11 @@ function SelectMultiple<
 										type="text"
 										class="bg-input px-2 rounded-md w-full border border-border text-sm text-subtitle font-medium h-9 focus-field"
 										placeholder={search().placeholder || T()("common.search")}
-										value={search().value}
-										onInput={(event) =>
-											setSearchQuery(event.currentTarget.value)
-										}
+										value={searchDraft()}
+										onInput={(event) => {
+											setSearchDraft(event.currentTarget.value);
+											setSearchQuery(event.currentTarget.value);
+										}}
 									/>
 									<Show when={search().loading}>
 										<div class="absolute right-2 top-0 bottom-0 flex items-center">

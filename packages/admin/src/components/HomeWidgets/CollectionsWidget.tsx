@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { Collection } from "@types";
 import { TbOutlineChevronDown, TbOutlinePlus } from "solid-icons/tb";
 import {
@@ -7,7 +6,7 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	Index,
+	Repeat,
 	Show,
 } from "solid-js";
 import { getCollectionNavigationHref } from "@/components/CollectionNavLink/CollectionNavLink";
@@ -59,11 +58,12 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (collections.isSuccess) {
-			homeMemory.rememberRows(widgetKey, readable().length);
-		}
-	});
+	createEffect(
+		() => (collections.isSuccess ? readable().length : undefined),
+		(count) => {
+			if (count !== undefined) homeMemory.rememberRows(widgetKey, count);
+		},
+	);
 
 	// ----------------------------------------
 	// Functions
@@ -79,18 +79,14 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 		<HomeCard title={T()("home.widget.collections.label")} padding="md">
 			<ul class="grid grid-cols-1 gap-2 @sm:grid-cols-2 @3xl:grid-cols-3">
 				<Show when={collections.isLoading}>
-					<Index
-						each={Array.from({
-							length: Math.min(loadingCount, collapsedCount),
-						})}
-					>
+					<Repeat count={Math.min(loadingCount, collapsedCount)}>
 						{() => <li class="skeleton h-10" aria-hidden="true" />}
-					</Index>
+					</Repeat>
 				</Show>
 				<For each={visible()}>
 					{(collection) => (
 						<li class="flex h-10 items-center rounded-md border border-border bg-input transition-colors hover:bg-card-hover">
-							<A
+							<a
 								href={getCollectionNavigationHref(collection)}
 								title={
 									helpers.getLocaleValue({
@@ -102,9 +98,9 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 								<span class="truncate text-sm font-medium text-title">
 									{label(collection, "plural")}
 								</span>
-							</A>
+							</a>
 							<Show when={creatable().has(collection.key)}>
-								<A
+								<a
 									href={getDocumentRoute("create", {
 										collectionKey: collection.key,
 									})}
@@ -117,7 +113,7 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 									class="me-1.5 flex size-7 shrink-0 items-center justify-center rounded-md text-icon transition-colors hover:bg-background-hover hover:text-title focus-ring"
 								>
 									<TbOutlinePlus size={12} />
-								</A>
+								</a>
 							</Show>
 						</li>
 					)}
@@ -129,7 +125,7 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 			<Show when={readable().length > collapsedCount}>
 				<button
 					type="button"
-					aria-expanded={expanded()}
+					aria-expanded={expanded() ? "true" : "false"}
 					onClick={() => setExpanded((open) => !open)}
 					class="-mx-1 mt-3 flex items-center gap-1.5 self-start rounded-md px-1 py-1 text-xs text-muted transition-colors hover:text-body focus-ring"
 				>
@@ -140,8 +136,7 @@ const CollectionsWidget: Component<{ size: HomeWidgetSize }> = () => {
 							})}
 					<TbOutlineChevronDown
 						size={9}
-						class="transition-transform"
-						classList={{ "rotate-180": expanded() }}
+						class={["transition-transform", { "rotate-180": expanded() }]}
 					/>
 				</button>
 			</Show>

@@ -1,8 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 interface IconContainerProps {
-	children: JSXElement;
+	children: JSX.Element;
 	class?: string;
 	size?: "small" | "medium" | "large";
 	theme?: "default" | "primary" | "danger";

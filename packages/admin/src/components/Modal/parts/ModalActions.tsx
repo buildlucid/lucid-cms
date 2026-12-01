@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export interface ModalActionsProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** Groups the footer's buttons, aligned to the end. */

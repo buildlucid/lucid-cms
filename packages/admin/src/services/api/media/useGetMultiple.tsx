@@ -1,6 +1,7 @@
-import { keepPreviousData, useQuery } from "@tanstack/solid-query";
+import { keepPreviousData } from "@tanstack/solid-query";
 import type { Media, MediaOwnership, MediaStatus, ResponseBody } from "@types";
 import { type Accessor, createMemo } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";

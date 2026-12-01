@@ -4,8 +4,8 @@ import {
 	createContext,
 	createEffect,
 	createMemo,
-	on,
 	type ParentComponent,
+	untrack,
 	useContext,
 } from "solid-js";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -36,11 +36,20 @@ export const resolveCollectionContentLocales = (
 	return defaultLocale ? [{ ...defaultLocale, isDefault: true }] : [];
 };
 
+/** A document's content locales. Plain accessors, so an override or the fallback outside an editor can stand in for them. */
+type DocumentLocalization = {
+	locales: Accessor<Locale[]>;
+	localeCodes: Accessor<string[]>;
+	defaultLocale: Accessor<string | null>;
+	contentLocale: Accessor<string | null>;
+	editableLocales: Accessor<string[] | null>;
+};
+
 export const createDocumentLocalization = (
 	collection: Accessor<Collection | undefined>,
 	/** The locales a locale-limited request's proposal can change. Null when every locale can. Other locales can still be viewed. */
 	editableLocales: Accessor<string[] | null> = () => null,
-) => {
+): DocumentLocalization => {
 	const locales = createMemo(() =>
 		resolveCollectionContentLocales(
 			contentLocaleStore.get.locales,
@@ -68,50 +77,59 @@ export const createDocumentLocalization = (
 	};
 };
 
-type DocumentLocalizationContextValue = ReturnType<
-	typeof createDocumentLocalization
->;
-
-const DocumentLocalizationContext =
-	createContext<DocumentLocalizationContextValue>();
+//* optional, as fields outside a document editor fall back to the admin's content locale
+const DocumentLocalizationContext = createContext<DocumentLocalization | null>(
+	null,
+);
 
 export const DocumentLocalizationProvider: ParentComponent<{
 	collection: Accessor<Collection | undefined>;
 	editableLocales?: Accessor<string[] | null>;
 }> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
 	const localization = createDocumentLocalization(
-		props.collection,
-		props.editableLocales,
+		() => props.collection(),
+		() => props.editableLocales?.() ?? null,
 	);
 
-	createEffect(() => {
-		if (!props.collection()) return;
-		const activeLocale = contentLocaleStore.get.contentLocale;
-		if (activeLocale === localization.contentLocale()) return;
-		contentLocaleStore.get.setContentLocale(localization.contentLocale());
-	});
+	// ----------------------------------------
+	// Effects
+	createEffect(
+		() => ({
+			loaded: props.collection() !== undefined,
+			active: contentLocaleStore.get.contentLocale,
+			next: localization.contentLocale(),
+		}),
+		({ loaded, active, next }) => {
+			if (!loaded || active === next) return;
+			untrack(() => contentLocaleStore.get.setContentLocale(next));
+		},
+	);
 	//* a locale-limited proposal opens in a locale it changes, once, so other locales can still be viewed
 	createEffect(
-		on(
-			() => localization.editableLocales()?.join(",") ?? null,
-			() => {
-				const editable = localization.editableLocales();
-				const first = editable?.[0];
-				if (
-					!first ||
-					editable.includes(contentLocaleStore.get.contentLocale ?? "")
-				) {
-					return;
-				}
-				contentLocaleStore.get.setContentLocale(first);
-			},
-		),
+		() => localization.editableLocales()?.join(",") ?? null,
+		() => {
+			const editable = untrack(localization.editableLocales);
+			const first = editable?.[0];
+			if (
+				!first ||
+				editable.includes(
+					untrack(() => contentLocaleStore.get.contentLocale) ?? "",
+				)
+			) {
+				return;
+			}
+			untrack(() => contentLocaleStore.get.setContentLocale(first));
+		},
 	);
 
+	// ----------------------------------------
+	// Render
 	return (
-		<DocumentLocalizationContext.Provider value={localization}>
+		<DocumentLocalizationContext value={localization}>
 			{props.children}
-		</DocumentLocalizationContext.Provider>
+		</DocumentLocalizationContext>
 	);
 };
 
@@ -123,10 +141,14 @@ export const DocumentLocalizationProvider: ParentComponent<{
 export const DocumentLocaleOverride: ParentComponent<{
 	locale: Accessor<string | undefined>;
 }> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
 	const parent = useDocumentLocalization();
 
+	// ----------------------------------------
+	// Render
 	return (
-		<DocumentLocalizationContext.Provider
+		<DocumentLocalizationContext
 			value={{
 				...parent,
 				contentLocale: () => props.locale() ?? parent.contentLocale(),
@@ -134,11 +156,11 @@ export const DocumentLocaleOverride: ParentComponent<{
 			}}
 		>
 			{props.children}
-		</DocumentLocalizationContext.Provider>
+		</DocumentLocalizationContext>
 	);
 };
 
-export const useDocumentLocalization = () => {
+export const useDocumentLocalization = (): DocumentLocalization => {
 	const context = useContext(DocumentLocalizationContext);
 	if (context) return context;
 

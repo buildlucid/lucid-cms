@@ -1,6 +1,6 @@
 import { aiFeatureAccess } from "@ai-feature-access";
 import type { ConnectionStatus, Settings } from "@types";
-import { createStore, reconcile } from "solid-js/store";
+import { createStore } from "solid-js";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 
 type AiSettings = NonNullable<Settings["ai"]>;
@@ -42,10 +42,12 @@ const [get, set] = createStore<SiteStoreT>({
 	siteUrls: {},
 	ai: defaultAiSettings(),
 	reset() {
-		set("connection", null);
-		set("siteUrl", null);
-		set("siteUrls", reconcile({}));
-		set("ai", defaultAiSettings());
+		set((state) => {
+			state.connection = null;
+			state.siteUrl = null;
+			state.siteUrls = {};
+			state.ai = defaultAiSettings();
+		});
 	},
 	getSiteUrl(locale) {
 		return (locale ? this.siteUrls[locale] : undefined) ?? this.siteUrl;
@@ -80,15 +82,20 @@ const siteStore = {
 	get,
 	set,
 	setConnection(connection: ConnectionStatus | null) {
-		set("connection", connection);
+		set((state) => {
+			state.connection = connection;
+		});
 	},
 	setSite(site: Settings["site"] | undefined) {
-		set("siteUrl", site?.url ?? null);
-		//* reconciled, as setting an object merges it and would keep locales the response no longer has
-		set("siteUrls", reconcile(site?.locales ?? {}));
+		set((state) => {
+			state.siteUrl = site?.url ?? null;
+			state.siteUrls = site?.locales ?? {};
+		});
 	},
 	setAi(ai: Settings["ai"] | undefined) {
-		set("ai", ai ?? defaultAiSettings());
+		set((state) => {
+			state.ai = ai ?? defaultAiSettings();
+		});
 	},
 };
 

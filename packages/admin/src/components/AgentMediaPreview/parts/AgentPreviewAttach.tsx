@@ -39,7 +39,7 @@ const AgentPreviewAttach: Component<{
 					},
 					props.class,
 				)}
-				aria-pressed={attached()}
+				aria-pressed={attached() ? "true" : "false"}
 				aria-label={T()(
 					attached() ? "agent.preview.detach" : "agent.preview.attach",
 					{ name: mediaLabel(props.media) },

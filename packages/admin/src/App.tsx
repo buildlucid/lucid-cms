@@ -1,10 +1,10 @@
+import { Toast } from "@kobalte/core/toast";
 import {
 	QueryCache,
 	QueryClient,
 	QueryClientProvider,
 } from "@tanstack/solid-query";
-import { type Component, createEffect, on, onMount } from "solid-js";
-import { Toaster } from "solid-toast";
+import { type Component, createEffect, onSettled, untrack } from "solid-js";
 import Router from "@/Router";
 import T, { getLocale, getReady, initAdminTranslations } from "@/translations";
 import spawnToast from "@/utils/spawn-toast";
@@ -60,32 +60,26 @@ const App: Component = () => {
 
 	// ---------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		void initAdminTranslations();
 	});
 
 	createEffect(
-		on(
-			getLocale,
-			() => {
-				if (!getReady()) return;
-				void queryClient.invalidateQueries();
-			},
-			{ defer: true },
-		),
+		getLocale,
+		() => {
+			if (!untrack(getReady)) return;
+			void queryClient.invalidateQueries();
+		},
+		{ defer: true },
 	);
 
 	// ---------------------------------
 	// Render
 	return (
 		<QueryClientProvider client={queryClient}>
-			<Toaster
-				toastOptions={{
-					duration: 5000,
-					position: "bottom-left",
-				}}
-				containerStyle={{ left: "2rem", bottom: "2rem" }}
-			/>
+			<Toast.Region duration={5000} topLayer>
+				<Toast.List class="fixed bottom-8 left-8 z-100 flex flex-col gap-2 outline-none" />
+			</Toast.Region>
 			<Router />
 		</QueryClientProvider>
 	);

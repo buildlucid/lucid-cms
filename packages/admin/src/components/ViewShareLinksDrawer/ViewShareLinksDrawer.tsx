@@ -11,7 +11,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -295,7 +295,7 @@ const ViewShareLinksPanelContent: Component<{
 						padding="sm"
 						variant="secondary"
 					>
-						<Index each={shareLinks.data?.data || []}>
+						<For keyed={false} each={shareLinks.data?.data || []}>
 							{(link, i) => (
 								<ShareLinkTableRow
 									index={i}
@@ -307,7 +307,7 @@ const ViewShareLinksPanelContent: Component<{
 									}}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

@@ -1,5 +1,4 @@
 import type { AgentSubagentWidgetData } from "@lucidcms/types";
-import { A } from "@solidjs/router";
 import type { AgentMessagePart, AgentSubagent, AgentWidgetPart } from "@types";
 import { TbOutlineSubtask } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
@@ -93,7 +92,7 @@ const SubagentRow: Component<{
 	// Render
 	return (
 		<li>
-			<A
+			<a
 				href={`/admin/agent/chats/${props.conversationId}`}
 				class="flex min-w-0 items-center gap-2.5 rounded-md p-1.5 text-start transition-colors hover:bg-card-hover focus-ring"
 			>
@@ -134,7 +133,7 @@ const SubagentRow: Component<{
 						/>
 					)}
 				</Show>
-			</A>
+			</a>
 		</li>
 	);
 };

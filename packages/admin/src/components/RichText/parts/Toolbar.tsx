@@ -1,12 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import type { Editor } from "@tiptap/core";
 import classNames from "classnames";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
 import { createEditorTransaction } from "solid-tiptap";
 import T from "@/translations";
 import { hasRichTextInsertControls } from "../helpers";
@@ -26,7 +21,7 @@ const Toolbar: Component<{
 	fullscreen: boolean;
 	onFullscreenChange: (fullscreen: boolean) => void;
 	/** Rendered at the end of the toolbar row, after the built in controls. */
-	end?: JSXElement;
+	end?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks

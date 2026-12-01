@@ -66,16 +66,19 @@ const CreateMediaFolderModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) {
-			setSelectedParentId(resolveParentFolderId());
-		}
-		if (!props.state.open) {
+	createEffect(
+		() =>
+			props.state.open ? { parentId: resolveParentFolderId() } : undefined,
+		(opened) => {
+			if (opened) {
+				setSelectedParentId(opened.parentId);
+				return;
+			}
 			createFolder.reset();
 			setTitle("");
 			setSelectedParentId(undefined);
-		}
-	});
+		},
+	);
 
 	// -----------------------------
 	// Render

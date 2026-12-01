@@ -1,10 +1,10 @@
 import { useLocation, useNavigate } from "@solidjs/router";
-import { createDraggable, createDroppable } from "@thisbeyond/solid-dnd";
 import type { MediaFolder } from "@types";
 import classNames from "classnames";
-import { type Accessor, type Component, createMemo, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import Checkbox from "@/components/Checkbox/Checkbox";
+import type { MediaDrag } from "@/components/MediaList/MediaList";
 import { Permissions } from "@/constants/permissions";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import type useRowTarget from "@/hooks/useRowTarget/useRowTarget";
@@ -27,15 +27,9 @@ export const MediaFolderCardLoading: Component = () => {
 
 export const MediaFolderCard: Component<{
 	folder: MediaFolder;
-	isDragging: Accessor<boolean>;
+	dragDrop: MediaDrag;
 	rowTarget: ReturnType<typeof useRowTarget<"deleteFolder" | "updateFolder">>;
 }> = (props) => {
-	// ----------------------------------
-	// Hooks
-	// oxlint-disable-next-line no-unused-vars -- it is being used
-	const draggable = createDraggable(`folder:${props.folder.id}`);
-	const droppable = createDroppable(`folder:${props.folder.id}`);
-
 	// ----------------------------------
 	// State & Hooks
 	const location = useLocation();
@@ -57,7 +51,6 @@ export const MediaFolderCard: Component<{
 	// ----------------------------------
 	// Handlers
 	const navigateToFolder = (event?: MouseEvent) => {
-		if (props.isDragging()) return;
 		//* deleting is the only action for selected folders
 		if (event?.shiftKey && hasDeletePermission()) {
 			if (isSelected()) {
@@ -76,13 +69,14 @@ export const MediaFolderCard: Component<{
 	// Render
 	return (
 		<li
-			// @ts-expect-error
-			use:droppable
-			use:draggable
+			ref={[
+				props.dragDrop.draggable({ type: "folder", id: props.folder.id }),
+				props.dragDrop.droppable(props.folder.id),
+			]}
 			class={classNames(
 				"group flex items-start gap-3 rounded-md cursor-pointer border border-border p-3 bg-card hover:bg-background-hover relative transition-colors",
 				{
-					"bg-card-hover": droppable.isActiveDroppable,
+					"bg-card-hover": props.dragDrop.isOver(props.folder.id),
 				},
 			)}
 			onClick={navigateToFolder}

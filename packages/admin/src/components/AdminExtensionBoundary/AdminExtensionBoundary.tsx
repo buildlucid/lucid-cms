@@ -1,10 +1,10 @@
 import classNames from "classnames";
 import {
-	ErrorBoundary,
+	Errored,
 	Match,
 	type ParentComponent,
 	Show,
-	Suspense,
+	Loading,
 	Switch,
 } from "solid-js";
 import ErrorState from "@/components/ErrorState/ErrorState";
@@ -38,9 +38,9 @@ const AdminExtensionBoundary: ParentComponent<{
 	// ----------------------------------
 	// Render
 	return (
-		<ErrorBoundary
+		<Errored
 			fallback={(error) => {
-				console.error(message(), error);
+				console.error(message(), error());
 				return (
 					<Switch>
 						<Match when={indicatorStyle()}>
@@ -82,13 +82,10 @@ const AdminExtensionBoundary: ParentComponent<{
 				);
 			}}
 		>
-			{/* only pages wait behind a boundary, showing the empty frame core pages show while their code
-			loads. Slots render nothing until their code loads, and a boundary would also hide them whenever
-			a query they read loads, so they couldn't show their own placeholder */}
 			<Show when={props.placement === "page"} fallback={props.children}>
-				<Suspense fallback={<PageLayout.Root />}>{props.children}</Suspense>
+				<Loading fallback={<PageLayout.Root />}>{props.children}</Loading>
 			</Show>
-		</ErrorBoundary>
+		</Errored>
 	);
 };
 

@@ -1,27 +1,28 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show, useContext } from "solid-js";
 import {
 	type MenuItemVariant,
 	menuItemClasses,
 } from "@/components/Menu/itemClasses";
-import { useMenuContext } from "@/components/Menu/MenuContext";
+import { MenuContext } from "@/components/Menu/MenuContext";
 import { menuPanelClasses } from "@/components/Menu/panelClasses";
 import { useLayer } from "@/hooks/useLayer/useLayer";
 
 export interface MenuSubProps {
 	label: string;
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	/** Content shown at the end of the trigger, such as the current value. */
-	end?: JSXElement;
+	end?: JSX.Element;
 	variant?: MenuItemVariant;
 	disabled?: boolean;
 	/** Looks disabled but can still be opened. */
 	unavailable?: boolean;
 	/** Applied to the trigger. */
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** A nested menu, opened from an item in the parent menu. */
@@ -29,7 +30,7 @@ const MenuSub: Component<MenuSubProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const layer = useLayer();
-	const menu = useMenuContext();
+	const menu = useContext(MenuContext);
 
 	// ----------------------------------------
 	// Render

@@ -1,14 +1,7 @@
+import { Dynamic } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineDots, TbOutlineDotsVertical } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	Index,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
 import ActionIcon, {
 	type ActionIconName,
 } from "@/components/ActionIcon/ActionIcon";
@@ -199,7 +192,7 @@ const ActionList: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Index each={props.actions}>
+		<For keyed={false} each={props.actions}>
 			{(action) => (
 				<Switch
 					fallback={<ActionItem action={action()} onSelect={props.onSelect} />}
@@ -231,7 +224,7 @@ const ActionList: Component<{
 					</Match>
 				</Switch>
 			)}
-		</Index>
+		</For>
 	);
 };
 

@@ -1,4 +1,4 @@
-import { Image as KImage } from "@kobalte/core";
+import { Image as KImage } from "@kobalte/core/image";
 import classNames from "classnames";
 import type { Component } from "solid-js";
 
@@ -29,7 +29,7 @@ const Image: Component<ImageProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<KImage.Root>
+		<KImage>
 			<KImage.Img
 				data-image
 				class={classNames(
@@ -41,7 +41,7 @@ const Image: Component<ImageProps> = (props) => {
 				loading={props.loading}
 				alt={props.alt}
 				decoding="async"
-				draggable={false}
+				draggable="false"
 				onDragStart={(e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -51,7 +51,7 @@ const Image: Component<ImageProps> = (props) => {
 				data-image-fallback
 				class={classNames("block h-full w-full bg-input", props.class)}
 			/>
-		</KImage.Root>
+		</KImage>
 	);
 };
 

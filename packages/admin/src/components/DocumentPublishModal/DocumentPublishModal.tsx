@@ -143,17 +143,20 @@ const DocumentPublishModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		untrack(() => {
-			setMode(props.action === "compose" ? "request" : "now");
-			setExisting(undefined);
-			setTitle("");
-			setTargets(props.target ? [props.target] : []);
-			create.reset();
-			add.reset();
-		});
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			untrack(() => {
+				setMode(props.action === "compose" ? "request" : "now");
+				setExisting(undefined);
+				setTitle("");
+				setTargets(props.target ? [props.target] : []);
+				create.reset();
+				add.reset();
+			});
+		},
+	);
 
 	// ----------------------------------------
 	// Functions

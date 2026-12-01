@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from "node:url";
+import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import solidPlugin from "vite-plugin-solid";
 import { defineConfig } from "vitest/config";
 import { adminClientConfigPlugin } from "./src/build/client-config.js";
 import { adminExtensionsPlugin } from "./src/build/extensions/plugin.js";
@@ -16,7 +16,6 @@ export default defineConfig({
 					/@solidjs/,
 					/@tanstack\/solid-query/,
 					/@kobalte\/core/,
-					/solid-toast/,
 				],
 			},
 		},
@@ -40,7 +39,12 @@ export default defineConfig({
 		solidPlugin(),
 	],
 	resolve: {
-		dedupe: ["solid-js", "@solidjs/router", "@tanstack/solid-query"],
+		dedupe: [
+			"solid-js",
+			"@solidjs/web",
+			"@solidjs/router",
+			"@tanstack/solid-query",
+		],
 		alias: {
 			"@": fileURLToPath(new URL("./src", import.meta.url)),
 			"@types": fileURLToPath(

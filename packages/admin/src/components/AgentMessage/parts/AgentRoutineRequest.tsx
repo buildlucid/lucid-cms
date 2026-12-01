@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type {
 	AgentRoutineEventSubject,
 	AgentRoutineTrigger,
@@ -5,13 +6,7 @@ import type {
 } from "@types";
 import classnames from "classnames";
 import { TbOutlineChevronRight, TbOutlineRepeat } from "solid-icons/tb";
-import {
-	type Component,
-	createSignal,
-	createUniqueId,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createSignal, createUniqueId, Show } from "solid-js";
 import AgentMarkdown from "@/components/AgentMarkdown/AgentMarkdown";
 import AgentReferenceFiles from "@/components/AgentReferenceFiles/AgentReferenceFiles";
 import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
@@ -54,7 +49,7 @@ const AgentRoutineRequest: Component<{
 				<button
 					type="button"
 					class="flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-start focus-ring"
-					aria-expanded={open()}
+					aria-expanded={open() ? "true" : "false"}
 					aria-controls={id}
 					onClick={() => setOpen((value) => !value)}
 				>
@@ -142,7 +137,7 @@ const AgentRoutineRequest: Component<{
 	);
 };
 
-const FadedScroll: Component<{ children: JSXElement }> = (props) => {
+const FadedScroll: Component<{ children: JSX.Element }> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (

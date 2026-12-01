@@ -1,15 +1,14 @@
+import { Portal, type JSX } from "@solidjs/web";
 import type { Editor } from "@tiptap/core";
 import classNames from "classnames";
 import {
 	type Component,
 	createEffect,
 	createSignal,
-	type JSXElement,
-	on,
 	onCleanup,
+	onSettled,
 	Show,
 } from "solid-js";
-import { Portal } from "solid-js/web";
 import { LayerContext, useLayer } from "@/hooks/useLayer/useLayer";
 import { getPillPosition } from "../utils/pill-position";
 
@@ -29,7 +28,7 @@ const SelectionPill: Component<{
 	keepOpen?: boolean;
 	/** Scrolling hides the pill, so its open menus can close too. */
 	onDismiss?: () => void;
-	children: JSXElement;
+	children: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
@@ -104,49 +103,60 @@ const SelectionPill: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
+	onSettled(() => {
 		const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-		const sync = () => setIsDesktop(mediaQuery.matches);
+		const sync = () => {
+			setIsDesktop(mediaQuery.matches);
+		};
 		sync();
 		mediaQuery.addEventListener("change", sync);
-		onCleanup(() => mediaQuery.removeEventListener("change", sync));
-	});
-	createEffect(() => {
-		if (!isDesktop()) {
-			setVisible(false);
-			return;
-		}
-		const editor = props.editor;
-		const dom = editor.view.dom;
-		const onScroll = () => {
-			setVisible(false);
-			props.onDismiss?.();
-		};
-
-		document.addEventListener("selectionchange", scheduleUpdate);
-		window.addEventListener("resize", scheduleUpdate);
-		window.addEventListener("scroll", onScroll, true);
-		dom.addEventListener("mouseup", scheduleUpdate);
-		dom.addEventListener("keyup", scheduleUpdate);
-		dom.addEventListener("focusin", scheduleUpdate);
-		dom.addEventListener("focusout", scheduleUpdate);
-		//* formatting changes the pill's width, so it is centred again
-		editor.on("transaction", scheduleUpdate);
-		scheduleUpdate();
-
-		onCleanup(() => {
-			document.removeEventListener("selectionchange", scheduleUpdate);
-			window.removeEventListener("resize", scheduleUpdate);
-			window.removeEventListener("scroll", onScroll, true);
-			dom.removeEventListener("mouseup", scheduleUpdate);
-			dom.removeEventListener("keyup", scheduleUpdate);
-			dom.removeEventListener("focusin", scheduleUpdate);
-			dom.removeEventListener("focusout", scheduleUpdate);
-			editor.off("transaction", scheduleUpdate);
-		});
+		return () => mediaQuery.removeEventListener("change", sync);
 	});
 	createEffect(
-		on(() => [props.hidden, props.keepOpen], scheduleUpdate, { defer: true }),
+		() => (isDesktop() ? props.editor : undefined),
+		(editor) => {
+			if (!editor) {
+				setVisible(false);
+				return;
+			}
+			const dom = editor.view.dom;
+			const onScroll = () => {
+				setVisible(false);
+				props.onDismiss?.();
+			};
+
+			document.addEventListener("selectionchange", scheduleUpdate);
+			window.addEventListener("resize", scheduleUpdate);
+			window.addEventListener("scroll", onScroll, true);
+			dom.addEventListener("mouseup", scheduleUpdate);
+			dom.addEventListener("keyup", scheduleUpdate);
+			dom.addEventListener("focusin", scheduleUpdate);
+			dom.addEventListener("focusout", scheduleUpdate);
+			//* formatting changes the pill's width, so it is centred again
+			editor.on("transaction", scheduleUpdate);
+			scheduleUpdate();
+
+			return () => {
+				document.removeEventListener("selectionchange", scheduleUpdate);
+				window.removeEventListener("resize", scheduleUpdate);
+				window.removeEventListener("scroll", onScroll, true);
+				dom.removeEventListener("mouseup", scheduleUpdate);
+				dom.removeEventListener("keyup", scheduleUpdate);
+				dom.removeEventListener("focusin", scheduleUpdate);
+				dom.removeEventListener("focusout", scheduleUpdate);
+				editor.off("transaction", scheduleUpdate);
+			};
+		},
+	);
+	createEffect(
+		() => {
+			props.hidden;
+			props.keepOpen;
+		},
+		() => {
+			scheduleUpdate();
+		},
+		{ defer: true },
 	);
 	onCleanup(() => {
 		if (rafId !== undefined) cancelAnimationFrame(rafId);
@@ -174,9 +184,7 @@ const SelectionPill: Component<{
 					}}
 				>
 					{/* its menus, such as the heading picker, open above it */}
-					<LayerContext.Provider value={layer}>
-						{props.children}
-					</LayerContext.Provider>
+					<LayerContext value={layer}>{props.children}</LayerContext>
 				</div>
 			</Portal>
 		</Show>

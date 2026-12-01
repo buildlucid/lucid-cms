@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { type Component, createMemo, Index } from "solid-js";
+import { type Component, createMemo, Repeat } from "solid-js";
 import T from "@/translations";
 
 /**
@@ -43,8 +43,8 @@ const DeployRunProgress: Component<{
 				props.class,
 			)}
 		>
-			<Index each={Array.from({ length: slots() })}>
-				{(_, index) => (
+			<Repeat count={slots()}>
+				{(index) => (
 					<span
 						class={classNames(
 							"min-w-0 flex-1 rounded-full transition-colors duration-500",
@@ -69,7 +69,7 @@ const DeployRunProgress: Component<{
 						}
 					/>
 				)}
-			</Index>
+			</Repeat>
 		</div>
 	);
 };

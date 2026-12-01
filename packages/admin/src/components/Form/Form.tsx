@@ -1,14 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResponse } from "@types";
 import classNames from "classnames";
 import { TbOutlineAlertTriangle } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	type JSXElement,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
+import { type Component, createMemo, Match, Show, Switch } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import ErrorState from "@/components/ErrorState/ErrorState";
@@ -36,8 +30,8 @@ export const Form: Component<{
 		hideSubmitWhenDisabled?: boolean;
 	};
 	onSubmit?: () => void;
-	children: JSXElement;
-	submitRow?: JSXElement;
+	children: JSX.Element;
+	submitRow?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos

@@ -1,4 +1,5 @@
 import { createScheduled, throttle } from "@solid-primitives/scheduled";
+import { Portal } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineCheck, TbOutlineCopy } from "solid-icons/tb";
 import {
@@ -10,7 +11,6 @@ import {
 	Show,
 	untrack,
 } from "solid-js";
-import { Portal } from "solid-js/web";
 import { createCopy } from "@/components/Copy/copyValue";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
@@ -119,8 +119,7 @@ const AgentMarkdown: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		html();
+	createEffect(html, () => {
 		if (!element) return;
 
 		const length = element.textContent?.length ?? 0;

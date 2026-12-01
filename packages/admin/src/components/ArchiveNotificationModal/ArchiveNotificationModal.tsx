@@ -1,4 +1,4 @@
-import { type Accessor, type Component, createEffect, untrack } from "solid-js";
+import { type Accessor, type Component, createEffect } from "solid-js";
 import Modal from "@/components/Modal/Modal";
 import api from "@/services/api";
 import T from "@/translations";
@@ -22,9 +22,12 @@ const ArchiveNotificationModal: Component<ArchiveNotificationModalProps> = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) untrack(update.reset);
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (open) update.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

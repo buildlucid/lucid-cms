@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from "@tanstack/solid-query";
+import { keepPreviousData } from "@tanstack/solid-query";
 import type { OAuthAuthorizationRequest, ResponseBody } from "@types";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 

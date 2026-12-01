@@ -1,7 +1,8 @@
-import { type Component, type JSXElement, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 
 export const SummaryRow: Component<{
-	icon: JSXElement;
+	icon: JSX.Element;
 	label: string;
 	detail?: string;
 }> = (props) => {

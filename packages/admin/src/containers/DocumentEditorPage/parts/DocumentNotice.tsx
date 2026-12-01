@@ -1,10 +1,11 @@
-import { type Component, type JSXElement, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import Alert from "@/components/Alert/Alert";
 
 /** A warning bar across the top of one side of the builder, such as the fields or a comparison, with optional actions. */
 const DocumentNotice: Component<{
-	children: JSXElement;
-	actions?: JSXElement;
+	children: JSX.Element;
+	actions?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render

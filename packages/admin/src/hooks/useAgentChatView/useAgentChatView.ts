@@ -4,8 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
-	onCleanup,
 } from "solid-js";
 import type { AgentComposerHandle } from "@/components/AgentComposer/AgentComposer";
 import type { AgentMediaAttachments } from "@/components/AgentTranscriptRow/AgentTranscriptContext";
@@ -113,18 +111,24 @@ export const useAgentChatView = (props: {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!selectedId()) return;
+	createEffect(selectedId, (selected) => {
+		if (!selected) return;
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape" && !event.defaultPrevented) {
 				setSelectedId(undefined);
 			}
 		};
 		window.addEventListener("keydown", onKeyDown);
-		onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+		};
 	});
 	createEffect(
-		on(props.conversationId, () => setSelectedId(undefined), { defer: true }),
+		() => props.conversationId(),
+		() => {
+			setSelectedId(undefined);
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------

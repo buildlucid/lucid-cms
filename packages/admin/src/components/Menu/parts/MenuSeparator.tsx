@@ -1,4 +1,4 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
 import classNames from "classnames";
 import type { Component } from "solid-js";
 

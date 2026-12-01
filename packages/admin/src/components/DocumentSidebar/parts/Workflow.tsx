@@ -14,6 +14,7 @@ import {
 	createSignal,
 	onCleanup,
 	Show,
+	untrack,
 } from "solid-js";
 import DocumentSidebarSection from "@/components/DocumentSidebarSection/DocumentSidebarSection";
 import Select from "@/components/Select/Select";
@@ -190,12 +191,20 @@ export const Workflow: Component<{
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		workflowKey();
-		pendingWorkflowUpdate = {};
-		debouncedUpdateWorkflow.clear();
-		syncWorkflowState();
-	});
+	//* also re-syncs as refs and assignee options load, which name the assignees
+	createEffect(
+		() => {
+			workflowKey();
+			workflowConfig()?.initial;
+			props.refs();
+			assigneeOptions();
+		},
+		() => {
+			pendingWorkflowUpdate = {};
+			debouncedUpdateWorkflow.clear();
+			untrack(syncWorkflowState);
+		},
+	);
 
 	onCleanup(() => {
 		debouncedUpdateWorkflow.clear();

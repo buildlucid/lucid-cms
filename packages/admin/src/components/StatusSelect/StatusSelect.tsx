@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import { TbOutlineChevronDown } from "solid-icons/tb";
-import { createMemo, For, type JSXElement, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import Menu from "@/components/Menu/Menu";
 import StatusIndicator, {
 	type StatusIndicatorVariant,
@@ -29,7 +30,7 @@ const StatusSelect = <T extends string>(props: {
 	/** Shown on hover, eg. who last changed it. */
 	title?: string;
 	onChange: (value: T) => void;
-}): JSXElement => {
+}): JSX.Element => {
 	// ----------------------------------------
 	// Memos
 	const current = createMemo(() =>

@@ -1,4 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classNames from "classnames";
 import {
@@ -9,14 +10,13 @@ import {
 } from "solid-icons/tb";
 import {
 	createEffect,
+	createMemo,
 	createSignal,
 	For,
-	type JSX,
-	type JSXElement,
 	Match,
+	omit,
 	Show,
 	Switch,
-	splitProps,
 } from "solid-js";
 import Field from "@/components/Field/Field";
 import Kbd from "@/components/Kbd/Kbd";
@@ -70,12 +70,12 @@ export interface SelectProps<Option extends SelectOption = SelectOption>
 	shortcutDisplay?: "full" | "compact";
 	/** Pass `false` to show nothing when no option is selected. */
 	placeholder?: string | false;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-select-trigger]` for the trigger. */
 	class?: string;
-	renderValue?: (_props: { option: Option }) => JSXElement;
-	renderOption?: (_props: { option: Option; selected: boolean }) => JSXElement;
+	renderValue?: (_props: { option: Option }) => JSX.Element;
+	renderOption?: (_props: { option: Option; selected: boolean }) => JSX.Element;
 	/** Called with the option the pointer or keyboard highlights, and with `undefined` when the menu closes. */
 	onHighlight?: (_option: Option | undefined) => void;
 }
@@ -109,8 +109,11 @@ export interface SelectProps<Option extends SelectOption = SelectOption>
 function Select<Option extends SelectOption = SelectOption>(
 	props: SelectProps<Option>,
 ) {
+	// ----------------------------------------
+	// State & Hooks
 	//* the rest is aria-*, which goes on the trigger
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -134,18 +137,30 @@ function Select<Option extends SelectOption = SelectOption>(
 		"renderValue",
 		"renderOption",
 		"onHighlight",
-	]);
+	);
 	const [open, setOpen] = createSignal(false);
 	const [debouncedValue, setDebouncedValue] = createSignal("");
-	const [selectedLabel, setSelectedLabel] = createSignal("");
-	const [selectedOption, setSelectedOption] = createSignal<Option>();
+	//* typed text, so re-rendering the input doesn't put back the value from before the debounce
+	const searchValue = createMemo(() => props.search?.value ?? "");
+	const [searchDraft, setSearchDraft] = createSignal(searchValue);
+
+	// ----------------------------------------
+	// Memos
+	const placeholderText = createMemo(() =>
+		props.placeholder === false
+			? ""
+			: (props.placeholder ?? T()("common.nothing.selected")),
+	);
+	const selectedOption = createMemo(() => {
+		if (props.value === undefined || props.value === "") return undefined;
+		return props.options.find((option) => option.value === props.value);
+	});
+	const selectedLabel = createMemo(
+		() => selectedOption()?.label ?? placeholderText(),
+	);
 
 	// ----------------------------------------
 	// Functions
-	const placeholderText = () =>
-		props.placeholder === false
-			? ""
-			: (props.placeholder ?? T()("common.nothing.selected"));
 	const setSearchQuery = debounce((value: string) => {
 		setDebouncedValue(value);
 	}, 500);
@@ -172,34 +187,17 @@ function Select<Option extends SelectOption = SelectOption>(
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.disabled) {
-			setOpen(false);
-		}
-	});
+	createEffect(
+		() => props.disabled,
+		(disabled) => {
+			if (disabled) {
+				setOpen(false);
+			}
+		},
+	);
 
-	createEffect(() => {
-		props.search?.onChange(debouncedValue());
-	});
-
-	createEffect(() => {
-		if (props.value === undefined || props.value === "") {
-			setSelectedOption(undefined);
-			setSelectedLabel(placeholderText());
-			return;
-		}
-
-		const selectedOption = props.options.find(
-			(option) => option.value === props.value,
-		);
-		if (selectedOption) {
-			setSelectedOption(() => selectedOption);
-			setSelectedLabel(selectedOption.label);
-			return;
-		}
-
-		setSelectedOption(undefined);
-		setSelectedLabel(placeholderText());
+	createEffect(debouncedValue, (value) => {
+		props.search?.onChange(value);
 	});
 
 	// ----------------------------------------
@@ -303,11 +301,14 @@ function Select<Option extends SelectOption = SelectOption>(
 									placeholder={
 										props.search?.placeholder || T()("common.search")
 									}
-									value={props.search?.value || ""}
+									value={searchDraft()}
 									onKeyDown={(e) => {
 										e.stopPropagation();
 									}}
-									onInput={(e) => setSearchQuery(e.currentTarget.value)}
+									onInput={(e) => {
+										setSearchDraft(e.currentTarget.value);
+										setSearchQuery(e.currentTarget.value);
+									}}
 								/>
 
 								<Switch>

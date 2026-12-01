@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 
 export type StateNoteVariant = "neutral" | "danger";
@@ -8,9 +9,9 @@ export interface StateNoteProps {
 	/** @default "neutral" */
 	variant?: StateNoteVariant;
 	/** Shown at the end of the note, such as a small ghost button to try again. */
-	action?: JSXElement;
+	action?: JSX.Element;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**

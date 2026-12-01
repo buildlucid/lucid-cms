@@ -1,5 +1,5 @@
 import type { AgentConversation, AgentMessage } from "@types";
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { expect, test, vi } from "vitest";
 import type streamRun from "@/services/api/agent/stream-run";
 import useAgentChat from "./useAgentChat";
@@ -28,7 +28,7 @@ vi.mock("@/services/api", async () => ({
 				refreshLatest: mocks.refresh,
 			}),
 			useGetSubagents: () => ({ data: undefined }),
-			useCancelRun: () => ({ action: { mutateAsync: vi.fn() } }),
+			useCancelRun: () => ({ action: { mutate: vi.fn() } }),
 			streamRun: mocks.stream,
 		},
 	},
@@ -93,6 +93,7 @@ test("an open stream does not dismiss a form whose response the server rejects",
 		const stream = mocks.stream.mock.calls[0]?.[0];
 		if (!stream) return expect.fail("Missing response stream");
 		stream.onAccepted?.();
+		flush();
 		expect(chat.pendingInteraction()?.id).toBe("selection");
 		stream.onEvent({
 			type: "error",
@@ -155,9 +156,11 @@ test("switching chats leaves the old chat's stream behind straight away", async 
 	try {
 		void chat.respond({ runId: "run", id: "selection" }, { id: 1 });
 		mocks.stream.mock.calls[0]?.[0].onAccepted?.();
+		flush();
 		expect(chat.streaming()).toBe(true);
 
 		setId("other");
+		flush();
 		expect(chat.streaming()).toBe(false);
 	} finally {
 		ended.resolve();

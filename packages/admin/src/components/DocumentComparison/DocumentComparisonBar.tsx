@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import { TbOutlineX } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 import Button from "@/components/Button/Button";
 import type {
 	ComparisonOption,
@@ -17,7 +18,7 @@ const DocumentComparisonBar: Component<{
 	leftKey: string | undefined;
 	onSelectLeft: (option: ComparisonOption) => void;
 	/** Shown at the end of the left half, eg. the workflow stage. */
-	leftEnd: JSXElement;
+	leftEnd: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos

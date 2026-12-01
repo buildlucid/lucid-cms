@@ -1,17 +1,18 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
-import { useDrawerContext } from "../DrawerContext";
+import { type Component, useContext } from "solid-js";
+import { DrawerContext } from "../DrawerContext";
 
 export interface DrawerFooterProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The bottom of the drawer, for messages and `Drawer.Actions`. Stays in view while the rest of the drawer scrolls. */
 export const DrawerFooter: Component<DrawerFooterProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
-	const { padding } = useDrawerContext();
+	const { padding } = useContext(DrawerContext);
 
 	// ------------------------------
 	// Render

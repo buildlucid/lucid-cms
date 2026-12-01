@@ -39,10 +39,10 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 ) => {
 	// ----------------------------------------
 	// State
-	const [firstName, setFirstName] = createSignal(props.data.firstName);
-	const [lastName, setLastName] = createSignal(props.data.lastName);
-	const [username, setUsername] = createSignal(props.data.username ?? "");
-	const [email, setEmail] = createSignal(props.data.email ?? "");
+	const [firstName, setFirstName] = createSignal<string>();
+	const [lastName, setLastName] = createSignal<string>();
+	const [username, setUsername] = createSignal("");
+	const [email, setEmail] = createSignal("");
 
 	// ----------------------------------------
 	// Mutations
@@ -74,15 +74,26 @@ const UpdateAccountDetailsModal: Component<UpdateAccountDetailsProps> = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
+	createEffect(
+		() =>
+			props.state.open
+				? {
+						firstName: props.data.firstName,
+						lastName: props.data.lastName,
+						username: props.data.username,
+						email: props.data.email,
+					}
+				: undefined,
+		(data) => {
+			if (!data) return;
 
-		setFirstName(props.data.firstName);
-		setLastName(props.data.lastName);
-		setUsername(props.data.username ?? "");
-		setEmail(props.data.email ?? "");
-		updateMe.reset();
-	});
+			setFirstName(data.firstName);
+			setLastName(data.lastName);
+			setUsername(data.username ?? "");
+			setEmail(data.email ?? "");
+			updateMe.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Handlers

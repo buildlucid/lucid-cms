@@ -15,10 +15,10 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	flush,
 	For,
 	onCleanup,
 	Show,
-	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
@@ -272,6 +272,7 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 					: row,
 			),
 		);
+		flush();
 		await processQueuedRows();
 	};
 	const primaryAction = async () => {
@@ -314,21 +315,24 @@ const BulkUploadMediaModal: Component<BulkUploadMediaModalProps> = (props) => {
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		const files = props.initialFiles?.() ?? [];
-		if (!props.state.open || files.length === 0) return;
-		untrack(() => addFiles(files));
-	});
+	createEffect(
+		() => (props.state.open ? props.initialFiles?.() : undefined),
+		(files) => {
+			if (files && files.length > 0) addFiles(files);
+		},
+	);
 
-	createEffect(() => {
-		if (!props.state.open) {
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (open) return;
 			setRows([]);
 			setDragOver(false);
 			setIsProcessing(false);
 			rowRefs.clear();
 			resetInput();
-		}
-	});
+		},
+	);
 
 	onCleanup(() => {
 		rowRefs.clear();

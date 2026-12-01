@@ -5,7 +5,7 @@ import {
 	createMemo,
 	createSignal,
 	lazy,
-	Suspense,
+	Loading,
 	untrack,
 } from "solid-js";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
@@ -73,25 +73,29 @@ export const JSONField: Component<JSONFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		const storeVal = fieldValue();
-		const compact = compactJsonFieldValue(storeVal);
+	createEffect(
+		() => {
+			const storeVal = fieldValue();
+			return [
+				compactJsonFieldValue(storeVal),
+				stringifyJsonFieldValue(storeVal),
+			] as const;
+		},
+		([compact, formatted]) => {
+			const current = untrack(getValue);
+			if (current.trim() === "" && compact === "") return;
+			try {
+				if (JSON.stringify(JSON.parse(current)) === compact) return;
+			} catch {}
 
-		const current = untrack(getValue);
-		if (current.trim() === "" && compact === "") return;
-		try {
-			if (JSON.stringify(JSON.parse(current)) === compact) return;
-		} catch {
-			// current editor content is invalid JSON — fall through to update
-		}
-
-		setValue(stringifyJsonFieldValue(storeVal));
-	});
+			setValue(formatted);
+		},
+	);
 
 	// -------------------------------
 	// Render
 	return (
-		<Suspense
+		<Loading
 			fallback={
 				<Skeleton class="w-full">
 					<span class="skeleton block h-36 w-full border border-border" />
@@ -147,6 +151,6 @@ export const JSONField: Component<JSONFieldProps> = (props) => {
 					/>
 				}
 			/>
-		</Suspense>
+		</Loading>
 	);
 };

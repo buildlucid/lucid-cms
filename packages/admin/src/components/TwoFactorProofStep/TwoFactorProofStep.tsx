@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 } from "solid-js";
 import Button, { type ButtonVariant } from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
@@ -52,12 +51,10 @@ const TwoFactorProofStep: Component<TwoFactorProofStepProps> = (props) => {
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.errors(),
-			(errors) => {
-				if (errors) setValue("");
-			},
-		),
+		() => props.errors(),
+		(errors) => {
+			if (errors) setValue("");
+		},
 	);
 
 	// ----------------------------------------

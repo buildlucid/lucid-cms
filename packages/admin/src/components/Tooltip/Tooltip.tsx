@@ -1,11 +1,6 @@
-import { Tooltip as KobalteTooltip } from "@kobalte/core";
-import {
-	type Component,
-	createEffect,
-	type JSX,
-	Show,
-	splitProps,
-} from "solid-js";
+import { Tooltip as KobalteTooltip } from "@kobalte/core/tooltip";
+import type { JSX } from "@solidjs/web";
+import { type Component, createEffect, omit, Show, untrack } from "solid-js";
 import Kbd from "@/components/Kbd/Kbd";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
@@ -57,68 +52,65 @@ export type TooltipProps = TooltipButtonProps | TooltipSpanProps;
 const Tooltip: Component<TooltipProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [local, rest] = splitProps(props, [
-		"as",
-		"content",
-		"shortcut",
-		"placement",
-		"ref",
-	]);
+	const rest = omit(props, "as", "content", "shortcut", "placement", "ref");
 	let trigger: HTMLElement | undefined;
 
 	// ----------------------------------------
 	// Functions
 	const setTrigger = (element: HTMLElement) => {
 		trigger = element;
-		if (typeof local.ref === "function") {
-			(local.ref as (element: HTMLElement) => void)(element);
+		if (typeof props.ref === "function") {
+			(props.ref as (element: HTMLElement) => void)(element);
 		}
 	};
 
 	// ----------------------------------------
 	// Effects
 	//* a trigger with no text of its own, such as an icon button, takes the hint as its name
-	createEffect(() => {
-		const content = local.content;
-		if (!trigger || !content) return;
-		if (trigger.hasAttribute("aria-label") && !trigger.dataset.tooltipNamed) {
-			return;
-		}
-		if (trigger.textContent?.trim()) return;
-		trigger.dataset.tooltipNamed = "";
-		trigger.setAttribute("aria-label", content);
-	});
+	createEffect(
+		() => props.content,
+		(content) => {
+			if (!trigger || !content) return;
+			if (trigger.hasAttribute("aria-label") && !trigger.dataset.tooltipNamed) {
+				return;
+			}
+			if (trigger.textContent?.trim()) return;
+			trigger.dataset.tooltipNamed = "";
+			trigger.setAttribute("aria-label", content);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
 	const panel = () => (
 		<KobalteTooltip.Portal>
 			<KobalteTooltip.Content class="tooltip-panel">
-				<span>{local.content}</span>
-				<Show when={local.shortcut}>
+				<span>{props.content}</span>
+				<Show when={props.shortcut}>
 					{(shortcut) => <Kbd variant="inverse">{shortcut()}</Kbd>}
 				</Show>
 			</KobalteTooltip.Content>
 		</KobalteTooltip.Portal>
 	);
 
-	if (local.as === "span") {
+	//* the element type is fixed for the tooltip's lifetime
+	if (untrack(() => props.as) === "span") {
 		const spanProps = rest as Omit<
 			TooltipSpanProps,
 			keyof TooltipBaseProps | "as" | "ref"
 		>;
 
 		return (
-			<KobalteTooltip.Root
+			<KobalteTooltip
 				openDelay={400}
 				closeDelay={0}
 				gutter={6}
-				placement={local.placement ?? "top"}
-				disabled={!local.content}
+				placement={props.placement ?? "top"}
+				disabled={!props.content}
 			>
 				<KobalteTooltip.Trigger as="span" {...spanProps} ref={setTrigger} />
 				{panel()}
-			</KobalteTooltip.Root>
+			</KobalteTooltip>
 		);
 	}
 
@@ -128,23 +120,24 @@ const Tooltip: Component<TooltipProps> = (props) => {
 	>;
 
 	return (
-		<KobalteTooltip.Root
+		<KobalteTooltip
 			openDelay={400}
 			closeDelay={0}
 			gutter={6}
-			placement={local.placement ?? "top"}
-			disabled={!local.content}
+			placement={props.placement ?? "top"}
+			disabled={!props.content}
 		>
 			<KobalteTooltip.Trigger
 				as="button"
-				type="button"
 				{...buttonProps}
+				//* after the spread, as a forwarded `type={undefined}` would otherwise turn it into a submit button
+				type={buttonProps.type ?? "button"}
 				//* a disabled button gets no pointer events, so the browser's own hint stands in
-				title={buttonProps.disabled ? local.content : undefined}
+				title={buttonProps.disabled ? props.content : undefined}
 				ref={setTrigger}
 			/>
 			{panel()}
-		</KobalteTooltip.Root>
+		</KobalteTooltip>
 	);
 };
 

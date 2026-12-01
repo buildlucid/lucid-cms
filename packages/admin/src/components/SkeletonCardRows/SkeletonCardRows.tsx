@@ -1,5 +1,5 @@
 import classnames from "classnames";
-import { type Component, Index, Show } from "solid-js";
+import { type Component, Repeat, Show } from "solid-js";
 
 export interface SkeletonCardRowsProps {
 	/** @default 2 */
@@ -19,7 +19,7 @@ const SkeletonCardRows: Component<SkeletonCardRowsProps> = (props) => {
 				"divide-y divide-border": props.variant === "row",
 			})}
 		>
-			<Index each={Array.from({ length: props.count ?? 2 })}>
+			<Repeat count={props.count ?? 2}>
 				{() => (
 					<div
 						class={classnames("flex", {
@@ -49,7 +49,7 @@ const SkeletonCardRows: Component<SkeletonCardRowsProps> = (props) => {
 						</div>
 					</div>
 				)}
-			</Index>
+			</Repeat>
 		</div>
 	);
 };

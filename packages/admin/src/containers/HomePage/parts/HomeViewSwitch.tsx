@@ -1,8 +1,8 @@
+import { Dynamic } from "@solidjs/web";
 import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
 import { TbOutlineLayoutGrid, TbOutlineWand } from "solid-icons/tb";
 import { type Component, For } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import userPreferencesStore, {
 	type HomeView,
 } from "@/store/userPreferencesStore/userPreferencesStore";
@@ -48,7 +48,7 @@ const HomeViewSwitch: Component<{ class?: string }> = (props) => {
 				{(view) => (
 					<button
 						type="button"
-						aria-pressed={getHomeView() === view.value}
+						aria-pressed={getHomeView() === view.value ? "true" : "false"}
 						onClick={() => select(view.value)}
 						class={classnames(
 							"flex items-center gap-1.5 rounded-sm px-2.5 text-xs transition-colors focus-ring",

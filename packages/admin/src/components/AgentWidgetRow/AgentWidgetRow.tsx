@@ -114,7 +114,7 @@ const AgentWidgetRow: Component<{ widget: AgentWidgetPart }> = (props) => {
 										? T()("agent.question.asked")
 										: translateAdminCopy(interaction().title)}
 									<span
-										classList={{
+										class={{
 											"text-primary": interaction().status === "pending",
 										}}
 									>

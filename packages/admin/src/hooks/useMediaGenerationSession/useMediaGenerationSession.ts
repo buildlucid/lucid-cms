@@ -356,7 +356,7 @@ const useMediaGenerationSession = (props: {
 			};
 			const response =
 				settings.type === "image"
-					? await generateImage.action.mutateAsync({
+					? await generateImage.action.mutate({
 							...request,
 							body: {
 								sessionId,
@@ -379,7 +379,7 @@ const useMediaGenerationSession = (props: {
 								},
 							},
 						})
-					: await generateAudio.action.mutateAsync({
+					: await generateAudio.action.mutate({
 							...request,
 							body: {
 								sessionId,

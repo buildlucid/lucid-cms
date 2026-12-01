@@ -70,11 +70,11 @@ const FieldSlots: ParentComponent<{
 				const content = children(() => (
 					<Show when={field()}>
 						{(field) => (
-							<FieldMarkersContext.Provider
+							<FieldMarkersContext
 								value={
 									props.slot === "field.input"
 										? { key: field().key, markers: () => props.markers ?? {} }
-										: undefined
+										: null
 								}
 							>
 								<AdminExtensionBoundary name={entry.key} placement="content">
@@ -86,7 +86,7 @@ const FieldSlots: ParentComponent<{
 										options={entry.options}
 									/>
 								</AdminExtensionBoundary>
-							</FieldMarkersContext.Provider>
+							</FieldMarkersContext>
 						)}
 					</Show>
 				));

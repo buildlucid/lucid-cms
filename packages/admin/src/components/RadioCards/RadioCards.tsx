@@ -1,4 +1,4 @@
-import { RadioGroup } from "@kobalte/core";
+import { RadioGroup } from "@kobalte/core/radio-group";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { For, Show } from "solid-js";
@@ -82,7 +82,7 @@ const RadioCards = <T extends string>(props: RadioCardsProps<T>) => {
 					{props.label}
 				</Field.Label>
 			</Show>
-			<RadioGroup.Root
+			<RadioGroup
 				id={props.id}
 				name={props.name}
 				value={props.value}
@@ -125,7 +125,7 @@ const RadioCards = <T extends string>(props: RadioCardsProps<T>) => {
 						</RadioGroup.Item>
 					)}
 				</For>
-			</RadioGroup.Root>
+			</RadioGroup>
 			<Field.Error />
 		</Field.Root>
 	);

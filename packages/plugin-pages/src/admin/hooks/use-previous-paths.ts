@@ -1,6 +1,11 @@
-import { useDocumentEditor, usePermissions } from "@lucidcms/admin/hooks";
+import {
+	useDocumentEditor,
+	usePermissions,
+	useQuery,
+	useMutation,
+} from "@lucidcms/admin/hooks";
 import { queryKeys, request } from "@lucidcms/admin/services";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQueryClient } from "@tanstack/solid-query";
 import { createMemo } from "solid-js";
 import { PREVIOUS_PATHS_ROUTE } from "../../constants.js";
 import type { PreviousPath } from "../../schema/previous-paths.js";

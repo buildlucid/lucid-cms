@@ -1,3 +1,4 @@
+import { Portal, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
 import {
@@ -5,24 +6,22 @@ import {
 	createMemo,
 	createSignal,
 	createUniqueId,
-	type JSXElement,
 	onCleanup,
 	Show,
 } from "solid-js";
-import { Portal } from "solid-js/web";
 import AgentSidebarCard from "@/components/AgentSidebarCard/AgentSidebarCard";
 import { useAgentTranscript } from "./AgentTranscriptContext";
 
 export interface AgentTranscriptRowProps {
-	icon: JSXElement;
-	label: JSXElement;
-	children?: JSXElement;
+	icon: JSX.Element;
+	label: JSX.Element;
+	children?: JSX.Element;
 	/** Whether the row has details to open. Defaults to the presence of children or a panel. */
 	expandable?: boolean;
 	/** Renders a panel that opens in the chat's sidebar instead of expanding. Only called while open; outside a chat it expands in place. */
-	renderPanel?: () => JSXElement;
+	renderPanel?: () => JSX.Element;
 	/** The sidebar panel's heading. @default label */
-	panelTitle?: JSXElement;
+	panelTitle?: JSX.Element;
 	class?: string;
 }
 
@@ -60,7 +59,7 @@ const AgentTranscriptRow: Component<AgentTranscriptRowProps> = (props) => {
 			(props.children !== undefined || props.renderPanel !== undefined),
 	);
 	const inSidebar = createMemo(
-		() => props.renderPanel !== undefined && transcript !== undefined,
+		() => props.renderPanel !== undefined && transcript !== null,
 	);
 	const selected = createMemo(() => transcript?.selected() === id);
 	const open = createMemo(() => (inSidebar() ? selected() : expanded()));
@@ -110,8 +109,8 @@ const AgentTranscriptRow: Component<AgentTranscriptRowProps> = (props) => {
 							? "bg-card text-title"
 							: "text-muted hover:bg-card hover:text-body",
 					)}
-					aria-expanded={inSidebar() ? undefined : open()}
-					aria-pressed={inSidebar() ? open() : undefined}
+					aria-expanded={inSidebar() ? undefined : open() ? "true" : "false"}
+					aria-pressed={inSidebar() ? (open() ? "true" : "false") : undefined}
 					aria-controls={inSidebar() ? undefined : id}
 					onClick={toggle}
 				>
@@ -119,8 +118,7 @@ const AgentTranscriptRow: Component<AgentTranscriptRowProps> = (props) => {
 					<Show when={!inSidebar()}>
 						<TbOutlineChevronRight
 							size={8}
-							class="shrink-0 transition-transform"
-							classList={{ "rotate-90": open() }}
+							class={["shrink-0 transition-transform", { "rotate-90": open() }]}
 						/>
 					</Show>
 				</button>

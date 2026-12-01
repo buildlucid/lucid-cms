@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export type ModalBodyPadding = "none" | "md";
 
@@ -7,7 +8,7 @@ export interface ModalBodyProps {
 	/** @default "md" */
 	padding?: ModalBodyPadding;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The modal's main content. */

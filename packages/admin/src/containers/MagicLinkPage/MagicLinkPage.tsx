@@ -49,11 +49,15 @@ const MagicLinkPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (providers.isSuccess && providers.data?.data.magicLink === false) {
-			navigate(`/admin/login${location.search}`, { replace: true });
-		}
-	});
+	createEffect(
+		() =>
+			providers.isSuccess && providers.data?.data.magicLink === false
+				? `/admin/login${location.search}`
+				: undefined,
+		(redirect) => {
+			if (redirect) navigate(redirect, { replace: true });
+		},
+	);
 
 	// ----------------------------------------
 	// Render

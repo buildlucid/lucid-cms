@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, children, type JSXElement, Show } from "solid-js";
+import { type Component, children, Show } from "solid-js";
 
 export interface InfoRowRootProps {
 	title?: string;
@@ -7,9 +8,9 @@ export interface InfoRowRootProps {
 	/** Shows title and description skeletons, for loading fallbacks where the section isn't known yet. */
 	loading?: boolean;
 	/** Content under the description, such as the section's create action. */
-	aside?: JSXElement;
+	aside?: JSX.Element;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 export interface InfoRowContentProps {
@@ -19,9 +20,9 @@ export interface InfoRowContentProps {
 	align?: "top" | "center";
 	/** `none` lets content such as a table reach the card's edges, clipped to its rounded corners. @default "md" */
 	padding?: "md" | "none";
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**
@@ -158,12 +159,12 @@ export interface InfoRowItemProps {
 	/** Leave out when the section's own title covers the row, such as a lone row of details. */
 	title?: string;
 	/** Shown after the title, such as a status pill. */
-	badge?: JSXElement;
+	badge?: JSX.Element;
 	description?: string;
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
 	/** Content below the title, such as a list of sign-in methods. */
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /** A roomy row inside an `InfoRow.Content` with `padding="none"`, for cards made of divided rows. Wrap rows in a `<ul class="divide-y divide-border">`. */

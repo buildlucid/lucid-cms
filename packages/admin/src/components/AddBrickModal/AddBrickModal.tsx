@@ -50,18 +50,12 @@ const AddBrickModal: Component<AddBrickProps> = (props) => {
 		});
 	});
 
-	const highlightedBrick = createMemo(() => {
-		const highlighted = props.data.brickConfig.find(
-			(brickConfig) => brickConfig.key === getHighlightedBrick(),
-		);
-		if (!highlighted) {
-			const brickListd = brickList();
-			if (brickListd.length > 0) {
-				setHighlightedBrick(brickListd[0].key);
-			}
-		}
-		return highlighted;
-	});
+	const highlightedBrick = createMemo(
+		() =>
+			props.data.brickConfig.find(
+				(brickConfig) => brickConfig.key === getHighlightedBrick(),
+			) ?? brickList()[0],
+	);
 
 	// ------------------------------
 	// Render
@@ -102,9 +96,9 @@ const AddBrickModal: Component<AddBrickProps> = (props) => {
 										class={classNames(
 											"flex items-center font-medium w-full p-2.5 rounded-md transition-colors hover:text-title text-sm",
 											{
-												"bg-card": brickConfig.key === getHighlightedBrick(),
+												"bg-card": brickConfig.key === highlightedBrick()?.key,
 												"bg-background":
-													brickConfig.key !== getHighlightedBrick(),
+													brickConfig.key !== highlightedBrick()?.key,
 											},
 										)}
 										onMouseOver={() => setHighlightedBrick(brickConfig.key)}

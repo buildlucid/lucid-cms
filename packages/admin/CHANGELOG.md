@@ -18,6 +18,7 @@
 - The admin now serves the builder's preview script at `/admin/preview.js`, and draws the preview's edit controls itself.
 - Added an `action` option to `toast`.
 - Added a `useSiteUrl` hook, which returns your website's address.
+- Added `useQuery` and `useMutation` hooks, which read TanStack Query as plain values rather than through Solid 2's async reads. Use them in admin extensions in place of `@tanstack/solid-query`'s own.
 - Added a `checkbox` item type to `ActionMenu`.
 - `Tabs` and `Drawer.Tabs` now scroll in one row, with fades and arrows, instead of wrapping or switching to a select when they don't fit.
 - Added `variant="underline"` and an item `invalid` option to `Tabs.Root`, which now types `onChange` with its tab values, and arrow keys now move between its tabs.

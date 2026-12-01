@@ -1,4 +1,4 @@
-import { Popover } from "@kobalte/core";
+import { Popover } from "@kobalte/core/popover";
 import type { AgentContextUsage } from "@types";
 import classnames from "classnames";
 import {
@@ -62,7 +62,7 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Popover.Root
+		<Popover
 			open={open()}
 			onOpenChange={setOpen}
 			placement="top-end"
@@ -154,7 +154,7 @@ const AgentContextRing: Component<AgentContextRingProps> = (props) => {
 					</Show>
 				</Popover.Content>
 			</Popover.Portal>
-		</Popover.Root>
+		</Popover>
 	);
 };
 

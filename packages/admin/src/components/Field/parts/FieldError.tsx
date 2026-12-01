@@ -1,6 +1,6 @@
-import { type Component, Show } from "solid-js";
+import { type Component, Show, useContext } from "solid-js";
 import { FormErrorMessage } from "@/components/FormErrorMessage/FormErrorMessage";
-import { useFieldContext } from "../FieldContext";
+import { FieldContext } from "../FieldContext";
 
 export interface FieldErrorProps {
 	class?: string;
@@ -10,7 +10,7 @@ export interface FieldErrorProps {
 export const FieldError: Component<FieldErrorProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { id, errors } = useFieldContext();
+	const { id, errors } = useContext(FieldContext);
 
 	// ----------------------------------------
 	// Render

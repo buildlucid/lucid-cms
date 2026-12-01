@@ -1,12 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import type { FieldError } from "@types";
-import {
-	type Component,
-	children,
-	createMemo,
-	For,
-	type JSX,
-	Show,
-} from "solid-js";
+import { type Component, children, createMemo, For, Show } from "solid-js";
 import { brickSlots } from "virtual:lucid-admin";
 import { createFieldScope } from "@/extensions/editor/field-scope";
 import type { EditorBrick } from "@/extensions/editor/types";
@@ -140,12 +134,15 @@ const BrickSlots: Component<{
 					}}
 				>
 					<div
-						class="col-span-12 min-w-0 space-y-4"
-						classList={{
-							"@min-[48rem]/brick:col-span-[var(--brick-fields-width)]":
-								!!sidePanel(),
-							"@min-[48rem]/brick:order-2": sidePanel()?.slot === "brick.start",
-						}}
+						class={[
+							"col-span-12 min-w-0 space-y-4",
+							{
+								"@min-[48rem]/brick:col-span-[var(--brick-fields-width)]":
+									!!sidePanel(),
+								"@min-[48rem]/brick:order-2":
+									sidePanel()?.slot === "brick.start",
+							},
+						]}
 					>
 						{renderSlots("brick.beforeFields")}
 						{props.children}
@@ -154,11 +151,13 @@ const BrickSlots: Component<{
 					<Show when={sidePanel()}>
 						{(panel) => (
 							<div
-								class="col-span-12 min-w-0 space-y-4 @min-[48rem]/brick:col-span-(--brick-panel-width)"
-								classList={{
-									"@min-[48rem]/brick:sticky @min-[48rem]/brick:top-[calc(var(--document-header-bar-height,0px)+2rem)]":
-										panel().sticky,
-								}}
+								class={[
+									"col-span-12 min-w-0 space-y-4 @min-[48rem]/brick:col-span-(--brick-panel-width)",
+									{
+										"@min-[48rem]/brick:sticky @min-[48rem]/brick:top-[calc(var(--document-header-bar-height,0px)+2rem)]":
+											panel().sticky,
+									},
+								]}
 							>
 								{renderSlots(panel().slot)}
 							</div>

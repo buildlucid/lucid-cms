@@ -1,8 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 const AuthShell: Component<{
-	children?: JSXElement;
+	children?: JSX.Element;
 	width?: "auth" | "consent" | "wide";
 }> = (props) => {
 	// ----------------------------------------

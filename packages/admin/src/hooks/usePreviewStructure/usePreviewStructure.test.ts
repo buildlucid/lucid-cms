@@ -1,5 +1,5 @@
 import type { Collection } from "@types";
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PreviewTarget } from "@/preview/protocol";
 import brickStore, { type BrickData } from "@/store/brickStore/brickStore";
@@ -67,25 +67,28 @@ const links = () =>
 	brickStore.get.bricks[0]?.fields[0]?.groups?.map((item) => item.ref) ?? [];
 
 const setup = (canChange = true) => {
-	brickStore.set("bricks", [
-		{
-			ref: "collection-pseudo-brick",
-			key: "collection-pseudo-brick",
-			order: -1,
-			type: "collection-fields",
-			open: true,
-			fields: [
-				{
-					key: "links",
-					type: "repeater",
-					groups: [group("one", 0), group("two", 1)],
-				},
-			],
-		},
-		builderBrick("a", "hero", 0),
-		builderBrick("b", "hero", 1),
-		builderBrick("c", "legal", 2),
-	]);
+	brickStore.set((state) => {
+		state.bricks = [
+			{
+				ref: "collection-pseudo-brick",
+				key: "collection-pseudo-brick",
+				order: -1,
+				type: "collection-fields",
+				open: true,
+				fields: [
+					{
+						key: "links",
+						type: "repeater",
+						groups: [group("one", 0), group("two", 1)],
+					},
+				],
+			},
+			builderBrick("a", "hero", 0),
+			builderBrick("b", "hero", 1),
+			builderBrick("c", "legal", 2),
+		];
+	});
+	flush();
 	const reveal = vi.fn();
 	return createRoot((dispose) => ({
 		structure: usePreviewStructure({
@@ -196,6 +199,7 @@ describe("structure changes from the preview", () => {
 		const removed = structure.handle(brick("a"), { action: "remove" });
 		if (removed === null) throw new Error("not removed");
 		structure.undo(removed);
+		flush();
 		expect(bricks()).toEqual(["a", "b", "c"]);
 
 		//* an older removal's undo leaves a later change alone
@@ -207,6 +211,7 @@ describe("structure changes from the preview", () => {
 		});
 		if (again === null) throw new Error("not removed");
 		structure.undo(again);
+		flush();
 		expect(bricks()).toHaveLength(3);
 		expect(bricks()).not.toContain("a");
 		dispose();

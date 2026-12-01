@@ -1,10 +1,11 @@
 import { indentWithTab } from "@codemirror/commands";
 import { Compartment, Prec } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { basicSetup } from "codemirror";
-import { createCodeMirror, createEditorReadonly } from "solid-codemirror";
+import { createCodeMirror } from "solid-codemirror";
 import { TbOutlineCheck, TbOutlineChevronDown } from "solid-icons/tb";
 import {
 	type Component,
@@ -12,11 +13,9 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	type JSX,
-	type JSXElement,
-	on,
+	omit,
 	Show,
-	splitProps,
+	untrack,
 } from "solid-js";
 import Field from "@/components/Field/Field";
 import Menu from "@/components/Menu/Menu";
@@ -45,8 +44,8 @@ export interface CodeEditorProps extends JSX.AriaAttributes {
 	required?: boolean;
 	disabled?: boolean;
 	onBlur?: () => void;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-code-editor-control]` for the editor. */
 	class?: string;
 }
@@ -92,7 +91,8 @@ const formatJson = (doc: string) => {
 const CodeEditor: Component<CodeEditorProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -112,7 +112,7 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 		"labelStart",
 		"labelEnd",
 		"class",
-	]);
+	);
 	const [inputFocus, setInputFocus] = createSignal(false);
 	const [languageMenuOpen, setLanguageMenuOpen] = createSignal(false);
 	const [parseError, setParseError] = createSignal<string | null>(null);
@@ -175,28 +175,34 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 		},
 	});
 
-	createEditorReadonly(editorView, () => props.disabled ?? false);
+	//* not createEditorReadonly, which keeps the editor in the tab order, unlike other disabled fields
+	createExtension(() => EditorView.editable.of(props.disabled !== true));
 
-	const placeholderCompartment = new Compartment();
 	const lintCompartment = new Compartment();
 
 	const reconfigureSetup = createExtension(basicSetup);
 	//* a value from elsewhere, eg. undo, replaces the document, and the editor's own undo history with it, so that can't work against text that is no longer there
 	createEffect(
-		on([editorView, code], ([view, value]) => {
+		() => [editorView(), code()] as const,
+		([view, value]) => {
 			if (!view) return;
 			const current = view.state.doc.toString();
 			if (current === value) return;
 
-			view.dispatch({
-				changes: { from: 0, to: current.length, insert: value },
+			//* the change reaches onChange, which reads the field's current state
+			untrack(() => {
+				view.dispatch({
+					changes: { from: 0, to: current.length, insert: value },
+				});
+				reconfigureSetup([]);
+				reconfigureSetup(basicSetup);
 			});
-			reconfigureSetup([]);
-			reconfigureSetup(basicSetup);
-		}),
+		},
 	);
 	createExtension(keymap.of([indentWithTab]));
-	createExtension(placeholderCompartment.of([]));
+	createExtension(() =>
+		props.placeholder ? placeholder(props.placeholder) : [],
+	);
 	createExtension(lintCompartment.of([]));
 	createCodeAppearance({
 		editorView,
@@ -268,46 +274,36 @@ const CodeEditor: Component<CodeEditorProps> = (props) => {
 	// ----------------------------------------
 	// Effects
 	let lintLoadId = 0;
-	createEffect(() => {
-		const view = editorView();
-		const enabled = props.lint === true;
-		if (!view) return;
+	createEffect(
+		() => [editorView(), props.lint === true] as const,
+		([view, enabled]) => {
+			if (!view) return;
 
-		const loadId = ++lintLoadId;
-		if (!enabled) {
-			view.dispatch({ effects: lintCompartment.reconfigure([]) });
-			return;
-		}
-
-		Promise.all([import("@codemirror/lint"), import("@codemirror/lang-json")])
-			.then(([lint, json]) => {
-				if (loadId !== lintLoadId) return;
-				const jsonLinter = json.jsonParseLinter();
-				view.dispatch({
-					effects: lintCompartment.reconfigure([
-						lint.linter((target) =>
-							isBlank(target.state.doc.toString()) ? [] : jsonLinter(target),
-						),
-						lint.lintGutter(),
-					]),
-				});
-			})
-			.catch(() => {
-				if (loadId !== lintLoadId) return;
+			const loadId = ++lintLoadId;
+			if (!enabled) {
 				view.dispatch({ effects: lintCompartment.reconfigure([]) });
-			});
-	});
-	createEffect(() => {
-		const view = editorView();
-		const placeholderValue = props.placeholder;
-		if (!view) return;
+				return;
+			}
 
-		view.dispatch({
-			effects: placeholderCompartment.reconfigure(
-				placeholderValue ? placeholder(placeholderValue) : [],
-			),
-		});
-	});
+			Promise.all([import("@codemirror/lint"), import("@codemirror/lang-json")])
+				.then(([lint, json]) => {
+					if (loadId !== lintLoadId) return;
+					const jsonLinter = json.jsonParseLinter();
+					view.dispatch({
+						effects: lintCompartment.reconfigure([
+							lint.linter((target) =>
+								isBlank(target.state.doc.toString()) ? [] : jsonLinter(target),
+							),
+							lint.lintGutter(),
+						]),
+					});
+				})
+				.catch(() => {
+					if (loadId !== lintLoadId) return;
+					view.dispatch({ effects: lintCompartment.reconfigure([]) });
+				});
+		},
+	);
 
 	// ----------------------------------------
 	// Render

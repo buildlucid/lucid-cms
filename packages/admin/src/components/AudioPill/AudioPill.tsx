@@ -116,7 +116,7 @@ const AudioPill: Component<
 				props.class,
 			)}
 			title={generating() ? generatingLabel() : undefined}
-			aria-busy={animating()}
+			aria-busy={animating() ? "true" : undefined}
 		>
 			<Show
 				when={props.src}
@@ -138,53 +138,63 @@ const AudioPill: Component<
 					</>
 				}
 			>
-				{(src) => (
-					<>
-						{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the element only drives the custom controls, and a media item's transcript sits with its details */}
-						<audio
-							ref={(element) => {
-								audio = element;
-								//* registered with this branch, so the audio stops when the source goes too
-								onCleanup(() => releaseAudioPlayback(element));
-							}}
-							src={src()}
-							preload="metadata"
-							autoplay={props.autoplay}
-							onPlay={(event) => {
-								claimAudioPlayback(event.currentTarget);
-								setPlaying(true);
-							}}
-							onPause={() => setPlaying(false)}
-							onEnded={() => setPlaying(false)}
-							onTimeUpdate={(event) =>
-								setCurrentTime(event.currentTarget.currentTime)
-							}
-							onDurationChange={(event) => {
-								const value = event.currentTarget.duration;
-								setDuration(Number.isFinite(value) ? value : 0);
-							}}
-							onRateChange={(event) =>
-								setRate(event.currentTarget.playbackRate)
-							}
-							onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-						/>
-						<button
-							type="button"
-							class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-ring"
-							aria-label={T()(
-								playing()
-									? "ai.media.audio.player.pause"
-									: "ai.media.audio.player.play",
-								{ name: props.label },
-							)}
-							onClick={toggle}
-						>
-							<Show when={playing()} fallback={<TbFillPlayerPlay size={14} />}>
-								<TbFillPlayerPause size={14} />
-							</Show>
-						</button>
-					</>
-				)}
+				{(src) => {
+					let element: HTMLAudioElement | undefined;
+					//* Stop playback when the source branch unmounts.
+					onCleanup(() => {
+						if (element) releaseAudioPlayback(element);
+					});
+
+					return (
+						<>
+							{/* oxlint-disable-next-line jsx-a11y/media-has-caption -- the element only drives the custom controls, and a media item's transcript sits with its details */}
+							<audio
+								ref={(next) => {
+									element = next;
+									audio = next;
+								}}
+								src={src()}
+								preload="metadata"
+								autoplay={props.autoplay}
+								onPlay={(event) => {
+									claimAudioPlayback(event.currentTarget);
+									setPlaying(true);
+								}}
+								onPause={() => setPlaying(false)}
+								onEnded={() => setPlaying(false)}
+								onTimeUpdate={(event) =>
+									setCurrentTime(event.currentTarget.currentTime)
+								}
+								onDurationChange={(event) => {
+									const value = event.currentTarget.duration;
+									setDuration(Number.isFinite(value) ? value : 0);
+								}}
+								onRateChange={(event) =>
+									setRate(event.currentTarget.playbackRate)
+								}
+								onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+							/>
+							<button
+								type="button"
+								class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-ring"
+								aria-label={T()(
+									playing()
+										? "ai.media.audio.player.pause"
+										: "ai.media.audio.player.play",
+									{ name: props.label },
+								)}
+								onClick={toggle}
+							>
+								<Show
+									when={playing()}
+									fallback={<TbFillPlayerPlay size={14} />}
+								>
+									<TbFillPlayerPause size={14} />
+								</Show>
+							</button>
+						</>
+					);
+				}}
 			</Show>
 			<div class="relative min-w-0 flex-1">
 				<div class="flex items-center justify-between gap-2">

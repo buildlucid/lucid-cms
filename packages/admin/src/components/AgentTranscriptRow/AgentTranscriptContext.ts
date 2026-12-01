@@ -16,7 +16,7 @@ export interface AgentTranscriptContextValue {
 }
 
 export const AgentTranscriptContext =
-	createContext<AgentTranscriptContextValue>();
+	createContext<AgentTranscriptContextValue | null>(null);
 
-/** Undefined outside a chat, where rows expand in place instead. */
+/** Null outside a chat, where rows expand in place instead. */
 export const useAgentTranscript = () => useContext(AgentTranscriptContext);

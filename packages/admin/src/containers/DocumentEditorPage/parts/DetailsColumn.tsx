@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	TbOutlineLayoutSidebarRightCollapse,
 	TbOutlineLayoutSidebarRightExpand,
 } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
+import { type Component, createMemo, flush, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
@@ -13,7 +14,7 @@ import T from "@/translations";
  * Sticky document details with independent overflow scrolling. Collapses to a clickable 40px rail
  * and remembers its state on this device.
  */
-const DetailsColumn: Component<{ children: JSXElement }> = (props) => {
+const DetailsColumn: Component<{ children: JSX.Element }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	let expandButton: HTMLButtonElement | undefined;
@@ -30,6 +31,8 @@ const DetailsColumn: Component<{ children: JSXElement }> = (props) => {
 	//* the button pressed goes as the column changes, so focus moves to the one that replaces it
 	const setOpen = (open: boolean) => {
 		userPreferencesStore.setSectionOpen("pageBuilder.sidebar", open);
+		//* the button it focuses renders first
+		flush();
 		(open ? collapseButton : expandButton)?.focus();
 	};
 
@@ -51,7 +54,7 @@ const DetailsColumn: Component<{ children: JSXElement }> = (props) => {
 						type="button"
 						aria-label={T()("builder.details.expand")}
 						content={T()("builder.details.expand")}
-						aria-expanded={false}
+						aria-expanded="false"
 						onClick={() => setOpen(true)}
 						class="group absolute inset-0 flex cursor-pointer justify-center text-icon transition-colors hover:bg-card-hover hover:text-icon-hover focus-ring-inset"
 					>
@@ -74,7 +77,7 @@ const DetailsColumn: Component<{ children: JSXElement }> = (props) => {
 							shape="square"
 							tooltip={T()("builder.details.collapse")}
 							aria-label={T()("builder.details.collapse")}
-							aria-expanded={true}
+							aria-expanded="true"
 							onClick={() => setOpen(false)}
 						>
 							<TbOutlineLayoutSidebarRightCollapse size={12} />

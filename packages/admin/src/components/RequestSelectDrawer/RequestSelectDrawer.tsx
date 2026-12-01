@@ -7,7 +7,7 @@ import {
 	TbOutlineUser,
 	TbOutlineUsers,
 } from "solid-icons/tb";
-import { type Component, createEffect, createSignal, Index } from "solid-js";
+import { type Component, createEffect, createSignal, For } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -158,12 +158,15 @@ const RequestSelectContent: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		for (const request of props.selectedRefs ?? []) {
-			picked.set(request.id, request);
-		}
-		setSelected(props.selected ?? []);
-	});
+	createEffect(
+		() => [props.selected, props.selectedRefs] as const,
+		([selected, selectedRefs]) => {
+			for (const request of selectedRefs ?? []) {
+				picked.set(request.id, request);
+			}
+			setSelected(selected ?? []);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -283,7 +286,7 @@ const RequestSelectContent: Component<{
 					padding="sm"
 					variant="secondary"
 				>
-					<Index each={requests.data?.data ?? []}>
+					<For keyed={false} each={requests.data?.data ?? []}>
 						{(request, index) => (
 							<RequestTableRow
 								index={index}
@@ -296,7 +299,7 @@ const RequestSelectContent: Component<{
 								}}
 							/>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

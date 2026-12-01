@@ -57,7 +57,7 @@ const FilterToggle: Component<FilterToggleProps> = (props) => {
 					tone(),
 					resettable() ? "rounded-l-md" : "rounded-md",
 				)}
-				aria-expanded={props.open}
+				aria-expanded={props.open ? "true" : "false"}
 				disabled={props.disabled}
 				onClick={() => props.onOpenChange(!props.open)}
 			>

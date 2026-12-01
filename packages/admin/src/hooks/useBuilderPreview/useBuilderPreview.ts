@@ -131,7 +131,6 @@ export const useBuilderPreview = (props: {
 				locale: locale(),
 			});
 		},
-		[],
 		//* it reads the bricks, which change with every edit, so only new paths count as a change
 		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
 	);

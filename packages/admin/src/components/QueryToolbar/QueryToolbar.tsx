@@ -1,12 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineRefresh } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import FilterPanel, {
 	type FilterField,
@@ -52,7 +47,7 @@ export interface QueryToolbarProps {
 	paddingTop?: boolean;
 	class?: string;
 	/** Extra controls, shown after the sort menu. */
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**

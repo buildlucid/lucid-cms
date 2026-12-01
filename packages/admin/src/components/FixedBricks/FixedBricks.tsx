@@ -129,9 +129,9 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 			{/* Header */}
 			<div
 				role="button"
-				tabIndex={0}
+				tabindex={0}
 				id={previewTriggerId()}
-				data-preview-focus-open={brickOpen()}
+				data-preview-focus-open={brickOpen() ? "true" : "false"}
 				class="flex cursor-pointer items-center gap-3 px-4 py-4 transition-colors hover:bg-card-hover/60 focus-ring-inset md:px-6 md:py-5"
 				onClick={toggleDropdown}
 				onKeyDown={(e) => {
@@ -141,7 +141,7 @@ const FixedBrickRow: Component<FixedBrickRowProps> = (props) => {
 						toggleDropdown();
 					}
 				}}
-				aria-expanded={brickOpen()}
+				aria-expanded={brickOpen() ? "true" : "false"}
 				aria-controls={`fixed-brick-content-${props.brick.key}`}
 				aria-label={helpers.getLocaleValue({
 					value: config()?.details.label,

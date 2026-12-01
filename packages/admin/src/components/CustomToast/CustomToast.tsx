@@ -1,3 +1,4 @@
+import { Toast, toaster } from "@kobalte/core/toast";
 import classNames from "classnames";
 import {
 	TbOutlineAlertTriangle,
@@ -6,17 +7,7 @@ import {
 	TbOutlineInfoCircle,
 	TbOutlineX,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createEffect,
-	createMemo,
-	createSignal,
-	Match,
-	onCleanup,
-	Show,
-	Switch,
-} from "solid-js";
-import { type Toast, toast } from "solid-toast";
+import { type Component, Match, Show, Switch } from "solid-js";
 import ActionIcon, {
 	type ActionIconName,
 } from "@/components/ActionIcon/ActionIcon";
@@ -24,55 +15,31 @@ import Button from "@/components/Button/Button";
 import T from "@/translations";
 
 interface CustomToastProps {
+	toastId: number;
 	title: string;
 	message?: string;
 	type: "success" | "error" | "warning" | "info";
-	toast: Toast;
+	/** In milliseconds, overriding the region's default. */
 	duration?: number;
 	/** Shown in place of the status glyph, for toasts about something specific, such as a link. */
 	icon?: ActionIconName;
 	action?: { label: string; icon?: ActionIconName; onClick: () => void };
 }
 
+/** Renders an admin toast. Hovering or focusing the region pauses its timer. */
 const CustomToast: Component<CustomToastProps> = (props) => {
 	// ----------------------------------------
-	// State
-	const [life, setLife] = createSignal(0);
-	const startTime = Date.now();
-
-	// ----------------------------------------
 	// Memos
-	const duration = createMemo(() => {
-		return props.duration || 5000;
-	});
 	//* with more than a title, the icon sits just above the top of the text rather than at the title's middle
 	const stacked = () => Boolean(props.message || props.action);
 
 	// ----------------------------------------
-	// Effects
-	createEffect(() => {
-		if (props.toast.paused) return;
-		const interval = setInterval(() => {
-			const diff = Date.now() - startTime - props.toast.pauseDuration;
-
-			const percentage = (diff / duration()) * 100;
-			if (percentage <= 100) setLife(percentage);
-		}, 50);
-
-		onCleanup(() => clearInterval(interval));
-	});
-
-	// ----------------------------------------
 	// Render
 	return (
-		<div
-			class={classNames(
-				"relative w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border bg-card shadow-floating",
-				{
-					"animate-enter": props.toast.visible,
-					"animate-leave": !props.toast.visible,
-				},
-			)}
+		<Toast
+			toastId={props.toastId}
+			duration={props.duration}
+			class="relative w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-lg border border-border bg-card shadow-floating data-opened:animate-enter data-closed:animate-leave"
 		>
 			<div
 				class={classNames("flex gap-3 ps-3.5 pe-11", {
@@ -116,9 +83,13 @@ const CustomToast: Component<CustomToastProps> = (props) => {
 					</Show>
 				</span>
 				<div class="flex min-w-0 flex-col gap-0.5">
-					<p class="text-sm font-medium leading-5 text-title">{props.title}</p>
+					<Toast.Title class="text-sm font-medium leading-5 text-title">
+						{props.title}
+					</Toast.Title>
 					<Show when={props.message}>
-						<p class="text-[13px] leading-[19px] text-body">{props.message}</p>
+						<Toast.Description class="text-[13px] leading-[19px] text-body">
+							{props.message}
+						</Toast.Description>
 					</Show>
 					<Show when={props.action}>
 						{(action) => (
@@ -131,7 +102,7 @@ const CustomToast: Component<CustomToastProps> = (props) => {
 									class="gap-1.5"
 									onClick={() => {
 										action().onClick();
-										toast.dismiss(props.toast.id);
+										toaster.dismiss(props.toastId);
 									}}
 								>
 									<Show when={action().icon}>
@@ -144,21 +115,18 @@ const CustomToast: Component<CustomToastProps> = (props) => {
 					</Show>
 				</div>
 			</div>
-			<button
+			<Toast.CloseButton
 				data-drawer-ignore
 				class="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-background-hover hover:text-icon focus-ring"
-				onClick={() => toast.dismiss(props.toast.id)}
-				type="button"
 				aria-label={T()("common.close")}
 			>
 				<TbOutlineX class="size-3" />
-			</button>
+			</Toast.CloseButton>
 			{/* Duration bar */}
-			<span
-				class="absolute bottom-0 left-0 h-0.5 bg-title/15"
-				style={{ width: `${life()}%` }}
-			/>
-		</div>
+			<Toast.ProgressTrack class="absolute inset-x-0 bottom-0 h-0.5">
+				<Toast.ProgressFill class="h-full w-(--kb-toast-progress-fill-width) bg-title/15" />
+			</Toast.ProgressTrack>
+		</Toast>
 	);
 };
 

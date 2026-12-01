@@ -4,12 +4,12 @@ import { TbOutlineChevronDown } from "solid-icons/tb";
 import {
 	type Accessor,
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	onMount,
+	For,
+	onSettled,
 	Show,
+	untrack,
 } from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
 import { useFieldRenderState } from "@/hooks/useFieldRenderState/useFieldRenderState";
@@ -42,11 +42,9 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 	// -------------------------------
 	// State & Hooks
 	const fieldRenderState = useFieldRenderState();
+	//* The config default only seeds the saved open state.
 	const [getOpen, setOpen] = createSignal<boolean>(
-		props.fieldConfig.defaultOpen === true,
-	);
-	const [childrenMounted, setChildrenMounted] = createSignal<boolean>(
-		props.fieldConfig.defaultOpen === true,
+		untrack(() => props.fieldConfig.defaultOpen === true),
 	);
 
 	// -------------------------------
@@ -111,12 +109,14 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 		}),
 	);
 
+	//* Mount on first open and keep the children mounted.
+	const childrenMounted = createMemo<boolean>(
+		(mounted = false) => mounted || getOpen(),
+	);
+
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		if (getOpen()) setChildrenMounted(true);
-	});
-	onMount(() => {
+	onSettled(() => {
 		const target = uiStateTarget();
 		if (!target) return;
 
@@ -153,7 +153,7 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 					"border-danger-low-border": errorCount() > 0,
 				},
 			)}
-			aria-invalid={errorCount() > 0}
+			aria-invalid={errorCount() > 0 ? "true" : undefined}
 		>
 			<button
 				type="button"
@@ -165,8 +165,8 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 				)}
 				onClick={toggleOpen}
 				id={triggerId()}
-				data-preview-focus-open={getOpen()}
-				aria-expanded={getOpen()}
+				data-preview-focus-open={getOpen() ? "true" : "false"}
+				aria-expanded={getOpen() ? "true" : "false"}
 				aria-controls={`${triggerId()}-content`}
 			>
 				<span class="min-w-0">
@@ -201,7 +201,10 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 				)}
 			>
 				<div class="border-t border-border bg-card p-3 md:p-4 @container/fields grid grid-cols-12 gap-3">
-					<Index each={childrenMounted() ? fieldConfig().fields : []}>
+					<For
+						keyed={false}
+						each={childrenMounted() ? fieldConfig().fields : []}
+					>
 						{(config) => (
 							<props.renderField
 								fieldConfig={config()}
@@ -216,7 +219,7 @@ export const CollapsibleField: Component<CollapsibleFieldProps> = (props) => {
 								pathPrefix={props.pathPrefix}
 							/>
 						)}
-					</Index>
+					</For>
 				</div>
 			</div>
 		</div>

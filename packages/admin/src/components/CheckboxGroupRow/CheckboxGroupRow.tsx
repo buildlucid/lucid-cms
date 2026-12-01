@@ -113,7 +113,7 @@ const CheckboxGroupRow: Component<CheckboxGroupRowProps> = (props) => {
 						"py-3": props.padding !== "md",
 						"py-4": props.padding === "md",
 					})}
-					aria-expanded={isOpen()}
+					aria-expanded={isOpen() ? "true" : "false"}
 					disabled={props.forceOpen}
 					onClick={() => setOpen((open) => !open)}
 				>

@@ -1,8 +1,8 @@
 import type { QueryKey } from "@tanstack/solid-query";
-import { useMutation, useQueryClient } from "@tanstack/solid-query";
+import { useQueryClient } from "@tanstack/solid-query";
 import type { ErrorResponse } from "@types";
-import type { Accessor } from "solid-js";
-import { createSignal, onCleanup } from "solid-js";
+import { type Accessor, createSignal, onCleanup } from "solid-js";
+import { useMutation } from "@/hooks/useMutation/useMutation";
 import { validateSetError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
 import type { QueryBuilderProps } from "@/utils/query-builder";

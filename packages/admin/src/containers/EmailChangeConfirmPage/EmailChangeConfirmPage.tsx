@@ -35,7 +35,9 @@ const EmailChangeConfirmPage: Component = () => {
 	const checkToken = api.account.useVerifyEmailChangeConfirm({
 		queryParams: {
 			location: {
-				token: token() as string,
+				get token() {
+					return token() ?? "";
+				},
 			},
 		},
 		enabled: () => token() !== null,

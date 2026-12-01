@@ -174,43 +174,55 @@ const RichTextVariableSelectDrawer: Component<{
 			: userFieldOptions();
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
+	createEffect(
+		() =>
+			props.state.open
+				? {
+						selected: props.state.selected,
+						documentRef: props.state.selectedDocumentRef,
+						userRef: props.state.selectedUserRef,
+						documentEnabled: documentEnabled(),
+						userEnabled: userEnabled(),
+					}
+				: undefined,
+		(opened) => {
+			if (!opened) return;
 
-		const selected = props.state.selected;
-		if (
-			selected?.source === "document" &&
-			documentEnabled() &&
-			props.state.selectedDocumentRef?.id === selected.documentId &&
-			props.state.selectedDocumentRef.collectionKey === selected.collectionKey
-		) {
-			setSource("document");
-			setDocumentRef(props.state.selectedDocumentRef);
-			setUserRef(undefined);
-			setSelectedFieldKey(selected.fieldKey);
-			setStep("field");
-			return;
-		}
+			const { selected, documentRef, userRef } = opened;
+			if (
+				selected?.source === "document" &&
+				opened.documentEnabled &&
+				documentRef?.id === selected.documentId &&
+				documentRef.collectionKey === selected.collectionKey
+			) {
+				setSource("document");
+				setDocumentRef(documentRef);
+				setUserRef(undefined);
+				setSelectedFieldKey(selected.fieldKey);
+				setStep("field");
+				return;
+			}
 
-		if (
-			selected?.source === "user" &&
-			userEnabled() &&
-			props.state.selectedUserRef?.id === selected.userId
-		) {
-			setSource("user");
-			setUserRef(props.state.selectedUserRef);
+			if (
+				selected?.source === "user" &&
+				opened.userEnabled &&
+				userRef?.id === selected.userId
+			) {
+				setSource("user");
+				setUserRef(userRef);
+				setDocumentRef(undefined);
+				setSelectedFieldKey(selected.fieldKey);
+				setStep("field");
+				return;
+			}
+
+			setSource(opened.documentEnabled ? "document" : "user");
 			setDocumentRef(undefined);
-			setSelectedFieldKey(selected.fieldKey);
-			setStep("field");
-			return;
-		}
-
-		setSource(documentEnabled() ? "document" : "user");
-		setDocumentRef(undefined);
-		setUserRef(undefined);
-		setSelectedFieldKey(undefined);
-		setStep("target");
-	});
+			setUserRef(undefined);
+			setSelectedFieldKey(undefined);
+			setStep("target");
+		},
+	);
 
 	// ----------------------------------------
 	// Functions
@@ -342,11 +354,13 @@ const RichTextVariableSelectDrawer: Component<{
 											<For each={variableFieldOptions(contentLocale() ?? "")}>
 												{(field) => (
 													<label
-														class="relative flex min-h-16 cursor-pointer items-start gap-3 rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary-low-border hover:bg-card-hover"
-														classList={{
-															"border-primary ring-1 ring-primary-low-border":
-																selectedFieldKey() === field.key,
-														}}
+														class={[
+															"relative flex min-h-16 cursor-pointer items-start gap-3 rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary-low-border hover:bg-card-hover",
+															{
+																"border-primary ring-1 ring-primary-low-border":
+																	selectedFieldKey() === field.key,
+															},
+														]}
 													>
 														<input
 															type="radio"
@@ -358,11 +372,13 @@ const RichTextVariableSelectDrawer: Component<{
 														/>
 														<span class="pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline-2 peer-focus-visible:outline-primary-low-border" />
 														<span
-															class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-input"
-															classList={{
-																"border-primary":
-																	selectedFieldKey() === field.key,
-															}}
+															class={[
+																"mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-input",
+																{
+																	"border-primary":
+																		selectedFieldKey() === field.key,
+																},
+															]}
 															aria-hidden="true"
 														>
 															<Show when={selectedFieldKey() === field.key}>

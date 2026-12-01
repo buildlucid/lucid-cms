@@ -1,6 +1,6 @@
+import { Dynamic } from "@solidjs/web";
 import classNames from "classnames";
 import type { Component } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import TableCell from "@/components/Table/parts/TableCell";
 
 export interface TableTextCellProps {

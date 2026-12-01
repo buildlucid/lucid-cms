@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 interface RowIconProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The round icon at the start of a list row, such as auth providers, passkeys, integrations and OAuth connections. */

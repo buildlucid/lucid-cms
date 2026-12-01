@@ -6,7 +6,6 @@ import {
 	createSignal,
 	For,
 	Match,
-	on,
 	Show,
 	Switch,
 } from "solid-js";
@@ -74,33 +73,38 @@ const AgentMemoryReview: Component<
 
 	// ----------------------------------------
 	// Effects
-	createEffect(
-		on(save, (value) => {
-			if (!value) return;
-			setContent(value.content);
-			setScope(
-				value.scopes.includes(value.scope)
-					? value.scope
-					: (value.scopes[0] ?? value.scope),
-			);
-		}),
-	);
-	createEffect(() => {
-		const interaction = props.interaction;
-		if (interaction?.status !== "active") return;
-		if (forgotten()) {
-			interaction.setResponse({});
-			return;
-		}
-
-		const current = save();
-		const text = content().trim();
-		interaction.setResponse(
-			current && text && text.length <= current.contentChars
-				? { content: text, scope: scope() }
-				: undefined,
+	createEffect(save, (value) => {
+		if (!value) return;
+		setContent(value.content);
+		setScope(
+			value.scopes.includes(value.scope)
+				? value.scope
+				: (value.scopes[0] ?? value.scope),
 		);
 	});
+	createEffect(
+		() =>
+			[
+				props.interaction,
+				forgotten() !== undefined,
+				save(),
+				content().trim(),
+				scope(),
+			] as const,
+		([interaction, forgotten, current, text, scope]) => {
+			if (interaction?.status !== "active") return;
+			if (forgotten) {
+				interaction.setResponse({});
+				return;
+			}
+
+			interaction.setResponse(
+				current && text && text.length <= current.contentChars
+					? { content: text, scope }
+					: undefined,
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -123,7 +127,7 @@ const AgentMemoryReview: Component<
 								count: content().trim().length,
 								max: current().contentChars,
 							})}
-							maxLength={current().contentChars}
+							maxlength={current().contentChars}
 							disabled={disabled()}
 							rows={3}
 							resize

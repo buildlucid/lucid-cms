@@ -1,5 +1,5 @@
-import { createSignal } from "solid-js";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PreviewRepeaterCapacity } from "@/hooks/usePreviewStructure/usePreviewStructure";
 import type { PreviewHover, PreviewHoverBlock } from "@/preview/protocol";
@@ -70,6 +70,7 @@ const setup = (
 			container,
 		),
 	);
+	flush();
 	const grip = () =>
 		container.querySelector<HTMLElement>('[title^="Drag to move"]');
 	const options = () =>
@@ -163,6 +164,7 @@ describe("preview edit controls", () => {
 		pointer("pointerdown", button, 20, 170);
 		pointer("pointermove", button, 20, 300);
 		setCanChangeStructure(false);
+		flush();
 
 		expect(onDragEnd).toHaveBeenCalledWith(false);
 		expect(grip()).toBeNull();
@@ -174,12 +176,14 @@ describe("preview edit controls", () => {
 		);
 		//* happy-dom lays nothing out, so every control sits at the overlay's corner
 		setHover(hoverOver(brick("a", 0), { x: 2, y: 2 }));
+		flush();
 		expect(grip()?.getAttribute("title")).toContain("Hero");
 		expect(grip()?.parentElement?.style.translate).toBe(
 			`4px ${200 - 2 - 32 - 6}px`,
 		);
 
 		setHover(hoverOver(brick("a", 0), { x: 400, y: 100 }));
+		flush();
 		expect(grip()?.parentElement?.style.translate).toBe("4px 4px");
 	});
 

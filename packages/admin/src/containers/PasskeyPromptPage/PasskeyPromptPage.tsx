@@ -6,6 +6,7 @@ import {
 	createMemo,
 	Match,
 	Switch,
+	untrack,
 } from "solid-js";
 import AuthSkeleton from "@/components/AuthSkeleton/AuthSkeleton";
 import Button from "@/components/Button/Button";
@@ -59,11 +60,13 @@ const PasskeyPromptPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!user.isSuccess || providers.isLoading) return;
-		//* there's nothing to ask, so this browser skips the stop for a while
-		if (!shouldAsk()) skip();
-	});
+	//* there's nothing to ask, so this browser skips the stop for a while
+	createEffect(
+		() => user.isSuccess && !providers.isLoading && !shouldAsk(),
+		(nothingToAsk) => {
+			if (nothingToAsk) untrack(skip);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

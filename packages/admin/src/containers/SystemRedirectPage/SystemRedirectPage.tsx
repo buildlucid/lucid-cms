@@ -1,28 +1,34 @@
-import { Navigate } from "@solidjs/router";
-import type { Component } from "solid-js";
+import { type Component, createMemo } from "solid-js";
+import Redirect from "@/components/Redirect/Redirect";
 import { Permissions } from "@/constants/permissions";
 import userStore from "@/store/userStore/userStore";
 
 const SystemRedirectPage: Component = () => {
 	// ----------------------------------
+	// Memos
+	const href = createMemo(() => {
+		if (userStore.get.hasPermission([Permissions.SettingsRead]).all) {
+			return "/admin/system/operations";
+		}
+
+		if (userStore.get.hasPermission([Permissions.IntegrationsRead]).all) {
+			return "/admin/system/integrations";
+		}
+
+		if (userStore.get.hasPermission([Permissions.ConnectionUpdate]).all) {
+			return "/admin/system/integrations";
+		}
+
+		if (userStore.get.hasPermission([Permissions.JobsRead]).all) {
+			return "/admin/system/jobs";
+		}
+
+		return "/admin";
+	});
+
+	// ----------------------------------
 	// Render
-	if (userStore.get.hasPermission([Permissions.SettingsRead]).all) {
-		return <Navigate href="/admin/system/operations" />;
-	}
-
-	if (userStore.get.hasPermission([Permissions.IntegrationsRead]).all) {
-		return <Navigate href="/admin/system/integrations" />;
-	}
-
-	if (userStore.get.hasPermission([Permissions.ConnectionUpdate]).all) {
-		return <Navigate href="/admin/system/integrations" />;
-	}
-
-	if (userStore.get.hasPermission([Permissions.JobsRead]).all) {
-		return <Navigate href="/admin/system/jobs" />;
-	}
-
-	return <Navigate href="/admin" />;
+	return <Redirect href={href()} />;
 };
 
 export default SystemRedirectPage;

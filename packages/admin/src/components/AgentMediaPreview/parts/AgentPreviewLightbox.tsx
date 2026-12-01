@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	Match,
-	onCleanup,
 	Show,
 	Switch,
 } from "solid-js";
@@ -47,11 +46,14 @@ const AgentPreviewLightbox: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (active() === undefined || props.items.length < 2) return;
-		window.addEventListener("keydown", onKeyDown);
-		onCleanup(() => window.removeEventListener("keydown", onKeyDown));
-	});
+	createEffect(
+		() => active() !== undefined && props.items.length > 1,
+		(navigable) => {
+			if (!navigable) return;
+			window.addEventListener("keydown", onKeyDown);
+			return () => window.removeEventListener("keydown", onKeyDown);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

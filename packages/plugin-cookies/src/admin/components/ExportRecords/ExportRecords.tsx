@@ -3,10 +3,9 @@ import {
 	DocumentSidebarSection,
 	Select,
 } from "@lucidcms/admin/components";
-import { useTranslation } from "@lucidcms/admin/hooks";
+import { useTranslation, useMutation } from "@lucidcms/admin/hooks";
 import { request } from "@lucidcms/admin/services";
 import type { SlotComponent } from "@lucidcms/admin/types";
-import { useMutation } from "@tanstack/solid-query";
 import { TbOutlineTableExport } from "solid-icons/tb";
 import { createMemo, createSignal } from "solid-js";
 import { EXPORT_PATH } from "../../../constants.js";
@@ -23,7 +22,7 @@ const ExportRecords: SlotComponent<ReturnType<typeof exportRecordsConfig>> = (
 	// ----------------------------------
 	// State & Hooks
 	const { t } = useTranslation();
-	const [days, setDays] = createSignal(
+	const [days, setDays] = createSignal(() =>
 		Math.min(30, props.options.retentionDays),
 	);
 

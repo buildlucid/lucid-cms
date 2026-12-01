@@ -87,7 +87,7 @@ const VariableNodeView: Component<VariableNodeViewProps> = (props) => {
 	// Render
 	return (
 		<span
-			contentEditable={false}
+			contenteditable="false"
 			class={classNames(
 				"m-0.5 inline-flex select-none items-center gap-1 rounded-full border py-0.5 pr-1 pl-2 align-baseline text-sm",
 				{

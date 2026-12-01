@@ -4,7 +4,7 @@ import { Extension } from "@tiptap/core";
 import type { RequestDetails } from "@types";
 import classNames from "classnames";
 import { TbOutlineArrowUp, TbOutlineX } from "solid-icons/tb";
-import { type Component, createMemo, onMount, Show } from "solid-js";
+import { type Component, createMemo, onSettled, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import { richTextHasContent } from "@/components/RichText/helpers";
@@ -92,11 +92,12 @@ export const RequestRichTextEditor: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onMount(async () => {
-		await new Promise(requestAnimationFrame);
-		form
-			?.querySelector<HTMLElement>("[contenteditable=true]")
-			?.focus({ preventScroll: true });
+	onSettled(() => {
+		requestAnimationFrame(() => {
+			form
+				?.querySelector<HTMLElement>("[contenteditable=true]")
+				?.focus({ preventScroll: true });
+		});
 	});
 
 	// ----------------------------------------

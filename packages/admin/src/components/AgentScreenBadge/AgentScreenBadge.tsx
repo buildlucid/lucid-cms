@@ -1,4 +1,5 @@
-import { Tooltip } from "@kobalte/core";
+import { Tooltip } from "@kobalte/core/tooltip";
+import { Dynamic } from "@solidjs/web";
 import type { Agent, AgentScreen } from "@types";
 import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
@@ -11,7 +12,6 @@ import {
 	TbOutlinePhotoVideo,
 } from "solid-icons/tb";
 import { type Component, createMemo, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
 import T from "@/translations";
 
 //* list screens share their navigation link's icon
@@ -66,10 +66,10 @@ const AgentScreenBadge: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Tooltip.Root openDelay={300} placement="top">
+		<Tooltip openDelay={300} placement="top">
 			<Tooltip.Trigger
 				as="span"
-				tabIndex={0}
+				tabindex={0}
 				aria-label={label()}
 				class={classnames(
 					"focus-ring",
@@ -95,7 +95,7 @@ const AgentScreenBadge: Component<{
 					<p class="mt-0.5 text-pretty text-xs text-body">{hint()}</p>
 				</Tooltip.Content>
 			</Tooltip.Portal>
-		</Tooltip.Root>
+		</Tooltip>
 	);
 };
 

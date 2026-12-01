@@ -1,4 +1,4 @@
-import { createStore, produce } from "solid-js/store";
+import { createStore } from "solid-js";
 
 const [get, set] = createStore<{
 	selectedFolders: Array<number>;
@@ -21,46 +21,40 @@ const [get, set] = createStore<{
 	selectedFolders: [],
 	selectedMedia: [],
 	reset() {
-		set("selectedFolders", []);
-		set("selectedMedia", []);
+		set((state) => {
+			state.selectedFolders = [];
+			state.selectedMedia = [];
+		});
 	},
 	addSelectedFolder(folder) {
-		set(
-			"selectedFolders",
-			produce((draft) => {
-				draft.push(folder);
-			}),
-		);
+		set((state) => {
+			state.selectedFolders.push(folder);
+		});
 	},
 	addSelectedMedia(media) {
-		set(
-			"selectedMedia",
-			produce((draft) => {
-				draft.push(media);
-			}),
-		);
+		set((state) => {
+			state.selectedMedia.push(media);
+		});
 	},
 	removeSelectedFolder(folder) {
-		set(
-			"selectedFolders",
-			produce((draft) => {
-				draft.splice(draft.indexOf(folder), 1);
-			}),
-		);
+		set((state) => {
+			state.selectedFolders.splice(state.selectedFolders.indexOf(folder), 1);
+		});
 	},
 	removeSelectedMedia(media) {
-		set(
-			"selectedMedia",
-			produce((draft) => {
-				draft.splice(draft.indexOf(media), 1);
-			}),
-		);
+		set((state) => {
+			state.selectedMedia.splice(state.selectedMedia.indexOf(media), 1);
+		});
 	},
 	resetSelectedFolders() {
-		set("selectedFolders", []);
+		set((state) => {
+			state.selectedFolders = [];
+		});
 	},
 	resetSelectedMedia() {
-		set("selectedMedia", []);
+		set((state) => {
+			state.selectedMedia = [];
+		});
 	},
 });
 

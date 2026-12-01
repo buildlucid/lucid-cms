@@ -17,7 +17,7 @@ export function useDocumentAutoSave(props: {
 	checkSingleVersionMutation: {
 		action: Pick<
 			ReturnType<typeof api.documents.useCheckSingleVersion>["action"],
-			"isPending" | "mutateAsync"
+			"isPending" | "mutate"
 		>;
 	};
 	document: Accessor<
@@ -82,7 +82,7 @@ export function useDocumentAutoSave(props: {
 		requestCounter: number;
 	}) => {
 		try {
-			await props.checkSingleVersionMutation.action.mutateAsync({
+			await props.checkSingleVersionMutation.action.mutate({
 				collectionKey: params.collectionKey,
 				documentId: params.documentId,
 				versionId: params.versionId,
@@ -154,44 +154,40 @@ export function useDocumentAutoSave(props: {
 		},
 	);
 
-	createEffect(() => {
-		if (
-			props.updateSingleVersionMutation.action.isPending ||
-			props.checkSingleVersionMutation.action.isPending
-		) {
-			debouncedAutoSave.clear();
-			return;
-		}
+	createEffect(
+		() => ({
+			pending:
+				props.updateSingleVersionMutation.action.isPending ||
+				props.checkSingleVersionMutation.action.isPending,
+			dragging: brickStore.get.relationFieldDragCount > 0,
+			//* changed content waits for the reader to reload or keep their edits
+			paused: brickStore.get.autoSavePaused || brickStore.get.contentChanged,
+			captured: brickStore.get.initialSnapshot !== null,
+			counter: brickStore.get.autoSaveCounter,
+			canSync: props.hasDraftSyncPermission(),
+		}),
+		(state) => {
+			if (state.pending || state.dragging || state.paused) {
+				debouncedAutoSave.clear();
+				return;
+			}
 
-		if (brickStore.get.relationFieldDragCount > 0) {
-			debouncedAutoSave.clear();
-			return;
-		}
-		//* changed content waits for the reader to reload or keep their edits
-		if (brickStore.get.autoSavePaused || brickStore.get.contentChanged) {
-			debouncedAutoSave.clear();
-			return;
-		}
+			// Wait for the baseline snapshot before autosaving.
+			// Editor mount events can otherwise start an autosave loop.
+			if (!state.captured) return;
 
-		// Wait until initial snapshot is captured after store reset/refetch.
-		// Without this guard, mount-time editor sync events can bump autoSaveCounter
-		// and trigger autosave loops before baseline state exists.
-		if (brickStore.get.initialSnapshot === null) return;
+			// Reverting to the saved content still needs a check to clear stale errors.
+			if (state.counter === 0) {
+				lastAttemptedDraftCounter = 0;
+				return;
+			}
+			// Resume autosave on the next edit after a failed sync.
+			if (state.counter === lastAttemptedDraftCounter) return;
+			if (!state.canSync) return;
 
-		// Reverting to the saved content still needs a check to clear stale errors.
-		if (brickStore.get.autoSaveCounter === 0) {
-			lastAttemptedDraftCounter = 0;
-			return;
-		}
-		// A failed draft sync should pause until the user makes another edit.
-		// Otherwise the same invalid payload is retried every time isPending flips.
-		if (brickStore.get.autoSaveCounter === lastAttemptedDraftCounter) {
-			return;
-		}
-		if (!props.hasDraftSyncPermission()) return;
-
-		debouncedAutoSave();
-	});
+			debouncedAutoSave();
+		},
+	);
 
 	onCleanup(() => {
 		debouncedAutoSave.clear();

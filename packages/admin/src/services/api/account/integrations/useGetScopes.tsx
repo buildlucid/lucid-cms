@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { ExternalScopeGroup, ResponseBody } from "@types";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import type { QueryHook } from "@/types/utils";
 import request from "@/utils/request";

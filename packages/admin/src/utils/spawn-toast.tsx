@@ -1,4 +1,5 @@
-import toast from "solid-toast";
+import { toaster } from "@kobalte/core/toast";
+import { onCleanup } from "solid-js";
 import type { ActionIconName } from "@/components/ActionIcon/ActionIcon";
 import CustomToast from "@/components/CustomToast/CustomToast";
 
@@ -15,6 +16,9 @@ interface SpawnToastProps {
 	action?: { label: string; icon?: ActionIconName; onClick: () => void };
 }
 
+/** The content of each open toast, so repeating a toast that is still open doesn't stack a copy. */
+const openToasts = new Set<string>();
+
 /**
  * Shows a toast notification.
  *
@@ -29,10 +33,17 @@ interface SpawnToastProps {
  * ```
  */
 const spawnToast = (props: SpawnToastProps) => {
-	toast.custom(
-		(t) => (
+	const key = `${props.title}-${props.message}-${props.status}`;
+	if (openToasts.has(key)) return;
+
+	openToasts.add(key);
+	toaster.show((toast) => {
+		onCleanup(() => {
+			openToasts.delete(key);
+		});
+		return (
 			<CustomToast
-				toast={t}
+				toastId={toast.toastId}
 				title={props.title}
 				message={props.message}
 				type={props.status || "info"}
@@ -40,11 +51,8 @@ const spawnToast = (props: SpawnToastProps) => {
 				icon={props.icon}
 				action={props.action}
 			/>
-		),
-		{
-			id: `${props.title}-${props.message}-${props.status}`,
-		},
-	);
+		);
+	});
 };
 
 export default spawnToast;

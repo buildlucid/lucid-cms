@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineChevronDown } from "solid-icons/tb";
-import { type Component, For, type JSXElement, Show } from "solid-js";
+import { type Component, For, Show } from "solid-js";
 import Button, {
 	type ButtonSize,
 	type ButtonVariant,
@@ -11,7 +12,7 @@ import T from "@/translations";
 
 export interface SplitButtonAction {
 	label: string;
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	onSelect: () => void;
 	variant?: MenuItemVariant;
 	disabled?: boolean;

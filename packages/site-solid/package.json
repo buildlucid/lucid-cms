@@ -38,18 +38,20 @@
 		"Solid"
 	],
 	"dependencies": {
-		"vite-plugin-solid": "^2.11.15"
+		"@solidjs/vite-plugin": "^3.0.1"
 	},
 	"devDependencies": {
 		"@lucidcms/site": "0.19.0-alpha.0",
 		"@types/node": "^24.19.2",
 		"tsdown": "^0.23.7",
 		"typescript": "7.1.0-beta",
-		"solid-js": "^1.9.18"
+		"solid-js": "^2.0.4",
+		"@solidjs/web": "^2.0.4"
 	},
 	"peerDependencies": {
 		"@lucidcms/site": "0.19.0-alpha.0",
-		"solid-js": "^1.9.0"
+		"solid-js": "^2.0.4",
+		"@solidjs/web": "^2.0.4"
 	},
 	"volta": {
 		"node": "26.12.1"

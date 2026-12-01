@@ -30,7 +30,7 @@ const JobErrorCard: Component<JobErrorCardProps> = (props) => {
 							<button
 								type="button"
 								class="flex items-center gap-2 text-sm text-body transition-colors hover:text-title"
-								aria-expanded={stackOpen()}
+								aria-expanded={stackOpen() ? "true" : "false"}
 								onClick={() => setStackOpen((open) => !open)}
 							>
 								<TbOutlineChevronDown

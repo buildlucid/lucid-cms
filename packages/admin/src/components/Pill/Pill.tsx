@@ -1,11 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	type JSX,
-	type JSXElement,
-	splitProps,
-} from "solid-js";
+import { type Component, createMemo, omit, untrack } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 
 /** The `yellow`, `green`, `blue` and `purple` variants match the workflow stage colours. */
@@ -46,7 +41,7 @@ interface PillBaseProps {
 	/** Shown on hover. */
 	tooltip?: string;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 export type PillSpanProps = PillBaseProps &
@@ -84,29 +79,30 @@ export type PillProps = PillSpanProps | PillButtonProps;
 const Pill: Component<PillProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [local, rest] = splitProps(props, [
+	const rest = omit(
+		props,
 		"as",
 		"variant",
 		"size",
 		"tooltip",
 		"class",
 		"children",
-	]);
+	);
 
 	// ----------------------------------------
 	// Memos
-	const variant = createMemo(() => local.variant ?? "neutral");
-	const interactive = createMemo(() => local.as === "button");
+	const variant = createMemo(() => props.variant ?? "neutral");
+	const interactive = createMemo(() => props.as === "button");
 	const classes = createMemo(() =>
 		classnames(
 			"inline-flex items-center justify-center rounded-full font-medium whitespace-nowrap",
 			interactive() &&
 				"transition-colors focus-ring disabled:cursor-not-allowed disabled:opacity-50",
-			local.class,
+			props.class,
 			{
 				// Sizes
-				"px-2.5 py-0.5 text-xs leading-4": local.size !== "xs",
-				"px-1.5 py-0 text-2xs leading-4": local.size === "xs",
+				"px-2.5 py-0.5 text-xs leading-4": props.size !== "xs",
+				"px-1.5 py-0 text-2xs leading-4": props.size === "xs",
 
 				// Variants
 				"bg-primary text-primary-foreground": variant() === "primary",
@@ -153,7 +149,8 @@ const Pill: Component<PillProps> = (props) => {
 
 	// ----------------------------------------
 	// Render
-	if (local.as === "button") {
+	//* the element is chosen once, as a pill doesn't switch between span and button
+	if (untrack(() => props.as) === "button") {
 		const buttonProps = rest as Omit<
 			PillButtonProps,
 			keyof PillBaseProps | "as"
@@ -165,9 +162,9 @@ const Pill: Component<PillProps> = (props) => {
 				data-pill
 				type={buttonProps.type ?? "button"}
 				class={classes()}
-				content={local.tooltip}
+				content={props.tooltip}
 			>
-				{local.children}
+				{props.children}
 			</Tooltip>
 		);
 	}
@@ -175,8 +172,8 @@ const Pill: Component<PillProps> = (props) => {
 	const spanProps = rest as Omit<PillSpanProps, keyof PillBaseProps | "as">;
 
 	return (
-		<span {...spanProps} data-pill class={classes()} title={local.tooltip}>
-			{local.children}
+		<span {...spanProps} data-pill class={classes()} title={props.tooltip}>
+			{props.children}
 		</span>
 	);
 };

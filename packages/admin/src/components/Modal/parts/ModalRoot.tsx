@@ -1,10 +1,10 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	type Component,
 	children,
 	createMemo,
-	type JSXElement,
 	Show,
 	useContext,
 } from "solid-js";
@@ -33,10 +33,10 @@ export interface ModalRootProps {
 	 */
 	stacked?: boolean;
 	/** Shown above the dialog, such as tabs that switch what it shows. */
-	above?: JSXElement;
+	above?: JSX.Element;
 	/** Applied to the dialog. */
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 export const ModalRoot: Component<ModalRootProps> = (props) => {
@@ -63,7 +63,7 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Dialog.Root open={props.open} onOpenChange={handleOpenChange}>
+		<Dialog open={props.open} onOpenChange={handleOpenChange}>
 			<Dialog.Portal>
 				<Dialog.Overlay
 					data-modal-overlay
@@ -77,7 +77,7 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 				/>
 				<div class="fixed inset-0" style={{ "z-index": layer() }}>
 					<Dialog.Content
-						role={props.role}
+						role={props.role ?? "dialog"}
 						data-kb-top-layer={props.stacked ? "" : undefined}
 						class="overflow-y-auto h-full p-4 pointer-events-none! flex items-center justify-center outline-hidden animate-modal-hide data-expanded:animate-modal-show"
 						onEscapeKeyDown={(event) => {
@@ -97,8 +97,8 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 								},
 							)}
 						>
-							<LayerContext.Provider value={layer}>
-								<ModalContext.Provider value={{ dismissible }}>
+							<LayerContext value={layer}>
+								<ModalContext value={{ dismissible }}>
 									<Show when={above()}>
 										<div class="shrink-0 pointer-events-auto">{above()}</div>
 									</Show>
@@ -112,12 +112,12 @@ export const ModalRoot: Component<ModalRootProps> = (props) => {
 									>
 										{props.children}
 									</div>
-								</ModalContext.Provider>
-							</LayerContext.Provider>
+								</ModalContext>
+							</LayerContext>
 						</div>
 					</Dialog.Content>
 				</div>
 			</Dialog.Portal>
-		</Dialog.Root>
+		</Dialog>
 	);
 };

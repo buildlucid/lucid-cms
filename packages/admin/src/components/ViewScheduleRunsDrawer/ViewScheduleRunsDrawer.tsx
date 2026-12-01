@@ -9,7 +9,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -226,9 +226,9 @@ const ViewScheduleRunsPanelContent: Component<ViewScheduleRunsPanelProps> = (
 						padding="sm"
 						variant="secondary"
 					>
-						<Index each={jobs.data?.data ?? []}>
+						<For keyed={false} each={jobs.data?.data ?? []}>
 							{(job, index) => <JobTableRow index={index} job={job()} />}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

@@ -14,7 +14,8 @@ const useRowTarget = <
 >(
 	config: UseRowTargetProps<T>,
 ) => {
-	const [getTriggers, setTriggers] = createSignal(config.triggers);
+	//* seeded from a function, as the generic triggers type can't rule out being one itself
+	const [getTriggers, setTriggers] = createSignal(() => config.triggers);
 	const [getTargetId, setTargetId] = createSignal<TargetId>();
 
 	return {

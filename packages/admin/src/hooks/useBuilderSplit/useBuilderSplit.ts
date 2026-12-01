@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import { useInterfaceDirection } from "@/hooks/useInterfaceDirection/useInterfaceDirection";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 
@@ -25,6 +25,7 @@ export const useBuilderSplit = () => {
 	);
 	const [available, setAvailable] = createSignal(0);
 	const [dragging, setDragging] = createSignal(false);
+	const [row, setRow] = createSignal<HTMLElement>();
 	let stopDrag: (() => void) | undefined;
 
 	// ----------------------------------------
@@ -43,13 +44,9 @@ export const useBuilderSplit = () => {
 		setWidth(clamped);
 		userPreferencesStore.setBuilderFieldsWidth(clamped);
 	};
-	/** Measures the row the fields and preview share. */
+	/** Measures the row the fields and preview share. Pass it as the row's ref. */
 	const observe = (element: HTMLElement) => {
-		const observer = new ResizeObserver(() =>
-			setAvailable(element.clientWidth),
-		);
-		observer.observe(element);
-		onCleanup(() => observer.disconnect());
+		setRow(element);
 	};
 	const onPointerDown = (event: PointerEvent) => {
 		if (event.button !== 0 || !(event.currentTarget instanceof HTMLElement)) {
@@ -113,6 +110,19 @@ export const useBuilderSplit = () => {
 		event.preventDefault();
 		commit(next);
 	};
+
+	// ----------------------------------------
+	// Effects
+	createEffect(row, (element) => {
+		if (!element) return;
+		const observer = new ResizeObserver(() =>
+			setAvailable(element.clientWidth),
+		);
+		observer.observe(element);
+		return () => {
+			observer.disconnect();
+		};
+	});
 
 	return {
 		size,

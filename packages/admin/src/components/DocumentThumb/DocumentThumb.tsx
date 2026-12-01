@@ -1,6 +1,5 @@
 import classnames from "classnames";
-import type { Component } from "solid-js";
-import { Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 
 /**
  * A tiny page sketch, like the document resources in agent chats. Multiple

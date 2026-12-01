@@ -12,10 +12,9 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	Show,
+	snapshot,
 } from "solid-js";
-import { unwrap } from "solid-js/store";
 import Modal from "@/components/Modal/Modal";
 import Select, { type SelectOption } from "@/components/Select/Select";
 import SelectMultiple from "@/components/SelectMultiple/SelectMultiple";
@@ -219,12 +218,12 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 		const submitted = editor
 			? {
 					identity: editor.identity(),
-					content: structuredClone(unwrap(editor.content())),
+					content: structuredClone(snapshot(editor.content())),
 				}
 			: undefined;
 		//* a failure shows in the modal through translate.errors
 		const response = await translate.action
-			.mutateAsync({
+			.mutate({
 				collectionKey: collection.key,
 				body: {
 					documentIds: props.documentIds,
@@ -297,25 +296,26 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 	// Effects
 	//* start with the locales that have something to translate, once their status loads
 	createEffect(
-		on(
-			() => [props.open, status.data] as const,
-			([open, data]) => {
-				if (!open || !data) return;
-				const pending = targetLocales().filter((code) =>
-					needsWork(totals().get(code)),
-				);
-				setLocales(pending.length > 0 ? pending : targetLocales());
-			},
-		),
+		() => [props.open, status.data] as const,
+		([open, data]) => {
+			if (!open || !data) return;
+			const pending = targetLocales().filter((code) =>
+				needsWork(totals().get(code)),
+			);
+			setLocales(pending.length > 0 ? pending : targetLocales());
+		},
 	);
-	createEffect(() => {
-		if (props.open) return;
-		setLocales([]);
-		setMode("update");
-		setDelivery("request");
-		setNote("");
-		translate.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (open) return;
+			setLocales([]);
+			setMode("update");
+			setDelivery("request");
+			setNote("");
+			translate.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

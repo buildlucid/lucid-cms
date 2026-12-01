@@ -35,7 +35,7 @@ const MentionMenu: Component<{
 						<button
 							type="button"
 							role="option"
-							aria-selected={index() === props.active}
+							aria-selected={index() === props.active ? "true" : "false"}
 							class={menuItemClasses({ selected: index() === props.active })}
 							onMouseDown={(event) => event.preventDefault()}
 							onMouseEnter={() => props.onActive(index())}

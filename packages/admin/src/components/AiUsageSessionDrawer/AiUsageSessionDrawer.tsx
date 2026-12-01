@@ -7,13 +7,7 @@ import {
 	TbOutlineCpu,
 	TbOutlineLetterT,
 } from "solid-icons/tb";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	Index,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import AiUsageRecordTableRow from "@/components/AiUsageRecordTableRow/AiUsageRecordTableRow";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
@@ -213,11 +207,11 @@ const AiUsageSessionRecords: Component<{
 					padding="sm"
 					variant="secondary"
 				>
-					<Index each={records.data?.data ?? []}>
+					<For keyed={false} each={records.data?.data ?? []}>
 						{(record, index) => (
 							<AiUsageRecordTableRow index={index} record={record()} />
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

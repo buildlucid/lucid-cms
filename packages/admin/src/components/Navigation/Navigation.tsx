@@ -1,6 +1,6 @@
 import LogoDark from "@assets/svgs/text-logo-dark.svg?url";
 import LogoLight from "@assets/svgs/text-logo-light.svg?url";
-import { A, useLocation } from "@solidjs/router";
+import { useLocation } from "@solidjs/router";
 import classNames from "classnames";
 import { TbOutlineGripHorizontal, TbOutlineX } from "solid-icons/tb";
 import {
@@ -8,7 +8,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
+	onSettled,
 	Show,
 } from "solid-js";
 import HoverRevealBar from "@/components/HoverRevealBar/HoverRevealBar";
@@ -69,44 +69,46 @@ export const Navigation: Component = () => {
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		const pathname = location.pathname;
-		setMobileMenuOpen(false);
-		tuck.conceal();
+	createEffect(
+		() => location.pathname,
+		(pathname) => {
+			setMobileMenuOpen(false);
+			tuck.conceal();
 
+			if (typeof document === "undefined") return;
+			const synchronizeLinks = () => {
+				for (const link of document.querySelectorAll<HTMLAnchorElement>(
+					"a[data-navigation-href]",
+				)) {
+					const active =
+						link.dataset.navigationForceActive === "true" ||
+						isNavigationLinkActive(
+							pathname,
+							link.dataset.navigationHref || link.href,
+							link.dataset.navigationExact === "true",
+						);
+					setNavigationLinkActiveState(link, active);
+				}
+			};
+
+			synchronizeLinks();
+			queueMicrotask(synchronizeLinks);
+		},
+	);
+
+	createEffect(mobileMenuOpen, (open) => {
 		if (typeof document === "undefined") return;
-		const synchronizeLinks = () => {
-			for (const link of document.querySelectorAll<HTMLAnchorElement>(
-				"a[data-navigation-href]",
-			)) {
-				const active =
-					link.dataset.navigationForceActive === "true" ||
-					isNavigationLinkActive(
-						pathname,
-						link.dataset.navigationHref || link.href,
-						link.dataset.navigationExact === "true",
-					);
-				setNavigationLinkActiveState(link, active);
-			}
-		};
-
-		synchronizeLinks();
-		queueMicrotask(synchronizeLinks);
-	});
-
-	createEffect(() => {
-		if (typeof document === "undefined") return;
-		if (!mobileMenuOpen()) return;
+		if (!open) return;
 
 		const originalOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
 
-		onCleanup(() => {
+		return () => {
 			document.body.style.overflow = originalOverflow;
-		});
+		};
 	});
 
-	createEffect(() => {
+	onSettled(() => {
 		if (typeof window === "undefined") return;
 
 		const onKeyDown = (event: KeyboardEvent) => {
@@ -130,7 +132,7 @@ export const Navigation: Component = () => {
 		};
 
 		window.addEventListener("keydown", onKeyDown);
-		onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+		return () => window.removeEventListener("keydown", onKeyDown);
 	});
 
 	// ----------------------------------
@@ -139,9 +141,9 @@ export const Navigation: Component = () => {
 		<>
 			<header class="md:hidden z-32 px-4">
 				<div class="px-2 py-4 bg-sidebar flex items-center justify-between gap-2">
-					<A href="/admin" class="flex items-center min-w-0">
+					<a href="/admin" class="flex items-center min-w-0">
 						<NavigationLogo />
-					</A>
+					</a>
 					<div class="flex items-center gap-1">
 						<SiteLink size="md" />
 						<AgentPanelToggle size="md" />
@@ -151,7 +153,7 @@ export const Navigation: Component = () => {
 							class="size-9 rounded-lg text-icon hover:text-icon-hover flex items-center justify-center transition-colors focus-ring"
 							onClick={() => setMobileMenuOpen((open) => !open)}
 							aria-label={menuButtonLabel()}
-							aria-expanded={mobileMenuOpen()}
+							aria-expanded={mobileMenuOpen() ? "true" : "false"}
 							content={menuButtonLabel()}
 						>
 							<Show
@@ -242,7 +244,7 @@ export const Navigation: Component = () => {
 						"invisible pointer-events-none": !mobileMenuOpen(),
 					},
 				)}
-				aria-hidden={!mobileMenuOpen()}
+				aria-hidden={mobileMenuOpen() ? undefined : "true"}
 			>
 				<div class="relative h-full w-full">
 					{/* Overlay */}

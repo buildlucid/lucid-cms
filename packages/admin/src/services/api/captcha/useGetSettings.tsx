@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { CaptchaSettings, ResponseBody } from "@types";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 

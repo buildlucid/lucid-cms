@@ -1,10 +1,9 @@
-import { Pagination as KobPagination } from "@kobalte/core";
+import { Pagination as KobPagination } from "@kobalte/core/pagination";
 import type { ResponseBody } from "@types";
 import classNames from "classnames";
 import { TbOutlineChevronLeft, TbOutlineChevronRight } from "solid-icons/tb";
 import {
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	Match,
@@ -53,7 +52,10 @@ export interface PaginationProps {
 const Pagination: Component<PaginationProps> = (props) => {
 	// -------------------------------------
 	// State & Hooks
-	const [page, setPage] = createSignal(1);
+	//* follows the response's page, and holds a pick until the next response
+	const [page, setPage] = createSignal(
+		() => props.pagination?.currentPage ?? 1,
+	);
 
 	// -------------------------------------
 	// Memos
@@ -70,12 +72,6 @@ const Pagination: Component<PaginationProps> = (props) => {
 		return props.pagination?.lastPage ?? 1;
 	});
 	const isEmpty = createMemo(() => (props.pagination?.total ?? 0) === 0);
-
-	// -------------------------------------
-	// Effects
-	createEffect(() => {
-		setPage(props.pagination?.currentPage ?? 1);
-	});
 
 	// -------------------------------------
 	// Render
@@ -99,7 +95,10 @@ const Pagination: Component<PaginationProps> = (props) => {
 			>
 				{/* as tall as the page buttons, so the footer keeps its height when they come and go */}
 				<div class="flex md:flex-row flex-col justify-between md:items-center gap-2 md:min-h-8.5">
-					<span class="text-sm text-body md:mb-0" aria-busy={props.loading}>
+					<span
+						class="text-sm text-body md:mb-0"
+						aria-busy={props.loading ? "true" : undefined}
+					>
 						<Switch>
 							<Match when={props.loading}>
 								<span class="skeleton block w-44" aria-hidden="true">
@@ -121,7 +120,7 @@ const Pagination: Component<PaginationProps> = (props) => {
 						</Switch>
 					</span>
 					<Show when={lastPage() > 1 && !props.loading}>
-						<KobPagination.Root
+						<KobPagination
 							class="flex [&>ul]:flex [&>ul]:border [&>ul]:border-border [&>ul]:rounded-md [&>ul]:overflow-hidden"
 							page={page()}
 							onPageChange={(nextPage) => {
@@ -155,7 +154,7 @@ const Pagination: Component<PaginationProps> = (props) => {
 							<KobPagination.Next class="size-8 flex items-center justify-center text-body hover:bg-card-hover hover:text-title transition-colors disabled:opacity-50 disabled:hover:bg-card bg-card focus-ring-inset">
 								<TbOutlineChevronRight size={14} />
 							</KobPagination.Next>
-						</KobPagination.Root>
+						</KobPagination>
 					</Show>
 				</div>
 			</footer>

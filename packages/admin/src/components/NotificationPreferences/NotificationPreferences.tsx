@@ -1,6 +1,6 @@
 import type { NotificationPreference } from "@types";
 import { TbOutlineBell } from "solid-icons/tb";
-import { type Component, createMemo, Index } from "solid-js";
+import { type Component, createMemo, For, Repeat } from "solid-js";
 import CardState from "@/components/CardState/CardState";
 import CheckboxGroupRow from "@/components/CheckboxGroupRow/CheckboxGroupRow";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
@@ -50,7 +50,7 @@ const NotificationPreferences: Component = () => {
 			onRetry={() => preferences.refetch()}
 			loadingFallback={
 				<ul class="divide-y divide-border">
-					<Index each={Array.from({ length: 3 })}>
+					<Repeat count={3}>
 						{() => (
 							<li class="flex items-center gap-3 px-5 py-4">
 								<span class="skeleton block size-5 shrink-0" />
@@ -62,7 +62,7 @@ const NotificationPreferences: Component = () => {
 								</div>
 							</li>
 						)}
-					</Index>
+					</Repeat>
 				</ul>
 			}
 			empty={groups().length === 0}
@@ -76,7 +76,7 @@ const NotificationPreferences: Component = () => {
 		>
 			<ul class="divide-y divide-border">
 				{/* by position, so each row stays open across the refetch after a save */}
-				<Index each={groups()}>
+				<For keyed={false} each={groups()}>
 					{(group) => (
 						<CheckboxGroupRow
 							id={`preferences-${group().key}`}
@@ -98,7 +98,7 @@ const NotificationPreferences: Component = () => {
 							onChange={(emailed) => saveGroup(group().items, emailed)}
 						/>
 					)}
-				</Index>
+				</For>
 			</ul>
 		</QueryBoundary>
 	);

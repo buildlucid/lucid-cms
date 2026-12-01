@@ -1,4 +1,4 @@
-import { A } from "@solidjs/router";
+import { Dynamic, type JSX } from "@solidjs/web";
 import type { Collection, RequestEvent, UserDisplay } from "@types";
 import classNames from "classnames";
 import {
@@ -17,8 +17,7 @@ import {
 	TbOutlineUserMinus,
 	TbOutlineUserPlus,
 } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, createMemo, Show } from "solid-js";
 import DateText from "@/components/DateText/DateText";
 import RichTextContent from "@/components/RichTextContent/RichTextContent";
 import T from "@/translations";
@@ -61,7 +60,7 @@ export const RequestEventEntry: Component<{
 		(): {
 			icon: Component<{ size?: number }>;
 			tone: "default" | "success" | "danger" | "request";
-			text: JSXElement;
+			text: JSX.Element;
 		} => {
 			const event = props.event;
 			switch (event.type) {
@@ -134,12 +133,12 @@ export const RequestEventEntry: Component<{
 												name: name(),
 												target: targetLabel(event.target),
 											})}{" "}
-									<A
+									<a
 										href={getRequestRoute({ requestId: event.sourceRequestId })}
 										class="text-sm text-title underline-offset-2 hover:underline"
 									>
 										{T()("requests.view")}
-									</A>
+									</a>
 								</>
 							),
 					};
@@ -159,12 +158,12 @@ export const RequestEventEntry: Component<{
 										name: name(),
 										target: targetLabel(event.target),
 									})}{" "}
-									<A
+									<a
 										href={getRequestRoute({ requestId: event.sourceRequestId })}
 										class="text-sm text-title underline-offset-2 hover:underline"
 									>
 										{T()("requests.view")}
-									</A>
+									</a>
 								</>
 							),
 					};

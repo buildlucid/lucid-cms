@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import classNames from "classnames";
 import { TbOutlineCaretRight } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
@@ -60,13 +59,13 @@ export const Breadcrumbs: Component<{
 										}
 									>
 										{(link) => (
-											<A
+											<a
 												href={link()}
 												class="truncate whitespace-nowrap text-sm text-body hover:text-title"
 												title={crumb.label}
 											>
 												{crumb.label}
-											</A>
+											</a>
 										)}
 									</Show>
 									<Show when={!last()}>

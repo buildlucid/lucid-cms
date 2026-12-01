@@ -1,12 +1,7 @@
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
-import {
-	type Component,
-	createUniqueId,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createUniqueId, Show } from "solid-js";
 import T from "@/translations";
 
 export interface HomeCardProps {
@@ -19,13 +14,13 @@ export interface HomeCardProps {
 	/** Replaces the "View all" hint shown when hovering the title link. */
 	linkLabel?: string;
 	/** Shown at the end of the header. */
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	/** Shown under the content, divided from it. */
-	footer?: JSXElement;
+	footer?: JSX.Element;
 	/** @default "sm" */
 	padding?: "none" | "sm" | "md";
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**
@@ -74,7 +69,7 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 					>
 						<Show when={props.href} fallback={props.title}>
 							{(href) => (
-								<A
+								<a
 									href={href()}
 									title={props.linkLabel ?? T()("common.view.all")}
 									class="group/title inline-flex max-w-full items-center gap-1 rounded-sm align-top font-medium text-title hover:text-title focus-ring"
@@ -84,7 +79,7 @@ const HomeCard: Component<HomeCardProps> = (props) => {
 										size={10}
 										class="shrink-0 text-muted transition-[translate,color] group-hover/title:translate-x-0.5 group-hover/title:text-title rtl:rotate-180 rtl:group-hover/title:-translate-x-0.5"
 									/>
-								</A>
+								</a>
 							)}
 						</Show>
 					</h2>

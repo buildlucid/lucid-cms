@@ -12,7 +12,7 @@ import {
 	For,
 	lazy,
 	Show,
-	Suspense,
+	Loading,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DetailsList from "@/components/DetailsList/DetailsList";
@@ -96,8 +96,8 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 						srcdoc={previewHtml()}
 						title="Preview"
 						sandbox="allow-same-origin"
-						referrerPolicy="no-referrer"
-						tabIndex={-1}
+						referrerpolicy="no-referrer"
+						tabindex={-1}
 					/>
 					<Show when={hasInlineAttachments()}>
 						<div class="absolute bottom-3 left-3 z-10 pointer-events-none max-w-[calc(100%-1.5rem)]">
@@ -251,7 +251,7 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 				</Show>
 				<Show when={activeTab() === "data"}>
 					<div>
-						<Suspense
+						<Loading
 							fallback={
 								<Skeleton>
 									<span class="skeleton block h-40 w-full" />
@@ -259,7 +259,7 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 							}
 						>
 							<JSONPreview json={email.data?.data.data || {}} />
-						</Suspense>
+						</Loading>
 					</div>
 				</Show>
 			</Drawer.Body>

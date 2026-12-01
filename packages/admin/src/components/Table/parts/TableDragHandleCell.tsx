@@ -15,7 +15,7 @@ const TableDragHandleCell: Component<TableDragHandleCellProps> = (props) => {
 		<TableCell width={40} minWidth={false}>
 			<button
 				type="button"
-				draggable={true}
+				draggable="true"
 				onDragStart={props.onDragStart}
 				onDragEnd={props.onDragEnd}
 				onClick={(e) => e.stopPropagation()}

@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createSignal,
 	createUniqueId,
-	onCleanup,
 	Show,
 } from "solid-js";
 import T from "@/translations";
@@ -28,27 +27,30 @@ export const FieldDescription: Component<DescribedByProps> = (props) => {
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		const element = content();
-		props.describedBy;
-		setExpanded(false);
-		if (!element) return;
+	createEffect(
+		() => {
+			props.describedBy;
+			return content();
+		},
+		(element) => {
+			setExpanded(false);
+			if (!element) return;
 
-		// Observe the unclipped content so resizing and font changes work even
-		// while the visible description is limited to two lines.
-		const measure = () => {
-			const lineHeight = Number.parseFloat(
-				getComputedStyle(element).lineHeight,
-			);
-			const overflows = element.scrollHeight > lineHeight * 2 + 1;
-			setExpandable(overflows);
-			if (!overflows) setExpanded(false);
-		};
-		const observer = new ResizeObserver(measure);
-		observer.observe(element);
-		measure();
-		onCleanup(() => observer.disconnect());
-	});
+			//* Observe unclipped content to catch resize and font changes.
+			const measure = () => {
+				const lineHeight = Number.parseFloat(
+					getComputedStyle(element).lineHeight,
+				);
+				const overflows = element.scrollHeight > lineHeight * 2 + 1;
+				setExpandable(overflows);
+				if (!overflows) setExpanded(false);
+			};
+			const observer = new ResizeObserver(measure);
+			observer.observe(element);
+			measure();
+			return () => observer.disconnect();
+		},
+	);
 
 	// ----------------------------------
 	// Render
@@ -62,8 +64,7 @@ export const FieldDescription: Component<DescribedByProps> = (props) => {
 			>
 				<div
 					id={id()}
-					class="overflow-hidden"
-					classList={{ "max-h-[2lh]": !expanded() }}
+					class={["overflow-hidden", { "max-h-[2lh]": !expanded() }]}
 				>
 					<div ref={setContent}>{props.describedBy}</div>
 				</div>
@@ -71,7 +72,7 @@ export const FieldDescription: Component<DescribedByProps> = (props) => {
 					<button
 						type="button"
 						class="mt-1 rounded-sm text-sm text-subtitle underline decoration-muted/50 underline-offset-4 hover:text-primary"
-						aria-expanded={expanded()}
+						aria-expanded={expanded() ? "true" : "false"}
 						aria-controls={id()}
 						onClick={() => setExpanded((value) => !value)}
 					>

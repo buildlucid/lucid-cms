@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import {
 	TbOutlineCode,
@@ -5,7 +6,7 @@ import {
 	TbOutlinePlayerStop,
 	TbOutlineRotate,
 } from "solid-icons/tb";
-import { type Component, type JSX, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import T from "@/translations";
 
@@ -43,7 +44,7 @@ const AgentInteractionBar: Component<{
 							variant="ghost"
 							size="xs"
 							shape="circle"
-							aria-pressed={details().open}
+							aria-pressed={details().open ? "true" : "false"}
 							aria-label={T()(
 								details().open
 									? "agent.interaction.details.hide"

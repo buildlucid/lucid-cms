@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { RequestOverview } from "@types";
 import classnames from "classnames";
 import { type Component, For, Show } from "solid-js";
@@ -35,7 +34,7 @@ const RequestQueues: Component<{
 				<For each={requestQueues}>
 					{(queue) => (
 						<li class="bg-card">
-							<A
+							<a
 								href={getRequestQueueRoute(queue)}
 								class="flex h-full flex-col gap-1 px-4 py-3 transition-colors hover:bg-card-hover focus-ring-inset"
 							>
@@ -60,7 +59,7 @@ const RequestQueues: Component<{
 										</span>
 									)}
 								</Show>
-							</A>
+							</a>
 						</li>
 					)}
 				</For>

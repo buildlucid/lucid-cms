@@ -1,9 +1,12 @@
 import { EditorState, Prec } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import classnames from "classnames";
-import { createCodeMirror } from "solid-codemirror";
+import {
+	createCodeMirror,
+	createEditorControlledValue,
+} from "solid-codemirror";
 import { TbOutlineCheck, TbOutlineCopy } from "solid-icons/tb";
-import { type Component, createEffect, on, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import createCodeAppearance from "@/components/CodeEditor/utils/create-code-appearance";
 import { createCopy } from "@/components/Copy/copyValue";
@@ -36,9 +39,7 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 
 	// ----------------------------------------
 	// CodeMirror
-	const { ref, editorView, createExtension } = createCodeMirror({
-		value: props.value,
-	});
+	const { ref, editorView, createExtension } = createCodeMirror();
 	createExtension([
 		EditorState.readOnly.of(true),
 		EditorView.editable.of(false),
@@ -56,16 +57,8 @@ const CodeBlock: Component<CodeBlockProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(
-		on([editorView, () => props.value], ([view, value]) => {
-			if (!view) return;
-			const current = view.state.doc.toString();
-			if (current === value) return;
-			view.dispatch({
-				changes: { from: 0, to: current.length, insert: value },
-			});
-		}),
-	);
+	//* sets the document once the view mounts, and replaces it as the value changes
+	createEditorControlledValue(editorView, () => props.value);
 
 	// ----------------------------------------
 	// Render

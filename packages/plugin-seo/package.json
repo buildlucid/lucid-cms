@@ -51,9 +51,10 @@
 		"@lucidcms/client": "0.19.0-alpha.0",
 		"@lucidcms/core": "0.19.0-alpha.0",
 		"@lucidcms/sqlite": "0.19.0-alpha.0",
-		"@tanstack/solid-query": "^5.105.0",
+		"@tanstack/solid-query": "^6.0.0-rc.6",
 		"@types/node": "^24.19.2",
-		"solid-js": "^1.9.18",
+		"solid-js": "^2.0.4",
+		"@solidjs/web": "^2.0.4",
 		"tsdown": "^0.23.7",
 		"typescript": "7.1.0-beta",
 		"zod": "^4.6.6"
@@ -62,8 +63,9 @@
 		"@lucidcms/admin": "0.19.0-alpha.0",
 		"@lucidcms/client": "0.19.0-alpha.0",
 		"@lucidcms/core": "0.19.0-alpha.0",
-		"@tanstack/solid-query": "^5.101.1",
-		"solid-js": "^1.9.13"
+		"@tanstack/solid-query": "^6.0.0-rc.6",
+		"solid-js": "^2.0.4",
+		"@solidjs/web": "^2.0.4"
 	},
 	"peerDependenciesMeta": {
 		"@lucidcms/client": {
@@ -82,6 +84,6 @@
 	},
 	"dependencies": {
 		"kysely": "0.29.7",
-		"solid-icons": "^1.2.0"
+		"solid-icons": "^2.0.0"
 	}
 }

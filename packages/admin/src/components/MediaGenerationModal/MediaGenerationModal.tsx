@@ -4,9 +4,9 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	onCleanup,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
@@ -220,34 +220,50 @@ const MediaGenerationModal: Component = () => {
 
 	// -----------------------------
 	// Effects
-	createEffect(() => {
-		if (isOpen()) session.resetIdempotencyKey();
+	createEffect(isOpen, (open) => {
+		if (open) session.resetIdempotencyKey();
 	});
 	createEffect(
-		on([type, model], () => session.resetIdempotencyKey(), { defer: true }),
+		() => [type(), model()] as const,
+		() => {
+			session.resetIdempotencyKey();
+		},
+		{ defer: true },
 	);
-	createEffect(() => {
-		const current = catalog();
-		if (!current) return;
-		if (!current.models.some((option) => option.id === model())) {
-			setModel(current.default);
-		}
-	});
-	createEffect(() => {
-		if (!isOpen() || !session.selectedGenerationId()) return;
-
-		requestAnimationFrame(() => {
-			responseColumnRef?.scrollTo({
-				top: 0,
-				behavior: "smooth",
-			});
-		});
-	});
-	createEffect(() => {
-		if (isOpen() && types().length === 0) close(false);
-	});
 	createEffect(
-		on(targetId, (id) => {
+		() => {
+			const current = catalog();
+			if (!current) return undefined;
+			if (current.models.some((option) => option.id === model())) {
+				return undefined;
+			}
+			return current.default;
+		},
+		(fallback) => {
+			if (fallback) setModel(fallback);
+		},
+	);
+	createEffect(
+		() => isOpen() && Boolean(session.selectedGenerationId()),
+		(scroll) => {
+			if (!scroll) return;
+
+			requestAnimationFrame(() => {
+				responseColumnRef?.scrollTo({
+					top: 0,
+					behavior: "smooth",
+				});
+			});
+		},
+	);
+	createEffect(
+		() => isOpen() && types().length === 0,
+		(empty) => {
+			if (empty) close(false);
+		},
+	);
+	createEffect(targetId, (id) => {
+		untrack(() => {
 			const activeTarget = target();
 			if (!id || !activeTarget) return;
 
@@ -259,16 +275,17 @@ const MediaGenerationModal: Component = () => {
 
 			const storedPending = loadStoredPendingMediaGeneration(id);
 			const pendingType = storedPending?.settings.type;
-			changeType(
-				pendingType && types().includes(pendingType)
+			const available = types();
+			const nextType =
+				pendingType && available.includes(pendingType)
 					? pendingType
-					: (types()[0] ?? "image"),
-			);
-			if (storedPending && pendingType === type()) {
+					: (available[0] ?? "image");
+			changeType(nextType);
+			if (storedPending && pendingType === nextType) {
 				session.restorePendingGeneration(storedPending);
 			}
-		}),
-	);
+		});
+	});
 
 	onCleanup(() => {
 		session.abortRequest();

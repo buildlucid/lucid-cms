@@ -6,7 +6,6 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onCleanup,
 	Show,
 } from "solid-js";
 import T from "@/translations";
@@ -100,24 +99,27 @@ const AgentChatTimeline: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const element = props.viewport;
-		sent();
-		if (!element) return;
-		let frame = 0;
-		const onScroll = () => {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(updateActive);
-		};
-		onScroll();
-		element.addEventListener("scroll", onScroll, { passive: true });
-		onCleanup(() => {
-			cancelAnimationFrame(frame);
-			element.removeEventListener("scroll", onScroll);
-		});
-	});
-	createEffect(() => {
-		const id = active();
+	createEffect(
+		() => {
+			sent();
+			return props.viewport;
+		},
+		(element) => {
+			if (!element) return;
+			let frame = 0;
+			const onScroll = () => {
+				cancelAnimationFrame(frame);
+				frame = requestAnimationFrame(updateActive);
+			};
+			onScroll();
+			element.addEventListener("scroll", onScroll, { passive: true });
+			return () => {
+				cancelAnimationFrame(frame);
+				element.removeEventListener("scroll", onScroll);
+			};
+		},
+	);
+	createEffect(active, (id) => {
 		const dash = id
 			? list?.querySelector<HTMLElement>(
 					`[data-timeline-message="${CSS.escape(id)}"]`,
@@ -149,7 +151,6 @@ const AgentChatTimeline: Component<{
 				>
 					<For each={sent()}>
 						{(message, index) => {
-							const id = message.id;
 							const label = createMemo(() =>
 								markdownPreview(messageText(message)),
 							);
@@ -164,21 +165,23 @@ const AgentChatTimeline: Component<{
 								<li>
 									<button
 										type="button"
-										data-timeline-message={id}
+										data-timeline-message={message.id}
 										class="group flex h-3 w-8 items-center ps-1.5 focus:outline-hidden"
 										aria-label={label()}
-										aria-current={active() === id ? "location" : undefined}
+										aria-current={
+											active() === message.id ? "location" : undefined
+										}
 										onPointerEnter={(event) =>
 											hover(index(), event.currentTarget)
 										}
 										onFocus={(event) => hover(index(), event.currentTarget)}
 										onBlur={() => setHovered(undefined)}
-										onClick={() => props.onSelect(id)}
+										onClick={() => props.onSelect(message.id)}
 									>
 										<span
 											class={classnames(
 												"h-0.5 rounded-full transition-[width,background-color] duration-200 ease-out group-focus-visible:ring-1 group-focus-visible:ring-primary",
-												active() === id
+												active() === message.id
 													? "bg-title"
 													: distance() === 0
 														? "bg-body"

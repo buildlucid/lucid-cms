@@ -58,31 +58,33 @@ export const useStoredVersionRedirect = (props: {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const documentId = props.documentId();
-		if (!redirecting() || documentId === undefined) return;
-		if (findsRequest() && requests.isPending) return;
+	createEffect(
+		() => {
+			const documentId = props.documentId();
+			if (!redirecting() || documentId === undefined) return;
+			if (findsRequest() && requests.isPending) return;
 
-		const collectionKey = props.collectionKey();
-		const versionId = props.versionId();
-		const request = requests.data?.data.find((candidate) =>
-			candidate.documents.some(
-				(document) =>
-					document.collectionKey === collectionKey &&
-					document.documentId === documentId &&
-					document.versionId === versionId,
-			),
-		);
-		navigate(
-			request && findsRequest()
+			const collectionKey = props.collectionKey();
+			const versionId = props.versionId();
+			const request = requests.data?.data.find((candidate) =>
+				candidate.documents.some(
+					(document) =>
+						document.collectionKey === collectionKey &&
+						document.documentId === documentId &&
+						document.versionId === versionId,
+				),
+			);
+			return request && findsRequest()
 				? getRequestRoute({
 						requestId: request.id,
 						content: { collectionKey, documentId },
 					})
-				: getDocumentRoute("edit", { collectionKey, documentId }),
-			{ replace: true },
-		);
-	});
+				: getDocumentRoute("edit", { collectionKey, documentId });
+		},
+		(route) => {
+			if (route) navigate(route, { replace: true });
+		},
+	);
 
 	return redirecting;
 };

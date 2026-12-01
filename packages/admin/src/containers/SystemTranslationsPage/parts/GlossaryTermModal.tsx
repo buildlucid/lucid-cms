@@ -67,15 +67,18 @@ const GlossaryTermModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		const current = untrack(() => props.term);
-		setTerm(current?.term ?? "");
-		setLocale(current?.locale ?? allLocales);
-		setTranslation(current?.translation ?? "");
-		create.reset();
-		update.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			const current = untrack(() => props.term);
+			setTerm(current?.term ?? "");
+			setLocale(current?.locale ?? allLocales);
+			setTranslation(current?.translation ?? "");
+			create.reset();
+			update.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

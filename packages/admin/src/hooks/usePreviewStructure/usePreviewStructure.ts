@@ -1,5 +1,5 @@
 import type { Collection } from "@types";
-import { type Accessor, createMemo } from "solid-js";
+import { type Accessor, createMemo, flush } from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import { getBuilderPreviewTarget } from "@/hooks/usePreviewFocus/utils/get-builder-preview-target";
 import {
@@ -73,8 +73,11 @@ export const usePreviewStructure = (props: {
 			status: "warning",
 		});
 	};
-	/** The undo step the change just made. */
-	const changed = () => brickStore.get.editRevision;
+	/** The undo step the change just made, once the store has applied it. */
+	const changed = () => {
+		flush();
+		return brickStore.get.editRevision;
+	};
 
 	const changeBrick = (
 		collection: Collection,
@@ -149,6 +152,8 @@ export const usePreviewStructure = (props: {
 			locales: props.locales(),
 			order: change.place === "before" ? next.order : next.order + 1,
 		});
+		//* the builder looks the new brick up as it opens it
+		flush();
 		props.reveal({
 			collectionKey: props.collectionKey(),
 			documentId,
@@ -223,6 +228,8 @@ export const usePreviewStructure = (props: {
 				index: position,
 			});
 			if (ref) {
+				//* the builder looks the new item up as it opens it
+				flush();
 				props.reveal({
 					...target,
 					path: [...(group ? target.path.slice(0, -1) : target.path), { ref }],
@@ -295,7 +302,6 @@ export const usePreviewStructure = (props: {
 					: null,
 			};
 		},
-		null,
 		{ equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
 	);
 

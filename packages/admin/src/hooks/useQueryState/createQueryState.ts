@@ -1,6 +1,5 @@
 import {
 	type Accessor,
-	batch,
 	createEffect,
 	createMemo,
 	createSignal,
@@ -59,63 +58,75 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 	const options = config.options;
 	const adapter = config.adapter;
 
-	const [getSchema, setSchemaSignal] = createSignal<QueryStateSchema>(
-		config.schema ?? {},
-	);
+	//* Keep current schema and state available to consecutive setters before the next flush.
+	let schema = config.schema ?? {};
+	const [getSchema, setSchemaSignal] = createSignal<QueryStateSchema>(schema);
 
 	//* initial hydration is synchronous - state always reflects storage + defaults
 	const initialSearch = normalizeSearch(untrack(() => adapter.search()));
-	const [getState, setState] = createSignal<QueryStateModel>(
-		parseSearchIntoState(initialSearch, untrack(getSchema)),
-	);
+	let state = parseSearchIntoState(initialSearch, schema);
+	const [getState, setState] = createSignal<QueryStateModel>(state);
 	const [getReady, setReady] = createSignal(options?.awaitSchema !== true);
 
-	//* so the hook's own writes are not mistaken for navigation
+	//* Track the last write or navigation so a delayed storage read isn't mistaken for navigation.
 	let lastSyncedSearch = initialSearch;
+	//* Last observed storage value, used to detect navigation.
+	let observedSearch = initialSearch;
 
-	const commit = (next: QueryStateModel) => {
-		const schema = untrack(getSchema);
-		batch(() => {
-			if (!statesEqual(next, untrack(getState))) setState(next);
-		});
-		const currentSearch = normalizeSearch(untrack(() => adapter.search()));
+	const updateState = (next: QueryStateModel) => {
+		if (statesEqual(next, state)) return;
+		state = next;
+		setState(next);
+	};
+
+	/** Rehydrates from a navigation (back/forward, links) the hook hasn't synced yet. */
+	const syncFromStorage = (search: string) => {
+		if (search === observedSearch) return;
+		observedSearch = search;
+		if (search === lastSyncedSearch) return;
+		lastSyncedSearch = search;
+		updateState(parseSearchIntoState(search, schema));
+	};
+
+	/** Applies pending navigation before committing the state update. */
+	const commit = (update: (current: QueryStateModel) => QueryStateModel) => {
+		syncFromStorage(normalizeSearch(untrack(() => adapter.search())));
+		updateState(update(state));
+		const currentSearch = lastSyncedSearch;
 		const nextSearch = normalizeSearch(
-			stateToStorageSearch(next, schema, currentSearch),
+			stateToStorageSearch(state, schema, currentSearch),
 		);
 		lastSyncedSearch = nextSearch;
 		if (nextSearch !== currentSearch) adapter.write(nextSearch);
 	};
 
-	//* external navigation (back/forward, links) rehydrates state from storage
-	createEffect(() => {
-		const search = normalizeSearch(adapter.search());
-		if (search === lastSyncedSearch) return;
-		lastSyncedSearch = search;
-		const parsed = parseSearchIntoState(search, untrack(getSchema));
-		if (!statesEqual(parsed, untrack(getState))) setState(parsed);
-	});
+	createEffect(
+		() => normalizeSearch(adapter.search()),
+		(search) => {
+			syncFromStorage(search);
+		},
+	);
 
 	const setParams = (params: QueryStateParams) => {
-		commit(applyParams(untrack(getState), untrack(getSchema), params, options));
+		commit((current) => applyParams(current, schema, params, options));
 	};
 
-	const setSchema = (schema: QueryStateSchema) => {
-		batch(() => {
-			const merged = { ...untrack(getSchema), ...schema };
-			setSchemaSignal(merged);
+	const setSchema = (next: QueryStateSchema) => {
+		syncFromStorage(normalizeSearch(untrack(() => adapter.search())));
+		schema = { ...schema, ...next };
+		setSchemaSignal(schema);
 
-			//* rehydrate so storage values for newly registered fields are picked up
-			const search = normalizeSearch(untrack(() => adapter.search()));
-			const parsed = parseSearchIntoState(search, merged);
-			const reconciledSearch = normalizeSearch(
-				stateToStorageSearch(parsed, merged, search),
-			);
-			lastSyncedSearch = reconciledSearch;
-			if (!statesEqual(parsed, untrack(getState))) setState(parsed);
-			if (reconciledSearch !== search) adapter.write(reconciledSearch);
+		//* Reload storage values for newly registered fields.
+		const search = lastSyncedSearch;
+		const parsed = parseSearchIntoState(search, schema);
+		const reconciledSearch = normalizeSearch(
+			stateToStorageSearch(parsed, schema, search),
+		);
+		lastSyncedSearch = reconciledSearch;
+		updateState(parsed);
+		if (reconciledSearch !== search) adapter.write(reconciledSearch);
 
-			if (!untrack(getReady)) setReady(true);
-		});
+		setReady(true);
 	};
 
 	const filters: Accessor<FilterMap> = createMemo(
@@ -179,18 +190,15 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 		},
 		/** Replaces all filters and returns to the first page. */
 		replaceFilters: (filters: NonNullable<QueryStateParams["filters"]>) => {
-			const state = untrack(getState);
-			const schema = untrack(getSchema);
-			const cleared = clearFiltersState(state, schema);
-			commit(
+			commit((current) =>
 				applyParams(
-					cleared,
+					clearFiltersState(current, schema),
 					schema,
 					{
 						filters,
 						pagination: {
 							page: schema.pagination?.defaultPage ?? DEFAULT_PAGE,
-							perPage: state.pagination.perPage,
+							perPage: current.pagination.perPage,
 						},
 					},
 					options,
@@ -198,40 +206,37 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 			);
 		},
 		setFilterOperator: (key: string, operator: string | undefined) => {
-			const state = untrack(getState);
-			const schema = untrack(getSchema);
-			const current = state.filters[key];
-			const codec = codecForKey(schema, key, current?.value);
-			const value = current?.value ?? codec.normalize(codec.defaultValue);
-			const filters = { ...state.filters };
-			if (
-				operator === undefined &&
-				!schema.filters?.[key] &&
-				codec.isEmpty(value)
-			) {
-				delete filters[key];
-			} else {
-				filters[key] = {
-					value,
-					...(operator !== undefined ? { operator } : {}),
-					...(operator !== undefined ? { operatorExplicit: true } : {}),
-				};
-			}
-			commit({
-				...state,
-				filters,
+			commit((current) => {
+				const filter = current.filters[key];
+				const codec = codecForKey(schema, key, filter?.value);
+				const value = filter?.value ?? codec.normalize(codec.defaultValue);
+				const filters = { ...current.filters };
+				if (
+					operator === undefined &&
+					!schema.filters?.[key] &&
+					codec.isEmpty(value)
+				) {
+					delete filters[key];
+				} else {
+					filters[key] = {
+						value,
+						...(operator !== undefined ? { operator } : {}),
+						...(operator !== undefined ? { operatorExplicit: true } : {}),
+					};
+				}
+				return { ...current, filters };
 			});
 		},
 		clearFilter: (key: string) => {
-			commit(clearFilterState(untrack(getState), untrack(getSchema), key));
+			commit((current) => clearFilterState(current, schema, key));
 		},
 		/** Clears all filters, keeping any the schema gives a default value. */
 		clearFilters: () => {
-			commit(clearFiltersState(untrack(getState), untrack(getSchema)));
+			commit((current) => clearFiltersState(current, schema));
 		},
 		/** Sets all filters back to the schema defaults. */
 		resetFilters: () => {
-			commit(resetFiltersState(untrack(getState), untrack(getSchema)));
+			commit((current) => resetFiltersState(current, schema));
 		},
 		setOrFilterGroups: (groups: OrFilterGroups) => {
 			setParams({ orFilterGroups: groups });
@@ -244,19 +249,19 @@ const createQueryState = (config: CreateQueryStateConfig) => {
 			setParams({ sorts: { [key]: direction } });
 		},
 		setPage: (page: number) => {
-			const state = untrack(getState);
-			commit({ ...state, pagination: { ...state.pagination, page } });
+			commit((current) => ({
+				...current,
+				pagination: { ...current.pagination, page },
+			}));
 		},
 		setPerPage: (perPage: number) => {
-			const state = untrack(getState);
-			const schema = untrack(getSchema);
-			commit({
-				...state,
+			commit((current) => ({
+				...current,
 				pagination: {
 					page: schema.pagination?.defaultPage ?? DEFAULT_PAGE,
 					perPage,
 				},
-			});
+			}));
 		},
 
 		/** True when any filter has a value. */

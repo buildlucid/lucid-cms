@@ -1,11 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import {
 	type Component,
 	createSignal,
 	createUniqueId,
-	type JSX,
-	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import T from "@/translations";
@@ -27,14 +26,14 @@ const AgentUserBubble: Component<{
 	// ----------------------------------------
 	// Effects
 	//* observes the unclipped content, so the toggle follows the panel's width
-	onMount(() => {
+	onSettled(() => {
 		const element = content;
 		if (!element) return;
 		const observer = new ResizeObserver(() =>
 			setExpandable(element.offsetHeight > collapsedHeight),
 		);
 		observer.observe(element);
-		onCleanup(() => observer.disconnect());
+		return () => observer.disconnect();
 	});
 
 	// ----------------------------------------
@@ -73,7 +72,7 @@ const AgentUserBubble: Component<{
 					<button
 						type="button"
 						class="rounded-sm text-sm text-muted transition-colors hover:text-body focus-ring"
-						aria-expanded={expanded()}
+						aria-expanded={expanded() ? "true" : "false"}
 						aria-controls={id}
 						onClick={() => setExpanded((value) => !value)}
 					>

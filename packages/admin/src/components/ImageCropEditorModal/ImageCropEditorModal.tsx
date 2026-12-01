@@ -6,8 +6,8 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
+	flush,
 	For,
-	onCleanup,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -385,157 +385,169 @@ const ImageCropEditorModal: Component<{
 
 	// ------------------------------
 	// Effects
-	createEffect(() => {
-		const source = props.source;
-		if (!props.state.open || !source) return;
+	createEffect(
+		() => (props.state.open ? props.source : undefined),
+		(source) => {
+			if (!source) return;
 
-		const controller = new AbortController();
-		let objectUrl: string | undefined;
+			const controller = new AbortController();
+			let objectUrl: string | undefined;
 
-		setIsPreparing(true);
-		setIsReady(false);
-		setClientError(undefined);
-		setSourceUrl(undefined);
-		setSourceMimeType(undefined);
-		setNaturalRatio(null);
-		setActiveRatio("free");
-		setRotationDegrees(0);
-		setSkewXDegrees(0);
-		setSkewYDegrees(0);
-
-		void (async () => {
-			try {
-				let blob: Blob;
-				if (source.file) {
-					blob = source.file;
-				} else if (source.url) {
-					const response = await fetch(mediaFetchUrl(getFetchUrl(source.url)), {
-						credentials: "include",
-						signal: controller.signal,
-					});
-					if (!response.ok) {
-						throw new Error(T()("media.crop.download.failed"));
-					}
-					blob = await response.blob();
-				} else {
-					throw new Error(T()("media.crop.source.missing"));
-				}
-
-				const mimeType = blob.type || source.mimeType || undefined;
-				if (!isSupportedCropMimeType(mimeType)) {
-					throw new Error(T()("media.crop.unsupported"));
-				}
-
-				objectUrl = URL.createObjectURL(blob);
-				if (controller.signal.aborted) {
-					URL.revokeObjectURL(objectUrl);
-					return;
-				}
-
-				setSourceMimeType(mimeType);
-				setSourceUrl(objectUrl);
-				setIsPreparing(false);
-			} catch (error) {
-				if (error instanceof DOMException && error.name === "AbortError") {
-					return;
-				}
-
-				setClientError(
-					error instanceof Error
-						? error.message
-						: T()("media.crop.download.failed"),
-				);
-				setIsPreparing(false);
-			}
-		})();
-
-		onCleanup(() => {
-			controller.abort();
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
-		});
-	});
-
-	createEffect(() => {
-		const url = sourceUrl();
-		if (!props.state.open || !url || !stageRef) return;
-
-		let disposed = false;
-		setIsReady(false);
-
-		void (async () => {
-			const { default: CropperClass } = await import("cropperjs");
-			if (disposed || !stageRef) return;
-
-			destroyCropper();
-			const image = new Image();
-			image.src = url;
-			image.alt = sourceName();
-			cropper = new CropperClass(image, {
-				container: stageRef,
-				template: CROPPER_TEMPLATE,
-			});
-
-			const cropperImage = cropper.getCropperImage();
-			const loadedImage = await cropperImage?.$ready();
-			if (disposed) return;
-
-			if (loadedImage?.naturalWidth && loadedImage.naturalHeight) {
-				setNaturalRatio(loadedImage.naturalWidth / loadedImage.naturalHeight);
-			}
-			await waitForAnimationFrame();
-			if (disposed) return;
-
-			const existingCrop = props.source?.crop;
-			if (existingCrop) {
-				setRotation(existingCrop.rotation);
-				setSkew("x", existingCrop.skewX);
-				setSkew("y", existingCrop.skewY);
-				await waitForAnimationFrame();
-				if (disposed) return;
-			}
-
-			applyInitialViewportTransform();
-			if (existingCrop) {
-				await waitForAnimationFrame();
-				if (disposed) return;
-				const selection = cropper.getCropperSelection();
-				const imageRect = cropperImage
-					? getCanvasLocalRect(cropperImage)
-					: null;
-				if (selection && imageRect) {
-					selection.$change(
-						imageRect.x + existingCrop.x * imageRect.width,
-						imageRect.y + existingCrop.y * imageRect.height,
-						existingCrop.width * imageRect.width,
-						existingCrop.height * imageRect.height,
-						Number.NaN,
-						true,
-					);
-				}
-			}
-			setIsReady(true);
-		})();
-
-		onCleanup(() => {
-			disposed = true;
-			destroyCropper();
+			setIsPreparing(true);
 			setIsReady(false);
-		});
-	});
-
-	createEffect(() => {
-		if (!props.state.open) {
-			destroyCropper();
 			setClientError(undefined);
 			setSourceUrl(undefined);
-			setIsPreparing(false);
-			setIsApplying(false);
-			setIsReady(false);
+			setSourceMimeType(undefined);
+			setNaturalRatio(null);
+			setActiveRatio("free");
 			setRotationDegrees(0);
 			setSkewXDegrees(0);
 			setSkewYDegrees(0);
-		}
-	});
+
+			void (async () => {
+				try {
+					let blob: Blob;
+					if (source.file) {
+						blob = source.file;
+					} else if (source.url) {
+						const response = await fetch(
+							mediaFetchUrl(getFetchUrl(source.url)),
+							{
+								credentials: "include",
+								signal: controller.signal,
+							},
+						);
+						if (!response.ok) {
+							throw new Error(T()("media.crop.download.failed"));
+						}
+						blob = await response.blob();
+					} else {
+						throw new Error(T()("media.crop.source.missing"));
+					}
+
+					const mimeType = blob.type || source.mimeType || undefined;
+					if (!isSupportedCropMimeType(mimeType)) {
+						throw new Error(T()("media.crop.unsupported"));
+					}
+
+					objectUrl = URL.createObjectURL(blob);
+					if (controller.signal.aborted) {
+						URL.revokeObjectURL(objectUrl);
+						return;
+					}
+
+					setSourceMimeType(mimeType);
+					setSourceUrl(objectUrl);
+					setIsPreparing(false);
+				} catch (error) {
+					if (error instanceof DOMException && error.name === "AbortError") {
+						return;
+					}
+
+					setClientError(
+						error instanceof Error
+							? error.message
+							: T()("media.crop.download.failed"),
+					);
+					setIsPreparing(false);
+				}
+			})();
+
+			return () => {
+				controller.abort();
+				if (objectUrl) URL.revokeObjectURL(objectUrl);
+			};
+		},
+	);
+
+	createEffect(
+		() => (props.state.open ? sourceUrl() : undefined),
+		(url) => {
+			if (!url || !stageRef) return;
+
+			let disposed = false;
+			setIsReady(false);
+
+			void (async () => {
+				const { default: CropperClass } = await import("cropperjs");
+				if (disposed || !stageRef) return;
+
+				destroyCropper();
+				const image = new Image();
+				image.src = url;
+				image.alt = sourceName();
+				cropper = new CropperClass(image, {
+					container: stageRef,
+					template: CROPPER_TEMPLATE,
+				});
+
+				const cropperImage = cropper.getCropperImage();
+				const loadedImage = await cropperImage?.$ready();
+				if (disposed) return;
+
+				if (loadedImage?.naturalWidth && loadedImage.naturalHeight) {
+					setNaturalRatio(loadedImage.naturalWidth / loadedImage.naturalHeight);
+				}
+				await waitForAnimationFrame();
+				if (disposed) return;
+
+				const existingCrop = props.source?.crop;
+				if (existingCrop) {
+					setRotation(existingCrop.rotation);
+					setSkew("x", existingCrop.skewX);
+					//* setSkew reads both axes, so the x write has to land first
+					flush();
+					setSkew("y", existingCrop.skewY);
+					await waitForAnimationFrame();
+					if (disposed) return;
+				}
+
+				applyInitialViewportTransform();
+				if (existingCrop) {
+					await waitForAnimationFrame();
+					if (disposed) return;
+					const selection = cropper.getCropperSelection();
+					const imageRect = cropperImage
+						? getCanvasLocalRect(cropperImage)
+						: null;
+					if (selection && imageRect) {
+						selection.$change(
+							imageRect.x + existingCrop.x * imageRect.width,
+							imageRect.y + existingCrop.y * imageRect.height,
+							existingCrop.width * imageRect.width,
+							existingCrop.height * imageRect.height,
+							Number.NaN,
+							true,
+						);
+					}
+				}
+				setIsReady(true);
+			})();
+
+			return () => {
+				disposed = true;
+				destroyCropper();
+				setIsReady(false);
+			};
+		},
+	);
+
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) {
+				destroyCropper();
+				setClientError(undefined);
+				setSourceUrl(undefined);
+				setIsPreparing(false);
+				setIsApplying(false);
+				setIsReady(false);
+				setRotationDegrees(0);
+				setSkewXDegrees(0);
+				setSkewYDegrees(0);
+			}
+		},
+	);
 
 	// ------------------------------
 	// Render

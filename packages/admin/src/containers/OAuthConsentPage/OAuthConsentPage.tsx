@@ -9,7 +9,6 @@ import {
 } from "solid-icons/tb";
 import {
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	For,
@@ -33,9 +32,6 @@ const OAuthConsentPage: Component = () => {
 	// State & Hooks
 	usePageTitle(() => T()("oauth.consent.title"));
 	const params = useParams<{ requestId: string }>();
-	const [principalType, setPrincipalType] = createSignal<"user" | "system">(
-		"user",
-	);
 	const [unavailableScopesOpen, setUnavailableScopesOpen] = createSignal(false);
 
 	// ----------------------------------------
@@ -50,6 +46,13 @@ const OAuthConsentPage: Component = () => {
 
 	// ----------------------------------------
 	// Memos
+	//* holds the chosen principal, and falls back to the user when the client can't connect as the system
+	const [principalType, setPrincipalType] = createSignal<"user" | "system">(
+		(current = "user") =>
+			request.isSuccess && !request.data.data.canConnectAsSystem
+				? "user"
+				: current,
+	);
 	const clientHostname = createMemo(() => {
 		const authorization = request.data?.data;
 		if (!authorization) return "";
@@ -108,18 +111,6 @@ const OAuthConsentPage: Component = () => {
 	const invalidScopeRequest = createMemo(
 		() => requestErrorCode() === "invalid_scope",
 	);
-
-	// ----------------------------------------
-	// Effects
-	createEffect(() => {
-		if (
-			request.isSuccess &&
-			!request.data.data.canConnectAsSystem &&
-			principalType() === "system"
-		) {
-			setPrincipalType("user");
-		}
-	});
 
 	// ----------------------------------------
 	// Functions
@@ -265,7 +256,7 @@ const OAuthConsentPage: Component = () => {
 									</legend>
 									<button
 										type="button"
-										aria-pressed={principalType() === "user"}
+										aria-pressed={principalType() === "user" ? "true" : "false"}
 										class={classNames(
 											"group relative rounded-md border p-3 pr-8 text-left transition-colors focus-ring",
 											{
@@ -303,7 +294,9 @@ const OAuthConsentPage: Component = () => {
 									<Show when={authorization().canConnectAsSystem}>
 										<button
 											type="button"
-											aria-pressed={principalType() === "system"}
+											aria-pressed={
+												principalType() === "system" ? "true" : "false"
+											}
 											class={classNames(
 												"group relative rounded-md border p-3 pr-8 text-left transition-colors focus-ring",
 												{
@@ -385,7 +378,9 @@ const OAuthConsentPage: Component = () => {
 											<button
 												type="button"
 												class="flex min-w-0 flex-1 items-start justify-between gap-2 rounded-sm text-left hover:text-title! focus-ring"
-												aria-expanded={unavailableScopesOpen()}
+												aria-expanded={
+													unavailableScopesOpen() ? "true" : "false"
+												}
 												aria-controls="unavailable-oauth-scopes"
 												onClick={() =>
 													setUnavailableScopesOpen(!unavailableScopesOpen())
@@ -402,10 +397,10 @@ const OAuthConsentPage: Component = () => {
 													)}
 												</span>
 												<TbOutlineChevronDown
-													class="mt-1 size-2 shrink-0 text-warning-low-foreground transition-transform"
-													classList={{
-														"rotate-180": unavailableScopesOpen(),
-													}}
+													class={classNames(
+														"mt-1 size-2 shrink-0 text-warning-low-foreground transition-transform",
+														{ "rotate-180": unavailableScopesOpen() },
+													)}
 												/>
 											</button>
 										</div>

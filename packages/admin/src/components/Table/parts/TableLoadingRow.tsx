@@ -1,7 +1,7 @@
 import classNames from "classnames";
-import { type Component, For, Show } from "solid-js";
+import { type Component, For, Show, useContext } from "solid-js";
 import TableCell from "@/components/Table/parts/TableCell";
-import { useTableContext } from "@/components/Table/TableContext";
+import { TableContext } from "@/components/Table/TableContext";
 
 interface TableLoadingRowProps {
 	/** Head keys, so hidden columns are skipped the same way real rows skip them. */
@@ -14,7 +14,7 @@ interface TableLoadingRowProps {
 const TableLoadingRow: Component<TableLoadingRowProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const table = useTableContext();
+	const table = useContext(TableContext);
 
 	// ----------------------------------------
 	// Render

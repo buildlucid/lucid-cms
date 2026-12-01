@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export interface DrawerFormProps {
 	onSubmit?: () => void;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** Wraps the body and footer in a form, keeping the footer at the bottom. */

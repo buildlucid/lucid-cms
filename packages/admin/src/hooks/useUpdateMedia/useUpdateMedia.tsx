@@ -6,7 +6,7 @@ import type {
 	MediaTranslation,
 	MediaType,
 } from "@types";
-import { type Accessor, createMemo, createSignal } from "solid-js";
+import { type Accessor, createMemo, createSignal, flush } from "solid-js";
 import api from "@/services/api";
 import T from "@/translations";
 import { getAudioMeta, getVideoMeta, type ImageMeta } from "@/utils/media-meta";
@@ -49,7 +49,7 @@ export const useUpdateMedia = (id: Accessor<number | undefined>) => {
 				file,
 				scope: `media:update:${id() ?? "unknown"}:${getPublic()}`,
 				start: () =>
-					createUploadSession.action.mutateAsync({
+					createUploadSession.action.mutate({
 						body: {
 							fileName: file.name,
 							mimeType: file.type,
@@ -105,6 +105,8 @@ export const useUpdateMedia = (id: Accessor<number | undefined>) => {
 			} | null;
 		},
 	): Promise<boolean> => {
+		//* callers often set fields just before saving, and reads only show those writes once they're flushed
+		flush();
 		if (!id()) return false;
 
 		let fileKey = getKey();
@@ -125,7 +127,7 @@ export const useUpdateMedia = (id: Accessor<number | undefined>) => {
 			? await uploadFile(options.crop.file, false)
 			: undefined;
 		if (options?.crop && !cropKey) return false;
-		await updateSingle.action.mutateAsync({
+		await updateSingle.action.mutate({
 			id: id() as number,
 			body: {
 				key: fileKey,

@@ -2,11 +2,11 @@ import { useNavigate, useSearchParams } from "@solidjs/router";
 import type { InternalCollectionDocument, Refs, ResponseBody } from "@types";
 import {
 	type Accessor,
-	batch,
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
+	snapshot,
+	untrack,
 } from "solid-js";
 import { useBuilderSideBySide } from "@/hooks/useBuilderSideBySide/useBuilderSideBySide";
 import api from "@/services/api";
@@ -203,10 +203,8 @@ export const useDocumentComparison = (props: {
 	// ----------------------------------------
 	// Functions
 	const select = (key: string | undefined) => {
-		batch(() => {
-			setPinned(undefined);
-			setPinnedKey(undefined);
-		});
+		setPinned(undefined);
+		setPinnedKey(undefined);
 		setSearch({ compare: key }, { replace: true });
 	};
 	/** Opens with the first other version that has content, leaving the source text until last unless it's preferred. */
@@ -255,61 +253,67 @@ export const useDocumentComparison = (props: {
 	// ----------------------------------------
 	// Effects
 	//* narrow screens can't fit two columns, so the comparison closes instead of stacking
-	createEffect(
-		on(wide, (isWide) => {
-			if (!isWide && typeof search.compare === "string") select(undefined);
-		}),
-	);
+	createEffect(wide, (isWide) => {
+		if (!isWide && typeof untrack(() => search.compare) === "string") {
+			untrack(() => select(undefined));
+		}
+	});
 	//* pins only data fetched since this selection opened, never a stale cached copy
-	createEffect(() => {
-		const key = selectedKey();
-		const versionId = selected()?.versionId;
-		const response = query.data;
-		if (!key) {
-			batch(() => {
+	createEffect(
+		() => {
+			const key = selectedKey();
+			const versionId = selected()?.versionId;
+			const response = query.data;
+			if (!key) return { clear: true } as const;
+			if (!query.isFetchedAfterMount || query.isFetching) return;
+			if (!response || response.data.id !== props.state.documentId()) return;
+			if (
+				key.startsWith("proposal:") || key === "source"
+					? response.data.versionId !== versionId
+					: response.data.version !== key
+			) {
+				return;
+			}
+			const id = selectionId();
+			if (pinnedKey() !== id) return { response, id };
+		},
+		(next) => {
+			if (!next) return;
+			if ("clear" in next) {
 				setPinned(undefined);
 				setPinnedKey(undefined);
-			});
-			return;
-		}
-		if (!query.isFetchedAfterMount || query.isFetching) return;
-		if (!response || response.data.id !== props.state.documentId()) return;
-		if (
-			key.startsWith("proposal:") || key === "source"
-				? response.data.versionId !== versionId
-				: response.data.version !== key
-		) {
-			return;
-		}
-		if (pinnedKey() !== selectionId()) {
-			batch(() => {
-				setPinned(response);
-				setPinnedKey(selectionId());
-			});
-		}
-	});
-	createEffect(() => {
-		const response = displayed();
-		if (!response) return;
+				return;
+			}
+			//* a copy, as Query patches its own data in place when it refetches
+			setPinned(snapshot(next.response));
+			setPinnedKey(next.id);
+		},
+	);
+	createEffect(
+		() => ({ response: displayed(), collection: props.state.collection() }),
+		({ response, collection }) => {
+			if (!response) return;
 
-		rightStore.set(
-			"collectionLocalized",
-			props.state.collection()?.localized !== false,
-		);
-		rightStore.get.setBricks(response.data, props.state.collection());
-		rightStore.get.setRefs(response.refs);
-		rightStore.set("locked", true);
-		rightStore.set("autoSavePaused", true);
-	});
+			rightStore.set((state) => {
+				state.collectionLocalized = collection?.localized !== false;
+			});
+			untrack(() => {
+				rightStore.get.setBricks(response.data, collection);
+				rightStore.get.setRefs(response.refs);
+			});
+			rightStore.set((state) => {
+				state.locked = true;
+				state.autoSavePaused = true;
+			});
+		},
+	);
 	//* publication IDs can also arrive through a background update of the left document
 	createEffect(
-		on(
-			() => selected()?.versionId,
-			() => {
-				if (displayed()) void query.refetch();
-			},
-			{ defer: true },
-		),
+		() => selected()?.versionId,
+		() => {
+			if (untrack(displayed)) void query.refetch();
+		},
+		{ defer: true },
 	);
 
 	return {

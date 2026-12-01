@@ -1,11 +1,12 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 
 export interface DrawerDescriptionProps {
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The drawer's description, announced by screen readers with the title. */

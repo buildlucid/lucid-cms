@@ -7,13 +7,7 @@ import {
 	TbOutlineLetterT,
 	TbOutlineStack2,
 } from "solid-icons/tb";
-import {
-	type Component,
-	createEffect,
-	createMemo,
-	createSignal,
-	Index,
-} from "solid-js";
+import { type Component, createMemo, createSignal, For } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -97,8 +91,12 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	//* ids drive selection, so saved ids without refs still pre-select their rows
-	const [selectedIds, setSelectedIds] = createSignal<number[]>([]);
-	const [selectedEmails, setSelectedEmails] = createSignal<EmailRef[]>([]);
+	const [selectedIds, setSelectedIds] = createSignal<number[]>(
+		() => props.selected ?? (props.selectedRefs ?? []).map((email) => email.id),
+	);
+	const [selectedEmails, setSelectedEmails] = createSignal<EmailRef[]>(
+		() => props.selectedRefs ?? [],
+	);
 	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 	const searchParams = useQueryState({
 		mode: "memory",
@@ -171,14 +169,6 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 			refs: selectedEmails(),
 		});
 	};
-
-	// ----------------------------------------
-	// Effects
-	createEffect(() => {
-		const refs = props.selectedRefs ?? [];
-		setSelectedIds(props.selected ?? refs.map((email) => email.id));
-		setSelectedEmails(refs);
-	});
 
 	// ----------------------------------------
 	// Render
@@ -307,7 +297,7 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 					padding="sm"
 					variant="secondary"
 				>
-					<Index each={emails.data?.data || []}>
+					<For keyed={false} each={emails.data?.data || []}>
 						{(email, i) => (
 							<Table.Row index={i} onClick={() => toggleSelectedEmail(email())}>
 								<TableSelectionCell
@@ -342,7 +332,7 @@ const EmailSelectContent: Component<EmailSelectContentProps> = (props) => {
 								<Table.Date column="createdAt" date={email().createdAt} />
 							</Table.Row>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

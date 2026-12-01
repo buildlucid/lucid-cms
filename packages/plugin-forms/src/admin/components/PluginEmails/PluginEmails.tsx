@@ -1,8 +1,7 @@
 import { DocumentSidebarSection } from "@lucidcms/admin/components";
-import { useTranslation } from "@lucidcms/admin/hooks";
+import { useTranslation, useQuery } from "@lucidcms/admin/hooks";
 import { request } from "@lucidcms/admin/services";
 import type { SlotComponent } from "@lucidcms/admin/types";
-import { useQuery } from "@tanstack/solid-query";
 import { TbOutlineMail } from "solid-icons/tb";
 import { For, Show } from "solid-js";
 import { routes } from "../../../constants.js";

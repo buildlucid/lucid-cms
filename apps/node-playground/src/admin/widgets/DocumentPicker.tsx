@@ -35,12 +35,14 @@ const DocumentPicker = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const documentId = selected();
-		active()?.setResponse(
-			documentId === undefined ? undefined : { documentId },
-		);
-	});
+	createEffect(
+		() => [active(), selected()] as const,
+		([interaction, documentId]) => {
+			interaction?.setResponse(
+				documentId === undefined ? undefined : { documentId },
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

@@ -15,7 +15,7 @@ const ShowDeletedToggle: Component<{
 			size="sm"
 			shape={props.value ? "standard" : "square"}
 			class="gap-2"
-			aria-pressed={props.value}
+			aria-pressed={props.value ? "true" : "false"}
 			aria-label={props.value ? undefined : T()("actions.show.deleted")}
 			tooltip={props.value ? undefined : T()("actions.show.deleted")}
 			onClick={() => props.onChange(!props.value)}

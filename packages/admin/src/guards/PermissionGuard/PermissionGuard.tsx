@@ -1,12 +1,13 @@
-import { Navigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import type { PermissionRequirement } from "@types";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
+import Redirect from "@/components/Redirect/Redirect";
 import userStore from "@/store/userStore/userStore";
 
 interface PermissionGuardProps {
 	permission: PermissionRequirement;
-	fallback?: JSXElement;
-	children: JSXElement;
+	fallback?: JSX.Element;
+	children: JSX.Element;
 }
 
 /** Renders children while the reactive requirement is met; otherwise redirects home. */
@@ -22,7 +23,7 @@ const PermissionGuard: Component<PermissionGuardProps> = (props) => {
 	return (
 		<Show
 			when={hasPermission()}
-			fallback={props.fallback ?? <Navigate href="/admin" />}
+			fallback={props.fallback ?? <Redirect href="/admin" />}
 		>
 			{props.children}
 		</Show>

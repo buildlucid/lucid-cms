@@ -45,7 +45,7 @@ export const FormErrorMessage: Component<ErrorMessageProps> = (props) => {
 							<a
 								class="flex min-w-0 items-start text-sm"
 								href={`#${props.id}`}
-								on:click={jumpToField}
+								onClick={jumpToField}
 							>
 								<TbOutlineAlertTriangle
 									size={12}
@@ -66,7 +66,7 @@ export const FormErrorMessage: Component<ErrorMessageProps> = (props) => {
 				<a
 					class="mt-2 flex min-w-0 items-start text-sm"
 					href={`#${props.id}`}
-					on:click={jumpToField}
+					onClick={jumpToField}
 				>
 					<TbOutlineAlertTriangle
 						size={12}

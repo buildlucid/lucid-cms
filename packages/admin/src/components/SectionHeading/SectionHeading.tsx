@@ -1,13 +1,13 @@
+import { Dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, Show } from "solid-js";
 
 export interface SectionHeadingProps {
 	title: string;
 	description?: string;
 	/** @default 2 */
 	level?: 2 | 3 | 4;
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
 }
 

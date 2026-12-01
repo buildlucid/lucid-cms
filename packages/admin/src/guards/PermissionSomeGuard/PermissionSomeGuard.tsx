@@ -1,12 +1,13 @@
-import { Navigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import type { Permission } from "@types";
-import { type Component, createMemo, type JSXElement } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
+import Redirect from "@/components/Redirect/Redirect";
 import userStore from "@/store/userStore/userStore";
 
 interface PermissionSomeGuardProps {
 	permission: Permission | Permission[];
-	fallback?: JSXElement;
-	children: JSXElement;
+	fallback?: JSX.Element;
+	children: JSX.Element;
 }
 
 const PermissionSomeGuard: Component<PermissionSomeGuardProps> = (props) => {
@@ -22,9 +23,14 @@ const PermissionSomeGuard: Component<PermissionSomeGuardProps> = (props) => {
 
 	// ----------------------------------------
 	// Render
-	if (hasPermission()) return props.children;
-
-	return props.fallback ?? <Navigate href="/admin" />;
+	return (
+		<Show
+			when={hasPermission()}
+			fallback={props.fallback ?? <Redirect href="/admin" />}
+		>
+			{props.children}
+		</Show>
+	);
 };
 
 export default PermissionSomeGuard;

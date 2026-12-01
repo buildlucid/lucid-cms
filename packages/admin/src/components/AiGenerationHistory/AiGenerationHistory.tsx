@@ -73,7 +73,7 @@ export const AiGenerationHistory: Component<GenerationHistoryProps> = (
 												"text-body hover:text-title": !selected(),
 											},
 										)}
-										aria-pressed={selected()}
+										aria-pressed={selected() ? "true" : "false"}
 										disabled={props.disabled}
 										onClick={() => props.onSelect(item.id)}
 									>

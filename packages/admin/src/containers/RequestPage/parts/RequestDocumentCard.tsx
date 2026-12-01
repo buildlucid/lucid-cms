@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type {
 	Collection,
 	RequestDetails,
@@ -144,7 +143,7 @@ export const RequestDocumentCard: Component<{
 								</p>
 							}
 						>
-							<A
+							<a
 								href={contentHref()}
 								class="inline-flex max-w-full items-center gap-1.5 text-sm text-title underline-offset-2 hover:underline"
 							>
@@ -152,7 +151,7 @@ export const RequestDocumentCard: Component<{
 									{getRequestDocumentLabel(props.document, props.collection)}
 								</span>
 								<TbOutlineExternalLink size={10} class="shrink-0 text-icon" />
-							</A>
+							</a>
 						</Show>
 						<p class="mt-0.5 truncate text-xs text-muted">
 							{collectionLabel()} #{props.document.documentId}

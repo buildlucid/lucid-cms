@@ -1,4 +1,4 @@
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import brickStore from "@/store/brickStore/brickStore";
 import { useDocumentAutoSave } from "./useDocumentAutoSave";
@@ -10,16 +10,18 @@ describe("draft validation after reverting edits", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		brickStore.get.reset();
-		brickStore.set("bricks", [
-			{
-				key: "seo",
-				ref: "seo",
-				type: "fixed",
-				open: true,
-				order: 0,
-				fields: [{ key: "metadata", type: "repeater", groups: [] }],
-			},
-		]);
+		brickStore.set((state) => {
+			state.bricks = [
+				{
+					key: "seo",
+					ref: "seo",
+					type: "fixed",
+					open: true,
+					order: 0,
+					fields: [{ key: "metadata", type: "repeater", groups: [] }],
+				},
+			];
+		});
 		brickStore.get.captureInitialSnapshot();
 	});
 	afterEach(() => {
@@ -32,9 +34,7 @@ describe("draft validation after reverting edits", () => {
 		"rechecks a removed invalid group with autosave %s",
 		async (autoSaveActive) => {
 			const check = vi
-				.fn<
-					AutoSaveProps["checkSingleVersionMutation"]["action"]["mutateAsync"]
-				>()
+				.fn<AutoSaveProps["checkSingleVersionMutation"]["action"]["mutate"]>()
 				.mockRejectedValueOnce(new Error("Invalid repeater group"))
 				.mockResolvedValue({
 					data: { fields: [], bricks: [] },
@@ -47,7 +47,7 @@ describe("draft validation after reverting edits", () => {
 				dispose = cleanup;
 				useDocumentAutoSave({
 					checkSingleVersionMutation: {
-						action: { isPending: false, mutateAsync: check },
+						action: { isPending: false, mutate: check },
 					},
 					updateSingleVersionMutation: {
 						action: { isPending: false, mutate: save },
@@ -80,6 +80,7 @@ describe("draft validation after reverting edits", () => {
 				repeaterKey: "metadata",
 				targetRef: group.ref,
 			});
+			flush();
 			expect(brickStore.getDocumentMutated()).toBe(false);
 			await vi.advanceTimersByTimeAsync(1000);
 			expect(check).toHaveBeenCalledTimes(2);
@@ -97,9 +98,7 @@ describe("draft validation after reverting edits", () => {
 		};
 		let complete: (() => void) | undefined;
 		const check = vi
-			.fn<
-				AutoSaveProps["checkSingleVersionMutation"]["action"]["mutateAsync"]
-			>()
+			.fn<AutoSaveProps["checkSingleVersionMutation"]["action"]["mutate"]>()
 			.mockImplementationOnce(
 				() =>
 					new Promise((resolve) => {
@@ -113,7 +112,7 @@ describe("draft validation after reverting edits", () => {
 			dispose = cleanup;
 			useDocumentAutoSave({
 				checkSingleVersionMutation: {
-					action: { isPending: false, mutateAsync: check },
+					action: { isPending: false, mutate: check },
 				},
 				updateSingleVersionMutation: {
 					action: { isPending: false, mutate: save },
@@ -132,12 +131,16 @@ describe("draft validation after reverting edits", () => {
 		});
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(check).toHaveBeenCalledTimes(1);
-		brickStore.set("autoSavePaused", true);
+		brickStore.set((state) => {
+			state.autoSavePaused = true;
+		});
 		if (!complete) throw new Error("Expected draft validation to start");
 		complete();
 		await vi.advanceTimersByTimeAsync(0);
 		expect(save).not.toHaveBeenCalled();
-		brickStore.set("autoSavePaused", false);
+		brickStore.set((state) => {
+			state.autoSavePaused = false;
+		});
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(save).toHaveBeenCalledTimes(1);
 	});

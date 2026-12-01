@@ -50,7 +50,7 @@ const IndexingGuidance: SlotComponent<
 	// Render
 	return (
 		<>
-			<p class="text-sm text-muted" classList={{ "text-warning": noindex() }}>
+			<p class={["text-sm text-muted", { "text-warning": noindex() }]}>
 				{t(
 					noindex()
 						? "plugin.seo.indexing.noindex"

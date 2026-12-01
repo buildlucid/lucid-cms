@@ -1,5 +1,4 @@
-import type { Component } from "solid-js";
-import { Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import Table from "@/components/Table/Table";
 
 interface ColorCellProps {

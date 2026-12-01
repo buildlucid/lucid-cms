@@ -6,6 +6,7 @@ import {
 	createMemo,
 	createSignal,
 	createUniqueId,
+	untrack,
 } from "solid-js";
 import type { NoteData } from "../../tools/review-note.js";
 
@@ -15,8 +16,9 @@ const NoteEditor = (props: AgentWidgetProps<undefined, NoteData, NoteData>) => {
 	// State & Hooks
 	const { t } = useTranslation();
 	const id = createUniqueId();
-	const [title, setTitle] = createSignal(props.data.title);
-	const [body, setBody] = createSignal(props.data.body);
+	//* Seed the note once to preserve local edits.
+	const [title, setTitle] = createSignal(untrack(() => props.data.title));
+	const [body, setBody] = createSignal(untrack(() => props.data.body));
 
 	// ----------------------------------------
 	// Memos
@@ -27,15 +29,20 @@ const NoteEditor = (props: AgentWidgetProps<undefined, NoteData, NoteData>) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const values = { title: title().trim(), body: body().trim() };
-		const valid =
-			values.title.length > 0 &&
-			values.title.length <= 100 &&
-			values.body.length > 0 &&
-			values.body.length <= 1000;
-		active()?.setResponse(valid ? values : undefined);
-	});
+	createEffect(
+		() => {
+			const values = { title: title().trim(), body: body().trim() };
+			const valid =
+				values.title.length > 0 &&
+				values.title.length <= 100 &&
+				values.body.length > 0 &&
+				values.body.length <= 1000;
+			return { interaction: active(), response: valid ? values : undefined };
+		},
+		({ interaction, response }) => {
+			interaction?.setResponse(response);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -49,7 +56,7 @@ const NoteEditor = (props: AgentWidgetProps<undefined, NoteData, NoteData>) => {
 				value={title()}
 				onChange={setTitle}
 				required
-				maxLength={100}
+				maxlength={100}
 				disabled={disabled()}
 			/>
 			<Textarea
@@ -59,7 +66,7 @@ const NoteEditor = (props: AgentWidgetProps<undefined, NoteData, NoteData>) => {
 				value={body()}
 				onChange={setBody}
 				required
-				maxLength={1000}
+				maxlength={1000}
 				rows={4}
 				disabled={disabled()}
 			/>

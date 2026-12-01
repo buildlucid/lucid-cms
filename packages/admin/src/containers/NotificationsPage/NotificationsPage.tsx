@@ -11,8 +11,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	on,
+	For,
 } from "solid-js";
 import ArchiveNotificationModal from "@/components/ArchiveNotificationModal/ArchiveNotificationModal";
 import Button from "@/components/Button/Button";
@@ -179,7 +178,7 @@ const NotificationsPage: Component = () => {
 		changes: Pick<UpdateNotificationsParams, "read" | "archived">,
 	) => {
 		if (rows.length === 0) return;
-		await update.action.mutateAsync({
+		await update.action.mutate({
 			ids: rows.map((notification) => notification.id),
 			...changes,
 		});
@@ -188,7 +187,13 @@ const NotificationsPage: Component = () => {
 	// ----------------------------------------
 	// Effects
 	//* the selection survives paging and filters, but archived rows take different actions
-	createEffect(on(showingArchived, () => selection.clear(), { defer: true }));
+	createEffect(
+		showingArchived,
+		() => {
+			selection.clear();
+		},
+		{ defer: true },
+	);
 
 	// ----------------------------------------
 	// Render
@@ -283,7 +288,7 @@ const NotificationsPage: Component = () => {
 							},
 						]}
 					>
-						<Index each={notifications.data?.data ?? []}>
+						<For keyed={false} each={notifications.data?.data ?? []}>
 							{(notification, index) => (
 								<NotificationTableRow
 									index={index}
@@ -295,7 +300,7 @@ const NotificationsPage: Component = () => {
 									}}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 					<ArchiveNotificationModal
 						id={rowTarget.getTargetId}

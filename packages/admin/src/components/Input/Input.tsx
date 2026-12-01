@@ -1,15 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { TbOutlineEye, TbOutlineEyeOff } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	type JSX,
-	type JSXElement,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, createMemo, createSignal, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
 
@@ -40,10 +33,12 @@ export interface InputProps extends Omit<
 	/** Help text shown in a tooltip beside the input. */
 	tooltip?: string;
 	errors?: ErrorResult | FieldError;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-input-control]` for the input. */
 	class?: string;
+	required?: boolean;
+	disabled?: boolean;
 }
 
 /**
@@ -73,7 +68,8 @@ export interface InputProps extends Omit<
 const Input: Component<InputProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [local, rest] = splitProps(props, [
+	const rest = omit(
+		props,
 		"id",
 		"name",
 		"type",
@@ -86,56 +82,56 @@ const Input: Component<InputProps> = (props) => {
 		"labelStart",
 		"labelEnd",
 		"class",
-	]);
+	);
 	const [passwordVisible, setPasswordVisible] = createSignal(false);
 
 	// ----------------------------------------
 	// Memos
 	const inputType = createMemo(() => {
-		if (local.type === "password" && passwordVisible()) return "text";
-		return local.type;
+		if (props.type === "password" && passwordVisible()) return "text";
+		return props.type;
 	});
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Field.Root
-			id={local.id}
-			required={rest.required}
-			disabled={rest.disabled}
-			errors={local.errors}
-			class={local.class}
+			id={props.id}
+			required={props.required}
+			disabled={props.disabled}
+			errors={props.errors}
+			class={props.class}
 		>
-			<Show when={local.label !== undefined || local.labelEnd !== undefined}>
-				<Field.Label start={local.labelStart} end={local.labelEnd}>
-					{local.label}
+			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
+				<Field.Label start={props.labelStart} end={props.labelEnd}>
+					{props.label}
 				</Field.Label>
 			</Show>
 			<div class="relative">
 				<input
 					{...rest}
 					data-input-control
-					id={local.id}
-					name={local.name}
+					id={props.id}
+					name={props.name}
 					type={inputType()}
-					value={local.value}
+					value={props.value}
 					class={classnames(
 						"w-full focus-field px-2.5 text-sm placeholder:text-muted text-subtitle disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border h-9 rounded-md transition-colors",
 						{
-							"pr-8": local.type === "password",
+							"pr-8": props.type === "password",
 						},
 					)}
 					aria-describedby={
-						local.description ? `${local.id}-description` : undefined
+						props.description ? `${props.id}-description` : undefined
 					}
-					onInput={(event) => local.onChange(event.currentTarget.value)}
+					onInput={(event) => props.onChange(event.currentTarget.value)}
 				/>
-				<Show when={local.type === "password"}>
+				<Show when={props.type === "password"}>
 					<button
 						type="button"
 						class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted hover:text-title transition-colors"
 						onClick={() => setPasswordVisible(!passwordVisible())}
-						tabIndex={-1}
+						tabindex={-1}
 					>
 						<Show
 							when={passwordVisible()}
@@ -146,9 +142,9 @@ const Input: Component<InputProps> = (props) => {
 					</button>
 				</Show>
 			</div>
-			<FormTooltip copy={local.tooltip} theme="basic" />
+			<FormTooltip copy={props.tooltip} theme="basic" />
 			<Field.Error />
-			<Show when={local.description}>
+			<Show when={props.description}>
 				{(description) => (
 					<Field.Description>{description()}</Field.Description>
 				)}

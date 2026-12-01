@@ -1,11 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSXElement,
-	on,
 	Show,
 } from "solid-js";
 import AgentPanel from "@/components/AgentPanel/AgentPanel";
@@ -32,7 +31,7 @@ const MediaGenerationModal = lazyPage(
 );
 
 const NavigationShell: Component<{
-	children?: JSXElement;
+	children?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------
 	// Hooks
@@ -71,55 +70,60 @@ const NavigationShell: Component<{
 		return locales.isSuccess && connection.isSuccess && settings.isSuccess;
 	});
 	//* Mount AI modals on first open and keep them mounted for close animations.
-	const altGenerationOpened = createMemo(
-		(was: boolean) => was || aiModalsStore.isOpen("mediaAltGeneration"),
-		false,
+	const altGenerationOpened = createMemo<boolean>(
+		(was = false) => was || aiModalsStore.isOpen("mediaAltGeneration"),
 	);
-	const generationOpened = createMemo(
-		(was: boolean) => was || aiModalsStore.isOpen("mediaGeneration"),
-		false,
+	const generationOpened = createMemo<boolean>(
+		(was = false) => was || aiModalsStore.isOpen("mediaGeneration"),
 	);
 
 	// ------------------------------------------------------
 	// Effects
-	createEffect(() => {
-		if (connection.isSuccess) {
-			siteStore.setConnection(connection.data.data);
-		}
+	createEffect(
+		() => ({
+			connection: connection.isSuccess
+				? { status: connection.data.data }
+				: undefined,
+			settings: settings.isSuccess
+				? { ai: settings.data.data.ai, site: settings.data.data.site }
+				: undefined,
+		}),
+		(loaded) => {
+			if (loaded.connection) {
+				siteStore.setConnection(loaded.connection.status);
+			}
 
-		if (settings.isSuccess) {
-			siteStore.setAi(settings.data.data.ai);
-			siteStore.setSite(settings.data.data.site);
-		}
+			if (loaded.settings) {
+				siteStore.setAi(loaded.settings.ai);
+				siteStore.setSite(loaded.settings.site);
+			}
 
-		if (connection.isSuccess && settings.isSuccess) setSynced(true);
-	});
+			if (loaded.connection && loaded.settings) setSynced(true);
+		},
+	);
 	//* the sidebar's column opens or closes in one step, so the content slides that distance back into place rather than reflowing every frame
 	createEffect(
-		on(
-			() => navigationStore.get.tucked,
-			(tucked) => {
-				if (!mainRef || !desktop() || reducedMotion()) return;
-				//* the sidebar's own width and easing, so the content moves with it
-				const theme = getComputedStyle(document.documentElement);
-				const width = theme.getPropertyValue("--spacing-sidebar").trim();
-				if (!width) return;
+		() => navigationStore.get.tucked,
+		(tucked) => {
+			if (!mainRef || !desktop() || reducedMotion()) return;
+			//* Match the sidebar width and easing.
+			const theme = getComputedStyle(document.documentElement);
+			const width = theme.getPropertyValue("--spacing-sidebar").trim();
+			if (!width) return;
 
-				const direction = tucked === interfaceDirection.isLTR() ? 1 : -1;
-				mainRef.animate(
-					[
-						{ translate: `calc(${width} * ${direction}) 0` },
-						{ translate: "0 0" },
-					],
-					{
-						duration: 300,
-						easing:
-							theme.getPropertyValue("--ease-emphasized").trim() || "ease",
-					},
-				);
-			},
-			{ defer: true },
-		),
+			const direction = tucked === interfaceDirection.isLTR() ? 1 : -1;
+			mainRef.animate(
+				[
+					{ translate: `calc(${width} * ${direction}) 0` },
+					{ translate: "0 0" },
+				],
+				{
+					duration: 300,
+					easing: theme.getPropertyValue("--ease-emphasized").trim() || "ease",
+				},
+			);
+		},
+		{ defer: true },
 	);
 
 	// ------------------------------------------------------
@@ -141,7 +145,7 @@ const NavigationShell: Component<{
 										"md:min-w-[calc(100vw-var(--spacing-sidebar)-var(--spacing-agent-panel)-(--spacing(4)))]": true,
 									},
 						)}
-						aria-busy={isLoading()}
+						aria-busy={isLoading() ? "true" : undefined}
 					>
 						<Show
 							when={isSuccess() && synced()}
@@ -153,10 +157,9 @@ const NavigationShell: Component<{
 								</PageLayout.Root>
 							}
 						>
-							{/* an empty frame while a page's code loads, without a Suspense boundary, which would also hide the page, dropping focus, whenever a query it read refetched */}
-							<LazyPageFallback.Provider value={() => <PageLayout.Root />}>
+							<LazyPageFallback value={() => <PageLayout.Root />}>
 								{props.children}
-							</LazyPageFallback.Provider>
+							</LazyPageFallback>
 						</Show>
 						<Show when={isLoading()}>
 							<FullPageLoading />

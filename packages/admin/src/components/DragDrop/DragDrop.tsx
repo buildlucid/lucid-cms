@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
 import {
 	type Accessor,
 	type Component,
 	createSignal,
-	type JSXElement,
-	onMount,
+	flush,
+	onSettled,
 } from "solid-js";
 
 interface DragItemProps {
@@ -27,7 +28,7 @@ interface DragDropProps {
 	/** Runs as a drag starts, moves over another item and ends: the dragged item's ref and the one it's over, then undefined. */
 	onDragChange?: (drag: { ref: string; over: string } | undefined) => void;
 	animationMode?: "auto" | "view-transition" | "web-animation";
-	children: (_props: { dragDrop: DragDropCBT }) => JSXElement;
+	children: (_props: { dragDrop: DragDropCBT }) => JSX.Element;
 }
 
 const DragDrop: Component<DragDropProps> = (props) => {
@@ -140,11 +141,13 @@ const DragDrop: Component<DragDropProps> = (props) => {
 		if (dragging === undefined || dragTarget === undefined) return;
 		if (dragging.ref === dragTarget.ref) return;
 
+		//* Flush the new DOM order before capturing the transition.
 		const updateFn = () => {
 			props.sortOrder(dragging.ref, dragTarget.ref);
 			if (isDragging) {
 				setDragging(dragTarget);
 			}
+			flush();
 		};
 
 		if (shouldUseViewTransition()) {
@@ -214,7 +217,7 @@ const DragDrop: Component<DragDropProps> = (props) => {
 
 	// ----------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		setHasViewTransition("startViewTransition" in document);
 	});
 

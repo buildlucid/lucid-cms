@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { TbOutlineArrowUp } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 import Button from "@/components/Button/Button";
 import Field from "@/components/Field/Field";
 import T from "@/translations";
@@ -21,7 +22,7 @@ const PromptField: Component<{
 	invalid?: boolean;
 	errors?: ErrorResult | FieldError;
 	/** Shown before the send button, such as the model picker. */
-	toolbar?: JSXElement;
+	toolbar?: JSX.Element;
 	/** Kept disabled while a generation runs, rather than showing a spinner. */
 	submitDisabled: boolean;
 	onSubmit: () => void;
@@ -40,7 +41,7 @@ const PromptField: Component<{
 					placeholder={props.placeholder}
 					class="block w-full resize-none bg-transparent px-2 pt-2 text-sm font-medium text-subtitle focus:outline-hidden"
 					aria-describedby={props.hint ? `${props.id}-hint` : undefined}
-					aria-invalid={props.invalid || undefined}
+					aria-invalid={props.invalid ? "true" : undefined}
 					onInput={(event) => props.onChange(event.currentTarget.value)}
 					onKeyDown={(event) => {
 						event.stopPropagation();

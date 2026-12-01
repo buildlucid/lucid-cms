@@ -84,16 +84,23 @@ const AgentMediaSelect: Component<
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const interaction = props.interaction;
-		if (interaction?.status !== "active") return;
+	createEffect(
+		() =>
+			[
+				props.interaction,
+				mediaIds(),
+				!overLimit() && !uploads.uploading(),
+			] as const,
+		([interaction, mediaIds, ready]) => {
+			if (interaction?.status !== "active") return;
 
-		interaction.setResponse(
-			mediaIds().length > 0 && !overLimit() && !uploads.uploading()
-				? ({ mediaIds: mediaIds() } satisfies AgentMediaSelectResponse)
-				: undefined,
-		);
-	});
+			interaction.setResponse(
+				mediaIds.length > 0 && ready
+					? ({ mediaIds } satisfies AgentMediaSelectResponse)
+					: undefined,
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -112,7 +119,7 @@ const AgentMediaSelect: Component<
 						multiple={data().max > 1}
 						accept={accept()}
 						class="hidden"
-						tabIndex={-1}
+						tabindex={-1}
 						aria-hidden="true"
 						onChange={(event) => {
 							uploads.add(Array.from(event.currentTarget.files ?? []));
@@ -168,11 +175,13 @@ const AgentMediaSelect: Component<
 							</Button>
 						</Show>
 						<p
-							class="ms-auto text-xs"
-							classList={{
-								"text-muted": !overLimit(),
-								"text-danger": overLimit(),
-							}}
+							class={[
+								"ms-auto text-xs",
+								{
+									"text-muted": !overLimit(),
+									"text-danger": overLimit(),
+								},
+							]}
 						>
 							{data().max === 1
 								? T()("agent.media.select.limit.one")

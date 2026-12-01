@@ -1,3 +1,4 @@
+import { flush as flushWrites } from "solid-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import api from "@/services/api";
 import { createBrickStore } from "../brickStore";
@@ -19,17 +20,20 @@ describe("ref requests", () => {
 
 	it("sends one request per tick for items the store doesn't hold", async () => {
 		const store = createBrickStore();
-		store.set("refs", {
-			documents: [
-				{
-					id: 1,
-					versionId: 1,
-					collectionKey: "page",
-					route: null,
-					fields: null,
-				},
-			],
+		store.set((state) => {
+			state.refs = {
+				documents: [
+					{
+						id: 1,
+						versionId: 1,
+						collectionKey: "page",
+						route: null,
+						fields: null,
+					},
+				],
+			};
 		});
+		flushWrites();
 
 		store.requestRefs({
 			collectionKey: "page",
@@ -89,7 +93,10 @@ describe("ref requests", () => {
 
 	it("never fetches for locked panes", async () => {
 		const store = createBrickStore();
-		store.set("locked", true);
+		store.set((state) => {
+			state.locked = true;
+		});
+		flushWrites();
 
 		store.requestRefs({ collectionKey: "page", resource: "media", value: [1] });
 		await flush();
@@ -123,9 +130,15 @@ describe("ref requests", () => {
 		const store = createBrickStore();
 
 		store.requestRefs({ collectionKey: "page", resource: "users", value: [7] });
-		store.set("locked", true);
+		store.set((state) => {
+			state.locked = true;
+		});
+		flushWrites();
 		await flush();
-		store.set("locked", false);
+		store.set((state) => {
+			state.locked = false;
+		});
+		flushWrites();
 		store.requestRefs({ collectionKey: "page", resource: "users", value: [7] });
 		await flush();
 

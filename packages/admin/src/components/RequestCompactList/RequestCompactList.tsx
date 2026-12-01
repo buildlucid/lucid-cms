@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { RequestSummary } from "@types";
 import { TbOutlineExternalLink } from "solid-icons/tb";
 import { type Component, For, Show } from "solid-js";
@@ -32,7 +31,7 @@ const RequestCompactList: Component<{
 				<For each={props.requests}>
 					{(request) => (
 						<li>
-							<A
+							<a
 								href={getRequestRoute({ requestId: request.id })}
 								class="-mx-1.5 flex min-w-0 items-center gap-2.5 rounded-md p-1.5 transition-colors hover:bg-card-hover focus-ring"
 							>
@@ -60,7 +59,7 @@ const RequestCompactList: Component<{
 										})}
 									</span>
 								</span>
-							</A>
+							</a>
 						</li>
 					)}
 				</For>

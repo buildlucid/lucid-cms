@@ -3,7 +3,7 @@ import {
 	TbOutlineLetterT,
 	TbOutlineLock,
 } from "solid-icons/tb";
-import { type Component, Index } from "solid-js";
+import { type Component, For } from "solid-js";
 import Button from "@/components/Button/Button";
 import DeleteRoleModal from "@/components/DeleteRoleModal/DeleteRoleModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -101,11 +101,11 @@ export const RolesList: Component<{
 					loading={roles.isLoading}
 					stale={roles.isPlaceholderData}
 				>
-					<Index each={roles.data?.data || []}>
+					<For keyed={false} each={roles.data?.data || []}>
 						{(role, i) => (
 							<RoleTableRow index={i} role={role()} rowTarget={rowTarget} />
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 				<UpsertRoleDrawer
 					id={rowTarget.getTargetId}

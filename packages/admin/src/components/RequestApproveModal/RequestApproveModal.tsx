@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
@@ -60,14 +59,17 @@ const RequestApproveModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		setComment(undefined);
-		//* approve what was on screen when the modal opened, not later changes
-		setReviewToken(untrack(() => props.request.reviewToken));
-		approve.reset();
-		publish.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			setComment(undefined);
+			//* Snapshot the pending changes when the modal opens.
+			setReviewToken(props.request.reviewToken);
+			approve.reset();
+			publish.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

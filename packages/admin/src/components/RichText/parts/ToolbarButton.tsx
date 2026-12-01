@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import type { Component, JSX } from "solid-js";
+import type { Component } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 
 const ToolbarButton: Component<{

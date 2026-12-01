@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { AiModelCatalog, ResponseBody } from "@types";
 import type { Accessor } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import { getAgentUnavailableReason } from "@/utils/agent-access";
 import request from "@/utils/request";

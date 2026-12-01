@@ -37,7 +37,7 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  * 			{ key: "createdAt", label: t("common.created.at"), sortable: true },
  * 		]}
  * 	>
- * 		<Index each={redirects.data?.data}>
+ * 		<For keyed={false} each={redirects.data?.data}>
  * 			{(redirect, index) => (
  * 				<Table.Row
  * 					index={index}
@@ -50,7 +50,7 @@ export type { TableColumn, TablePadding, TableVariant } from "./TableContext";
  * 					<Table.Date column="createdAt" date={redirect().createdAt} />
  * 				</Table.Row>
  * 			)}
- * 		</Index>
+ * 		</For>
  * 	</Table.Root>
  * );
  * ```

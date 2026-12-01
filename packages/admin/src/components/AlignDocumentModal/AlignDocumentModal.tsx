@@ -92,7 +92,7 @@ const AlignDocumentModal: Component<{
 		}
 		setConfirming(true);
 		try {
-			const aligned = await align.action.mutateAsync({
+			const aligned = await align.action.mutate({
 				collectionKey: props.document.collectionKey,
 				documentId: props.document.id,
 				versionId: destinationVersionId,
@@ -119,27 +119,37 @@ const AlignDocumentModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const open = props.open;
-		untrack(() => {
+	createEffect(
+		() => props.open,
+		(open) => {
 			if (open && !hasPaused) {
-				pausedBeforeOpen = brickStore.get.autoSavePaused;
-				hasPaused = true;
-				brickStore.set("autoSavePaused", true);
-				destinationContentId = props.destinationContentId;
-				destinationVersionId = props.document.versionId;
-				setSourceKey(props.sources[0]?.key);
-				setMode(modes()[0]?.value ?? "now");
-				setTitle(T()("documents.align.request.default"));
-				align.reset();
+				untrack(() => {
+					pausedBeforeOpen = brickStore.get.autoSavePaused;
+					hasPaused = true;
+					brickStore.set((state) => {
+						state.autoSavePaused = true;
+					});
+					destinationContentId = props.destinationContentId;
+					destinationVersionId = props.document.versionId;
+					setSourceKey(props.sources[0]?.key);
+					setMode(modes()[0]?.value ?? "now");
+					setTitle(T()("documents.align.request.default"));
+					align.reset();
+				});
 			} else if (!open && hasPaused) {
-				brickStore.set("autoSavePaused", pausedBeforeOpen);
+				brickStore.set((state) => {
+					state.autoSavePaused = pausedBeforeOpen;
+				});
 				hasPaused = false;
 			}
-		});
-	});
+		},
+	);
 	onCleanup(() => {
-		if (hasPaused) brickStore.set("autoSavePaused", pausedBeforeOpen);
+		if (hasPaused) {
+			brickStore.set((state) => {
+				state.autoSavePaused = pausedBeforeOpen;
+			});
+		}
 	});
 
 	// ----------------------------------------

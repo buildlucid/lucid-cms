@@ -1,5 +1,5 @@
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
-import { A, useLocation, useNavigate } from "@solidjs/router";
+import { useLocation, useNavigate } from "@solidjs/router";
 import { useQueryClient } from "@tanstack/solid-query";
 import { TbOutlineLockAccess } from "solid-icons/tb";
 import {
@@ -216,12 +216,12 @@ const TwoFactorPage: Component = () => {
 										}}
 									/>
 								</Show>
-								<A
+								<a
 									class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
 									href={`/admin/login${loginSearch()}`}
 								>
 									{T()("common.back.to.login")}
-								</A>
+								</a>
 							</div>
 						</>
 					)}

@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 const isSuperKeyEvent = (event: KeyboardEvent) =>
 	event.key === "Meta" ||
@@ -11,7 +11,7 @@ const isSuperKeyEvent = (event: KeyboardEvent) =>
 const useSuperKeyHeld = () => {
 	const [held, setHeld] = createSignal(false);
 
-	onMount(() => {
+	onSettled(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.metaKey || isSuperKeyEvent(event)) setHeld(true);
 		};
@@ -25,12 +25,12 @@ const useSuperKeyHeld = () => {
 		window.addEventListener("blur", reset);
 		document.addEventListener("visibilitychange", reset);
 
-		onCleanup(() => {
+		return () => {
 			window.removeEventListener("keydown", handleKeyDown);
 			window.removeEventListener("keyup", handleKeyUp);
 			window.removeEventListener("blur", reset);
 			document.removeEventListener("visibilitychange", reset);
-		});
+		};
 	});
 
 	return held;

@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { RequestSummary } from "@types";
 import { TbOutlineInfoCircle } from "solid-icons/tb";
 import { type Component, For, Show } from "solid-js";
@@ -23,12 +22,12 @@ const RequestOverlapNotice: Component<{
 				<For each={props.requests}>
 					{(request, index) => (
 						<>
-							<A
+							<a
 								href={getRequestRoute({ requestId: request.id })}
 								class="text-xs text-title underline-offset-2 hover:underline"
 							>
 								{request.title}
-							</A>
+							</a>
 							<Show when={index() < props.requests.length - 1}>, </Show>
 						</>
 					)}

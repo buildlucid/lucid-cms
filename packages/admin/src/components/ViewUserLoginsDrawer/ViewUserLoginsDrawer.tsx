@@ -10,7 +10,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -229,9 +229,9 @@ const ViewUserLoginsPanelContent: Component<{
 						padding="sm"
 						variant="secondary"
 					>
-						<Index each={userLogins.data?.data || []}>
+						<For keyed={false} each={userLogins.data?.data || []}>
 							{(login, i) => <UserLoginTableRow index={i} login={login()} />}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

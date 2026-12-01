@@ -1,6 +1,6 @@
 import type { Collection } from "@types";
 import { TbOutlineLetterT, TbOutlineTarget } from "solid-icons/tb";
-import { type Component, For, Index, Show } from "solid-js";
+import { type Component, For, Show } from "solid-js";
 import { getCollectionNavigationHref } from "@/components/CollectionNavLink/CollectionNavLink";
 import Table from "@/components/Table/Table";
 import T from "@/translations";
@@ -62,7 +62,7 @@ const EnvironmentTable: Component<{
 				variant="secondary"
 				class="-mb-px"
 			>
-				<Index each={props.rows}>
+				<For keyed={false} each={props.rows}>
 					{(row, index) => (
 						<Table.Row
 							index={index}
@@ -118,7 +118,7 @@ const EnvironmentTable: Component<{
 							</For>
 						</Table.Row>
 					)}
-				</Index>
+				</For>
 				<Show when={props.rows.length > 1}>
 					<Table.Row index={props.rows.length}>
 						<Table.Cell column="collection" minWidth={200}>

@@ -1,5 +1,6 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
-import type { Component, JSXElement } from "solid-js";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 
 export type MenuPlacement =
 	| "top"
@@ -17,7 +18,7 @@ export interface MenuRootProps {
 	placement?: MenuPlacement;
 	/** Space between the trigger and the menu, in pixels. @default 8 */
 	gutter?: number;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** Holds the menu's trigger and content. */
@@ -46,15 +47,15 @@ const MenuRoot: Component<MenuRootProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<KobalteMenu.Root
+		<KobalteMenu
 			open={props.open}
 			onOpenChange={props.onOpenChange}
-			placement={props.placement}
+			placement={props.placement ?? "bottom-start"}
 			gutter={props.gutter ?? 8}
 			getAnchorRect={getAnchorRect}
 		>
 			{props.children}
-		</KobalteMenu.Root>
+		</KobalteMenu>
 	);
 };
 

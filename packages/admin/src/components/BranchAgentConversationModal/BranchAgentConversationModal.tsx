@@ -1,4 +1,4 @@
-import { type Accessor, type Component, createEffect, untrack } from "solid-js";
+import { type Accessor, type Component, createEffect } from "solid-js";
 import Modal from "@/components/Modal/Modal";
 import api from "@/services/api";
 import T from "@/translations";
@@ -24,9 +24,12 @@ const BranchAgentConversationModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) untrack(branchConversation.reset);
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (open) branchConversation.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

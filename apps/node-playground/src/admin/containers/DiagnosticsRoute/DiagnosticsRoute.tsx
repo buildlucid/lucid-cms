@@ -22,12 +22,13 @@ import {
 	useQueryState,
 	useSession,
 	useTranslation,
+	useQuery,
 } from "@lucidcms/admin/hooks";
 import { queries, queryKeys } from "@lucidcms/admin/services";
 import type { RouteComponent } from "@lucidcms/admin/types";
 import { adminHref, copyValue, toast } from "@lucidcms/admin/utils";
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
-import { createSignal, Index, Show } from "solid-js";
+import { useQueryClient } from "@tanstack/solid-query";
+import { createSignal, For, Show } from "solid-js";
 
 /** A starting point for custom admin routes, built only from Lucid's admin exports. */
 const DiagnosticsRoute: RouteComponent = () => {
@@ -171,7 +172,7 @@ const DiagnosticsRoute: RouteComponent = () => {
 											padding="sm"
 											variant="contained"
 										>
-											<Index each={media.data?.data}>
+											<For keyed={false} each={media.data?.data}>
 												{(item, index) => (
 													<Table.Row
 														index={index}
@@ -193,12 +194,12 @@ const DiagnosticsRoute: RouteComponent = () => {
 														/>
 													</Table.Row>
 												)}
-											</Index>
+											</For>
 										</Table.Root>
 									</QueryBoundary>
 									<Pagination
 										queryState={state}
-										meta={media.data?.meta}
+										pagination={media.data?.pagination}
 										variant="inline"
 										padding="sm"
 										hideWhenEmpty

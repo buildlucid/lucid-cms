@@ -19,11 +19,12 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
+	createStore,
 	onCleanup,
+	reconcile,
+	snapshot,
 	untrack,
 } from "solid-js";
-import { createStore, reconcile, unwrap } from "solid-js/store";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
@@ -348,7 +349,7 @@ export const useAgentChat = (
 				await Promise.allSettled([
 					conversationId() === id
 						? messageHistory.refreshLatest(
-								connected ? structuredClone(unwrap(messages)) : undefined,
+								connected ? structuredClone(snapshot(messages)) : undefined,
 							)
 						: Promise.resolve(),
 					refreshConversation(id),
@@ -409,80 +410,74 @@ export const useAgentChat = (
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => setInputs(reconcile(data()?.inputs ?? [], { key: "id" })));
+	createEffect(
+		(): AgentInput[] => data()?.inputs ?? [],
+		(next) => {
+			setInputs(reconcile(next, "id"));
+		},
+	);
 	//* History changes are infrequent; text deltas patch the store directly.
-	createEffect(
-		on(saved, (rows) => {
-			if (
-				!untrack(streaming) ||
-				streamingConversationId !== untrack(conversationId)
-			) {
+	createEffect(saved, (rows) => {
+		untrack(() => {
+			if (!streaming() || streamingConversationId !== conversationId()) {
 				transcript.replace(rows);
-			} else {
-				const current = untrack(() => [...messages]);
-				const first = current[0]?.position;
-				transcript.replace([
-					...rows.filter((row) => first === undefined || row.position < first),
-					...current,
-				]);
+				return;
 			}
-		}),
+			const current = [...messages];
+			const first = current[0]?.position;
+			transcript.replace([
+				...rows.filter((row) => first === undefined || row.position < first),
+				...current,
+			]);
+		});
+	});
+	createEffect(
+		conversationId,
+		() => {
+			controller?.abort();
+			controller = undefined;
+			streamingConversationId = undefined;
+			setStreaming(false);
+			setLiveRunId(undefined);
+			setLiveContext(undefined);
+			untrack(() => transcript.replace(saved()));
+			retrySubmission = undefined;
+			setError(undefined);
+		},
+		{ defer: true },
 	);
 	createEffect(
-		on(
-			conversationId,
-			() => {
-				controller?.abort();
-				controller = undefined;
-				streamingConversationId = undefined;
-				setStreaming(false);
-				setLiveRunId(undefined);
-				setLiveContext(undefined);
-				transcript.replace(untrack(saved));
-				retrySubmission = undefined;
-				setError(undefined);
-			},
-			{ defer: true },
-		),
-	);
-	createEffect(
-		on(
-			() => background() && history.isSuccess,
-			(watch) => {
-				//* a failed watch waits for the next message rather than retrying in a loop
-				const run = latestRun();
-				if (!watch || !run || untrack(error)) return;
-				void stream(() => api.agent.runStreamUrls.watch(run.id));
-			},
-		),
+		() => background() && history.isSuccess,
+		(watch) => {
+			//* a failed watch waits for the next message rather than retrying in a loop
+			const run = untrack(latestRun);
+			if (!watch || !run || untrack(error)) return;
+			void untrack(() => stream(() => api.agent.runStreamUrls.watch(run.id)));
+		},
 	);
 	//* a background run can finish between fetches, before a watch stream opens
 	createEffect(
-		on(
-			[() => latestRun()?.id, () => latestRun()?.status],
-			() => {
-				if (!untrack(streaming)) {
-					void messageHistory.refreshLatest().catch(failed);
-				}
-				//* a run that starts or stops may have started, messaged or stopped sub-agents
-				const id = untrack(conversationId);
-				if (id) void refreshSubagents(id);
-			},
-			{ defer: true },
-		),
+		() => [latestRun()?.id, latestRun()?.status],
+		() => {
+			if (!untrack(streaming)) {
+				void untrack(() => messageHistory.refreshLatest()).catch(failed);
+			}
+			//* a run that starts or stops may have started, messaged or stopped sub-agents
+			const id = untrack(conversationId);
+			if (id) void refreshSubagents(id);
+		},
+		{ defer: true },
 	);
 	//* a sub-agent finishing can resume this chat's waiting run
 	createEffect(
-		on(
-			busySubagents,
-			(busy, previous) => {
-				const id = conversationId();
-				if (id && previous !== undefined && busy < previous) {
-					void refreshConversation(id);
-				}
-			},
-			{ defer: true },
-		),
+		busySubagents,
+		(busy, previous) => {
+			const id = untrack(conversationId);
+			if (id && previous !== undefined && busy < previous) {
+				void refreshConversation(id);
+			}
+		},
+		{ defer: true },
 	);
 	onCleanup(() => controller?.abort());
 
@@ -664,7 +659,7 @@ export const useAgentChat = (
 			//* a failed cancel shows its own error toast, and the stream still stops
 			if (id && chatId) {
 				await cancelRun.action
-					.mutateAsync({ id, conversationId: chatId })
+					.mutate({ id, conversationId: chatId })
 					.catch(() => undefined);
 			}
 			controller?.abort();

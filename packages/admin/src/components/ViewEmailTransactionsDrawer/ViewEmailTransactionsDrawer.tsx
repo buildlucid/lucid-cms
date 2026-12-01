@@ -10,7 +10,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -226,14 +226,14 @@ const ViewEmailTransactionsPanelContent: Component<
 						padding="sm"
 						variant="secondary"
 					>
-						<Index each={transactions.data?.data ?? []}>
+						<For keyed={false} each={transactions.data?.data ?? []}>
 							{(transaction, index) => (
 								<EmailTransactionTableRow
 									index={index}
 									transaction={transaction()}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

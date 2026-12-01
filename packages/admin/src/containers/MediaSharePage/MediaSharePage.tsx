@@ -102,16 +102,20 @@ const MediaSharePage: Component = () => {
 	// Effects
 	usePageTitle(() => grantedAccess()?.name);
 
-	createEffect(() => {
-		posterShareUrl();
-		shareUrl();
-		setShowVideoPreview(false);
-	});
+	createEffect(
+		() => {
+			posterShareUrl();
+			shareUrl();
+		},
+		() => {
+			setShowVideoPreview(false);
+		},
+	);
 
-	createEffect(() => {
-		if (!showVideoPreview()) return;
+	createEffect(showVideoPreview, (show) => {
+		if (!show) return;
 		videoPreviewRef?.play().catch(() => {
-			// Browser autoplay policies can still block playback in some contexts.
+			//* browser autoplay policies can still block playback in some contexts
 		});
 	});
 
@@ -360,7 +364,7 @@ const MediaSharePage: Component = () => {
 								onSubmit={() => {
 									if (!token()) return;
 									void captcha.submit((captchaToken) =>
-										authorizeShare.action.mutateAsync(
+										authorizeShare.action.mutate(
 											{
 												token: token(),
 												body: { password: password() },

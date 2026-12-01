@@ -18,11 +18,13 @@ export const usePageTitle = (title: () => string | null | undefined) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const value = title()?.trim();
-		current = value ? `${value} · ${brand}` : brand;
-		document.title = current;
-	});
+	createEffect(
+		() => title()?.trim(),
+		(value) => {
+			current = value ? `${value} · ${brand}` : brand;
+			document.title = current;
+		},
+	);
 
 	onCleanup(() => {
 		//* route transitions can mount the next page first, so only reset a title this page still owns

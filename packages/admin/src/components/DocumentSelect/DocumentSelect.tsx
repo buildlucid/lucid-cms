@@ -584,7 +584,7 @@ const DocumentSortableItem: Component<{
 				)
 			}
 			invalid={props.hasError}
-			draggable={props.disabled !== true}
+			draggable={props.disabled === true ? "false" : "true"}
 			onDragStart={(e) => {
 				brickStore.get.startRelationFieldDrag();
 				props.dragDrop.onDragStart(e, {

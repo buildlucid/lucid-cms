@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, createMemo, type JSXElement } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 
 export type GridColumnCount = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -90,7 +91,7 @@ export interface GridProps {
 	columns?: GridColumns;
 	class?: string;
 	/** Should be `<li>` elements. */
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**

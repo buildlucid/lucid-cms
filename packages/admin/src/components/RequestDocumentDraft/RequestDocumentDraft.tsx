@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import type { Collection, InternalCollectionDocument } from "@types";
 import { TbOutlineX } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import DocumentThumb from "@/components/DocumentThumb/DocumentThumb";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -14,7 +15,7 @@ const RequestDocumentDraft: Component<{
 	document: InternalCollectionDocument | undefined;
 	collection: Collection | undefined;
 	onRemove: () => void;
-	children?: JSXElement;
+	children?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos

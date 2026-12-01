@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { TbOutlineCheck, TbOutlineRotateClockwise2 } from "solid-icons/tb";
-import type { Accessor } from "solid-js";
 import {
+	type Accessor,
 	type Component,
 	createEffect,
 	createMemo,
@@ -76,44 +76,46 @@ export const AutoSaveStatusPill: Component<{
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		const requestPending = isAutoSaveMode()
-			? props.ui.isAutoSaving?.() || props.autoSave?.isDraftCheckPending?.()
-			: props.autoSave?.isDraftCheckPending?.();
+	createEffect(
+		() =>
+			isAutoSaveMode()
+				? props.ui.isAutoSaving?.() || props.autoSave?.isDraftCheckPending?.()
+				: props.autoSave?.isDraftCheckPending?.(),
+		(requestPending) => {
+			if (requestPending) {
+				autoSaveSavingStartedAt = performance.now();
+				wasAutoSaving = true;
+				setShowAutoSaveSavingState(true);
+				setShowAutoSaveSavedState(false);
 
-		if (requestPending) {
-			autoSaveSavingStartedAt = performance.now();
-			wasAutoSaving = true;
-			setShowAutoSaveSavingState(true);
-			setShowAutoSaveSavedState(false);
+				if (autoSaveStatusTimeout) {
+					clearTimeout(autoSaveStatusTimeout);
+					autoSaveStatusTimeout = undefined;
+				}
 
-			if (autoSaveStatusTimeout) {
-				clearTimeout(autoSaveStatusTimeout);
-				autoSaveStatusTimeout = undefined;
+				if (autoSaveSavingMinTimeout) {
+					clearTimeout(autoSaveSavingMinTimeout);
+					autoSaveSavingMinTimeout = undefined;
+				}
+				return;
 			}
 
-			if (autoSaveSavingMinTimeout) {
-				clearTimeout(autoSaveSavingMinTimeout);
-				autoSaveSavingMinTimeout = undefined;
+			if (wasAutoSaving) {
+				const elapsed = performance.now() - autoSaveSavingStartedAt;
+				const remaining = Math.max(0, MIN_SAVING_STATE_MS - elapsed);
+
+				autoSaveSavingMinTimeout = setTimeout(() => {
+					wasAutoSaving = false;
+					setShowAutoSaveSavingState(false);
+					setShowAutoSaveSavedState(true);
+
+					autoSaveStatusTimeout = setTimeout(() => {
+						setShowAutoSaveSavedState(false);
+					}, SAVED_STATE_MS);
+				}, remaining);
 			}
-			return;
-		}
-
-		if (wasAutoSaving) {
-			const elapsed = performance.now() - autoSaveSavingStartedAt;
-			const remaining = Math.max(0, MIN_SAVING_STATE_MS - elapsed);
-
-			autoSaveSavingMinTimeout = setTimeout(() => {
-				wasAutoSaving = false;
-				setShowAutoSaveSavingState(false);
-				setShowAutoSaveSavedState(true);
-
-				autoSaveStatusTimeout = setTimeout(() => {
-					setShowAutoSaveSavedState(false);
-				}, SAVED_STATE_MS);
-			}, remaining);
-		}
-	});
+		},
+	);
 
 	onCleanup(() => {
 		if (autoSaveStatusTimeout) clearTimeout(autoSaveStatusTimeout);

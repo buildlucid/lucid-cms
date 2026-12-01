@@ -18,7 +18,7 @@ type FieldScopeContextValue = {
 	environment: FieldEnvironment;
 };
 
-const FieldScopeContext = createContext<FieldScopeContextValue>();
+const FieldScopeContext = createContext<FieldScopeContextValue | null>(null);
 
 /** Shares a level's fields with the field slots inside it. */
 export const FieldScopeProvider: ParentComponent<{
@@ -28,18 +28,18 @@ export const FieldScopeProvider: ParentComponent<{
 	// ----------------------------------------
 	// Render
 	return (
-		<FieldScopeContext.Provider
+		<FieldScopeContext
 			value={{
 				scope: createFieldScope(props.environment, props.level),
 				environment: props.environment,
 			}}
 		>
 			{props.children}
-		</FieldScopeContext.Provider>
+		</FieldScopeContext>
 	);
 };
 
-/** The nearest level's fields: a repeater item or a brick's top level. Undefined outside a document's fields. */
+/** The nearest level's fields: a repeater item or a brick's top level. Null outside a document's fields. */
 export const useFieldScope = () => useContext(FieldScopeContext);
 
 /** Builds the environment field handles share, from the pane's store and localization. */

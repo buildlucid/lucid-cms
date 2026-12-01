@@ -1,4 +1,4 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
 import { type Component, createMemo, Show } from "solid-js";
 import AgentToolPanel from "@/components/AgentToolPanel/AgentToolPanel";
 import type { AgentChatView } from "@/hooks/useAgentChatView/useAgentChatView";
@@ -32,7 +32,7 @@ const AgentDetailsDialog: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Dialog.Root
+		<Dialog
 			open={open()}
 			onOpenChange={(next) => {
 				if (!next) props.view.setSelectedId(undefined);
@@ -49,7 +49,7 @@ const AgentDetailsDialog: Component<{
 						aria-label={T()("agent.details.label")}
 						class="pointer-events-none! flex h-full overflow-y-auto p-4 outline-hidden animate-modal-hide data-expanded:animate-modal-show"
 					>
-						<LayerContext.Provider value={layer}>
+						<LayerContext value={layer}>
 							<div
 								ref={props.ref}
 								class="pointer-events-auto m-auto flex w-full max-w-2xl flex-col gap-4"
@@ -73,11 +73,11 @@ const AgentDetailsDialog: Component<{
 									)}
 								</Show>
 							</div>
-						</LayerContext.Provider>
+						</LayerContext>
 					</Dialog.Content>
 				</div>
 			</Dialog.Portal>
-		</Dialog.Root>
+		</Dialog>
 	);
 };
 

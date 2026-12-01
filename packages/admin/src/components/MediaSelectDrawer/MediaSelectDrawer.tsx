@@ -2,11 +2,10 @@ import type { MediaType } from "@types";
 import classNames from "classnames";
 import {
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	For,
-	Index,
+	Repeat,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -164,9 +163,11 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 	//* ids drive selection - refs only exist for media picked this session, so
 	//* URL-hydrated ids without refs still pre-select their cards
-	const [selectedIds, setSelectedIds] = createSignal<number[]>([]);
+	const [selectedIds, setSelectedIds] = createSignal<number[]>(
+		() => props.selected ?? (props.selectedRefs ?? []).map((media) => media.id),
+	);
 	const [selectedMedia, setSelectedMedia] = createSignal<MediaRelationRef[]>(
-		[],
+		() => props.selectedRefs ?? [],
 	);
 
 	// ----------------------------------
@@ -198,14 +199,6 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 			media.isLoading ||
 			(media.isPlaceholderData && media.data?.data.length === 0),
 	);
-
-	// ----------------------------------
-	// Effects
-	createEffect(() => {
-		const refs = props.selectedRefs ?? [];
-		setSelectedIds(props.selected ?? refs.map((media) => media.id));
-		setSelectedMedia(refs);
-	});
 
 	// ----------------------------------
 	// Functions
@@ -444,9 +437,7 @@ const SelectMediaContent: Component<SelectMediaContentProps> = (props) => {
 							</For>
 						}
 					>
-						<Index each={Array.from({ length: 8 })}>
-							{() => <MediaBasicCardLoading />}
-						</Index>
+						<Repeat count={8}>{() => <MediaBasicCardLoading />}</Repeat>
 					</Show>
 				</Grid>
 			</QueryBoundary>

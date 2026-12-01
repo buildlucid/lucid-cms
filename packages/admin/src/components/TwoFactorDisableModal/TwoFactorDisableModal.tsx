@@ -1,4 +1,4 @@
-import { type Component, createEffect, on } from "solid-js";
+import { type Component, createEffect } from "solid-js";
 import Modal from "@/components/Modal/Modal";
 import TwoFactorProofStep from "@/components/TwoFactorProofStep/TwoFactorProofStep";
 import api from "@/services/api";
@@ -23,12 +23,10 @@ const TwoFactorDisableModal: Component<TwoFactorDisableModalProps> = (
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (open) disable.reset();
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (open) disable.reset();
+		},
 	);
 
 	// ----------------------------------------

@@ -82,7 +82,7 @@ const AgentToolGroup: Component<{
 						"-ms-2 flex max-w-full items-center gap-2 rounded-md px-2 py-1 text-start text-xs text-muted transition-colors hover:bg-card hover:text-body focus-ring",
 						{ "agent-shimmer": props.working },
 					)}
-					aria-expanded={expanded()}
+					aria-expanded={expanded() ? "true" : "false"}
 					aria-controls={detailsId}
 					onClick={() => setExpanded((value) => !value)}
 				>

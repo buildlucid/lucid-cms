@@ -1,5 +1,4 @@
-import type { Accessor, Component } from "solid-js";
-import { createSignal } from "solid-js";
+import { type Accessor, type Component, createSignal } from "solid-js";
 import Checkbox from "@/components/Checkbox/Checkbox";
 import Modal from "@/components/Modal/Modal";
 import api from "@/services/api";

@@ -76,16 +76,26 @@ const UpsertRoleDrawer: Component<UpsertRolePanelProps> = (props) => {
 
 	// ---------------------------------
 	// Effects
-	createEffect(() => {
-		if (role.isSuccess) {
-			setSelectedPermissions(
-				role.data?.data.permissions?.map((p) => p.permission) || [],
-			);
-			setName(role.data?.data.name ?? "");
-			setDescription(role.data?.data.description ?? "");
-			setRequireTwoFactor(role.data?.data.requireTwoFactor ?? false);
-		}
-	});
+	createEffect(
+		() =>
+			role.isSuccess
+				? {
+						permissions:
+							role.data?.data.permissions?.map((p) => p.permission) || [],
+						name: role.data?.data.name ?? "",
+						description: role.data?.data.description ?? "",
+						requireTwoFactor: role.data?.data.requireTwoFactor ?? false,
+					}
+				: undefined,
+		(loaded) => {
+			if (loaded) {
+				setSelectedPermissions(loaded.permissions);
+				setName(loaded.name);
+				setDescription(loaded.description);
+				setRequireTwoFactor(loaded.requireTwoFactor);
+			}
+		},
+	);
 
 	// ---------------------------------
 	// Memos

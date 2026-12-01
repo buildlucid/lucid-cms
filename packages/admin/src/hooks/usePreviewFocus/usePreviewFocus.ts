@@ -1,7 +1,13 @@
 import { useNavigate } from "@solidjs/router";
 import { formatForDisplay, resolveModifier } from "@tanstack/solid-hotkeys";
 import type { Collection } from "@types";
-import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
+import {
+	type Accessor,
+	createEffect,
+	createSignal,
+	onCleanup,
+	untrack,
+} from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import type { PreviewTarget } from "@/preview/protocol";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
@@ -259,22 +265,30 @@ export const usePreviewFocus = (props: {
 	};
 
 	//* another document opened from the page shows its locale and field once its own editor has loaded
-	createEffect(() => {
-		if (!props.ready() || !handoff) return;
-		const opening = handoff;
-		if (
-			opening.collectionKey !== props.collectionKey() ||
-			opening.documentId !== props.documentId()
-		) {
-			if (Date.now() > opening.until) handoff = null;
-			return;
-		}
-		handoff = null;
-		if (opening.locale && props.locales().includes(opening.locale)) {
-			contentLocaleStore.get.setContentLocale(opening.locale);
-		}
-		if (opening.target) void requestTarget(opening.target);
-	});
+	createEffect(
+		() => ({
+			ready: props.ready(),
+			collectionKey: props.collectionKey(),
+			documentId: props.documentId(),
+		}),
+		({ ready, collectionKey, documentId }) => {
+			if (!ready || !handoff) return;
+			const opening = handoff;
+			if (
+				opening.collectionKey !== collectionKey ||
+				opening.documentId !== documentId
+			) {
+				if (Date.now() > opening.until) handoff = null;
+				return;
+			}
+			handoff = null;
+			if (opening.locale && untrack(props.locales).includes(opening.locale)) {
+				untrack(() => contentLocaleStore.get.setContentLocale(opening.locale));
+			}
+			const target = opening.target;
+			if (target) void untrack(() => requestTarget(target));
+		},
+	);
 
 	document.addEventListener("focusin", onFocusIn);
 	document.addEventListener("click", onToggle, true);

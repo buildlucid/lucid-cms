@@ -1,8 +1,11 @@
 import { Button, Field } from "@lucidcms/admin/components";
-import { useDocumentEditor, useTranslation } from "@lucidcms/admin/hooks";
+import {
+	useDocumentEditor,
+	useTranslation,
+	useMutation,
+} from "@lucidcms/admin/hooks";
 import { request } from "@lucidcms/admin/services";
 import type { SlotComponent } from "@lucidcms/admin/types";
-import { useMutation } from "@tanstack/solid-query";
 import { TbOutlineDownload } from "solid-icons/tb";
 import { createMemo, For, Show } from "solid-js";
 import { routes } from "../../../constants.js";

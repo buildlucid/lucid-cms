@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import { TbOutlineLink } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import { webSiteName } from "@/utils/agent-tools";
 
 /** Allows only HTTP and HTTPS link targets. */
@@ -9,7 +10,7 @@ const isWebLink = (url: string) => /^https?:\/\//i.test(url);
 const WebSourceRow: Component<{
 	url: string;
 	title?: string;
-	meta?: JSXElement;
+	meta?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render

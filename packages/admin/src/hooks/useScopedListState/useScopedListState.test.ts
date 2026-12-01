@@ -1,51 +1,60 @@
-import { createRoot, createSignal } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createRoot, createSignal, createStore, flush } from "solid-js";
 import { expect, test } from "vitest";
 import useScopedListState from "./useScopedListState";
-
-const tick = () => Promise.resolve();
 
 const setup = () =>
 	createRoot((dispose) => {
 		const [scope, setScope] = createSignal("a");
-		const rows = { a: ["first"], b: ["second"] };
 		const [query, setQuery] = createStore({
-			data: rows.a as string[] | undefined,
+			dataHash: "a-1",
 			isLoading: false,
 			isPlaceholderData: false,
 			isSuccess: true,
 		});
 		const list = useScopedListState(query, scope);
 
-		return { dispose, list, rows, setQuery, setScope };
+		return { dispose, list, setQuery, setScope };
 	});
 
-test("rows kept for a new page of the same record are stale", async () => {
+test("rows kept for a new page of the same record are stale", () => {
 	const { dispose, list, setQuery } = setup();
-	await tick();
+	flush();
 
-	setQuery({ isPlaceholderData: true });
+	setQuery((query) => {
+		query.isPlaceholderData = true;
+	});
+	flush();
 
 	expect(list.stale()).toBe(true);
 	expect(list.loading()).toBe(false);
 	dispose();
 });
 
-test("rows kept from another record count as loading until its own arrive", async () => {
-	const { dispose, list, rows, setQuery, setScope } = setup();
-	await tick();
+test("rows kept from another record count as loading until its own arrive", () => {
+	const { dispose, list, setQuery, setScope } = setup();
+	flush();
 
 	//* the record changes a moment before the query catches up
 	setScope("b");
-	await tick();
-	setQuery({ isPlaceholderData: true });
+	flush();
+	setQuery((query) => {
+		query.isPlaceholderData = true;
+	});
+	flush();
 
 	expect(list.loading()).toBe(true);
 	expect(list.stale()).toBe(false);
 
-	setQuery({ data: rows.b, isPlaceholderData: false });
-	await tick();
-	setQuery({ isPlaceholderData: true });
+	//* the record's own rows arrive
+	setQuery((query) => {
+		query.dataHash = "b-1";
+		query.isPlaceholderData = false;
+	});
+	flush();
+	setQuery((query) => {
+		query.isPlaceholderData = true;
+	});
+	flush();
 
 	expect(list.loading()).toBe(false);
 	expect(list.stale()).toBe(true);

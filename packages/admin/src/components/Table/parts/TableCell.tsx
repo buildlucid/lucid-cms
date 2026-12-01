@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
-import { useTableContext } from "@/components/Table/TableContext";
+import { type Component, Show, useContext } from "solid-js";
+import { TableContext } from "@/components/Table/TableContext";
 
 export interface TableCellProps {
 	/** The key of the column this cell belongs to. */
@@ -9,14 +10,14 @@ export interface TableCellProps {
 	/** Pass `false` to remove the default minimum width. */
 	minWidth?: number | false;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /** A table cell for any content. */
 const TableCell: Component<TableCellProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const table = useTableContext();
+	const table = useContext(TableContext);
 
 	// ----------------------------------------
 	// Render

@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, createSignal } from "solid-js";
+import { type Accessor, createSignal } from "solid-js";
 
 type UseUserPreferenceProps<T> = {
 	defaultValue: T | Accessor<T>;
@@ -13,14 +13,10 @@ const resolveDefaultValue = <T>(value: T | Accessor<T>): T => {
 
 /** Creates a reactive preference accessor with a fallback for unset values. */
 export const useUserPreference = <T>(props: UseUserPreferenceProps<T>) => {
-	const getResolvedValue = () =>
-		props.value() ?? resolveDefaultValue(props.defaultValue);
-	const [value, setValue] = createSignal<T>(getResolvedValue());
-
-	createEffect(() => {
-		const nextValue = getResolvedValue();
-		setValue(() => nextValue);
-	});
+	//* follows the stored preference, and holds a local update until it changes
+	const [value, setValue] = createSignal<T>(
+		() => props.value() ?? resolveDefaultValue(props.defaultValue),
+	);
 
 	/** Updates local state and persists the preference. */
 	const updateValue = (nextValue: T) => {

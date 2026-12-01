@@ -1,12 +1,12 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResultObj, MediaGenerationModels } from "@types";
 import {
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSXElement,
-	on,
 	Show,
+	untrack,
 } from "solid-js";
 import Textarea from "@/components/Textarea/Textarea";
 import VoiceSelect from "@/components/VoiceSelect/VoiceSelect";
@@ -23,7 +23,7 @@ const AudioGenerationForm: Component<{
 	error?: string;
 	scriptError?: ErrorResultObj;
 	/** The model picker, shown beside the send button. */
-	modelPicker: JSXElement;
+	modelPicker: JSX.Element;
 	/** Called whenever a value changes, so a new request gets a new idempotency key. */
 	onChange: () => void;
 	onGenerate: (_values: AudioGenerationValues) => void;
@@ -66,19 +66,29 @@ const AudioGenerationForm: Component<{
 	// -----------------------------
 	// Effects
 	createEffect(
-		on(
-			() => [script(), instruction(), voice()],
-			() => props.onChange(),
-			{ defer: true },
-		),
+		() => {
+			script();
+			instruction();
+			voice();
+		},
+		() => {
+			untrack(() => props.onChange());
+		},
+		{ defer: true },
 	);
-	createEffect(() => {
-		const model = props.model;
-		if (!model) return;
-		if (!model.voices.some((option) => option.id === voice())) {
-			setVoice(model.defaultVoice);
-		}
-	});
+	createEffect(
+		() => {
+			const model = props.model;
+			if (!model) return undefined;
+			if (model.voices.some((option) => option.id === voice())) {
+				return undefined;
+			}
+			return model.defaultVoice;
+		},
+		(fallback) => {
+			if (fallback) setVoice(fallback);
+		},
+	);
 
 	// -----------------------------
 	// Render

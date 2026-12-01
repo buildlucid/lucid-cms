@@ -1,15 +1,9 @@
 import type { RichTextJSON } from "@lucidcms/richtext";
+import type { JSX } from "@solidjs/web";
 import type { Extensions } from "@tiptap/core";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	type JSX,
-	type JSXElement,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, createMemo, omit, Show, untrack } from "solid-js";
 import Field from "@/components/Field/Field";
 import T from "@/translations";
 import { richTextHasContent } from "./helpers";
@@ -52,9 +46,9 @@ export interface RichTextProps extends JSX.AriaAttributes {
 	/** Searches people for `@` mentions when enabled at mount. */
 	mentions?: (query: string) => Promise<RichTextMentionOption[]>;
 	/** Content added to the end of the toolbar. */
-	toolbarEnd?: JSXElement;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	toolbarEnd?: JSX.Element;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-rich-text-control]` for the editor. */
 	class?: string;
 }
@@ -85,7 +79,8 @@ export interface RichTextProps extends JSX.AriaAttributes {
 const RichText: Component<RichTextProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -111,7 +106,7 @@ const RichText: Component<RichTextProps> = (props) => {
 		"labelStart",
 		"labelEnd",
 		"class",
-	]);
+	);
 
 	const options = createMemo<RichTextOptions>(() => ({
 		headings: props.headings,
@@ -127,8 +122,9 @@ const RichText: Component<RichTextProps> = (props) => {
 		fullscreen: false,
 	}));
 
+	//* mentions are set up once, at mount
 	const mentionExtension =
-		props.mentions !== undefined
+		untrack(() => props.mentions) !== undefined
 			? createMentionExtension(
 					(query) => props.mentions?.(query) ?? Promise.resolve([]),
 				)
@@ -138,7 +134,7 @@ const RichText: Component<RichTextProps> = (props) => {
 		get value() {
 			return props.value ?? null;
 		},
-		onChange: props.onChange,
+		onChange: (value) => props.onChange(value),
 		get disabled() {
 			return props.disabled;
 		},

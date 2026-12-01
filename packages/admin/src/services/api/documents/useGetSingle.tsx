@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/solid-query";
 import type {
 	DocumentVersionType,
 	InternalCollectionDocument,
@@ -7,6 +6,7 @@ import type {
 	ResponseBody,
 } from "@types";
 import { type Accessor, createMemo } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";

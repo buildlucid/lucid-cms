@@ -1,9 +1,10 @@
 import { useNavigate, useParams } from "@solidjs/router";
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { useQueryClient } from "@tanstack/solid-query";
 import type { DocumentVersionType } from "@types";
 import objectHash from "object-hash";
 import { type Accessor, createMemo } from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import api from "@/services/api";
 import T from "@/translations";
 import { isInaccessibleError } from "@/utils/error-handling";
@@ -81,7 +82,7 @@ export function useDocumentState(props: {
 				value: collection()?.details.labels.singular,
 			}) || T()("common.collection"),
 	);
-	const document = createMemo(() => documentQuery.data?.data, undefined, {
+	const document = createMemo(() => documentQuery.data?.data, {
 		equals: (prev, next) => {
 			if (!prev || !next) return prev === next;
 			return objectHash(prev) === objectHash(next);

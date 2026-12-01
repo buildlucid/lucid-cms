@@ -1,12 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	type JSX,
-	mergeProps,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, createMemo, omit, Show, untrack } from "solid-js";
 import { getButtonClasses } from "@/components/Button/classes";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import {
@@ -79,16 +73,10 @@ export interface ButtonProps extends Omit<
 const Button: Component<ButtonProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const merged = mergeProps(
-		{
-			variant: "primary" as ButtonVariant,
-			size: "md" as ButtonSize,
-			shape: "standard" as ButtonShape,
-			type: "button" as const,
-		},
+	//* defaults are applied where each prop is read, as callers may forward an explicit undefined
+	const rest = omit(
 		props,
-	);
-	const [local, rest] = splitProps(merged, [
+		"type",
 		"variant",
 		"size",
 		"shape",
@@ -100,18 +88,18 @@ const Button: Component<ButtonProps> = (props) => {
 		"children",
 		"onClick",
 		"disabled",
-	]);
+	);
 
 	// ----------------------------------------
 	// Memos
-	const access = createMemo(() => checkPermission(local.permission));
+	const access = createMemo(() => checkPermission(props.permission));
 	const classes = createMemo(() =>
 		getButtonClasses({
-			variant: local.variant,
-			size: local.size,
-			shape: local.shape,
+			variant: props.variant ?? "primary",
+			size: props.size ?? "md",
+			shape: props.shape ?? "standard",
 			permitted: access().permitted,
-			loading: local.loading,
+			loading: props.loading,
 		}),
 	);
 
@@ -127,35 +115,36 @@ const Button: Component<ButtonProps> = (props) => {
 			return;
 		}
 
-		if (typeof local.onClick === "function") local.onClick(e);
-		else if (local.onClick) local.onClick[0](local.onClick[1], e);
+		if (typeof props.onClick === "function") props.onClick(e);
+		else if (props.onClick) props.onClick[0](props.onClick[1], e);
 	};
 
 	// ----------------------------------------
 	// Render
 	const content = () => (
 		<>
-			<Show when={local.loading}>
+			<Show when={props.loading}>
 				<span class="loading-overlay" aria-hidden="true" />
 			</Show>
-			{local.children}
+			{props.children}
 		</>
 	);
 
 	//* a button either has a tooltip or it doesn't, so this is decided once
-	if (props.tooltip !== undefined) {
+	if (untrack(() => props.tooltip) !== undefined) {
 		return (
 			<Tooltip
 				{...rest}
-				content={local.tooltip}
-				shortcut={local.shortcut}
+				type={props.type ?? "button"}
+				content={props.tooltip}
+				shortcut={props.shortcut}
 				data-button
-				class={classnames(classes(), local.class, {
-					"pointer-events-none": local.loading,
+				class={classnames(classes(), props.class, {
+					"pointer-events-none": props.loading,
 				})}
 				onClick={buttonOnClick}
-				disabled={local.disabled || local.loading}
-				aria-busy={local.loading ? "true" : undefined}
+				disabled={props.disabled || props.loading}
+				aria-busy={props.loading ? "true" : undefined}
 			>
 				{content()}
 			</Tooltip>
@@ -163,16 +152,17 @@ const Button: Component<ButtonProps> = (props) => {
 	}
 
 	return (
-		// oxlint-disable-next-line react/button-has-type -- type defaults to "button" through mergeProps
 		<button
 			{...rest}
+			// oxlint-disable-next-line react/button-has-type -- type defaults to "button"
+			type={props.type ?? "button"}
 			data-button
-			class={classnames(classes(), local.class, {
-				"pointer-events-none": local.loading,
+			class={classnames(classes(), props.class, {
+				"pointer-events-none": props.loading,
 			})}
 			onClick={buttonOnClick}
-			disabled={local.disabled || local.loading}
-			aria-busy={local.loading ? "true" : undefined}
+			disabled={props.disabled || props.loading}
+			aria-busy={props.loading ? "true" : undefined}
 		>
 			{content()}
 		</button>

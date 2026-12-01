@@ -5,8 +5,7 @@ import {
 	createMemo,
 	createSignal,
 	Match,
-	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 	Switch,
 } from "solid-js";
@@ -72,7 +71,7 @@ export const EmailPreviewCard: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		if (!frameContainer) return;
 		const element = frameContainer;
 		const observer = new ResizeObserver(() => {
@@ -80,7 +79,7 @@ export const EmailPreviewCard: Component<{
 		});
 		observer.observe(element);
 		setFrameWidth(element.clientWidth);
-		onCleanup(() => observer.disconnect());
+		return () => observer.disconnect();
 	});
 
 	// ----------------------------------------
@@ -165,8 +164,8 @@ export const EmailPreviewCard: Component<{
 									srcdoc={previewHtml()}
 									title={props.email.subject}
 									sandbox="allow-same-origin"
-									referrerPolicy="no-referrer"
-									tabIndex={-1}
+									referrerpolicy="no-referrer"
+									tabindex={-1}
 								/>
 							</Match>
 						</Switch>

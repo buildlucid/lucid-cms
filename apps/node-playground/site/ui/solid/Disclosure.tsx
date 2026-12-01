@@ -1,4 +1,5 @@
-import { createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal } from "solid-js";
 
 /** Toggles children with `hidden`, keeping their markup in the page before hydration. */
 export default function Disclosure(props: {
@@ -10,7 +11,7 @@ export default function Disclosure(props: {
 		<div class="disclosure">
 			<button
 				type="button"
-				aria-expanded={open()}
+				aria-expanded={open() ? "true" : "false"}
 				onClick={() => setOpen(!open())}
 			>
 				{open() ? "Hide" : props.label}

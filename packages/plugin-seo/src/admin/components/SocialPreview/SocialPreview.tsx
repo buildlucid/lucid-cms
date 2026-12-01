@@ -26,15 +26,19 @@ const SocialPreview: Component<SocialPreviewProps> = (props) => {
 	// Render
 	return (
 		<div
-			class="overflow-hidden rounded-md border border-border bg-background"
-			classList={{ flex: props.compact }}
+			class={[
+				"overflow-hidden rounded-md border border-border bg-background",
+				{ flex: props.compact },
+			]}
 		>
 			<div
-				class="relative flex items-center justify-center overflow-hidden bg-card-hover"
-				classList={{
-					"aspect-[1.91/1] w-full": !props.compact,
-					"w-24 min-h-24 shrink-0 self-stretch": props.compact,
-				}}
+				class={[
+					"relative flex items-center justify-center overflow-hidden bg-card-hover",
+					{
+						"aspect-[1.91/1] w-full": !props.compact,
+						"w-24 min-h-24 shrink-0 self-stretch": props.compact,
+					},
+				]}
 			>
 				<Show
 					when={props.image}

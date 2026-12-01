@@ -18,7 +18,6 @@ import {
 	createSignal,
 	For,
 	Match,
-	onCleanup,
 	Show,
 	Switch,
 } from "solid-js";
@@ -180,11 +179,14 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 
 	// ------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.value === null && inputRef) {
-			inputRef.value = "";
-		}
-	});
+	createEffect(
+		() => props.state.value === null,
+		(cleared) => {
+			if (cleared && inputRef) {
+				inputRef.value = "";
+			}
+		},
+	);
 
 	// ------------------------------------
 	// Memos
@@ -515,26 +517,29 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 
 	// ------------------------------------
 	// Effects
-	createEffect(() => {
-		props.data.status;
-		props.data.type;
-		props.data.url;
+	createEffect(
+		() => {
+			props.data.type;
+			props.data.url;
+			return isReady();
+		},
+		(ready) => {
+			setRenderNativeMedia(false);
+			if (!ready) return;
 
-		setRenderNativeMedia(false);
-		if (!isReady()) return;
-
-		let secondFrame: number | undefined;
-		const firstFrame = requestAnimationFrame(() => {
-			secondFrame = requestAnimationFrame(() => {
-				setRenderNativeMedia(true);
+			let secondFrame: number | undefined;
+			const firstFrame = requestAnimationFrame(() => {
+				secondFrame = requestAnimationFrame(() => {
+					setRenderNativeMedia(true);
+				});
 			});
-		});
 
-		onCleanup(() => {
-			cancelAnimationFrame(firstFrame);
-			if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
-		});
-	});
+			return () => {
+				cancelAnimationFrame(firstFrame);
+				if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
+			};
+		},
+	);
 
 	// ------------------------------------
 	// Render

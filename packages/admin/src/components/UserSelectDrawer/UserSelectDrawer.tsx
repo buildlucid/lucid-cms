@@ -1,14 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineId, TbOutlineLetterT, TbOutlineMail } from "solid-icons/tb";
-import {
-	type Component,
-	createEffect,
-	createMemo,
-	createSignal,
-	Index,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Drawer from "@/components/Drawer/Drawer";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -83,7 +76,7 @@ interface UserSelectContentProps {
 	multiple?: boolean;
 	selected?: number[];
 	selectedRefs?: UserRelationRef[];
-	topbarSlot?: JSXElement;
+	topbarSlot?: JSX.Element;
 	onClose: () => void;
 	onSelect: (selection: { value: number[]; refs: UserRelationRef[] }) => void;
 }
@@ -91,8 +84,12 @@ interface UserSelectContentProps {
 export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 	//* ids drive selection - refs only exist for users picked this session, so
 	//* URL-hydrated ids without refs still pre-select their rows
-	const [selectedIds, setSelectedIds] = createSignal<number[]>([]);
-	const [selectedUsers, setSelectedUsers] = createSignal<UserRelationRef[]>([]);
+	const [selectedIds, setSelectedIds] = createSignal(
+		() => props.selected ?? (props.selectedRefs ?? []).map((user) => user.id),
+	);
+	const [selectedUsers, setSelectedUsers] = createSignal(
+		() => props.selectedRefs ?? [],
+	);
 	const [filterSectionOpen, setFilterPanelOpen] = createSignal(false);
 	const isMultiple = createMemo(() => props.multiple === true);
 	const selectedUserIds = createMemo(() => selectedIds());
@@ -149,12 +146,6 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 			label: role.name,
 		})),
 	);
-
-	createEffect(() => {
-		const refs = props.selectedRefs ?? [];
-		setSelectedIds(props.selected ?? refs.map((user) => user.id));
-		setSelectedUsers(refs);
-	});
 
 	const toggleSelectedUser = (
 		user: Parameters<typeof userResponseToRef>[0],
@@ -331,7 +322,7 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 					padding="sm"
 					variant="secondary"
 				>
-					<Index each={users.data?.data || []}>
+					<For keyed={false} each={users.data?.data || []}>
 						{(user, i) => (
 							<Table.Row index={i} onClick={() => toggleSelectedUser(user())}>
 								<TableSelectionCell
@@ -360,7 +351,7 @@ export const UserSelectContent: Component<UserSelectContentProps> = (props) => {
 								</Show>
 							</Table.Row>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

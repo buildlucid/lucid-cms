@@ -70,16 +70,26 @@ const UpsertShareLinkDrawer: Component<UpsertShareLinkPanelProps> = (props) => {
 
 	// ---------------------------------
 	// Effects
-	createEffect(() => {
-		if (shareLink.isSuccess) {
-			setName(shareLink.data?.data.name || "");
-			setDescription(shareLink.data?.data.description || "");
-			setPassword("");
-			setExpiresAt(
-				dateHelpers.toDateInputValue(shareLink.data?.data.expiresAt),
-			);
-		}
-	});
+	createEffect(
+		() =>
+			shareLink.isSuccess
+				? {
+						name: shareLink.data?.data.name || "",
+						description: shareLink.data?.data.description || "",
+						expiresAt: dateHelpers.toDateInputValue(
+							shareLink.data?.data.expiresAt,
+						),
+					}
+				: undefined,
+		(loaded) => {
+			if (loaded) {
+				setName(loaded.name);
+				setDescription(loaded.description);
+				setPassword("");
+				setExpiresAt(loaded.expiresAt);
+			}
+		},
+	);
 
 	// ---------------------------------
 	// Memos

@@ -6,8 +6,8 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	onMount,
+	For,
+	onSettled,
 	Show,
 } from "solid-js";
 import BrickSlots from "@/components/BrickSlots/BrickSlots";
@@ -64,7 +64,6 @@ export const BrickBody: Component<BrickProps> = (props) => {
 	// State
 	const brickStore = useBrickStore();
 	const [getActiveTab, setActiveTab] = createSignal<string>();
-	const [contentMounted, setContentMounted] = createSignal(props.open);
 	const documentLocalization = useDocumentLocalization();
 	const fieldEnvironment = useFieldEnvironment({
 		contentLocale: () => contentLocale(),
@@ -132,24 +131,29 @@ export const BrickBody: Component<BrickProps> = (props) => {
 	const fieldsByKey = createMemo(() => {
 		return new Map(props.brick.fields.map((field) => [field.key, field]));
 	});
+	//* Mount on first open and keep the content mounted.
+	const contentMounted = createMemo<boolean>(
+		(mounted = false) => mounted || props.open,
+	);
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.open) setContentMounted(true);
-	});
+	createEffect(
+		() => {
+			if (configFields().length === 0) return undefined;
 
-	createEffect(() => {
-		if (configFields().length === 0) return;
+			return {
+				brickIndex: brickIndex(),
+				fieldConfig: filterReadableFieldConfigs(configFields(), brickAccess()),
+				locales: documentLocalization.localeCodes(),
+			};
+		},
+		(params) => {
+			if (params) brickStore.get.ensureFields(params);
+		},
+	);
 
-		brickStore.get.ensureFields({
-			brickIndex: brickIndex(),
-			fieldConfig: filterReadableFieldConfigs(configFields(), brickAccess()),
-			locales: documentLocalization.localeCodes(),
-		});
-	});
-
-	onMount(() => {
+	onSettled(() => {
 		userPreferencesStore.cleanupBuilderEntries();
 
 		const preferenceScope = uiPreferenceScope();
@@ -171,22 +175,24 @@ export const BrickBody: Component<BrickProps> = (props) => {
 	});
 
 	//* select the first visible tab when the active tab is missing or hidden by a condition
-	createEffect(() => {
-		const tabs = allTabs();
-		if (tabs.length === 0) return;
-		const activeTab = getActiveTab();
-		if (!activeTab || !tabs.some((tab) => tab.key === activeTab)) {
-			setActiveTab(tabs[0]?.key);
-		}
-	});
+	createEffect(
+		() => [allTabs(), getActiveTab()] as const,
+		([tabs, activeTab]) => {
+			if (tabs.length === 0) return;
+			if (!activeTab || !tabs.some((tab) => tab.key === activeTab)) {
+				setActiveTab(tabs[0]?.key);
+			}
+		},
+	);
 
-	createEffect(() => {
-		const activeTab = getActiveTab();
-		const preferenceScope = uiPreferenceScope();
-		if (activeTab && preferenceScope) {
-			userPreferencesStore.setBuilderActiveTab(preferenceScope, activeTab);
-		}
-	});
+	createEffect(
+		() => [getActiveTab(), uiPreferenceScope()] as const,
+		([activeTab, preferenceScope]) => {
+			if (activeTab && preferenceScope) {
+				userPreferencesStore.setBuilderActiveTab(preferenceScope, activeTab);
+			}
+		},
+	);
 
 	// ----------------------------------
 	// Render
@@ -262,7 +268,7 @@ export const BrickBody: Component<BrickProps> = (props) => {
 												})}
 											/>
 										</Show>
-										<Index each={configFields()}>
+										<For keyed={false} each={configFields()}>
 											{(config) => (
 												<DynamicField
 													fields={props.brick.fields}
@@ -273,7 +279,7 @@ export const BrickBody: Component<BrickProps> = (props) => {
 													conditionScopes={conditionScopes}
 												/>
 											)}
-										</Index>
+										</For>
 									</div>
 								</BrickSlots>
 							</FieldScopeProvider>

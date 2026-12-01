@@ -252,7 +252,7 @@ export const EntityValue: Component<{
 				onClick={() => setPanelOpen(true)}
 				disabled={props.disabled}
 				aria-haspopup="dialog"
-				aria-expanded={panelOpen()}
+				aria-expanded={panelOpen() ? "true" : "false"}
 				aria-label={selectCopy()}
 			>
 				<Show when={activeUserRef()}>

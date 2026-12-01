@@ -1,4 +1,4 @@
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import type {
 	AnyModalState,
 	ModalRegistry,
@@ -40,11 +40,13 @@ function open<K extends ModalType>(
 		data: config.data,
 		onCallback: config.onCallback,
 	} as AnyModalState;
-	const embeddedParent =
-		get.current?.type === "embeddedBrickEdit" ? get.current : get.parent;
-	set({
-		current: next,
-		parent: embeddedParent ?? null,
+	set((state) => {
+		const embeddedParent =
+			state.current?.type === "embeddedBrickEdit"
+				? state.current
+				: state.parent;
+		state.current = next;
+		state.parent = embeddedParent ?? null;
 	});
 }
 
@@ -52,12 +54,16 @@ function open<K extends ModalType>(
  * Closes the current modal when it still matches the optional caller type.
  */
 function close(type?: ModalType): void {
-	if (type && get.current?.type !== type) return;
-	if (get.parent) {
-		set({ current: get.parent, parent: null });
-		return;
-	}
-	set("current", null);
+	//* read through the draft, so a modal a callback opened just before isn't closed
+	set((state) => {
+		if (type && state.current?.type !== type) return;
+		if (state.parent) {
+			state.current = state.parent;
+			state.parent = null;
+			return;
+		}
+		state.current = null;
+	});
 }
 
 /**
@@ -65,7 +71,10 @@ function close(type?: ModalType): void {
  * Should be called when navigating away from the page builder.
  */
 function reset(): void {
-	set({ current: null, parent: null });
+	set((state) => {
+		state.current = null;
+		state.parent = null;
+	});
 }
 
 /**

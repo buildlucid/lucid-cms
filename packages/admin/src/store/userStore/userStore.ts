@@ -1,6 +1,6 @@
 import { matchPermissions } from "@match-permissions";
 import type { Permission, PermissionRequirement, User } from "@types";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 type UserStoreT = {
 	user: User | null;
@@ -17,7 +17,9 @@ type UserStoreT = {
 const [get, set] = createStore<UserStoreT>({
 	user: null,
 	reset() {
-		set("user", null);
+		set((state) => {
+			state.user = null;
+		});
 	},
 
 	// -----------------

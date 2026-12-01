@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import { TbOutlineEye, TbOutlineEyeOff } from "solid-icons/tb";
@@ -5,8 +6,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	type JSX,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
@@ -53,7 +53,7 @@ export const InsetLabelInput: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		if (props.autofocus) input?.focus();
 	});
 
@@ -120,7 +120,7 @@ export const InsetLabelInput: Component<{
 						onClick={() => {
 							setPasswordVisible(!passwordVisible());
 						}}
-						tabIndex={-1}
+						tabindex={-1}
 					>
 						<Show when={passwordVisible()}>
 							<TbOutlineEyeOff size={18} class="text-muted" />

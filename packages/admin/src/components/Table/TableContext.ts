@@ -1,9 +1,5 @@
-import {
-	type Accessor,
-	createContext,
-	type JSXElement,
-	useContext,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Accessor, createContext } from "solid-js";
 
 export type TableVariant = "primary" | "secondary" | "contained";
 
@@ -13,7 +9,7 @@ export interface TableColumn {
 	/** Matches the cells' `column` prop, and is used as the sort key. */
 	key: string;
 	label: string;
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	/** Requires `queryState` on `Table.Root`. */
 	sortable?: boolean;
 	width?: number;
@@ -40,13 +36,5 @@ export interface TableContextValue {
 	rowReorder: TableRowReorder;
 }
 
+/** The state Table.Root shares with its rows and cells. Reading it outside Table.Root throws. */
 export const TableContext = createContext<TableContextValue>();
-
-/** Reads the state Table.Root shares with its rows and cells. */
-export const useTableContext = (): TableContextValue => {
-	const context = useContext(TableContext);
-	if (!context) {
-		throw new Error("Table parts must be rendered inside <Table.Root>.");
-	}
-	return context;
-};

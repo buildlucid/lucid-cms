@@ -7,8 +7,8 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	onCleanup,
+	untrack,
 } from "solid-js";
 import type { PreviewPageState } from "@/components/DocumentPreview/types";
 import type { PreviewBridge } from "@/components/DocumentPreview/utils/preview-bridge";
@@ -84,7 +84,7 @@ export const usePreviewSession = (props: {
 		const documentId = document.documentId();
 		if (documentId === undefined) return null;
 
-		const response = await createPreview.action.mutateAsync({
+		const response = await createPreview.action.mutate({
 			collectionKey: document.collectionKey(),
 			documentId,
 			versionType: document.versionType(),
@@ -290,45 +290,44 @@ export const usePreviewSession = (props: {
 	// ----------------------------------
 	// Effects
 	createEffect(
-		on(
-			() =>
-				[
-					props.open(),
-					document.collectionKey(),
-					document.documentId(),
-					document.versionType(),
-					document.versionId(),
-					props.preview.mode(),
-					props.preview.locale(),
-					routeKey(),
-					props.preview.restarts(),
-					//* the theme is in the page's URL, so a change loads it again in the new one
-					themeStore.resolved(),
-				] as const,
-			([open, collectionKey, documentId], previous) => {
-				if (!open) return;
-				const sameDocument =
-					previous?.[0] === true &&
-					previous[1] === collectionKey &&
-					previous[2] === documentId;
-				void resolve(sameDocument);
-			},
-		),
+		() =>
+			[
+				props.open(),
+				document.collectionKey(),
+				document.documentId(),
+				document.versionType(),
+				document.versionId(),
+				props.preview.mode(),
+				props.preview.locale(),
+				routeKey(),
+				props.preview.restarts(),
+				//* the theme is in the page's URL, so a change loads it again in the new one
+				themeStore.resolved(),
+			] as const,
+		([open, collectionKey, documentId], previous) => {
+			if (!open) return;
+			const sameDocument =
+				previous?.[0] === true &&
+				previous[1] === collectionKey &&
+				previous[2] === documentId;
+			void untrack(() => resolve(sameDocument));
+		},
 	);
 	createEffect(
-		on(
-			editStamp,
-			() => {
-				if (props.open()) scheduleSync();
-			},
-			{ defer: true },
-		),
+		editStamp,
+		() => {
+			if (untrack(props.open)) scheduleSync();
+		},
+		{ defer: true },
 	);
 	createEffect(
-		on(props.preview.saveStamp, (next, previous) => {
-			if (previous === undefined || next === previous || !props.open()) return;
+		() => props.preview.saveStamp(),
+		(next, previous) => {
+			if (previous === undefined || next === previous || !untrack(props.open)) {
+				return;
+			}
 			scheduleSync(true);
-		}),
+		},
 	);
 
 	// ----------------------------------

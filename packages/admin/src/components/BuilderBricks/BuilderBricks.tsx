@@ -122,15 +122,14 @@ export const BuilderBricks: Component<BuilderBricksProps> = (props) => {
 								}}
 								onDragChange={(drag) => {
 									const refs = builderBricks().map((brick) => brick.ref);
-									brickStore.set(
-										"structureDrag",
-										drag
+									brickStore.set((store) => {
+										store.structureDrag = drag
 											? {
 													from: refs.indexOf(drag.ref),
 													over: refs.indexOf(drag.over),
 												}
-											: null,
-									);
+											: null;
+									});
 								}}
 							>
 								{({ dragDrop }) => (
@@ -257,10 +256,10 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 		>
 			<div
 				role="button"
-				tabIndex={0}
+				tabindex={0}
 				id={previewTriggerId()}
-				data-preview-focus-open={brickOpen()}
-				aria-expanded={brickOpen()}
+				data-preview-focus-open={brickOpen() ? "true" : "false"}
+				aria-expanded={brickOpen() ? "true" : "false"}
 				aria-controls={`builder-brick-content-${props.brick.ref}`}
 				aria-label={helpers.getLocaleValue({
 					value: config()?.details.label,
@@ -300,7 +299,7 @@ const BuilderBrickRow: Component<BuilderBrickRowProps> = (props) => {
 							})
 						}
 						onDragOver={(e) => props.dragDrop.onDragOver(e)}
-						draggable={isDisabled() === false}
+						draggable={isDisabled() ? "false" : "true"}
 						disabled={isDisabled()}
 					>
 						<TbOutlineGripHorizontal size={14} />

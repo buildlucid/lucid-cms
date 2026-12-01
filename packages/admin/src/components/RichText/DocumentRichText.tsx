@@ -56,7 +56,7 @@ const EditorField: Component<EditorFieldProps> = (props) => {
 		get value() {
 			return props.value ?? null;
 		},
-		onChange: props.onChange,
+		onChange: (value) => props.onChange(value),
 		get disabled() {
 			return props.disabled;
 		},

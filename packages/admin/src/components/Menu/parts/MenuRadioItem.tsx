@@ -1,13 +1,14 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
 import { TbOutlineCheck } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 import { menuItemClasses } from "@/components/Menu/itemClasses";
 
 export interface MenuRadioItemProps {
 	value: string;
 	disabled?: boolean;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** A radio item within `Menu.RadioGroup`. */

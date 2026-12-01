@@ -1,4 +1,4 @@
-import { type Component, createEffect, createSignal, untrack } from "solid-js";
+import { type Component, createEffect, createSignal } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
@@ -20,10 +20,12 @@ const DocumentRequestModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		untrack(() => setTitle(""));
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (open) setTitle("");
+		},
+	);
 
 	// ----------------------------------------
 	// Render

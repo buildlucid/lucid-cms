@@ -1,16 +1,15 @@
-import { A } from "@solidjs/router";
+import { Dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, Show } from "solid-js";
 
 export interface HomeCardItemProps {
 	title: string;
 	/** Quieter text after the title, which is cut short first when the row runs out of room. */
 	description?: string;
 	/** A small visual before the text, such as an icon or a status dot. */
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	/** Shown at the end of the row, such as a time or status. */
-	meta?: JSXElement;
+	meta?: JSX.Element;
 	/** Renders a link when set, or a button otherwise. */
 	href?: string;
 	onClick?: () => void;
@@ -42,7 +41,7 @@ const HomeCardItem: Component<HomeCardItemProps> = (props) => {
 	// Render
 	return (
 		<Dynamic
-			component={props.href ? A : "button"}
+			component={props.href ? "a" : "button"}
 			data-home-card-item
 			href={props.href}
 			type={props.href ? undefined : "button"}

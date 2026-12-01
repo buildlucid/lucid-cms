@@ -1,4 +1,4 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
 import classNames from "classnames";
 import { TbOutlineX } from "solid-icons/tb";
 import type { Component } from "solid-js";

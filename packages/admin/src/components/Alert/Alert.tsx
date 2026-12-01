@@ -1,3 +1,4 @@
+import { Dynamic, type JSX } from "@solidjs/web";
 import classnames from "classnames";
 import type { IconTypes } from "solid-icons";
 import {
@@ -6,8 +7,7 @@ import {
 	TbOutlineCircleCheck,
 	TbOutlineInfoCircle,
 } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import type { Component } from "solid-js";
 
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 
@@ -24,7 +24,7 @@ export interface AlertProps {
 	/** @default "block" */
 	appearance?: AlertAppearance;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**

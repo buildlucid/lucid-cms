@@ -1,5 +1,5 @@
 import type { LinkResValue } from "@types";
-import { type Component, createEffect, createSignal } from "solid-js";
+import { type Component, createSignal } from "solid-js";
 import Button from "@/components/Button/Button";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
@@ -20,9 +20,16 @@ interface LinkSelectModalProps {
 const LinkSelectModal: Component<LinkSelectModalProps> = (props) => {
 	// ------------------------------
 	// State
-	const [getLabel, setLabel] = createSignal<string>("");
-	const [getUrl, setUrl] = createSignal<string>("");
-	const [getOpenInNewTab, setOpenInNewTab] = createSignal<boolean>(false);
+	//* each follows the selected link, and holds edits until it changes
+	const [getLabel, setLabel] = createSignal(
+		() => props.state.selectedLink?.label || "",
+	);
+	const [getUrl, setUrl] = createSignal(
+		() => props.state.selectedLink?.url || "",
+	);
+	const [getOpenInNewTab, setOpenInNewTab] = createSignal(
+		() => props.state.selectedLink?.target === "_blank",
+	);
 
 	// ----------------------------------
 	// Functions
@@ -46,14 +53,6 @@ const LinkSelectModal: Component<LinkSelectModalProps> = (props) => {
 		props.callbacks.onSelect(updatedLink);
 		closeModal();
 	};
-
-	// ----------------------------------
-	// Effects
-	createEffect(() => {
-		setLabel(props.state.selectedLink?.label || "");
-		setOpenInNewTab(props.state.selectedLink?.target === "_blank");
-		setUrl(props.state.selectedLink?.url || "");
-	});
 
 	// ------------------------------
 	// Render

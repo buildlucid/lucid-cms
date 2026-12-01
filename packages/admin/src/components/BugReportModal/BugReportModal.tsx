@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -140,11 +139,14 @@ const BugReportModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		setImageError(undefined);
-		submit.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			setImageError(undefined);
+			submit.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -156,11 +158,7 @@ const BugReportModal: Component<{
 		>
 			<form
 				ref={(form) => {
-					//* Capture image pastes before the editor handles them.
 					form.addEventListener("paste", onPaste, { capture: true });
-					onCleanup(() =>
-						form.removeEventListener("paste", onPaste, { capture: true }),
-					);
 				}}
 				class="relative w-full"
 				{...fileDrop.handlers}

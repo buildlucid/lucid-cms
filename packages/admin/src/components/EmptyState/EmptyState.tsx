@@ -1,12 +1,13 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import T from "@/translations";
 
 export interface EmptyStateProps {
 	/** @default "No entries found" */
 	title?: string;
 	description?: string;
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
 }
 

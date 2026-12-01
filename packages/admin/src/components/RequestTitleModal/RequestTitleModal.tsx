@@ -1,5 +1,5 @@
 import type { RequestDetails } from "@types";
-import { type Component, createEffect, createSignal, untrack } from "solid-js";
+import { type Component, createEffect, createSignal } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import Input from "@/components/Input/Input";
@@ -25,11 +25,14 @@ const RequestTitleModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		setTitle(untrack(() => props.request.title));
-		update.reset();
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			setTitle(props.request.title);
+			update.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

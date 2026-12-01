@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	TbOutlineArchive,
@@ -42,7 +43,7 @@ import {
 	TbOutlineUsers,
 	TbOutlineWand,
 } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 
 // ----------------------------------------
 // Types
@@ -100,7 +101,7 @@ const ActionIcon: Component<ActionIconProps> = (props) => {
 	// Memos
 	const iconClasses = createMemo(() => classNames("shrink-0", props.class));
 	const iconSize = createMemo(() => props.size ?? 14);
-	const icon = createMemo<JSXElement>(() => {
+	const icon = createMemo<JSX.Element>(() => {
 		switch (props.icon) {
 			case "archive":
 				return <TbOutlineArchive class={iconClasses()} size={iconSize()} />;

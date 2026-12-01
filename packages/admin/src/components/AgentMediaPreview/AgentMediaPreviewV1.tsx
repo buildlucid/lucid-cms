@@ -1,14 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import type { AgentWidgetPart, Media } from "@types";
 import classnames from "classnames";
 import { TbOutlineEyeOff } from "solid-icons/tb";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	For,
-	type JSX,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import AgentReferenceThumb from "@/components/AgentReferenceThumb/AgentReferenceThumb";
 import { useAgentTranscript } from "@/components/AgentTranscriptRow/AgentTranscriptContext";
 import AudioPill from "@/components/AudioPill/AudioPill";

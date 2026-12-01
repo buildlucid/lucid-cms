@@ -1,10 +1,11 @@
-import { Dialog } from "@kobalte/core";
+import { Dialog } from "@kobalte/core/dialog";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export interface ModalDescriptionProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The modal's description, announced by screen readers with the title. */

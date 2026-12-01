@@ -12,11 +12,13 @@ const AgentUploadFile: Component<{
 	// Render
 	return (
 		<div
-			class="group relative w-24 rounded-lg border bg-card p-1 shadow-raised"
-			classList={{
-				"border-border": props.upload.error === undefined,
-				"border-danger-low-border": props.upload.error !== undefined,
-			}}
+			class={[
+				"group relative w-24 rounded-lg border bg-card p-1 shadow-raised",
+				{
+					"border-border": props.upload.error === undefined,
+					"border-danger-low-border": props.upload.error !== undefined,
+				},
+			]}
 			title={props.upload.error ?? props.upload.name}
 		>
 			<span class="flex h-14 items-center justify-center rounded-md bg-input px-3">
@@ -47,10 +49,10 @@ const AgentUploadFile: Component<{
 						}
 					>
 						<span
-							class="block h-full rounded-full bg-primary transition-[width]"
-							classList={{
-								"motion-safe:animate-pulse": props.upload.progress === null,
-							}}
+							class={[
+								"block h-full rounded-full bg-primary transition-[width]",
+								{ "motion-safe:animate-pulse": props.upload.progress === null },
+							]}
 							style={{ width: `${props.upload.progress ?? 100}%` }}
 						/>
 					</span>

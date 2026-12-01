@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { type Component, createMemo } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 
 const INFINITY_SYMBOL = "\u221e";
 
@@ -32,19 +32,19 @@ const RelationCount: Component<{
 
 	// ----------------------------------------
 	// Render
-
-	if (!props.showLimit && !hasMin() && !hasMax()) {
-		return <span class={props.class}>{props.count}</span>;
-	}
-
 	return (
-		<span
-			class={classNames(props.class, {
-				"text-danger": isInvalidMin() || isAtMax(),
-			})}
+		<Show
+			when={props.showLimit || hasMin() || hasMax()}
+			fallback={<span class={props.class}>{props.count}</span>}
 		>
-			{props.count}/{max() ?? INFINITY_SYMBOL}
-		</span>
+			<span
+				class={classNames(props.class, {
+					"text-danger": isInvalidMin() || isAtMax(),
+				})}
+			>
+				{props.count}/{max() ?? INFINITY_SYMBOL}
+			</span>
+		</Show>
 	);
 };
 

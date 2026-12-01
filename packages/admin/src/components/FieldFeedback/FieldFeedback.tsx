@@ -1,4 +1,5 @@
-import { type Component, type ComponentProps, Show } from "solid-js";
+import type { ComponentProps } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { FormErrorMessage } from "@/components/FormErrorMessage/FormErrorMessage";
 
 /**

@@ -24,7 +24,7 @@ export const FieldTranslationProvider: ParentComponent<
 	// ----------------------------------------
 	// Render
 	return (
-		<FieldTranslationContext.Provider
+		<FieldTranslationContext
 			value={{
 				state: () => props.state(),
 				get markChecked() {
@@ -33,7 +33,7 @@ export const FieldTranslationProvider: ParentComponent<
 			}}
 		>
 			{props.children}
-		</FieldTranslationContext.Provider>
+		</FieldTranslationContext>
 	);
 };
 

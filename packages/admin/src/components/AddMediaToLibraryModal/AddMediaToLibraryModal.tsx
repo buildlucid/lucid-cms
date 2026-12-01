@@ -65,12 +65,15 @@ const AddMediaToLibraryModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		setPublic(false);
-		setFolderId(null);
-		addToLibrary.reset();
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			setPublic(false);
+			setFolderId(null);
+			addToLibrary.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

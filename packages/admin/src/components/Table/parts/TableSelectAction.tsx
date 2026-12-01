@@ -1,10 +1,5 @@
-import {
-	type Accessor,
-	createMemo,
-	createSignal,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Accessor, createMemo, createSignal, Show } from "solid-js";
 import type { ActionIconName } from "@/components/ActionIcon/ActionIcon";
 import type { ButtonVariant } from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
@@ -48,7 +43,7 @@ interface TableSelectActionProps<TRow> {
 
 const TableSelectAction = <TRow,>(
 	props: TableSelectActionProps<TRow>,
-): JSXElement => {
+): JSX.Element => {
 	// ----------------------------------------
 	// State
 	const [deleteModalOpen, setDeleteModalOpen] = createSignal(false);

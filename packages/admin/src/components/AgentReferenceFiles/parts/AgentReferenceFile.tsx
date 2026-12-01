@@ -43,8 +43,10 @@ const AgentReferenceFile: Component<{
 			title={title()}
 		>
 			<span
-				class="block h-14 overflow-hidden rounded-md transition-opacity"
-				classList={{ "opacity-50": props.readable === false }}
+				class={[
+					"block h-14 overflow-hidden rounded-md transition-opacity",
+					{ "opacity-50": props.readable === false },
+				]}
 			>
 				<AgentReferenceThumb reference={props.reference} />
 			</span>
@@ -54,11 +56,13 @@ const AgentReferenceFile: Component<{
 				</span>
 				<Show when={props.readable !== undefined}>
 					<span
-						class="flex shrink-0"
-						classList={{
-							"text-subtitle": props.readable,
-							"text-muted": !props.readable,
-						}}
+						class={[
+							"flex shrink-0",
+							{
+								"text-subtitle": props.readable,
+								"text-muted": !props.readable,
+							},
+						]}
 						role="img"
 						aria-label={readableLabel()}
 						title={readableLabel()}

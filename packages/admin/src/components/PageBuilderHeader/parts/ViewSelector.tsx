@@ -144,8 +144,10 @@ export const ViewSelector: Component<{
 				<StatusIndicator variant={currentStatusVariant()} size="md" />
 				{/* long names, eg. a request's proposal, stay on one line on narrow screens */}
 				<span
-					class="group-hover:text-body transition-colors line-clamp-1 text-start"
-					classList={{ capitalize: currentOption()?.type !== "proposal" }}
+					class={[
+						"group-hover:text-body transition-colors line-clamp-1 text-start",
+						{ capitalize: currentOption()?.type !== "proposal" },
+					]}
 					title={currentOptionLabel()}
 				>
 					{currentOptionLabel()}

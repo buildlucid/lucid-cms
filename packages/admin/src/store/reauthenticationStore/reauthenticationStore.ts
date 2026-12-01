@@ -1,6 +1,8 @@
 import { createSignal } from "solid-js";
 
-const [pending, setPending] = createSignal<Promise<boolean>>();
+const [open, setOpen] = createSignal(false);
+//* kept outside the signal, whose reads show a write only after the next flush, so requests in the same tick share it
+let pending: Promise<boolean> | undefined;
 let resolvePending: ((_confirmed: boolean) => void) | undefined;
 
 /**
@@ -8,25 +10,25 @@ let resolvePending: ((_confirmed: boolean) => void) | undefined;
  * dismissal.
  */
 function request(): Promise<boolean> {
-	const current = pending();
-	if (current) return current;
+	if (pending) return pending;
 
-	const next = new Promise<boolean>((resolve) => {
+	pending = new Promise<boolean>((resolve) => {
 		resolvePending = resolve;
 	});
-	setPending(next);
-	return next;
+	setOpen(true);
+	return pending;
 }
 
 function isOpen(): boolean {
-	return pending() !== undefined;
+	return open();
 }
 
 /** Closes the modal and resolves waiting requests with the result. */
 function finish(confirmed: boolean): void {
 	resolvePending?.(confirmed);
 	resolvePending = undefined;
-	setPending(undefined);
+	pending = undefined;
+	setOpen(false);
 }
 
 const reauthenticationStore = {

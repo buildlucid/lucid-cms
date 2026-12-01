@@ -18,7 +18,7 @@ const BuilderSplitHandle: Component<{ split: UseBuilderSplit }> = (props) => {
 	return (
 		<div
 			role="separator"
-			tabIndex={0}
+			tabindex={0}
 			aria-orientation="vertical"
 			aria-label={T()("builder.split.resize")}
 			aria-valuemin={props.split.min}

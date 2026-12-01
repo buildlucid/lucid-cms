@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 import IconContainer from "@/components/IconContainer/IconContainer";
 
 export interface HaloIconProps {
 	/** An icon with automatic SVG sizing. */
-	children: JSXElement;
+	children: JSX.Element;
 	class?: string;
 }
 

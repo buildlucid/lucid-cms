@@ -1,10 +1,10 @@
 import type { PreviewTarget } from "@lucidcms/types";
+import type { JSX } from "@solidjs/web";
 import {
 	type Accessor,
 	createContext,
 	createMemo,
 	createSignal,
-	type JSX,
 	onCleanup,
 	type ParentComponent,
 	useContext,
@@ -30,14 +30,16 @@ type DocumentPreviewContextValue = {
 	editMode: Accessor<boolean>;
 	setEditMode: (editMode: boolean) => void;
 	toolbarItems: Accessor<PreviewToolbarItem[]>;
-	/** Shows built-in toolbar items until the calling part unmounts. */
-	addToolbarItems: (items: PreviewToolbarItem[]) => void;
+	/** Shows built-in toolbar items until the function it returns is called, eg. as an effect's cleanup. */
+	addToolbarItems: (items: PreviewToolbarItem[]) => () => void;
 	page: Accessor<PreviewPage | undefined>;
 	/** Shares the live page until the calling frame unmounts. */
 	showPage: (page: PreviewPage) => void;
 };
 
-const DocumentPreviewContext = createContext<DocumentPreviewContextValue>();
+//* optional, so slots rendered outside the preview get the error below
+const DocumentPreviewContext =
+	createContext<DocumentPreviewContextValue | null>(null);
 
 /** Shares the preview's state with its parts, its toolbar and the slots rendered in them. */
 export const DocumentPreviewProvider: ParentComponent<{
@@ -46,19 +48,21 @@ export const DocumentPreviewProvider: ParentComponent<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { document } = props.preview;
 	const [toolbarItems, setToolbarItems] = createSignal<PreviewToolbarItem[]>(
 		[],
 	);
-	const [page, setPage] = createSignal<PreviewPage>();
+	//* frames share their page as they mount, which runs in their component bodies
+	const [page, setPage] = createSignal<PreviewPage | undefined>(undefined, {
+		ownedWrite: true,
+	});
 
 	// ----------------------------------------
 	// Memos
 	const editMode = createMemo(
 		() =>
-			document.illustration() ||
+			props.preview.document.illustration() ||
 			(userPreferencesStore.getCollectionPreviewEditing(
-				document.collectionKey(),
+				props.preview.document.collectionKey(),
 			) ??
 				true),
 	);
@@ -66,24 +70,24 @@ export const DocumentPreviewProvider: ParentComponent<{
 	// ----------------------------------------
 	// Render
 	return (
-		<DocumentPreviewContext.Provider
+		<DocumentPreviewContext
 			value={{
 				preview: props.preview,
 				open: props.open,
 				editMode,
 				setEditMode: (next) =>
 					userPreferencesStore.setCollectionPreviewEditing(
-						document.collectionKey(),
+						props.preview.document.collectionKey(),
 						next,
 					),
 				toolbarItems,
 				addToolbarItems: (items) => {
 					setToolbarItems((current) => [...current, ...items]);
-					onCleanup(() =>
+					return () => {
 						setToolbarItems((current) =>
 							current.filter((item) => !items.includes(item)),
-						),
-					);
+						);
+					};
 				},
 				page,
 				showPage: (next) => {
@@ -95,7 +99,7 @@ export const DocumentPreviewProvider: ParentComponent<{
 			}}
 		>
 			{props.children}
-		</DocumentPreviewContext.Provider>
+		</DocumentPreviewContext>
 	);
 };
 
@@ -131,14 +135,13 @@ export const usePreviewContext = () => {
  * 	// Effects
  * 	//* reads the page again whenever it loads or shows new edits
  * 	createEffect(
- * 		on(
- * 			() => preview.page?.revision,
- * 			async () => {
- * 				const html = await preview.page?.html();
- * 				const page = html ? new DOMParser().parseFromString(html, "text/html") : null;
- * 				setWords(page?.body.innerText.split(/\s+/).filter(Boolean).length);
- * 			},
- * 		),
+ * 		() => ({ page: preview.page, revision: preview.page?.revision }),
+ * 		({ page }) => {
+ * 			void page?.html().then((html) => {
+ * 				const parsed = html ? new DOMParser().parseFromString(html, "text/html") : null;
+ * 				setWords(parsed?.body.innerText.split(/\s+/).filter(Boolean).length);
+ * 			});
+ * 		},
  * 	);
  *
  * 	// ----------------------------------------

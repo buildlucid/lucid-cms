@@ -41,7 +41,7 @@ const AgentPanel: Component = () => {
 		enabled: canPeek,
 	});
 	//* mounted once first revealed, so it slides out as well as in without loading the chat on every page
-	const peeked = createMemo((was: boolean) => was || peek.revealed(), false);
+	const peeked = createMemo<boolean>((was = false) => was || peek.revealed());
 
 	// ----------------------------------------
 	// Effects
@@ -53,14 +53,11 @@ const AgentPanel: Component = () => {
 		}),
 	);
 	//* the content-* variants and the panel's spacing token read this
-	createEffect(() =>
-		document.documentElement.toggleAttribute(
-			"data-agent-panel",
-			session.panel.visible(),
-		),
-	);
-	createEffect(() => {
-		if (!peek.revealed()) return;
+	createEffect(session.panel.visible, (visible) => {
+		document.documentElement.toggleAttribute("data-agent-panel", visible);
+	});
+	createEffect(peek.revealed, (revealed) => {
+		if (!revealed) return;
 		//* pressing anywhere else hides it, without a backdrop that clicks could land on as menus close
 		const onPointerDown = (event: PointerEvent) => {
 			const target = event.target;
@@ -88,10 +85,10 @@ const AgentPanel: Component = () => {
 		};
 		document.addEventListener("pointerdown", onPointerDown, true);
 		window.addEventListener("keydown", onKeyDown);
-		onCleanup(() => {
+		return () => {
 			document.removeEventListener("pointerdown", onPointerDown, true);
 			window.removeEventListener("keydown", onKeyDown);
-		});
+		};
 	});
 	onCleanup(() => document.documentElement.removeAttribute("data-agent-panel"));
 

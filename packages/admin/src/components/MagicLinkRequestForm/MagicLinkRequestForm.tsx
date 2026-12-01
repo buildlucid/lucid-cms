@@ -1,4 +1,4 @@
-import { A, useLocation } from "@solidjs/router";
+import { useLocation } from "@solidjs/router";
 import { type Component, createSignal, Show } from "solid-js";
 import CaptchaWidget from "@/components/CaptchaWidget/CaptchaWidget";
 import { Form } from "@/components/Form/Form";
@@ -52,7 +52,7 @@ const MagicLinkRequestForm: Component<MagicLinkRequestFormProps> = (props) => {
 				}}
 				onSubmit={() => {
 					void captcha.submit((captchaToken) =>
-						sendMagicLink.action.mutateAsync({
+						sendMagicLink.action.mutate({
 							email: email(),
 							redirectPath: getLoginReturnPath(location.search),
 							captchaToken,
@@ -77,12 +77,12 @@ const MagicLinkRequestForm: Component<MagicLinkRequestFormProps> = (props) => {
 				<CaptchaWidget captcha={captcha} />
 			</Form>
 			<Show when={props.showBackToLogin}>
-				<A
+				<a
 					class="block mt-6 text-center text-sm hover:text-primary-hover transition-colors"
 					href={`/admin/login${location.search}`}
 				>
 					{T()("common.back.to.login")}
-				</A>
+				</a>
 			</Show>
 		</>
 	);

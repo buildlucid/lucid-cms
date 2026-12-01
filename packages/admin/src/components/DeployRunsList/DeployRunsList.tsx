@@ -6,7 +6,7 @@ import {
 	TbOutlineClock,
 	TbOutlineLetterT,
 } from "solid-icons/tb";
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import DeployRunTableRow from "@/components/DeployRunTableRow/DeployRunTableRow";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import Pagination from "@/components/Pagination/Pagination";
@@ -185,7 +185,7 @@ export const DeployRunsList: Component<{
 						variant="contained"
 						class="border-y-0"
 					>
-						<Index each={runs.data?.data ?? []}>
+						<For keyed={false} each={runs.data?.data ?? []}>
 							{(run, index) => (
 								<DeployRunTableRow
 									index={index}
@@ -194,7 +194,7 @@ export const DeployRunsList: Component<{
 									onCancel={(deploy) => props.onCancelRun(run(), deploy)}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

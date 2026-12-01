@@ -3,7 +3,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import ActionMenu from "@/components/ActionMenu/ActionMenu";
@@ -92,7 +92,7 @@ const LucidConnection: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		const url = new URL(window.location.href);
 		const result = url.searchParams.get("result");
 		if (!result) return;

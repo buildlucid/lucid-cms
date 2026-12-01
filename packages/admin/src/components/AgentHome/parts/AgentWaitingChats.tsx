@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import classnames from "classnames";
 import { TbOutlineArrowRight } from "solid-icons/tb";
 import { type Component, createMemo, For, Show } from "solid-js";
@@ -59,7 +58,7 @@ const AgentWaitingChats: Component<{
 							{total()}
 						</span>
 					</h3>
-					<A
+					<a
 						href={historyHref()}
 						class="group flex items-center gap-1.5 rounded-md px-1 text-xs text-muted transition-colors hover:text-body focus-ring"
 					>
@@ -68,13 +67,13 @@ const AgentWaitingChats: Component<{
 							size={9}
 							class="transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
 						/>
-					</A>
+					</a>
 				</div>
 				<ul class="flex flex-col">
 					<For each={conversations()}>
 						{(conversation) => (
 							<li>
-								<A
+								<a
 									href={`/admin/agent/chats/${conversation.id}`}
 									class="group -mx-1 flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-card-hover focus-ring"
 								>
@@ -95,7 +94,7 @@ const AgentWaitingChats: Component<{
 											</time>
 										)}
 									</Show>
-								</A>
+								</a>
 							</li>
 						)}
 					</For>

@@ -8,7 +8,7 @@ import {
 	TbOutlineListNumbers,
 	TbOutlineUser,
 } from "solid-icons/tb";
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import AiUsageSessionTableRow from "@/components/AiUsageSessionTableRow/AiUsageSessionTableRow";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import Pagination from "@/components/Pagination/Pagination";
@@ -165,7 +165,7 @@ export const AiUsageSessionList: Component<{
 							variant="contained"
 							class="border-y-0"
 						>
-							<Index each={sessions.data?.data || []}>
+							<For keyed={false} each={sessions.data?.data || []}>
 								{(session, i) => (
 									<AiUsageSessionTableRow
 										index={i}
@@ -173,7 +173,7 @@ export const AiUsageSessionList: Component<{
 										onOpen={props.onOpen}
 									/>
 								)}
-							</Index>
+							</For>
 						</Table.Root>
 					</QueryBoundary>
 					<Pagination

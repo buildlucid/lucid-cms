@@ -1,12 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
-import {
-	type Component,
-	For,
-	type JSX,
-	type JSXElement,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, For, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
 import T from "@/translations";
@@ -27,8 +21,8 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
 	errors?: ErrorResult | FieldError;
 	required?: boolean;
 	disabled?: boolean;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-color-picker-control]` for the input. */
 	class?: string;
 }
@@ -58,7 +52,8 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
 const ColorPicker: Component<ColorPickerProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -74,7 +69,7 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 		"labelStart",
 		"labelEnd",
 		"class",
-	]);
+	);
 	let pickerRef: HTMLInputElement | undefined;
 
 	// ----------------------------------------
@@ -110,7 +105,7 @@ const ColorPicker: Component<ColorPickerProps> = (props) => {
 					value={props.value}
 					onInput={(event) => props.onChange(event.currentTarget.value)}
 					disabled={props.disabled}
-					tabIndex={-1}
+					tabindex={-1}
 					aria-hidden="true"
 				/>
 				<input

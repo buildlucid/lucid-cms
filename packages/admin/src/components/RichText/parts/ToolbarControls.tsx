@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import {
 	TbOutlineBold,
 	TbOutlineEraser,
@@ -8,7 +9,7 @@ import {
 	TbOutlineStrikethrough,
 	TbOutlineUnderline,
 } from "solid-icons/tb";
-import { type Component, For, type JSXElement, Show } from "solid-js";
+import { type Component, For, Show } from "solid-js";
 import T from "@/translations";
 import { getRichTextToolbarFeatures } from "../toolbar-features";
 import type { RichTextOptions } from "../types";
@@ -49,9 +50,9 @@ const ToolbarControls: Component<{
 	 * Controls are grouped so a divider is only drawn between groups that
 	 * survived, rather than leaving a stray rule where a control used to be.
 	 */
-	const groups = (): JSXElement[][] => {
+	const groups = (): JSX.Element[][] => {
 		const enabled = features();
-		const all: Array<[boolean, JSXElement][]> = [
+		const all: Array<[boolean, JSX.Element][]> = [
 			[
 				[
 					enabled.has("headings"),

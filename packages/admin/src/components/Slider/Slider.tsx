@@ -1,14 +1,8 @@
-import { Slider as KobalteSlider } from "@kobalte/core";
+import { Slider as KobalteSlider } from "@kobalte/core/slider";
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	For,
-	Index,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import Field from "@/components/Field/Field";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
 import T from "@/translations";
@@ -31,8 +25,8 @@ export interface SliderProps {
 	errors?: ErrorResult | FieldError;
 	required?: boolean;
 	disabled?: boolean;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Applied to the field. Target `[data-slider-control]` for the track. */
 	class?: string;
 }
@@ -69,6 +63,11 @@ const MAX_STEP_MARKERS = 40;
  * ```
  */
 const Slider: Component<SliderProps> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
+	//* what's typed into a number field until it commits, so other attribute updates don't put the old value back
+	const [draft, setDraft] = createSignal<{ index: number; text: string }>();
+
 	// ----------------------------------------
 	// Memos
 	const expectedLength = createMemo(() => (props.thumbs === 2 ? 2 : 1));
@@ -127,7 +126,7 @@ const Slider: Component<SliderProps> = (props) => {
 		<input
 			id={numericInputId(index)}
 			type="number"
-			value={value()[index]}
+			value={draft()?.index === index ? draft()?.text : value()[index]}
 			min={props.min}
 			max={props.max}
 			step={props.step}
@@ -138,8 +137,16 @@ const Slider: Component<SliderProps> = (props) => {
 			}
 			class="no-number-spinner h-8 min-w-12 shrink-0 appearance-none rounded-sm border border-transparent bg-transparent px-1 text-center text-sm font-medium tabular-nums text-title focus-field transition-colors hover:border-border/50 hover:bg-input/30 focus:bg-input/40 disabled:cursor-not-allowed disabled:opacity-50"
 			style={{ width: `calc(${valueCharacters()}ch + 1rem)` }}
+			onInput={(event) => {
+				setDraft({ index, text: event.currentTarget.value });
+			}}
 			onChange={(event) => {
-				updateValue(index, Number(event.currentTarget.value));
+				//* an empty or invalid entry is NaN, which keeps the saved value
+				updateValue(index, event.currentTarget.valueAsNumber);
+				setDraft(undefined);
+			}}
+			onBlur={() => {
+				setDraft(undefined);
 			}}
 		/>
 	);
@@ -161,7 +168,7 @@ const Slider: Component<SliderProps> = (props) => {
 			</Show>
 			<div class="flex w-full items-center gap-1.5 sm:gap-2">
 				{renderNumericInput(0)}
-				<KobalteSlider.Root
+				<KobalteSlider
 					id={`${props.id}-slider`}
 					name={props.name}
 					value={value()}
@@ -197,7 +204,7 @@ const Slider: Component<SliderProps> = (props) => {
 								)}
 							</For>
 						</div>
-						<Index each={value()}>
+						<For keyed={false} each={value()}>
 							{(_, index) => (
 								<KobalteSlider.Thumb
 									aria-label={valueLabel(index)}
@@ -207,9 +214,9 @@ const Slider: Component<SliderProps> = (props) => {
 									class="top-1/2 z-20 -mt-2.5 size-5 rounded-full border-2 border-primary bg-background shadow-raised outline-hidden transition-shadow duration-150 hover:shadow-floating focus-visible:ring-2 focus-visible:ring-primary-low-border"
 								/>
 							)}
-						</Index>
+						</For>
 					</KobalteSlider.Track>
-				</KobalteSlider.Root>
+				</KobalteSlider>
 				<Show when={props.thumbs === 2}>{renderNumericInput(1)}</Show>
 			</div>
 			<FormTooltip copy={props.tooltip} theme="basic" />

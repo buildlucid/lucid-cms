@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { Deploy, ResponseBody } from "@types";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import { isDeployBusy } from "@/utils/deploys";
 import request from "@/utils/request";

@@ -52,11 +52,12 @@ const ReviewWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (requests.isSuccess) {
-			homeMemory.rememberRows(widgetKey, requests.data.data.length);
-		}
-	});
+	createEffect(
+		() => (requests.isSuccess ? requests.data.data.length : undefined),
+		(count) => {
+			if (count !== undefined) homeMemory.rememberRows(widgetKey, count);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

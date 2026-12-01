@@ -1,4 +1,5 @@
-import { type Component, children, type JSXElement, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, children, Show } from "solid-js";
 import T from "@/translations";
 
 export interface SkeletonProps {
@@ -6,7 +7,7 @@ export interface SkeletonProps {
 	 * Placeholder shapes built from `.skeleton` blocks, sized like the content they stand in for.
 	 * Without children, a heading and a few lines of text are shown.
 	 */
-	children?: JSXElement;
+	children?: JSX.Element;
 	class?: string;
 }
 

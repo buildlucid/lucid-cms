@@ -1,6 +1,7 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, createMemo, type JSXElement } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 import { MenuContext } from "@/components/Menu/MenuContext";
 import { menuPanelClasses } from "@/components/Menu/panelClasses";
 import { useLayer } from "@/hooks/useLayer/useLayer";
@@ -14,7 +15,7 @@ export interface MenuContentProps {
 	/** Shows lines between items. @default true */
 	dividers?: boolean;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The menu panel that holds the items. */
@@ -27,7 +28,7 @@ const MenuContent: Component<MenuContentProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<MenuContext.Provider value={{ dividers }}>
+		<MenuContext value={{ dividers }}>
 			<KobalteMenu.Portal>
 				<KobalteMenu.Content
 					data-menu-content
@@ -49,7 +50,7 @@ const MenuContent: Component<MenuContentProps> = (props) => {
 					{props.children}
 				</KobalteMenu.Content>
 			</KobalteMenu.Portal>
-		</MenuContext.Provider>
+		</MenuContext>
 	);
 };
 

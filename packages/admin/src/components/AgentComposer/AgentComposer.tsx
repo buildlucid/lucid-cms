@@ -1,4 +1,5 @@
 import { debounce } from "@solid-primitives/scheduled";
+import type { JSX } from "@solidjs/web";
 import { Editor } from "@tiptap/core";
 import type { Agent, AgentReferenceInput, AgentScreen } from "@types";
 import classnames from "classnames";
@@ -8,11 +9,10 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSX,
-	on,
 	onCleanup,
-	onMount,
+	onSettled,
 	Show,
+	untrack,
 } from "solid-js";
 import AgentMarkdownPill from "@/components/AgentMarkdownPill/AgentMarkdownPill";
 import AgentReferenceFiles from "@/components/AgentReferenceFiles/AgentReferenceFiles";
@@ -132,7 +132,8 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	let container: HTMLDivElement | undefined;
 	let fileInput: HTMLInputElement | undefined;
 	const [submitting, setSubmitting] = createSignal(false);
-	const draft = readDraft(props.draftKey);
+	//* Seed the saved draft once. An effect handles key changes.
+	const draft = untrack(() => readDraft(props.draftKey));
 	const [references, setReferences] = createSignal(draft.references);
 	const uploads = useAgentUploads({
 		agentKey: () => props.agentKey,
@@ -260,7 +261,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 	// Effects
 	//* created once on mount, which never re-runs; TipTap reads props such as the
 	//* placeholder while building, so a tracking scope would rebuild it on every change
-	onMount(() => {
+	onSettled(() => {
 		const instance = new Editor({
 			element: container,
 			extensions: composerExtensions({
@@ -324,67 +325,69 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 		//* a route can mount before it is shown, so focusing waits a frame for the box to be on screen
 		if (props.autofocus) {
 			const frame = requestAnimationFrame(() => instance.commands.focus("end"));
-			onCleanup(() => cancelAnimationFrame(frame));
+			return () => cancelAnimationFrame(frame);
 		}
 	});
+	//* Track the previous key in compute because the first deferred apply has none.
 	createEffect(
-		on(
-			() => props.draftKey,
-			(key, previous) => {
-				const instance = editor();
-				if (!instance) return;
-				uploads.clear();
-				saveDraft.clear();
-				writeDraft(previous, {
-					text: instance.getMarkdown(),
-					references: references(),
-				});
-				const restored = readDraft(key);
-				setReferences(restored.references);
-				instance.commands.setContent(restored.text, {
-					contentType: "markdown",
-				});
-				updateBlank(instance);
-			},
-			{ defer: true },
-		),
+		(last?: readonly [string | undefined, string | undefined]) =>
+			[props.draftKey, last?.[0]] as const,
+		([key, previous]) => {
+			const instance = untrack(editor);
+			if (!instance) return;
+			uploads.clear();
+			saveDraft.clear();
+			writeDraft(previous, {
+				text: instance.getMarkdown(),
+				references: untrack(references),
+			});
+			const restored = readDraft(key);
+			setReferences(restored.references);
+			instance.commands.setContent(restored.text, {
+				contentType: "markdown",
+			});
+			updateBlank(instance);
+		},
+		{ defer: true },
 	);
 	createEffect(
-		on(
-			() => props.disabled,
-			(disabled) => editor()?.setEditable(!disabled),
-			{ defer: true },
-		),
+		() => props.disabled,
+		(disabled) => {
+			untrack(editor)?.setEditable(!disabled);
+		},
+		{ defer: true },
 	);
 	//* placeholders are decorations, so they only redraw on a transaction
 	createEffect(
-		on(
-			() => props.placeholder,
-			() => {
-				const instance = editor();
-				instance?.view.dispatch(instance.state.tr);
-			},
-			{ defer: true },
-		),
+		() => props.placeholder,
+		() => {
+			const instance = untrack(editor);
+			instance?.view.dispatch(instance.state.tr);
+		},
+		{ defer: true },
 	);
 
 	createEffect(
-		on(
-			() => references().length > 0 || uploads.uploads().length > 0,
-			(attached) => props.onAttachedChange?.(attached),
-		),
+		() => references().length > 0 || uploads.uploads().length > 0,
+		(attached) => {
+			untrack(() => props.onAttachedChange?.(attached));
+		},
 	);
-	createEffect(
-		on(references, (current) => props.onReferencesChange?.(current)),
-	);
-	onCleanup(() => props.onReferencesChange?.(undefined));
-	createEffect(() => {
-		references();
-		const instance = editor();
-		if (!instance) return;
-		updateBlank(instance);
-		scheduleDraft(props.draftKey, instance);
+	createEffect(references, (current) => {
+		untrack(() => props.onReferencesChange?.(current));
 	});
+	onCleanup(() => props.onReferencesChange?.(undefined));
+	createEffect(
+		() => {
+			references();
+			return [editor(), props.draftKey] as const;
+		},
+		([instance, key]) => {
+			if (!instance) return;
+			updateBlank(instance);
+			scheduleDraft(key, instance);
+		},
+	);
 
 	//* a pending save is written rather than dropped, so leaving never loses or revives text
 	onCleanup(() => {
@@ -408,7 +411,7 @@ const AgentComposer: Component<AgentComposerProps> = (props) => {
 				type="file"
 				multiple
 				class="hidden"
-				tabIndex={-1}
+				tabindex={-1}
 				aria-hidden="true"
 				onChange={(event) => {
 					uploads.add(Array.from(event.currentTarget.files ?? []));

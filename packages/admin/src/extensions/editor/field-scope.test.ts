@@ -1,4 +1,4 @@
-import { createRoot, createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { createBrickStore } from "@/store/brickStore/brickStore";
 import type { CollectionFieldConfig } from "@/types/collection-config";
@@ -26,35 +26,38 @@ const configs: CollectionFieldConfig[] = [
 /** A builder brick with a localized title, a price and one repeater item, but no image field yet. */
 const setup = (options?: { editableLocales?: string[] }) => {
 	const store = createBrickStore();
-	store.set("collectionLocalized", true);
-	store.set("bricks", [
-		{
-			key: "hero",
-			ref: "hero",
-			type: "builder",
-			open: true,
-			order: 0,
-			fields: [
-				{ key: "title", type: "text", translations: { en: "Hello" } },
-				{ key: "price", type: "number", value: 10 },
-				{
-					key: "items",
-					type: "repeater",
-					groups: [
-						{
-							ref: "one",
-							order: 0,
-							open: true,
-							fields: [
-								{ key: "label", type: "text", translations: { en: "First" } },
-							],
-						},
-					],
-				},
-			],
-		},
-	]);
+	store.set((state) => {
+		state.collectionLocalized = true;
+		state.bricks = [
+			{
+				key: "hero",
+				ref: "hero",
+				type: "builder",
+				open: true,
+				order: 0,
+				fields: [
+					{ key: "title", type: "text", translations: { en: "Hello" } },
+					{ key: "price", type: "number", value: 10 },
+					{
+						key: "items",
+						type: "repeater",
+						groups: [
+							{
+								ref: "one",
+								order: 0,
+								open: true,
+								fields: [
+									{ key: "label", type: "text", translations: { en: "First" } },
+								],
+							},
+						],
+					},
+				],
+			},
+		];
+	});
 	store.get.captureInitialSnapshot();
+	flush();
 
 	const [locale, setLocale] = createSignal("en");
 	const [access, setAccess] = createSignal<"editable" | "locked">("editable");
@@ -79,18 +82,20 @@ const setup = (options?: { editableLocales?: string[] }) => {
 };
 
 describe("field scopes", () => {
-	it("keeps handles current with unsaved edits and the content locale", () =>
-		createRoot((dispose) => {
-			const { store, scope, setLocale } = setup();
-			const title = scope.get("title", "text");
+	it("keeps handles current with unsaved edits and the content locale", () => {
+		const { store, scope, setLocale } = setup();
+		const title = scope.get("title", "text");
 
-			expect(title?.value).toBe("Hello");
-			store.set("bricks", 0, "fields", 0, "translations", "en", "Edited");
-			expect(title?.value).toBe("Edited");
-			setLocale("fr");
-			expect(title?.value).toBeUndefined();
-			dispose();
-		}));
+		expect(title?.value).toBe("Hello");
+		store.set((state) => {
+			state.bricks[0].fields[0].translations = { en: "Edited" };
+		});
+		flush();
+		expect(title?.value).toBe("Edited");
+		setLocale("fr");
+		flush();
+		expect(title?.value).toBeUndefined();
+	});
 
 	it("only returns fields of the type asked for", () => {
 		const { scope } = setup();
@@ -104,6 +109,7 @@ describe("field scopes", () => {
 		const { store, scope } = setup();
 
 		scope.get("title", "text")?.setValue("Hi");
+		flush();
 
 		expect(store.get.bricks[0]?.fields[0]?.translations?.en).toBe("Hi");
 		expect(store.edits.canUndo()).toBe(true);
@@ -114,6 +120,7 @@ describe("field scopes", () => {
 		const item = scope.get("items", "repeater")?.groups[0];
 
 		item?.fields.get("label", "text")?.setValue("Changed");
+		flush();
 
 		expect(
 			store.get.bricks[0]?.fields[2]?.groups?.[0]?.fields[0]?.translations?.en,
@@ -128,6 +135,7 @@ describe("field scopes", () => {
 
 		label?.setValue("Changed");
 		store.edits.undo();
+		flush();
 
 		expect(label?.value).toBe("First");
 	});
@@ -137,6 +145,7 @@ describe("field scopes", () => {
 		const price = scope.get("price", "number");
 
 		setAccess("locked");
+		flush();
 
 		expect(price?.readOnly).toBe(true);
 	});
@@ -145,6 +154,7 @@ describe("field scopes", () => {
 		const { store, scope } = setup();
 
 		scope.get("image", "media")?.setValue([5]);
+		flush();
 
 		expect(
 			store.get.bricks[0]?.fields.find((field) => field.key === "image")?.value,
@@ -154,13 +164,18 @@ describe("field scopes", () => {
 	it("ignores writes the user or document can't make", () => {
 		const localeLimited = setup({ editableLocales: ["fr"] });
 		localeLimited.scope.get("title", "text")?.setValue("Blocked");
+		flush();
 		expect(localeLimited.store.get.bricks[0]?.fields[0]?.translations?.en).toBe(
 			"Hello",
 		);
 
 		const { store, scope } = setup();
-		store.set("locked", true);
+		store.set((state) => {
+			state.locked = true;
+		});
+		flush();
 		scope.get("price", "number")?.setValue(20);
+		flush();
 		expect(store.get.bricks[0]?.fields[1]?.value).toBe(10);
 	});
 

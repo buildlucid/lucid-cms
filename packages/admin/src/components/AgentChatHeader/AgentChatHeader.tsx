@@ -1,16 +1,8 @@
-import { A } from "@solidjs/router";
+import { Dynamic, type JSX } from "@solidjs/web";
 import type { AgentConversation } from "@types";
 import classnames from "classnames";
 import { TbOutlineCaretRight } from "solid-icons/tb";
-import {
-	type Component,
-	createEffect,
-	createSignal,
-	type JSXElement,
-	onCleanup,
-	Show,
-} from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, createEffect, createSignal, Show } from "solid-js";
 import Pill from "@/components/Pill/Pill";
 import T from "@/translations";
 import { getAgentName } from "@/utils/agent-access";
@@ -27,45 +19,53 @@ const AgentChatHeader: Component<{
 	emptyTitle?: string;
 	/** The panel sits beside a page's own heading, so it uses a smaller inset and a second-level heading. @default "page" */
 	variant?: "page" | "panel";
-	actions: JSXElement;
+	actions: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const [displayTitle, setDisplayTitle] = createSignal("");
-	let previous: AgentConversation | undefined;
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const current = props.conversation;
-		const old = previous;
-		previous = current;
-		if (!current) return;
-		if (
-			old?.id !== current.id ||
-			current.titleStatus !== "generated" ||
-			old.title === current.title ||
-			window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		) {
-			setDisplayTitle(current.title);
-			return;
-		}
-
-		const next = Array.from(current.title);
-		let deleting = Array.from(old.title).length;
-		let typing = 0;
-		const interval = window.setInterval(() => {
-			if (deleting > 0) {
-				deleting = Math.max(0, deleting - 4);
-				setDisplayTitle(Array.from(old.title).slice(0, deleting).join(""));
+	createEffect(
+		() => {
+			const current = props.conversation;
+			return current
+				? {
+						id: current.id,
+						title: current.title,
+						titleStatus: current.titleStatus,
+					}
+				: undefined;
+		},
+		(current, old) => {
+			if (!current) return;
+			if (
+				old?.id !== current.id ||
+				current.titleStatus !== "generated" ||
+				old.title === current.title ||
+				window.matchMedia("(prefers-reduced-motion: reduce)").matches
+			) {
+				setDisplayTitle(current.title);
 				return;
 			}
-			typing = Math.min(next.length, typing + 2);
-			setDisplayTitle(next.slice(0, typing).join(""));
-			if (typing === next.length) window.clearInterval(interval);
-		}, 20);
-		onCleanup(() => window.clearInterval(interval));
-	});
+
+			const next = Array.from(current.title);
+			let deleting = Array.from(old.title).length;
+			let typing = 0;
+			const interval = window.setInterval(() => {
+				if (deleting > 0) {
+					deleting = Math.max(0, deleting - 4);
+					setDisplayTitle(Array.from(old.title).slice(0, deleting).join(""));
+					return;
+				}
+				typing = Math.min(next.length, typing + 2);
+				setDisplayTitle(next.slice(0, typing).join(""));
+				if (typing === next.length) window.clearInterval(interval);
+			}, 20);
+			return () => window.clearInterval(interval);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -122,13 +122,13 @@ const AgentChatHeader: Component<{
 										fallback={<span class="skeleton block h-4 w-24" />}
 									>
 										{(parent) => (
-											<A
+											<a
 												href={`/admin/agent/chats/${parent().id}`}
 												title={parent().title}
 												class="max-w-48 truncate rounded-sm text-sm text-body transition-colors hover:text-title focus-ring"
 											>
 												{parent().title}
-											</A>
+											</a>
 										)}
 									</Show>
 									<TbOutlineCaretRight
@@ -147,13 +147,13 @@ const AgentChatHeader: Component<{
 							}
 						>
 							<h2 class="min-w-0 truncate text-sm font-medium text-title">
-								<A
+								<a
 									href={`/admin/agent/chats/${conversation().id}`}
 									title={T()("agent.panel.expand")}
 									class="rounded-sm text-sm font-medium text-title transition-colors hover:text-primary-hover focus-ring"
 								>
 									{displayTitle()}
-								</A>
+								</a>
 							</h2>
 						</Show>
 					</div>

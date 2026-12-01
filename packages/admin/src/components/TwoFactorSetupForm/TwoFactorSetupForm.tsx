@@ -1,4 +1,4 @@
-import { type Component, createMemo, createSignal, onMount } from "solid-js";
+import { type Component, createMemo, createSignal, onSettled } from "solid-js";
 import { Form } from "@/components/Form/Form";
 import { InsetLabelInput } from "@/components/InsetLabelInput/InsetLabelInput";
 import TwoFactorSetupPanel from "@/components/TwoFactorSetupPanel/TwoFactorSetupPanel";
@@ -49,7 +49,9 @@ const TwoFactorSetupForm: Component<TwoFactorSetupFormProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => setup.action.mutate({}));
+	onSettled(() => {
+		setup.action.mutate({});
+	});
 
 	// ----------------------------------------
 	// Render

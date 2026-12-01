@@ -1,11 +1,12 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
 
 interface LabelProps {
 	id: string;
-	label?: JSXElement;
+	label?: JSX.Element;
 	focused?: boolean;
 	required?: boolean;
 	theme: "full" | "basic";
@@ -19,8 +20,8 @@ interface LabelProps {
 	/** Shown as an info tooltip at the end of the label. Give the control `aria-describedby` for screen readers. */
 	description?: string;
 	/** Before the label text, after any field markers. */
-	startSlot?: JSXElement;
-	rightSlot?: JSXElement;
+	startSlot?: JSX.Element;
+	rightSlot?: JSX.Element;
 }
 
 export const FormLabel: Component<LabelProps> = (props) => {

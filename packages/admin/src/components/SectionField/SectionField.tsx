@@ -1,12 +1,6 @@
 import type { FieldError, InternalDocumentField } from "@types";
 import classNames from "classnames";
-import {
-	type Accessor,
-	type Component,
-	createMemo,
-	Index,
-	Show,
-} from "solid-js";
+import { type Accessor, type Component, createMemo, For, Show } from "solid-js";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
 import type { CollectionFieldConfigByType } from "@/types/collection-config";
 import type { DynamicFieldRenderer } from "@/types/custom-fields";
@@ -65,7 +59,7 @@ export const SectionField: Component<SectionFieldProps> = (props) => {
 					"border-danger-low-border": errorCount() > 0,
 				},
 			)}
-			aria-invalid={errorCount() > 0}
+			aria-invalid={errorCount() > 0 ? "true" : undefined}
 		>
 			<Show when={hasHeader()}>
 				<div
@@ -95,7 +89,7 @@ export const SectionField: Component<SectionFieldProps> = (props) => {
 					},
 				)}
 			>
-				<Index each={fieldConfig().fields}>
+				<For keyed={false} each={fieldConfig().fields}>
 					{(config) => (
 						<props.renderField
 							fieldConfig={config()}
@@ -110,7 +104,7 @@ export const SectionField: Component<SectionFieldProps> = (props) => {
 							pathPrefix={props.pathPrefix}
 						/>
 					)}
-				</Index>
+				</For>
 			</div>
 		</div>
 	);

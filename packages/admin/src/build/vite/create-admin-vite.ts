@@ -1,7 +1,7 @@
 import path from "node:path";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { normalizePath, type Plugin, type ResolvedConfig } from "vite";
-import solid from "vite-plugin-solid";
 import type { AdminConfig } from "../../extensions/types/config.js";
 import type { AdminClientConfig } from "../../types/client-config.js";
 import { adminClientConfigPlugin } from "../client-config.js";
@@ -27,11 +27,11 @@ export type AdminViteOptions = {
 const inClient = (environment: { name: string }) =>
 	environment.name === "client";
 
-/** Solid packages share one copy through `resolve.dedupe`, so only the admin's other dependencies resolve from its package. */
+const solidRuntime = new Set(["solid-js", "@solidjs/web"]);
+
+/** Dedupes the Solid runtime and resolves other admin dependencies from the admin package. */
 const fromAdminPackage = (dependency: string) =>
-	dependency.startsWith("solid-js")
-		? dependency
-		: `@lucidcms/admin > ${dependency}`;
+	solidRuntime.has(dependency) ? dependency : `@lucidcms/admin > ${dependency}`;
 
 /** The parts of the dev server's config that decide the URLs it serves files at. */
 type DevServerUrls = Pick<ResolvedConfig, "root" | "base">;
@@ -89,7 +89,7 @@ const createAdminVite = (options: AdminViteOptions) => {
 		...tailwindcss().map((plugin) =>
 			scopePlugin(plugin, modules.isAdminModule),
 		),
-		scopePlugin(solid(), modules.isAdminModule),
+		...solid().map((plugin) => scopePlugin(plugin, modules.isAdminModule)),
 	];
 
 	return {

@@ -7,7 +7,7 @@ Renders Solid components from the site plugin's Kiln templates, on the server on
 ## Installation
 
 ```bash
-npm install @lucidcms/site-solid solid-js
+npm install @lucidcms/site-solid solid-js @solidjs/web
 ```
 
 ## Setup
@@ -27,4 +27,4 @@ Templates name components by file, relative to the site folder. A `client` prop 
 {% endcomponent %}
 ```
 
-With another JSX library, such as React, give one of them `include`, such as `solid({ include: ["components/solid/**"] })`.
+With another JSX library, such as React, give one of them `include`, such as `solid({ include: ["components/solid/**"] })`. Solid components take their JSX types from `"jsxImportSource": "@solidjs/web"`.

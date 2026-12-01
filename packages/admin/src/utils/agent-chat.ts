@@ -12,8 +12,7 @@ import type {
 	AgentToolSummary,
 	AgentWidgetPart,
 } from "@types";
-import { batch } from "solid-js";
-import { createStore, reconcile, unwrap } from "solid-js/store";
+import { createStore, reconcile, snapshot } from "solid-js";
 import type { PillVariant } from "@/components/Pill/Pill";
 import type { StatusIndicatorVariant } from "@/components/StatusIndicator/StatusIndicator";
 import T, { translateAdminCopy } from "@/translations";
@@ -99,16 +98,20 @@ export const messageText = (message: Pick<AgentMessage, "parts">) =>
 		.join("\n\n")
 		.trim();
 
-/** Keeps row identities stable and applies stream deltas only to their message and part. */
+/**
+ * Keeps row identities stable and applies stream deltas to their message and part. Read from the
+ * draft to include earlier writes in the same tick.
+ */
 export const createAgentMessages = () => {
 	const [messages, setMessages] = createStore<AgentMessage[]>([]);
 	const messageIndices = new Map<string, number>();
 
 	const replace = (rows: AgentMessage[]) => {
-		setMessages(reconcile(structuredClone(unwrap(rows)), { key: "id" }));
+		setMessages(reconcile(structuredClone(snapshot(rows)), "id"));
 
+		//* reconciling keeps the rows' order
 		messageIndices.clear();
-		messages.forEach((message, index) => {
+		rows.forEach((message, index) => {
 			messageIndices.set(message.id, index);
 		});
 	};
@@ -119,37 +122,38 @@ export const createAgentMessages = () => {
 	) => {
 		const index = messageIndices.get(event.messageId);
 
-		//* a restarted turn replaces what the previous attempt streamed
-		if (index !== undefined) {
-			setMessages(index, "parts", []);
-			return;
-		}
+		setMessages((draft) => {
+			//* a restarted turn replaces what the previous attempt streamed
+			if (index !== undefined) {
+				draft[index].parts = [];
+				return;
+			}
 
-		messageIndices.set(event.messageId, messages.length);
-		setMessages(messages.length, {
-			id: event.messageId,
-			conversationId,
-			runId: event.runId,
-			position: (messages.at(-1)?.position ?? 0) + 1,
-			role: "assistant",
-			parts: [],
-			createdAt: new Date().toISOString(),
+			messageIndices.set(event.messageId, draft.length);
+			draft.push({
+				id: event.messageId,
+				conversationId,
+				runId: event.runId,
+				position: (draft.at(-1)?.position ?? 0) + 1,
+				role: "assistant",
+				parts: [],
+				createdAt: new Date().toISOString(),
+			});
 		});
 	};
 
 	const appendText = (index: number, text: string) => {
-		const parts = messages[index].parts;
-		const last = parts.at(-1);
+		setMessages((draft) => {
+			const parts = draft[index].parts;
+			const last = parts.at(-1);
 
-		if (last?.type === "text") {
-			setMessages(index, "parts", parts.length - 1, {
-				type: "text",
-				text: last.text + text,
-			});
-			return;
-		}
+			if (last?.type === "text") {
+				last.text += text;
+				return;
+			}
 
-		setMessages(index, "parts", parts.length, { type: "text", text });
+			parts.push({ type: "text", text });
+		});
 	};
 
 	/** Later tool events can leave out fields set when the call started, so tool parts merge. */
@@ -157,40 +161,40 @@ export const createAgentMessages = () => {
 		index: number,
 		part: AgentToolSummary | AgentWidgetPart | AgentRunResultPart,
 	) => {
-		const parts = messages[index].parts;
-		const partIndex = parts.findIndex((existing) =>
-			part.type === "tool"
-				? existing.type === "tool" && existing.id === part.id
-				: part.type === "run-result"
-					? existing.type === "run-result"
-					: existing.type === "widget" &&
-						!!part.interaction?.id &&
-						existing.interaction?.id === part.interaction.id,
-		);
+		setMessages((draft) => {
+			const parts = draft[index].parts;
+			const partIndex = parts.findIndex((existing) =>
+				part.type === "tool"
+					? existing.type === "tool" && existing.id === part.id
+					: part.type === "run-result"
+						? existing.type === "run-result"
+						: existing.type === "widget" &&
+							!!part.interaction?.id &&
+							existing.interaction?.id === part.interaction.id,
+			);
 
-		batch(() => {
 			if (partIndex < 0) {
-				setMessages(index, "parts", parts.length, part);
+				parts.push(part);
 			} else if (part.type === "tool") {
-				setMessages(index, "parts", partIndex, part);
+				Object.assign(parts[partIndex], part);
 			} else {
-				setMessages(index, "parts", partIndex, reconcile(part));
+				reconcile(part)(parts[partIndex]);
 			}
 
 			if (part.type !== "tool" || part.status !== "skipped") return;
 
-			parts.forEach((existing, widgetIndex) => {
+			for (const existing of parts) {
 				if (
 					existing.type === "widget" &&
 					existing.interaction?.toolCallId === part.id &&
 					existing.interaction.status === "pending"
 				) {
-					setMessages(index, "parts", widgetIndex, {
-						type: "widget",
-						interaction: { ...existing.interaction, status: "dismissed" },
-					});
+					existing.interaction = {
+						...existing.interaction,
+						status: "dismissed",
+					};
 				}
-			});
+			}
 		});
 	};
 
@@ -198,12 +202,17 @@ export const createAgentMessages = () => {
 		if (event.type === "message") {
 			const index = messageIndices.get(event.message.id);
 			if (index !== undefined) {
-				setMessages(index, reconcile(event.message));
+				setMessages((draft) => {
+					reconcile(event.message)(draft[index]);
+				});
 				return;
 			}
 
+			//* a snapshot includes messages started earlier in the same tick
 			replace(
-				[...messages, event.message].sort((a, b) => a.position - b.position),
+				[...snapshot(messages), event.message].sort(
+					(a, b) => a.position - b.position,
+				),
 			);
 			return;
 		}

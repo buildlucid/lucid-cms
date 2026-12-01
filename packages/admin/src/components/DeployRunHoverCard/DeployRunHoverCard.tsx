@@ -1,4 +1,5 @@
-import { HoverCard } from "@kobalte/core";
+import { HoverCard } from "@kobalte/core/hover-card";
+import { Dynamic, type JSX } from "@solidjs/web";
 import type { DeployRun, DeployRunSource } from "@types";
 import type { IconTypes } from "solid-icons";
 import {
@@ -9,8 +10,7 @@ import {
 	TbOutlineRobot,
 	TbOutlineUser,
 } from "solid-icons/tb";
-import { type Component, createMemo, type JSXElement, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, createMemo, Show } from "solid-js";
 import Link from "@/components/Link/Link";
 import UserDisplay, {
 	userAvatarClasses,
@@ -38,7 +38,7 @@ const sourceIcons = {
 const DeployRunHoverCard: Component<{
 	run: DeployRun;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Memos
@@ -49,7 +49,7 @@ const DeployRunHoverCard: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<HoverCard.Root openDelay={200} closeDelay={150} gutter={6}>
+		<HoverCard openDelay={200} closeDelay={150} gutter={6}>
 			<HoverCard.Trigger as="span" class={props.class}>
 				{props.children}
 			</HoverCard.Trigger>
@@ -119,7 +119,7 @@ const DeployRunHoverCard: Component<{
 					</div>
 				</HoverCard.Content>
 			</HoverCard.Portal>
-		</HoverCard.Root>
+		</HoverCard>
 	);
 };
 

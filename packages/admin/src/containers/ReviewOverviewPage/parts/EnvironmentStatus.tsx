@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { DocumentEnvironmentStatus, ReviewOverview } from "@types";
 import { type Component, createMemo, Match, Show, Switch } from "solid-js";
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
@@ -85,11 +84,11 @@ const EnvironmentStatus: Component<{
 									})}
 								>
 									{(href) => (
-										<A href={href()("out-of-sync")} class={linkClass}>
+										<a href={href()("out-of-sync")} class={linkClass}>
 											{T()("review.environments.behind", {
 												count: props.counts.outOfSync,
 											})}
-										</A>
+										</a>
 									)}
 								</Show>
 							</Show>
@@ -101,11 +100,11 @@ const EnvironmentStatus: Component<{
 									})}
 								>
 									{(href) => (
-										<A href={href()("unpublished")} class={linkClass}>
+										<a href={href()("unpublished")} class={linkClass}>
 											{T()("review.environments.unpublished", {
 												count: props.counts.unpublished,
 											})}
-										</A>
+										</a>
 									)}
 								</Show>
 							</Show>

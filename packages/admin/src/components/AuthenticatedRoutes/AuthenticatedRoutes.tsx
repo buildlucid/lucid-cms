@@ -1,8 +1,8 @@
 import {
 	createEffect,
 	createSignal,
-	Index,
 	type ParentComponent,
+	Repeat,
 	Show,
 	untrack,
 } from "solid-js";
@@ -22,8 +22,9 @@ import {
 const AuthenticatedRoutes: ParentComponent = (props) => {
 	// ----------------------------------
 	// State & Hooks
-	const [translationsInitialized, setTranslationsInitialized] =
-		createSignal(getReady());
+	const [translationsInitialized, setTranslationsInitialized] = createSignal(
+		untrack(getReady),
+	);
 	const [forcedPasswordModalOpen, setForcedPasswordModalOpen] =
 		createSignal(false);
 
@@ -35,22 +36,35 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 
 	// ----------------------------------
 	// Effects
-	createEffect(() => {
-		if (!authenticatedUser.isSuccess) return;
-		setForcedPasswordModalOpen(
-			authenticatedUser.data.data.triggerPasswordReset === true,
-		);
-		if (!translationsInitialized()) {
-			void initAdminTranslations(
-				untrack(userPreferencesStore.getInterfaceLocale),
-			).finally(() => setTranslationsInitialized(true));
-		}
-	});
-	createEffect(() => {
-		const locale = userPreferencesStore.getInterfaceLocale();
-		if (!locale || !translationsInitialized()) return;
-		if (locale !== untrack(getLocale)) setLocale(locale);
-	});
+	createEffect(
+		() =>
+			[
+				authenticatedUser.isSuccess
+					? authenticatedUser.data.data.triggerPasswordReset === true
+					: undefined,
+				translationsInitialized(),
+			] as const,
+		([passwordReset, initialized]) => {
+			if (passwordReset === undefined) return;
+			setForcedPasswordModalOpen(passwordReset);
+			if (!initialized) {
+				void initAdminTranslations(
+					untrack(userPreferencesStore.getInterfaceLocale),
+				).finally(() => setTranslationsInitialized(true));
+			}
+		},
+	);
+	createEffect(
+		() =>
+			[
+				userPreferencesStore.getInterfaceLocale(),
+				translationsInitialized(),
+			] as const,
+		([locale, initialized]) => {
+			if (!locale || !initialized) return;
+			if (locale !== untrack(getLocale)) setLocale(locale);
+		},
+	);
 
 	// ----------------------------------
 	// Render
@@ -66,9 +80,9 @@ const AuthenticatedRoutes: ParentComponent = (props) => {
 					>
 						<span class="skeleton ms-2 block h-8 w-24" />
 						<span class="skeleton mt-4 mb-6 block h-9 w-full" />
-						<Index each={Array.from({ length: 6 })}>
+						<Repeat count={6}>
 							{() => <span class="skeleton block h-8 w-full" />}
-						</Index>
+						</Repeat>
 					</aside>
 					<main class="relative min-h-screen md:mt-4 md:min-h-0 md:pe-4">
 						<FullPageLoading />

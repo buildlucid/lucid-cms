@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "@solidjs/router";
-import { useQuery } from "@tanstack/solid-query";
 import type { ResponseBody, User } from "@types";
 import { createEffect } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import userStore from "@/store/userStore/userStore";
@@ -40,25 +40,28 @@ const useGetAuthenticatedUser = (
 		},
 	}));
 
-	createEffect(() => {
-		if (query.isSuccess) {
-			userStore.set("user", query.data.data);
-			userPreferencesStore.hydrate(query.data.data.preferences ?? {});
-		}
-		if (query.isError) {
-			if (options?.authLayout) {
-				return;
+	createEffect(
+		() => {
+			if (query.isSuccess) return { user: query.data.data };
+			if (query.isError && !options?.authLayout) {
+				return {
+					redirect: `${location.pathname}${location.search}${location.hash}`,
+				};
 			}
-			navigate(
-				getLoginRedirectURL(
-					`${location.pathname}${location.search}${location.hash}`,
-				),
-				{
-					replace: true,
-				},
-			);
-		}
-	});
+			return {};
+		},
+		({ user, redirect }) => {
+			if (user) {
+				userStore.set((state) => {
+					state.user = user;
+				});
+				userPreferencesStore.hydrate(user.preferences ?? {});
+			}
+			if (redirect !== undefined) {
+				navigate(getLoginRedirectURL(redirect), { replace: true });
+			}
+		},
+	);
 
 	return query;
 };

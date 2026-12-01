@@ -43,7 +43,7 @@ const AcceptInvitationForm: Component<AcceptInvitationFormProps> = (props) => {
 			}}
 			onSubmit={() => {
 				void captcha.submit((captchaToken) =>
-					acceptInvitation.action.mutateAsync({
+					acceptInvitation.action.mutate({
 						token: props.token,
 						body: props.passwordless
 							? {}

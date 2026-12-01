@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 
 export type CardStateVariant = "neutral" | "danger";
 
@@ -7,11 +8,11 @@ export interface CardStateProps {
 	/** @default "neutral" */
 	variant?: CardStateVariant;
 	/** Shown in a round tile above the title, such as the icon the card's rows use. */
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	title: string;
 	description?: string;
 	/** Shown under the description, such as a button to try again. */
-	action?: JSXElement;
+	action?: JSX.Element;
 	class?: string;
 }
 

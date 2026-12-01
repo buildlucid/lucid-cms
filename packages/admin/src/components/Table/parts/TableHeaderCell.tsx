@@ -1,33 +1,34 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineCaretUp, TbOutlineMinus } from "solid-icons/tb";
 import {
 	type Component,
 	createMemo,
-	type JSXElement,
 	Match,
 	Show,
 	Switch,
+	useContext,
 } from "solid-js";
-import { useTableContext } from "@/components/Table/TableContext";
+import { TableContext } from "@/components/Table/TableContext";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 
 interface TableHeaderCellProps {
 	/** Head key this cell belongs to, and the sort key it reads and writes. */
 	column?: string;
 	label?: string;
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	queryState?: QueryStateResponse;
 	sortable?: boolean;
 	width?: number;
 	minWidth?: number;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 const TableHeaderCell: Component<TableHeaderCellProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const table = useTableContext();
+	const table = useContext(TableContext);
 
 	// ----------------------------------
 	// Memos

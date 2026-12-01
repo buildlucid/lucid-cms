@@ -2,6 +2,7 @@ import type { InternalCollectionDocument, Refs, RequestDetails } from "@types";
 import {
 	type Accessor,
 	createContext,
+	createMemo,
 	type ParentComponent,
 	useContext,
 } from "solid-js";
@@ -26,12 +27,15 @@ export type PageBuilderStateContextValue = {
 	navigationGuard: UseNavigationGuard;
 };
 
+//* fields also render outside the page builder, where they read an empty state
 const PageBuilderStateContext =
-	createContext<Partial<PageBuilderStateContextValue>>();
+	createContext<Partial<PageBuilderStateContextValue> | null>(null);
 
 export const PageBuilderStateProvider: ParentComponent<
 	PageBuilderStateContextValue
 > = (props) => {
+	// ----------------------------------------
+	// Render
 	return (
 		<DocumentLocalizationProvider
 			collection={props.documentState.collection}
@@ -41,7 +45,7 @@ export const PageBuilderStateProvider: ParentComponent<
 					: null
 			}
 		>
-			<PageBuilderStateContext.Provider
+			<PageBuilderStateContext
 				value={{
 					mode: props.mode,
 					version: props.version,
@@ -57,7 +61,7 @@ export const PageBuilderStateProvider: ParentComponent<
 				}}
 			>
 				{props.children}
-			</PageBuilderStateContext.Provider>
+			</PageBuilderStateContext>
 		</DocumentLocalizationProvider>
 	);
 };
@@ -71,19 +75,25 @@ export const ReadOnlyBuilderStateProvider: ParentComponent<{
 	document: Accessor<InternalCollectionDocument>;
 	refs: Accessor<Refs | undefined>;
 }> = (props) => {
+	// ----------------------------------------
+	// State & Hooks
 	const state = usePageBuilderState();
 	if (!state.documentState) {
 		throw new Error("Read-only documents require page builder state.");
 	}
 
+	// ----------------------------------------
+	// Memos
 	const documentState = {
 		...state.documentState,
-		document: props.document,
-		refs: props.refs,
+		document: createMemo(() => props.document()),
+		refs: createMemo(() => props.refs()),
 	};
 
+	// ----------------------------------------
+	// Render
 	return (
-		<PageBuilderStateContext.Provider
+		<PageBuilderStateContext
 			value={{
 				...state,
 				documentState,
@@ -101,6 +111,6 @@ export const ReadOnlyBuilderStateProvider: ParentComponent<{
 			}}
 		>
 			{props.children}
-		</PageBuilderStateContext.Provider>
+		</PageBuilderStateContext>
 	);
 };

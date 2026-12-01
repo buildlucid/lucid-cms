@@ -5,7 +5,7 @@ import {
 	createMemo,
 	createSignal,
 	lazy,
-	Suspense,
+	Loading,
 	untrack,
 } from "solid-js";
 import { FieldLabelMarkers } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
@@ -85,9 +85,7 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		const storeVal = fieldValue();
-
+	createEffect(fieldValue, (storeVal) => {
 		const currentValue = untrack(getValue);
 		const currentLanguage = untrack(getLanguage);
 
@@ -104,7 +102,7 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 	// -------------------------------
 	// Render
 	return (
-		<Suspense
+		<Loading
 			fallback={
 				<Skeleton class="w-full">
 					<span class="skeleton block h-36 w-full border border-border" />
@@ -163,6 +161,6 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 					/>
 				}
 			/>
-		</Suspense>
+		</Loading>
 	);
 };

@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import classnames from "classnames";
 import { TbOutlineArrowRight } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
@@ -60,9 +59,9 @@ const ViewAllLink: Component<ViewAllLinkProps> = (props) => {
 			}
 		>
 			{(href) => (
-				<A href={href()} class={classes()}>
+				<a href={href()} class={classes()}>
 					{content()}
-				</A>
+				</a>
 			)}
 		</Show>
 	);

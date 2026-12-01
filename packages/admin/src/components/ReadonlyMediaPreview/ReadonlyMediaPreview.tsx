@@ -5,7 +5,6 @@ import {
 	createEffect,
 	createSignal,
 	Match,
-	onCleanup,
 	Show,
 	Switch,
 } from "solid-js";
@@ -29,26 +28,29 @@ const ReadonlyMediaPreview: Component<{
 
 	// ------------------------------------
 	// Effects
-	createEffect(() => {
-		props.media.status;
-		props.media.type;
-		props.media.url;
+	createEffect(
+		() => {
+			props.media.type;
+			props.media.url;
+			return props.media.status;
+		},
+		(status) => {
+			setRenderNativeMedia(false);
+			if (status !== "ready") return;
 
-		setRenderNativeMedia(false);
-		if (props.media.status !== "ready") return;
-
-		let secondFrame: number | undefined;
-		const firstFrame = requestAnimationFrame(() => {
-			secondFrame = requestAnimationFrame(() => {
-				setRenderNativeMedia(true);
+			let secondFrame: number | undefined;
+			const firstFrame = requestAnimationFrame(() => {
+				secondFrame = requestAnimationFrame(() => {
+					setRenderNativeMedia(true);
+				});
 			});
-		});
 
-		onCleanup(() => {
-			cancelAnimationFrame(firstFrame);
-			if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
-		});
-	});
+			return () => {
+				cancelAnimationFrame(firstFrame);
+				if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
+			};
+		},
+	);
 
 	// ------------------------------------
 	// Render
@@ -70,7 +72,7 @@ const ReadonlyMediaPreview: Component<{
 									src={props.media.url}
 									alt={props.alt}
 									class="w-full h-full object-contain z-10 relative"
-									draggable={false}
+									draggable="false"
 									onDragStart={(e) => {
 										e.preventDefault();
 										e.stopPropagation();
@@ -87,7 +89,7 @@ const ReadonlyMediaPreview: Component<{
 										class="w-full h-full object-contain z-10 relative"
 										controls
 										preload="auto"
-										draggable={false}
+										draggable="false"
 										onDragStart={(e) => {
 											e.preventDefault();
 											e.stopPropagation();

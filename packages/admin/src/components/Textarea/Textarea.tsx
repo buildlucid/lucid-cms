@@ -1,12 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import {
-	type Component,
-	type JSX,
-	type JSXElement,
-	Show,
-	splitProps,
-} from "solid-js";
+import { type Component, omit, Show } from "solid-js";
 import Field from "@/components/Field/Field";
 
 export interface TextareaProps extends Omit<
@@ -20,12 +15,14 @@ export interface TextareaProps extends Omit<
 	label?: string;
 	description?: string;
 	errors?: ErrorResult | FieldError;
-	labelStart?: JSXElement;
-	labelEnd?: JSXElement;
+	labelStart?: JSX.Element;
+	labelEnd?: JSX.Element;
 	/** Lets the user resize the textarea vertically. */
 	resize?: boolean;
 	/** Applied to the field. Target `[data-textarea-control]` for the textarea. */
 	class?: string;
+	required?: boolean;
+	disabled?: boolean;
 }
 
 /**
@@ -54,7 +51,8 @@ export interface TextareaProps extends Omit<
 const Textarea: Component<TextareaProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [local, rest] = splitProps(props, [
+	const rest = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -66,41 +64,41 @@ const Textarea: Component<TextareaProps> = (props) => {
 		"labelEnd",
 		"resize",
 		"class",
-	]);
+	);
 
 	// ----------------------------------------
 	// Render
 	return (
 		<Field.Root
-			id={local.id}
-			required={rest.required}
-			disabled={rest.disabled}
-			errors={local.errors}
-			class={local.class}
+			id={props.id}
+			required={props.required}
+			disabled={props.disabled}
+			errors={props.errors}
+			class={props.class}
 		>
-			<Show when={local.label !== undefined || local.labelEnd !== undefined}>
-				<Field.Label start={local.labelStart} end={local.labelEnd}>
-					{local.label}
+			<Show when={props.label !== undefined || props.labelEnd !== undefined}>
+				<Field.Label start={props.labelStart} end={props.labelEnd}>
+					{props.label}
 				</Field.Label>
 			</Show>
 			<textarea
 				{...rest}
 				data-textarea-control
-				id={local.id}
-				name={local.name}
-				value={local.value}
+				id={props.id}
+				name={props.name}
+				value={props.value}
 				rows={rest.rows ?? 6}
 				class={classnames(
 					"focus-field text-sm text-subtitle w-full block placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50 bg-input border border-border rounded-md px-2.5 py-2 transition-colors",
-					local.resize ? "resize-y" : "resize-none",
+					props.resize ? "resize-y" : "resize-none",
 				)}
 				aria-describedby={
-					local.description ? `${local.id}-description` : undefined
+					props.description ? `${props.id}-description` : undefined
 				}
-				onInput={(event) => local.onChange(event.currentTarget.value)}
+				onInput={(event) => props.onChange(event.currentTarget.value)}
 			/>
 			<Field.Error />
-			<Show when={local.description}>
+			<Show when={props.description}>
 				{(description) => (
 					<Field.Description>{description()}</Field.Description>
 				)}

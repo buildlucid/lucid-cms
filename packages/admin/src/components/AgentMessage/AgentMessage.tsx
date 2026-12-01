@@ -1,5 +1,4 @@
 import type { AgentBuilderChangesData } from "@lucidcms/types";
-import { A } from "@solidjs/router";
 import type {
 	AgentInteractionAction,
 	AgentMessage as AgentMessageData,
@@ -18,6 +17,7 @@ import {
 	Match,
 	Show,
 	Switch,
+	untrack,
 } from "solid-js";
 import AgentBuilderChanges from "@/components/AgentBuilderChanges/AgentBuilderChanges";
 import AgentGeneratingImage from "@/components/AgentGeneratingImage/AgentGeneratingImage";
@@ -213,14 +213,14 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 					<div class="flex flex-col items-end gap-1">
 						<Show when={parent()}>
 							{(from) => (
-								<A
+								<a
 									href={`/admin/agent/chats/${from().conversationId}`}
 									class="rounded-sm text-xs text-muted underline-offset-2 hover:text-title hover:underline focus-ring"
 								>
 									{T()("agent.subagent.from", {
 										agent: getAgentName(from().agentKey),
 									})}
-								</A>
+								</a>
 							)}
 						</Show>
 						<AgentReferenceFiles
@@ -246,7 +246,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 						<For each={props.message.parts}>
 							{(part, index) => {
 								//* read once, so only parts that mount mid-stream animate in
-								const live = props.live;
+								const live = untrack(() => props.live);
 								//* cleared once it has played, as hiding and showing an element replays its animation
 								const [entering, setEntering] = createSignal(
 									live === true && part.type === "widget",

@@ -52,11 +52,15 @@ const NotificationsWidget: Component<{ size: HomeWidgetSize }> = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (attention.isSuccess && unread.isSuccess) {
-			homeMemory.rememberRows(widgetKey, notifications().length);
-		}
-	});
+	createEffect(
+		() =>
+			attention.isSuccess && unread.isSuccess
+				? notifications().length
+				: undefined,
+		(count) => {
+			if (count !== undefined) homeMemory.rememberRows(widgetKey, count);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

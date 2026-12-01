@@ -1,4 +1,4 @@
-import { A } from "@solidjs/router";
+import { Dynamic, type JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	TbOutlineAlertCircle,
@@ -7,8 +7,7 @@ import {
 	TbOutlineClock,
 	TbOutlineExternalLink,
 } from "solid-icons/tb";
-import { type Component, type JSXElement, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, Show } from "solid-js";
 
 type CheckTone = "success" | "warning" | "danger" | "pending";
 
@@ -22,12 +21,12 @@ const checkIcons: Record<CheckTone, Component<{ size?: number }>> = {
 export const RequestCheckRow: Component<{
 	tone: CheckTone;
 	title: string;
-	description?: JSXElement;
+	description?: JSX.Element;
 	href?: string;
 	/** Shown under the description, such as a button that resolves the check. */
-	action?: JSXElement;
+	action?: JSX.Element;
 	/** Shown beside the check, such as a checkbox that marks it done. */
-	control?: JSXElement;
+	control?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render
@@ -53,7 +52,7 @@ export const RequestCheckRow: Component<{
 				<p class="text-sm font-medium text-subtitle">
 					<Show when={props.href} fallback={props.title}>
 						{(href) => (
-							<A
+							<a
 								href={href()}
 								class="inline-flex items-center gap-1.5 text-sm font-medium text-subtitle underline-offset-2 hover:underline"
 							>
@@ -61,7 +60,7 @@ export const RequestCheckRow: Component<{
 								<Show when={!href().startsWith("#")}>
 									<TbOutlineExternalLink size={10} class="shrink-0 text-icon" />
 								</Show>
-							</A>
+							</a>
 						)}
 					</Show>
 				</p>

@@ -1,8 +1,8 @@
+import { Dynamic } from "@solidjs/web";
 import type { MediaGenerationType } from "@types";
 import type { IconProps } from "solid-icons";
 import { TbOutlinePhoto, TbOutlineVolume } from "solid-icons/tb";
 import type { Component } from "solid-js";
-import { Dynamic } from "solid-js/web";
 
 const typeIcons = {
 	image: TbOutlinePhoto,

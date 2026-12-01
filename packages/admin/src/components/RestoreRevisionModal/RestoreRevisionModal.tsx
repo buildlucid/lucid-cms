@@ -5,7 +5,6 @@ import {
 	createMemo,
 	createSignal,
 	Show,
-	untrack,
 } from "solid-js";
 import Input from "@/components/Input/Input";
 import Modal from "@/components/Modal/Modal";
@@ -56,17 +55,18 @@ const RestoreRevisionModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		untrack(() => {
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
 			setMode(modes()[0]?.value ?? "now");
 			setTitle(
 				T()("modals.common.restore.revision.request.default", {
 					id: props.versionId() ?? "",
 				}),
 			);
-		});
-	});
+		},
+	);
 
 	// ----------------------------------------
 	// Render

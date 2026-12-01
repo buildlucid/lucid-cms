@@ -6,7 +6,6 @@ import {
 	createMemo,
 	createSignal,
 	Show,
-	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
@@ -62,14 +61,17 @@ const UpsertAgentMemoryModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		const memory = untrack(props.memory);
-		setContent(memory?.content ?? "");
-		setScope(memory?.scope ?? untrack(() => props.scopes[0]) ?? "personal");
-		createMemory.reset();
-		updateMemory.reset();
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			const memory = props.memory();
+			setContent(memory?.content ?? "");
+			setScope(memory?.scope ?? props.scopes[0] ?? "personal");
+			createMemory.reset();
+			updateMemory.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -103,7 +105,7 @@ const UpsertAgentMemoryModal: Component<{
 								count: content().trim().length,
 								max: props.contentChars,
 							})}
-							maxLength={props.contentChars}
+							maxlength={props.contentChars}
 							rows={3}
 							required={true}
 							errors={getBodyError("content", errors)}

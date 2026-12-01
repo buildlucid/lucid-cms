@@ -1,16 +1,17 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import RowIcon from "@/components/RowIcon/RowIcon";
 
 interface AuthMethodRowProps {
-	icon: JSXElement;
+	icon: JSX.Element;
 	title: string;
 	/** Shown after the title with a dot between them, such as a status pill. */
-	badge?: JSXElement;
+	badge?: JSX.Element;
 	detail: string;
 	/** Shows the detail as a warning. */
 	warning?: boolean;
-	action?: JSXElement;
+	action?: JSX.Element;
 }
 
 const AuthMethodRow: Component<AuthMethodRowProps> = (props) => {

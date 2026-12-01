@@ -1,4 +1,5 @@
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
+import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldScopeProvider } from "@/hooks/useFieldScope/useFieldScope";
 import { createBrickStore } from "@/store/brickStore/brickStore";
@@ -39,16 +40,19 @@ const renderInput = (show: boolean) => {
 		},
 	];
 	const store = createBrickStore();
-	store.set("bricks", [
-		{
-			key: "hero",
-			ref: "hero",
-			type: "builder",
-			open: true,
-			order: 0,
-			fields: [{ key: "accent", type: "color", value: "#000" }],
-		},
-	]);
+	store.set((state) => {
+		state.bricks = [
+			{
+				key: "hero",
+				ref: "hero",
+				type: "builder",
+				open: true,
+				order: 0,
+				fields: [{ key: "accent", type: "color", value: "#000" }],
+			},
+		];
+	});
+	flush();
 
 	const container = document.createElement("div");
 	cleanups.push(

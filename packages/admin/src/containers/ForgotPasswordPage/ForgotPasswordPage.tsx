@@ -39,11 +39,12 @@ const ForgotPasswordPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (providers.isSuccess && providers.data?.data.disablePassword === true) {
-			navigate("/admin/login");
-		}
-	});
+	createEffect(
+		() => providers.isSuccess && providers.data?.data.disablePassword === true,
+		(disabled) => {
+			if (disabled) navigate("/admin/login");
+		},
+	);
 
 	// ----------------------------------------
 	// Render

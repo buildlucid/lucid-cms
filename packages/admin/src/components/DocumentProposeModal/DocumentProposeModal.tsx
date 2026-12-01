@@ -75,16 +75,19 @@ const DocumentProposeModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		untrack(() => {
-			setMode("request");
-			setExisting(undefined);
-			setTitle(
-				T()("documents.propose.title.default", { name: props.documentLabel }),
-			);
-		});
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			untrack(() => {
+				setMode("request");
+				setExisting(undefined);
+				setTitle(
+					T()("documents.propose.title.default", { name: props.documentLabel }),
+				);
+			});
+		},
+	);
 
 	// ----------------------------------------
 	// Functions

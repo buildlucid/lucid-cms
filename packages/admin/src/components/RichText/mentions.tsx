@@ -1,4 +1,5 @@
 import { LucidMention } from "@lucidcms/richtext";
+import { render } from "@solidjs/web";
 import { PluginKey } from "@tiptap/pm/state";
 import {
 	exitSuggestion,
@@ -6,7 +7,6 @@ import {
 	type SuggestionProps,
 } from "@tiptap/suggestion";
 import { createSignal } from "solid-js";
-import { render } from "solid-js/web";
 import MentionMenu from "./parts/MentionMenu";
 import type { RichTextMentionOption } from "./types";
 

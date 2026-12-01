@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
@@ -44,14 +43,12 @@ const RenamePasskeyModal: Component<RenamePasskeyModalProps> = (props) => {
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (!open) return;
-				setName(props.passkey?.name ?? "");
-				updatePasskey.reset();
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			setName(props.passkey?.name ?? "");
+			updatePasskey.reset();
+		},
 	);
 
 	// ----------------------------------------
@@ -88,7 +85,7 @@ const RenamePasskeyModal: Component<RenamePasskeyModalProps> = (props) => {
 						label={T()("common.name")}
 						required={true}
 						autofocus={true}
-						maxLength={constants.passkeys.nameMaxLength}
+						maxlength={constants.passkeys.nameMaxLength}
 						errors={getBodyError("name", updatePasskey.errors)}
 					/>
 					<ErrorMessage

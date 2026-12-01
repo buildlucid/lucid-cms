@@ -2,12 +2,9 @@ import { useLocation, useNavigate, useParams } from "@solidjs/router";
 import classnames from "classnames";
 import {
 	type Component,
-	createComputed,
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
-	onCleanup,
 	Show,
 } from "solid-js";
 import AgentChatHeader from "@/components/AgentChatHeader/AgentChatHeader";
@@ -119,58 +116,56 @@ const AgentConversationPage: Component = () => {
 	// Effects
 	usePageTitle(() => conversation()?.title || T()("agent.chat.new"));
 
-	//* set before the first render, so the page never shows the chat open before it
-	createComputed(() => session.open(params.conversationId));
+	//* opened in the flush that first renders the page, before anything paints, so the page never shows the chat open before it
+	createEffect(
+		() => params.conversationId,
+		(conversationId) => {
+			session.open(conversationId);
+		},
+	);
 	//* a run's request message shares the run's id, so `?runId=` scrolls to where the run starts, loading older pages until it is found
 	createEffect(
-		on(
-			[
-				() => location.search,
-				() => params.conversationId,
-				() => chat.history.isSuccess,
-			],
-			([search, , ready]) => {
-				const runId = new URLSearchParams(search).get("runId");
-				if (!runId || !ready) return;
-				let cancelled = false;
-				onCleanup(() => {
-					cancelled = true;
+		() =>
+			[location.search, params.conversationId, chat.history.isSuccess] as const,
+		([search, , ready]) => {
+			const runId = new URLSearchParams(search).get("runId");
+			if (!runId || !ready) return;
+			let cancelled = false;
+			void (async () => {
+				while (
+					!cancelled &&
+					!chat.messages.some((message) => message.id === runId)
+				) {
+					if (!chat.history.hasNextPage) return;
+					const page = await chat.history.fetchNextPage();
+					if (page.isError) return;
+				}
+				requestAnimationFrame(() => {
+					if (!cancelled) scroll.scrollToMessage(runId);
 				});
-				void (async () => {
-					while (
-						!cancelled &&
-						!chat.messages.some((message) => message.id === runId)
-					) {
-						if (!chat.history.hasNextPage) return;
-						const page = await chat.history.fetchNextPage();
-						if (page.isError) return;
-					}
-					requestAnimationFrame(() => {
-						if (!cancelled) scroll.scrollToMessage(runId);
-					});
-				})();
-			},
-		),
+			})();
+			return () => {
+				cancelled = true;
+			};
+		},
 	);
 	createEffect(
-		on(
-			[() => params.conversationId, () => location.search],
-			() => {
-				view.setSelectedId(undefined);
-				setRunsOpen(false);
-				setRunRoutineOpen(false);
-				if (!new URLSearchParams(location.search).has("runId")) {
-					scroll.scrollToEnd();
-				}
-			},
-			{ defer: true },
-		),
+		() => [params.conversationId, location.search] as const,
+		([, search]) => {
+			view.setSelectedId(undefined);
+			setRunsOpen(false);
+			setRunRoutineOpen(false);
+			if (!new URLSearchParams(search).has("runId")) {
+				scroll.scrollToEnd();
+			}
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------
 	// Render
 	return (
-		<AgentTranscriptContext.Provider
+		<AgentTranscriptContext
 			value={{
 				selected: view.selectedId,
 				select: view.setSelectedId,
@@ -318,7 +313,7 @@ const AgentConversationPage: Component = () => {
 					}}
 				/>
 			</div>
-		</AgentTranscriptContext.Provider>
+		</AgentTranscriptContext>
 	);
 };
 

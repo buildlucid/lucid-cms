@@ -76,7 +76,7 @@ export const ProgressBar: Component<ProgressBarProps> = (props) => {
 				aria-valuemin="0"
 				aria-valuemax="100"
 				aria-valuetext={`${progress()}% progress`}
-				tabIndex={-1}
+				tabindex={-1}
 			>
 				<div
 					class={classnames("h-full duration-200 transition-all", {

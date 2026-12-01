@@ -1,19 +1,13 @@
 import type { RequestDocumentInput } from "@lucidcms/types";
 import { useNavigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import type {
 	Collection,
 	InternalCollectionDocument,
 	RequestDetails,
 	RequestType,
 } from "@types";
-import {
-	createEffect,
-	createMemo,
-	createSignal,
-	For,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import DocumentSelectDrawer from "@/components/DocumentSelectDrawer/DocumentSelectDrawer";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
@@ -45,8 +39,8 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 		collection: Collection | undefined;
 		onChange: (draft: TDraft) => void;
 		onRemove: () => void;
-	}) => JSXElement;
-}): JSXElement => {
+	}) => JSX.Element;
+}): JSX.Element => {
 	// ----------------------------------------
 	// State & Hooks
 	const navigate = useNavigate();
@@ -129,19 +123,22 @@ const RequestDocumentsModal = <TDraft extends RequestDocumentInput>(props: {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		setTitle("");
-		setDrafts([]);
-		setRecords(new Map());
-		//* adding to a request starts with the picker, as there's nothing else to fill in first
-		setPickerOpen(props.request !== undefined);
-		setSkipped(false);
-		setOverLimit(false);
-		setLeftOut(false);
-		create.reset();
-		add.reset();
-	});
+	createEffect(
+		() => (props.open ? props.request !== undefined : undefined),
+		(adding) => {
+			if (adding === undefined) return;
+			setTitle("");
+			setDrafts([]);
+			setRecords(new Map());
+			//* adding to a request starts with the picker, as there's nothing else to fill in first
+			setPickerOpen(adding);
+			setSkipped(false);
+			setOverLimit(false);
+			setLeftOut(false);
+			create.reset();
+			add.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

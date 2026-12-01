@@ -25,7 +25,7 @@ const UpdateOAuthConnectionModal: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State
-	const [name, setName] = createSignal(props.connection.name);
+	const [name, setName] = createSignal("");
 
 	// ----------------------------------------
 	// Mutations
@@ -52,12 +52,15 @@ const UpdateOAuthConnectionModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) {
-			setName(props.connection.name);
-			updateConnection.reset();
-		}
-	});
+	createEffect(
+		() => (props.state.open ? props.connection.name : undefined),
+		(name) => {
+			if (name !== undefined) {
+				setName(name);
+				updateConnection.reset();
+			}
+		},
+	);
 
 	// ----------------------------------------
 	// Functions
@@ -102,7 +105,7 @@ const UpdateOAuthConnectionModal: Component<{
 						onChange={setName}
 						label={T()("common.name")}
 						required={true}
-						maxLength={120}
+						maxlength={120}
 						autofocus={true}
 						errors={getBodyError("name", updateConnection.errors)}
 					/>

@@ -1,4 +1,4 @@
-import { batch, createMemo } from "solid-js";
+import { createMemo } from "solid-js";
 import { createFieldScope } from "@/extensions/editor/field-scope";
 import type { DocumentEditor, EditorBrick } from "@/extensions/editor/types";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
@@ -175,7 +175,7 @@ export const useDocumentEditor = (): DocumentEditor => {
 		batch: (write) => {
 			store.edits.beginBatch();
 			try {
-				batch(write);
+				write();
 			} finally {
 				store.edits.endBatch();
 			}

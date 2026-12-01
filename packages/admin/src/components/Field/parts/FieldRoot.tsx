@@ -1,18 +1,13 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	type JSXElement,
-	useContext,
-} from "solid-js";
+import { type Component, createMemo, createSignal, useContext } from "solid-js";
 import type { EditorField } from "@/extensions/editor/types";
 import { FieldContext, FieldMarkersContext } from "../FieldContext";
 
 export type FieldRootProps = {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 } & (
 	| {
 			/** Must match the control's id. */
@@ -75,7 +70,7 @@ export const FieldRoot: Component<FieldRootProps> = (props) => {
 			onFocusIn={() => setFocused(true)}
 			onFocusOut={() => setFocused(false)}
 		>
-			<FieldContext.Provider
+			<FieldContext
 				value={{
 					id,
 					required,
@@ -91,7 +86,7 @@ export const FieldRoot: Component<FieldRootProps> = (props) => {
 				}}
 			>
 				{props.children}
-			</FieldContext.Provider>
+			</FieldContext>
 		</div>
 	);
 };

@@ -1,15 +1,14 @@
 import classNames from "classnames";
 import { TbOutlinePlus } from "solid-icons/tb";
 import {
-	batch,
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
 	For,
-	Index,
-	on,
+	flush,
 	Show,
+	untrack,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import type {
@@ -353,10 +352,8 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			value: "",
 			...(target === "new" ? { newGroupId: newGroupId ?? draftId } : {}),
 		};
-		batch(() => {
-			setDrafts((current) => [...current, draft]);
-			insertIdentityAfter(afterId, `draft:${draftId}`);
-		});
+		setDrafts((current) => [...current, draft]);
+		insertIdentityAfter(afterId, `draft:${draftId}`);
 	};
 
 	const removeDraft = (draftId: number) => {
@@ -393,31 +390,29 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		nextGroups: OrFilterGroups,
 		identityMap: Map<string, string | null>,
 	) => {
-		batch(() => {
-			if (nextGroups.length <= 1) {
-				const survivor = nextGroups[0] ?? [];
-				//* keep OR shape if a hand-written URL duplicates keys
-				const keys = new Set(survivor.map((condition) => condition.key));
-				if (keys.size === survivor.length) {
-					survivor.forEach((condition, index) => {
-						identityMap.set(`or:0:${index}`, `top:${condition.key}`);
-					});
-					applyIdentityMap(identityMap);
-					props.queryState.setParams({
-						filters: {
-							...clearedTopFilters(),
-							...conditionsToFilters(survivor),
-						},
-						orFilterGroups: [],
-					});
-					return;
-				}
+		if (nextGroups.length <= 1) {
+			const survivor = nextGroups[0] ?? [];
+			//* keep OR shape if a hand-written URL duplicates keys
+			const keys = new Set(survivor.map((condition) => condition.key));
+			if (keys.size === survivor.length) {
+				survivor.forEach((condition, index) => {
+					identityMap.set(`or:0:${index}`, `top:${condition.key}`);
+				});
+				applyIdentityMap(identityMap);
+				props.queryState.setParams({
+					filters: {
+						...clearedTopFilters(),
+						...conditionsToFilters(survivor),
+					},
+					orFilterGroups: [],
+				});
+				return;
 			}
-			applyIdentityMap(identityMap);
-			props.queryState.setParams({
-				filters: clearedTopFilters(),
-				orFilterGroups: nextGroups,
-			});
+		}
+		applyIdentityMap(identityMap);
+		props.queryState.setParams({
+			filters: clearedTopFilters(),
+			orFilterGroups: nextGroups,
 		});
 	};
 
@@ -448,32 +443,31 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			});
 		});
 
-		batch(() => {
-			if (groupRemoved) {
-				setDrafts((current) => {
-					const removedGroupDraftId = current.find(
-						(draft) => draft.target === groupIndex,
-					)?.draftId;
-					return current.map((draft) => {
-						if (typeof draft.target !== "number") return draft;
-						//* drafts extending the removed group become one new group
-						if (draft.target === groupIndex) {
-							return {
-								...draft,
-								target: "new",
-								...(removedGroupDraftId !== undefined
-									? { newGroupId: removedGroupDraftId }
-									: {}),
-							};
-						}
-						if (draft.target > groupIndex)
-							return { ...draft, target: draft.target - 1 };
-						return draft;
-					});
+		if (groupRemoved) {
+			setDrafts((current) => {
+				const removedGroupDraftId = current.find(
+					(draft) => draft.target === groupIndex,
+				)?.draftId;
+				return current.map((draft) => {
+					if (typeof draft.target !== "number") return draft;
+					//* drafts extending the removed group become one new group
+					if (draft.target === groupIndex) {
+						return {
+							...draft,
+							target: "new",
+							...(removedGroupDraftId !== undefined
+								? { newGroupId: removedGroupDraftId }
+								: {}),
+						};
+					}
+					if (draft.target > groupIndex) {
+						return { ...draft, target: draft.target - 1 };
+					}
+					return draft;
 				});
-			}
-			applyGroups(nextGroups, identityMap);
-		});
+			});
+		}
+		applyGroups(nextGroups, identityMap);
 	};
 
 	const updateOrCondition = (
@@ -496,11 +490,9 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		draft: Omit<DraftRow, "draftId">,
 	) => {
 		const draftId = nextDraftId++;
-		batch(() => {
-			replaceIdentity(`or:${groupIndex}:${conditionIndex}`, `draft:${draftId}`);
-			setDrafts((current) => [...current, { ...draft, draftId }]);
-			removeOrCondition(groupIndex, conditionIndex);
-		});
+		replaceIdentity(`or:${groupIndex}:${conditionIndex}`, `draft:${draftId}`);
+		setDrafts((current) => [...current, { ...draft, draftId }]);
+		removeOrCondition(groupIndex, conditionIndex);
 	};
 
 	/** Promotes top-level filters into OR groups when the first new group commits. */
@@ -531,33 +523,31 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		const newGroupIndex = group0.length > 0 ? 1 : 0;
 		identityMap.set(`draft:${committedDraft.draftId}`, `or:${newGroupIndex}:0`);
 
-		batch(() => {
-			applyIdentityMap(identityMap);
-			setDrafts((current) => [
-				...retargetNewDraftGroup(
-					current.filter((draft) => draft.draftId !== committedDraft.draftId),
-					committedDraft,
-					newGroupIndex,
-				),
-				...demotedDrafts,
-			]);
-			if (group0.length > 0) {
-				props.queryState.setParams({
-					filters: clearedTopFilters(),
-					orFilterGroups: [group0, [newCondition]],
-				});
-			} else {
-				//* nothing to promote - a single group commits as top-level params
-				props.queryState.setParams({
-					filters: {
-						...clearedTopFilters(),
-						...conditionsToFilters([newCondition]),
-					},
-					orFilterGroups: [],
-				});
-				replaceIdentity("or:0:0", `top:${newCondition.key}`);
-			}
-		});
+		applyIdentityMap(identityMap);
+		setDrafts((current) => [
+			...retargetNewDraftGroup(
+				current.filter((draft) => draft.draftId !== committedDraft.draftId),
+				committedDraft,
+				newGroupIndex,
+			),
+			...demotedDrafts,
+		]);
+		if (group0.length > 0) {
+			props.queryState.setParams({
+				filters: clearedTopFilters(),
+				orFilterGroups: [group0, [newCondition]],
+			});
+		} else {
+			//* nothing to promote - a single group commits as top-level params
+			props.queryState.setParams({
+				filters: {
+					...clearedTopFilters(),
+					...conditionsToFilters([newCondition]),
+				},
+				orFilterGroups: [],
+			});
+			replaceIdentity("or:0:0", `top:${newCondition.key}`);
+		}
 	};
 
 	const handleFieldChange = (row: RowModel, nextKey: string) => {
@@ -566,6 +556,8 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		if (row.ref.source === "draft") {
 			updateDraft(row.ref.draftId, { key: nextKey, operator, value: "" });
 			if (defaultValue !== undefined) {
+				//* the commit reads the draft's new key
+				flush();
 				commitDraftValue(row.ref.draftId, defaultValue);
 			}
 			return;
@@ -573,15 +565,13 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		if (row.ref.source === "top") {
 			const oldKey = row.ref.key;
 			//* keep the new empty row visible with an explicit operator
-			batch(() => {
-				props.queryState.setParams({
-					filters: {
-						[oldKey]: { value: undefined, operator: undefined },
-						[nextKey]: { value: defaultValue, operator },
-					},
-				});
-				replaceIdentity(`top:${oldKey}`, `top:${nextKey}`);
+			props.queryState.setParams({
+				filters: {
+					[oldKey]: { value: undefined, operator: undefined },
+					[nextKey]: { value: defaultValue, operator },
+				},
 			});
+			replaceIdentity(`top:${oldKey}`, `top:${nextKey}`);
 			return;
 		}
 		demoteOrRowToDraft(row.ref.groupIndex, row.ref.conditionIndex, {
@@ -629,54 +619,48 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 					identityMap.set(`top:${existing.key}`, `or:0:${index}`);
 				});
 				identityMap.set(`draft:${draftId}`, `or:0:${group.length - 1}`);
-				batch(() => {
-					applyIdentityMap(identityMap);
-					setDrafts((current) =>
-						current.filter((draft) => draft.draftId !== draftId),
-					);
-					props.queryState.setParams({
-						filters: clearedTopFilters(),
-						orFilterGroups: [group],
-					});
+				applyIdentityMap(identityMap);
+				setDrafts((current) =>
+					current.filter((draft) => draft.draftId !== draftId),
+				);
+				props.queryState.setParams({
+					filters: clearedTopFilters(),
+					orFilterGroups: [group],
 				});
 				return;
 			}
 			//* base group condition (or first row entirely) - top-level param
-			batch(() => {
-				props.queryState.setFilter(condition.key, {
-					value: condition.value,
-					operator: condition.operator,
-				});
-				replaceIdentity(`draft:${draftId}`, `top:${condition.key}`);
-				removeDraft(draftId);
+			props.queryState.setFilter(condition.key, {
+				value: condition.value,
+				operator: condition.operator,
 			});
+			replaceIdentity(`draft:${draftId}`, `top:${condition.key}`);
+			removeDraft(draftId);
 			return;
 		}
 
 		const groups = orGroups();
-		batch(() => {
-			if (draft.target === "new" || draft.target >= groups.length) {
-				props.queryState.setOrFilterGroups([...groups, [condition]]);
-				replaceIdentity(`draft:${draftId}`, `or:${groups.length}:0`);
-				setDrafts((current) =>
-					retargetNewDraftGroup(
-						current.filter((draft) => draft.draftId !== draftId),
-						draft,
-						groups.length,
-					),
-				);
-			} else {
-				const group = groups[draft.target];
-				if (!group) return;
-				group.push(condition);
-				props.queryState.setOrFilterGroups(groups);
-				replaceIdentity(
-					`draft:${draftId}`,
-					`or:${draft.target}:${group.length - 1}`,
-				);
-				removeDraft(draftId);
-			}
-		});
+		if (draft.target === "new" || draft.target >= groups.length) {
+			props.queryState.setOrFilterGroups([...groups, [condition]]);
+			replaceIdentity(`draft:${draftId}`, `or:${groups.length}:0`);
+			setDrafts((current) =>
+				retargetNewDraftGroup(
+					current.filter((draft) => draft.draftId !== draftId),
+					draft,
+					groups.length,
+				),
+			);
+		} else {
+			const group = groups[draft.target];
+			if (!group) return;
+			group.push(condition);
+			props.queryState.setOrFilterGroups(groups);
+			replaceIdentity(
+				`draft:${draftId}`,
+				`or:${draft.target}:${group.length - 1}`,
+			);
+			removeDraft(draftId);
+		}
 	};
 
 	const handleValueCommit = (row: RowModel, value: FilterValue) => {
@@ -705,17 +689,15 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 
 	const handleRemove = (row: RowModel) => {
 		const isLastRow = rows().length === 1;
-		batch(() => {
-			if (row.ref.source === "draft") {
-				removeDraft(row.ref.draftId);
-				removeIdentity(identity(row.ref));
-			} else if (row.ref.source === "top") {
-				props.queryState.clearFilter(row.ref.key);
-				removeIdentity(identity(row.ref));
-			} else {
-				removeOrCondition(row.ref.groupIndex, row.ref.conditionIndex);
-			}
-		});
+		if (row.ref.source === "draft") {
+			removeDraft(row.ref.draftId);
+			removeIdentity(identity(row.ref));
+		} else if (row.ref.source === "top") {
+			props.queryState.clearFilter(row.ref.key);
+			removeIdentity(identity(row.ref));
+		} else {
+			removeOrCondition(row.ref.groupIndex, row.ref.conditionIndex);
+		}
 		if (isLastRow) props.onOpenChange(false);
 	};
 	const isPresetActive = (preset: FilterPreset) => {
@@ -727,9 +709,11 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 		});
 	};
 	const applyPreset = (preset: FilterPreset) => {
+		//* read before the drafts clear, so it matches what the button shows
+		const active = isPresetActive(preset);
 		setDrafts([]);
 		setRowOrder([]);
-		if (!isPresetActive(preset)) {
+		if (!active) {
 			props.queryState.replaceFilters(preset.filters);
 			return;
 		}
@@ -764,64 +748,68 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 	// ----------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => !props.queryState.filtersAreDefault() && hasOwnedCommittedFilters(),
-			(active, wasActive) => {
-				if (!active && wasActive && rows().length === 0) {
-					props.onOpenChange(false);
-				}
-			},
-		),
+		() => !props.queryState.filtersAreDefault() && hasOwnedCommittedFilters(),
+		(active, wasActive) => {
+			if (!active && wasActive && untrack(rows).length === 0) {
+				untrack(() => props.onOpenChange(false));
+			}
+		},
 	);
 	createEffect(
-		on(
-			() => props.open,
-			(open) => {
-				//* opening an empty section seeds the first draft row
-				if (open && rows().length === 0) addDraft(0);
-				if (!open) setDrafts([]);
-			},
-		),
+		() => props.open,
+		(open) => {
+			//* opening an empty section seeds the first draft row
+			if (open && untrack(rows).length === 0) addDraft(0);
+			if (!open) setDrafts([]);
+		},
 	);
 	//* canonicalise URL-only shapes the section does not commit itself
-	createEffect(() => {
-		if (!props.queryState.ready()) return;
-		const groups = props.queryState.orFilterGroups();
-		if (groups.length === 0) return;
-		const top = topConditions();
+	createEffect(
+		(): OrFilterGroups | undefined => {
+			if (!props.queryState.ready()) return undefined;
+			const groups = props.queryState.orFilterGroups();
+			if (groups.length === 0) return undefined;
+			const top = topConditions();
 
-		if (top.length > 0) {
-			const nonEmptyTop = top.filter(
-				(condition) => !isFilterValueEmpty(condition.value),
-			);
-			const distributed = groups.map((group) => {
-				const groupKeys = new Set(group.map((condition) => condition.key));
-				return [
-					...nonEmptyTop.filter((condition) => !groupKeys.has(condition.key)),
-					...group,
-				];
-			});
-			applyGroups(distributed, new Map());
-			return;
-		}
-		if (groups.length === 1) {
-			applyGroups(
-				groups.map((group) => group.map((condition) => ({ ...condition }))),
-				new Map(),
-			);
-		}
-	});
+			if (top.length > 0) {
+				const nonEmptyTop = top.filter(
+					(condition) => !isFilterValueEmpty(condition.value),
+				);
+				return groups.map((group) => {
+					const groupKeys = new Set(group.map((condition) => condition.key));
+					return [
+						...nonEmptyTop.filter((condition) => !groupKeys.has(condition.key)),
+						...group,
+					];
+				});
+			}
+			if (groups.length === 1) {
+				return groups.map((group) =>
+					group.map((condition) => ({ ...condition })),
+				);
+			}
+			return undefined;
+		},
+		(groups) => {
+			if (groups) applyGroups(groups, new Map());
+		},
+	);
 	//* keeps the order list in sync - drops stale identities, appends rows that
 	//* appeared from URL hydration or navigation
-	createEffect(() => {
-		const ids = rows().map((row) => identity(row.ref));
-		const current = rowOrder();
-		const idSet = new Set(ids);
-		const kept = current.filter((id) => idSet.has(id));
-		const keptSet = new Set(kept);
-		const next = [...kept, ...ids.filter((id) => !keptSet.has(id))];
-		if (next.join(" ") !== current.join(" ")) setRowOrder(next);
-	});
+	createEffect(
+		() => {
+			const ids = rows().map((row) => identity(row.ref));
+			const current = rowOrder();
+			const idSet = new Set(ids);
+			const kept = current.filter((id) => idSet.has(id));
+			const keptSet = new Set(kept);
+			const next = [...kept, ...ids.filter((id) => !keptSet.has(id))];
+			return next.join(" ") !== current.join(" ") ? next : undefined;
+		},
+		(next) => {
+			if (next) setRowOrder(next);
+		},
+	);
 
 	// ----------------------------------
 	// Render
@@ -853,7 +841,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 											variant="outline"
 											size="sm"
 											type="button"
-											aria-pressed={active()}
+											aria-pressed={active() ? "true" : "false"}
 											class={
 												active()
 													? "shrink-0 gap-1.5 border-secondary! bg-secondary! text-secondary-foreground!"
@@ -883,7 +871,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 					})}
 				</h3>
 				<div class="w-full flex flex-col gap-2.5">
-					<Index each={rows()}>
+					<For keyed={false} each={rows()}>
 						{(row, index) => (
 							<>
 								<Show when={index > 0}>
@@ -914,7 +902,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 								/>
 							</>
 						)}
-					</Index>
+					</For>
 				</div>
 				<div class="w-full flex items-center gap-3 mt-4">
 					<Button

@@ -1,6 +1,5 @@
 import type { InternalDocumentField } from "@types";
-import { createMemo, createRoot } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createMemo, createRoot, createStore, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import type { CollectionFieldConfig } from "@/types/collection-config";
 import { createFieldState, readDocumentRoute } from "./field-state";
@@ -80,13 +79,13 @@ describe("listed field state", () => {
 });
 
 describe("extension document route", () => {
-	it("tracks unsaved localized routes inside structural fields", () =>
-		createRoot((dispose) => {
-			const [state, set] = createStore({
-				fields: structuredClone(fields),
-				locale: "en",
-			});
-			const route = createMemo(() =>
+	it("tracks unsaved localized routes inside structural fields", () => {
+		const [state, set] = createStore({
+			fields: structuredClone(fields),
+			locale: "en",
+		});
+		const { route, dispose } = createRoot((dispose) => ({
+			route: createMemo(() =>
 				readDocumentRoute({
 					field: "title",
 					configs,
@@ -94,20 +93,34 @@ describe("extension document route", () => {
 					contentLocale: state.locale,
 					localized: true,
 				}),
-			);
-			expect(route()).toEqual({
-				field: "title",
-				path: "English",
-				localized: true,
-			});
-			set("fields", 0, "translations", "en", "/unsaved-route");
-			expect(route()?.path).toBe("/unsaved-route");
-			set("locale", "fr");
-			expect(route()?.path).toBe("Français");
-			set("locale", "de");
-			expect(route()?.path).toBeUndefined();
-			dispose();
+			),
+			dispose,
 		}));
+		expect(route()).toEqual({
+			field: "title",
+			path: "English",
+			localized: true,
+		});
+		set((draft) => {
+			draft.fields[0].translations = {
+				...draft.fields[0].translations,
+				en: "/unsaved-route",
+			};
+		});
+		flush();
+		expect(route()?.path).toBe("/unsaved-route");
+		set((draft) => {
+			draft.locale = "fr";
+		});
+		flush();
+		expect(route()?.path).toBe("Français");
+		set((draft) => {
+			draft.locale = "de";
+		});
+		flush();
+		expect(route()?.path).toBeUndefined();
+		dispose();
+	});
 
 	it("reads shared routes and leaves unconfigured routes absent", () => {
 		const options = { configs, fields, contentLocale: "fr", localized: false };

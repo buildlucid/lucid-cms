@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 
 /** A notice shown in place of the chat box, such as why the chat can't take messages. */
 const AgentComposerNotice: Component<{
@@ -8,7 +9,7 @@ const AgentComposerNotice: Component<{
 	title?: string;
 	message: string;
 	/** Shown beneath the message, such as a link to fix it. */
-	action?: JSXElement;
+	action?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Render

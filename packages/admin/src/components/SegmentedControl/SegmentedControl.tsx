@@ -1,12 +1,13 @@
 import { SegmentedControl as KobSegmentedControl } from "@kobalte/core/segmented-control";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { For, type JSXElement, Show } from "solid-js";
+import { For, Show } from "solid-js";
 
 export type SegmentedControlOption<T extends string> = {
 	value: T;
 	/** Names the segment for screen readers and its tooltip, as segments only show their icon. */
 	label: string;
-	icon: JSXElement;
+	icon: JSX.Element;
 	/** Keeps the segment in place but unselectable, with its label saying why. */
 	disabled?: boolean;
 };

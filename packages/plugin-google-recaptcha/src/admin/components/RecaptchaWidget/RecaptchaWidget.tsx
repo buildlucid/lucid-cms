@@ -1,6 +1,6 @@
 import type { CaptchaWidgetProps } from "@lucidcms/admin/types";
 import { createCaptchaTokenState, loadScript } from "@lucidcms/admin/utils";
-import { type Component, onCleanup, onMount } from "solid-js";
+import { type Component, onSettled } from "solid-js";
 import { SCRIPT_URL } from "../../../constants.js";
 import type { RecaptchaClientOptions } from "../../../types.js";
 
@@ -108,15 +108,17 @@ const RecaptchaWidget: Component<
 
 	// ----------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		mount().catch(fail);
-	});
-	onCleanup(() => {
-		disposed = true;
-		tokens.reset();
-		setBadgeVisible(false);
-		//* Google asks for checkbox widgets to be reset before removal
-		if (widgetId !== undefined) window.grecaptcha?.enterprise?.reset(widgetId);
+		return () => {
+			disposed = true;
+			tokens.reset();
+			setBadgeVisible(false);
+			//* Google asks for checkbox widgets to be reset before removal
+			if (widgetId !== undefined) {
+				window.grecaptcha?.enterprise?.reset(widgetId);
+			}
+		};
 	});
 
 	// ----------------------------------

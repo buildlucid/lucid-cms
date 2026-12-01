@@ -4,7 +4,6 @@ import {
 	createMemo,
 	createSignal,
 	Match,
-	on,
 	Switch,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -71,18 +70,16 @@ const TwoFactorSetupModal: Component<TwoFactorSetupModalProps> = (props) => {
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (!open) return;
-				start.reset();
-				confirm.reset();
-				setCode("");
-				setRecoveryCodes([]);
-				setStep(props.replacing ? "proof" : "scan");
-				if (!props.replacing) start.action.mutate({});
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			start.reset();
+			confirm.reset();
+			setCode("");
+			setRecoveryCodes([]);
+			setStep(props.replacing ? "proof" : "scan");
+			if (!props.replacing) start.action.mutate({});
+		},
 	);
 
 	// ----------------------------------------

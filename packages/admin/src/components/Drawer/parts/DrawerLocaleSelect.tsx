@@ -1,7 +1,7 @@
 import classNames from "classnames";
-import { type Component, createMemo, Show } from "solid-js";
+import { type Component, createMemo, Show, useContext } from "solid-js";
 import ContentLocaleSelect from "@/components/ContentLocaleSelect/ContentLocaleSelect";
-import { useDrawerContext } from "../DrawerContext";
+import { DrawerContext } from "../DrawerContext";
 
 export interface DrawerLocaleSelectProps {
 	/** Shows the invalid style, such as when another locale has errors. */
@@ -17,7 +17,7 @@ export const DrawerLocaleSelect: Component<DrawerLocaleSelectProps> = (
 ) => {
 	// ------------------------------
 	// State & Hooks
-	const { locale, setLocale, locales } = useDrawerContext();
+	const { locale, setLocale, locales } = useContext(DrawerContext);
 
 	// ------------------------------
 	// Memos

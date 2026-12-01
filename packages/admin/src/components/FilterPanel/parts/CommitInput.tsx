@@ -25,10 +25,12 @@ export const CommitInput: Component<{
 	let hiddenColorInputRef: HTMLInputElement | undefined;
 
 	//* committed value changed externally (back/forward navigation, reset)
-	createEffect(() => {
-		const committed = props.value;
-		if (!focused) setLocal(committed);
-	});
+	createEffect(
+		() => props.value,
+		(committed) => {
+			if (!focused) setLocal(committed);
+		},
+	);
 
 	const commit = () => {
 		if (local() === props.value) return;
@@ -85,7 +87,7 @@ export const CommitInput: Component<{
 						}
 					}}
 					role="button"
-					tabIndex={0}
+					tabindex={0}
 					title={T()("fields.color.picker.open")}
 					aria-label={T()("fields.color.picker.open")}
 				/>
@@ -98,7 +100,7 @@ export const CommitInput: Component<{
 					value={local()}
 					onInput={(e) => handleChange(e.currentTarget.value)}
 					disabled={props.disabled}
-					tabIndex={-1}
+					tabindex={-1}
 					aria-hidden="true"
 				/>
 				<input

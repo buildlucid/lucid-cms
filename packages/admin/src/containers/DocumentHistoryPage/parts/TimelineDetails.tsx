@@ -1,4 +1,5 @@
-import { Collapsible } from "@kobalte/core";
+import { Collapsible } from "@kobalte/core/collapsible";
+import type { JSX } from "@solidjs/web";
 import type {
 	AgentRef,
 	Collection,
@@ -22,11 +23,10 @@ import {
 	type Accessor,
 	type Component,
 	createMemo,
-	type JSXElement,
 	lazy,
 	Match,
 	Show,
-	Suspense,
+	Loading,
 	Switch,
 } from "solid-js";
 import ActorDisplay from "@/components/ActorDisplay/ActorDisplay";
@@ -359,13 +359,13 @@ const TimelineDetails: Component<{
 					</Match>
 					<Match when={selectedDocument()}>
 						{(document) => (
-							<Suspense
+							<Loading
 								fallback={<span class="block h-56 rounded-md skeleton" />}
 							>
 								<JSONPreview
 									json={document() as unknown as Record<string, unknown>}
 								/>
-							</Suspense>
+							</Loading>
 						)}
 					</Match>
 				</Switch>
@@ -376,9 +376,9 @@ const TimelineDetails: Component<{
 
 const InspectorSection: Component<{
 	title: string;
-	icon: JSXElement;
+	icon: JSX.Element;
 	preferenceKey: SectionPreferenceKey;
-	children: JSXElement;
+	children: JSX.Element;
 	meta?: number;
 }> = (props) => {
 	// ----------------------------------
@@ -393,7 +393,7 @@ const InspectorSection: Component<{
 	// ----------------------------------
 	// Render
 	return (
-		<Collapsible.Root open={open()} onOpenChange={setOpen}>
+		<Collapsible open={open()} onOpenChange={setOpen}>
 			<section class="rounded-md border border-border bg-card p-4">
 				<Collapsible.Trigger class="group flex w-full items-center justify-between gap-3 rounded-md text-left focus-ring">
 					<div class="flex min-w-0 items-center gap-2 text-title">
@@ -421,7 +421,7 @@ const InspectorSection: Component<{
 					<div class="pt-3">{props.children}</div>
 				</Collapsible.Content>
 			</section>
-		</Collapsible.Root>
+		</Collapsible>
 	);
 };
 
@@ -437,7 +437,7 @@ const Metric: Component<{
 
 const DetailRow: Component<{
 	label: string;
-	value: JSXElement;
+	value: JSX.Element;
 	show?: boolean;
 	stacked?: boolean;
 }> = (props) => (

@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Modal from "@/components/Modal/Modal";
@@ -49,7 +48,8 @@ const FocalPointEditorModal: Component<{
 
 	// ------------------------------
 	// Refs
-	let stageRef: HTMLDivElement | undefined;
+	//* Track the stage ref because the portal mounts after effects first run.
+	const [stage, setStage] = createSignal<HTMLDivElement>();
 	let imageRef: HTMLImageElement | undefined;
 	let focalSurfaceRef: HTMLDivElement | undefined;
 
@@ -84,9 +84,10 @@ const FocalPointEditorModal: Component<{
 	}
 
 	function updateFocalSurfaceSize() {
-		if (!stageRef) return;
+		const stageElement = stage();
+		if (!stageElement) return;
 
-		const stageRect = stageRef.getBoundingClientRect();
+		const stageRect = stageElement.getBoundingClientRect();
 		const ratio = getImageRatio();
 
 		if (
@@ -143,25 +144,30 @@ const FocalPointEditorModal: Component<{
 
 	// ------------------------------
 	// Effects
-	createEffect(() => {
-		if (props.state.open) {
-			setDraft(props.value ?? CENTER_FOCAL_POINT);
+	createEffect(
+		() => (props.state.open ? (props.value ?? CENTER_FOCAL_POINT) : undefined),
+		(value) => {
+			if (!value) return;
+			setDraft(value);
 			requestAnimationFrame(updateFocalSurfaceSize);
-		}
-	});
+		},
+	);
 
-	createEffect(() => {
-		if (!props.state.open || !stageRef) return;
+	createEffect(
+		() => (props.state.open ? stage() : undefined),
+		(stageElement) => {
+			if (!stageElement) return;
 
-		const observer = new ResizeObserver(updateFocalSurfaceSize);
-		observer.observe(stageRef);
-		window.addEventListener("resize", updateFocalSurfaceSize);
+			const observer = new ResizeObserver(updateFocalSurfaceSize);
+			observer.observe(stageElement);
+			window.addEventListener("resize", updateFocalSurfaceSize);
 
-		onCleanup(() => {
-			observer.disconnect();
-			window.removeEventListener("resize", updateFocalSurfaceSize);
-		});
-	});
+			return () => {
+				observer.disconnect();
+				window.removeEventListener("resize", updateFocalSurfaceSize);
+			};
+		},
+	);
 
 	// ------------------------------
 	// Render
@@ -175,7 +181,7 @@ const FocalPointEditorModal: Component<{
 			</Modal.Header>
 			<Modal.Body>
 				<div
-					ref={stageRef}
+					ref={setStage}
 					class="relative flex h-[52vh] max-h-130 min-h-70 w-full items-center justify-center overflow-hidden rounded-md border border-border rectangle-background touch-none"
 				>
 					<div
@@ -192,7 +198,7 @@ const FocalPointEditorModal: Component<{
 							src={props.src}
 							alt={props.alt}
 							class="absolute inset-0 z-10 block h-full w-full select-none"
-							draggable={false}
+							draggable="false"
 							onLoad={updateFocalSurfaceSize}
 						/>
 						<div

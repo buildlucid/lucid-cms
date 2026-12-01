@@ -1,10 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import classnames from "classnames";
 import { TbOutlineX } from "solid-icons/tb";
 import {
 	createEffect,
 	createUniqueId,
-	type JSX,
-	on,
 	type ParentComponent,
 	Show,
 } from "solid-js";
@@ -27,31 +26,32 @@ const AgentSidebarCard: ParentComponent<{
 	let card: HTMLElement | undefined;
 
 	// ----------------------------------------
+	// Functions
+	//* Wait for the slide-in so scrolling stays within the sidebar.
+	const revealCard = async () => {
+		await new Promise(requestAnimationFrame);
+		if (!card) return;
+
+		await Promise.allSettled(
+			card.getAnimations().map((animation) => animation.finished),
+		);
+
+		card.scrollIntoView({
+			block: "nearest",
+			behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+				? "auto"
+				: "smooth",
+		});
+	};
+
+	// ----------------------------------------
 	// Effects
-	//* the details card can push this below the fold of the sidebar. Scrolling waits for the
-	//* slide-in, otherwise the off-screen start position scrolls the whole sidebar sideways
+	//* The details card can push this out of view.
 	createEffect(
-		on(
-			() => props.reveal,
-			async (reveal) => {
-				if (reveal === undefined) return;
-
-				await new Promise(requestAnimationFrame);
-				if (!card) return;
-
-				await Promise.allSettled(
-					card.getAnimations().map((animation) => animation.finished),
-				);
-
-				card.scrollIntoView({
-					block: "nearest",
-					behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-						.matches
-						? "auto"
-						: "smooth",
-				});
-			},
-		),
+		() => props.reveal,
+		(reveal) => {
+			if (reveal !== undefined) void revealCard();
+		},
 	);
 
 	// ----------------------------------------

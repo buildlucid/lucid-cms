@@ -1,6 +1,5 @@
 import type { FieldError, InternalDocumentField } from "@types";
-import type { Accessor } from "solid-js";
-import { unwrap } from "solid-js/store";
+import { type Accessor, snapshot } from "solid-js";
 import type { createBrickStore } from "@/store/brickStore/brickStore";
 import type {
 	CollectionDataFieldConfig,
@@ -261,7 +260,7 @@ const createEditorField = (
 				key: config.key,
 				ref: level.groupRef,
 				repeaterKey: level.repeaterKey,
-				value: structuredClone(unwrap(next)),
+				value: structuredClone(snapshot(next)),
 				contentLocale: environment.contentLocale(),
 			});
 		},

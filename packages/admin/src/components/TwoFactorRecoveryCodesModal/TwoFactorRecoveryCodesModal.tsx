@@ -1,4 +1,4 @@
-import { type Component, createEffect, createSignal, on, Show } from "solid-js";
+import { type Component, createEffect, createSignal, Show } from "solid-js";
 import ConfirmActionButton from "@/components/ConfirmActionButton/ConfirmActionButton";
 import Modal from "@/components/Modal/Modal";
 import RecoveryCodesList from "@/components/RecoveryCodesList/RecoveryCodesList";
@@ -30,14 +30,12 @@ const TwoFactorRecoveryCodesModal: Component<
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (!open) return;
-				regenerate.reset();
-				setRecoveryCodes(undefined);
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			regenerate.reset();
+			setRecoveryCodes(undefined);
+		},
 	);
 
 	// ----------------------------------------

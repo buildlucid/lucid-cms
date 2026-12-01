@@ -1,16 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import type {
 	Collection,
 	RequestBlocker,
 	RequestDetails,
 	RequestDocument,
 } from "@types";
-import {
-	type Component,
-	createMemo,
-	For,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import Checkbox from "@/components/Checkbox/Checkbox";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
@@ -108,7 +103,7 @@ export const RequestChecks: Component<{
 		props.document.source === "latest"
 			? `${getRequestRoute({ requestId: props.request.id, content: props.document })}?compare=${encodeURIComponent(target)}`
 			: undefined;
-	const fixFor = (blocker: RequestBlocker): JSXElement => {
+	const fixFor = (blocker: RequestBlocker): JSX.Element => {
 		const required = blocker.required;
 		if (
 			blocker.code === "prerequisite" &&

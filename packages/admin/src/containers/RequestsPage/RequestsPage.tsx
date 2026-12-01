@@ -8,7 +8,7 @@ import {
 	TbOutlineUser,
 	TbOutlineUsers,
 } from "solid-icons/tb";
-import { type Component, createMemo, createSignal, Index } from "solid-js";
+import { type Component, createMemo, createSignal, For } from "solid-js";
 import CreateMenu from "@/components/CreateMenu/CreateMenu";
 import EmptyState from "@/components/EmptyState/EmptyState";
 import {
@@ -371,7 +371,7 @@ const RequestsPage: Component = () => {
 						loading={requests.isLoading}
 						stale={requests.isPlaceholderData}
 					>
-						<Index each={requests.data?.data ?? []}>
+						<For keyed={false} each={requests.data?.data ?? []}>
 							{(request, index) => (
 								<RequestTableRow
 									index={index}
@@ -379,7 +379,7 @@ const RequestsPage: Component = () => {
 									collections={collections.data?.data ?? []}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

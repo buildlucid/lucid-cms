@@ -130,7 +130,7 @@ const useMediaAltGeneration = () => {
 
 			const preparedImage = await prepareAiImage(source);
 			const media = target.media();
-			const response = await generateAlt.action.mutateAsync({
+			const response = await generateAlt.action.mutate({
 				shouldToast: () => false,
 				body: {
 					sessionId: crypto.randomUUID(),

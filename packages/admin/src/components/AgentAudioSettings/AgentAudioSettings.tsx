@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import type { AgentWidgetProps } from "@/components/AgentWidget/types";
@@ -57,29 +56,32 @@ const AgentAudioSettings: Component<
 
 	// ----------------------------------------
 	// Effects
-	createEffect(on(data, (value) => value && setSettings(value)));
-	createEffect(() => {
-		const interaction = props.interaction;
-		if (interaction?.status !== "active") return;
-
-		const current = settings();
-		const script = current?.script.trim();
-		const title = current?.title.trim();
-		interaction.setResponse(
-			current && script && title
-				? {
-						script,
-						title,
-						instruction:
-							model()?.instructions === false
-								? null
-								: current.instruction?.trim() || null,
-						model: model()?.id ?? current.model,
-						voice: voice() ?? current.voice,
-					}
-				: undefined,
-		);
+	createEffect(data, (value) => {
+		if (value) setSettings(value);
 	});
+	createEffect(
+		() => [props.interaction, settings(), model(), voice()] as const,
+		([interaction, current, model, voice]) => {
+			if (interaction?.status !== "active") return;
+
+			const script = current?.script.trim();
+			const title = current?.title.trim();
+			interaction.setResponse(
+				current && script && title
+					? {
+							script,
+							title,
+							instruction:
+								model?.instructions === false
+									? null
+									: current.instruction?.trim() || null,
+							model: model?.id ?? current.model,
+							voice: voice ?? current.voice,
+						}
+					: undefined,
+			);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

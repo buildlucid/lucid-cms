@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/solid-query";
 import type { Locale, ResponseBody } from "@types";
 import { type Accessor, createEffect, createMemo } from "solid-js";
+import { useQuery } from "@/hooks/useQuery/useQuery";
 import { queryKeys } from "@/services/query-keys";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import type { QueryHook } from "@/types/utils";
@@ -32,12 +32,16 @@ const useGetAll = (params: QueryHook<QueryParams>) => {
 	}));
 
 	// Effects
-	createEffect(() => {
-		if (query.isSuccess) {
-			contentLocaleStore.get.syncContentLocale(query.data?.data);
-			contentLocaleStore.set("locales", query.data?.data || []);
-		}
-	});
+	createEffect(
+		() => (query.isSuccess ? query.data.data : undefined),
+		(locales) => {
+			if (!locales) return;
+			contentLocaleStore.get.syncContentLocale(locales);
+			contentLocaleStore.set((state) => {
+				state.locales = locales;
+			});
+		},
+	);
 
 	return query;
 };

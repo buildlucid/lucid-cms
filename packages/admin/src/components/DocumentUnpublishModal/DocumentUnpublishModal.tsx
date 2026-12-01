@@ -70,15 +70,18 @@ const DocumentUnpublishModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		untrack(() => {
-			setMode(modes()[0]?.value ?? "now");
-			setTitle("");
-			unpublish.reset();
-			request.reset();
-		});
-	});
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (!open) return;
+			untrack(() => {
+				setMode(modes()[0]?.value ?? "now");
+				setTitle("");
+				unpublish.reset();
+				request.reset();
+			});
+		},
+	);
 
 	// ----------------------------------------
 	// Functions

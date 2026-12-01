@@ -9,7 +9,6 @@ import {
 	createMemo,
 	createRenderEffect,
 	createSignal,
-	on,
 	onCleanup,
 	Show,
 } from "solid-js";
@@ -205,7 +204,7 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 					shape="square"
 					tooltip={T()("preview.edit.label")}
 					aria-label={T()("preview.edit.label")}
-					aria-pressed={context.editMode()}
+					aria-pressed={context.editMode() ? "true" : "false"}
 					class="aria-pressed:text-primary aria-pressed:hover:text-primary-hover"
 					onClick={() => context.setEditMode(!context.editMode())}
 				>
@@ -256,35 +255,36 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => bridge.setEditing(editing()));
-	createEffect(() => {
-		if (!pageSettling()) runWaitingReads();
+	createEffect(editing, (value) => {
+		bridge.setEditing(value);
+	});
+	createEffect(pageSettling, (settling) => {
+		if (!settling) runWaitingReads();
 	});
 	//* the page shows the brick or item as being moved, then points it out where it was dropped
 	createEffect(
-		on(
-			structure.dragged,
-			(drag, previous) => {
-				bridge.setDragged(drag);
-				if (!drag && previous) bridge.highlight(previous.target);
-			},
-			{ defer: true },
-		),
+		structure.dragged,
+		(drag, previous) => {
+			bridge.setDragged(drag);
+			if (!drag && previous) bridge.highlight(previous.target);
+		},
+		{ defer: true },
 	);
 	createEffect(
-		on(
-			focus.builderTarget,
-			(target) => {
-				if (target) bridge.highlight(target);
-			},
-			{ defer: true },
-		),
+		focus.builderTarget,
+		(target) => {
+			if (target) bridge.highlight(target);
+		},
+		{ defer: true },
 	);
 
 	//* an illustration isn't a page of the site, so there is nothing to refresh, open or stop editing on
-	createRenderEffect(() => {
-		if (!document.illustration()) context.addToolbarItems(pageItems);
-	});
+	createRenderEffect(
+		() => !document.illustration(),
+		(isPage) => {
+			if (isPage) return context.addToolbarItems(pageItems);
+		},
+	);
 
 	// ----------------------------------------
 	// Lifecycle

@@ -1,5 +1,5 @@
 import type { Collection } from "@types";
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PreviewTarget } from "@/preview/protocol";
 import brickStore from "@/store/brickStore/brickStore";
@@ -48,31 +48,34 @@ const value = (key: string) =>
 	brickStore.get.bricks[0]?.fields.find((field) => field.key === key)?.value;
 
 const setup = (editableLocales: string[] | null = null) => {
-	brickStore.set("bricks", [
-		{
-			ref: "collection-pseudo-brick",
-			key: "collection-pseudo-brick",
-			order: -1,
-			type: "collection-fields",
-			open: true,
-			fields: [
-				{ key: "title", type: "text", value: "Fast setup" },
-				{ key: "summary", type: "textarea", value: "" },
-				{
-					key: "links",
-					type: "repeater",
-					groups: [
-						{
-							ref: "one",
-							order: 0,
-							open: false,
-							fields: [{ key: "label", type: "text", value: "Docs" }],
-						},
-					],
-				},
-			],
-		},
-	]);
+	brickStore.set((state) => {
+		state.bricks = [
+			{
+				ref: "collection-pseudo-brick",
+				key: "collection-pseudo-brick",
+				order: -1,
+				type: "collection-fields",
+				open: true,
+				fields: [
+					{ key: "title", type: "text", value: "Fast setup" },
+					{ key: "summary", type: "textarea", value: "" },
+					{
+						key: "links",
+						type: "repeater",
+						groups: [
+							{
+								ref: "one",
+								order: 0,
+								open: false,
+								fields: [{ key: "label", type: "text", value: "Docs" }],
+							},
+						],
+					},
+				],
+			},
+		];
+	});
+	flush();
 	return createRoot((dispose) => ({
 		edit: usePreviewFieldEdit({
 			collection: () => collection,
@@ -111,14 +114,17 @@ describe("editing fields from the preview", () => {
 		edit.input(title, "Faster");
 		edit.input(title, "Faster setup");
 		edit.end(title, false);
+		flush();
 		expect(value("title")).toBe("Faster setup");
 		expect(brickStore.edits.peekUndo()?.kind).toBe("bricks");
 		brickStore.edits.undo();
+		flush();
 		expect(value("title")).toBe("Fast setup");
 
 		edit.request(title, "Fast setup");
 		edit.input(title, "Oops");
 		edit.end(title, true);
+		flush();
 		expect(value("title")).toBe("Fast setup");
 		expect(brickStore.edits.canUndo()).toBe(false);
 		dispose();
@@ -142,6 +148,7 @@ describe("editing fields from the preview", () => {
 		//* text sent for another field is ignored
 		edit.input(at("title"), "Nope");
 		edit.end(at("links", { ref: "one" }, "label"), false);
+		flush();
 		expect(
 			brickStore.get.bricks[0]?.fields.find((field) => field.key === "links")
 				?.groups?.[0]?.fields[0]?.value,

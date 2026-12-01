@@ -1,3 +1,4 @@
+import { flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	createUserPreferencesStore,
@@ -34,6 +35,7 @@ describe("synced preferences", () => {
 			reasoningEffort: "high",
 		});
 		store.setAiHidden(true);
+		flush();
 
 		expect(store.getAgentKey()).toBe("seo");
 		expect(save).not.toHaveBeenCalled();
@@ -56,12 +58,14 @@ describe("synced preferences", () => {
 		});
 		store.setAgentKey("seo");
 		store.hydrate({ agentKey: "editor", aiHidden: true });
+		flush();
 
 		expect(store.getAgentKey()).toBe("seo");
 		expect(store.getAiHidden()).toBe(true);
 
 		vi.advanceTimersByTime(SYNCED_SAVE_DELAY);
 		store.hydrate({ agentKey: "editor" });
+		flush();
 		expect(store.getAgentKey()).toBe("editor");
 		expect(store.getAiHidden()).toBe(false);
 	});
@@ -83,6 +87,7 @@ describe("builder preview preferences", () => {
 		expect(save).toHaveBeenCalledWith({
 			previewOpen: { pages: true, blogs: false },
 		});
+		flush();
 		expect(store.getCollectionPreviewOpen("pages")).toBe(true);
 	});
 

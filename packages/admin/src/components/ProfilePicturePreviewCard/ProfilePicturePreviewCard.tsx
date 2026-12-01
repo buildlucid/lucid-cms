@@ -6,7 +6,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -107,16 +106,14 @@ const ProfilePicturePreviewCard: Component<ProfilePicturePreviewCardProps> = (
 
 	// ----------------------------------------
 	// Effects
+	//* the first run has no previous value, so it never closes anything
 	createEffect(
-		on(
-			() => props.clearLoading === true,
-			(isClearing, wasClearing) => {
-				if (!isClearing && wasClearing) {
-					setClearConfirmationOpen(false);
-				}
-			},
-			{ defer: true },
-		),
+		() => props.clearLoading === true,
+		(isClearing, wasClearing) => {
+			if (!isClearing && wasClearing) {
+				setClearConfirmationOpen(false);
+			}
+		},
 	);
 
 	// ----------------------------------------

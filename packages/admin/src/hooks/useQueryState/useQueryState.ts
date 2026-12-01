@@ -38,8 +38,7 @@ export interface UseQueryStateConfig extends QueryStateOptions {
  *
  * @example
  * ```tsx
- * import { useQuery } from "@tanstack/solid-query";
- * import { sort, textFilter, useQueryState } from "@lucidcms/admin/hooks";
+ * import { sort, textFilter, useQuery, useQueryState } from "@lucidcms/admin/hooks";
  * import { request } from "@lucidcms/admin/services";
  *
  * const queryState = useQueryState({

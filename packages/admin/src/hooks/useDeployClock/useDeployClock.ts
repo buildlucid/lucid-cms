@@ -4,7 +4,6 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	onCleanup,
 } from "solid-js";
 
 /**
@@ -19,13 +18,15 @@ export const useDeployClock = (
 		deploys().some((deploy) => deploy.runningRun !== null),
 	);
 
-	createEffect(() => {
+	createEffect(deploying, (running) => {
 		const interval = setInterval(
 			() => setNow(Date.now()),
-			deploying() ? 1_000 : 30_000,
+			running ? 1_000 : 30_000,
 		);
 		setNow(Date.now());
-		onCleanup(() => clearInterval(interval));
+		return () => {
+			clearInterval(interval);
+		};
 	});
 
 	return now;

@@ -4,8 +4,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
-	onCleanup,
+	untrack,
 } from "solid-js";
 import api from "@/services/api";
 import T from "@/translations";
@@ -44,7 +43,6 @@ export const useDocumentEditors = (props: {
 				tabId,
 			};
 		},
-		undefined,
 		{
 			equals: (previous, next) =>
 				previous?.collectionKey === next?.collectionKey &&
@@ -95,45 +93,43 @@ export const useDocumentEditors = (props: {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(
-		on(location, (current) => {
-			setEditors(undefined);
-			if (!current) return;
+	createEffect(location, (current) => {
+		setEditors(undefined);
+		if (!current) return;
 
-			let timer: ReturnType<typeof setTimeout> | undefined;
-			let stopped = false;
-			//* send returns errors, so release can await this without a rejection handler.
-			let inFlight: Promise<unknown> = Promise.resolve();
-			const heartbeat = () => {
-				inFlight = send();
-				return inFlight;
-			};
-			//* a failed heartbeat keeps the last answer and tries again next time
-			const beat = async () => {
-				await heartbeat();
-				if (!stopped) timer = setTimeout(beat, heartbeatMs);
-			};
-			const release = () => {
-				void api.documents.deleteEditorReq(current).catch(() => undefined);
-			};
-			//* hidden tabs slow their timers, so a tab coming back checks straight away
-			const visible = () => {
-				if (document.visibilityState === "visible") void heartbeat();
-			};
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		let stopped = false;
+		//* send returns errors, so release can await this without a rejection handler.
+		let inFlight: Promise<unknown> = Promise.resolve();
+		const heartbeat = () => {
+			inFlight = send();
+			return inFlight;
+		};
+		//* a failed heartbeat keeps the last answer and tries again next time
+		const beat = async () => {
+			await heartbeat();
+			if (!stopped) timer = setTimeout(beat, heartbeatMs);
+		};
+		const release = () => {
+			void api.documents.deleteEditorReq(current).catch(() => undefined);
+		};
+		//* Check immediately when a hidden tab becomes visible.
+		const visible = () => {
+			if (document.visibilityState === "visible") void heartbeat();
+		};
 
-			void beat();
-			window.addEventListener("pagehide", release);
-			document.addEventListener("visibilitychange", visible);
-			onCleanup(() => {
-				stopped = true;
-				clearTimeout(timer);
-				window.removeEventListener("pagehide", release);
-				document.removeEventListener("visibilitychange", visible);
-				//* a heartbeat landing after the release would hold the document again for 90 seconds
-				void inFlight.then(release);
-			});
-		}),
-	);
+		void untrack(beat);
+		window.addEventListener("pagehide", release);
+		document.addEventListener("visibilitychange", visible);
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+			window.removeEventListener("pagehide", release);
+			document.removeEventListener("visibilitychange", visible);
+			//* Wait for pending heartbeats so they can't reacquire the lock after release.
+			void inFlight.then(release);
+		};
+	});
 
 	// ----------------------------------------
 	// Return

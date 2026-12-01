@@ -5,7 +5,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	on,
+	flush,
 	Show,
 	useContext,
 } from "solid-js";
@@ -140,6 +140,8 @@ const LinkModal: Component<{
 			zIndex: modalLayer() + 20,
 			onSelect: (document) => {
 				setDocumentRef(document);
+				//* the label below is read from the new document
+				flush();
 				if (!label().trim()) {
 					setLabel(selectedDocumentLabel());
 				}
@@ -169,23 +171,21 @@ const LinkModal: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => props.state.open,
-			(open) => {
-				if (!open) return;
-				setLabel(props.state.initialLabel);
-				setUrl(props.state.initialUrl);
-				setDocumentRef(props.state.initialDocument);
-				setOpenInNewTab(props.state.initialOpenInNewTab);
-				const initialKind =
-					props.state.initialKind === "document" && internalEnabled()
-						? "document"
-						: externalEnabled()
-							? "external"
-							: "document";
-				setKind(initialKind);
-			},
-		),
+		() => props.state.open,
+		(open) => {
+			if (!open) return;
+			setLabel(props.state.initialLabel);
+			setUrl(props.state.initialUrl);
+			setDocumentRef(props.state.initialDocument);
+			setOpenInNewTab(props.state.initialOpenInNewTab);
+			const initialKind =
+				props.state.initialKind === "document" && internalEnabled()
+					? "document"
+					: externalEnabled()
+						? "external"
+						: "document";
+			setKind(initialKind);
+		},
 	);
 
 	// ----------------------------------------

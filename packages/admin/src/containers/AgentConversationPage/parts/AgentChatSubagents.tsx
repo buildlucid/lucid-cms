@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import type { AgentSubagent } from "@types";
 import classnames from "classnames";
 import { TbOutlineSubtask } from "solid-icons/tb";
@@ -66,7 +65,7 @@ const AgentChatSubagents: Component<{
 					<button
 						type="button"
 						class="self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring"
-						aria-expanded={showAll()}
+						aria-expanded={showAll() ? "true" : "false"}
 						onClick={() => setShowAll((value) => !value)}
 					>
 						{showAll()
@@ -97,7 +96,7 @@ const SubagentRow: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<A
+		<a
 			href={`/admin/agent/chats/${props.subagent.id}`}
 			class="-mx-1.5 flex min-w-0 items-center gap-2.5 rounded-md p-1.5 transition-colors hover:bg-card-hover focus-ring"
 		>
@@ -134,7 +133,7 @@ const SubagentRow: Component<{
 					</Show>
 				</span>
 			</span>
-		</A>
+		</a>
 	);
 };
 

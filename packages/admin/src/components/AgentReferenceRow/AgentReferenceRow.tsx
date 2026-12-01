@@ -1,7 +1,7 @@
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import type { AgentReference } from "@types";
 import classnames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import AgentReferenceThumb from "@/components/AgentReferenceThumb/AgentReferenceThumb";
 import DeployReferenceStatus from "@/components/DeployReferenceStatus/DeployReferenceStatus";
 import { agentReferenceHref } from "@/utils/agent-references";
@@ -9,11 +9,11 @@ import { agentReferenceHref } from "@/utils/agent-references";
 /** Shows reference previews. Links resources to their pages; media uses `onSelect`. */
 const AgentReferenceRow: Component<{
 	reference: AgentReference;
-	details: JSXElement;
+	details: JSX.Element;
 	onSelect?: () => void;
 	class?: string;
 	/** An overlay at the row's end, such as a remove button, with room reserved through `class`. */
-	end?: JSXElement;
+	end?: JSX.Element;
 }> = (props) => {
 	// ----------------------------------------
 	// Functions
@@ -74,9 +74,9 @@ const AgentReferenceRow: Component<{
 				}
 			>
 				{(reference) => (
-					<A href={agentReferenceHref(reference())} class={classes()}>
+					<a href={agentReferenceHref(reference())} class={classes()}>
 						{content()}
-					</A>
+					</a>
 				)}
 			</Show>
 			{props.end}

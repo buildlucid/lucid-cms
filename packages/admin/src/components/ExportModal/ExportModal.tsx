@@ -176,28 +176,36 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!file() || linked() === "include" || exportQuery.isPlaceholderData) {
-			return;
-		}
+	createEffect(
+		() => {
+			if (!file() || linked() === "include" || exportQuery.isPlaceholderData) {
+				return undefined;
+			}
 
-		const included = new Set(documents().map((entry) => entry.uid));
-		const links = new Set(
-			documents().flatMap((entry) =>
-				Object.values(entry.refs?.documents ?? {}).filter(
-					(uid) => !included.has(uid),
+			const included = new Set(documents().map((entry) => entry.uid));
+			const links = new Set(
+				documents().flatMap((entry) =>
+					Object.values(entry.refs?.documents ?? {}).filter(
+						(uid) => !included.has(uid),
+					),
 				),
-			),
-		);
-		setLinkedCount(links.size);
-	});
-	createEffect(() => {
-		if (props.open) return;
-		setFiles("include");
-		setLinked("leave");
-		setLinkedCount(0);
-		setError(undefined);
-	});
+			);
+			return links.size;
+		},
+		(count) => {
+			if (count !== undefined) setLinkedCount(count);
+		},
+	);
+	createEffect(
+		() => props.open,
+		(open) => {
+			if (open) return;
+			setFiles("include");
+			setLinked("leave");
+			setLinkedCount(0);
+			setError(undefined);
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -237,7 +245,7 @@ const ExportModal: Component<ExportModalProps> = (props) => {
 							"divide-y divide-border rounded-md border border-border bg-card transition-opacity",
 							{ "opacity-60": exportQuery.isFetching && file() },
 						)}
-						aria-busy={exportQuery.isFetching}
+						aria-busy={exportQuery.isFetching ? "true" : undefined}
 					>
 						<Show
 							when={file()}

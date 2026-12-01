@@ -1,5 +1,5 @@
 import type { Collection, InternalDocumentField } from "@types";
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import brickStore, { type BrickData } from "@/store/brickStore/brickStore";
 import {
@@ -109,6 +109,13 @@ const createFocus = (props?: { documentId?: () => number }) =>
 		ready: () => true,
 		collections: () => [{ ...collection, key: "page" }],
 	});
+/** Loads the builder with the bricks above, ready to read straight away. */
+const loadBricks = () => {
+	brickStore.set((state) => {
+		state.bricks = structuredClone(bricks);
+	});
+	flush();
+};
 //* items are found by ref, at their place in the builder's list
 const first = { ref: "group-first" };
 const second = { ref: "group-second" };
@@ -304,7 +311,7 @@ describe("preview focus coordination", () => {
 	});
 
 	test("delegates the resolved reveal sequence", async () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 
 		await new Promise<void>((resolve) => {
 			createRoot((dispose) => {
@@ -340,7 +347,7 @@ describe("preview focus coordination", () => {
 	});
 
 	test("opens a brick targeted without a field", async () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 		const header = getPreviewStructureId({ brickIndex: 1, type: "brick" });
 
 		await new Promise<void>((resolve) => {
@@ -369,7 +376,7 @@ describe("preview focus coordination", () => {
 
 	test("notifies when a resolved field never renders", async () => {
 		revealMock.mockResolvedValueOnce(null);
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 
 		await new Promise<void>((resolve) => {
 			createRoot((dispose) => {
@@ -390,7 +397,7 @@ describe("preview focus coordination", () => {
 	});
 
 	test("offers to open another document's field in its own editor, showing it once that loads", async () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 		const target = { collectionKey: "page", documentId: 2, path: ["slug"] };
 
 		await new Promise<void>((resolve) => {
@@ -424,53 +431,55 @@ describe("preview focus coordination", () => {
 	});
 
 	test("turns builder focus into the page location, with the containers content nests it under", () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 		const nestedCollection = structuredClone(collection);
 		const [, tab] = nestedCollection.fields;
 		const [section] = tab?.type === "tab" ? tab.fields : [];
 		if (section?.type === "collapsible") section.output = "nested";
 
-		createRoot((dispose) => {
-			const focus = usePreviewFocus({
+		const { focus, dispose } = createRoot((dispose) => ({
+			focus: usePreviewFocus({
 				collection: () => nestedCollection,
 				collectionKey: () => "page",
 				documentId: () => 1,
 				locales: () => ["en"],
 				ready: () => true,
 				collections: () => [{ ...collection, key: "page" }],
-			});
-			const focusIn = (id: string) => {
-				const wrapper = document.createElement("div");
-				const input = document.createElement("input");
-				wrapper.id = id;
-				wrapper.append(input);
-				document.body.append(wrapper);
-				input.focus();
-				wrapper.remove();
-			};
+			}),
+			dispose,
+		}));
+		const focusIn = (id: string) => {
+			const wrapper = document.createElement("div");
+			const input = document.createElement("input");
+			wrapper.id = id;
+			wrapper.append(input);
+			document.body.append(wrapper);
+			input.focus();
+			wrapper.remove();
+			flush();
+		};
 
-			focusIn(
-				getPreviewFieldId({ brickIndex: 0, path: ["sections", 1, "heading"] }),
-			);
-			expect(focus.builderTarget()).toEqual({
-				collectionKey: "page",
-				documentId: 1,
-				path: ["content-section", "sections", first, "heading"],
-			});
-
-			focusIn(getPreviewStructureId({ brickIndex: 1, type: "brick" }));
-			expect(focus.builderTarget()).toEqual({
-				collectionKey: "page",
-				documentId: 1,
-				brick: { type: "builder", key: "content", ref: "local-brick-ref" },
-				path: [],
-			});
-			dispose();
+		focusIn(
+			getPreviewFieldId({ brickIndex: 0, path: ["sections", 1, "heading"] }),
+		);
+		expect(focus.builderTarget()).toEqual({
+			collectionKey: "page",
+			documentId: 1,
+			path: ["content-section", "sections", first, "heading"],
 		});
+
+		focusIn(getPreviewStructureId({ brickIndex: 1, type: "brick" }));
+		expect(focus.builderTarget()).toEqual({
+			collectionKey: "page",
+			documentId: 1,
+			brick: { type: "builder", key: "content", ref: "local-brick-ref" },
+			path: [],
+		});
+		dispose();
 	});
 
 	test("closes what preview targets opened once the page selects elsewhere, keeping what the next target needs", async () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 		//* stands in for a brick or item header, which flips open on each click
 		const createTrigger = (id: string) => {
 			const trigger = document.createElement("div");
@@ -531,7 +540,7 @@ describe("preview focus coordination", () => {
 	});
 
 	test("does not treat UI-only group opening as content", () => {
-		brickStore.set("bricks", structuredClone(bricks));
+		loadBricks();
 		brickStore.get.captureInitialSnapshot();
 
 		brickStore.get.toggleGroupOpen({
@@ -541,6 +550,7 @@ describe("preview focus coordination", () => {
 			parentRepeaterKey: undefined,
 			parentRef: undefined,
 		});
+		flush();
 
 		expect(brickStore.getDocumentMutated()).toBe(true);
 		expect(brickStore.getDocumentContentMutated()).toBe(false);

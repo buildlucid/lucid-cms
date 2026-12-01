@@ -1,12 +1,12 @@
 import {
 	type InfiniteData,
 	infiniteQueryOptions,
-	useInfiniteQuery,
 	useQueryClient,
 } from "@tanstack/solid-query";
 import type { AgentMessage, ResponseBody } from "@types";
 import type { Accessor } from "solid-js";
 import constants from "@/constants";
+import { useInfiniteQuery } from "@/hooks/useInfiniteQuery/useInfiniteQuery";
 import { queryKeys } from "@/services/query-keys";
 import request from "@/utils/request";
 

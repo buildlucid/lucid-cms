@@ -1,9 +1,8 @@
 import { Button, MaintenanceTile, Modal } from "@lucidcms/admin/components";
-import { useTranslation } from "@lucidcms/admin/hooks";
+import { useTranslation, useMutation } from "@lucidcms/admin/hooks";
 import { request } from "@lucidcms/admin/services";
 import type { SlotComponent } from "@lucidcms/admin/types";
 import { toast } from "@lucidcms/admin/utils";
-import { useMutation } from "@tanstack/solid-query";
 import { createSignal } from "solid-js";
 import { CLEAR_PATH_HISTORY_ROUTE } from "../../../constants.js";
 import type clearPathHistoryConfig from "./config.js";

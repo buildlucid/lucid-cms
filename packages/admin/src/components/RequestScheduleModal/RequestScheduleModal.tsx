@@ -30,18 +30,23 @@ const RequestScheduleModal: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.open) return;
-		const fields = getScheduleFields(
-			props.request.scheduledAt,
-			props.request.scheduledTimezone ?? getDefaultTimezone(),
-		);
-		setDate(fields.date);
-		setTime(fields.time);
-		setTimezone(fields.timezone);
-		setInvalid(false);
-		update.reset();
-	});
+	createEffect(
+		() =>
+			props.open
+				? getScheduleFields(
+						props.request.scheduledAt,
+						props.request.scheduledTimezone ?? getDefaultTimezone(),
+					)
+				: undefined,
+		(fields) => {
+			if (!fields) return;
+			setDate(fields.date);
+			setTime(fields.time);
+			setTimezone(fields.timezone);
+			setInvalid(false);
+			update.reset();
+		},
+	);
 
 	// ----------------------------------------
 	// Render

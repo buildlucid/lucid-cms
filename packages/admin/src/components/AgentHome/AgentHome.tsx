@@ -8,7 +8,7 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import AgentComposer, {
@@ -84,9 +84,8 @@ const AgentHome: Component<{
 	);
 	const showSuggestions = createMemo(() => hasSuggestions() && composerBlank());
 	//* the last agent's suggestions stay while their space closes, rather than vanishing first
-	const shownSuggestions = createMemo<Agent["suggestions"]>(
-		(previous) => (hasSuggestions() ? (agent()?.suggestions ?? []) : previous),
-		[],
+	const shownSuggestions = createMemo<Agent["suggestions"]>((previous = []) =>
+		hasSuggestions() ? (agent()?.suggestions ?? []) : previous,
 	);
 	const models = api.agent.useGetModels({ agentKey: () => agent()?.key });
 	const modelSelection = createMemo(() => {
@@ -240,18 +239,19 @@ const AgentHome: Component<{
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		if (!panel()) {
 			void import("@/containers/AgentConversationPage/AgentConversationPage");
 		}
 	});
-	createEffect(() => {
-		const references = session.attached();
-		const handle = composer();
-		if (!handle || !references) return;
-		session.takeAttached();
-		handle.attach(references);
-	});
+	createEffect(
+		() => [session.attached(), composer()] as const,
+		([references, handle]) => {
+			if (!handle || !references) return;
+			session.takeAttached();
+			handle.attach(references);
+		},
+	);
 
 	// ----------------------------------------
 	// Render

@@ -11,7 +11,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
@@ -209,21 +209,21 @@ export const UserList: Component<{
 						props.state.showingDeleted() && canDeleteUsersPermanently()
 					}
 					onDeletePermanentlyRows={async (rows) => {
-						await deleteUsersPermanently.action.mutateAsync({
+						await deleteUsersPermanently.action.mutate({
 							body: {
 								ids: rows.map((row) => row.id),
 							},
 						});
 					}}
 					onRestoreRows={async (rows) => {
-						await restoreUsers.action.mutateAsync({
+						await restoreUsers.action.mutate({
 							body: {
 								ids: rows.map((row) => row.id),
 							},
 						});
 					}}
 				>
-					<Index each={users.data?.data || []}>
+					<For keyed={false} each={users.data?.data || []}>
 						{(user, i) => (
 							<UserTableRow
 								index={i}
@@ -233,7 +233,7 @@ export const UserList: Component<{
 								passwordAuthEnabled={!providers.data?.data.disablePassword}
 							/>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 				<ViewUserDrawer
 					id={rowTarget.getTargetId}

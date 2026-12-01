@@ -25,7 +25,7 @@ const ToolGroupsReveal: Component<ToolGroupsRevealProps> = (props) => {
 			<button
 				type="button"
 				class="inline-flex items-center gap-1.5 rounded-sm text-sm text-body hover:text-title"
-				aria-expanded={open()}
+				aria-expanded={open() ? "true" : "false"}
 				onClick={() => setOpen(!open())}
 			>
 				<TbOutlineTool class="size-3" />
@@ -36,8 +36,7 @@ const ToolGroupsReveal: Component<ToolGroupsRevealProps> = (props) => {
 					},
 				)}
 				<TbOutlineChevronDown
-					class="size-2.5 transition-transform"
-					classList={{ "rotate-180": open() }}
+					class={["size-2.5 transition-transform", { "rotate-180": open() }]}
 				/>
 			</button>
 			<Show when={open()}>

@@ -21,8 +21,7 @@ import {
 	createEffect,
 	createMemo,
 	createSignal,
-	Index,
-	on,
+	For,
 } from "solid-js";
 import { documentListSlots } from "virtual:lucid-admin";
 import Button from "@/components/Button/Button";
@@ -434,7 +433,7 @@ export const DocumentsList: Component<{
 	const createPreview = api.documents.useCreatePreview();
 
 	const documentOrderSave = useDocumentOrderSave({
-		save: (update) => updateDocumentOrder.action.mutateAsync(update),
+		save: (update) => updateDocumentOrder.action.mutate(update),
 		onSaved: () =>
 			queryClient.invalidateQueries({
 				queryKey: queryKeys.documents.all(),
@@ -492,7 +491,7 @@ export const DocumentsList: Component<{
 	};
 	const copyPreviewUrl = async (documentId: number, mode: PreviewMode) => {
 		try {
-			const response = await createPreview.action.mutateAsync({
+			const response = await createPreview.action.mutate({
 				collectionKey: collectionKey(),
 				documentId,
 				versionType: "latest",
@@ -521,9 +520,14 @@ export const DocumentsList: Component<{
 	// Effects
 	//* the selection survives paging and filters, but deleted rows take different actions
 	createEffect(
-		on([collectionKey, props.state.showingDeleted], () => selection.clear(), {
-			defer: true,
-		}),
+		() => {
+			collectionKey();
+			props.state.showingDeleted();
+		},
+		() => {
+			selection.clear();
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------
@@ -599,7 +603,7 @@ export const DocumentsList: Component<{
 					reorderable={rowsAreReorderable()}
 					onReorder={reorderRows}
 					onDeleteRows={async (rows) => {
-						await deleteMultiple.action.mutateAsync({
+						await deleteMultiple.action.mutate({
 							collectionKey: collectionKey(),
 							body: {
 								ids: rows.map((row) => row.id),
@@ -607,7 +611,7 @@ export const DocumentsList: Component<{
 						});
 					}}
 					onRestoreRows={async (rows) => {
-						await restoreDocuments.action.mutateAsync({
+						await restoreDocuments.action.mutate({
 							collectionKey: collectionKey(),
 							body: {
 								ids: rows.map((row) => row.id),
@@ -615,7 +619,7 @@ export const DocumentsList: Component<{
 						});
 					}}
 					onDeletePermanentlyRows={async (rows) => {
-						await deleteMultiplePermanently.action.mutateAsync({
+						await deleteMultiplePermanently.action.mutate({
 							collectionKey: collectionKey(),
 							body: {
 								ids: rows.map((row) => row.id),
@@ -623,7 +627,7 @@ export const DocumentsList: Component<{
 						});
 					}}
 				>
-					<Index each={documents.data?.data || []}>
+					<For keyed={false} each={documents.data?.data || []}>
 						{(doc, i) => (
 							<DocumentTableRow
 								extensions
@@ -822,7 +826,7 @@ export const DocumentsList: Component<{
 								]}
 							/>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 				<DeleteDocumentModal
 					id={rowTarget.getTargetId}

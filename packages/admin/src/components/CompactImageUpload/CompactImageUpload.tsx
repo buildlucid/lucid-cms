@@ -9,7 +9,6 @@ import {
 } from "solid-icons/tb";
 import {
 	type Component,
-	createEffect,
 	createMemo,
 	createSignal,
 	onCleanup,
@@ -46,7 +45,6 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 	// ----------------------------------------
 	// State & Refs
 	const [dragOver, setDragOver] = createSignal(false);
-	const [newFileUrl, setNewFileUrl] = createSignal<string>();
 	let inputRef: HTMLInputElement | undefined;
 
 	// ----------------------------------------
@@ -55,6 +53,15 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 		if (props.state.value) return "new";
 		if (!props.state.removedCurrent && props.currentFile?.url) return "current";
 		return "empty";
+	});
+	//* Revoke the file URL when the file changes or the upload unmounts.
+	const newFileUrl = createMemo(() => {
+		const file = props.state.value;
+		if (!file) return undefined;
+
+		const url = URL.createObjectURL(file);
+		onCleanup(() => URL.revokeObjectURL(url));
+		return url;
 	});
 	const previewUrl = createMemo(() =>
 		state() === "new" ? newFileUrl() : props.currentFile?.url,
@@ -103,20 +110,6 @@ const CompactImageUpload: Component<CompactImageUploadProps> = (props) => {
 		props.state.setValue(null);
 		props.state.setRemovedCurrent(false);
 	};
-
-	// ----------------------------------------
-	// Effects
-	createEffect(() => {
-		const file = props.state.value;
-		if (!file) {
-			setNewFileUrl(undefined);
-			return;
-		}
-
-		const url = URL.createObjectURL(file);
-		setNewFileUrl(url);
-		onCleanup(() => URL.revokeObjectURL(url));
-	});
 
 	// ----------------------------------------
 	// Render

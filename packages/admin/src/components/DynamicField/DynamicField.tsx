@@ -3,8 +3,7 @@ import {
 	type Component,
 	createEffect,
 	createMemo,
-	createSignal,
-	Index,
+	For,
 	Match,
 	Show,
 	Switch,
@@ -64,7 +63,6 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 	const fieldRenderState = useFieldRenderState();
 	const parentAccess = useFieldAccess();
 	const documentLocalization = useDocumentLocalization();
-	const [tabHasMounted, setTabHasMounted] = createSignal(false);
 
 	// -------------------------------
 	// Memos
@@ -125,30 +123,20 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 	const hasMultipleLocales = createMemo(
 		() => fieldRenderState.contentLocales().length > 1,
 	);
+	const holdsData = createMemo(
+		() =>
+			props.fieldConfig.type !== "tab" &&
+			props.fieldConfig.type !== "section" &&
+			props.fieldConfig.type !== "collapsible" &&
+			access() !== "hidden",
+	);
 	const fieldData = createMemo(() => {
-		if (
-			props.fieldConfig.type === "tab" ||
-			props.fieldConfig.type === "section" ||
-			props.fieldConfig.type === "collapsible"
-		) {
-			return;
-		}
-		if (access() === "hidden") return;
+		if (!holdsData()) return;
 
-		const field =
+		return (
 			fieldsByKey()?.get(props.fieldConfig.key) ??
-			props.fields?.find((f) => f.key === props.fieldConfig.key);
-
-		if (!field) {
-			return brickStore.get.addField({
-				brickIndex: fieldRenderState.brickIndex(),
-				fieldConfig: props.fieldConfig as CollectionDataFieldConfig,
-				ref: props.groupRef,
-				repeaterKey: props.repeaterKey,
-				locales: fieldRenderState.contentLocales(),
-			});
-		}
-		return field;
+			props.fields?.find((f) => f.key === props.fieldConfig.key)
+		);
 	});
 	const fieldErrors = createMemo(() => {
 		//* repeaters dont incldue a localeCode
@@ -189,9 +177,10 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		if (fieldConfig().type !== "tab") return true;
 		return props.activeTab?.() === fieldConfig().key;
 	});
-	const tabBodyMounted = createMemo(() => {
+	//* Keep tab contents mounted after their first activation.
+	const tabBodyMounted = createMemo<boolean>((mounted = false) => {
 		if (fieldConfig().type !== "tab") return false;
-		return activeTab() || tabHasMounted();
+		return mounted || activeTab();
 	});
 	//* only the open translation's state, compared with the default locale's text as last saved
 	const translationState = createMemo((): FieldTranslationState | null => {
@@ -265,11 +254,22 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		if (fieldConfig().type === "tab" && activeTab()) {
-			setTabHasMounted(true);
-		}
-	});
+	//* a field missing from the store is added to it, and read back once it's there
+	createEffect(
+		() =>
+			holdsData() && fieldData() === undefined
+				? {
+						brickIndex: fieldRenderState.brickIndex(),
+						fieldConfig: props.fieldConfig as CollectionDataFieldConfig,
+						ref: props.groupRef,
+						repeaterKey: props.repeaterKey,
+						locales: fieldRenderState.contentLocales(),
+					}
+				: undefined,
+		(params) => {
+			if (params) brickStore.get.addField(params);
+		},
+	);
 
 	// -------------------------------
 	// Render
@@ -324,7 +324,8 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												},
 											)}
 										>
-											<Index
+											<For
+												keyed={false}
 												each={
 													tabBodyMounted()
 														? (
@@ -348,7 +349,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 														fieldErrors={props.fieldErrors}
 													/>
 												)}
-											</Index>
+											</For>
 										</div>
 									</Match>
 									<Match when={fieldConfig().type === "section"}>

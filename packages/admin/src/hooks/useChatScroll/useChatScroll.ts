@@ -1,10 +1,4 @@
-import {
-	type Accessor,
-	createEffect,
-	createSignal,
-	on,
-	onCleanup,
-} from "solid-js";
+import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
 
 //* how close to the end still counts as reading the latest output
 const endThreshold = 32;
@@ -164,8 +158,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const element = viewport();
+	createEffect(viewport, (element) => {
 		if (!element) return;
 		//* a chat opens on its latest message, including once late content settles in the first frame
 		setFollowing(true);
@@ -180,7 +173,7 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 		window.addEventListener("keydown", onKeyDown);
 		element.addEventListener("pointerdown", onPointerDown);
 		window.addEventListener("pointerup", onPointerUp);
-		onCleanup(() => {
+		return () => {
 			cancelAnimationFrame(frame);
 			element.removeEventListener("scroll", onScroll);
 			element.removeEventListener("wheel", onIntent);
@@ -188,56 +181,57 @@ export const useChatScroll = (options: UseChatScrollOptions) => {
 			window.removeEventListener("keydown", onKeyDown);
 			element.removeEventListener("pointerdown", onPointerDown);
 			window.removeEventListener("pointerup", onPointerUp);
-		});
+		};
 	});
 	//* new output, a finished widget or a smaller viewport keeps the end in view while following
-	createEffect(() => {
-		const element = content();
-		const scroller = viewport();
-		if (!element || !scroller) return;
-		const observer = new ResizeObserver(() => {
-			if (following()) scroller.scrollTop = scroller.scrollHeight;
-			//* content that shrinks until it no longer scrolls leaves the reader at the end without a scroll event
-			else if (distanceFromEnd(scroller) <= endThreshold) setFollowing(true);
-		});
-		const changes = new MutationObserver(() => {
-			changedAt = performance.now();
-		});
-		observer.observe(element);
-		observer.observe(scroller);
-		changes.observe(element, {
-			childList: true,
-			subtree: true,
-			characterData: true,
-		});
-		onCleanup(() => {
-			observer.disconnect();
-			changes.disconnect();
-		});
-	});
-	createEffect(() => {
-		const element = sentinel();
-		const root = viewport();
-		if (!element || !root) return;
-		const observer = new IntersectionObserver(
-			([entry]) => setNearTop(entry?.isIntersecting ?? false),
-			{ root, rootMargin: `${earlierMargin} 0px 0px 0px` },
-		);
-		observer.observe(element);
-		onCleanup(() => {
-			observer.disconnect();
-			setNearTop(false);
-		});
-	});
+	createEffect(
+		() => ({ element: content(), scroller: viewport() }),
+		({ element, scroller }) => {
+			if (!element || !scroller) return;
+			const observer = new ResizeObserver(() => {
+				if (following()) scroller.scrollTop = scroller.scrollHeight;
+				//* content that shrinks until it no longer scrolls leaves the reader at the end without a scroll event
+				else if (distanceFromEnd(scroller) <= endThreshold) setFollowing(true);
+			});
+			const changes = new MutationObserver(() => {
+				changedAt = performance.now();
+			});
+			observer.observe(element);
+			observer.observe(scroller);
+			changes.observe(element, {
+				childList: true,
+				subtree: true,
+				characterData: true,
+			});
+			return () => {
+				observer.disconnect();
+				changes.disconnect();
+			};
+		},
+	);
+	createEffect(
+		() => ({ element: sentinel(), root: viewport() }),
+		({ element, root }) => {
+			if (!element || !root) return;
+			const observer = new IntersectionObserver(
+				([entry]) => setNearTop(entry?.isIntersecting ?? false),
+				{ root, rootMargin: `${earlierMargin} 0px 0px 0px` },
+			);
+			observer.observe(element);
+			return () => {
+				observer.disconnect();
+				setNearTop(false);
+			};
+		},
+	);
 	//* keeps loading while the top stays in reach, such as when a page of history is short
 	createEffect(
-		on(
-			[nearTop, options.hasEarlier, loadingEarlier, stalled],
-			([near, more, busy, stuck]) => {
-				if (!near) setStalled(false);
-				else if (more && !busy && !stuck) void loadEarlier();
-			},
-		),
+		() =>
+			[nearTop(), options.hasEarlier(), loadingEarlier(), stalled()] as const,
+		([near, more, busy, stuck]) => {
+			if (!near) setStalled(false);
+			else if (more && !busy && !stuck) void untrack(loadEarlier);
+		},
 	);
 
 	// ----------------------------------------

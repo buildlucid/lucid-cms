@@ -1,18 +1,18 @@
 import { useNavigate, useParams } from "@solidjs/router";
 import type { RequestDetails, RequestDocument } from "@types";
 import classnames from "classnames";
-import type { Accessor } from "solid-js";
 import {
-	batch,
+	type Accessor,
 	type Component,
 	createEffect,
 	createMemo,
 	createSignal,
+	flush,
 	Match,
-	on,
 	onCleanup,
 	Show,
 	Switch,
+	untrack,
 } from "solid-js";
 import Alert from "@/components/Alert/Alert";
 import AlignDocumentModal, {
@@ -203,7 +203,12 @@ const DocumentEditorPage: Component<{
 			uiState.hasSavePermission() &&
 			!uiState.isProposing(),
 	});
-	createEffect(() => setHeldElsewhere(!editors.holding()));
+	createEffect(
+		() => !editors.holding(),
+		(held) => {
+			setHeldElsewhere(held);
+		},
+	);
 	const documentLabel = createMemo(() => {
 		const document = docState.document();
 		if (props.mode === "create" || !document) {
@@ -331,27 +336,28 @@ const DocumentEditorPage: Component<{
 			setStateLoading(true);
 		}
 
-		batch(() => {
-			if (!shouldMerge) {
-				brickStore.get.reset();
-			}
+		if (!shouldMerge) {
+			brickStore.get.reset();
+		}
 
-			brickStore.set("collectionLocalized", collection.localized !== false);
+		brickStore.set((s) => {
+			s.collectionLocalized = collection.localized !== false;
+		});
 
-			//* preserve local unsaved edits during same-view background query updates
-			//* - Without this guard, selecting a relation field can trigger a refetch that rehydrates store fields from stale server data and wipes local changes
-			//* - Content saved since, eg. by the agent, waits for the reader to reload or keep their edits
-			if (shouldMerge && hasUnsavedChanges) {
-				brickStore.set("locked", uiState.isContentLocked());
-				const saved = document?.contentId ?? null;
-				if (brickStore.get.baseContentId === null) {
-					brickStore.set("baseContentId", saved);
-				} else if (saved !== null && saved !== brickStore.get.baseContentId) {
-					brickStore.set("contentChanged", true);
+		//* preserve local unsaved edits during same-view background query updates
+		//* A relation refetch can return stale content that would overwrite local edits.
+		//* Prompt before replacing local edits with newer saved content.
+		if (shouldMerge && hasUnsavedChanges) {
+			const saved = document?.contentId ?? null;
+			brickStore.set((s) => {
+				s.locked = uiState.isContentLocked();
+				if (s.baseContentId === null) {
+					s.baseContentId = saved;
+				} else if (saved !== null && saved !== s.baseContentId) {
+					s.contentChanged = true;
 				}
-				return;
-			}
-
+			});
+		} else {
 			if (shouldMerge) {
 				//* steps survive this tab's own saves, but not content saved elsewhere, which they weren't made against
 				const base = brickStore.get.baseContentId;
@@ -363,11 +369,13 @@ const DocumentEditorPage: Component<{
 				brickStore.get.setBricks(document, collection);
 			}
 			brickStore.get.setRefs(docState.refs());
-			brickStore.set("locked", uiState.isContentLocked());
-			brickStore.set("baseContentId", document?.contentId ?? null);
-			brickStore.set("contentChanged", false);
+			brickStore.set((s) => {
+				s.locked = uiState.isContentLocked();
+				s.baseContentId = document?.contentId ?? null;
+				s.contentChanged = false;
+			});
 			didHydrateStore = true;
-		});
+		}
 
 		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
 		snapshotTimeout = undefined;
@@ -388,98 +396,6 @@ const DocumentEditorPage: Component<{
 			return;
 		}
 	};
-
-	// ---------------------------------
-	// Effects
-	usePageTitle(() => {
-		if (props.mode === "create") return documentLabel();
-		const context = props.request?.()?.title ?? docState.collectionName();
-		if (!docState.document()) return context;
-
-		return context ? `${documentLabel()} · ${context}` : documentLabel();
-	});
-
-	createEffect(
-		on(
-			() => [
-				docState.collection(),
-				docState.document(),
-				docState.refs(),
-				docState.documentId(),
-				versionType(),
-				versionId(),
-				brickStore.get.relationFieldDragCount,
-			],
-			() => {
-				setDocumentState();
-			},
-		),
-	);
-
-	//* another tab taking hold, or letting go, locks or unlocks the fields straight away
-	createEffect(() => brickStore.set("locked", uiState.isContentLocked()));
-	//* once the person saves or drops the agent's or AI translation's changes, autosave carries on
-	createEffect(() => {
-		if (brickStore.get.reviewPending && !brickStore.getDocumentMutated()) {
-			brickStore.set("reviewPending", false);
-		}
-	});
-
-	//* the preview takes the sidebar's width, kept while another version loads so the nav doesn't flash in and out
-	createEffect(() => {
-		if (loading()) return;
-		navigationStore.set("tucked", previewing());
-	});
-	//* opening the agent chat makes room for it by folding the details beside the fields, which can be opened again
-	createEffect(
-		on(
-			agentSession.panel.visible,
-			(visible) => {
-				if (visible && detailsBeside()) {
-					userPreferencesStore.setSectionOpen("pageBuilder.sidebar", false);
-				}
-			},
-			{ defer: true },
-		),
-	);
-	//* what the preview opened stays open once it closes, as it's what's being edited, and the header drops its controls' slot
-	createEffect(
-		on(
-			() => previewing(),
-			(open) => {
-				if (open) return;
-				preview.focus.forgetOpened();
-				setPreviewToolbar(undefined);
-			},
-			{ defer: true },
-		),
-	);
-
-	onCleanup(() => {
-		navigationStore.set("tucked", false);
-		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
-		setHydratedViewKey(null);
-		preview.scroll.reset();
-		brickStore.get.reset();
-		pageBuilderModalsStore.reset();
-	});
-
-	//* Redirect out of the document view when the document/collection isn't available.
-	createEffect(() => {
-		if (docState.collectionAccessError()) {
-			navigate("/admin", { replace: true });
-			return;
-		}
-		if (docState.documentAccessError()) {
-			if (docState.collection()?.mode === "multiple") {
-				navigate(`/admin/collections/${docState.collectionKey()}`, {
-					replace: true,
-				});
-				return;
-			}
-			navigate("/admin", { replace: true });
-		}
-	});
 
 	// ---------------------------------
 	// Queries
@@ -691,6 +607,104 @@ const DocumentEditorPage: Component<{
 		showComparisonToggle() ? [] : ["compare"],
 	);
 
+	// ---------------------------------
+	// Effects
+	usePageTitle(() => {
+		if (props.mode === "create") return documentLabel();
+		const context = props.request?.()?.title ?? docState.collectionName();
+		if (!docState.document()) return context;
+
+		return context ? `${documentLabel()} · ${context}` : documentLabel();
+	});
+
+	createEffect(
+		() => [
+			docState.collection(),
+			docState.document(),
+			docState.refs(),
+			docState.documentId(),
+			versionType(),
+			versionId(),
+			brickStore.get.relationFieldDragCount,
+		],
+		() => {
+			untrack(setDocumentState);
+		},
+	);
+
+	//* another tab taking hold, or letting go, locks or unlocks the fields straight away
+	createEffect(uiState.isContentLocked, (locked) => {
+		brickStore.set((s) => {
+			s.locked = locked;
+		});
+	});
+	//* once the person saves or drops the agent's or AI translation's changes, autosave carries on
+	createEffect(
+		() => brickStore.get.reviewPending && !brickStore.getDocumentMutated(),
+		(reviewed) => {
+			if (reviewed) {
+				brickStore.set((s) => {
+					s.reviewPending = false;
+				});
+			}
+		},
+	);
+
+	//* Keep the preview width while loading another version to avoid flashing navigation.
+	createEffect(
+		() => (loading() ? undefined : previewing()),
+		(tucked) => {
+			if (tucked === undefined) return;
+			navigationStore.set((s) => {
+				s.tucked = tucked;
+			});
+		},
+	);
+	//* Collapse the details when the chat opens.
+	createEffect(
+		agentSession.panel.visible,
+		(visible) => {
+			if (visible && untrack(detailsBeside)) {
+				userPreferencesStore.setSectionOpen("pageBuilder.sidebar", false);
+			}
+		},
+		{ defer: true },
+	);
+	//* Keep the edited item open and remove the preview controls when the preview closes.
+	createEffect(
+		previewing,
+		(open) => {
+			if (open) return;
+			preview.focus.forgetOpened();
+			setPreviewToolbar(undefined);
+		},
+		{ defer: true },
+	);
+
+	onCleanup(() => {
+		navigationStore.set((s) => {
+			s.tucked = false;
+		});
+		if (snapshotTimeout !== undefined) clearTimeout(snapshotTimeout);
+		setHydratedViewKey(null);
+		preview.scroll.reset();
+		brickStore.get.reset();
+		pageBuilderModalsStore.reset();
+	});
+
+	createEffect(
+		() => {
+			if (docState.collectionAccessError()) return "/admin";
+			if (!docState.documentAccessError()) return undefined;
+			return docState.collection()?.mode === "multiple"
+				? `/admin/collections/${docState.collectionKey()}`
+				: "/admin";
+		},
+		(redirect) => {
+			if (redirect) navigate(redirect, { replace: true });
+		},
+	);
+
 	// ----------------------------------
 	// Functions
 	//* comparing hides the preview without changing whether it's open, so the fields alone close both
@@ -742,13 +756,17 @@ const DocumentEditorPage: Component<{
 		await docState.documentQuery.refetch();
 		//* the edits are dropped, so they stop counting as unsaved and the merge replaces them
 		brickStore.get.captureInitialSnapshot();
+		//* the merge reads the new baseline straight away
+		flush();
 		setDocumentState();
 	};
 	/** Keeps unsaved edits, so the next save replaces the content that changed under them. */
 	const keepEdits = async () => {
 		await docState.documentQuery.refetch();
-		brickStore.set("baseContentId", docState.document()?.contentId ?? null);
-		brickStore.set("contentChanged", false);
+		brickStore.set((s) => {
+			s.baseContentId = docState.document()?.contentId ?? null;
+			s.contentChanged = false;
+		});
 		autoSave.debouncedAutoSave();
 	};
 	const selectLeftVersion = (option: ComparisonOption) => {
@@ -991,7 +1009,9 @@ const DocumentEditorPage: Component<{
 															type="button"
 															class="ml-3 rounded-sm font-medium text-title underline underline-offset-2 decoration-title/40 hover:decoration-title focus-ring"
 															disabled={editors.takingOver()}
-															aria-busy={editors.takingOver()}
+															aria-busy={
+																editors.takingOver() ? "true" : "false"
+															}
 															onClick={() => void editors.takeOver()}
 														>
 															{editors.takingOver()

@@ -1,7 +1,6 @@
 import type { ProfilePicture } from "@types";
 import { TbOutlineX } from "solid-icons/tb";
-import type { Component } from "solid-js";
-import { Show } from "solid-js";
+import { type Component, Show } from "solid-js";
 import UserDisplay from "@/components/UserDisplay/UserDisplay";
 import T from "@/translations";
 

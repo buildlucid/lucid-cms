@@ -1,6 +1,6 @@
 import type { ContentEventFilter, ErrorResultObj } from "@types";
 import { TbOutlineX } from "solid-icons/tb";
-import { type Component, createMemo, Index, Show } from "solid-js";
+import { type Component, createMemo, For, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
 import Select from "@/components/Select/Select";
@@ -115,7 +115,7 @@ const AgentRoutineEventsField: Component<{
 			<Show when={props.value.length > 0}>
 				<ul class="mb-3 flex flex-col gap-2">
 					{/* index by position to preserve inputs, focus and menus while editing */}
-					<Index each={props.value}>
+					<For keyed={false} each={props.value}>
 						{(draft, index) => (
 							<li class="group flex items-center gap-3 rounded-md border border-border bg-card p-3">
 								<div class="flex min-w-0 grow flex-col gap-3">
@@ -249,7 +249,7 @@ const AgentRoutineEventsField: Component<{
 								</Button>
 							</li>
 						)}
-					</Index>
+					</For>
 				</ul>
 			</Show>
 			<Button

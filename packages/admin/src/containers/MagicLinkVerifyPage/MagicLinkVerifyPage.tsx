@@ -44,7 +44,9 @@ const MagicLinkVerifyPage: Component = () => {
 	const validateMagicLink = api.auth.useValidateMagicLink({
 		queryParams: {
 			location: {
-				token: token() as string,
+				get token() {
+					return token() ?? "";
+				},
 			},
 		},
 		enabled: () => token() !== null,
@@ -58,9 +60,12 @@ const MagicLinkVerifyPage: Component = () => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!token()) navigate("/admin/login", { replace: true });
-	});
+	createEffect(
+		() => !token(),
+		(missing) => {
+			if (missing) navigate("/admin/login", { replace: true });
+		},
+	);
 
 	// ----------------------------------------
 	// Render

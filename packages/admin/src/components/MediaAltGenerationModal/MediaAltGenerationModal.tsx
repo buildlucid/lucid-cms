@@ -7,9 +7,9 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	on,
 	onCleanup,
 	Show,
+	untrack,
 } from "solid-js";
 import AiGenerationHistory, {
 	type AiGenerationHistoryItem,
@@ -175,10 +175,12 @@ const MediaAltGenerationModalContent: Component<{
 
 	// -----------------------------
 	// Effects
-	createEffect(() => {
-		if (!props.state.open) return;
-		setInstruction("");
-	});
+	createEffect(
+		() => props.state.open,
+		(open) => {
+			if (open) setInstruction("");
+		},
+	);
 
 	// -----------------------------
 	// Render
@@ -235,7 +237,7 @@ const MediaAltGenerationModalContent: Component<{
 											<Pill
 												as="button"
 												variant={selected() ? "primary-subtle" : "outline"}
-												aria-pressed={selected()}
+												aria-pressed={selected() ? "true" : "false"}
 												disabled={props.isLoading || props.isApplying}
 												onClick={() =>
 													props.callbacks.onToggleLocale(locale.code)
@@ -455,7 +457,6 @@ const MediaAltGenerationModal: Component = () => {
 	const [selectedLocales, setSelectedLocales] = createSignal<
 		Array<string | null>
 	>([]);
-	const [previewUrl, setPreviewUrl] = createSignal<string>();
 	const [clientError, setClientError] = createSignal<string>();
 	let generationId = 0;
 	//* groups every attempt until the modal is cleared, so Lucid can see how many it took
@@ -475,6 +476,15 @@ const MediaAltGenerationModal: Component = () => {
 	const target = createMemo(() => modal()?.data.target);
 	const targetId = createMemo(() => modal()?.data.targetId);
 	const isOpen = createMemo(() => modal() !== undefined);
+	//* Revoke the file URL when the file changes or the modal unmounts.
+	const previewUrl = createMemo(() => {
+		const source = target()?.image();
+		if (!source?.file) return source?.url ?? undefined;
+
+		const url = URL.createObjectURL(source.file);
+		onCleanup(() => URL.revokeObjectURL(url));
+		return url;
+	});
 	const isLoading = createMemo(() => generateAlt.action.isPending);
 	const responseError = createMemo(() => {
 		return clientError() ?? generateAlt.errors()?.message;
@@ -580,7 +590,7 @@ const MediaAltGenerationModal: Component = () => {
 				signal: abortController.signal,
 			});
 			const media = requestTarget.media();
-			const response = await generateAlt.action.mutateAsync({
+			const response = await generateAlt.action.mutate({
 				signal: abortController.signal,
 				shouldToast: () => aiModalsStore.isOpen("mediaAltGeneration"),
 				body: {
@@ -725,24 +735,15 @@ const MediaAltGenerationModal: Component = () => {
 
 	// -----------------------------
 	// Effects
-	createEffect(() => {
-		if (!featureEnabled() && isOpen()) close(false);
-	});
-
-	createEffect(() => {
-		const source = target()?.image();
-		if (source?.file) {
-			const objectUrl = URL.createObjectURL(source.file);
-			setPreviewUrl(objectUrl);
-			onCleanup(() => URL.revokeObjectURL(objectUrl));
-			return;
-		}
-
-		setPreviewUrl(source?.url ?? undefined);
-	});
-
 	createEffect(
-		on(targetId, (id) => {
+		() => !featureEnabled() && isOpen(),
+		(shouldClose) => {
+			if (shouldClose) close(false);
+		},
+	);
+
+	createEffect(targetId, (id) => {
+		untrack(() => {
 			const activeTarget = target();
 			if (!id || !activeTarget) return;
 
@@ -759,8 +760,8 @@ const MediaAltGenerationModal: Component = () => {
 			}
 
 			void generate({}, activeTarget, id, localeCodes);
-		}),
-	);
+		});
+	});
 
 	onCleanup(() => {
 		abortRequest();

@@ -1,17 +1,18 @@
 import { useNavigate, usePreloadRoute } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import {
 	type Component,
 	createMemo,
-	type JSXElement,
 	onCleanup,
 	Show,
+	useContext,
 } from "solid-js";
 import type { ActionMenuProps } from "@/components/ActionMenu/ActionMenu";
 import TableActionMenuCell from "@/components/Table/parts/TableActionMenuCell";
 import TableDragHandleCell from "@/components/Table/parts/TableDragHandleCell";
 import TableSelectionCell from "@/components/Table/parts/TableSelectionCell";
-import { useTableContext } from "@/components/Table/TableContext";
+import { TableContext } from "@/components/Table/TableContext";
 import { checkPermission } from "@/utils/permission-requirement";
 
 //* long enough that sweeping the pointer down a table doesn't preload every row
@@ -36,7 +37,7 @@ export interface TableRowProps {
 	current?: boolean;
 	viewTransitionName?: string;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 const TableRow: Component<TableRowProps> = (props) => {
@@ -44,7 +45,7 @@ const TableRow: Component<TableRowProps> = (props) => {
 	// State / Hooks
 	const navigate = useNavigate();
 	const preloadRoute = usePreloadRoute();
-	const table = useTableContext();
+	const table = useContext(TableContext);
 	let preloadTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	// ----------------------------------------

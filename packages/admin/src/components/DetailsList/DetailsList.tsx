@@ -1,13 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import {
-	type Component,
-	createMemo,
-	For,
-	type JSXElement,
-	Match,
-	Show,
-	Switch,
-} from "solid-js";
+import { type Component, createMemo, For, Match, Show, Switch } from "solid-js";
 import Pill, { type PillSize, type PillVariant } from "@/components/Pill/Pill";
 
 export type DetailsListVariant = "card" | "plain";
@@ -17,7 +10,7 @@ export type DetailsListItemType = "text" | "pill";
 
 export interface DetailsListItem {
 	label: string;
-	value?: string | number | null | JSXElement;
+	value?: string | number | null | JSX.Element;
 	/** @default "text" */
 	type?: DetailsListItemType;
 	/** @default "primary" */

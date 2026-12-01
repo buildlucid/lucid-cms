@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import classnames from "classnames";
 import {
 	TbOutlineArrowUpRight,
@@ -106,7 +105,7 @@ const AgentToolCall: Component<{
 						? "bg-card text-title"
 						: "text-muted hover:bg-card hover:text-body",
 				)}
-				aria-pressed={props.selected}
+				aria-pressed={props.selected ? "true" : "false"}
 				onClick={() => props.onSelect?.(props.part.id)}
 			>
 				<AgentToolIcon part={props.part} retried={props.retried} />
@@ -116,14 +115,14 @@ const AgentToolCall: Component<{
 			</button>
 			<Show when={changesHref()}>
 				{(href) => (
-					<A
+					<a
 						href={href()}
 						class="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-card hover:text-body focus-ring"
 						aria-label={T()("agent.tool.open.label", { tool: label() })}
 					>
 						{T()("agent.tool.open")}
 						<TbOutlineArrowUpRight size={10} class="rtl:-scale-x-100" />
-					</A>
+					</a>
 				)}
 			</Show>
 		</div>

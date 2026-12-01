@@ -1,11 +1,5 @@
 import classNames from "classnames";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	onCleanup,
-	onMount,
-} from "solid-js";
+import { type Component, createMemo, createSignal, onSettled } from "solid-js";
 import dateHelpers from "@/utils/date-helpers";
 
 export interface DateTextProps {
@@ -39,8 +33,9 @@ const DateText: Component<DateTextProps> = (props) => {
 	// Memos
 	const date = createMemo(() => {
 		if (!props.date) return null;
-		if (props.relative)
+		if (props.relative) {
 			return dateHelpers.formatRelativeDate(props.date, now());
+		}
 		return dateHelpers.formatDate(props.date, {
 			includeTime: props.includeTime,
 			localDateOnly: props.dateOnly,
@@ -56,10 +51,10 @@ const DateText: Component<DateTextProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		if (!props.relative) return;
 		const interval = setInterval(() => setNow(Date.now()), 60_000);
-		onCleanup(() => clearInterval(interval));
+		return () => clearInterval(interval);
 	});
 
 	// ----------------------------------------

@@ -1,5 +1,5 @@
+import { Portal } from "@solidjs/web";
 import { type Accessor, type Component, createMemo, Show } from "solid-js";
-import { Portal } from "solid-js/web";
 import AdminExtensionBoundary from "@/components/AdminExtensionBoundary/AdminExtensionBoundary";
 import PreviewFrame from "@/components/PreviewFrame/PreviewFrame";
 import type { BuilderPreview } from "@/hooks/useBuilderPreview/useBuilderPreview";
@@ -44,10 +44,7 @@ export const DocumentPreview: Component<{
 			</section>
 			<Show when={props.toolbarMount?.()} keyed>
 				{(mount) => (
-					<Portal
-						mount={mount}
-						ref={(element) => element.classList.add("contents")}
-					>
+					<Portal mount={mount}>
 						<PreviewToolbar />
 					</Portal>
 				)}

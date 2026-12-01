@@ -1,13 +1,14 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
-import { useDrawerContext } from "../DrawerContext";
+import { type Component, useContext } from "solid-js";
+import { DrawerContext } from "../DrawerContext";
 import { DrawerCloseButton } from "./DrawerCloseButton";
 
 export interface DrawerHeaderProps {
 	/** Turn off when tabs sit directly below, as they draw their own border. @default true */
 	border?: boolean;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**
@@ -17,7 +18,7 @@ export interface DrawerHeaderProps {
 export const DrawerHeader: Component<DrawerHeaderProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
-	const { padding } = useDrawerContext();
+	const { padding } = useContext(DrawerContext);
 
 	// ------------------------------
 	// Render

@@ -1,3 +1,4 @@
+import { Dynamic, type JSX } from "@solidjs/web";
 import type { IconTypes } from "solid-icons";
 import {
 	TbOutlineBolt,
@@ -13,9 +14,7 @@ import {
 	TbOutlineTrash,
 	TbOutlineWorld,
 } from "solid-icons/tb";
-import type { Component, JSXElement } from "solid-js";
-import { Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { type Component, Show } from "solid-js";
 import RowIcon from "@/components/RowIcon/RowIcon";
 
 /** Icons a maintenance tile can show. */
@@ -53,9 +52,9 @@ export interface MaintenanceTileProps {
 	title: string;
 	description: string;
 	/** A short fact about what the action affects, such as how many items it clears. */
-	status?: JSXElement;
+	status?: JSX.Element;
 	/** Usually a small outline button that opens a confirm modal. Use `danger-outline` when the action can't be undone. */
-	action: JSXElement;
+	action: JSX.Element;
 }
 
 /**

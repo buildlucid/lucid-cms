@@ -191,20 +191,29 @@ const UpdateUserDrawer: Component<{
 
 	// ---------------------------------
 	// Effects
-	createEffect(() => {
-		if (user.isSuccess) {
-			setSelectedRoles(
-				user.data?.data.roles?.map((role) => {
-					return {
-						value: role.id,
-						label: role.name,
-					};
-				}) || [],
-			);
-			setIsSuperAdmin(user.data?.data.superAdmin || false);
-			setIsLocked(user.data?.data.isLocked || false);
-		}
-	});
+	createEffect(
+		() =>
+			user.isSuccess
+				? {
+						roles:
+							user.data?.data.roles?.map((role) => {
+								return {
+									value: role.id,
+									label: role.name,
+								};
+							}) || [],
+						superAdmin: user.data?.data.superAdmin || false,
+						isLocked: user.data?.data.isLocked || false,
+					}
+				: undefined,
+		(loaded) => {
+			if (loaded) {
+				setSelectedRoles(loaded.roles);
+				setIsSuperAdmin(loaded.superAdmin);
+				setIsLocked(loaded.isLocked);
+			}
+		},
+	);
 
 	// ---------------------------------
 	// Render

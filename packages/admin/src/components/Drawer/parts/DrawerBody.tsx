@@ -1,17 +1,18 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
-import { useDrawerContext } from "../DrawerContext";
+import { type Component, useContext } from "solid-js";
+import { DrawerContext } from "../DrawerContext";
 
 export interface DrawerBodyProps {
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** The drawer's main content. */
 export const DrawerBody: Component<DrawerBodyProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
-	const { padding } = useDrawerContext();
+	const { padding } = useContext(DrawerContext);
 
 	// ------------------------------
 	// Render

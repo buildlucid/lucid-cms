@@ -1,5 +1,5 @@
 import type { ErrorResult, FieldError } from "@types";
-import { type Accessor, createContext, useContext } from "solid-js";
+import { type Accessor, createContext } from "solid-js";
 import type { FieldLabelMarkersProps } from "@/components/FieldLabelMarkers/FieldLabelMarkers";
 import type { EditorField } from "@/extensions/editor/types";
 
@@ -22,19 +22,11 @@ export interface FieldContextValue {
 	setLabelled: (labelled: boolean) => void;
 }
 
+/** The state Field.Root shares with its parts. Reading it outside Field.Root throws. */
 export const FieldContext = createContext<FieldContextValue>();
 
 /** Label markers for the field a `field.input` slot replaces, so `Field.Label` can show them. */
 export const FieldMarkersContext = createContext<{
 	key: string;
 	markers: Accessor<FieldLabelMarkersProps>;
-}>();
-
-/** Reads the state Field.Root shares with its parts. */
-export const useFieldContext = (): FieldContextValue => {
-	const context = useContext(FieldContext);
-	if (!context) {
-		throw new Error("Field parts must be rendered inside <Field.Root>.");
-	}
-	return context;
-};
+} | null>(null);

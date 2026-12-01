@@ -1,4 +1,4 @@
-import { HoverCard } from "@kobalte/core";
+import { HoverCard } from "@kobalte/core/hover-card";
 import classnames from "classnames";
 import { TbOutlineInfoSmall } from "solid-icons/tb";
 import { type Component, Show } from "solid-js";
@@ -15,7 +15,7 @@ export const FormTooltip: Component<TooltipProps> = (props) => {
 	// Render
 	return (
 		<Show when={props.copy}>
-			<HoverCard.Root>
+			<HoverCard>
 				<HoverCard.Trigger
 					class={classnames(
 						"h-5 w-5 shrink-0 cursor-help rounded-full flex items-center justify-center transition-colors",
@@ -41,7 +41,7 @@ export const FormTooltip: Component<TooltipProps> = (props) => {
 						<p class="text-sm text-body">{props.copy}</p>
 					</HoverCard.Content>
 				</HoverCard.Portal>
-			</HoverCard.Root>
+			</HoverCard>
 		</Show>
 	);
 };

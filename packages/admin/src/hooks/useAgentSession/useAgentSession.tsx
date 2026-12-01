@@ -12,13 +12,12 @@ import type {
 } from "@types";
 import {
 	type Accessor,
-	batch,
 	createContext,
 	createEffect,
 	createMemo,
 	createSignal,
 	For,
-	on,
+	flush,
 	type ParentComponent,
 	untrack,
 	useContext,
@@ -230,14 +229,12 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 	const start: AgentSession["start"] = (input) => {
 		const id = crypto.randomUUID();
 		const message = { text: input.text, references: input.references };
-		batch(() => {
-			setCreating(id);
-			setConversationId(id);
-		});
+		setCreating(id);
+		setConversationId(id);
 
 		const created = (async () => {
 			try {
-				await createConversation.action.mutateAsync({
+				await createConversation.action.mutate({
 					id,
 					agentKey: input.agentKey,
 					confirmationMode: input.confirmationMode,
@@ -245,14 +242,14 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 				});
 			} catch {
 				writeDraft("new", restoreSubmittedDraft(message, readDraft("new")));
-				batch(() => {
-					setCreating(undefined);
-					if (conversationId() === id) setConversationId(undefined);
-				});
+				setCreating(undefined);
+				if (conversationId() === id) setConversationId(undefined);
 				return false;
 			}
 
 			setCreating(undefined);
+			//* Wait for chat creation before sending with its ID.
+			flush();
 			const sent =
 				conversationId() === id &&
 				(await chat.send(input.text, "send", input.references));
@@ -319,36 +316,35 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		if (!creating()) writeChat(conversationId());
-	});
+	createEffect(
+		() => ({ creating: creating(), id: conversationId() }),
+		(state) => {
+			if (!state.creating) writeChat(state.id);
+		},
+	);
 	//* the builder registers its screen once its document has loaded, so it can show the field then
-	createEffect(
-		on(currentScreen, (screen) => {
-			const pending = untrack(pendingFocus);
-			if (!pending || !screen) return;
+	createEffect(currentScreen, (screen) => {
+		const pending = untrack(pendingFocus);
+		if (!pending || !screen) return;
 
-			setPendingFocus(undefined);
-			if (showsDocument(screen, pending.document)) {
-				void untrack(screenRegistration)?.focus?.(pending.target);
-			}
-		}),
-	);
+		setPendingFocus(undefined);
+		if (showsDocument(screen, pending.document)) {
+			void untrack(() => screenRegistration()?.focus?.(pending.target));
+		}
+	});
 	//* other tabs answer the calls made for their screens
-	createEffect(
-		on(chat.screenCall, (pending) => {
-			if (!pending || pending.call.screen.tabId !== tabId) return;
-			if (answering.has(pending.id)) return;
+	createEffect(chat.screenCall, (pending) => {
+		if (!pending || pending.call.screen.tabId !== tabId) return;
+		if (answering.has(pending.id)) return;
 
-			answering.add(pending.id);
-			void answerScreenCall(pending);
-		}),
-	);
+		answering.add(pending.id);
+		void untrack(() => answerScreenCall(pending));
+	});
 
 	// ----------------------------------------
 	// Render
 	return (
-		<AgentSessionContext.Provider
+		<AgentSessionContext
 			value={{
 				chat,
 				conversationId,
@@ -356,13 +352,12 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 				start,
 				returned,
 				takeReturned: () => setReturned(undefined),
-				attach: (references) =>
-					batch(() => {
-						setAttached((current) =>
-							mergeAgentReferences(current ?? [], references),
-						);
-						userPreferencesStore.setSectionOpen("agent.panel", true);
-					}),
+				attach: (references) => {
+					setAttached((current) =>
+						mergeAgentReferences(current ?? [], references),
+					);
+					userPreferencesStore.setSectionOpen("agent.panel", true);
+				},
 				attachAgent,
 				attached,
 				takeAttached: () => setAttached(undefined),
@@ -402,17 +397,9 @@ export const AgentSessionProvider: ParentComponent = (props) => {
 					/>
 				)}
 			</For>
-		</AgentSessionContext.Provider>
+		</AgentSessionContext>
 	);
 };
 
-/** The chat open across the admin. Only available inside the navigation shell. */
-export const useAgentSession = () => {
-	const session = useContext(AgentSessionContext);
-	if (!session) {
-		throw new Error(
-			"useAgentSession must be used inside AgentSessionProvider.",
-		);
-	}
-	return session;
-};
+/** The chat open across the admin. Only available inside the navigation shell, and throws outside it. */
+export const useAgentSession = () => useContext(AgentSessionContext);

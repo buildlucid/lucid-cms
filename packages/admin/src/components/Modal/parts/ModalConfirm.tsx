@@ -1,4 +1,5 @@
-import { type Component, children, type JSXElement, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, children, Show } from "solid-js";
 import Button, { type ButtonVariant } from "@/components/Button/Button";
 import ErrorMessage from "@/components/ErrorMessage/ErrorMessage";
 import T from "@/translations";
@@ -29,10 +30,10 @@ export interface ModalConfirmProps {
 	/** An error message shown in the footer. */
 	error?: string;
 	/** Content shown at the start of the footer. */
-	footerStart?: JSXElement;
+	footerStart?: JSX.Element;
 	/** Content shown between the header and footer. */
-	children?: JSXElement;
-	above?: JSXElement;
+	children?: JSX.Element;
+	above?: JSX.Element;
 }
 
 /**

@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import type { Component, JSXElement } from "solid-js";
+import type { Component } from "solid-js";
 
 export type AspectRatioValue = "1:1" | "4:3" | "16:9" | "21:9";
 
@@ -8,7 +9,7 @@ export interface AspectRatioProps {
 	/** Applied to the element that holds the children. */
 	contentClass?: string;
 	class?: string;
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**

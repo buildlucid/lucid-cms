@@ -1,13 +1,8 @@
-import { Collapsible } from "@kobalte/core";
+import { Collapsible } from "@kobalte/core/collapsible";
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
 import { TbOutlineChevronRight } from "solid-icons/tb";
-import {
-	type Component,
-	children,
-	createMemo,
-	type JSXElement,
-	Show,
-} from "solid-js";
+import { type Component, children, createMemo, Show } from "solid-js";
 import useUserPreference from "@/hooks/useUserPreference/useUserPreference";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import T from "@/translations";
@@ -26,7 +21,7 @@ export const NavigationSection: Component<{
 	keepTitle?: boolean;
 	/** Whether the section starts open, until the user changes it. @default true */
 	defaultOpen?: boolean;
-	children: JSXElement;
+	children: JSX.Element;
 }> = (props) => {
 	// ----------------------------------
 	// State & Hooks
@@ -60,7 +55,7 @@ export const NavigationSection: Component<{
 				</ul>
 			}
 		>
-			<Collapsible.Root open={open()} onOpenChange={setOpen} class="mt-4">
+			<Collapsible open={open()} onOpenChange={setOpen} class="mt-4">
 				<Collapsible.Trigger
 					class={classNames(
 						"group flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-xs font-medium transition-colors hover:text-title focus-ring",
@@ -91,7 +86,7 @@ export const NavigationSection: Component<{
 				<Collapsible.Content class="collapsible-content">
 					<ul class="mt-1">{links()}</ul>
 				</Collapsible.Content>
-			</Collapsible.Root>
+			</Collapsible>
 		</Show>
 	);
 };

@@ -3,8 +3,7 @@ import {
 	type Component,
 	createEffect,
 	createSignal,
-	onCleanup,
-	onMount,
+	onSettled,
 	Show,
 } from "solid-js";
 import AgentMarkdownPill from "@/components/AgentMarkdownPill/AgentMarkdownPill";
@@ -27,43 +26,42 @@ const AgentRoutineInstructions: Component<
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
-		setEditor(
-			new Editor({
-				element: container,
-				extensions: agentMarkdownExtensions({
-					placeholder: () => T()("agent.routine.instructions.placeholder"),
-				}),
-				content: props.value,
-				contentType: "markdown",
-				editorProps: {
-					attributes: {
-						id,
-						class:
-							"agent-markdown agent-markdown-compact min-h-48 p-3 outline-hidden",
-						role: "textbox",
-						"aria-label": T()("agent.routine.task.label"),
-						"aria-multiline": "true",
-						"aria-required": "true",
-						"aria-describedby": `${id}-description`,
-					},
-				},
-				onUpdate: ({ editor: updated }) =>
-					props.onChange(updated.getMarkdown()),
+	onSettled(() => {
+		const instance = new Editor({
+			element: container,
+			extensions: agentMarkdownExtensions({
+				placeholder: () => T()("agent.routine.instructions.placeholder"),
 			}),
-		);
-	});
-
-	createEffect(() => {
-		const current = editor();
-		if (!current || current.getMarkdown() === props.value) return;
-		current.commands.setContent(props.value, {
+			content: props.value,
 			contentType: "markdown",
-			emitUpdate: false,
+			editorProps: {
+				attributes: {
+					id,
+					class:
+						"agent-markdown agent-markdown-compact min-h-48 p-3 outline-hidden",
+					role: "textbox",
+					"aria-label": T()("agent.routine.task.label"),
+					"aria-multiline": "true",
+					"aria-required": "true",
+					"aria-describedby": `${id}-description`,
+				},
+			},
+			onUpdate: ({ editor: updated }) => props.onChange(updated.getMarkdown()),
 		});
+		setEditor(instance);
+		return () => instance.destroy();
 	});
 
-	onCleanup(() => editor()?.destroy());
+	createEffect(
+		() => [editor(), props.value] as const,
+		([current, value]) => {
+			if (!current || current.getMarkdown() === value) return;
+			current.commands.setContent(value, {
+				contentType: "markdown",
+				emitUpdate: false,
+			});
+		},
+	);
 
 	// ----------------------------------------
 	// Render

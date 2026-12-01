@@ -1,8 +1,3 @@
-import {
-	DragDropProvider,
-	DragDropSensors,
-	type DragEventHandler,
-} from "@thisbeyond/solid-dnd";
 import type { Media, MediaCropState } from "@types";
 import classNames from "classnames";
 import {
@@ -12,8 +7,8 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	Index,
 	onCleanup,
+	Repeat,
 	Show,
 } from "solid-js";
 import AddMediaToLibraryModal from "@/components/AddMediaToLibraryModal/AddMediaToLibraryModal";
@@ -52,6 +47,10 @@ import ViewMediaDrawer from "@/components/ViewMediaDrawer/ViewMediaDrawer";
 import ViewShareLinksDrawer from "@/components/ViewShareLinksDrawer/ViewShareLinksDrawer";
 import { Permissions } from "@/constants/permissions";
 import { useAgentSession } from "@/hooks/useAgentSession/useAgentSession";
+import {
+	type DragToTarget,
+	useDragToTarget,
+} from "@/hooks/useDragToTarget/useDragToTarget";
 import useMediaAltGeneration from "@/hooks/useMediaAltGeneration/useMediaAltGeneration";
 import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import useRowTarget from "@/hooks/useRowTarget/useRowTarget";
@@ -72,6 +71,11 @@ import { getImageMeta as getFileImageMeta } from "@/utils/media-meta";
 import { recordToTranslations } from "@/utils/translation-helpers";
 
 const LOADING_CARDS = 8;
+
+type MediaDragItem = { type: "folder" | "media"; id: number };
+
+/** Opens the move modal when media or folders are dropped onto a folder. */
+export type MediaDrag = DragToTarget<MediaDragItem, number>;
 
 export const MediaList: Component<{
 	state: {
@@ -111,13 +115,23 @@ export const MediaList: Component<{
 	const [exportSelection, setExportSelection] = createSignal<number[]>();
 	const mediaAltGeneration = useMediaAltGeneration();
 	const quickCropUpdateMedia = useUpdateMedia(rowTarget.getTargetId);
-	const [isDragging, setIsDragging] = createSignal(false);
 	const [getMoveModalParams, setMoveModalParams] =
 		createSignal<MoveToFolderParams>({
 			mode: "media",
 			itemId: null,
 			target: null,
 		});
+	const dragDrop = useDragToTarget<MediaDragItem, number>({
+		onDrop: ({ item, target }) => {
+			if (item.type === "folder" && item.id === target) return;
+			setMoveModalParams({
+				mode: item.type,
+				itemId: item.id,
+				target,
+			});
+			rowTarget.setTrigger("moveToFolder", true);
+		},
+	});
 	const [getCreatedShareLinkIds, setCreatedShareLinkIds] =
 		createSignal<[number, number]>();
 	const [activeQuickCropSource, setActiveQuickCropSource] =
@@ -222,30 +236,6 @@ export const MediaList: Component<{
 
 	// ----------------------------------------
 	// Functions
-	const onDragEnd: DragEventHandler = (e) => {
-		if (
-			e.draggable?.id &&
-			e.droppable?.id &&
-			e.draggable?.id !== e.droppable.id &&
-			typeof e.draggable.id === "string" &&
-			typeof e.droppable.id === "string"
-		) {
-			const draggableId = Number(e.draggable.id.split(":")[1]);
-			const droppableId = Number(e.droppable.id.split(":")[1]);
-			const mode = e.draggable.id.split(":")[0] as "folder" | "media";
-
-			setMoveModalParams({
-				mode: mode,
-				itemId: draggableId,
-				target: droppableId,
-			});
-			rowTarget.setTrigger("moveToFolder", true);
-		}
-		setTimeout(() => setIsDragging(false), 100);
-	};
-	const onDragStart: DragEventHandler = () => {
-		setIsDragging(true);
-	};
 	const openCreateMediaPanel = () => {
 		props.state.setOpenCreateMediaPanel(true);
 	};
@@ -272,7 +262,7 @@ export const MediaList: Component<{
 			setAlt: async (value) => {
 				const nextAlt = typeof value === "function" ? value(alt) : value;
 
-				await updateMediaAlt.action.mutateAsync({
+				await updateMediaAlt.action.mutate({
 					id: item.id,
 					body: {
 						alt: nextAlt,
@@ -443,10 +433,12 @@ export const MediaList: Component<{
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		props.state.showingDeleted();
-		mediaStore.get.reset();
-	});
+	createEffect(
+		() => props.state.showingDeleted(),
+		() => {
+			mediaStore.get.reset();
+		},
+	);
 
 	onCleanup(() => {
 		mediaStore.get.reset();
@@ -477,103 +469,100 @@ export const MediaList: Component<{
 				}
 				class="flex-1 h-full p-4 md:p-6"
 			>
-				<DragDropProvider onDragEnd={onDragEnd} onDragStart={onDragStart}>
-					<DragDropSensors />
-					{/* Folders */}
-					<Show when={showFoldersSection()}>
-						<MediaBreadcrumbs
-							state={{
-								parentFolderId: props.state.parentFolderId,
-								breadcrumbs: folders.data?.data.breadcrumbs ?? [],
-							}}
-						/>
-						<Grid
-							class={classNames(
-								"border-b border-border pb-4 md:pb-6 mb-4 md:mb-6 transition-opacity",
-								{
-									"mt-4": foldersCount() > 0,
-									"list-stale": folders.isPlaceholderData,
-								},
-							)}
-						>
-							<Show
-								when={folders.isLoading}
-								fallback={
-									<For each={folders.data?.data.folders}>
-										{(folder) => (
-											<MediaFolderCard
-												folder={folder}
-												isDragging={isDragging}
-												rowTarget={rowTarget}
-											/>
-										)}
-									</For>
-								}
-							>
-								<Index each={Array.from({ length: LOADING_CARDS })}>
-									{() => <MediaFolderCardLoading />}
-								</Index>
-							</Show>
-						</Grid>
-					</Show>
-
-					{/* Media */}
-					<Show
-						when={mediaSkeleton() || mediaCount() > 0}
-						fallback={
-							<div class="flex flex-1 items-center justify-center">
-								<EmptyState
-									title={mediaGridNoEntriesCopy().title}
-									description={mediaGridNoEntriesCopy().description}
-									actions={
-										createEntryCallback() ? (
-											<Button size="sm" onClick={createEntryCallback()}>
-												{mediaGridNoEntriesCopy().actionLabel}
-											</Button>
-										) : undefined
-									}
-								/>
-							</div>
-						}
+				{/* Folders */}
+				<Show when={showFoldersSection()}>
+					<MediaBreadcrumbs
+						state={{
+							parentFolderId: props.state.parentFolderId,
+							breadcrumbs: folders.data?.data.breadcrumbs ?? [],
+						}}
+					/>
+					<Grid
+						class={classNames(
+							"border-b border-border pb-4 md:pb-6 mb-4 md:mb-6 transition-opacity",
+							{
+								"mt-4": foldersCount() > 0,
+								"list-stale": folders.isPlaceholderData,
+							},
+						)}
 					>
-						<Grid
-							class={classNames("transition-opacity", {
-								"list-stale": media.isPlaceholderData && !mediaSkeleton(),
-							})}
+						<Show
+							when={folders.isLoading}
+							fallback={
+								<For each={folders.data?.data.folders}>
+									{(folder) => (
+										<MediaFolderCard
+											folder={folder}
+											dragDrop={dragDrop}
+											rowTarget={rowTarget}
+										/>
+									)}
+								</For>
+							}
 						>
-							<Show
-								when={mediaSkeleton()}
-								fallback={
-									<For each={media.data?.data}>
-										{(item) => (
-											<MediaCard
-												media={item}
-												rowTarget={rowTarget}
-												contentLocale={contentLocale()}
-												ownerName={
-													item.ownership.type === "user"
-														? ownerNames().get(item.ownership.userId)
-														: undefined
-												}
-												showingDeleted={props.state.showingDeleted}
-												canAddToChat={canAddToChat}
-												isDragging={isDragging}
-												onGenerateAlt={openAltGeneration}
-												onCrop={openQuickCrop}
-												aiAltAccessState={mediaAltGeneration.accessState()}
-												aiAltFeatureEnabled={mediaAltGeneration.isFeatureEnabled()}
-											/>
-										)}
-									</For>
+							<Repeat count={LOADING_CARDS}>
+								{() => <MediaFolderCardLoading />}
+							</Repeat>
+						</Show>
+					</Grid>
+				</Show>
+
+				{/* Media */}
+				<Show
+					when={mediaSkeleton() || mediaCount() > 0}
+					fallback={
+						<div class="flex flex-1 items-center justify-center">
+							<EmptyState
+								title={mediaGridNoEntriesCopy().title}
+								description={mediaGridNoEntriesCopy().description}
+								actions={
+									createEntryCallback() ? (
+										<Button size="sm" onClick={createEntryCallback()}>
+											{mediaGridNoEntriesCopy().actionLabel}
+										</Button>
+									) : undefined
 								}
-							>
-								<Index each={Array.from({ length: LOADING_CARDS })}>
-									{() => <MediaCardLoading />}
-								</Index>
-							</Show>
-						</Grid>
-					</Show>
-				</DragDropProvider>
+							/>
+						</div>
+					}
+				>
+					<Grid
+						class={classNames("transition-opacity", {
+							"list-stale": media.isPlaceholderData && !mediaSkeleton(),
+						})}
+					>
+						<Show
+							when={mediaSkeleton()}
+							fallback={
+								<For each={media.data?.data}>
+									{(item) => (
+										<MediaCard
+											media={item}
+											rowTarget={rowTarget}
+											contentLocale={contentLocale()}
+											ownerName={
+												item.ownership.type === "user"
+													? ownerNames().get(item.ownership.userId)
+													: undefined
+											}
+											showingDeleted={props.state.showingDeleted}
+											canAddToChat={canAddToChat}
+											dragDrop={dragDrop}
+											onGenerateAlt={openAltGeneration}
+											onCrop={openQuickCrop}
+											aiAltAccessState={mediaAltGeneration.accessState()}
+											aiAltFeatureEnabled={mediaAltGeneration.isFeatureEnabled()}
+										/>
+									)}
+								</For>
+							}
+						>
+							<Repeat count={LOADING_CARDS}>
+								{() => <MediaCardLoading />}
+							</Repeat>
+						</Show>
+					</Grid>
+				</Show>
 
 				<MediaSelectionActions
 					state={{

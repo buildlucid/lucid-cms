@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { MediaVideoSource } from "@types";
 import type Hls from "hls.js";
 import {
@@ -6,11 +7,8 @@ import {
 	createMemo,
 	createSignal,
 	For,
-	type JSX,
-	on,
-	onCleanup,
+	omit,
 	Show,
-	splitProps,
 } from "solid-js";
 
 const HLS_MIME_TYPE = "application/vnd.apple.mpegurl";
@@ -31,26 +29,25 @@ export interface VideoPlayerProps extends Omit<
 const VideoPlayer: Component<VideoPlayerProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const [local, rest] = splitProps(props, ["src", "sources"]);
+	const rest = omit(props, "src", "sources");
 	const [streaming, setStreaming] = createSignal(false);
 	let video: HTMLVideoElement | undefined;
 
 	// ----------------------------------------
 	// Memos
 	const hlsSource = createMemo(() =>
-		local.sources?.find((source) => source.kind === "hls"),
+		props.sources?.find((source) => source.kind === "hls"),
 	);
 	const progressiveSources = createMemo((): MediaVideoSource[] => {
 		const files =
-			local.sources?.filter((source) => source.kind === "progressive") ?? [];
-		if (files.length > 0 || !local.src) return files;
-		return [{ url: local.src, mimeType: "", kind: "progressive" }];
+			props.sources?.filter((source) => source.kind === "progressive") ?? [];
+		if (files.length > 0 || !props.src) return files;
+		return [{ url: props.src, mimeType: "", kind: "progressive" }];
 	});
 
 	// ----------------------------------------
 	// Effects
-	createEffect(() => {
-		const source = hlsSource();
+	createEffect(hlsSource, (source) => {
 		setStreaming(source !== undefined);
 		if (!source || !video) return;
 
@@ -95,22 +92,20 @@ const VideoPlayer: Component<VideoPlayerProps> = (props) => {
 				if (!stopped && !playNatively()) fallBack();
 			});
 
-		onCleanup(() => {
+		return () => {
 			stopped = true;
 			element.removeEventListener("error", fallBack);
 			clearStream();
 			element.load();
-		});
+		};
 	});
 	//* the browser keeps the source it picked, so new progressive files need a reload
 	createEffect(
-		on(
-			progressiveSources,
-			() => {
-				if (!streaming()) video?.load();
-			},
-			{ defer: true },
-		),
+		progressiveSources,
+		() => {
+			if (!streaming()) video?.load();
+		},
+		{ defer: true },
 	);
 
 	// ----------------------------------------

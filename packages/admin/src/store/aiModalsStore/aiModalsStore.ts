@@ -1,4 +1,4 @@
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import type {
 	AiModalsStoreState,
 	AnyModalState,
@@ -29,16 +29,20 @@ function open<K extends ModalType>(
 		data: ModalRegistry[K]["data"];
 	},
 ): void {
-	set("current", {
-		type,
-		data: config.data,
-	} as AnyModalState);
+	set((state) => {
+		state.current = {
+			type,
+			data: config.data,
+		} as AnyModalState;
+	});
 }
 
 function close(): void {
-	set("current", null);
-	set("isLoading", false);
-	set("isApplying", false);
+	set((state) => {
+		state.current = null;
+		state.isLoading = false;
+		state.isApplying = false;
+	});
 }
 
 function reset(): void {
@@ -57,11 +61,15 @@ function getModal<K extends ModalType>(type: K): ModalState<K> | undefined {
 }
 
 function setLoading(isLoading: boolean): void {
-	set("isLoading", isLoading);
+	set((state) => {
+		state.isLoading = isLoading;
+	});
 }
 
 function setApplying(isApplying: boolean): void {
-	set("isApplying", isApplying);
+	set((state) => {
+		state.isApplying = isApplying;
+	});
 }
 
 const aiModalsStore = {

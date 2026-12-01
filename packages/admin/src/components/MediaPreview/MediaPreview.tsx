@@ -12,7 +12,6 @@ import {
 	createEffect,
 	createSignal,
 	Match,
-	onCleanup,
 	Show,
 	Switch,
 } from "solid-js";
@@ -47,27 +46,30 @@ const MediaPreview: Component<MediaPreviewProps> = (props) => {
 	const preset = () => props.preset ?? "thumbnail-small";
 	// -------------------------------
 	// Effects
-	createEffect(() => {
-		props.media.status;
-		props.media.type;
-		props.media.url;
-		props.richPreview;
+	createEffect(
+		() => {
+			props.media.type;
+			props.media.url;
+			props.richPreview;
+			return props.media.status;
+		},
+		(status) => {
+			setRenderNativeMedia(false);
+			if (status !== "ready") return;
 
-		setRenderNativeMedia(false);
-		if (props.media.status !== "ready") return;
-
-		let secondFrame: number | undefined;
-		const firstFrame = requestAnimationFrame(() => {
-			secondFrame = requestAnimationFrame(() => {
-				setRenderNativeMedia(true);
+			let secondFrame: number | undefined;
+			const firstFrame = requestAnimationFrame(() => {
+				secondFrame = requestAnimationFrame(() => {
+					setRenderNativeMedia(true);
+				});
 			});
-		});
 
-		onCleanup(() => {
-			cancelAnimationFrame(firstFrame);
-			if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
-		});
-	});
+			return () => {
+				cancelAnimationFrame(firstFrame);
+				if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
+			};
+		},
+	);
 
 	// -------------------------------
 	// Render

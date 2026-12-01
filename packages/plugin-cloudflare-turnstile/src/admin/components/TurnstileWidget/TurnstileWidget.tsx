@@ -1,12 +1,6 @@
 import type { CaptchaWidgetProps } from "@lucidcms/admin/types";
 import { createCaptchaTokenState, loadScript } from "@lucidcms/admin/utils";
-import {
-	type Component,
-	createMemo,
-	createSignal,
-	onCleanup,
-	onMount,
-} from "solid-js";
+import { type Component, createMemo, createSignal, onSettled } from "solid-js";
 import { SCRIPT_URL } from "../../../constants.js";
 import type { TurnstileClientOptions } from "../../../types.js";
 
@@ -94,13 +88,13 @@ const TurnstileWidget: Component<
 
 	// ----------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		mount().catch(fail);
-	});
-	onCleanup(() => {
-		disposed = true;
-		tokens.reset();
-		if (widgetId) window.turnstile?.remove(widgetId);
+		return () => {
+			disposed = true;
+			tokens.reset();
+			if (widgetId) window.turnstile?.remove(widgetId);
+		};
 	});
 
 	// ----------------------------------

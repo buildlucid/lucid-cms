@@ -1,14 +1,13 @@
+import type { JSX } from "@solidjs/web";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import {
 	type Component,
 	createEffect,
 	createSignal,
-	type JSX,
-	type JSXElement,
-	onMount,
+	omit,
+	onSettled,
 	Show,
-	splitProps,
 } from "solid-js";
 import Field from "@/components/Field/Field";
 import { FormTooltip } from "@/components/FormTooltip/FormTooltip";
@@ -31,7 +30,7 @@ export interface SwitchProps extends JSX.AriaAttributes {
 	errors?: ErrorResult | FieldError;
 	required?: boolean;
 	disabled?: boolean;
-	labelStart?: JSXElement;
+	labelStart?: JSX.Element;
 	/** Applied to the field. Target `[data-switch-control]` for the switch. */
 	class?: string;
 }
@@ -61,7 +60,8 @@ export interface SwitchProps extends JSX.AriaAttributes {
 const Switch: Component<SwitchProps> = (props) => {
 	// ----------------------------------------
 	// State
-	const [, ariaProps] = splitProps(props, [
+	const ariaProps = omit(
+		props,
 		"id",
 		"name",
 		"value",
@@ -76,7 +76,7 @@ const Switch: Component<SwitchProps> = (props) => {
 		"disabled",
 		"labelStart",
 		"class",
-	]);
+	);
 	let checkboxRef: HTMLInputElement | undefined;
 	let falseSpanRef: HTMLSpanElement | undefined;
 	let trueSpanRef: HTMLSpanElement | undefined;
@@ -101,15 +101,19 @@ const Switch: Component<SwitchProps> = (props) => {
 
 	// ----------------------------------------
 	// Effects
-	onMount(() => {
+	onSettled(() => {
 		updateOverlayPosition();
 	});
 
-	createEffect(() => {
-		props.value;
-		interfaceDirection.isRTL();
-		updateOverlayPosition();
-	});
+	createEffect(
+		() => {
+			props.value;
+			interfaceDirection.isRTL();
+		},
+		() => {
+			updateOverlayPosition();
+		},
+	);
 
 	// ----------------------------------------
 	// Render
@@ -135,7 +139,7 @@ const Switch: Component<SwitchProps> = (props) => {
 				aria-describedby={
 					props.description ? `${props.id}-description` : undefined
 				}
-				aria-invalid={props.errors !== undefined}
+				aria-invalid={props.errors !== undefined ? "true" : undefined}
 			/>
 			<Show when={props.label !== undefined || props.tooltip !== undefined}>
 				<Field.Label

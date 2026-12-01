@@ -9,7 +9,7 @@ import {
 	type Component,
 	createMemo,
 	createSignal,
-	Index,
+	For,
 	Show,
 } from "solid-js";
 import AgentRunTableRow from "@/components/AgentRunTableRow/AgentRunTableRow";
@@ -205,7 +205,7 @@ const ViewAgentRoutineRunsContent: Component<
 						padding="sm"
 						variant="secondary"
 					>
-						<Index each={runs.data?.data ?? []}>
+						<For keyed={false} each={runs.data?.data ?? []}>
 							{(run, index) => (
 								<AgentRunTableRow
 									index={index}
@@ -213,7 +213,7 @@ const ViewAgentRoutineRunsContent: Component<
 									overseeing={props.overseeing}
 								/>
 							)}
-						</Index>
+						</For>
 					</Table.Root>
 				</QueryBoundary>
 				<Pagination

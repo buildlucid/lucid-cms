@@ -37,8 +37,10 @@ const AgentReferenceFiles: Component<{
 				<For each={props.references}>
 					{(reference, index) => (
 						<li
-							class="shrink-0"
-							classList={{ "ms-auto": props.align === "end" && index() === 0 }}
+							class={[
+								"shrink-0",
+								{ "ms-auto": props.align === "end" && index() === 0 },
+							]}
 						>
 							<AgentReferenceFile
 								reference={reference}

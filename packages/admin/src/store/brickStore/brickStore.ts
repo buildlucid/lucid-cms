@@ -13,8 +13,7 @@ import type {
 	TranslationSource,
 } from "@types";
 import { nanoid } from "nanoid";
-import { batch, untrack } from "solid-js";
-import { createStore, produce, unwrap } from "solid-js/store";
+import { createStore, snapshot, untrack } from "solid-js";
 import { mergeDraftCheckFields } from "@/store/brickStore/utils/draft-check-helpers";
 import type {
 	CollectionBrickConfig,
@@ -102,7 +101,10 @@ const createBrickFields = (props: {
 	return fields;
 };
 
-/** Each document pane owns its content, refs and dirty-state caches. */
+/**
+ * Each document pane owns its content, refs and dirty-state caches. Methods share a draft so reads
+ * see writes made before the next flush.
+ */
 export const createBrickStore = (idPrefix = "") => {
 	const [get, set] = createStore<{
 		bricks: Array<BrickData>;
@@ -165,7 +167,7 @@ export const createBrickStore = (idPrefix = "") => {
 			contentLocale: string;
 			source: TranslationSource;
 		}) => void;
-		captureInitialSnapshot: (snapshot?: BrickSnapshot[]) => void;
+		captureInitialSnapshot: (baseline?: BrickSnapshot[]) => void;
 		createSnapshotFromPayload: (
 			payload: BrickSnapshotPayload,
 		) => BrickSnapshot[];
@@ -281,34 +283,34 @@ export const createBrickStore = (idPrefix = "") => {
 			batchDepth = 0;
 			batchBefore = undefined;
 			refRequests.reset();
-			batch(() => {
-				clearEdits();
-				set("bricks", []);
-				set("fieldsErrors", []);
-				set("brickErrors", []);
-				set("initialSnapshot", null);
-				set("autoSaveCounter", 0);
-				set("autoSavePaused", false);
-				set("relationFieldDragCount", 0);
-				set("structureDrag", null);
-				set("collectionLocalized", false);
-				set("baseContentId", null);
-				set("contentChanged", false);
-				set("reviewPending", false);
-				set("refs", {});
-				markDocumentChange({ content: true, structure: true });
-				set("snapshotRevision", (previous) => previous + 1);
+			set((state) => {
+				clearEdits(state);
+				state.bricks = [];
+				state.fieldsErrors = [];
+				state.brickErrors = [];
+				state.initialSnapshot = null;
+				state.autoSaveCounter = 0;
+				state.autoSavePaused = false;
+				state.relationFieldDragCount = 0;
+				state.structureDrag = null;
+				state.collectionLocalized = false;
+				state.baseContentId = null;
+				state.contentChanged = false;
+				state.reviewPending = false;
+				state.refs = {};
+				markDocumentChange(state, { content: true, structure: true });
+				state.snapshotRevision += 1;
 			});
 		},
 		/** Records the saved baseline before notifying dirty-state consumers so a successful save becomes clean immediately. */
-		captureInitialSnapshot(snapshot) {
-			const nextSnapshot = snapshot ?? createBricksSnapshot(get.bricks);
-			cacheInitialSnapshots(nextSnapshot);
-			//* supplied snapshots may predate current edits, so leave step save status unchanged
-			if (!snapshot) editStack.markSaved();
-			batch(() => {
-				set("initialSnapshot", nextSnapshot);
-				set("snapshotRevision", (previous) => previous + 1);
+		captureInitialSnapshot(baseline) {
+			set((state) => {
+				const nextSnapshot = baseline ?? createBricksSnapshot(state.bricks);
+				cacheInitialSnapshots(nextSnapshot);
+				//* supplied snapshots may predate current edits, so leave step save status unchanged
+				if (!baseline) editStack.markSaved();
+				state.initialSnapshot = nextSnapshot;
+				state.snapshotRevision += 1;
 			});
 		},
 		/** Creates the canonical baseline shape from a save payload so responses can be compared without rehydrating the store. */
@@ -320,9 +322,9 @@ export const createBrickStore = (idPrefix = "") => {
 					order: -1,
 					type: "collection-fields",
 					open: false,
-					fields: structuredClone(unwrap(payload.fields ?? [])),
+					fields: structuredClone(snapshot(payload.fields ?? [])),
 				},
-				...structuredClone(unwrap(payload.bricks ?? [])),
+				...structuredClone(snapshot(payload.bricks ?? [])),
 			]);
 		},
 		applyTranslations(changes, submitted) {
@@ -337,196 +339,133 @@ export const createBrickStore = (idPrefix = "") => {
 				return brickHelpers.getFieldAtContentPath(fields ?? [], change.path);
 			};
 
-			recordBricks({ source: { type: "translation" } }, () => {
-				batch(() => {
-					set(
-						"bricks",
-						produce((draft) => {
-							for (const change of changes) {
-								const brick = draft.find(
-									(item) =>
-										item.ref === (change.brick ?? brickHelpers.pseudoBrickRef),
-								);
-								const field = brick
-									? brickHelpers.getFieldAtContentPath(
-											brick.fields,
-											change.path,
-										)
-									: undefined;
-								//* edited or checked while the translation was being made
-								const before = submittedField(change);
-								if (
-									!field ||
-									!safeDeepEqual(
-										field.translations?.[change.locale] ?? null,
-										before?.translations?.[change.locale] ?? null,
-									) ||
-									!safeDeepEqual(
-										field.translationSources?.[change.locale] ?? null,
-										before?.translationSources?.[change.locale] ?? null,
-									)
-								) {
-									continue;
-								}
+			set((state) => {
+				recordBricks(state, { source: { type: "translation" } }, () => {
+					for (const change of changes) {
+						const brick = state.bricks.find(
+							(item) =>
+								item.ref === (change.brick ?? brickHelpers.pseudoBrickRef),
+						);
+						const field = brick
+							? brickHelpers.getFieldAtContentPath(brick.fields, change.path)
+							: undefined;
+						//* edited or checked while the translation was being made
+						const before = submittedField(change);
+						if (
+							!field ||
+							!safeDeepEqual(
+								field.translations?.[change.locale] ?? null,
+								before?.translations?.[change.locale] ?? null,
+							) ||
+							!safeDeepEqual(
+								field.translationSources?.[change.locale] ?? null,
+								before?.translationSources?.[change.locale] ?? null,
+							)
+						) {
+							continue;
+						}
 
-								field.translations = {
-									...field.translations,
-									[change.locale]: change.value,
-								};
-								field.translationSources = {
-									...field.translationSources,
-									[change.locale]: change.source,
-								};
-							}
-						}),
-					);
-					set("autoSaveCounter", (previous) => previous + 1);
-					set("reviewPending", true);
-					markDocumentChange({ content: true });
+						field.translations = {
+							...field.translations,
+							[change.locale]: change.value,
+						};
+						field.translationSources = {
+							...field.translationSources,
+							[change.locale]: change.source,
+						};
+					}
+					state.autoSaveCounter += 1;
+					state.reviewPending = true;
+					markDocumentChange(state, { content: true });
+					rebuildAllBrickFieldIndexes(state);
 				});
-				rebuildAllBrickFieldIndexes();
 			});
 		},
 		setTranslationSource(params) {
-			recordBricks({ brickIndex: params.brickIndex }, () => {
-				set(
-					"bricks",
-					params.brickIndex,
-					"fields",
-					produce((fieldsDraft) => {
-						const field = brickHelpers.findFieldRecursive({
-							fields: fieldsDraft,
-							targetKey: params.key,
-							groupRef: params.ref,
-							repeaterKey: params.repeaterKey,
-						});
-						if (!field) return;
-
+			set((state) => {
+				recordBricks(state, { brickIndex: params.brickIndex }, () => {
+					const field = brickHelpers.findFieldRecursive({
+						fields: state.bricks[params.brickIndex].fields,
+						targetKey: params.key,
+						groupRef: params.ref,
+						repeaterKey: params.repeaterKey,
+					});
+					if (field) {
 						field.translationSources = {
 							...field.translationSources,
 							[params.contentLocale]: params.source,
 						};
-					}),
-				);
-				set("autoSaveCounter", (previous) => previous + 1);
-				markDocumentChange({ content: true });
+					}
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true });
+				});
 			});
 		},
 		// Bricks
 		/** Hydrates every brick from the document and collection config, then indexes fields for fast builder access. */
 		setBricks(document, collection) {
-			batch(() => {
-				clearEdits();
-				set(
-					"bricks",
-					brickHelpers.buildBricks({
-						document: structuredClone(unwrap(document)),
-						collection: structuredClone(unwrap(collection)),
-					}),
-				);
-				markDocumentChange({ content: true, structure: true });
+			set((state) => {
+				clearEdits(state);
+				state.bricks = brickHelpers.buildBricks({
+					document: structuredClone(snapshot(document)),
+					collection: structuredClone(snapshot(collection)),
+				});
+				markDocumentChange(state, { content: true, structure: true });
+				rebuildAllBrickFieldIndexes(state);
 			});
-			rebuildAllBrickFieldIndexes();
 		},
 		/** Reconciles server bricks while preserving open repeater groups so background refreshes do not disrupt editing. */
 		syncBricks(document, collection) {
-			const nextBricks = brickHelpers.buildBricks({
-				document: structuredClone(unwrap(document)),
-				collection: structuredClone(unwrap(collection)),
+			set((state) => {
+				writeSyncedBricks(state, document, collection);
 			});
-
-			batch(() => {
-				set(
-					"bricks",
-					produce((draft) => {
-						const currentBySyncKey = new Map(
-							draft.map((brick) => [
-								brickHelpers.getBrickSyncKey(brick),
-								brick,
-							]),
-						);
-						const mergedBricks: BrickData[] = [];
-
-						for (const nextBrick of nextBricks) {
-							const currentBrick = currentBySyncKey.get(
-								brickHelpers.getBrickSyncKey(nextBrick),
-							);
-							if (!currentBrick) {
-								mergedBricks.push(nextBrick);
-								continue;
-							}
-
-							currentBrick.key = nextBrick.key;
-							currentBrick.order = nextBrick.order;
-							currentBrick.type = nextBrick.type;
-							if (
-								nextBrick.type === "builder" ||
-								nextBrick.type === "embedded"
-							) {
-								currentBrick.ref = nextBrick.ref;
-							}
-							currentBrick.fields = brickHelpers.preserveRepeaterGroupOpenState(
-								nextBrick.fields || [],
-								currentBrick.fields || [],
-							);
-							mergedBricks.push(currentBrick);
-						}
-
-						draft.splice(0, draft.length, ...mergedBricks);
-					}),
-				);
-				markDocumentChange({ content: true, structure: true });
-			});
-			rebuildAllBrickFieldIndexes();
 		},
 		/** Applies the agent's content as one undoable step while preserving open bricks and groups and pausing autosave until the person saves. */
 		applyContent(props) {
-			batch(() => {
-				recordBricks({ source: { type: "agent", runId: props.runId } }, () =>
-					get.syncBricks(props.content, props.collection),
+			set((state) => {
+				recordBricks(
+					state,
+					{ source: { type: "agent", runId: props.runId } },
+					() => {
+						writeSyncedBricks(state, props.content, props.collection);
+					},
 				);
-				get.addRefs(props.refs);
-				set("autoSaveCounter", (previous) => previous + 1);
-				set("reviewPending", true);
+				writeRefs(state, props.refs);
+				state.autoSaveCounter += 1;
+				state.reviewPending = true;
 			});
 		},
 		/** Adds an initialized builder brick, at the end or at an order, and schedules autosave for the structural change. Returns its ref. */
 		addBrick(props) {
 			const ref = nanoid();
-			recordBricks({}, () => {
-				batch(() => {
-					set(
-						"bricks",
-						produce((draft) => {
-							const largestOrder = draft?.reduce((prev, current) => {
-								return prev.order > current.order ? prev : current;
-							});
-							if (props.order !== undefined) {
-								for (const brick of draft) {
-									if (brick.type === "builder" && brick.order >= props.order) {
-										brick.order += 1;
-									}
-								}
+			set((state) => {
+				recordBricks(state, {}, () => {
+					const largestOrder = state.bricks.reduce((prev, current) => {
+						return prev.order > current.order ? prev : current;
+					});
+					if (props.order !== undefined) {
+						for (const brick of state.bricks) {
+							if (brick.type === "builder" && brick.order >= props.order) {
+								brick.order += 1;
 							}
+						}
+					}
 
-							draft.push({
-								ref,
-								key: props.brickConfig.key,
-								order:
-									props.order ?? (largestOrder ? largestOrder.order + 1 : 0),
-								type: "builder",
-								open: false,
-								fields: createBrickFields({
-									...props,
-									collectionLocalized: get.collectionLocalized,
-								}),
-							});
+					state.bricks.push({
+						ref,
+						key: props.brickConfig.key,
+						order: props.order ?? (largestOrder ? largestOrder.order + 1 : 0),
+						type: "builder",
+						open: false,
+						fields: createBrickFields({
+							...props,
+							collectionLocalized: state.collectionLocalized,
 						}),
-					);
-					set("autoSaveCounter", (previous) => previous + 1);
-					markDocumentChange({ content: true, structure: true });
+					});
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true, structure: true });
+					rebuildBrickFieldIndex(state, state.bricks.length - 1);
 				});
-				rebuildBrickFieldIndex(get.bricks.length - 1);
 			});
 			return ref;
 		},
@@ -536,566 +475,435 @@ export const createBrickStore = (idPrefix = "") => {
 		 */
 		addEmbeddedBrick(props) {
 			const ref = nanoid();
-			const fields = createBrickFields({
-				...props,
-				collectionLocalized: get.collectionLocalized,
-			});
-
-			recordBricks({}, () => {
-				batch(() => {
-					set(
-						"bricks",
-						produce((draft) => {
-							draft.push({
-								ref,
-								key: props.brickConfig.key,
-								order: 0,
-								type: "embedded",
-								open: false,
-								fields,
-							});
-						}),
-					);
-					set("autoSaveCounter", (previous) => previous + 1);
-					markDocumentChange({ content: true, structure: true });
+			set((state) => {
+				const fields = createBrickFields({
+					...props,
+					collectionLocalized: state.collectionLocalized,
 				});
-				rebuildBrickFieldIndex(get.bricks.length - 1);
+
+				recordBricks(state, {}, () => {
+					state.bricks.push({
+						ref,
+						key: props.brickConfig.key,
+						order: 0,
+						type: "embedded",
+						open: false,
+						fields,
+					});
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true, structure: true });
+					rebuildBrickFieldIndex(state, state.bricks.length - 1);
+				});
 			});
 			return ref;
 		},
 		/** Replaces one brick's fields and refreshes the derived state used by editing and autosave. */
 		replaceBrickFields(props) {
-			if (
-				!get.bricks[props.brickIndex] ||
-				safeDeepEqual(get.bricks[props.brickIndex].fields, props.fields)
-			) {
-				return;
-			}
+			set((state) => {
+				const brick = state.bricks[props.brickIndex];
+				if (!brick || safeDeepEqual(brick.fields, props.fields)) return;
 
-			recordBricks({ brickIndex: props.brickIndex }, () => {
-				batch(() => {
-					set(
-						"bricks",
-						props.brickIndex,
-						"fields",
-						structuredClone(unwrap(props.fields)),
-					);
-					set("autoSaveCounter", (previous) => previous + 1);
-					markDocumentChange({ content: true });
+				recordBricks(state, { brickIndex: props.brickIndex }, () => {
+					brick.fields = structuredClone(snapshot(props.fields));
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true });
+					rebuildBrickFieldIndex(state, props.brickIndex);
 				});
-				rebuildBrickFieldIndex(props.brickIndex);
 			});
 		},
 		/** Removes a builder brick and its field index so autosave and dirty checks reflect the structural deletion. */
 		removeBrick(brickIndex) {
-			let brickRemoved = false;
-			const removedBrickRef = get.bricks[brickIndex]?.ref;
+			set((state) => {
+				let brickRemoved = false;
+				const removedBrickRef = state.bricks[brickIndex]?.ref;
 
-			recordBricks({}, () => {
-				batch(() => {
-					set(
-						"bricks",
-						produce((draft) => {
-							if (draft[brickIndex].type !== "builder") return;
-							draft.splice(brickIndex, 1);
-							brickRemoved = true;
-						}),
-					);
-
-					if (brickRemoved) {
-						set("autoSaveCounter", (prev) => prev + 1);
-						markDocumentChange({ content: true, structure: true });
-					}
+				recordBricks(state, {}, () => {
+					if (state.bricks[brickIndex].type !== "builder") return;
+					state.bricks.splice(brickIndex, 1);
+					brickRemoved = true;
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true, structure: true });
 				});
+				if (brickRemoved && removedBrickRef) {
+					brickFieldIndexes.delete(removedBrickRef);
+				}
 			});
-			if (brickRemoved && removedBrickRef) {
-				brickFieldIndexes.delete(removedBrickRef);
-			}
 		},
 		/** Toggles a brick's editor-only expansion state without treating it as persisted content. */
 		toggleBrickOpen(brickIndex) {
-			set(
-				"bricks",
-				produce((draft) => {
-					draft[brickIndex].open = draft[brickIndex].open !== true;
-				}),
-			);
+			set((state) => {
+				state.bricks[brickIndex].open = state.bricks[brickIndex].open !== true;
+			});
 		},
 		/** Moves a builder brick to a position among the builder bricks, renumbering their order. */
 		moveBrick(props) {
-			const ordered = get.bricks
-				.filter((brick) => brick.type === "builder")
-				.sort((a, b) => a.order - b.order)
-				.map((brick) => brick.ref);
-			const from = ordered.indexOf(props.brickRef);
-			const index = Math.min(Math.max(props.index, 0), ordered.length - 1);
-			if (from === -1 || from === index) return;
-			ordered.splice(from, 1);
-			ordered.splice(index, 0, props.brickRef);
+			set((state) => {
+				const ordered = state.bricks
+					.filter((brick) => brick.type === "builder")
+					.sort((a, b) => a.order - b.order)
+					.map((brick) => brick.ref);
+				const from = ordered.indexOf(props.brickRef);
+				const index = Math.min(Math.max(props.index, 0), ordered.length - 1);
+				if (from === -1 || from === index) return;
+				ordered.splice(from, 1);
+				ordered.splice(index, 0, props.brickRef);
 
-			recordBricks({}, () => {
-				batch(() => {
-					set(
-						"bricks",
-						produce((draft) => {
-							for (const brick of draft) {
-								const order = ordered.indexOf(brick.ref);
-								if (brick.type === "builder" && order !== -1) {
-									brick.order = order;
-								}
-							}
-							draft.sort((a, b) => a.order - b.order);
-						}),
-					);
-					set("autoSaveCounter", (prev) => prev + 1);
-					markDocumentChange({ content: true, structure: true });
+				recordBricks(state, {}, () => {
+					for (const brick of state.bricks) {
+						const order = ordered.indexOf(brick.ref);
+						if (brick.type === "builder" && order !== -1) {
+							brick.order = order;
+						}
+					}
+					state.bricks.sort((a, b) => a.order - b.order);
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true, structure: true });
 				});
 			});
 		},
 		// Fields
 		/** Updates a localized or shared field only when its value changes, recording the step, then clears stale errors and schedules autosave. */
 		setFieldValue(params) {
-			const brickRef = get.bricks[params.brickIndex]?.ref;
-			if (brickRef === undefined) return;
+			set((state) => {
+				const brickRef = state.bricks[params.brickIndex]?.ref;
+				if (brickRef === undefined) return;
 
-			const target: FieldEditTarget = {
-				brickRef,
-				key: params.key,
-				groupRef: params.ref,
-				repeaterKey: params.repeaterKey,
-				locale:
-					params.fieldConfig.localized === true &&
-					get.collectionLocalized === true
-						? params.contentLocale
-						: undefined,
-			};
-			const written = writeFieldValue({
-				brickIndex: params.brickIndex,
-				target,
-				value: params.value,
-				clearFromItemIndex: params.clearFromItemIndex,
-			});
-			if (!written || batchDepth > 0) return;
+				const target: FieldEditTarget = {
+					brickRef,
+					key: params.key,
+					groupRef: params.ref,
+					repeaterKey: params.repeaterKey,
+					locale:
+						params.fieldConfig.localized === true &&
+						state.collectionLocalized === true
+							? params.contentLocale
+							: undefined,
+				};
+				const written = writeFieldValue(state, {
+					brickIndex: params.brickIndex,
+					target,
+					value: params.value,
+					clearFromItemIndex: params.clearFromItemIndex,
+				});
+				if (!written || batchDepth > 0) return;
 
-			pushEdit({
-				kind: "field",
-				target,
-				before: written.previous,
-				after: structuredClone(unwrap(params.value)),
-				sourceBefore: written.previousSource,
-				source: { type: "user" },
-				at: Date.now(),
+				pushEdit(state, {
+					kind: "field",
+					target,
+					before: written.previous,
+					after: structuredClone(snapshot(params.value)),
+					sourceBefore: written.previousSource,
+					source: { type: "user" },
+					at: Date.now(),
+				});
 			});
 		},
 		/** Clears validation errors for the edited field while retaining errors that belong to other fields or groups. */
 		clearFieldErrors(params) {
-			clearErrors({
-				brickIndex: params.brickIndex,
-				key: params.key,
-				localeCode:
-					params.fieldConfig.localized === true &&
-					get.collectionLocalized === true
-						? params.contentLocale
-						: undefined,
-				groupRef: params.ref,
-				clearFromItemIndex: params.clearFromItemIndex,
+			set((state) => {
+				clearErrors(state, {
+					brickIndex: params.brickIndex,
+					key: params.key,
+					localeCode:
+						params.fieldConfig.localized === true &&
+						state.collectionLocalized === true
+							? params.contentLocale
+							: undefined,
+					groupRef: params.ref,
+					clearFromItemIndex: params.clearFromItemIndex,
+				});
 			});
 		},
-		/** Creates a missing field at brick or repeater-group scope and refreshes the index used by later edits. */
+		/**
+		 * Creates a missing field and refreshes the edit index. The draft may already contain it
+		 * before the store flushes.
+		 */
 		addField(params) {
-			const newField = createInternalField({
-				fieldConfig: params.fieldConfig,
-				locales: params.locales,
-				collectionLocalized: get.collectionLocalized,
-			});
-
-			// Field belongs on the brick level
-			if (params.ref === undefined) {
-				batch(() => {
-					set(
-						"bricks",
-						params.brickIndex,
-						"fields",
-						produce((fieldsDraft) => {
-							fieldsDraft.push(newField);
-						}),
-					);
-					markDocumentChange({ content: true });
+			let newField!: InternalDocumentField;
+			set((state) => {
+				newField = createInternalField({
+					fieldConfig: params.fieldConfig,
+					locales: params.locales,
+					collectionLocalized: state.collectionLocalized,
 				});
-				rebuildBrickFieldIndex(params.brickIndex);
-				return newField;
-			}
+				const isNew = (fields: InternalDocumentField[]) =>
+					!fields.some((field) => field.key === newField.key);
 
-			const repeaterKey = params.repeaterKey;
-			if (repeaterKey === undefined) return newField;
+				// Field belongs on the brick level
+				if (params.ref === undefined) {
+					const fields = state.bricks[params.brickIndex].fields;
+					if (!isNew(fields)) return;
+					fields.push(newField);
+					markDocumentChange(state, { content: true });
+					rebuildBrickFieldIndex(state, params.brickIndex);
+					return;
+				}
 
-			let fieldAdded = false;
-			batch(() => {
-				set(
-					"bricks",
-					params.brickIndex,
-					"fields",
-					produce((fieldsDraft) => {
-						const repeaterField = brickHelpers.findFieldRecursive({
-							fields: fieldsDraft,
-							targetKey: repeaterKey,
-							groupRef: params.ref,
-						});
-						if (repeaterField?.type !== "repeater") return;
+				const repeaterKey = params.repeaterKey;
+				if (repeaterKey === undefined) return;
 
-						const group = repeaterField.groups?.find(
-							(candidate) => candidate.ref === params.ref,
-						);
-						if (!group) return;
+				const repeaterField = brickHelpers.findFieldRecursive({
+					fields: state.bricks[params.brickIndex].fields,
+					targetKey: repeaterKey,
+					groupRef: params.ref,
+				});
+				if (repeaterField?.type !== "repeater") return;
 
-						group.fields.push(newField);
-						fieldAdded = true;
-					}),
+				const group = repeaterField.groups?.find(
+					(candidate) => candidate.ref === params.ref,
 				);
-				if (fieldAdded) markDocumentChange({ content: true });
+				if (!group || !isNew(group.fields)) return;
+
+				group.fields.push(newField);
+				markDocumentChange(state, { content: true });
+				rebuildBrickFieldIndex(state, params.brickIndex);
 			});
-			if (fieldAdded) rebuildBrickFieldIndex(params.brickIndex);
 			return newField;
 		},
 		/** Adds config-defined fields missing from a brick so older documents remain editable after schema changes. */
 		ensureFields(params) {
-			let fieldsAdded = false;
-			batch(() => {
-				set(
-					"bricks",
-					params.brickIndex,
-					"fields",
-					produce((fieldsDraft) => {
-						fieldsAdded = ensureFieldsForConfigs({
-							fields: fieldsDraft,
-							fieldConfigs: params.fieldConfig,
-							locales: params.locales,
-							collectionLocalized: get.collectionLocalized,
-						});
-					}),
-				);
-				if (fieldsAdded) markDocumentChange({ content: true });
+			set((state) => {
+				const fieldsAdded = ensureFieldsForConfigs({
+					fields: state.bricks[params.brickIndex].fields,
+					fieldConfigs: params.fieldConfig,
+					locales: params.locales,
+					collectionLocalized: state.collectionLocalized,
+				});
+				if (!fieldsAdded) return;
+				markDocumentChange(state, { content: true });
+				rebuildBrickFieldIndex(state, params.brickIndex);
 			});
-			if (fieldsAdded) rebuildBrickFieldIndex(params.brickIndex);
 		},
 		// Groups
 		/** Appends an initialized repeater group and refreshes field paths so nested fields stay fast to locate. */
 		addRepeaterGroup(params) {
 			let groupAdded = false;
 			const groupRef = nanoid();
-			const fieldPath = getBrickFieldPath({
-				brickIndex: params.brickIndex,
-				key: params.key,
-				groupRef: params.ref,
-			});
 
-			recordBricks({ brickIndex: params.brickIndex }, () => {
-				batch(() => {
-					set(
-						"bricks",
-						params.brickIndex,
-						"fields",
-						produce((fieldsDraft) => {
-							const field =
-								(fieldPath && getFieldAtPath(fieldsDraft, fieldPath)) ||
-								brickHelpers.findFieldRecursive({
-									fields: fieldsDraft,
-									targetKey: params.key,
-									groupRef: params.ref,
-									repeaterKey: params.parentRepeaterKey,
-								});
+			set((state) => {
+				const fieldPath = getBrickFieldPath(state, {
+					brickIndex: params.brickIndex,
+					key: params.key,
+					groupRef: params.ref,
+				});
 
-							if (!field) return;
-							if (field.type !== "repeater") return;
-							if (field.groups === undefined) field.groups = [];
+				recordBricks(state, { brickIndex: params.brickIndex }, () => {
+					const fields = state.bricks[params.brickIndex].fields;
+					const field =
+						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
+						brickHelpers.findFieldRecursive({
+							fields,
+							targetKey: params.key,
+							groupRef: params.ref,
+							repeaterKey: params.parentRepeaterKey,
+						});
 
-							const groupFields: InternalDocumentField[] = [];
+					if (!field) return;
+					if (field.type !== "repeater") return;
+					if (field.groups === undefined) field.groups = [];
 
-							for (const field of flattenStructuralScopeConfigs(
-								params.fieldConfig,
-							)) {
-								groupFields.push(
-									createInternalField({
-										fieldConfig: field,
-										locales: params.locales,
-										collectionLocalized: get.collectionLocalized,
-									}),
-								);
-							}
+					const groupFields: InternalDocumentField[] = [];
 
-							if (field.groups.length === 0) {
-								field.groups = [
-									{
-										ref: groupRef,
-										order: 0,
-										open: false,
-										fields: groupFields,
-									},
-								];
-								groupAdded = true;
-								return;
-							}
+					for (const field of flattenStructuralScopeConfigs(
+						params.fieldConfig,
+					)) {
+						groupFields.push(
+							createInternalField({
+								fieldConfig: field,
+								locales: params.locales,
+								collectionLocalized: state.collectionLocalized,
+							}),
+						);
+					}
 
-							if (params.index !== undefined) {
-								//* groups are renumbered in their current order, with a gap for the new one
-								field.groups.sort((a, b) => a.order - b.order);
-								field.groups.forEach((group, index) => {
-									group.order = index < (params.index ?? 0) ? index : index + 1;
-								});
-								field.groups.splice(params.index, 0, {
-									ref: groupRef,
-									order: Math.min(params.index, field.groups.length),
-									open: false,
-									fields: groupFields,
-								});
-								groupAdded = true;
-								return;
-							}
-
-							const largestOrder = field.groups?.reduce((prev, current) => {
-								return prev.order > current.order ? prev : current;
-							});
-
-							field.groups.push({
+					if (field.groups.length === 0) {
+						field.groups = [
+							{
 								ref: groupRef,
-								order: largestOrder.order + 1,
+								order: 0,
 								open: false,
 								fields: groupFields,
-							});
-							groupAdded = true;
-						}),
-					);
+							},
+						];
+					} else if (params.index !== undefined) {
+						//* groups are renumbered in their current order, with a gap for the new one
+						field.groups.sort((a, b) => a.order - b.order);
+						field.groups.forEach((group, index) => {
+							group.order = index < (params.index ?? 0) ? index : index + 1;
+						});
+						field.groups.splice(params.index, 0, {
+							ref: groupRef,
+							order: Math.min(params.index, field.groups.length),
+							open: false,
+							fields: groupFields,
+						});
+					} else {
+						const largestOrder = field.groups.reduce((prev, current) => {
+							return prev.order > current.order ? prev : current;
+						});
 
-					if (groupAdded) {
-						set("autoSaveCounter", (prev) => prev + 1);
-						markDocumentChange({ content: true });
+						field.groups.push({
+							ref: groupRef,
+							order: largestOrder.order + 1,
+							open: false,
+							fields: groupFields,
+						});
 					}
+					groupAdded = true;
+
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true });
+					rebuildBrickFieldIndex(state, params.brickIndex);
 				});
-				if (groupAdded) rebuildBrickFieldIndex(params.brickIndex);
 			});
 			return groupAdded ? groupRef : undefined;
 		},
 		/** Removes a repeater group and rebuilds indexed paths so deleted nested fields cannot be resolved later. */
 		removeRepeaterGroup(params) {
-			let groupRemoved = false;
-			const fieldPath = getBrickFieldPath({
-				brickIndex: params.brickIndex,
-				key: params.repeaterKey,
-				groupRef: params.ref,
-			});
-
-			recordBricks({ brickIndex: params.brickIndex }, () => {
-				batch(() => {
-					set(
-						"bricks",
-						params.brickIndex,
-						"fields",
-						produce((fieldsDraft) => {
-							const field =
-								(fieldPath && getFieldAtPath(fieldsDraft, fieldPath)) ||
-								brickHelpers.findFieldRecursive({
-									fields: fieldsDraft,
-									targetKey: params.repeaterKey,
-									groupRef: params.ref,
-									repeaterKey: params.parentRepeaterKey,
-								});
-
-							if (!field) return;
-							if (field.type !== "repeater") return;
-							if (field.groups === undefined) return;
-
-							const targetGroupIndex = field.groups.findIndex(
-								(g) => g.ref === params.targetRef,
-							);
-							if (targetGroupIndex === -1) return;
-
-							field.groups.splice(targetGroupIndex, 1);
-							groupRemoved = true;
-						}),
-					);
-
-					if (groupRemoved) {
-						set("autoSaveCounter", (prev) => prev + 1);
-						markDocumentChange({ content: true });
-					}
+			set((state) => {
+				const fieldPath = getBrickFieldPath(state, {
+					brickIndex: params.brickIndex,
+					key: params.repeaterKey,
+					groupRef: params.ref,
 				});
-				if (groupRemoved) rebuildBrickFieldIndex(params.brickIndex);
+
+				recordBricks(state, { brickIndex: params.brickIndex }, () => {
+					const fields = state.bricks[params.brickIndex].fields;
+					const field =
+						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
+						brickHelpers.findFieldRecursive({
+							fields,
+							targetKey: params.repeaterKey,
+							groupRef: params.ref,
+							repeaterKey: params.parentRepeaterKey,
+						});
+
+					if (!field) return;
+					if (field.type !== "repeater") return;
+					if (field.groups === undefined) return;
+
+					const targetGroupIndex = field.groups.findIndex(
+						(g) => g.ref === params.targetRef,
+					);
+					if (targetGroupIndex === -1) return;
+
+					field.groups.splice(targetGroupIndex, 1);
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true });
+					rebuildBrickFieldIndex(state, params.brickIndex);
+				});
 			});
 		},
 		/** Moves a repeater group to a position in its repeater, renumbering the groups' order. */
 		moveRepeaterGroup(params) {
-			let groupMoved = false;
-			const fieldPath = getBrickFieldPath({
-				brickIndex: params.brickIndex,
-				key: params.repeaterKey,
-				groupRef: params.ref,
-			});
-
-			recordBricks({ brickIndex: params.brickIndex }, () => {
-				batch(() => {
-					set(
-						"bricks",
-						params.brickIndex,
-						"fields",
-						produce((fieldsDraft) => {
-							const field =
-								(fieldPath && getFieldAtPath(fieldsDraft, fieldPath)) ||
-								brickHelpers.findFieldRecursive({
-									fields: fieldsDraft,
-									targetKey: params.repeaterKey,
-									groupRef: params.ref,
-									repeaterKey: params.parentRepeaterKey,
-								});
-							if (field?.type !== "repeater" || !field.groups) return;
-
-							field.groups.sort((a, b) => a.order - b.order);
-							const from = field.groups.findIndex(
-								(group) => group.ref === params.groupRef,
-							);
-							const index = Math.min(
-								Math.max(params.index, 0),
-								field.groups.length - 1,
-							);
-							const [group] = from === -1 ? [] : field.groups.splice(from, 1);
-							if (!group) return;
-							field.groups.splice(index, 0, group);
-							field.groups.forEach((item, order) => {
-								item.order = order;
-							});
-							groupMoved = from !== index;
-						}),
-					);
-
-					if (groupMoved) {
-						set("autoSaveCounter", (prev) => prev + 1);
-						markDocumentChange({ content: true });
-					}
+			set((state) => {
+				const fieldPath = getBrickFieldPath(state, {
+					brickIndex: params.brickIndex,
+					key: params.repeaterKey,
+					groupRef: params.ref,
 				});
-				if (groupMoved) rebuildBrickFieldIndex(params.brickIndex);
+
+				recordBricks(state, { brickIndex: params.brickIndex }, () => {
+					const fields = state.bricks[params.brickIndex].fields;
+					const field =
+						(fieldPath && getFieldAtPath(fields, fieldPath)) ||
+						brickHelpers.findFieldRecursive({
+							fields,
+							targetKey: params.repeaterKey,
+							groupRef: params.ref,
+							repeaterKey: params.parentRepeaterKey,
+						});
+					if (field?.type !== "repeater" || !field.groups) return;
+
+					field.groups.sort((a, b) => a.order - b.order);
+					const from = field.groups.findIndex(
+						(group) => group.ref === params.groupRef,
+					);
+					const index = Math.min(
+						Math.max(params.index, 0),
+						field.groups.length - 1,
+					);
+					const [group] = from === -1 ? [] : field.groups.splice(from, 1);
+					if (!group) return;
+					field.groups.splice(index, 0, group);
+					field.groups.forEach((item, order) => {
+						item.order = order;
+					});
+					if (from === index) return;
+
+					state.autoSaveCounter += 1;
+					markDocumentChange(state, { content: true });
+					rebuildBrickFieldIndex(state, params.brickIndex);
+				});
 			});
 		},
 		/** Toggles a repeater group's UI expansion and advances only the revision that tracks editor state. */
 		toggleGroupOpen: (props) => {
-			let groupToggled = false;
-			const fieldPath = getBrickFieldPath({
-				brickIndex: props.brickIndex,
-				key: props.repeaterKey,
-				groupRef: props.parentRef,
-			});
-			batch(() => {
-				set(
-					"bricks",
-					props.brickIndex,
-					"fields",
-					produce((fieldsDraft) => {
-						const field =
-							(fieldPath && getFieldAtPath(fieldsDraft, fieldPath)) ||
-							brickHelpers.findFieldRecursive({
-								fields: fieldsDraft,
-								targetKey: props.repeaterKey,
-								groupRef: props.parentRef,
-								repeaterKey: props.parentRepeaterKey,
-							});
+			set((state) => {
+				const fieldPath = getBrickFieldPath(state, {
+					brickIndex: props.brickIndex,
+					key: props.repeaterKey,
+					groupRef: props.parentRef,
+				});
+				const fields = state.bricks[props.brickIndex].fields;
+				const field =
+					(fieldPath && getFieldAtPath(fields, fieldPath)) ||
+					brickHelpers.findFieldRecursive({
+						fields,
+						targetKey: props.repeaterKey,
+						groupRef: props.parentRef,
+						repeaterKey: props.parentRepeaterKey,
+					});
 
-						if (!field?.groups) return;
+				if (!field?.groups) return;
 
-						const group = field.groups.find((g) => g.ref === props.ref);
-						if (!group) return;
+				const group = field.groups.find((g) => g.ref === props.ref);
+				if (!group) return;
 
-						group.open = group.open !== true;
-						groupToggled = true;
-					}),
-				);
-				if (groupToggled) markDocumentChange();
+				group.open = group.open !== true;
+				markDocumentChange(state);
 			});
 		},
 		setRefs(responseRefs) {
 			refRequests.reset();
-			set("refs", structuredClone(unwrap(responseRefs ?? {})));
+			set((state) => {
+				state.refs = structuredClone(snapshot(responseRefs ?? {}));
+			});
 		},
 		/** Upserts resolved references by stable identity so newly selected records are available without a refetch. */
 		addRef(input) {
-			if (input.resource === "documents") {
-				set(
-					"refs",
-					"documents",
-					upsertRefs(get.refs.documents, input.ref, (existing, next) => {
-						return (
-							existing.collectionKey === next.collectionKey &&
-							existing.id === next.id
-						);
-					}),
-				);
-				return;
-			}
-
-			if (input.resource === "media") {
-				set(
-					"refs",
-					"media",
-					upsertRefs(get.refs.media, input.ref, (existing, next) => {
-						return existing.id === next.id;
-					}),
-				);
-				return;
-			}
-
-			if (input.resource === "emails") {
-				set(
-					"refs",
-					"emails",
-					upsertRefs(get.refs.emails, input.ref, (existing, next) => {
-						return existing.id === next.id;
-					}),
-				);
-				return;
-			}
-
-			set(
-				"refs",
-				"users",
-				upsertRefs(get.refs.users, input.ref, (existing, next) => {
-					return existing.id === next.id;
-				}),
-			);
+			set((state) => {
+				writeRef(state, input);
+			});
 		},
 		/** Upserts every resource in a refs response, eg. the media an agent's changes link to. */
 		addRefs(refs) {
-			batch(() => {
-				if (refs.documents) {
-					get.addRef({ resource: "documents", ref: refs.documents });
-				}
-				if (refs.media) get.addRef({ resource: "media", ref: refs.media });
-				if (refs.users) get.addRef({ resource: "users", ref: refs.users });
-				if (refs.emails) get.addRef({ resource: "emails", ref: refs.emails });
+			set((state) => {
+				writeRefs(state, refs);
 			});
 		},
 		/** Merges draft-check field data into existing bricks so validation feedback does not reset editor UI state. */
 		mergeDraftCheckResponse(response) {
-			const collectionFieldsPseudoBrickIndex = get.bricks.findIndex(
-				(brick) => brick.type === "collection-fields",
-			);
-			let fieldsMerged = false;
+			set((state) => {
+				const collectionFieldsPseudoBrickIndex = state.bricks.findIndex(
+					(brick) => brick.type === "collection-fields",
+				);
+				let fieldsMerged = false;
 
-			batch(() => {
 				if (
 					collectionFieldsPseudoBrickIndex !== -1 &&
 					response.fields.length > 0
 				) {
-					set(
-						"bricks",
-						collectionFieldsPseudoBrickIndex,
-						"fields",
-						produce((fields) => {
-							mergeDraftCheckFields(fields, response.fields);
-						}),
+					mergeDraftCheckFields(
+						state.bricks[collectionFieldsPseudoBrickIndex].fields,
+						response.fields,
 					);
 					fieldsMerged = true;
 				}
 
-				response.bricks.forEach((responseBrick) => {
+				for (const responseBrick of response.bricks) {
 					const responseBrickFields = responseBrick.fields ?? [];
-					const brickIndex = get.bricks.findIndex((brick) => {
+					const brickIndex = state.bricks.findIndex((brick) => {
 						if (brick.type === "collection-fields") return false;
 						if (brick.type !== responseBrick.type) return false;
 						if (brick.key !== responseBrick.key) return false;
@@ -1105,31 +913,38 @@ export const createBrickStore = (idPrefix = "") => {
 						return true;
 					});
 
-					if (brickIndex === -1 || responseBrickFields.length === 0) return;
+					if (brickIndex === -1 || responseBrickFields.length === 0) continue;
 
-					set(
-						"bricks",
-						brickIndex,
-						"fields",
-						produce((fields) => {
-							mergeDraftCheckFields(fields, responseBrickFields);
-						}),
+					mergeDraftCheckFields(
+						state.bricks[brickIndex].fields,
+						responseBrickFields,
 					);
 					fieldsMerged = true;
-				});
+				}
 
-				if (fieldsMerged) markDocumentChange({ content: true });
+				if (!fieldsMerged) return;
+				markDocumentChange(state, { content: true });
+				rebuildAllBrickFieldIndexes(state);
 			});
-			if (fieldsMerged) rebuildAllBrickFieldIndexes();
 		},
 		/** Increments active relation drags so overlapping drag lifecycles keep navigation protection enabled. */
 		startRelationFieldDrag() {
-			set("relationFieldDragCount", (prev) => prev + 1);
+			set((state) => {
+				state.relationFieldDragCount += 1;
+			});
 		},
 		endRelationFieldDrag() {
-			set("relationFieldDragCount", (prev) => Math.max(0, prev - 1));
+			set((state) => {
+				state.relationFieldDragCount = Math.max(
+					0,
+					state.relationFieldDragCount - 1,
+				);
+			});
 		},
 	});
+
+	/** The store's draft, which the methods read and write through. */
+	type BrickStoreState = typeof get;
 
 	const brickFieldIndexes = new Map<string, BrickFieldIndex>();
 
@@ -1139,144 +954,221 @@ export const createBrickStore = (idPrefix = "") => {
 	 * while a deep comparison is calculated.
 	 */
 	const markDocumentChange = (
+		state: BrickStoreState,
 		props: { content?: boolean; structure?: boolean } = {},
 	) => {
-		set("documentRevision", (previous) => previous + 1);
-		if (props.content) set("contentRevision", (previous) => previous + 1);
-		if (props.structure) set("structureRevision", (previous) => previous + 1);
+		state.documentRevision += 1;
+		if (props.content) state.contentRevision += 1;
+		if (props.structure) state.structureRevision += 1;
 	};
 
 	/** Clears validation errors for one field, at brick level or inside a repeater group, keeping the rest. */
-	const clearErrors = (target: {
-		brickIndex: number;
-		key: string;
-		localeCode?: string;
-		groupRef?: string;
-		clearFromItemIndex?: number;
-	}) => {
-		const brick = get.bricks[target.brickIndex];
+	const clearErrors = (
+		state: BrickStoreState,
+		target: {
+			brickIndex: number;
+			key: string;
+			localeCode?: string;
+			groupRef?: string;
+			clearFromItemIndex?: number;
+		},
+	) => {
+		const brick = state.bricks[target.brickIndex];
 		if (!brick) return;
 
 		if (brick.type === "collection-fields") {
-			set(
-				"fieldsErrors",
-				produce((draft) => {
-					const nextErrors = clearTargetFieldErrors(draft, target);
-					draft.splice(0, draft.length, ...nextErrors);
-				}),
-			);
+			const nextErrors = clearTargetFieldErrors(state.fieldsErrors, target);
+			state.fieldsErrors = nextErrors;
 			return;
 		}
 
-		set(
-			"brickErrors",
-			produce((draft) => {
-				const brickErrorIndex = draft.findIndex(
-					(error) => error.ref === brick.ref && error.key === brick.key,
-				);
-				if (brickErrorIndex === -1) return;
-
-				const nextFields = clearTargetFieldErrors(
-					draft[brickErrorIndex].fields,
-					target,
-				);
-				if (nextFields.length === 0) {
-					draft.splice(brickErrorIndex, 1);
-					return;
-				}
-
-				draft[brickErrorIndex].fields = nextFields;
-			}),
+		const brickErrorIndex = state.brickErrors.findIndex(
+			(error) => error.ref === brick.ref && error.key === brick.key,
 		);
+		if (brickErrorIndex === -1) return;
+
+		const nextFields = clearTargetFieldErrors(
+			state.brickErrors[brickErrorIndex].fields,
+			target,
+		);
+		if (nextFields.length === 0) {
+			state.brickErrors.splice(brickErrorIndex, 1);
+			return;
+		}
+
+		state.brickErrors[brickErrorIndex].fields = nextFields;
 	};
 
 	/** Writes shared or localized values without recording undo steps, returning what they replaced on a change or nothing for missing or unchanged fields. */
-	const writeFieldValue = (props: {
-		brickIndex: number;
-		target: FieldEditTarget;
-		value: InternalDocumentField["value"];
-		clearFromItemIndex?: number;
-		/** The record to leave on a localized value, eg. when undoing. By default an edited translation loses its record, as it's the person's own. */
-		source?: TranslationSource;
-	}):
+	const writeFieldValue = (
+		state: BrickStoreState,
+		props: {
+			brickIndex: number;
+			target: FieldEditTarget;
+			value: InternalDocumentField["value"];
+			clearFromItemIndex?: number;
+			/** Translation record to preserve, such as on undo. Editing normally clears it. */
+			source?: TranslationSource;
+		},
+	):
 		| {
 				previous: InternalDocumentField["value"];
 				previousSource?: TranslationSource;
 		  }
 		| undefined => {
-		const fieldPath = getBrickFieldPath({
+		const fieldPath = getBrickFieldPath(state, {
 			brickIndex: props.brickIndex,
 			key: props.target.key,
 			groupRef: props.target.groupRef,
 		});
-		let written:
-			| {
-					previous: InternalDocumentField["value"];
-					previousSource?: TranslationSource;
-			  }
-			| undefined;
+		const fields = state.bricks[props.brickIndex].fields;
+		const field =
+			(fieldPath && getFieldAtPath(fields, fieldPath)) ||
+			brickHelpers.findFieldRecursive({
+				fields,
+				targetKey: props.target.key,
+				groupRef: props.target.groupRef,
+				repeaterKey: props.target.repeaterKey,
+			});
+		if (!field) return undefined;
 
-		batch(() => {
-			set(
-				"bricks",
-				props.brickIndex,
-				"fields",
-				produce((fieldsDraft) => {
-					const field =
-						(fieldPath && getFieldAtPath(fieldsDraft, fieldPath)) ||
-						brickHelpers.findFieldRecursive({
-							fields: fieldsDraft,
-							targetKey: props.target.key,
-							groupRef: props.target.groupRef,
-							repeaterKey: props.target.repeaterKey,
-						});
-					if (!field) return;
+		const locale = props.target.locale;
+		const previous =
+			locale !== undefined ? field.translations?.[locale] : field.value;
+		if (safeDeepEqual(previous, props.value)) return undefined;
 
-					const locale = props.target.locale;
-					const previous =
-						locale !== undefined ? field.translations?.[locale] : field.value;
-					if (safeDeepEqual(previous, props.value)) return;
-
-					const previousSource =
-						locale !== undefined
-							? field.translationSources?.[locale]
-							: undefined;
-					written = {
-						previous: structuredClone(unwrap(previous)),
-						previousSource: previousSource
-							? structuredClone(unwrap(previousSource))
-							: undefined,
-					};
-					if (locale !== undefined) {
-						if (!field.translations) field.translations = {};
-						field.translations[locale] = props.value;
-						//* an edited translation is the person's own, which saving records
-						if (field.translationSources || props.source) {
-							const { [locale]: _edited, ...sources } =
-								field.translationSources ?? {};
-							field.translationSources = props.source
-								? { ...sources, [locale]: props.source }
-								: sources;
-						}
-					} else {
-						field.value = props.value;
-					}
-				}),
-			);
-
-			if (written) {
-				clearErrors({
-					brickIndex: props.brickIndex,
-					key: props.target.key,
-					localeCode: props.target.locale,
-					groupRef: props.target.groupRef,
-					clearFromItemIndex: props.clearFromItemIndex,
-				});
-				set("autoSaveCounter", (prev) => prev + 1);
-				markDocumentChange({ content: true });
+		const previousSource =
+			locale !== undefined ? field.translationSources?.[locale] : undefined;
+		const written = {
+			previous: structuredClone(snapshot(previous)),
+			previousSource: previousSource
+				? structuredClone(snapshot(previousSource))
+				: undefined,
+		};
+		if (locale !== undefined) {
+			if (!field.translations) field.translations = {};
+			field.translations[locale] = props.value;
+			//* an edited translation is the person's own, which saving records
+			if (field.translationSources || props.source) {
+				const { [locale]: _edited, ...sources } =
+					field.translationSources ?? {};
+				field.translationSources = props.source
+					? { ...sources, [locale]: props.source }
+					: sources;
 			}
+		} else {
+			field.value = props.value;
+		}
+
+		clearErrors(state, {
+			brickIndex: props.brickIndex,
+			key: props.target.key,
+			localeCode: props.target.locale,
+			groupRef: props.target.groupRef,
+			clearFromItemIndex: props.clearFromItemIndex,
 		});
+		state.autoSaveCounter += 1;
+		markDocumentChange(state, { content: true });
 		return written;
+	};
+
+	/** Reconciles server bricks into the current ones, keeping open repeater groups, without recording undo steps. */
+	const writeSyncedBricks = (
+		state: BrickStoreState,
+		document?: Pick<InternalCollectionDocument, "bricks" | "fields">,
+		collection?: Collection,
+	) => {
+		const nextBricks = brickHelpers.buildBricks({
+			document: structuredClone(snapshot(document)),
+			collection: structuredClone(snapshot(collection)),
+		});
+		const currentBySyncKey = new Map(
+			state.bricks.map((brick) => [brickHelpers.getBrickSyncKey(brick), brick]),
+		);
+		const mergedBricks: BrickData[] = [];
+
+		for (const nextBrick of nextBricks) {
+			const currentBrick = currentBySyncKey.get(
+				brickHelpers.getBrickSyncKey(nextBrick),
+			);
+			if (!currentBrick) {
+				mergedBricks.push(nextBrick);
+				continue;
+			}
+
+			currentBrick.key = nextBrick.key;
+			currentBrick.order = nextBrick.order;
+			currentBrick.type = nextBrick.type;
+			if (nextBrick.type === "builder" || nextBrick.type === "embedded") {
+				currentBrick.ref = nextBrick.ref;
+			}
+			currentBrick.fields = brickHelpers.preserveRepeaterGroupOpenState(
+				nextBrick.fields || [],
+				currentBrick.fields || [],
+			);
+			mergedBricks.push(currentBrick);
+		}
+
+		state.bricks = mergedBricks;
+		markDocumentChange(state, { content: true, structure: true });
+		rebuildAllBrickFieldIndexes(state);
+	};
+
+	/** Upserts one resource's references by stable identity. */
+	const writeRef = (state: BrickStoreState, input: AddRefInput) => {
+		if (input.resource === "documents") {
+			state.refs.documents = upsertRefs(
+				state.refs.documents,
+				input.ref,
+				(existing, next) => {
+					return (
+						existing.collectionKey === next.collectionKey &&
+						existing.id === next.id
+					);
+				},
+			);
+			return;
+		}
+
+		if (input.resource === "media") {
+			state.refs.media = upsertRefs(
+				state.refs.media,
+				input.ref,
+				(existing, next) => {
+					return existing.id === next.id;
+				},
+			);
+			return;
+		}
+
+		if (input.resource === "emails") {
+			state.refs.emails = upsertRefs(
+				state.refs.emails,
+				input.ref,
+				(existing, next) => {
+					return existing.id === next.id;
+				},
+			);
+			return;
+		}
+
+		state.refs.users = upsertRefs(
+			state.refs.users,
+			input.ref,
+			(existing, next) => {
+				return existing.id === next.id;
+			},
+		);
+	};
+
+	/** Upserts every resource in a refs response. */
+	const writeRefs = (state: BrickStoreState, refs: Refs) => {
+		if (refs.documents) {
+			writeRef(state, { resource: "documents", ref: refs.documents });
+		}
+		if (refs.media) writeRef(state, { resource: "media", ref: refs.media });
+		if (refs.users) writeRef(state, { resource: "users", ref: refs.users });
+		if (refs.emails) writeRef(state, { resource: "emails", ref: refs.emails });
 	};
 
 	// ----------------------------------------
@@ -1298,22 +1190,24 @@ export const createBrickStore = (idPrefix = "") => {
 	};
 
 	/** Notes every brick's position, and the fields of one brick or all of them. */
-	const captureBricks = (brickIndex?: number): BricksCapture =>
-		untrack(() => {
-			const fields = new Map<string, string>();
-			const layout = get.bricks.map((brick, index): BrickLayoutItem => {
-				if (brickIndex === undefined || brickIndex === index) {
-					fields.set(brick.ref, JSON.stringify(unwrap(brick.fields)));
-				}
-				return {
-					ref: brick.ref,
-					key: brick.key,
-					type: brick.type,
-					order: brick.order,
-				};
-			});
-			return { layout, fields };
+	const captureBricks = (
+		state: BrickStoreState,
+		brickIndex?: number,
+	): BricksCapture => {
+		const fields = new Map<string, string>();
+		const layout = state.bricks.map((brick, index): BrickLayoutItem => {
+			if (brickIndex === undefined || brickIndex === index) {
+				fields.set(brick.ref, JSON.stringify(snapshot(brick.fields)));
+			}
+			return {
+				ref: brick.ref,
+				key: brick.key,
+				type: brick.type,
+				order: brick.order,
+			};
 		});
+		return { layout, fields };
+	};
 
 	/** Works out which bricks a step changed, added or removed, or nothing when it changed none. */
 	const diffBricks = (
@@ -1364,18 +1258,18 @@ export const createBrickStore = (idPrefix = "") => {
 		};
 	};
 
-	const pushEdit = (entry: EditEntry) => {
+	const pushEdit = (state: BrickStoreState, entry: EditEntry) => {
 		editStack.push(entry);
-		set("editRevision", (previous) => previous + 1);
+		state.editRevision += 1;
 	};
 
 	/** Records the edits made since the batch began as one step, and stops collecting. */
-	const commitBatch = () => {
+	const commitBatch = (state: BrickStoreState) => {
 		if (!batchBefore) return;
-		const change = diffBricks(batchBefore, captureBricks());
+		const change = diffBricks(batchBefore, captureBricks(state));
 		batchBefore = undefined;
 		if (!change) return;
-		pushEdit({
+		pushEdit(state, {
 			kind: "bricks",
 			...change,
 			source: { type: "user" },
@@ -1383,13 +1277,14 @@ export const createBrickStore = (idPrefix = "") => {
 		});
 	};
 
-	const clearEdits = () => {
+	const clearEdits = (state: BrickStoreState) => {
 		editStack.clear();
-		set("editRevision", (previous) => previous + 1);
+		state.editRevision += 1;
 	};
 
 	/** Records structural changes as one step, optionally comparing one brick, with user changes joining batches and agent changes staying separate for chat undo. */
 	const recordBricks = (
+		state: BrickStoreState,
 		props: { source?: EditSource; brickIndex?: number },
 		mutate: () => void,
 	) => {
@@ -1399,64 +1294,64 @@ export const createBrickStore = (idPrefix = "") => {
 			return;
 		}
 		//* what the batch collected so far goes first, and it carries on collecting after the agent's or translation's step
-		if (batching) commitBatch();
+		if (batching) commitBatch(state);
 
-		const before = captureBricks(props.brickIndex);
+		const before = captureBricks(state, props.brickIndex);
 		mutate();
-		const change = diffBricks(before, captureBricks(props.brickIndex));
+		const change = diffBricks(before, captureBricks(state, props.brickIndex));
 		if (change) {
-			pushEdit({
+			pushEdit(state, {
 				kind: "bricks",
 				...change,
 				source: props.source ?? { type: "user" },
 				at: Date.now(),
 			});
 		}
-		if (batching) batchBefore = captureBricks();
+		if (batching) batchBefore = captureBricks(state);
 	};
 
 	/** Puts the bricks back as a step left them, keeping whichever bricks and groups are open now. */
-	const applyBricksState = (state: BricksEditState) => {
-		batch(() => {
-			set(
-				"bricks",
-				produce((draft) => {
-					const current = new Map(draft.map((brick) => [brick.ref, brick]));
-					const next = state.layout.map((item): BrickData => {
-						const existing = current.get(item.ref);
-						const fields = state.fields[item.ref];
-						return {
-							...item,
-							open: existing?.open ?? false,
-							fields: fields
-								? brickHelpers.preserveRepeaterGroupOpenState(
-										structuredClone(fields),
-										existing?.fields ?? [],
-									)
-								: (existing?.fields ?? []),
-						};
-					});
-					draft.splice(0, draft.length, ...next);
-				}),
-			);
-			set("autoSaveCounter", (prev) => prev + 1);
-			markDocumentChange({ content: true, structure: true });
+	const applyBricksState = (state: BrickStoreState, edit: BricksEditState) => {
+		const current = new Map(state.bricks.map((brick) => [brick.ref, brick]));
+		const next = edit.layout.map((item): BrickData => {
+			const existing = current.get(item.ref);
+			const fields = edit.fields[item.ref];
+			return {
+				...item,
+				open: existing?.open ?? false,
+				fields: fields
+					? brickHelpers.preserveRepeaterGroupOpenState(
+							structuredClone(fields),
+							existing?.fields ?? [],
+						)
+					: (existing?.fields ?? []),
+			};
 		});
-		rebuildAllBrickFieldIndexes();
+		state.bricks = next;
+		state.autoSaveCounter += 1;
+		markDocumentChange(state, { content: true, structure: true });
+		rebuildAllBrickFieldIndexes(state);
 	};
 
 	/** Applies the side of a step that undoing or redoing it leads to. */
-	const applyEdit = (entry: EditEntry, direction: "undo" | "redo") => {
+	const applyEdit = (
+		state: BrickStoreState,
+		entry: EditEntry,
+		direction: "undo" | "redo",
+	) => {
 		if (entry.kind === "bricks") {
-			applyBricksState(direction === "undo" ? entry.before : entry.after);
+			applyBricksState(
+				state,
+				direction === "undo" ? entry.before : entry.after,
+			);
 			return;
 		}
 
-		const brickIndex = untrack(() =>
-			get.bricks.findIndex((brick) => brick.ref === entry.target.brickRef),
+		const brickIndex = state.bricks.findIndex(
+			(brick) => brick.ref === entry.target.brickRef,
 		);
 		if (brickIndex === -1) return;
-		writeFieldValue({
+		writeFieldValue(state, {
 			brickIndex,
 			target: entry.target,
 			value: structuredClone(direction === "undo" ? entry.before : entry.after),
@@ -1465,21 +1360,22 @@ export const createBrickStore = (idPrefix = "") => {
 	};
 
 	const stepEdits = (direction: "undo" | "redo") => {
-		if (untrack(() => get.locked)) return undefined;
-		const entry = direction === "undo" ? editStack.undo() : editStack.redo();
-		if (!entry) return undefined;
+		let entry: EditEntry | undefined;
+		set((state) => {
+			if (state.locked) return;
+			entry = direction === "undo" ? editStack.undo() : editStack.redo();
+			if (!entry) return;
 
-		batch(() => {
-			applyEdit(entry, direction);
+			applyEdit(state, entry, direction);
 			//* redoing unsaved agent or translation edits requires review before autosave resumes
 			if (
 				direction === "redo" &&
 				entry.source.type !== "user" &&
 				!entry.saved
 			) {
-				set("reviewPending", true);
+				state.reviewPending = true;
 			}
-			set("editRevision", (previous) => previous + 1);
+			state.editRevision += 1;
 		});
 		return entry;
 	};
@@ -1503,63 +1399,74 @@ export const createBrickStore = (idPrefix = "") => {
 			return editStack.peekUndo();
 		},
 		/** Drops every step, eg. once content saved elsewhere replaces what they were made against. */
-		clear: clearEdits,
+		clear: () => {
+			set((state) => {
+				clearEdits(state);
+			});
+		},
 		/** Holds the steps made until `endBatch`, which records them as one, eg. edits made in a drawer. */
 		beginBatch: () => {
-			if (batchDepth++ === 0) batchBefore = captureBricks();
+			if (batchDepth++ !== 0) return;
+			//* read through the draft, so edits made just before are part of the starting point
+			set((state) => {
+				batchBefore = captureBricks(state);
+			});
 		},
 		endBatch: () => {
 			if (batchDepth === 0) return;
-			if (--batchDepth === 0) commitBatch();
+			if (--batchDepth !== 0) return;
+			set((state) => {
+				commitBatch(state);
+			});
 		},
 	};
 
-	const rebuildBrickFieldIndex = (brickIndex: number) => {
-		untrack(() => {
-			const brick = get.bricks[brickIndex];
-			if (!brick) return;
-			brickFieldIndexes.set(brick.ref, createBrickFieldIndex(brick.fields));
-		});
+	const rebuildBrickFieldIndex = (
+		state: BrickStoreState,
+		brickIndex: number,
+	) => {
+		const brick = state.bricks[brickIndex];
+		if (!brick) return;
+		brickFieldIndexes.set(brick.ref, createBrickFieldIndex(brick.fields));
 	};
 
-	const rebuildAllBrickFieldIndexes = () => {
-		untrack(() => {
-			brickFieldIndexes.clear();
-			get.bricks.forEach((brick) => {
-				brickFieldIndexes.set(brick.ref, createBrickFieldIndex(brick.fields));
-			});
-		});
+	const rebuildAllBrickFieldIndexes = (state: BrickStoreState) => {
+		brickFieldIndexes.clear();
+		for (const brick of state.bricks) {
+			brickFieldIndexes.set(brick.ref, createBrickFieldIndex(brick.fields));
+		}
 	};
 
 	/**
 	 * Returns a validated field path, lazily rebuilding the brick index when the
 	 * store was populated through a lower-level test or development helper.
 	 */
-	const getBrickFieldPath = (props: {
-		brickIndex: number;
-		key: string;
-		groupRef?: string;
-	}): BrickFieldPath | undefined => {
-		return untrack(() => {
-			const brick = get.bricks[props.brickIndex];
-			if (!brick) return undefined;
+	const getBrickFieldPath = (
+		state: BrickStoreState,
+		props: {
+			brickIndex: number;
+			key: string;
+			groupRef?: string;
+		},
+	): BrickFieldPath | undefined => {
+		const brick = state.bricks[props.brickIndex];
+		if (!brick) return undefined;
 
-			let index = brickFieldIndexes.get(brick.ref);
-			if (!index) {
-				index = createBrickFieldIndex(brick.fields);
-				brickFieldIndexes.set(brick.ref, index);
-			}
-
-			let path = getIndexedFieldPath(index, props.key, props.groupRef);
-			let indexedField = path ? getFieldAtPath(brick.fields, path) : undefined;
-			if (indexedField?.key === props.key) return path;
-
+		let index = brickFieldIndexes.get(brick.ref);
+		if (!index) {
 			index = createBrickFieldIndex(brick.fields);
 			brickFieldIndexes.set(brick.ref, index);
-			path = getIndexedFieldPath(index, props.key, props.groupRef);
-			indexedField = path ? getFieldAtPath(brick.fields, path) : undefined;
-			return indexedField?.key === props.key ? path : undefined;
-		});
+		}
+
+		let path = getIndexedFieldPath(index, props.key, props.groupRef);
+		let indexedField = path ? getFieldAtPath(brick.fields, path) : undefined;
+		if (indexedField?.key === props.key) return path;
+
+		index = createBrickFieldIndex(brick.fields);
+		brickFieldIndexes.set(brick.ref, index);
+		path = getIndexedFieldPath(index, props.key, props.groupRef);
+		indexedField = path ? getFieldAtPath(brick.fields, path) : undefined;
+		return indexedField?.key === props.key ? path : undefined;
 	};
 
 	let cachedInitialSnapshot: BrickSnapshot[] | null = null;
@@ -1578,11 +1485,11 @@ export const createBrickStore = (idPrefix = "") => {
 	};
 
 	/** Precomputes each baseline representation once when a save completes. */
-	const cacheInitialSnapshots = (snapshot: BrickSnapshot[]) => {
-		cachedInitialSnapshot = snapshot;
-		cachedInitialContentSnapshot = createContentComparisonSnapshot(snapshot);
+	const cacheInitialSnapshots = (baseline: BrickSnapshot[]) => {
+		cachedInitialSnapshot = baseline;
+		cachedInitialContentSnapshot = createContentComparisonSnapshot(baseline);
 		cachedInitialStructureSnapshot =
-			createBuilderBrickStructureSnapshot(snapshot);
+			createBuilderBrickStructureSnapshot(baseline);
 	};
 
 	interface DirtyComparisonCache {
@@ -1612,7 +1519,7 @@ export const createBrickStore = (idPrefix = "") => {
 
 		cacheInitialSnapshots(
 			JSON.parse(
-				JSON.stringify(unwrap(get.initialSnapshot)),
+				JSON.stringify(snapshot(get.initialSnapshot)),
 			) as BrickSnapshot[],
 		);
 	};

@@ -1,4 +1,4 @@
-import { Image } from "@kobalte/core";
+import { Image } from "@kobalte/core/image";
 import classNames from "classnames";
 import { TbOutlinePhoto } from "solid-icons/tb";
 import type { Component } from "solid-js";
@@ -21,7 +21,7 @@ const BrickPreview: Component<BrickPreviewProps> = (props) => {
 	// Render
 	return (
 		<AspectRatio ratio="16:9">
-			<Image.Root
+			<Image
 				fallbackDelay={100}
 				class={classNames("w-full h-full overflow-hidden block", {
 					"rounded-md": props.options?.rounded,
@@ -38,7 +38,7 @@ const BrickPreview: Component<BrickPreviewProps> = (props) => {
 						<TbOutlinePhoto size={22} />
 					</div>
 				</Image.Fallback>
-			</Image.Root>
+			</Image>
 		</AspectRatio>
 	);
 };

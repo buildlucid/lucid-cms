@@ -7,7 +7,7 @@ import {
 	TbOutlineRobot,
 	TbOutlineTag,
 } from "solid-icons/tb";
-import { type Component, createSignal, Index } from "solid-js";
+import { type Component, createSignal, For } from "solid-js";
 import AgentConversationTableRow from "@/components/AgentConversationTableRow/AgentConversationTableRow";
 import DeleteAgentConversationModal from "@/components/DeleteAgentConversationModal/DeleteAgentConversationModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -107,7 +107,7 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 						},
 					]}
 				>
-					<Index each={conversations.data?.data ?? []}>
+					<For keyed={false} each={conversations.data?.data ?? []}>
 						{(conversation, index) => (
 							<AgentConversationTableRow
 								index={index}
@@ -122,7 +122,7 @@ const AgentHistoryList: Component<{ searchParams: QueryStateResponse }> = (
 								}}
 							/>
 						)}
-					</Index>
+					</For>
 				</Table.Root>
 			</QueryBoundary>
 			<Pagination

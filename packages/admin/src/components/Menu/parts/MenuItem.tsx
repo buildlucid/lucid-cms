@@ -1,10 +1,12 @@
-import { DropdownMenu as KobalteMenu } from "@kobalte/core";
-import { A } from "@solidjs/router";
-import { type Component, type JSXElement, Show } from "solid-js";
+import { DropdownMenu as KobalteMenu } from "@kobalte/core/dropdown-menu";
+import { useInRouter, useNavigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import {
 	type MenuItemVariant,
 	menuItemClasses,
 } from "@/components/Menu/itemClasses";
+import { adminLinkPath, isModifiedClick } from "@/utils/navigation";
 
 export interface MenuItemProps {
 	onSelect?: () => void;
@@ -14,9 +16,9 @@ export interface MenuItemProps {
 	href?: string;
 	target?: "_blank" | "_self";
 	rel?: string;
-	icon?: JSXElement;
+	icon?: JSX.Element;
 	/** Content shown at the end of the item, such as a shortcut. */
-	end?: JSXElement;
+	end?: JSX.Element;
 	/** Pulses an overlay over the item while its action runs. */
 	loading?: boolean;
 	variant?: MenuItemVariant;
@@ -30,13 +32,14 @@ export interface MenuItemProps {
 	/** Text used for typeahead when the children are not plain text. */
 	textValue?: string;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /** A menu item. */
 const MenuItem: Component<MenuItemProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
+	const navigate = useInRouter() ? useNavigate() : undefined;
 	let closesWhenChosen: boolean | undefined;
 
 	// ----------------------------------------
@@ -50,6 +53,18 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 		queueMicrotask(() => {
 			closesWhenChosen = undefined;
 		});
+	};
+	//* Stop the click before row handlers or router delegation see it.
+	const followLink = (event: MouseEvent) => {
+		event.stopPropagation();
+		if (props.disabled || props.unavailable) {
+			event.preventDefault();
+			return;
+		}
+		const path = props.href ? adminLinkPath(props.href) : undefined;
+		if (!navigate || props.target || isModifiedClick(event) || !path) return;
+		event.preventDefault();
+		navigate(path);
 	};
 
 	// ----------------------------------------
@@ -65,6 +80,7 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 		</>
 	);
 
+	//* aria-disabled replaces the one Kobalte sets for disabled items, so it covers them too
 	return (
 		<Show
 			when={props.href !== undefined}
@@ -74,8 +90,10 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 					data-menu-item
 					textValue={props.textValue}
 					disabled={props.disabled}
-					aria-disabled={props.unavailable || undefined}
-					aria-busy={props.loading || undefined}
+					aria-disabled={
+						props.disabled || props.unavailable ? "true" : undefined
+					}
+					aria-busy={props.loading ? "true" : undefined}
 					closeOnSelect={closes()}
 					onSelect={select}
 					onFocus={() => props.onHighlight?.()}
@@ -87,7 +105,7 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 			}
 		>
 			<KobalteMenu.Item
-				as={A}
+				as="a"
 				data-menu-row
 				data-menu-item
 				href={props.href ?? "/"}
@@ -95,15 +113,12 @@ const MenuItem: Component<MenuItemProps> = (props) => {
 				rel={props.rel}
 				textValue={props.textValue}
 				disabled={props.disabled}
-				aria-disabled={props.unavailable || undefined}
-				aria-busy={props.loading || undefined}
+				aria-disabled={props.disabled || props.unavailable ? "true" : undefined}
+				aria-busy={props.loading ? "true" : undefined}
 				closeOnSelect={closes()}
 				onSelect={select}
 				onFocus={() => props.onHighlight?.()}
-				onClick={(event: MouseEvent) => {
-					event.stopPropagation();
-					if (props.disabled || props.unavailable) event.preventDefault();
-				}}
+				onClick={followLink}
 				class={menuItemClasses(props)}
 			>
 				{body()}

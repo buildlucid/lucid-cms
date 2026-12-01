@@ -35,7 +35,9 @@ const EmailChangeRevertPage: Component = () => {
 	const checkToken = api.account.useVerifyEmailChangeRevert({
 		queryParams: {
 			location: {
-				token: token() as string,
+				get token() {
+					return token() ?? "";
+				},
 			},
 		},
 		enabled: () => token() !== null,

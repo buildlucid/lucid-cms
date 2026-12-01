@@ -115,7 +115,7 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 			class={"m-0 mb-2.5 min-w-0 w-full border-0 p-0 last:mb-0"}
 			aria-labelledby={`${fieldId()}-label`}
 			aria-describedby={props.fieldError ? `${fieldId()}-error` : undefined}
-			aria-invalid={props.fieldError !== undefined}
+			aria-invalid={props.fieldError !== undefined ? "true" : undefined}
 		>
 			<div
 				class={classNames(
@@ -168,10 +168,9 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 									parentRepeaterKey: props.parentRepeaterKey,
 								});
 							}}
-							onDragChange={(drag) =>
-								brickStore.set(
-									"structureDrag",
-									drag
+							onDragChange={(drag) => {
+								brickStore.set((store) => {
+									store.structureDrag = drag
 										? {
 												repeater: {
 													brickIndex: fieldRenderState.brickIndex(),
@@ -180,9 +179,9 @@ export const RepeaterField: Component<RepeaterFieldProps> = (props) => {
 												from: groupRefs().indexOf(drag.ref),
 												over: groupRefs().indexOf(drag.over),
 											}
-										: null,
-								)
-							}
+										: null;
+								});
+							}}
 						>
 							{({ dragDrop }) => (
 								<div class="w-full border-t border-border bg-card divide-y divide-border">

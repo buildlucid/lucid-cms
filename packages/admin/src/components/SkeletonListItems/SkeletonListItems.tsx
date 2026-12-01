@@ -1,4 +1,4 @@
-import { type Component, Index, Show } from "solid-js";
+import { type Component, Repeat, Show } from "solid-js";
 
 export interface SkeletonListItemsProps {
 	/** With 0, one single line stands in for a card's empty note, which is as tall. @default 3 */
@@ -12,7 +12,7 @@ const SkeletonListItems: Component<SkeletonListItemsProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
-		<Index each={Array.from({ length: Math.max(props.count ?? 3, 1) })}>
+		<Repeat count={Math.max(props.count ?? 3, 1)}>
 			{() => (
 				<Show
 					when={props.lines === 2 && props.count !== 0}
@@ -32,7 +32,7 @@ const SkeletonListItems: Component<SkeletonListItemsProps> = (props) => {
 					</li>
 				</Show>
 			)}
-		</Index>
+		</Repeat>
 	);
 };
 

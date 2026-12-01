@@ -1,13 +1,14 @@
-import { type Component, type JSXElement, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, onSettled, useContext } from "solid-js";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
-import { useFieldContext } from "../FieldContext";
+import { FieldContext } from "../FieldContext";
 
 export interface FieldLabelProps {
-	start?: JSXElement;
-	end?: JSXElement;
+	start?: JSX.Element;
+	end?: JSX.Element;
 	class?: string;
 	/** Defaults to the label of the field passed to Field.Root. */
-	children?: JSXElement;
+	children?: JSX.Element;
 }
 
 /**
@@ -18,12 +19,14 @@ export const FieldLabel: Component<FieldLabelProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
 	const { id, required, focused, field, markers, description, setLabelled } =
-		useFieldContext();
+		useContext(FieldContext);
 
 	// ----------------------------------------
 	// Lifecycle
-	setLabelled(true);
-	onCleanup(() => setLabelled(false));
+	onSettled(() => {
+		setLabelled(true);
+		return () => setLabelled(false);
+	});
 
 	// ----------------------------------------
 	// Render

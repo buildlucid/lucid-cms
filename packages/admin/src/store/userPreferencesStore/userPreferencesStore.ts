@@ -3,8 +3,7 @@ import type {
 	HomeWidgetPreference,
 	UserPreferences,
 } from "@types";
-import { untrack } from "solid-js";
-import { createStore, produce, reconcile, unwrap } from "solid-js/store";
+import { createStore, reconcile, snapshot, untrack } from "solid-js";
 import { updatePreferencesReq } from "@/services/api/account/preferences";
 import {
 	BUILDER_STATE_MAX_AGE,
@@ -72,7 +71,7 @@ export const createUserPreferencesStore = (
 		update: (preferenceState: UserPreferenceState) => void,
 	) => {
 		const next = untrack(
-			() => structuredClone(unwrap(state)) as StoredUserPreferences,
+			() => structuredClone(snapshot(state)) as StoredUserPreferences,
 		);
 		update(next);
 		commit(next);
@@ -91,11 +90,9 @@ export const createUserPreferencesStore = (
 		key: K,
 		value: UserPreferences[K],
 	) => {
-		setSynced(
-			produce((preferences) => {
-				preferences[key] = value;
-			}),
-		);
+		setSynced((preferences) => {
+			preferences[key] = value;
+		});
 		pendingSynced[key] = value;
 		clearTimeout(saveTimeout);
 		saveTimeout = setTimeout(saveSynced, SYNCED_SAVE_DELAY);
@@ -286,7 +283,7 @@ export const createUserPreferencesStore = (
 				return;
 			}
 			updateSynced("agentModels", {
-				...unwrap(synced).agentModels,
+				...snapshot(synced).agentModels,
 				[agentKey]: selection,
 			});
 		},
@@ -351,7 +348,7 @@ export const createUserPreferencesStore = (
 		setCollectionPreviewOpen(collectionKey: string, open: boolean) {
 			if (synced.previewOpen?.[collectionKey] === open) return;
 			updateSynced("previewOpen", {
-				...unwrap(synced).previewOpen,
+				...snapshot(synced).previewOpen,
 				[collectionKey]: open,
 			});
 		},
@@ -373,12 +370,12 @@ export const createUserPreferencesStore = (
 
 		setHomeView(view: HomeView) {
 			if (synced.home?.view === view) return;
-			updateSynced("home", { ...unwrap(synced).home, view });
+			updateSynced("home", { ...snapshot(synced).home, view });
 		},
 
 		/** Saves the overview layout. Undefined goes back to the defaults. */
 		setHomeWidgets(widgets: HomeWidgetPreference[] | undefined) {
-			updateSynced("home", { ...unwrap(synced).home, widgets });
+			updateSynced("home", { ...snapshot(synced).home, widgets });
 		},
 
 		setHiddenTableColumns(tableKey: string, hiddenColumns: string[]) {
@@ -390,7 +387,7 @@ export const createUserPreferencesStore = (
 				return;
 			}
 			updateSynced("tables", {
-				...unwrap(synced).tables,
+				...snapshot(synced).tables,
 				[tableKey]: hiddenColumns,
 			});
 		},

@@ -1,4 +1,4 @@
-import { Collapsible } from "@kobalte/core";
+import { Collapsible } from "@kobalte/core/collapsible";
 import { TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, For } from "solid-js";
 import JSONPreview from "@/components/JSONPreview/JSONPreview";
@@ -12,7 +12,7 @@ const AgentToolDetails: Component<{
 	// ----------------------------------------
 	// Render
 	return (
-		<Collapsible.Root defaultOpen={props.defaultOpen}>
+		<Collapsible defaultOpen={props.defaultOpen}>
 			<Collapsible.Trigger class="group flex items-center gap-1 self-start rounded-sm text-2xs text-muted transition-colors hover:text-body focus-ring">
 				{T()("agent.tool.details")}
 				<TbOutlineChevronRight
@@ -38,7 +38,7 @@ const AgentToolDetails: Component<{
 					</For>
 				</div>
 			</Collapsible.Content>
-		</Collapsible.Root>
+		</Collapsible>
 	);
 };
 

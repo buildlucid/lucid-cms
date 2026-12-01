@@ -7,7 +7,6 @@ import {
 	createMemo,
 	createSignal,
 	Match,
-	on,
 	Show,
 	Switch,
 } from "solid-js";
@@ -223,24 +222,22 @@ const AgentWidget: Component<{
 	// ----------------------------------------
 	// Effects
 	createEffect(
-		on(
-			() => pending()?.id,
-			() => {
-				setConfirmationStep(0);
-				setConfirmedCalls([]);
-			},
-		),
+		() => pending()?.id,
+		() => {
+			setConfirmationStep(0);
+			setConfirmedCalls([]);
+		},
 	);
 
 	// ----------------------------------------
 	// Render
 	return (
-		<div aria-busy={submitting()}>
+		<div aria-busy={submitting() ? "true" : undefined}>
 			<Switch>
 				<Match when={props.widget.key === questionWidget && supported()}>
 					{/* capped like the review widgets, so long questions scroll inside the composer */}
 					<div
-						classList={{
+						class={{
 							"max-h-[60vh] overflow-y-auto rounded-2xl":
 								props.view === "composer",
 						}}
@@ -280,7 +277,7 @@ const AgentWidget: Component<{
 						</Show>
 						<Show when={!collapsed()}>
 							<div
-								classList={{
+								class={{
 									"relative flex min-h-0 flex-1 flex-col":
 										props.view === "composer",
 								}}
@@ -296,7 +293,7 @@ const AgentWidget: Component<{
 									/>
 								</Show>
 								<div
-									classList={{
+									class={{
 										"min-h-0 flex-1 overflow-y-auto px-3 py-3.5":
 											props.view === "composer",
 										"mb-3": props.view === "inline",
@@ -364,7 +361,7 @@ const AgentWidget: Component<{
 											variant="ghost"
 											size="xs"
 											shape="circle"
-											aria-pressed={showInput()}
+											aria-pressed={showInput() ? "true" : "false"}
 											aria-label={T()(
 												showInput()
 													? "agent.interaction.details.hide"

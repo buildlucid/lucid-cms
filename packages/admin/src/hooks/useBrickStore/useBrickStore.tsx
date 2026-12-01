@@ -13,9 +13,7 @@ export const BrickStoreProvider: ParentComponent<{ store: BrickStore }> = (
 	// ----------------------------------------
 	// Render
 	return (
-		<BrickStoreContext.Provider value={props.store}>
-			{props.children}
-		</BrickStoreContext.Provider>
+		<BrickStoreContext value={props.store}>{props.children}</BrickStoreContext>
 	);
 };
 

@@ -24,7 +24,7 @@ export const NavigationBugReport: Component = () => {
 		T()(connected() ? "bug.report.open" : "bug.report.unavailable"),
 	);
 	//* Mount on first open and keep mounted for the closing animation.
-	const opened = createMemo((was: boolean) => was || open(), false);
+	const opened = createMemo<boolean>((was = false) => was || open());
 
 	// ----------------------------------------
 	// Render

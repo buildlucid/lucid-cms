@@ -1,13 +1,14 @@
+import type { JSX } from "@solidjs/web";
 import classNames from "classnames";
-import { type Component, type JSXElement, Show } from "solid-js";
-import { useModalContext } from "../ModalContext";
+import { type Component, Show, useContext } from "solid-js";
+import { ModalContext } from "../ModalContext";
 import { ModalCloseButton } from "./ModalCloseButton";
 
 export interface ModalHeaderProps {
 	/** Shown before the close button. */
-	actions?: JSXElement;
+	actions?: JSX.Element;
 	class?: string;
-	children: JSXElement;
+	children: JSX.Element;
 }
 
 /**
@@ -17,7 +18,7 @@ export interface ModalHeaderProps {
 export const ModalHeader: Component<ModalHeaderProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { dismissible } = useModalContext();
+	const { dismissible } = useContext(ModalContext);
 
 	// ----------------------------------------
 	// Render
