@@ -282,6 +282,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 							"lucid_media.base64",
 							"lucid_media.is_dark",
 							"lucid_media.is_light",
+							"lucid_media.hdr",
 							"lucid_media.is_deleted",
 							"lucid_media.is_deleted_at",
 							"lucid_media.deleted_by",
@@ -319,6 +320,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 											"profile_crop.base64",
 											"profile_crop.is_dark",
 											"profile_crop.is_light",
+											"profile_crop.hdr",
 										])
 										.where(
 											"profile_crop.parent_media_id",
@@ -453,6 +455,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 								"lucid_media.base64",
 								"lucid_media.is_dark",
 								"lucid_media.is_light",
+								"lucid_media.hdr",
 								"lucid_media.is_deleted",
 								"lucid_media.is_deleted_at",
 								"lucid_media.deleted_by",
@@ -490,6 +493,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 												"profile_crop.base64",
 												"profile_crop.is_dark",
 												"profile_crop.is_light",
+												"profile_crop.hdr",
 											])
 											.where(
 												"profile_crop.parent_media_id",
@@ -699,6 +703,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 										"lucid_media.base64",
 										"lucid_media.is_dark",
 										"lucid_media.is_light",
+										"lucid_media.hdr",
 										"lucid_media.is_deleted",
 										"lucid_media.is_deleted_at",
 										"lucid_media.deleted_by",
@@ -736,6 +741,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 														"profile_crop.base64",
 														"profile_crop.is_dark",
 														"profile_crop.is_light",
+														"profile_crop.hdr",
 													])
 													.where(
 														"profile_crop.parent_media_id",
@@ -902,6 +908,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 								"lucid_media.base64",
 								"lucid_media.is_dark",
 								"lucid_media.is_light",
+								"lucid_media.hdr",
 								this.database.fn
 									.jsonArrayFrom(
 										mediaEb
@@ -936,6 +943,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 												"profile_crop.base64",
 												"profile_crop.is_dark",
 												"profile_crop.is_light",
+												"profile_crop.hdr",
 											])
 											.where(
 												"profile_crop.parent_media_id",

@@ -252,6 +252,8 @@ const useSingleFileUpload = (data: UseSingleFileUploadProps) => {
 				currentFile.originalFocalPointUrl ?? currentFile.originalUrl,
 			focalPoint: currentFile.originalFocalPoint,
 			crop: undefined,
+			//* Clear the crop's HDR URL when restoring the original.
+			hdrUrl: undefined,
 		};
 	});
 

@@ -1,7 +1,8 @@
 import { copy, LucidError } from "@lucidcms/core";
 import type { MediaDeliveryAdapterInstance } from "@lucidcms/core/types";
 import mime from "mime";
-import { MAX_SOURCE_PIXELS } from "../constants.js";
+import { MAX_SOURCE_PIXELS, MAX_TONE_MAPPED_PIXELS } from "../constants.js";
+import encodeToneMapped from "./encode-tone-mapped.js";
 import rotateFocalPoint from "./rotate-focal-point.js";
 
 /** Sharp-backed media delivery with on-demand image transformation. */
@@ -9,7 +10,7 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 	type: "media-delivery-adapter",
 	key: "sharp",
 	resolveFile: () => ({ type: "lucid" }),
-	processImage: async (_context, { stream, options }) => {
+	processImage: async (_context, { stream, options, hdr }) => {
 		try {
 			// Defer sharp's native binding until needed.
 			const { default: sharp } = await import("sharp");
@@ -22,7 +23,12 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
 			}
 			const input = Buffer.concat(chunks);
-			const sharpOptions = { limitInputPixels: MAX_SOURCE_PIXELS };
+			const toneMap = hdr === "pq" || hdr === "hlg" ? hdr : null;
+			const sharpOptions = {
+				limitInputPixels: toneMap ? MAX_TONE_MAPPED_PIXELS : MAX_SOURCE_PIXELS,
+				//* Use the file's `nclx` or `cICP` transfer function for PQ and HLG.
+				ignoreIcc: toneMap !== null,
+			};
 			const metadata = await sharp(input, sharpOptions).metadata();
 			const orientation = metadata.orientation ?? 1;
 			const orientationSwapsDimensions = orientation >= 5 && orientation <= 8;
@@ -49,15 +55,26 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				: undefined;
 
 			const transform = sharp(input, sharpOptions).autoOrient();
+			//* Use Sharp's default quality when keeping the format.
+			const quality = options.format ? options.quality || 80 : undefined;
 
 			if (options.rotate) {
 				transform.rotate(options.rotate);
 			}
 
-			if (options.format) {
-				transform.toFormat(options.format, {
-					quality: options.quality ? options.quality : 80,
-				});
+			if (options.format && !toneMap) {
+				transform.toFormat(options.format, { quality });
+			}
+
+			//* Preserve JPEG gain maps when resizing or cropping. Rotation can misalign them.
+			if (
+				hdr === "gain-map" &&
+				metadata.format === "jpeg" &&
+				(options.format ?? "jpeg") === "jpeg" &&
+				orientation === 1 &&
+				!options.rotate
+			) {
+				transform.keepGainMap();
 			}
 
 			if (
@@ -112,9 +129,15 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 				});
 			}
 
-			const { data: outputBuffer, info } = await transform.toBuffer({
-				resolveWithObject: true,
-			});
+			const { data: outputBuffer, info } = toneMap
+				? await encodeToneMapped(transform, {
+						transfer: toneMap,
+						format:
+							options.format ??
+							(metadata.format === "heif" ? "avif" : metadata.format),
+						quality,
+					})
+				: await transform.toBuffer({ resolveWithObject: true });
 			// Without a format Sharp keeps the original's. HEIF is written with its default AV1
 			// compression, which is AVIF.
 			const writtenFormat = info.format === "heif" ? "avif" : info.format;

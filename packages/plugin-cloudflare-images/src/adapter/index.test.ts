@@ -81,6 +81,7 @@ const processImage = async (props?: {
 				{
 					stream: Readable.from(props?.buffer ?? Buffer.from([1, 2, 3])),
 					options: props?.options ?? { format: "webp" },
+					hdr: null,
 				},
 			),
 		};

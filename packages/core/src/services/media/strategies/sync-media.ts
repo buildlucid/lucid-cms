@@ -2,6 +2,7 @@ import constants from "../../../constants/constants.js";
 import { copy } from "../../../libs/i18n/index.js";
 import type {
 	MediaAdapterData,
+	MediaHdr,
 	MediaStatus,
 	MediaType,
 } from "../../../types/response.js";
@@ -11,6 +12,7 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import adjustStorageUsage from "../adjust-storage-usage.js";
 import checkCanStoreMedia from "../checks/check-can-store-media.js";
 import checkHasMediaStorage from "../checks/check-has-media-storage.js";
+import detectStreamHdr from "../helpers/detect-stream-hdr.js";
 import validateUploadedMedia from "../helpers/validate-uploaded-media.js";
 
 /** A checked upload, ready to be saved as media. */
@@ -26,6 +28,8 @@ export type SyncedMedia = {
 	width: number | null;
 	height: number | null;
 	duration: number | null;
+	/** HDR encoding detected from the file. */
+	hdr: MediaHdr | null;
 	storageAdapterKey: string;
 	storageAdapterData: MediaAdapterData | null;
 };
@@ -89,13 +93,15 @@ const syncMedia: ServiceFn<
 		.nullable()
 		.parse(mediaMetaRes.data.adapterData ?? null);
 
+	//* A processing provider may return a rendition instead of the original.
+	const stream =
+		mediaMetaRes.data.status === "processing"
+			? undefined
+			: mediaStorageRes.data.stream;
+
 	const fileMetaData = await validateUploadedMedia({
 		context,
-		//* a provider still processing a file checks it itself, and its renditions aren't the upload
-		stream:
-			mediaMetaRes.data.status === "processing"
-				? undefined
-				: mediaStorageRes.data.stream,
+		stream,
 		key: data.key,
 		mimeType: mediaMetaRes.data.mimeType,
 		fileName: data.fileName,
@@ -130,6 +136,15 @@ const syncMedia: ServiceFn<
 			data: undefined,
 		};
 	}
+
+	//* Inspect HDR before locking the storage counter to avoid delaying other uploads.
+	const hdr =
+		stream && fileMetaData.data.type === "image"
+			? await detectStreamHdr(context, stream, {
+					key: data.key,
+					mimeType: fileMetaData.data.mimeType,
+				})
+			: null;
 
 	const proposedSizeRes = await checkCanStoreMedia(context, {
 		size: mediaMetaRes.data.size,
@@ -207,6 +222,7 @@ const syncMedia: ServiceFn<
 			width: mediaMetaRes.data.width ?? null,
 			height: mediaMetaRes.data.height ?? null,
 			duration: mediaMetaRes.data.duration ?? null,
+			hdr,
 			storageAdapterKey: mediaStorageRes.data.key,
 			storageAdapterData,
 		},

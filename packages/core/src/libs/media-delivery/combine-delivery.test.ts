@@ -14,6 +14,7 @@ const file = (adapterKey: string): MediaDeliveryFile => ({
 	height: null,
 	duration: null,
 	focalPoint: null,
+	hdr: null,
 	public: true,
 	storage: { adapterKey, adapterData: null },
 });

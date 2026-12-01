@@ -1,6 +1,7 @@
 import mime from "mime";
 import type { MediaStorageAdapterStreamBody } from "../../libs/media-storage/types.js";
 import type { StreamSingleQueryParams } from "../../schemas/cdn.js";
+import type { MediaHdr } from "../../types/response.js";
 import {
 	generateProcessKey,
 	resolveProcessingRequest,
@@ -22,6 +23,8 @@ const streamMedia: ServiceFn<
 			mimeType: string;
 			/** The media's focal point, which names and crops its processed variants. */
 			focalPoint: { x: number; y: number } | null;
+			/** HDR encoding of the source image. */
+			hdr: MediaHdr | null;
 			query: StreamSingleQueryParams;
 			accept: string | undefined;
 			ifNoneMatch?: string;
@@ -131,6 +134,7 @@ const streamMedia: ServiceFn<
 		adapterKey: data.adapterKey,
 		processKey: processKey,
 		focalPoint: data.focalPoint,
+		hdr: data.hdr,
 		fileMissing: res.error?.status === 404,
 		sourceEtag: sourceMetaRes.data.etag,
 		ifNoneMatch: data.ifNoneMatch,

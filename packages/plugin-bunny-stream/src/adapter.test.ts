@@ -38,6 +38,7 @@ const file = (data: Partial<MediaDeliveryFile> = {}): MediaDeliveryFile => ({
 	height: 1080,
 	duration: 12,
 	focalPoint: null,
+	hdr: null,
 	public: true,
 	storage: {
 		adapterKey: "bunny-stream",

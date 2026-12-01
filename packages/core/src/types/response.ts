@@ -187,6 +187,7 @@ export type {
 	MediaGenerateOutputs,
 	MediaGenerateResponse,
 	MediaGenerateStatus,
+	MediaHdr,
 	MediaGenerationModelCatalog,
 	MediaGenerationModels,
 	MediaGenerationType,

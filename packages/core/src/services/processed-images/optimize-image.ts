@@ -1,18 +1,12 @@
-import type { Readable } from "node:stream";
 import type {
+	MediaDeliveryProcessImageParams,
 	MediaDeliveryProcessResult,
-	MediaTransformationOptions,
 } from "../../libs/media-delivery/types.js";
 import runHandler from "../../utils/services/run-handler.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 const optimizeImage: ServiceFn<
-	[
-		{
-			stream: Readable;
-			options: MediaTransformationOptions;
-		},
-	],
+	[MediaDeliveryProcessImageParams],
 	MediaDeliveryProcessResult
 > = async (context, data) => {
 	if (!context.mediaDelivery.processImage) {
@@ -26,9 +20,7 @@ const optimizeImage: ServiceFn<
 		context.mediaDelivery,
 	);
 
-	return runHandler(() =>
-		processImage(context, { stream: data.stream, options: data.options }),
-	);
+	return runHandler(() => processImage(context, data));
 };
 
 export default optimizeImage;

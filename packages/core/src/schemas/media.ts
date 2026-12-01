@@ -1,5 +1,5 @@
 import * as z from "zod";
-import type { MediaType } from "../types/response.js";
+import type { MediaHdr, MediaType } from "../types/response.js";
 import type { ControllerSchema } from "../types/schema.js";
 import mediaAdapterDataSchema from "../utils/media/adapter-data.js";
 import { queryFormatted, queryString } from "./helpers/querystring.js";
@@ -42,6 +42,11 @@ export const mediaTypeSchema = z.enum([
 	"archive",
 	"unknown",
 ]) satisfies z.ZodType<MediaType>;
+const mediaHdrSchema = z.enum([
+	"gain-map",
+	"pq",
+	"hlg",
+]) satisfies z.ZodType<MediaHdr>;
 
 const mediaFileMetaResponseSchema = z.object({
 	mimeType: z
@@ -88,6 +93,11 @@ const mediaImageMetaResponseSchema = mediaFileMetaResponseSchema
 		isLight: z.boolean().nullable().meta({
 			description: "Whether the image is predominantly light",
 			example: true,
+		}),
+		hdr: mediaHdrSchema.nullable().meta({
+			description:
+				"How the image holds HDR: a gain map over an SDR image, or PQ or HLG pixels. Null for SDR images",
+			example: "gain-map",
 		}),
 	})
 	.meta({

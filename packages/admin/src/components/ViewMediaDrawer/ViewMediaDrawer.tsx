@@ -198,6 +198,7 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 										type: item.type,
 										url: item.url,
 										sources: item.type === "video" ? item.sources : undefined,
+										hdr: item.type === "image" && item.meta.hdr !== null,
 									}}
 									alt={
 										(item.type === "image"

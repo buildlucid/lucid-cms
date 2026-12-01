@@ -923,6 +923,9 @@ export default {
 	"media.library.add.action": "Add to Library",
 	"media.ownership.owned.description":
 		"Only you can see it. It stays private and out of folders and content until you add it to the library, which can't be undone.",
+	"media.hdr.description":
+		"An HDR image, which HDR screens show with brighter highlights.",
+	"media.hdr.switch": "Dynamic range",
 	"common.open.in.new.tab": "Open in New Tab",
 	"common.dimensions": "Dimensions",
 	"common.duration": "Duration",

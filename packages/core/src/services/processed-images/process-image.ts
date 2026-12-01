@@ -134,6 +134,7 @@ const processImage: ServiceFn<
 			adapterKey: data.adapterKey,
 			processKey: data.processKey,
 			focalPoint: data.focalPoint,
+			hdr: data.hdr,
 			fileMissing: data.fileMissing,
 			ifNoneMatch: data.ifNoneMatch,
 			options: data.options,

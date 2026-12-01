@@ -33,10 +33,12 @@ import FocalPointEditorModal, {
 	type FocalPoint,
 } from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
+import HdrSwitch from "@/components/HdrSwitch/HdrSwitch";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
+import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 
@@ -84,6 +86,8 @@ export interface SingleFileUploadProps {
 		originalUrl?: string;
 		originalPreviewUrl?: string;
 		originalFocalPointUrl?: string;
+		/** URL for the full-range preview on supported displays. */
+		hdrUrl?: string;
 		name?: string;
 		mimeType?: string | null;
 		origin?: Media["origin"];
@@ -327,6 +331,7 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 								url: props.currentFile?.url as string,
 								sources: props.currentFile?.sources,
 								focalPointUrl: props.currentFile?.focalPointUrl,
+								hdrUrl: props.currentFile?.hdrUrl,
 								type: props.currentFile?.type as Media["type"],
 								name: props.currentFile?.name as string,
 								width: props.currentFile?.width,
@@ -400,6 +405,7 @@ interface FilePreviewScreenProps {
 		url: string;
 		sources?: MediaVideoSource[];
 		focalPointUrl?: string;
+		hdrUrl?: string;
 		type: Media["type"];
 		name: string;
 		width?: number | null;
@@ -430,11 +436,16 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 	// State
 	const [focalEditorOpen, setFocalEditorOpen] = createSignal(false);
 	const [renderNativeMedia, setRenderNativeMedia] = createSignal(false);
+	const [showHdr, setShowHdr] = createSignal(true);
+	const hdrScreen = useHdrScreen();
 
 	// ------------------------------------
 	// Memos
 	const isReady = createMemo(
 		() => props.data.status === undefined || props.data.status === "ready",
+	);
+	const hdrUrl = createMemo(() =>
+		hdrScreen() ? props.data.hdrUrl : undefined,
 	);
 	const showFocalPoint = createMemo(
 		() =>
@@ -597,11 +608,20 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 								)}
 							>
 								<img
-									src={props.data.url}
+									src={hdrUrl() ?? props.data.url}
 									alt={props.data.name}
-									class="w-full h-full object-contain z-10 relative"
+									class={classNames(
+										"w-full h-full object-contain z-10 relative",
+										{
+											"[dynamic-range-limit:standard]":
+												hdrUrl() !== undefined && !showHdr(),
+										},
+									)}
 								/>
 							</div>
+							<Show when={hdrUrl()}>
+								<HdrSwitch showHdr={showHdr()} onChange={setShowHdr} />
+							</Show>
 						</Match>
 						<Match when={props.data.type === "video"}>
 							<div

@@ -50,6 +50,21 @@ describe("uploading media", () => {
 		},
 	);
 
+	test("records from its bytes whether an image is HDR", async ({ lucid }) => {
+		const admin = await lucid.admin();
+		const upload = async (title: string, file: MediaFile) =>
+			getMedia(admin, await uploadMedia(admin, { title, file }));
+
+		expect(await upload("PQ", files.png({ hdr: "pq" }))).toMatchObject({
+			type: "image",
+			meta: { hdr: "pq" },
+		});
+		expect(await upload("SDR", files.png())).toMatchObject({
+			type: "image",
+			meta: { hdr: null },
+		});
+	});
+
 	test("keeps the file's own extension in its URL", async ({ lucid }) => {
 		const admin = await lucid.admin();
 		const id = await uploadMedia(admin, { title: "Song", file: files.mp3() });

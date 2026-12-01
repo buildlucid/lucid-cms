@@ -13,6 +13,7 @@ const file: MediaDeliveryFile = {
 	height: 1080,
 	duration: 12.5,
 	focalPoint: null,
+	hdr: null,
 	public: true,
 	storage: {
 		adapterKey: "provider",

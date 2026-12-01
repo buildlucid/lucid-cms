@@ -2,6 +2,7 @@ import type { ColumnType, Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import type {
 	MediaAdapterData,
+	MediaHdr,
 	MediaOrigin,
 	MediaType,
 } from "../../../types/response.js";
@@ -175,6 +176,10 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 				.nullable(),
 			type: "boolean",
 		},
+		hdr: {
+			schema: z.enum(["gain-map", "pq", "hlg"]).nullable(),
+			type: "text",
+		},
 		custom_meta: {
 			schema: z.string().nullable(),
 			type: "text",
@@ -298,6 +303,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 								z.literal(adapter.config.defaults.boolean.false),
 							])
 							.nullable(),
+						hdr: z.enum(["gain-map", "pq", "hlg"]).nullable(),
 						crop: z
 							.array(
 								z.object({
@@ -342,6 +348,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 											z.literal(adapter.config.defaults.boolean.false),
 										])
 										.nullable(),
+									hdr: z.enum(["gain-map", "pq", "hlg"]).nullable(),
 								}),
 							)
 							.optional(),
@@ -405,6 +412,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 								z.literal(adapter.config.defaults.boolean.false),
 							])
 							.nullable(),
+						hdr: z.enum(["gain-map", "pq", "hlg"]).nullable(),
 					}),
 				)
 				.optional(),
@@ -485,6 +493,8 @@ export interface LucidMedia {
 	base64: string | null;
 	is_dark: BooleanInt | null;
 	is_light: BooleanInt | null;
+	/** HDR encoding detected on upload. Null for non-HDR files. */
+	hdr: MediaHdr | null;
 	custom_meta: string | null;
 	/** Makes the media personal to this user. It stays out of the library and folders. */
 	owner_user_id: number | null;

@@ -27,3 +27,7 @@ export default defineConfig({
   }),
 });
 ```
+
+## HDR Images
+
+Resized JPEGs keep their gain map, so Ultra HDR and Apple HDR photos stay HDR when a preset outputs JPEG, unless they're rotated, by their EXIF orientation or a `rotate` option. Other formats are SDR: gain map images use their SDR base, and PQ and HLG images are tone-mapped.

@@ -87,6 +87,7 @@ const processVariant: ServiceFn<
 		const imageRes = await optimizeImage(context, {
 			stream: processingStream,
 			options: { ...data.options, focalPoint: data.focalPoint ?? undefined },
+			hdr: data.hdr,
 		});
 
 		return {

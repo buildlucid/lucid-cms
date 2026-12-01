@@ -40,6 +40,7 @@ export const activeMediaCropSelect = (
 					"active_media_crop.base64",
 					"active_media_crop.is_dark",
 					"active_media_crop.is_light",
+					"active_media_crop.hdr",
 				])
 				.where(
 					"active_media_crop.parent_media_id",
@@ -89,6 +90,7 @@ export const mediaImageSelect = <Alias extends string>(
 					"related_media_image.base64",
 					"related_media_image.is_dark",
 					"related_media_image.is_light",
+					"related_media_image.hdr",
 					activeMediaCropSelect(database, "related_media_image.id"),
 					database.fn
 						.jsonArrayFrom(

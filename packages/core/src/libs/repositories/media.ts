@@ -100,6 +100,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"source.duration as source_duration",
 				"source.focal_x as source_focal_x",
 				"source.focal_y as source_focal_y",
+				"source.hdr as source_hdr",
 				"active_crop.id as active_crop_id",
 				"active_crop.type as active_crop_type",
 				"active_crop.uid as active_crop_uid",
@@ -116,6 +117,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"active_crop.duration as active_crop_duration",
 				"active_crop.focal_x as active_crop_focal_x",
 				"active_crop.focal_y as active_crop_focal_y",
+				"active_crop.hdr as active_crop_hdr",
 			])
 			.where("requested.key", "=", props.key)
 			.limit(1);
@@ -153,6 +155,10 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 					duration: result.active_crop_duration ?? result.source_duration,
 					focal_x: result.active_crop_focal_x ?? result.source_focal_x,
 					focal_y: result.active_crop_focal_y ?? result.source_focal_y,
+					hdr:
+						result.active_crop_id !== null
+							? result.active_crop_hdr
+							: result.source_hdr,
 				};
 			},
 			{
@@ -274,6 +280,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"requested.storage_adapter_data",
 				"requested.focal_x",
 				"requested.focal_y",
+				"requested.hdr",
 				"requested.public",
 				"requested.owner_user_id",
 				"requested.is_system",
@@ -339,6 +346,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"base64",
 				"is_dark",
 				"is_light",
+				"hdr",
 				"is_deleted",
 				"is_deleted_at",
 				"deleted_by",
@@ -379,6 +387,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"poster.base64",
 								"poster.is_dark",
 								"poster.is_light",
+								"poster.hdr",
 								this.database.fn
 									.jsonArrayFrom(
 										eb
@@ -431,6 +440,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 												"poster_crop.base64",
 												"poster_crop.is_dark",
 												"poster_crop.is_light",
+												"poster_crop.hdr",
 											])
 											.where(
 												"poster_crop.parent_media_id",
@@ -489,6 +499,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"crop.base64",
 								"crop.is_dark",
 								"crop.is_light",
+								"crop.hdr",
 							])
 							.whereRef("crop.parent_media_id", "=", "lucid_media.id")
 							.where("crop.relation_type", "=", "crop")
@@ -568,6 +579,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"base64",
 				"is_dark",
 				"is_light",
+				"hdr",
 				"is_deleted",
 				"is_deleted_at",
 				"deleted_by",
@@ -632,6 +644,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"base64",
 				"is_dark",
 				"is_light",
+				"hdr",
 				"is_deleted",
 				"is_deleted_at",
 				"deleted_by",
@@ -672,6 +685,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"poster.base64",
 								"poster.is_dark",
 								"poster.is_light",
+								"poster.hdr",
 								this.database.fn
 									.jsonArrayFrom(
 										eb
@@ -724,6 +738,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 												"poster_crop.base64",
 												"poster_crop.is_dark",
 												"poster_crop.is_light",
+												"poster_crop.hdr",
 											])
 											.where(
 												"poster_crop.parent_media_id",
@@ -782,6 +797,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 								"crop.base64",
 								"crop.is_dark",
 								"crop.is_light",
+								"crop.hdr",
 							])
 							.whereRef("crop.parent_media_id", "=", "lucid_media.id")
 							.where("crop.relation_type", "=", "crop")
@@ -861,6 +877,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"base64",
 				"is_dark",
 				"is_light",
+				"hdr",
 				"is_deleted",
 				"is_deleted_at",
 				"deleted_by",
@@ -1002,6 +1019,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						"lucid_media.base64",
 						"lucid_media.is_dark",
 						"lucid_media.is_light",
+						"lucid_media.hdr",
 						"lucid_media.created_at",
 						"lucid_media.updated_at",
 						"lucid_media.is_deleted",
@@ -1067,6 +1085,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 										"poster.base64",
 										"poster.is_dark",
 										"poster.is_light",
+										"poster.hdr",
 										this.database.fn
 											.jsonArrayFrom(
 												eb
@@ -1205,6 +1224,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"base64",
 				"is_dark",
 				"is_light",
+				"hdr",
 				"created_at",
 				"updated_at",
 				"is_deleted",

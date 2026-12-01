@@ -182,6 +182,7 @@ const streamSingleController = factory.createHandlers(
 						adapterKey: media.storage.adapterKey,
 						mimeType: media.mimeType,
 						focalPoint: media.focalPoint,
+						hdr: media.hdr,
 						query: query,
 						accept: c.req.header("accept"),
 						ifNoneMatch: !range ? ifNoneMatch : undefined,

@@ -12,6 +12,11 @@ export type MediaStatus = "processing" | "ready" | "failed";
 
 export type MediaSourceType = "original" | "crop";
 
+/**
+ * HDR encoding. Gain maps extend an SDR base image. PQ and HLG are pixel transfer functions.
+ */
+export type MediaHdr = "gain-map" | "pq" | "hlg";
+
 export interface MediaCropState {
 	x: number;
 	y: number;
@@ -72,6 +77,8 @@ export interface MediaImageMeta extends MediaFileMeta {
 	base64: string | null;
 	isDark: boolean | null;
 	isLight: boolean | null;
+	/** Detected from the file's bytes on upload. Null for SDR images. */
+	hdr: MediaHdr | null;
 }
 
 export interface MediaVideoMeta extends MediaFileMeta {

@@ -362,6 +362,7 @@ const updateSingle: ServiceFn<
 					: data.base64,
 		is_dark: updateObjectRes ? (data.isDark ?? null) : data.isDark,
 		is_light: updateObjectRes ? (data.isLight ?? null) : data.isLight,
+		hdr: updateObjectRes?.hdr,
 		folder_id: data.folderId,
 		public: data.public,
 		owner_user_id: data.addToLibrary ? null : undefined,

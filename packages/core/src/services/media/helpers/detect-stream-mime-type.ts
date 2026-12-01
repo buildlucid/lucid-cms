@@ -1,4 +1,4 @@
-import type { Readable } from "node:stream";
+import readBody from "../../../libs/media-storage/read-body.js";
 import type { ResolvedMediaStorageAdapter } from "../../../libs/media-storage/types.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
@@ -8,34 +8,6 @@ const detectSvgMimeType = (buffer: Uint8Array) => {
 	const snippet = new TextDecoder().decode(buffer);
 
 	return /<svg[\s>]/i.test(snippet) ? "image/svg+xml" : null;
-};
-
-const readBodyChunk = async (body: {
-	body: Readable | ReadableStream<Uint8Array> | Uint8Array;
-}) => {
-	if (body.body instanceof Uint8Array) {
-		return body.body;
-	}
-
-	if (body.body instanceof ReadableStream) {
-		const reader = body.body.getReader();
-		const chunks: Uint8Array[] = [];
-
-		while (true) {
-			const result = await reader.read();
-			if (result.done) break;
-			chunks.push(result.value);
-		}
-
-		return Buffer.concat(chunks);
-	}
-
-	const chunks: Uint8Array[] = [];
-	for await (const chunk of body.body) {
-		chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-	}
-
-	return Buffer.concat(chunks);
 };
 
 /**
@@ -57,7 +29,7 @@ const detectStreamMimeType = async (
 	});
 	if (streamRes.error) return null;
 
-	const chunk = await readBodyChunk(streamRes.data);
+	const chunk = await readBody(streamRes.data.body);
 	if (chunk.length === 0) return null;
 
 	const fileType = await import("file-type");

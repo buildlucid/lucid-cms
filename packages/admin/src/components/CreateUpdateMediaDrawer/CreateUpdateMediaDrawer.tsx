@@ -1179,6 +1179,10 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 							? mediaUrl(mediaData, "thumbnail-large")
 							: mediaData.url,
 					originalUrl: imageSource?.source.url ?? mediaData.url,
+					hdrUrl:
+						mediaData.type === "image" && mediaData.meta.hdr !== null
+							? mediaData.url
+							: undefined,
 					type: mediaData.type || undefined,
 					mimeType:
 						imageSource?.source.meta.mimeType ?? mediaData.meta.mimeType,

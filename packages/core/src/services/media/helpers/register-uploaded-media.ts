@@ -150,6 +150,7 @@ const registerUploadedMedia: ServiceFn<
 			base64: isImage ? (data.base64 ?? null) : null,
 			is_dark: isImage ? (data.isDark ?? null) : null,
 			is_light: isImage ? (data.isLight ?? null) : null,
+			hdr: uploaded.hdr,
 			folder_id: data.folderId ?? null,
 			owner_user_id: ownerUserId,
 			is_system: isSystem,

@@ -1,16 +1,20 @@
 import type { MediaStatus, MediaType, MediaVideoSource } from "@types";
+import classNames from "classnames";
 import { TbOutlineFile } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
+	createMemo,
 	createSignal,
 	Match,
 	Show,
 	Switch,
 } from "solid-js";
 import AudioPill from "@/components/AudioPill/AudioPill";
+import HdrSwitch from "@/components/HdrSwitch/HdrSwitch";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
+import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
 import T from "@/translations";
 
 const ReadonlyMediaPreview: Component<{
@@ -19,12 +23,20 @@ const ReadonlyMediaPreview: Component<{
 		type: MediaType;
 		url: string;
 		sources?: MediaVideoSource[];
+		/** Enables the SDR switch on supported displays. */
+		hdr?: boolean;
 	};
 	alt: string;
 }> = (props) => {
 	// ------------------------------------
 	// State
 	const [renderNativeMedia, setRenderNativeMedia] = createSignal(false);
+	const [showHdr, setShowHdr] = createSignal(true);
+	const hdrScreen = useHdrScreen();
+
+	// ------------------------------------
+	// Memos
+	const hdrPreview = createMemo(() => props.media.hdr && hdrScreen());
 
 	// ------------------------------------
 	// Effects
@@ -71,7 +83,13 @@ const ReadonlyMediaPreview: Component<{
 								<img
 									src={props.media.url}
 									alt={props.alt}
-									class="w-full h-full object-contain z-10 relative"
+									class={classNames(
+										"w-full h-full object-contain z-10 relative",
+										{
+											"[dynamic-range-limit:standard]":
+												hdrPreview() && !showHdr(),
+										},
+									)}
 									draggable="false"
 									onDragStart={(e) => {
 										e.preventDefault();
@@ -79,6 +97,9 @@ const ReadonlyMediaPreview: Component<{
 									}}
 								/>
 							</div>
+							<Show when={hdrPreview()}>
+								<HdrSwitch showHdr={showHdr()} onChange={setShowHdr} />
+							</Show>
 						</Match>
 						<Match when={props.media.type === "video"}>
 							<div class="w-full h-full relative z-10 bg-input rectangle-background">

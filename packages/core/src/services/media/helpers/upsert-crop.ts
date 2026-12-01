@@ -137,6 +137,7 @@ const upsertCrop: ServiceFn<
 		base64: data.crop.base64 ?? null,
 		is_dark: data.crop.isDark ?? null,
 		is_light: data.crop.isLight ?? null,
+		hdr: file.hdr,
 		owner_user_id: data.parent.owner_user_id,
 		is_system: data.parent.is_system,
 		is_deleted: false,

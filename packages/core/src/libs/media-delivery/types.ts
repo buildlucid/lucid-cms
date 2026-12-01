@@ -1,5 +1,9 @@
 import type { Readable } from "node:stream";
-import type { MediaAdapterData, MediaType } from "../../types/response.js";
+import type {
+	MediaAdapterData,
+	MediaHdr,
+	MediaType,
+} from "../../types/response.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type { AdapterLifecycleContext } from "../runtime/types.js";
 
@@ -37,6 +41,8 @@ export type MediaDeliveryProcessResult =
 export type MediaDeliveryProcessImageParams = {
 	stream: Readable;
 	options: MediaTransformationOptions;
+	/** HDR encoding used to preserve gain maps or tone-map PQ and HLG. */
+	hdr: MediaHdr | null;
 };
 
 /** Returns the processed image, or `{ processed: false }` to serve the original. Throw a LucidError to fail. */
@@ -58,6 +64,8 @@ export type MediaDeliveryFile = {
 	height: number | null;
 	duration: number | null;
 	focalPoint: { x: number; y: number } | null;
+	/** HDR encoding, or null for non-HDR files. */
+	hdr: MediaHdr | null;
 	/** Whether anyone may fetch the file. Private files stay behind Lucid's access checks. */
 	public: boolean;
 	storage: {

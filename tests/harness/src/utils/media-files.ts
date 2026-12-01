@@ -43,9 +43,16 @@ export const files = {
 		mimeType: "text/plain",
 		bytes: encode("x".repeat(size)),
 	}),
-	/** A solid-colour PNG of the given size. `shade` changes its bytes for a replacement. */
+	/**
+	 * Solid-colour PNG. `shade` varies the bytes and `hdr` sets the `cICP` transfer.
+	 */
 	png: (
-		options: { width?: number; height?: number; shade?: number } = {},
+		options: {
+			width?: number;
+			height?: number;
+			shade?: number;
+			hdr?: "pq" | "hlg";
+		} = {},
 	): MediaFile => {
 		const width = options.width ?? 8;
 		const height = options.height ?? 6;
@@ -62,6 +69,13 @@ export const files = {
 			bytes: Buffer.concat([
 				Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
 				pngChunk("IHDR", header),
+				//* BT.2020 primaries, the PQ (16) or HLG (18) transfer, RGB, full range
+				options.hdr
+					? pngChunk(
+							"cICP",
+							Buffer.from([9, options.hdr === "pq" ? 16 : 18, 0, 1]),
+						)
+					: Buffer.alloc(0),
 				pngChunk(
 					"IDAT",
 					deflateSync(Buffer.concat(Array.from({ length: height }, () => row))),

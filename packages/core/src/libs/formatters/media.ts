@@ -3,6 +3,7 @@ import type {
 	Media,
 	MediaAdapterData,
 	MediaCropState,
+	MediaHdr,
 	MediaImageFile,
 	MediaImageMeta,
 	MediaImagePreview,
@@ -80,6 +81,7 @@ export interface MediaPosterPropsT {
 	base64?: string | null;
 	is_dark: BooleanInt | null;
 	is_light: BooleanInt | null;
+	hdr: MediaHdr | null;
 	translations?: MediaTranslationProps[];
 	crop?: MediaPosterPropsT[];
 }
@@ -128,6 +130,7 @@ export const toDeliveryFile = (
 		| "duration"
 		| "focal_x"
 		| "focal_y"
+		| "hdr"
 		| "public"
 		| "storage_adapter_key"
 		| "storage_adapter_data"
@@ -144,6 +147,7 @@ export const toDeliveryFile = (
 	height: media.height,
 	duration: media.duration ?? null,
 	focalPoint: formatFocalPoint(media.focal_x, media.focal_y),
+	hdr: media.hdr,
 	public: formatter.formatBoolean(media.public) && !options.binned,
 	storage: {
 		adapterKey: media.storage_adapter_key,
@@ -263,6 +267,7 @@ const formatImageFile = (
 				base64: source.type === "image" ? (source.base64 ?? null) : null,
 				isDark: formatter.formatBoolean(source.is_dark),
 				isLight: formatter.formatBoolean(source.is_light),
+				hdr: source.hdr,
 			},
 		};
 	};

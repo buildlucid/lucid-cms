@@ -3,6 +3,7 @@ import type {
 	MediaTransformationOptions,
 } from "../../libs/media-delivery/types.js";
 import type { MediaStorageAdapterStreamBody } from "../../libs/media-storage/types.js";
+import type { MediaHdr } from "../../types/response.js";
 
 /** Which variant of an original a request asks for. */
 export type ProcessImageInput = {
@@ -12,6 +13,8 @@ export type ProcessImageInput = {
 	processKey: string;
 	/** The media's focal point, which cover crops keep in frame. */
 	focalPoint: { x: number; y: number } | null;
+	/** HDR encoding of the source image. */
+	hdr: MediaHdr | null;
 	/** Whether storage reported the variant's file missing, rather than failing to read it. */
 	fileMissing: boolean;
 	ifNoneMatch?: string;

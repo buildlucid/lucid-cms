@@ -5,7 +5,7 @@ import { toNodeReadable } from "../../../../libs/media-storage/normalize-body.js
 import readBoundedBody from "../../../../libs/media-storage/read-bounded-body.js";
 import { MediaRepository } from "../../../../libs/repositories/index.js";
 import type { McpToolResult } from "../../../../libs/tools/types.js";
-import type { Media } from "../../../../types/response.js";
+import type { Media, MediaHdr } from "../../../../types/response.js";
 import runHandler from "../../../../utils/services/run-handler.js";
 import type {
 	ServiceContext,
@@ -29,6 +29,7 @@ type PreviewSource = {
 		fileSize: number;
 		width: number | null;
 		height: number | null;
+		hdr: MediaHdr | null;
 	};
 };
 
@@ -118,6 +119,7 @@ const inlineImage = async (args: {
 						format: "webp",
 						quality,
 					},
+					hdr: args.source.meta.hdr,
 				}),
 			);
 			if (processed.error) return processed;

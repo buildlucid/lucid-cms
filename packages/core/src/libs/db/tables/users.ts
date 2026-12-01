@@ -169,6 +169,7 @@ export const usersTable = defineTable("lucid_users", (adapter) => ({
 								z.literal(adapter.config.defaults.boolean.false),
 							])
 							.nullable(),
+						hdr: z.enum(["gain-map", "pq", "hlg"]).nullable(),
 						crop: z
 							.array(
 								z.object({
@@ -206,6 +207,7 @@ export const usersTable = defineTable("lucid_users", (adapter) => ({
 											z.literal(adapter.config.defaults.boolean.false),
 										])
 										.nullable(),
+									hdr: z.enum(["gain-map", "pq", "hlg"]).nullable(),
 								}),
 							)
 							.optional(),

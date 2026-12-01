@@ -417,6 +417,14 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 						</span>
 					)}
 				</Show>
+				<Show when={props.media.type === "image" && props.media.meta.hdr}>
+					<span
+						class="absolute right-2 bottom-2 z-30 rounded-sm border border-border bg-card px-1.5 py-0.5 text-2xs font-medium text-subtitle shadow-raised"
+						title={T()("media.hdr.description")}
+					>
+						HDR
+					</span>
+				</Show>
 				<AspectRatio
 					ratio="16:9"
 					contentClass={classNames("overflow-hidden z-0 bg-card-hover", {

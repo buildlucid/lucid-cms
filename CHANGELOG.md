@@ -47,6 +47,7 @@
 - Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos.
 - The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`.
 - Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML.
+- Media now records whether images are HDR, as `meta.hdr`.
 
 ### Breaking Changes:
 
