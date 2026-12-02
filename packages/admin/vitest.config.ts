@@ -28,6 +28,14 @@ export default defineConfig({
 			brand: { name: "Lucid test" },
 			agentHomescreen: true,
 			deploys: [],
+			media: {
+				metadata: {
+					location: "remove",
+					serialNumbers: "remove",
+					dateTaken: "keep",
+					people: "remove",
+				},
+			},
 		}),
 		adminExtensionsPlugin({
 			configPath: fileURLToPath(import.meta.url),

@@ -1,15 +1,24 @@
 // @vitest-environment node
 import { build, createServer } from "vite";
 import { expect, test } from "vitest";
+import type { AdminClientConfig } from "../types/client-config.js";
 import { adminClientConfigPlugin } from "./client-config.js";
 
 test.each([true, false])(
 	"emits agentHomescreen=%s in dev and production",
 	async (agentHomescreen) => {
-		const config = {
+		const config: AdminClientConfig = {
 			brand: { name: "Client brand" },
 			agentHomescreen,
 			deploys: [],
+			media: {
+				metadata: {
+					location: "remove",
+					serialNumbers: "remove",
+					dateTaken: "keep",
+					people: "remove",
+				},
+			},
 		};
 		const server = await createServer({
 			configFile: false,

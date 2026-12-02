@@ -281,6 +281,18 @@ export type MediaGenerationConfig =
 			audio?: MediaGenerationTypeConfig;
 	  };
 
+/** Metadata to keep or remove from admin uploads. */
+export type MediaMetadataConfig = {
+	/** GPS coordinates and place names. Defaults to `"remove"`. */
+	location?: "keep" | "remove";
+	/** Camera and lens serial numbers and owner name. Maker notes are excluded. Defaults to `"remove"`. */
+	serialNumbers?: "keep" | "remove";
+	/** When a photo or video was taken and last edited, with time zones. Defaults to `"keep"`. */
+	dateTaken?: "keep" | "remove";
+	/** Tagged names and keywords that repeat them. Defaults to `"remove"`. */
+	people?: "keep" | "remove";
+};
+
 /** Settings for one memory scope, with booleans as shorthand for `{ enabled }`. */
 export type AgentMemoryScopeConfig =
 	| boolean
@@ -617,6 +629,12 @@ export interface LucidConfig {
 			| MediaDeliveryAdapter
 			| MediaDeliveryAdapterInstance
 			| Promise<MediaDeliveryAdapterInstance>;
+		/**
+		 * Blanks metadata in place for JPEG, PNG, WebP, HEIC, AVIF, MP4 and MOV admin uploads,
+		 * including Motion Photo videos. In-frame data and API or toolkit uploads retain their
+		 * original data.
+		 */
+		metadata?: MediaMetadataConfig;
 		/** Upload and total storage limits. */
 		limits?: {
 			/**
@@ -858,6 +876,7 @@ export interface ResolvedLucidConfig {
 			| MediaDeliveryAdapter
 			| MediaDeliveryAdapterInstance
 			| Promise<MediaDeliveryAdapterInstance>;
+		metadata: Required<MediaMetadataConfig>;
 		limits: {
 			storageBytes: number | false;
 			uploadBytes: number;

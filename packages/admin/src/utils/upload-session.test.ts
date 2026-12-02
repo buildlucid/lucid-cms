@@ -17,7 +17,7 @@ import { uploadMediaFile } from "./upload-session";
 /** Stores a TUS upload the provider already holds in full, so the next upload only completes it. */
 const storeFinishedTusUpload = () => {
 	localStorage.setItem(
-		"lucid-upload-session:media:video.mp4:3:1",
+		"lucid-upload-session:media:video.mp4:3:1:location,serialNumbers,people",
 		JSON.stringify({
 			sessionId: "session-1",
 			key: "video.mp4",

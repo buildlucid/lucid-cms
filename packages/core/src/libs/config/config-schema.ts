@@ -250,6 +250,8 @@ const MediaStorageAdapterSchema = z.custom<MediaStorageAdapterConfig>(
 	},
 );
 
+const MetadataSettingSchema = z.enum(["keep", "remove"]);
+
 const CdnAdapterSchema = z.custom<
 	CdnAdapter | CdnAdapterInstance | Promise<CdnAdapterInstance>
 >(
@@ -498,6 +500,12 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	media: z.strictObject({
 		storageAdapters: z.array(MediaStorageAdapterSchema),
 		deliveryAdapter: MediaDeliveryAdapterSchema.optional(),
+		metadata: z.strictObject({
+			location: MetadataSettingSchema,
+			serialNumbers: MetadataSettingSchema,
+			dateTaken: MetadataSettingSchema,
+			people: MetadataSettingSchema,
+		}),
 		limits: z.strictObject({
 			storageBytes: z.union([z.number(), z.literal(false)]),
 			uploadBytes: z.number(),

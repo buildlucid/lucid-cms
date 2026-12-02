@@ -48,6 +48,7 @@
 - The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`.
 - Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML.
 - Media now records whether images are HDR, as `meta.hdr`.
+- Photos and videos uploaded in the admin now have their location, camera serial numbers and tagged people removed before they leave the browser, with `media.metadata` to choose what's kept or also remove the date taken.
 
 ### Breaking Changes:
 

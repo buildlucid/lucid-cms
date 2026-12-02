@@ -68,6 +68,12 @@ export const defaultConfig: Partial<ResolvedLucidConfig> = {
 	seeds: [],
 	media: {
 		storageAdapters: [],
+		metadata: {
+			location: "remove",
+			serialNumbers: "remove",
+			dateTaken: "keep",
+			people: "remove",
+		},
 		limits: {
 			storageBytes: false,
 			uploadBytes: 16777216,

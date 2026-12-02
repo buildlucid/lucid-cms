@@ -4,6 +4,7 @@ import type {
 	UploadSessionPart,
 	UploadSessionResponse,
 } from "@types";
+import { useAdminConfig } from "@/hooks/useAdminConfig/useAdminConfig";
 import {
 	completeUploadSessionReq,
 	getUploadPartUrlsReq,
@@ -11,6 +12,8 @@ import {
 } from "@/services/api/media/uploadSessionRequests";
 import T from "@/translations";
 import { handleSiteErrors, LucidError } from "@/utils/error-handling";
+import removeMetadata from "@/utils/remove-metadata/remove-metadata";
+import removedKinds from "@/utils/remove-metadata/removed-kinds";
 
 const CONCURRENCY = 3;
 const RETRY_DELAYS = [0, 1000, 3000, 5000];
@@ -53,12 +56,9 @@ type ResolvedUploadSession = {
 	tusUploadUrl?: string;
 };
 
-/**
- * Builds a stable local resume key so the same file and surface can reuse an
- * unfinished server upload session after a refresh or transient failure.
- */
-const fingerprint = (scope: string, file: File) =>
-	`${STORAGE_PREFIX}:${scope}:${file.name}:${file.size}:${file.lastModified}`;
+/** Keys an unfinished upload by file, scope and metadata removal settings. */
+const fingerprint = (scope: string, file: File, removed: string[]) =>
+	`${STORAGE_PREFIX}:${scope}:${file.name}:${file.size}:${file.lastModified}:${removed.join(",")}`;
 
 /**
  * Reads cached sessions defensively because browser storage can be stale,
@@ -635,16 +635,16 @@ const uploadTus = async (
 	}
 };
 
-/**
- * Shared admin upload entry point that hides protocol differences while
- * exposing progress, abort, retry, and resume behavior.
- */
+/** Uploads media with progress, abort, retry and resume support. Applies `media.metadata` before sending. */
 export const uploadMediaFile = async (
 	props: UploadMediaFileProps,
 ): Promise<UploadResult<string>> => {
 	try {
 		props.onProgress?.(0);
-		const storageKey = fingerprint(props.scope, props.file);
+		//* Blanking preserves the file size used by `props.start`.
+		const settings = useAdminConfig().media.metadata;
+		const file = await removeMetadata(props.file, settings);
+		const storageKey = fingerprint(props.scope, file, removedKinds(settings));
 		const { session, tusUploadUrl } = await getUploadSession(
 			storageKey,
 			props.start,
@@ -652,10 +652,10 @@ export const uploadMediaFile = async (
 
 		const key =
 			session.protocol === "http"
-				? await uploadHttp(props.file, session, props.onProgress, props.signal)
+				? await uploadHttp(file, session, props.onProgress, props.signal)
 				: session.protocol === "tus"
 					? await uploadTus(
-							props.file,
+							file,
 							session,
 							storageKey,
 							tusUploadUrl,
@@ -663,7 +663,7 @@ export const uploadMediaFile = async (
 							props.signal,
 						)
 					: await uploadMultipart(
-							props.file,
+							file,
 							session,
 							props.onProgress,
 							props.signal,

@@ -13,6 +13,15 @@ test("copies only explicitly public values from resolved config", () => {
 			stylesheets: [],
 		},
 		deploys: [],
+		media: {
+			metadata: {
+				location: "keep",
+				serialNumbers: "remove",
+				dateTaken: "remove",
+				people: "keep",
+			},
+			storageAdapters: [],
+		},
 		secret: "private-server-value",
 	};
 	const client = createAdminClientConfig(config);
@@ -20,6 +29,14 @@ test("copies only explicitly public values from resolved config", () => {
 		brand: { name: "My site" },
 		agentHomescreen: false,
 		deploys: [],
+		media: {
+			metadata: {
+				location: "keep",
+				serialNumbers: "remove",
+				dateTaken: "remove",
+				people: "keep",
+			},
+		},
 	});
 	expect(client.brand).not.toBe(config.brand);
 	config.brand.name = "Changed server config";
@@ -38,6 +55,14 @@ test.each([
 			brand: { name: "My site" },
 			admin: adminConfigSchema.parse(admin),
 			deploys: [],
+			media: {
+				metadata: {
+					location: "remove",
+					serialNumbers: "remove",
+					dateTaken: "keep",
+					people: "remove",
+				},
+			},
 		});
 		expect(client.agentHomescreen).toBe(admin?.agentHomescreen ?? true);
 	},

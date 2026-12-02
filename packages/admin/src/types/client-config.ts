@@ -7,4 +7,13 @@ export type AdminClientConfig = {
 	readonly agentHomescreen: boolean;
 	/** Configured deploy keys for permission checks. Empty hides deploy controls. */
 	readonly deploys: readonly string[];
+	readonly media: {
+		/** Metadata settings applied before browser uploads. */
+		readonly metadata: Readonly<
+			Record<
+				"location" | "serialNumbers" | "dateTaken" | "people",
+				"keep" | "remove"
+			>
+		>;
+	};
 };
