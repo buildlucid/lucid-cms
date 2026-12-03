@@ -21,6 +21,7 @@ const responseSchema = z.object({
 				toolLimit: z.number().int().positive(),
 				reasoningEfforts: z.array(z.string()),
 				defaultReasoningEffort: effort,
+				replaces: z.array(z.string()).default([]),
 			}),
 		),
 	}),

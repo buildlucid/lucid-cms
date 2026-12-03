@@ -50,6 +50,11 @@ const settingsResponseSchema = z.object({
 						description: "Whether documents can be translated with AI",
 						example: true,
 					}),
+					customGeneration: z.boolean().meta({
+						description:
+							"Whether plugins and custom code can generate text and data with AI",
+						example: true,
+					}),
 					chatTitles: z.boolean().meta({
 						description: "Whether agent chats are titled automatically",
 						example: true,

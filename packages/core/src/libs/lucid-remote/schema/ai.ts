@@ -1,7 +1,9 @@
 import z from "zod";
 import type {
 	MediaGenerationModelCatalog,
+	MediaGenerationModels,
 	MediaGenerationType,
+	TextGenerationModelCatalog,
 } from "../../../types/response.js";
 
 /** Lucid charges whole credits, so they can be stored and summed as integers. */
@@ -107,47 +109,58 @@ export const cmsAiMediaOutputSchemas = {
 		.strict(),
 } satisfies Record<MediaGenerationType, z.ZodType>;
 
-const mediaGenerationModelSchema = z.object({
+/** Fields shared by all hosted model catalogues. */
+const generationModelSchema = z.object({
 	id: z.string().min(1),
 	name: z.string().min(1),
 	description: z.string().default(""),
+	replaces: z.array(z.string()).default([]),
 });
 
-/** Media model catalogues with open-string options that accept new values without CMS updates. */
-export const mediaGenerationModelCatalogSchemas = {
-	image: z.object({
-		default: z.string(),
-		models: z.array(
-			mediaGenerationModelSchema.extend({
-				aspectRatios: z.array(z.string()),
-				resolutions: z.array(z.string()),
-				qualities: z.array(z.string()),
-				outputFormats: z.array(z.string()),
-				sourceImage: z.boolean(),
+export const textGenerationModelCatalogSchema = z.object({
+	default: z.string(),
+	models: z.array(generationModelSchema),
+}) satisfies z.ZodType<TextGenerationModelCatalog>;
+
+/** Media model options accept new string values without CMS updates. */
+export const mediaGenerationModelSchemas = {
+	image: generationModelSchema.extend({
+		aspectRatios: z.array(z.string()),
+		resolutions: z.array(z.string()),
+		qualities: z.array(z.string()),
+		outputFormats: z.array(z.string()),
+		sourceImage: z.boolean(),
+	}),
+	audio: generationModelSchema.extend({
+		format: z.string(),
+		voices: z.array(
+			z.object({
+				id: z.string(),
+				name: z.string(),
+				language: z.string().optional(),
+				previewUrl: z.url(),
 			}),
 		),
+		defaultVoice: z.string(),
+		instructions: z.boolean(),
+		maxCharacters: z.number().int().positive(),
+	}),
+} satisfies {
+	[Type in MediaGenerationType]: z.ZodType<MediaGenerationModels[Type]>;
+};
+
+/** Catalogue schemas keyed by media type. */
+export const mediaGenerationModelCatalogSchemas: {
+	[Type in MediaGenerationType]: z.ZodType<MediaGenerationModelCatalog<Type>>;
+} = {
+	image: z.object({
+		default: z.string(),
+		models: z.array(mediaGenerationModelSchemas.image),
 	}),
 	audio: z.object({
 		default: z.string(),
-		models: z.array(
-			mediaGenerationModelSchema.extend({
-				format: z.string(),
-				voices: z.array(
-					z.object({
-						id: z.string(),
-						name: z.string(),
-						language: z.string().optional(),
-						previewUrl: z.url(),
-					}),
-				),
-				defaultVoice: z.string(),
-				instructions: z.boolean(),
-				maxCharacters: z.number().int().positive(),
-			}),
-		),
+		models: z.array(mediaGenerationModelSchemas.audio),
 	}),
-} satisfies {
-	[Type in MediaGenerationType]: z.ZodType<MediaGenerationModelCatalog<Type>>;
 };
 
 /** Web usage is read leniently, so the website can add fields without breaking deployed CMS versions. */

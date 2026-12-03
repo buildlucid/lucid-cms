@@ -7,7 +7,9 @@ const storePendingGeneration: ServiceFn<
 	[
 		{
 			lucidRemoteConnectionId: number;
-			userId: number;
+			userId: number | null;
+			/** Toolkit usage source. */
+			source?: string;
 			session: { type: AiUsageSessionType; id?: string };
 			requestId: string;
 			feature: {
@@ -27,6 +29,7 @@ const storePendingGeneration: ServiceFn<
 			feature_version: props.feature.version,
 			user_id: props.userId,
 			lucid_remote_connection_id: props.lucidRemoteConnectionId,
+			source: props.source ?? null,
 			session_type: props.session.type,
 			session_id: props.session.id ?? props.requestId,
 			status: "pending",

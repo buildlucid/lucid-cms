@@ -272,6 +272,8 @@ export type {
 	ShareLinkAccess,
 	ShareLinkAccessGranted,
 	ShareLinkAccessProtected,
+	TextGenerationModel,
+	TextGenerationModelCatalog,
 	TransferDocumentData,
 	TransferDocumentEntry,
 	TransferEntry,

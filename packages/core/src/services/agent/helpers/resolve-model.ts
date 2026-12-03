@@ -5,6 +5,7 @@ import { copy } from "../../../libs/i18n/index.js";
 import logger from "../../../libs/logger/index.js";
 import { AgentRoutinesRepository } from "../../../libs/repositories/index.js";
 import type { AiModelSelection } from "../../../types/response.js";
+import namesModel from "../../../utils/helpers/names-model.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getModelCatalog from "./get-model-catalog.js";
 
@@ -43,9 +44,19 @@ const resolveModel: ServiceFn<
 	];
 
 	for (const modelId of new Set(configured)) {
-		if (modelId && !catalog.data.models.some((model) => model.id === modelId)) {
+		if (!modelId) continue;
+
+		const model = catalog.data.models.find((model) =>
+			namesModel(model, modelId),
+		);
+		if (!model) {
 			logger.warn({
 				message: `Agent "${input.agentKey}" is configured with model "${modelId}", which the Lucid service does not offer. An available model is used instead.`,
+				scope: constants.logScopes.ai,
+			});
+		} else if (model.id !== modelId) {
+			logger.warn({
+				message: `Agent "${input.agentKey}" is configured with model "${modelId}", which Lucid has replaced with "${model.id}". Update the config to name it.`,
 				scope: constants.logScopes.ai,
 			});
 		}

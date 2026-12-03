@@ -29,6 +29,7 @@ const Migration00000012: MigrationFn = (adapter: DatabaseAdapter) => {
 					(col) =>
 						col.references("lucid_remote_connections.id").onDelete("set null"),
 				)
+				.addColumn("source", adapter.getDataType("text"))
 				.addColumn("session_type", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)

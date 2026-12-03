@@ -1,6 +1,6 @@
 import createAgent from "./agent.ts";
 import createGenerate from "./generate.ts";
-import { AGENT_CATALOGUE, MEDIA_CATALOGUES } from "./models.ts";
+import { AGENT_CATALOGUE, MEDIA_CATALOGUES, TEXT_CATALOGUE } from "./models.ts";
 import createOAuth from "./oauth.ts";
 import createState, { type FakeConnection } from "./state.ts";
 import type { FakeConnectionChange } from "./types.ts";
@@ -48,9 +48,11 @@ const createLucidApi = (issuer: string) => {
 			const catalogue =
 				feature === "agent"
 					? AGENT_CATALOGUE
-					: feature === "image" || feature === "audio"
-						? MEDIA_CATALOGUES[feature]
-						: undefined;
+					: feature === "text"
+						? TEXT_CATALOGUE
+						: feature === "image" || feature === "audio"
+							? MEDIA_CATALOGUES[feature]
+							: undefined;
 			return catalogue
 				? Response.json({ data: catalogue })
 				: remoteError(400, "cms_ai_feature_not_supported");

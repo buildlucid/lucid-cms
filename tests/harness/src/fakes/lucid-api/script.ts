@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
  * `failTurn()` fails a turn, `times` only that many attempts. A turn's `gate` holds its stream open
  * until `openGate()`, and `waitAtGate()` waits until it is held, so a test can steer, queue or stop
  * a run mid-turn. `failGenerate()` and `gateGenerate()` do the same for other AI requests, such as
- * alt text or a translation.
+ * alt text or a translation. `answerGenerate()` says what a custom generation returns.
  *
  * @example
  * ```ts
@@ -156,3 +156,14 @@ export const findGenerateFailure = (
 /** Reads a non-agent request's gate from its text. */
 export const findGenerateGate = (text: string): string | null =>
 	/\[harness-gate:([A-Za-z0-9_-]+)\]/.exec(text)?.[1] ?? null;
+
+/** Prompt text that makes the fake return a specific structured value. */
+export const answerGenerate = (value: unknown): string =>
+	`[harness-answer:${Buffer.from(JSON.stringify(value)).toString("base64url")}]`;
+
+export const findGenerateAnswer = (text: string): unknown => {
+	const match = /\[harness-answer:([A-Za-z0-9_-]+)\]/.exec(text);
+	return match?.[1]
+		? JSON.parse(Buffer.from(match[1], "base64url").toString())
+		: null;
+};

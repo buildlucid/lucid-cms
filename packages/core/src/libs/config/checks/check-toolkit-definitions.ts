@@ -4,6 +4,7 @@ import type { CoreToolkit } from "../../toolkit/types.js";
 
 const coreToolkitKeys = {
 	agent: true,
+	ai: true,
 	auth: true,
 	captcha: true,
 	collections: true,

@@ -64,6 +64,7 @@ export type AiFeature =
 	| "altGeneration"
 	| `${MediaGenerationType}Generation`
 	| "translation"
+	| "customGeneration"
 	| "agents"
 	| "mcp";
 
@@ -76,6 +77,7 @@ export type AiAccessFeature =
 	| "image_generation"
 	| "audio_generation"
 	| "translation"
+	| "custom_generation"
 	| "web_research";
 
 /** The Lucid feature behind each media type. */
@@ -173,6 +175,8 @@ export type MediaGenerationModels = {
 		outputFormats: string[];
 		/** Takes a source image to edit. */
 		sourceImage: boolean;
+		/** Retired IDs this model replaces. */
+		replaces?: string[];
 	};
 	audio: {
 		id: string;
@@ -186,6 +190,8 @@ export type MediaGenerationModels = {
 		instructions: boolean;
 		/** The longest script one request can speak. */
 		maxCharacters: number;
+		/** Retired IDs this model replaces. */
+		replaces?: string[];
 	};
 };
 
@@ -193,6 +199,21 @@ export type MediaGenerationModels = {
 export type MediaGenerationModelCatalog<Type extends MediaGenerationType> = {
 	default: string;
 	models: MediaGenerationModels[Type][];
+};
+
+/** A text model `toolkit.ai` can generate with. */
+export type TextGenerationModel = {
+	id: string;
+	name: string;
+	description: string;
+	/** Retired IDs this model replaces. */
+	replaces?: string[];
+};
+
+/** Text model catalogue and default model. */
+export type TextGenerationModelCatalog = {
+	default: string;
+	models: TextGenerationModel[];
 };
 
 /** Lucid AI features that record usage. */
@@ -205,14 +226,16 @@ export type AiUsageFeatureKey =
 	| "media.analyze"
 	| "media.alt.generate"
 	| "content.translate"
+	| "custom.generate"
 	| MediaGenerateFeatures[MediaGenerationType]["key"];
 
-/** What a usage session was for. Agent sessions are chats, including routine runs. */
+/** Agent usage groups by chat, including routine runs. Custom usage groups `toolkit.ai` calls. */
 export type AiUsageSessionType =
 	| "agent"
 	| "media-alt"
 	| `media-${MediaGenerationType}`
-	| "translation";
+	| "translation"
+	| "custom";
 
 export type AiUsageTokens = {
 	input: number;
@@ -241,6 +264,8 @@ export type AiUsageRecord = {
 		version: string;
 	};
 	status: AiUsageStatus;
+	/** Plugin or code that requested the toolkit generation. */
+	source: string | null;
 	/** The agent run the request belongs to, while that run exists. */
 	runId: string | null;
 	/** Null until Lucid reports usage, and for failures that were not charged. */
@@ -346,6 +371,8 @@ export type AiModel = {
 	toolLimit: number;
 	reasoningEfforts: AiReasoningEffort[];
 	defaultReasoningEffort: AiReasoningEffort | null;
+	/** Retired IDs this model replaces. */
+	replaces?: string[];
 };
 
 export type AiModelCatalog = {

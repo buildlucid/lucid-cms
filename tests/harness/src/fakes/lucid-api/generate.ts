@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { files } from "../../utils/media-files.ts";
+import { TEXT_CATALOGUE } from "./models.ts";
 import {
+	findGenerateAnswer,
 	findGenerateFailure,
 	findGenerateGate,
 	unescapeMarkdown,
@@ -15,6 +17,7 @@ type GenerateBody = {
 	input?: Array<{ type: string; role: string; value?: string }>;
 	context?: Record<string, unknown>;
 	generation?: Record<string, unknown>;
+	output?: { type: string };
 	actor: GenerateEntry["actor"];
 };
 
@@ -26,6 +29,7 @@ const ACCESS: Record<string, AiFeature> = {
 	"media.image.generate": "image_generation",
 	"media.audio.generate": "audio_generation",
 	"content.translate": "translation",
+	"custom.generate": "custom_generation",
 	"web.search": "web_research",
 	"web.fetch": "web_research",
 };
@@ -122,6 +126,18 @@ const createGenerate = (state: FakeState) => {
 						]),
 					),
 				};
+			}
+			case "custom.generate": {
+				const prompt =
+					body.input?.find((item) => item.role === "prompt")?.value ?? "";
+				//* Use the organisation's default for an unavailable model.
+				const model =
+					TEXT_CATALOGUE.models.find(
+						(option) => option.id === body.generation?.model,
+					)?.id ?? TEXT_CATALOGUE.default;
+				return body.output?.type === "object"
+					? { model, object: findGenerateAnswer(prompt) }
+					: { model, text: `Harness text: ${words(prompt, 5)}` };
 			}
 			case "media.analyze":
 				return {

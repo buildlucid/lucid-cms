@@ -1,19 +1,22 @@
-import z from "zod";
 import type {
 	MediaGenerationModelCatalog,
 	MediaGenerationType,
 } from "../../../../types/response.js";
-import type { ServiceFn } from "../../../../utils/services/types.js";
+import isPlainObject from "../../../../utils/helpers/is-plain-object.js";
+import type {
+	ServiceContext,
+	ServiceResponse,
+} from "../../../../utils/services/types.js";
 import { copy } from "../../../i18n/index.js";
 import { getLucidRemoteClient } from "../../client.js";
 import { lucidRemotePaths } from "../../constants.js";
 import { mediaGenerationModelCatalogSchemas } from "../../schema/ai.js";
 
 /** Reads a media type's model catalogue from the connected Lucid service. */
-const getMediaModels: ServiceFn<
-	[{ accessToken: string; type: MediaGenerationType }],
-	MediaGenerationModelCatalog<MediaGenerationType>
-> = async (context, input) => {
+const getMediaModels = async <Type extends MediaGenerationType>(
+	context: ServiceContext,
+	input: { accessToken: string; type: Type },
+): ServiceResponse<MediaGenerationModelCatalog<Type>> => {
 	const result = await getLucidRemoteClient(context).request<unknown>(
 		`${lucidRemotePaths.getModels}?feature=${input.type}`,
 		{
@@ -24,9 +27,9 @@ const getMediaModels: ServiceFn<
 	);
 	if (result.error) return result;
 
-	const parsed = z
-		.object({ data: mediaGenerationModelCatalogSchemas[input.type] })
-		.safeParse(result.data.json);
+	const parsed = mediaGenerationModelCatalogSchemas[input.type].safeParse(
+		isPlainObject(result.data.json) ? result.data.json.data : undefined,
+	);
 	if (!parsed.success) {
 		return {
 			data: undefined,
@@ -38,7 +41,7 @@ const getMediaModels: ServiceFn<
 		};
 	}
 
-	return { data: parsed.data.data, error: undefined };
+	return { data: parsed.data, error: undefined };
 };
 
 export default getMediaModels;

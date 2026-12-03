@@ -27,6 +27,7 @@ const aiUsageSessionTypes = [
 	"media-audio",
 	"media-alt",
 	"translation",
+	"custom",
 ] as const satisfies AiUsageSessionType[];
 
 export const formatAiUsageNumber = (value?: number | null) => {
@@ -67,6 +68,7 @@ const aiUsageFeatureLabels = {
 	"media.analyze": "ai.usage.features.media.analyze",
 	"media.alt.generate": "ai.usage.features.media.alt.generate",
 	"content.translate": "ai.usage.features.content.translate",
+	"custom.generate": "ai.usage.features.custom.generate",
 	"media.image.generate": "ai.usage.features.media.image.generate",
 	"media.audio.generate": "ai.usage.features.media.audio.generate",
 } satisfies Record<AiUsageFeatureKey, string>;

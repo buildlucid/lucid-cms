@@ -6,15 +6,18 @@ import type {
 	MediaGenerationModelCatalog,
 	MediaGenerationType,
 } from "../../../types/response.js";
-import type { ServiceFn } from "../../../utils/services/types.js";
+import type {
+	ServiceContext,
+	ServiceResponse,
+} from "../../../utils/services/types.js";
 import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 
 /** Reads a media type's hosted catalogue, cached briefly so the modal rarely waits on it. */
-const getMediaModelCatalog: ServiceFn<
-	[{ type: MediaGenerationType }],
-	MediaGenerationModelCatalog<MediaGenerationType>
-> = async (context, props) => {
+const getMediaModelCatalog = async <Type extends MediaGenerationType>(
+	context: ServiceContext,
+	props: { type: Type },
+): ServiceResponse<MediaGenerationModelCatalog<Type>> => {
 	const key = cacheKeys.ai.mediaModels(props.type);
 	const cached = mediaGenerationModelCatalogSchemas[props.type].safeParse(
 		await context.kv.get(context, { key }),

@@ -31,6 +31,19 @@ export type LucidDatabaseOptions = {
 
 type QueryOptions = Omit<QueryExecutionOptions, "method">;
 
+/** Runs queued callbacks in order and collects their errors. */
+const runQueued = async (callbacks: Array<() => Promise<unknown>>) => {
+	const failures: unknown[] = [];
+	for (const callback of callbacks) {
+		try {
+			await callback();
+		} catch (error) {
+			failures.push(error);
+		}
+	}
+	return failures;
+};
+
 /**
  * Lucid's managed database client. Use `query()` for logged, formatted and
  * optionally validated Kysely queries, or `kysely` as the lower-level escape
@@ -194,12 +207,10 @@ export default class LucidDatabase {
 		}
 		this.queueOwner.commitCallbacks.push(callback);
 	}
-	/** Runs the work queued with `afterCommit`. Whoever commits this client's transaction calls it. */
-	async runCommitCallbacks(): Promise<void> {
+	/** Runs `afterCommit` callbacks and returns their errors to the caller. */
+	async runCommitCallbacks(): Promise<unknown[]> {
 		this.rollbackCallbacks.length = 0;
-		for (const callback of this.commitCallbacks.splice(0)) {
-			await callback();
-		}
+		return runQueued(this.commitCallbacks.splice(0));
 	}
 	/**
 	 * Runs `callback` if the current transaction rolls back, such as to move back a file renamed for
@@ -210,16 +221,10 @@ export default class LucidDatabase {
 	afterRollback(callback: () => Promise<unknown>): void {
 		if (this.isTransaction) this.queueOwner.rollbackCallbacks.push(callback);
 	}
-	/**
-	 * Runs the work queued with `afterRollback`, newest first, so each undo finds things as the work
-	 * after it left them, such as a file moved after it was stored. Whoever rolls back this client's
-	 * transaction calls it.
-	 */
-	async runRollbackCallbacks(): Promise<void> {
+	/** Runs `afterRollback` callbacks in reverse order and returns their errors to the caller. */
+	async runRollbackCallbacks(): Promise<unknown[]> {
 		this.commitCallbacks.length = 0;
-		for (const callback of this.rollbackCallbacks.splice(0).reverse()) {
-			await callback();
-		}
+		return runQueued(this.rollbackCallbacks.splice(0).reverse());
 	}
 	/**
 	 * A client in this one's transaction that queues its own `afterCommit` and `afterRollback` work,

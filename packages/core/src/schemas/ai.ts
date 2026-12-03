@@ -5,7 +5,7 @@ import {
 	cmsAiGenerateAcceptedDataSchema,
 	cmsAiGenerateCompletedDataSchema,
 	cmsAiMediaOutputSchemas,
-	mediaGenerationModelCatalogSchemas,
+	mediaGenerationModelSchemas,
 } from "../libs/lucid-remote/schema/ai.js";
 import { generatedContentSchema } from "../libs/lucid-remote/schema/generated-content.js";
 import type {
@@ -141,6 +141,7 @@ export const aiUsageFeatureKeySchema = z.enum([
 	"media.analyze",
 	"media.alt.generate",
 	"content.translate",
+	"custom.generate",
 	"media.image.generate",
 	"media.audio.generate",
 ]) satisfies z.ZodType<AiUsageFeatureKey>;
@@ -151,6 +152,7 @@ export const aiUsageSessionTypeSchema = z.enum([
 	"media-audio",
 	"media-alt",
 	"translation",
+	"custom",
 ]) satisfies z.ZodType<AiUsageSessionType>;
 
 const aiUsageTokensResponseSchema = z
@@ -202,6 +204,7 @@ const aiUsageRecordResponseSchema = z
 			})
 			.strict(),
 		status: z.enum(["failed", "pending", "success"]),
+		source: z.string().nullable(),
 		runId: z.string().nullable(),
 		usage: z
 			.discriminatedUnion("kind", [
@@ -516,8 +519,8 @@ export const controllerSchemas = {
 			default: z.string(),
 			models: z.array(
 				z.union([
-					mediaGenerationModelCatalogSchemas.image.shape.models.element,
-					mediaGenerationModelCatalogSchemas.audio.shape.models.element,
+					mediaGenerationModelSchemas.image,
+					mediaGenerationModelSchemas.audio,
 				]),
 			),
 		}),

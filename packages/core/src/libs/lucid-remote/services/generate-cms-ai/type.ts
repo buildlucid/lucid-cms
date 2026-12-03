@@ -156,11 +156,28 @@ export type ContentTranslateV1Request = CmsAiGenerateBaseRequest<
 	}
 >;
 
+/** Request for text or structured data from a CMS-supplied prompt. */
+export type CustomGenerateV1Request = {
+	feature: { key: "custom.generate"; version: "v1" };
+	sessionId?: string;
+	input: CmsAiGenerateRequestInputText<"instructions" | "prompt">[];
+	generation: {
+		/** Preferred model. Lucid can select another based on organisation access. */
+		model?: string;
+		maxOutputTokens?: number;
+	};
+	/** JSON Schema for strict structured output. */
+	output:
+		| { type: "text" }
+		| { type: "object"; schema: Record<string, unknown> };
+};
+
 export type CmsAiGenerateRequest =
 	| MediaAnalyzeRequest
 	| AgentTitleGenerateV1Request
 	| MediaAltGenerateV1Request
 	| ContentTranslateV1Request
+	| CustomGenerateV1Request
 	| MediaImageGenerateV1Request
 	| MediaAudioGenerateV1Request
 	| WebRequest;

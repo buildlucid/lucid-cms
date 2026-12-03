@@ -8,6 +8,7 @@ import { generatedContentSchema } from "../../../libs/lucid-remote/schema/genera
 import type { MediaAltGenerateV1Request } from "../../../libs/lucid-remote/services/generate-cms-ai/type.js";
 import { generateCmsAi } from "../../../libs/lucid-remote/services/index.js";
 import {
+	cmsAiActor,
 	isCmsAiGenerateAcceptedData,
 	isCmsAiGenerateCompletedData,
 } from "../../../libs/lucid-remote/utils.js";
@@ -43,7 +44,10 @@ const mediaAltGenerate: ServiceFn<
 				source?: string;
 				target: string[] | null;
 			};
-			userId: number;
+			/** Null for the system. */
+			userId: number | null;
+			/** Toolkit usage source. */
+			source?: string;
 		},
 	],
 	MediaAltGenerateResponse
@@ -95,7 +99,7 @@ const mediaAltGenerate: ServiceFn<
 
 	const generateRes = await generateCmsAi(context, {
 		accessToken: accessTokenRes.data.accessToken,
-		actor: { type: "user", id: props.userId },
+		actor: cmsAiActor(props.userId),
 		request,
 	});
 	if (generateRes.error) {
@@ -116,6 +120,7 @@ const mediaAltGenerate: ServiceFn<
 		const storeRes = await storeFailedGeneration(context, {
 			lucidRemoteConnectionId: accessTokenRes.data.lucidRemoteConnectionId,
 			userId: props.userId,
+			source: props.source,
 			requestId: responseData.requestId,
 			feature: request.feature,
 			session: { type: "media-alt", id: props.sessionId },
@@ -153,6 +158,7 @@ const mediaAltGenerate: ServiceFn<
 		const storeRes = await storeGeneration(context, {
 			lucidRemoteConnectionId: accessTokenRes.data.lucidRemoteConnectionId,
 			userId: props.userId,
+			source: props.source,
 			response: responseData,
 			session: { type: "media-alt", id: props.sessionId },
 			requestStartedAt,
@@ -176,6 +182,7 @@ const mediaAltGenerate: ServiceFn<
 	const storeRes = await storeGeneration(context, {
 		lucidRemoteConnectionId: accessTokenRes.data.lucidRemoteConnectionId,
 		userId: props.userId,
+		source: props.source,
 		response: responseData,
 		session: { type: "media-alt", id: props.sessionId },
 		requestStartedAt,

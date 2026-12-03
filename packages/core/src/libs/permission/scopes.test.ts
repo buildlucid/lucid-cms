@@ -10,6 +10,7 @@ const aiConfig = (mcp: boolean) => ({
 		image: { enabled: true, models: {} },
 		audio: { enabled: true, models: {} },
 	},
+	customGeneration: true,
 	agents: [],
 	mcp: { enabled: mcp, tools: [], skills: [] },
 });

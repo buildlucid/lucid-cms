@@ -5,6 +5,7 @@ import type {
 	AiModelSelection,
 	AiReasoningEffort,
 } from "../../types/response.js";
+import namesModel from "../../utils/helpers/names-model.js";
 
 export const aiReasoningEffortSchema = z.enum([
 	"minimal",
@@ -52,15 +53,16 @@ export const aiModelCatalogSchema = z.object({
 			instructionTokens: z.number().int().nonnegative().optional(),
 			reasoningEfforts: z.array(aiReasoningEffortSchema),
 			defaultReasoningEffort: aiReasoningEffortSchema.nullable(),
+			replaces: z.array(z.string()).default([]),
 		}),
 	),
 }) satisfies z.ZodType<AiModelCatalog>;
 
 /**
- * Resolves a run's hosted model and reasoning effort.
- * @remarks Uses the full catalogue if no configured model remains available.
- * Model preference is chat, routine, agent default, hosted default, then the first offered model.
- * Missing or unsupported effort uses the model default, then its first supported effort.
+ * Resolves the hosted model and reasoning effort for a run.
+ * @remarks Tries the chat, routine, agent default, hosted default, then first available model. Retired
+ * IDs resolve to their replacements. If configuration matches no models, use the full catalogue.
+ * Unsupported effort falls back to the model default, then its first supported effort.
  */
 export const resolveModelSelection = (props: {
 	catalog: AiModelCatalog;
@@ -70,7 +72,9 @@ export const resolveModelSelection = (props: {
 }) => {
 	const available = props.agent?.available;
 	const narrowed = available
-		? props.catalog.models.filter((model) => available.includes(model.id))
+		? props.catalog.models.filter((model) =>
+				available.some((modelId) => namesModel(model, modelId)),
+			)
 		: [];
 	const models = narrowed.length > 0 ? narrowed : props.catalog.models;
 
@@ -79,10 +83,12 @@ export const resolveModelSelection = (props: {
 		props.routine,
 		props.agent?.default,
 		props.catalog.default,
-	].find((choice) => models.some((model) => model.id === choice?.modelId));
+	].find((choice) =>
+		models.some((model) => namesModel(model, choice?.modelId)),
+	);
 
 	const model =
-		models.find((model) => model.id === preferred?.modelId) ?? models[0];
+		models.find((model) => namesModel(model, preferred?.modelId)) ?? models[0];
 	if (!model) return undefined;
 
 	//* a model that reasons always gets an effort, falling back to its lowest

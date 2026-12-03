@@ -42,6 +42,23 @@ describe("model selection", () => {
 				?.models,
 		).toEqual(catalog.models);
 	});
+	test("reads a retired model's ID as the model that replaced it", () => {
+		const replaced = {
+			...catalog,
+			models: catalog.models.map((model) =>
+				model.id === "small-model"
+					? { ...model, replaces: ["old-model"] }
+					: model,
+			),
+		};
+		const result = resolveModelSelection({
+			catalog: replaced,
+			agent: { available: ["old-model"] },
+			selection: { modelId: "old-model" },
+		});
+		expect(result?.models.map((model) => model.id)).toEqual(["small-model"]);
+		expect(result?.selection.modelId).toBe("small-model");
+	});
 	test("falls back to the model's default effort without changing its model", () => {
 		expect(
 			resolveModelSelection({

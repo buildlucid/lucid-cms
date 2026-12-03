@@ -57,6 +57,13 @@ const AiUsageRecordTableRow: Component<{
 							</Pill>
 						</Show>
 					</div>
+					<Show when={props.record.source}>
+						{(source) => (
+							<span class="truncate text-xs text-muted">
+								{T()("ai.usage.source", { source: source() })}
+							</span>
+						)}
+					</Show>
 					<Show when={props.record.errorMessage}>
 						{(message) => (
 							<span class="line-clamp-1 text-xs text-muted" title={message()}>

@@ -11,6 +11,7 @@ export const aiAccessFeatureSchema = z.enum([
 	"image_generation",
 	"audio_generation",
 	"translation",
+	"custom_generation",
 	"web_research",
 ]) satisfies z.ZodType<AiAccessFeature>;
 

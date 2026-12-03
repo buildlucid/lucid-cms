@@ -70,6 +70,27 @@ export const MEDIA_CATALOGUES = {
 	},
 } as const;
 
+/** Text model fixtures. `large` replaces a retired model. */
+export const TEXT_MODELS = {
+	standard: {
+		id: "harness/text",
+		name: "Harness Text",
+		description: "Repeats the start of the prompt.",
+		replaces: [],
+	},
+	large: {
+		id: "harness/text-large",
+		name: "Harness Text Large",
+		description: "Answers as the standard model does.",
+		replaces: ["harness/text-retired"],
+	},
+} as const;
+
+export const TEXT_CATALOGUE = {
+	default: TEXT_MODELS.standard.id,
+	models: Object.values(TEXT_MODELS),
+};
+
 /** The input limit the model reports, falling back to the default model's. */
 export const modelFor = (modelId: string | undefined) =>
 	Object.values(AGENT_MODELS).find((model) => model.id === modelId) ??

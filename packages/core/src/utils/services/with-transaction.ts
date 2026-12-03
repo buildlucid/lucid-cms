@@ -62,9 +62,7 @@ const withTransaction = async <T>(
 			return result;
 		});
 
-		try {
-			await transactionDb?.runCommitCallbacks();
-		} catch (error) {
+		for (const error of (await transactionDb?.runCommitCallbacks()) ?? []) {
 			logger.error({
 				error,
 				event: "db.after-commit.failed",

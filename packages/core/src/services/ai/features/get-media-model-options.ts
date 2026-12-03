@@ -5,19 +5,23 @@ import type {
 	MediaGenerationModelCatalog,
 	MediaGenerationType,
 } from "../../../types/response.js";
-import type { ServiceFn } from "../../../utils/services/types.js";
+import namesModel from "../../../utils/helpers/names-model.js";
+import type {
+	ServiceContext,
+	ServiceResponse,
+} from "../../../utils/services/types.js";
 import checkFeatureEnabled from "../checks/check-feature-enabled.js";
 import getMediaModelCatalog from "../helpers/get-media-model-catalog.js";
 
 /**
- * Filters Lucid's model catalogue by configured availability and resolves the default.
- * @remarks Uses the full catalogue if no configured model remains available.
- * Default preference is the configured default, configured available models, Lucid's default, then the first offered model.
+ * Filters the catalogue and resolves its default. Retired IDs match their replacements.
+ * @remarks Uses the full catalogue if no configured model matches. Tries the configured default,
+ * configured available models, Lucid's default, then the first offered model.
  */
-const getMediaModelOptions: ServiceFn<
-	[{ type: MediaGenerationType }],
-	MediaGenerationModelCatalog<MediaGenerationType>
-> = async (context, props) => {
+const getMediaModelOptions = async <Type extends MediaGenerationType>(
+	context: ServiceContext,
+	props: { type: Type },
+): ServiceResponse<MediaGenerationModelCatalog<Type>> => {
 	const featureEnabledRes = await checkFeatureEnabled(context, {
 		feature: `${props.type}Generation`,
 	});
@@ -28,7 +32,7 @@ const getMediaModelOptions: ServiceFn<
 
 	const options = context.config.ai.mediaGeneration[props.type].models;
 	const configured = catalog.data.models.filter((model) =>
-		options.available?.includes(model.id),
+		options.available?.some((modelId) => namesModel(model, modelId)),
 	);
 	if (options.available?.length && configured.length === 0) {
 		logger.warn({
@@ -41,8 +45,10 @@ const getMediaModelOptions: ServiceFn<
 		options.default,
 		...(options.available ?? []),
 		catalog.data.default,
-	].find((modelId) => models.some((model) => model.id === modelId));
-	const defaultModel = preferred ?? models[0]?.id;
+	]
+		.map((modelId) => models.find((model) => namesModel(model, modelId)))
+		.find((model) => model !== undefined);
+	const defaultModel = (preferred ?? models[0])?.id;
 	if (!defaultModel) {
 		return {
 			error: {

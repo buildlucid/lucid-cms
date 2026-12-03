@@ -1,4 +1,5 @@
 import createAgentToolkit from "./agent/index.js";
+import createAiToolkit from "./ai/index.js";
 import createAuthToolkit from "./auth/index.js";
 import createCaptchaToolkit from "./captcha/index.js";
 import createCollectionsToolkit from "./collections/index.js";
@@ -37,6 +38,7 @@ import createUsersToolkit from "./users/index.js";
 const createToolkit = (context: ToolkitContext): Toolkit => {
 	const core: CoreToolkit = {
 		agent: createAgentToolkit(context),
+		ai: createAiToolkit(context),
 		auth: createAuthToolkit(context),
 		captcha: createCaptchaToolkit(context),
 		collections: createCollectionsToolkit(context),

@@ -11,14 +11,23 @@ export const effortFor = (model: AiModel, effort?: AiReasoningEffort | null) =>
 		? effort
 		: model.defaultReasoningEffort;
 
+/** Finds a catalogue model by its current or retired ID. */
+export const findModel = (
+	catalog: AiModelCatalog | undefined,
+	modelId?: string | null,
+) =>
+	modelId
+		? catalog?.models.find(
+				(model) => model.id === modelId || model.replaces?.includes(modelId),
+			)
+		: undefined;
+
 /** Finds a selection's model in the catalogue, with the effort it runs with. The model is undefined when it isn't offered. */
 export const resolveModelSelection = (
 	catalog: AiModelCatalog | undefined,
 	selection?: AiModelSelection | null,
 ) => {
-	const model = catalog?.models.find(
-		(model) => model.id === selection?.modelId,
-	);
+	const model = findModel(catalog, selection?.modelId);
 	return {
 		model,
 		effort: model ? effortFor(model, selection?.reasoningEffort) : null,
@@ -39,6 +48,6 @@ export const getAvailableModelSelection = (
 	catalog: AiModelCatalog,
 	selection?: AiModelSelection | null,
 ): AiModelSelection | null => {
-	const model = catalog.models.find((model) => model.id === selection?.modelId);
+	const model = findModel(catalog, selection?.modelId);
 	return model ? selectModel(model, selection?.reasoningEffort) : null;
 };

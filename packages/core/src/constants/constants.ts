@@ -361,6 +361,17 @@ export default Object.freeze({
 		/** How long Lucid's media generation model catalogues are cached. */
 		modelCatalogTtlSeconds: 300,
 	},
+	/** Toolkit AI limits, aligned with the Lucid API. */
+	customGeneration: {
+		maxInstructionsLength: 20_000,
+		maxPromptLength: 100_000,
+		/** Maximum structured-output schema length in characters. */
+		maxSchemaLength: 50_000,
+		minOutputTokens: 256,
+		maxOutputTokens: 32_000,
+		/** Text model catalogue cache lifetime. */
+		modelCatalogTtlSeconds: 300,
+	},
 	/** Bug reports sent to Lucid through the connection. Matches what the Lucid API accepts. */
 	bugReports: {
 		maxImages: 3,

@@ -176,6 +176,7 @@ const AiConfigSchema = z.strictObject({
 	chatTitles: z.boolean().default(true),
 	altGeneration: z.boolean().default(true),
 	translation: z.boolean().default(true),
+	customGeneration: z.boolean().default(true),
 	mediaGeneration: z
 		.preprocess(
 			(value) =>

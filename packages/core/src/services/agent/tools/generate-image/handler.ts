@@ -6,8 +6,10 @@ import type {
 	AgentToolExecution,
 	AgentToolResult,
 } from "../../../../libs/tools/types.js";
+import namesModel from "../../../../utils/helpers/names-model.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getMediaModelOptions from "../../../ai/features/get-media-model-options.js";
+import imageGenerationSettings from "../../../ai/helpers/image-generation-settings.js";
 import { imageGuidanceInstructions } from "../../../ai/helpers/image-guidance.js";
 import checkMediaLibrary from "../../helpers/check-media-library.js";
 import generateAgentMedia from "../../helpers/generate-agent-media.js";
@@ -63,16 +65,14 @@ const generateImage: ServiceFn<
 		model: null,
 	};
 	const editing = props.editMediaId !== null;
-	const images = catalog.data.models.flatMap((option) =>
-		"aspectRatios" in option ? [option] : [],
-	);
-	const picked = images.find(
-		(option) => option.id === (settings.model ?? catalog.data.default),
+	const { models } = catalog.data;
+	const picked = models.find((option) =>
+		namesModel(option, settings.model ?? catalog.data.default),
 	);
 	//* edits without a chosen model fall back to the first model that takes a source image
 	const model =
 		editing && settings.model === null && !picked?.sourceImage
-			? (images.find((option) => option.sourceImage) ?? picked)
+			? (models.find((option) => option.sourceImage) ?? picked)
 			: picked;
 	if (!model) {
 		return {
@@ -94,10 +94,6 @@ const generateImage: ServiceFn<
 			},
 		};
 	}
-	const supported = (options: string[], ...values: (string | null)[]) =>
-		values.find((value) => value !== null && options.includes(value)) ??
-		undefined;
-
 	const source =
 		props.editMediaId === null
 			? undefined
@@ -127,20 +123,7 @@ const generateImage: ServiceFn<
 				: []),
 		],
 		context: {},
-		generation: {
-			model: model.id,
-			aspectRatio:
-				supported(model.aspectRatios, settings.aspectRatio) ??
-				model.aspectRatios[0] ??
-				"auto",
-			resolution: supported(model.resolutions, settings.resolution),
-			quality: supported(model.qualities, settings.quality, "auto"),
-			outputFormat: supported(
-				model.outputFormats,
-				settings.outputFormat,
-				"webp",
-			),
-		},
+		generation: imageGenerationSettings(model, settings),
 	};
 	const saved = await generateAgentMedia(context, {
 		toolName: props.toolName,

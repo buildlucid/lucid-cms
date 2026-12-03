@@ -49,6 +49,7 @@
 - Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML.
 - Media now records whether images are HDR, as `meta.hdr`.
 - Photos and videos uploaded in the admin now have their location, camera serial numbers and tagged people removed before they leave the browser, with `media.metadata` to choose what's kept or also remove the date taken.
+- Added `toolkit.ai` for plugins and your own code to generate text and typed data with Lucid AI, which `ai.customGeneration: false` turns off, and `toolkit.media` helpers that generate images, audio and alt text.
 
 ### Breaking Changes:
 

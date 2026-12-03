@@ -1,9 +1,10 @@
 import { copy } from "../../../libs/i18n/index.js";
 import type { MediaGenerationType } from "../../../types/response.js";
+import namesModel from "../../../utils/helpers/names-model.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getMediaModelOptions from "../features/get-media-model-options.js";
 
-/** Resolves a configured or default model, rejecting unavailable models and disabled media generation features. */
+/** Resolves the configured or default model, including replacements for retired IDs. */
 const resolveMediaModel: ServiceFn<
 	[{ type: MediaGenerationType; modelId?: string | null }],
 	string
@@ -12,7 +13,11 @@ const resolveMediaModel: ServiceFn<
 	if (options.error) return options;
 
 	if (!props.modelId) return { error: undefined, data: options.data.default };
-	if (!options.data.models.some((model) => model.id === props.modelId)) {
+
+	const model = options.data.models.find((model) =>
+		namesModel(model, props.modelId),
+	);
+	if (!model) {
 		return {
 			error: {
 				type: "basic",
@@ -23,7 +28,7 @@ const resolveMediaModel: ServiceFn<
 		};
 	}
 
-	return { error: undefined, data: props.modelId };
+	return { error: undefined, data: model.id };
 };
 
 export default resolveMediaModel;

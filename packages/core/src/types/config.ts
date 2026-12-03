@@ -505,7 +505,9 @@ export interface LucidConfig {
 				altGeneration?: boolean;
 				/** Translating documents' localized fields into other locales, enabled by default. */
 				translation?: boolean;
-				/** Image generation and text to speech for the admin and agents, with all media types enabled by default. */
+				/** Text and data generation for plugins and your own code through `toolkit.ai`, enabled by default. */
+				customGeneration?: boolean;
+				/** Image generation and text to speech for the admin, agents and `toolkit.media`, with all media types enabled by default. */
 				mediaGeneration?: MediaGenerationConfig;
 				/**
 				 * Site context shared with agent and MCP server instructions.
@@ -854,6 +856,7 @@ export interface ResolvedLucidConfig {
 		chatTitles: boolean;
 		altGeneration: boolean;
 		translation: boolean;
+		customGeneration: boolean;
 		mediaGeneration: Record<
 			MediaGenerationType,
 			{ enabled: boolean; models: AiModelConfig<string> }

@@ -38,6 +38,7 @@ export type AiUsageRecordPropT = Pick<
 	| "feature_key"
 	| "feature_version"
 	| "status"
+	| "source"
 	| "agent_run_id"
 	| "usage"
 	| "model"
@@ -89,6 +90,7 @@ const formatRecord = (record: AiUsageRecordPropT): AiUsageRecord => ({
 		version: record.feature_version,
 	},
 	status: record.status,
+	source: record.source,
 	runId: record.agent_run_id,
 	usage: formatMeasure(record),
 	credits: record.credits,

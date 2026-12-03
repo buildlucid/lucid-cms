@@ -194,6 +194,31 @@ test("work queued for a rollback runs newest first, undoing in reverse", async (
 	expect(ran).toEqual(["undo moved", "undo stored"]);
 });
 
+test("queued work that fails doesn't stop the work queued with it", async () => {
+	const ran: string[] = [];
+	const failing = async () => {
+		throw new Error("Queued work failed");
+	};
+
+	await withTransaction(context, async (transaction) => {
+		await transaction.db.afterCommit(failing);
+		await transaction.db.afterCommit(async () => {
+			ran.push("after commit");
+		});
+		return { error: undefined, data: undefined };
+	});
+	await withTransaction(context, async (transaction) => {
+		transaction.db.afterRollback(async () => {
+			ran.push("after rollback");
+		});
+		//* queued last, so it runs first
+		transaction.db.afterRollback(failing);
+		return { error: failure, data: undefined };
+	});
+
+	expect(ran).toEqual(["after commit", "after rollback"]);
+});
+
 test.each(["committed", "rolled back"])(
 	"a kept savepoint's work queued after it returns still runs when the caller's transaction is %s",
 	async (outcome) => {

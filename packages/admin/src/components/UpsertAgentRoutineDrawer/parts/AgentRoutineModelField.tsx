@@ -4,7 +4,7 @@ import Select, { type SelectOption } from "@/components/Select/Select";
 import api from "@/services/api";
 import T from "@/translations";
 import { getAgentUnavailableReason } from "@/utils/agent-access";
-import { effortFor, selectModel } from "@/utils/agent-models";
+import { effortFor, findModel, selectModel } from "@/utils/agent-models";
 
 /** Picks the model and reasoning effort a routine runs with. Empty follows the agent's default. */
 const AgentRoutineModelField: Component<{
@@ -24,9 +24,7 @@ const AgentRoutineModelField: Component<{
 		query.isSuccess ? query.data.data : undefined,
 	);
 	const unavailable = createMemo(() => getAgentUnavailableReason());
-	const model = createMemo(() =>
-		catalog()?.models.find((model) => model.id === props.value?.modelId),
-	);
+	const model = createMemo(() => findModel(catalog(), props.value?.modelId));
 	const defaultLabel = createMemo(() => {
 		const name = catalog()?.models.find(
 			(model) => model.id === catalog()?.default.modelId,
@@ -69,7 +67,7 @@ const AgentRoutineModelField: Component<{
 				class={effortOptions().length ? undefined : "md:col-span-2"}
 				id="agent-routine-model"
 				name="modelId"
-				value={props.value?.modelId ?? ""}
+				value={model()?.id ?? props.value?.modelId ?? ""}
 				onChange={(value) => {
 					const next = catalog()?.models.find((model) => model.id === value);
 					props.onChange(

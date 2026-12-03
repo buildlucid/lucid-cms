@@ -278,7 +278,7 @@ test("streaming forwards a byte range and reports the partial content", async ()
 	});
 });
 
-/** A config whose image models are narrowed as given, against a catalogue offering a, b and c with b as Lucid's default. */
+/** Configures image models against a catalogue with default `b` and `c` replacing `retired`. */
 const withImageModels = (models: {
 	default?: string;
 	available?: string[];
@@ -298,6 +298,7 @@ const withImageModels = (models: {
 						qualities: [],
 						outputFormats: [],
 						sourceImage: true,
+						replaces: id === "c" ? ["retired"] : [],
 					})),
 				},
 			},
@@ -350,6 +351,13 @@ test("model options keep the configured models Lucid offers, or all of them when
 		models: ["a", "b", "c"],
 		status: undefined,
 	});
+	expect(
+		await pick({ default: "retired", available: ["retired", "a"] }),
+	).toEqual({
+		default: "c",
+		models: ["a", "c"],
+		status: undefined,
+	});
 });
 
 test("generations use the default model options, and reject models outside them", async () => {
@@ -359,6 +367,7 @@ test("generations use the default model options, and reject models outside them"
 
 	expect((await resolve()).data).toBe("c");
 	expect((await resolve("a")).data).toBe("a");
+	expect((await resolve("retired")).data).toBe("c");
 	expect((await resolve("b")).error?.status).toBe(400);
 });
 

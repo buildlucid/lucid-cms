@@ -4,6 +4,7 @@ import type {
 } from "../../types/query-params.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type { ToolkitAgent } from "./agent/index.js";
+import type { ToolkitAi } from "./ai/index.js";
 import type { ToolkitAuth } from "./auth/index.js";
 import type { ToolkitCaptcha } from "./captcha/index.js";
 import type { ToolkitCollections } from "./collections/index.js";
@@ -48,6 +49,8 @@ export type ToolkitContext = ServiceContext;
 export type CoreToolkit = {
 	/** Helpers for managing references in agent chats. */
 	agent: ToolkitAgent;
+	/** Generate text and data with the connected Lucid AI account. */
+	ai: ToolkitAi;
 	/** Helpers for resolving request authentication state. */
 	auth: ToolkitAuth;
 	/** Helpers for checking captcha tokens in custom form endpoints. */
@@ -117,6 +120,11 @@ export type ToolkitDefinition<
 export type * from "./agent/index.js";
 export type * from "./agent/references/link/index.js";
 export type * from "./agent/references/unlink/index.js";
+export type * from "./ai/availability/index.js";
+export type * from "./ai/generate-object/index.js";
+export type * from "./ai/generate-text/index.js";
+export type * from "./ai/get-models/index.js";
+export type * from "./ai/index.js";
 export type * from "./auth/index.js";
 export type * from "./auth/status/index.js";
 export type * from "./captcha/index.js";
@@ -149,6 +157,9 @@ export type * from "./locales/index.js";
 export type * from "./media/delete-single/index.js";
 export type * from "./media/folders/create-single/index.js";
 export type * from "./media/folders/get-multiple/index.js";
+export type * from "./media/generate-alt-text/index.js";
+export type * from "./media/generate-audio/index.js";
+export type * from "./media/generate-image/index.js";
 export type * from "./media/get-multiple/index.js";
 export type * from "./media/get-single/index.js";
 export type * from "./media/index.js";

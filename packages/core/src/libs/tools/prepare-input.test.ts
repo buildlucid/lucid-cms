@@ -8,6 +8,7 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 		alt: null,
 		at: null,
 		bricks: [{ ref: null, key: "hero" }],
+		link: { kind: "url", label: null, target: null },
 	};
 
 	const prepared = await prepareToolInput(
@@ -20,6 +21,18 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 				bricks: z.array(
 					z.object({ ref: z.string().optional(), key: z.string() }),
 				),
+				//* Keep nulls accepted by the matching union option.
+				link: z.union([
+					z.object({
+						kind: z.literal("url"),
+						label: z.string().nullable(),
+						target: z.string().optional(),
+					}),
+					z.object({
+						kind: z.literal("document"),
+						label: z.string().optional(),
+					}),
+				]),
 			}),
 			requirements: ({ input }) => [input],
 			handler: async () => ({ error: undefined, data: {} }),
@@ -29,7 +42,14 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 	);
 
 	expect(prepared.type === "ready" && prepared.data.requirements).toStrictEqual(
-		[{ title: "Hello", at: null, bricks: [{ key: "hero" }] }],
+		[
+			{
+				title: "Hello",
+				at: null,
+				bricks: [{ key: "hero" }],
+				link: { kind: "url", label: null },
+			},
+		],
 	);
 	expect(input.alt).toBeNull();
 });

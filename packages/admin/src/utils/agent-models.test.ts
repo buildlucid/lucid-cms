@@ -22,6 +22,7 @@ const catalog: AiModelCatalog = {
 			toolLimit: 100,
 			reasoningEfforts: [],
 			defaultReasoningEffort: null,
+			replaces: ["retired-model"],
 		},
 	],
 };
@@ -41,6 +42,12 @@ describe("restoring model preferences", () => {
 		expect(
 			getAvailableModelSelection(catalog, { modelId: "removed-model" }),
 		).toBeNull();
+	});
+
+	it("moves a retired model to the one that took over from it", () => {
+		expect(
+			getAvailableModelSelection(catalog, { modelId: "retired-model" }),
+		).toEqual({ modelId: "fast-model", reasoningEffort: null });
 	});
 
 	it("uses the model default when its effort is no longer supported", () => {

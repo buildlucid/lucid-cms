@@ -36,6 +36,7 @@ export const aiGenerationsTable = defineTable("lucid_ai_generations", () => ({
 			type: "integer",
 		},
 		agent_run_id: { schema: z.uuid().nullable(), type: "text" },
+		source: { schema: z.string().nullable(), type: "text" },
 		session_type: {
 			schema: aiUsageSessionTypeSchema,
 			type: "text",
@@ -114,6 +115,8 @@ export interface LucidAiGenerations {
 	user_id: number | null;
 	lucid_remote_connection_id: number | null;
 	agent_run_id: string | null;
+	/** Plugin or code that requested the toolkit generation. */
+	source: string | null;
 	session_type: AiUsageSessionType;
 	session_id: string;
 	output: JSONColumnType<

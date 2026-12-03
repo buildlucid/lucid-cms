@@ -4,6 +4,7 @@ import { modelMessages, reportedModel } from "../../../libs/agent/context.js";
 import { textFromParts } from "../../../libs/agent/input.js";
 import type { Checkpoint, ModelEvent } from "../../../libs/agent/types.js";
 import { agentFormatter } from "../../../libs/formatters/index.js";
+import logger from "../../../libs/logger/index.js";
 import { cmsAiActor } from "../../../libs/lucid-remote/utils.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import isPermanentFailure from "./is-permanent-failure.js";
@@ -58,6 +59,15 @@ const runModelTurn: ServiceFn<
 	const onEvent = async (event: ModelEvent) => {
 		if (event.type === "start") {
 			checkpoint.model = reportedModel(event);
+			//* The organisation may select a replacement model.
+			const asked = checkpoint.selection?.modelId;
+			if (asked && event.model !== asked) {
+				logger.warn({
+					message: `Lucid AI ran the model "${event.model}" instead of "${asked}", which is retired or not available to this organisation.`,
+					scope: constants.logScopes.ai,
+					dedupeKey: `agent-model:${asked}:${event.model}`,
+				});
+			}
 		} else if (event.type === "text-delta") {
 			const last = checkpoint.parts.at(-1);
 

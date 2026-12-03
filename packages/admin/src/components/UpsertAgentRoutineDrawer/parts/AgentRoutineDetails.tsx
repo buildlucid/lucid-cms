@@ -6,6 +6,7 @@ import SectionHeading from "@/components/SectionHeading/SectionHeading";
 import api from "@/services/api";
 import T, { translateAdminCopy } from "@/translations";
 import { conversationModeLabels, getAgentName } from "@/utils/agent-access";
+import { findModel } from "@/utils/agent-models";
 import { describeTriggers } from "@/utils/agent-routine-events";
 import helpers from "@/utils/helpers";
 
@@ -24,9 +25,7 @@ const AgentRoutineDetails: Component<{ routine: AgentRoutine }> = (props) => {
 		const catalog = models.isSuccess ? models.data.data : undefined;
 		const modelId =
 			props.routine.modelSelection?.modelId ?? catalog?.default.modelId;
-		return (
-			catalog?.models.find((model) => model.id === modelId)?.name ?? modelId
-		);
+		return findModel(catalog, modelId)?.name ?? modelId;
 	});
 
 	// ----------------------------------------

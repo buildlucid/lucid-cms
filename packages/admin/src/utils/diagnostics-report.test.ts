@@ -62,6 +62,7 @@ const diagnostics: Diagnostics = {
 			audioGeneration: false,
 			altGeneration: false,
 			translation: false,
+			customGeneration: false,
 			chatTitles: false,
 			agents: false,
 			mcp: false,

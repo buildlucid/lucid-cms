@@ -11,6 +11,7 @@ const cacheKeys = {
 	},
 	ai: {
 		agentModels: "ai:agent-models",
+		textModels: "ai:text-models",
 		mediaModels: (type: MediaGenerationType) => `ai:media-models:${type}`,
 	},
 	/**

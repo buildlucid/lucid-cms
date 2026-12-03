@@ -35,7 +35,7 @@ const allowValueNulls = (value: unknown): unknown => {
 /**
  * Allows null for optional JSON Schema properties recursively.
  * @remarks Transforms the finished schema because Zod may repeat metadata override calls.
- * `prepareToolInput` removes nulls rejected by the input schema.
+ * `parseWithoutRejectedNulls` removes nulls rejected by the original schema.
  */
 const allowOptionalNulls = (schema: JsonSchema): JsonSchema => {
 	const required = Array.isArray(schema.required) ? schema.required : [];

@@ -2,11 +2,9 @@ import constants from "../../../constants/constants.js";
 import type { LucidDatabase } from "../../../libs/db/client/index.js";
 import logger from "../../../libs/logger/index.js";
 
-/** Runs a rolled-back transaction or savepoint's `afterRollback` work, logging a failure instead of throwing it. */
+/** Runs rollback callbacks and logs their errors. */
 const runRollbackCallbacks = async (db: LucidDatabase) => {
-	try {
-		await db.runRollbackCallbacks();
-	} catch (error) {
+	for (const error of await db.runRollbackCallbacks()) {
 		logger.error({
 			error,
 			event: "db.after-rollback.failed",

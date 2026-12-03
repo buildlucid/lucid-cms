@@ -15,7 +15,9 @@ const storeFailedGeneration: ServiceFn<
 			requestId: string;
 			lucidRemoteConnectionId?: number;
 			feature?: CmsAiGenerateRequestFeature;
-			userId?: number;
+			userId?: number | null;
+			/** Toolkit usage source. */
+			source?: string;
 			session?: { type: AiUsageSessionType; id?: string };
 			requestStartedAt?: number;
 			errorMessage?: string | null;
@@ -90,6 +92,7 @@ const storeFailedGeneration: ServiceFn<
 			feature_version: props.feature.version,
 			user_id: props.userId ?? null,
 			lucid_remote_connection_id: props.lucidRemoteConnectionId ?? null,
+			source: props.source ?? null,
 			session_type: props.session.type,
 			session_id: props.session.id ?? props.requestId,
 			...reported,

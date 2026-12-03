@@ -14,12 +14,13 @@ import {
 } from "../../../libs/lucid-remote/utils.js";
 import hasAccess from "../../../libs/permission/has-access.js";
 import { AiGenerationsRepository } from "../../../libs/repositories/index.js";
-import type { LucidUser } from "../../../types/hono.js";
+import type { LucidActor } from "../../../types/hono.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 import checkFeatureEnabled from "../checks/check-feature-enabled.js";
 import { mediaOutputSchema } from "../helpers/media-output.js";
+import settlesMediaGeneration from "../helpers/settles-media-generation.js";
 import completeStoredGeneration from "../storage/complete-stored-generation.js";
 import storeFailedGeneration from "../storage/store-failed-generation.js";
 
@@ -31,7 +32,9 @@ const mediaCompletion: ServiceFn<
 	[
 		{
 			requestId: string;
-			user: LucidUser;
+			user: LucidActor;
+			/** Aborts the Lucid request when the caller stops polling. */
+			signal?: AbortSignal;
 		},
 	],
 	MediaGenerateCompletionPollResponse
@@ -88,6 +91,7 @@ const mediaCompletion: ServiceFn<
 		accessToken: accessTokenRes.data.accessToken,
 		requestId: props.requestId,
 		feature,
+		signal: props.signal,
 	});
 	if (requestRes.error) {
 		await handleRemoteError(
@@ -95,16 +99,7 @@ const mediaCompletion: ServiceFn<
 			requestRes.error,
 			accessTokenRes.data.grantEncrypted,
 		);
-		if (
-			requestRes.error.key?.startsWith("ai_provider_") ||
-			requestRes.error.key === "cms_ai_generation_request_not_found" ||
-			requestRes.error.key === "cms_ai_generated_media_not_found" ||
-			requestRes.error.key === "cms_ai_generation_option_not_supported" ||
-			requestRes.error.key === "cms_ai_model_unavailable" ||
-			requestRes.error.key === "ai_content_blocked" ||
-			requestRes.error.key === "ai_access_restricted" ||
-			requestRes.error.key === "ai_feature_disabled"
-		) {
+		if (settlesMediaGeneration(requestRes.error)) {
 			const storeRes = await storeFailedGeneration(context, {
 				requestId: props.requestId,
 				errorMessage: context.translate(requestRes.error.message) ?? null,

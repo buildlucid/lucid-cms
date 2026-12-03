@@ -7,6 +7,7 @@ import type {
 } from "../../../libs/lucid-remote/services/generate-cms-ai/type.js";
 import { generateCmsAi } from "../../../libs/lucid-remote/services/index.js";
 import {
+	cmsAiActor,
 	isCmsAiGenerateAcceptedData,
 	isCmsAiGenerateCompletedData,
 } from "../../../libs/lucid-remote/utils.js";
@@ -25,7 +26,10 @@ const startMediaGeneration: ServiceFn<
 		{
 			request: MediaImageGenerateV1Request | MediaAudioGenerateV1Request;
 			idempotencyKey?: string;
-			userId: number;
+			/** Null for the system. */
+			userId: number | null;
+			/** Toolkit usage source. */
+			source?: string;
 		},
 	],
 	MediaGenerateResponse
@@ -48,7 +52,7 @@ const startMediaGeneration: ServiceFn<
 
 	const generateRes = await generateCmsAi(context, {
 		accessToken: accessTokenRes.data.accessToken,
-		actor: { type: "user", id: props.userId },
+		actor: cmsAiActor(props.userId),
 		request: props.request,
 		idempotencyKey,
 	});
@@ -71,6 +75,7 @@ const startMediaGeneration: ServiceFn<
 		const storeRes = await storePendingGeneration(context, {
 			lucidRemoteConnectionId: accessTokenRes.data.lucidRemoteConnectionId,
 			userId: props.userId,
+			source: props.source,
 			requestId: responseData.requestId,
 			feature: generation.feature,
 			session,
@@ -102,6 +107,7 @@ const startMediaGeneration: ServiceFn<
 	const storeRes = await storeGeneration(context, {
 		lucidRemoteConnectionId: accessTokenRes.data.lucidRemoteConnectionId,
 		userId: props.userId,
+		source: props.source,
 		response: responseData,
 		session,
 		requestStartedAt,

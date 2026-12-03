@@ -19,6 +19,7 @@ const accessConfig = (collection: CollectionDefinition): AccessConfig => ({
 			image: { enabled: false, models: {} },
 			audio: { enabled: false, models: {} },
 		},
+		customGeneration: false,
 		agents: [],
 		mcp: { enabled: false, tools: [], skills: [] },
 	},

@@ -7,6 +7,7 @@ export const aiFeatureAccess = {
 	imageGeneration: "image_generation",
 	audioGeneration: "audio_generation",
 	translation: "translation",
+	customGeneration: "custom_generation",
 	agents: "agent",
 	mcp: null,
 } as const satisfies Record<AiFeature, AiAccessFeature | null>;

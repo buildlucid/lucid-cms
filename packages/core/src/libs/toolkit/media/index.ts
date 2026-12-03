@@ -16,6 +16,17 @@ import getFolders, {
 	type ToolkitMediaFoldersGetMultipleInput,
 	type ToolkitMediaFoldersGetMultipleResult,
 } from "./folders/get-multiple/index.js";
+import generateAltText, {
+	type ToolkitMediaGenerateAltTextInput,
+	type ToolkitMediaGenerateAltTextResult,
+} from "./generate-alt-text/index.js";
+import generateAudio, {
+	type ToolkitMediaGenerateAudioInput,
+} from "./generate-audio/index.js";
+import generateImage, {
+	type ToolkitMediaGenerateImageInput,
+	type ToolkitMediaGenerateResult,
+} from "./generate-image/index.js";
 import type {
 	ToolkitMediaGetMultipleInput,
 	ToolkitMediaGetMultipleResult,
@@ -74,6 +85,30 @@ export type ToolkitMedia = {
 	refreshFile: (
 		input: ToolkitMediaRefreshFileInput,
 	) => ServiceResponse<ToolkitMediaRefreshFileResult>;
+	/**
+	 * Generates an image with Lucid AI and saves it as library media, requiring `ai:image-generate`
+	 * and `media:create` for user actors. `model` and the image settings are preferences.
+	 *
+	 * @example
+	 * ```ts
+	 * const res = await toolkit.media.generateImage({
+	 *   source: "blog",
+	 *   prompt: "A lighthouse at dusk, in watercolour",
+	 *   aspectRatio: "16:9",
+	 * });
+	 * ```
+	 */
+	generateImage: (
+		input: ToolkitMediaGenerateImageInput,
+	) => ServiceResponse<ToolkitMediaGenerateResult>;
+	/** Speaks a script with Lucid AI and saves the audio as library media, requiring `ai:audio-generate` and `media:create` for user actors. */
+	generateAudio: (
+		input: ToolkitMediaGenerateAudioInput,
+	) => ServiceResponse<ToolkitMediaGenerateResult>;
+	/** Writes alt text for an image in each locale without saving it, requiring `ai:alt-generate` and `media:read` for user actors. */
+	generateAltText: (
+		input: ToolkitMediaGenerateAltTextInput,
+	) => ServiceResponse<ToolkitMediaGenerateAltTextResult>;
 	/** Reports changed IDs after direct writes. Does not save content or run authoring hooks. */
 	notifyChange: (
 		input: Parameters<typeof notifyChange>[1],
@@ -106,6 +141,9 @@ export const createMediaToolkit = (context: ServiceContext): ToolkitMedia => ({
 	) => getSingle<TLocale>(context, input),
 	resolveUrl: (input) => resolveUrl(context, input),
 	refreshFile: (input) => refreshFile(context, input),
+	generateImage: (input) => generateImage(context, input),
+	generateAudio: (input) => generateAudio(context, input),
+	generateAltText: (input) => generateAltText(context, input),
 	notifyChange: (input) => notifyChange(context, input),
 	folders: {
 		getMultiple: (input) => getFolders(context, input),

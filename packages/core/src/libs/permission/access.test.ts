@@ -54,6 +54,7 @@ const config = (groups: AccessGroup[] = [group]): AccessConfig => ({
 			image: { enabled: true, models: {} },
 			audio: { enabled: true, models: {} },
 		},
+		customGeneration: true,
 		agents: [],
 		mcp: { enabled: false, tools: [], skills: [] },
 	},

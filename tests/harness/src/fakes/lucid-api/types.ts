@@ -7,6 +7,7 @@ export const AI_FEATURES = [
 	"image_generation",
 	"audio_generation",
 	"translation",
+	"custom_generation",
 	"web_research",
 ] as const;
 

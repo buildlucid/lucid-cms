@@ -23,8 +23,9 @@ export {
 	connectionStatus,
 	connectSession,
 } from "../fakes/lucid-api/connect.ts";
-export { AGENT_MODELS } from "../fakes/lucid-api/models.ts";
+export { AGENT_MODELS, TEXT_MODELS } from "../fakes/lucid-api/models.ts";
 export {
+	answerGenerate,
 	callTool,
 	callTools,
 	failGenerate,

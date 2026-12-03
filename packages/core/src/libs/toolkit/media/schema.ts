@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import z from "zod";
 import { toolkitActorSchema } from "../../permission/toolkit-actor.js";
+import { idempotencyKeySchema, sourceSchema } from "../ai/schema.js";
 
 /** File sources accepted by the media toolkit. Streams require their exact byte size. */
 export const fileSchema = z.union([
@@ -67,4 +68,22 @@ export const uploadValidationSchema = z.object({
 		)
 		.min(1)
 		.optional(),
+});
+
+export const generationSchema = z.object({
+	actor: mediaActorSchema,
+	source: sourceSchema,
+	/** Groups calls in AI usage. */
+	sessionId: z.uuid().optional(),
+});
+
+export const savedGenerationSchema = generationSchema.extend({
+	/** Preferred model from `toolkit.ai.getModels`. Falls back to the default. */
+	model: z.string().trim().min(1).max(200).optional(),
+	/** Allow unauthenticated file access. Defaults to false. */
+	public: z.boolean().default(false),
+	folderId: z.number().int().positive().nullable().optional(),
+	title: translationsSchema.optional(),
+	/** Reuses the generation on retry. Each call saves its own media. */
+	idempotencyKey: idempotencyKeySchema.optional(),
 });

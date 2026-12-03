@@ -10,6 +10,7 @@ const featureLabels: Array<
 	["imageGeneration", "diagnostics.ai.feature.image.generation"],
 	["audioGeneration", "diagnostics.ai.feature.audio.generation"],
 	["altGeneration", "diagnostics.ai.feature.alt.generation"],
+	["customGeneration", "diagnostics.ai.feature.custom.generation"],
 	["chatTitles", "diagnostics.ai.feature.chat.titles"],
 	["agents", "diagnostics.ai.feature.agents"],
 	["mcp", "diagnostics.ai.feature.mcp"],

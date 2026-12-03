@@ -28,6 +28,7 @@ const defaultAiSettings = (): AiSettings => ({
 		audioGeneration: true,
 		altGeneration: true,
 		translation: true,
+		customGeneration: true,
 		chatTitles: true,
 		agents: true,
 		mcp: false,
@@ -73,7 +74,8 @@ const [get, set] = createStore<SiteStoreT>({
 				features.imageGeneration ||
 				features.audioGeneration ||
 				features.altGeneration ||
-				features.translation)
+				features.translation ||
+				features.customGeneration)
 		);
 	},
 });

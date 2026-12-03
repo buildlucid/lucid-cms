@@ -41,6 +41,15 @@ export const CODE_ROUTINE_TAGS = {
 	digest: "code-routine-digest",
 } as const;
 
+/** The source `harness_generate` names, which its usage is recorded against. */
+export const TOOLKIT_SOURCE = "harness";
+
+/** What `harness_generate` asks a structured generation for. */
+const headlineSchema = z.object({
+	title: z.string().max(20),
+	tags: z.array(z.string()).optional(),
+});
+
 /** A collection only routine tests create documents in, so its event routine never runs for other tests. */
 export const BriefCollection = defineCollection({
 	key: BRIEF_KEY,
@@ -182,7 +191,67 @@ export const harnessTools = (lucidApi: string | undefined) => {
 		handler: ({ response }) => ({ output: { choice: response.choice } }),
 	});
 
-	return { echo, wait, fail, write, choose };
+	const generate = defineTool({
+		name: "harness_generate",
+		title: "Generate",
+		description:
+			"Generate through the AI and media toolkits as the system, the way a plugin would.",
+		input: z.object({
+			kind: z.enum(["text", "object", "image", "alt"]),
+			prompt: z.string().max(2_000).default("A prompt"),
+			model: z.string().optional(),
+			sessionId: z.uuid().optional(),
+			/** The image `alt` describes. */
+			mediaId: z.number().int().positive().optional(),
+		}),
+		output: z.object({
+			data: z.json().optional(),
+			error: z
+				.object({ status: z.number().nullable(), key: z.string().nullable() })
+				.optional(),
+		}),
+		agent: { permissions: [] },
+		mcp: { scopes: [] },
+		handler: async ({ input, toolkit }) => {
+			const { kind, mediaId, prompt, ...shared } = input;
+			const generation = {
+				actor: { type: "system" },
+				source: TOOLKIT_SOURCE,
+				...shared,
+			} as const;
+			const result = await {
+				text: () => toolkit.ai.generateText({ ...generation, prompt }),
+				object: () =>
+					toolkit.ai.generateObject({
+						...generation,
+						prompt,
+						schema: headlineSchema,
+					}),
+				image: () => toolkit.media.generateImage({ ...generation, prompt }),
+				alt: () =>
+					toolkit.media.generateAltText({
+						actor: generation.actor,
+						source: generation.source,
+						sessionId: generation.sessionId,
+						id: mediaId ?? 0,
+					}),
+			}[kind]();
+
+			return {
+				output: result.error
+					? {
+							error: {
+								status: result.error.status ?? null,
+								key: result.error.key ?? null,
+							},
+						}
+					: { data: result.data },
+				summary: copy.literal(`Generated ${kind}`),
+			};
+		},
+	});
+
+	return { echo, wait, fail, write, choose, generate };
 };
 
 /**
@@ -193,7 +262,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
  * The `harness` agent has every built-in tool, direct document writes and tools that do as a test
  * says: `harness_echo`, `harness_wait` on a gate, `harness_fail`, `harness_write`, which needs
  * confirmation and records each write for `readEffects()`, and `harness_choose`, a question with
- * its own widget. The read-only `harness-helper` is for sub-agents. Two routines are defined in
+ * its own widget. `harness_generate`, served over MCP, generates through the toolkit as a plugin
+ * would. The read-only `harness-helper` is for sub-agents. Two routines are defined in
  * code. The `brief` collection is only for event routines, so they never run for other tests'
  * content.
  */
@@ -271,7 +341,7 @@ export const aiConfig = (
 	return {
 		ai: {
 			agents: [lucidAgent, harness, helper],
-			mcp: { tools: [mcpTools.all(), tools.echo] },
+			mcp: { tools: [mcpTools.all(), tools.echo, tools.generate] },
 		},
 	} satisfies Pick<LucidConfig, "ai">;
 };

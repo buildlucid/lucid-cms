@@ -4,8 +4,10 @@ import type {
 	AgentToolExecution,
 	AgentToolResult,
 } from "../../../../libs/tools/types.js";
+import namesModel from "../../../../utils/helpers/names-model.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getMediaModelOptions from "../../../ai/features/get-media-model-options.js";
+import audioGenerationRequest from "../../../ai/helpers/audio-generation-request.js";
 import checkMediaLibrary from "../../helpers/check-media-library.js";
 import generateAgentMedia from "../../helpers/generate-agent-media.js";
 import paidToolError from "../../helpers/paid-tool-error.js";
@@ -46,8 +48,10 @@ const generateAudio: ServiceFn<
 		voice: null,
 	};
 	const modelId = settings.model ?? catalog.data.default;
-	const model = catalog.data.models.find((option) => option.id === modelId);
-	if (!model || !("voices" in model)) {
+	const model = catalog.data.models.find((option) =>
+		namesModel(option, modelId),
+	);
+	if (!model) {
 		return {
 			data: undefined,
 			error: {
@@ -73,28 +77,12 @@ const generateAudio: ServiceFn<
 		};
 	}
 
-	const voice =
-		model.voices.find((option) => option.id === settings.voice)?.id ??
-		model.defaultVoice;
-	const instruction = model.instructions ? settings.instruction : null;
 	const saved = await generateAgentMedia(context, {
 		toolName: generateAudioToolName,
 		request: {
 			feature: { key: "media.audio.generate", version: "v1" },
 			sessionId: execution.run.conversationId,
-			input: [
-				{ type: "text", role: "script", value: settings.script },
-				...(instruction
-					? [
-							{
-								type: "text",
-								role: "user-instruction",
-								value: instruction,
-							} as const,
-						]
-					: []),
-			],
-			generation: { model: model.id, voice },
+			...audioGenerationRequest(model, settings),
 		},
 		timeoutMs: GENERATE_AUDIO_TIMEOUT_MS,
 		execution,

@@ -1,0 +1,75 @@
+import type z from "zod";
+import type {
+	ServiceContext,
+	ServiceResponse,
+} from "../../../utils/services/types.js";
+import availability, {
+	type ToolkitAiAvailabilityResult,
+} from "./availability/index.js";
+import generateObject, {
+	type ToolkitAiGenerateObjectInput,
+	type ToolkitAiGenerateObjectResult,
+} from "./generate-object/index.js";
+import generateText, {
+	type ToolkitAiGenerateTextInput,
+	type ToolkitAiGenerateTextResult,
+} from "./generate-text/index.js";
+import getModels, {
+	type ToolkitAiModelCatalogs,
+	type ToolkitAiModelType,
+} from "./get-models/index.js";
+
+export type * from "./types.js";
+
+/** Lucid AI for plugins and your own code, run on the connected Lucid AI account and billed to its organisation. */
+export type ToolkitAi = {
+	/**
+	 * Generates text from your instructions and prompt. Needs `ai.customGeneration` on, which it is
+	 * by default.
+	 *
+	 * @example
+	 * ```ts
+	 * const res = await toolkit.ai.generateText({
+	 *   actor: { type: "system" },
+	 *   source: "seo",
+	 *   instructions: "You write meta descriptions for web pages.",
+	 *   prompt: pageText,
+	 * });
+	 * ```
+	 */
+	generateText: (
+		input: ToolkitAiGenerateTextInput,
+	) => ServiceResponse<ToolkitAiGenerateTextResult>;
+	/**
+	 * Generates a value that matches a Zod schema, typed from it. Needs `ai.customGeneration` on,
+	 * which it is by default.
+	 *
+	 * @example
+	 * ```ts
+	 * const res = await toolkit.ai.generateObject({
+	 *   actor: { type: "system" },
+	 *   source: "seo",
+	 *   prompt: pageText,
+	 *   schema: z.object({ title: z.string().max(60) }),
+	 * });
+	 * ```
+	 */
+	generateObject: <Schema extends z.ZodType>(
+		input: ToolkitAiGenerateObjectInput<Schema>,
+	) => ServiceResponse<ToolkitAiGenerateObjectResult<Schema>>;
+	/** Lists the text, image or audio models the organisation allows, in its order, with its default. */
+	getModels: <Type extends ToolkitAiModelType>(input: {
+		type: Type;
+	}) => ServiceResponse<ToolkitAiModelCatalogs[Type]>;
+	/** Reports which AI features can be used and what stops the rest, without calling Lucid. */
+	availability: () => ServiceResponse<ToolkitAiAvailabilityResult>;
+};
+
+export const createAiToolkit = (context: ServiceContext): ToolkitAi => ({
+	generateText: (input) => generateText(context, input),
+	generateObject: (input) => generateObject(context, input),
+	getModels: (input) => getModels(context, input),
+	availability: () => availability(context),
+});
+
+export default createAiToolkit;
