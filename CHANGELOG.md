@@ -10,9 +10,9 @@
 - Added AI audio generation to the media library, for turning text into speech. ([3cc200e](https://github.com/buildlucid/lucid-cms/commit/3cc200ea3b694c068f9708ac7d140be2d5a07391))
 - Added AI translation, which translates documents into a request per language for review and tracks which translations are out of date. ([d8b9fbc](https://github.com/buildlucid/lucid-cms/commit/d8b9fbc0662f71ce62aff262ce68a8ecbb21d5cc))
 - Fields and bricks can now have their own read and update permissions, so you can control who sees or edits them, with `update: "system"` for values only code changes. ([f28e928](https://github.com/buildlucid/lucid-cms/commit/f28e9283e8f165c0329bea0eccd1964cd65094a5))
-- Added `actions: { create: false }` to collections, for documents only code adds, such as a plugin's own records.
-- Added `details.labels.addBrick` to collections, to reword the builder's add button.
-- Added `preview.mode: "illustration"` to collections, for previews that show a document's content without the website's design, such as a plugin's own.
+- Added `actions: { create: false }` to collections, for documents only code adds, such as a plugin's own records. ([b875d3b](https://github.com/buildlucid/lucid-cms/commit/b875d3b83f99ffcfdfcf2b276e4f4b29d74ab602))
+- Added `details.labels.addBrick` to collections, to reword the builder's add button. ([b875d3b](https://github.com/buildlucid/lucid-cms/commit/b875d3b83f99ffcfdfcf2b276e4f4b29d74ab602))
+- Added `preview.mode: "illustration"` to collections, for previews that show a document's content without the website's design, such as a plugin's own. ([0929e0f](https://github.com/buildlucid/lucid-cms/commit/0929e0f0d9ee762c216ba298a249dd3d04d115d0))
 - Added notifications in the admin and by email. ([8b02c5e](https://github.com/buildlucid/lucid-cms/commit/8b02c5ec47d9b621ef10b0b3efe25acedec9c2e0))
 - Added document import and export, with their media, to move content between Lucid sites, plus `toolkit.transfer` and `defineTransfer` for scripts and plugins. ([0308676](https://github.com/buildlucid/lucid-cms/commit/03086762f322458d13f57f25d5cc30921119de31))
 - Added `toolkit.redirects.resolve()` and a content API route for finding where a missing page moved, with `redirects` in config for plugins to answer from. ([7bf2931](https://github.com/buildlucid/lucid-cms/commit/7bf2931ba82ab48a3e6dd0dd41d5c69b1de084de))
@@ -38,18 +38,18 @@
 - Admin slots shown to signed-in users can now take a `permission`, and `adminHref` links to admin routes, which take their page title from their navigation label. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
 - Added `http.serverTiming`, which reports how many database queries each request ran, and how long they took, in a `Server-Timing` header. ([9a13932](https://github.com/buildlucid/lucid-cms/commit/9a13932b428edc9160987cd6de8c58efbbee9826))
 - Job schedules can take a `when` check that skips a run with nothing to do, so quiet minutes store no jobs. ([aa2114d](https://github.com/buildlucid/lucid-cms/commit/aa2114d59ea05f7707a8ec1812c37ef763212133))
-- Seeds can now upload media and import content with media, and a seed that fails deletes the files it stored.
-- Hooks can now set `optional: true` to subscribe to another plugin's events, and are left out when that plugin isn't installed.
-- Added `deploys.afterRunStart` and `deploys.afterRunFinish` hooks, for running code when a deploy run starts on the host and when it finishes.
-- Media can now use several storage adapters, with each file going to the one that stores its type, such as videos to the new Bunny Stream plugin, which the admin plays as HLS.
-- Media now shows as processing while its storage provider prepares it, such as a video being encoded.
-- Added `cdn.adapter` for putting a CDN in front of Lucid, which serves public media and is purged after changes, with a new Bunny CDN plugin.
-- Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos.
-- The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`.
-- Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML.
-- Media now records whether images are HDR, as `meta.hdr`.
-- Photos and videos uploaded in the admin now have their location, camera serial numbers and tagged people removed before they leave the browser, with `media.metadata` to choose what's kept or also remove the date taken.
-- Added `toolkit.ai` for plugins and your own code to generate text and typed data with Lucid AI, which `ai.customGeneration: false` turns off, and `toolkit.media` helpers that generate images, audio and alt text.
+- Seeds can now upload media and import content with media, and a seed that fails deletes the files it stored. ([ab34f92](https://github.com/buildlucid/lucid-cms/commit/ab34f92bc5212f32454b83b2cf8d944d1b507914))
+- Hooks can now set `optional: true` to subscribe to another plugin's events, and are left out when that plugin isn't installed. ([efdc030](https://github.com/buildlucid/lucid-cms/commit/efdc030c9cd67bf46ef5e7492d18fbec07c09032))
+- Added `deploys.afterRunStart` and `deploys.afterRunFinish` hooks, for running code when a deploy run starts on the host and when it finishes. ([5ed49e3](https://github.com/buildlucid/lucid-cms/commit/5ed49e3396341bac0f385048ccf580cd1ac9090f))
+- Media can now use several storage adapters, with each file going to the one that stores its type, such as videos to the new Bunny Stream plugin, which the admin plays as HLS. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Media now shows as processing while its storage provider prepares it, such as a video being encoded. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Added `cdn.adapter` for putting a CDN in front of Lucid, which serves public media and is purged after changes, with a new Bunny CDN plugin. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Added `media.limits.uploadBytesByType`, for larger uploads of some media types, such as videos. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- The admin and its extensions now run on Solid 2, with `@solidjs/web` beside `solid-js`. ([3339db4](https://github.com/buildlucid/lucid-cms/commit/3339db46615e02ff7bcdfbd50f59684f4f2e40d7))
+- Emails now include a plain-text version, made from their HTML, for mail apps that don't show HTML. ([a905bab](https://github.com/buildlucid/lucid-cms/commit/a905babebfb0fc86f75ba3087e38f15668d719bb))
+- Media now records whether images are HDR, as `meta.hdr`. ([87e3161](https://github.com/buildlucid/lucid-cms/commit/87e3161c005e7ac0a4c847965f63e7409e99face))
+- Photos and videos uploaded in the admin now have their location, camera serial numbers and tagged people removed before they leave the browser, with `media.metadata` to choose what's kept or also remove the date taken. ([f673a29](https://github.com/buildlucid/lucid-cms/commit/f673a2934569f7013c67b3c3a743cf96a6befbb4))
+- Added `toolkit.ai` for plugins and your own code to generate text and typed data with Lucid AI, which `ai.customGeneration: false` turns off, and `toolkit.media` helpers that generate images, audio and alt text. ([620949a](https://github.com/buildlucid/lucid-cms/commit/620949a7672e7eff346bc0504162218edc76098a))
 
 ### Breaking Changes:
 
@@ -94,12 +94,12 @@
 - CLI commands that ask for confirmation now take `--yes` in place of `--force` and fail when there's no terminal to ask in, and `jobs:schedule` is now `jobs:run`. ([0475f3c](https://github.com/buildlucid/lucid-cms/commit/0475f3c06e25151d216ab594b864879f682c26af))
 - Media URLs are now `/cdn/<uid>/<file name>` instead of the storage key, so links keep working when a file is replaced or made private. A replacement that fails to save leaves the old file as it was. Uploads no longer take a `temporary` option. ([1d8200d](https://github.com/buildlucid/lucid-cms/commit/1d8200d2b0177d54112c0c2337261c5239bd19db))
 - Replaced `drainJobs` in `@lucidcms/core/extension` with `createJobPool`, for queues that poll the database, which starts ready jobs in free slots without waiting for earlier ones to finish. ([aa2114d](https://github.com/buildlucid/lucid-cms/commit/aa2114d59ea05f7707a8ec1812c37ef763212133))
-- Media visibility is now only a setting on the media, so storage keys no longer start with `public/` or `private/`, and making media private no longer moves its file. Storage adapters no longer have `rename` or return `adapterReference`.
-- Delivery adapters' `resolveVideo` now also runs for private videos. Those keep only sources named with `{ source }`, which `/cdn` serves through the new `redirect`.
-- Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached.
-- Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead.
-- Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header.
-- Email `to`, `cc` and `bcc` take an address, `{ email, name }` or a list of them, and each recipient is stored with its own delivery status. Adapters get them as `{ email, name }` lists, and the emails list filters by `recipient` instead of `toAddress`.
+- Media visibility is now only a setting on the media, so storage keys no longer start with `public/` or `private/`, and making media private no longer moves its file. Storage adapters no longer have `rename` or return `adapterReference`. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Delivery adapters' `resolveVideo` now also runs for private videos. Those keep only sources named with `{ source }`, which `/cdn` serves through the new `redirect`. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header. ([aaa5b57](https://github.com/buildlucid/lucid-cms/commit/aaa5b5743171dd0c92fd830a4bc1d22c9dfa8906))
+- Email `to`, `cc` and `bcc` take an address, `{ email, name }` or a list of them, and each recipient is stored with its own delivery status. Adapters get them as `{ email, name }` lists, and the emails list filters by `recipient` instead of `toAddress`. ([75fe274](https://github.com/buildlucid/lucid-cms/commit/75fe274ffaae47b3fd678956f70db14c71989f32))
 
 ### Bug Fixes:
 
@@ -163,21 +163,21 @@
 - Fixed media URLs renaming files after their type, so `song.mp3` became `song.mpga`. ([1d8200d](https://github.com/buildlucid/lucid-cms/commit/1d8200d2b0177d54112c0c2337261c5239bd19db))
 - Fixed `GET /api/v1/jobs/{id}` failing for the job IDs that receipts return. It now takes a job ID or a row ID. ([aa2114d](https://github.com/buildlucid/lucid-cms/commit/aa2114d59ea05f7707a8ec1812c37ef763212133))
 - Fixed jobs never running when their queue lost the message, such as once Cloudflare Queues ran out of retries. The scheduler now sends a job again when it is still waiting 10 minutes after it was due. ([aa2114d](https://github.com/buildlucid/lucid-cms/commit/aa2114d59ea05f7707a8ec1812c37ef763212133))
-- Fixed a reused OAuth authorization code leaving the tokens from its first use working. The connection is now revoked, as the code may have been stolen.
-- Fixed `/api/oauth/revoke` leaving the connection and its access tokens active, and refusing access tokens. Revoking either token now ends the connection.
-- Fixed every API key and OAuth request writing when it was last used. It is now recorded at most once a minute.
-- Fixed `lucidcms seed` and `jobs:run` waiting forever to be picked from a list when there's no terminal. They now ask for a name.
-- Fixed deleting several documents at once not running `documents.afterChange` hooks.
-- Fixed `replyTo` on emails sent with `toolkit.email.send` being dropped before the email was sent.
-- Fixed Node servers keeping memory for every request whose visitor left before it was answered, which grew for as long as the server ran.
-- Fixed `/cdn` keeping media files open after `HEAD` requests, and reading the rest of a file after its visitor left.
-- Fixed many requests for new image variants at once using a lot of memory. Each variant is now made once, and at most four at a time.
-- Fixed media files and the storage total being limited to 2 GiB on Postgres.
-- Fixed media, documents and users restored from the bin, or binned again, shortly before their retention ran out still being deleted for good.
-- Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set.
-- Fixed plugin errors showing their translation key instead of their message, such as in logs.
-- Fixed a resent email's status being overwritten when an earlier send finished later.
-- Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolour them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either.
+- Fixed a reused OAuth authorization code leaving the tokens from its first use working. The connection is now revoked, as the code may have been stolen. ([5f2e9bd](https://github.com/buildlucid/lucid-cms/commit/5f2e9bd553b2278eaa10929305b37e4ba8b94217))
+- Fixed `/api/oauth/revoke` leaving the connection and its access tokens active, and refusing access tokens. Revoking either token now ends the connection. ([5f2e9bd](https://github.com/buildlucid/lucid-cms/commit/5f2e9bd553b2278eaa10929305b37e4ba8b94217))
+- Fixed every API key and OAuth request writing when it was last used. It is now recorded at most once a minute. ([5f2e9bd](https://github.com/buildlucid/lucid-cms/commit/5f2e9bd553b2278eaa10929305b37e4ba8b94217))
+- Fixed `lucidcms seed` and `jobs:run` waiting forever to be picked from a list when there's no terminal. They now ask for a name. ([ab34f92](https://github.com/buildlucid/lucid-cms/commit/ab34f92bc5212f32454b83b2cf8d944d1b507914))
+- Fixed deleting several documents at once not running `documents.afterChange` hooks. ([5ed49e3](https://github.com/buildlucid/lucid-cms/commit/5ed49e3396341bac0f385048ccf580cd1ac9090f))
+- Fixed `replyTo` on emails sent with `toolkit.email.send` being dropped before the email was sent. ([b875d3b](https://github.com/buildlucid/lucid-cms/commit/b875d3b83f99ffcfdfcf2b276e4f4b29d74ab602))
+- Fixed Node servers keeping memory for every request whose visitor left before it was answered, which grew for as long as the server ran. ([98d89db](https://github.com/buildlucid/lucid-cms/commit/98d89dbbdc076a382c8efdb28767e08cd80c06fe))
+- Fixed `/cdn` keeping media files open after `HEAD` requests, and reading the rest of a file after its visitor left. ([44e2e2d](https://github.com/buildlucid/lucid-cms/commit/44e2e2d83a44a63d8551a3a33f2bba650617c0b3))
+- Fixed many requests for new image variants at once using a lot of memory. Each variant is now made once, and at most four at a time. ([44e2e2d](https://github.com/buildlucid/lucid-cms/commit/44e2e2d83a44a63d8551a3a33f2bba650617c0b3))
+- Fixed media files and the storage total being limited to 2 GiB on Postgres. ([257df92](https://github.com/buildlucid/lucid-cms/commit/257df92cc6212588b7fb8bd4781aa647a4f266ea))
+- Fixed media, documents and users restored from the bin, or binned again, shortly before their retention ran out still being deleted for good. ([74ed8da](https://github.com/buildlucid/lucid-cms/commit/74ed8da2d02a5612854471e5adddf7d08e7af9ee))
+- Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
+- Fixed plugin errors showing their translation key instead of their message, such as in logs. ([a6b4a6b](https://github.com/buildlucid/lucid-cms/commit/a6b4a6b8cd8e391e8baf59441ad120d1ad13814b))
+- Fixed a resent email's status being overwritten when an earlier send finished later. ([b6f0a5e](https://github.com/buildlucid/lucid-cms/commit/b6f0a5e4f2bc3d94e11206730347b9b3865b81ac))
+- Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolour them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either. ([a905bab](https://github.com/buildlucid/lucid-cms/commit/a905babebfb0fc86f75ba3087e38f15668d719bb))
 
 ## v0.19.0-alpha.0
 
