@@ -5,11 +5,9 @@ import logger from "../../libs/logger/index.js";
 import { CollectionsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyCollection from "../document-references/notify-collection.js";
+import warnPendingRemovals from "./helpers/warn-pending-removals.js";
 
-/**
- * Responsible for syncing active collections to the DB.
- * - In the case a collection exists in the DB, but not in the config: it is marked as deleted.
- */
+/** Syncs configured collections and warns on every sync until removed collections are purged. */
 
 const syncCollections: ServiceFn<[], undefined> = async (context) => {
 	const Collections = new CollectionsRepository(context.db);
@@ -21,7 +19,7 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 	);
 
 	const collectionsRes = await Collections.selectMultiple({
-		select: ["key", "is_deleted"],
+		select: ["key", "is_deleted", "is_deleted_at"],
 		validation: {
 			enabled: true,
 		},
@@ -51,12 +49,16 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 	const collectionsToDeleteKeys = collectionsToDelete.map(
 		(collection) => collection.key,
 	);
-	if (collectionsToDeleteKeys.length > 0) {
-		logger.debug({
-			message: `Marking the following collections as deleted: ${collectionsToDeleteKeys.join(", ")}`,
-			scope: constants.logScopes.sync,
-		});
-	}
+	warnPendingRemovals({
+		label: "collections",
+		removed: collectionsRes.data
+			.filter((collection) => !activeCollections.includes(collection.key))
+			.map((collection) => ({
+				key: collection.key,
+				removedAt: collection.is_deleted_at,
+			})),
+		retentionDays: context.config.retention.removedCollections,
+	});
 
 	//* previously deleted, now active
 	const unDeletedCollections = collectionsRes.data.filter(

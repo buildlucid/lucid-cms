@@ -33,9 +33,8 @@ export function useDocumentHistoryUIState(props: {
 		return props.collectionQuery.isLoading;
 	});
 
-	const isSuccess = createMemo(() => {
-		return props.collectionQuery.isSuccess;
-	});
+	const isSuccess = createMemo(() => props.collectionQuery.data !== undefined);
+	const isLoadingError = createMemo(() => props.collectionQuery.isLoadingError);
 
 	const isSaving = createMemo(() => false);
 
@@ -130,6 +129,7 @@ export function useDocumentHistoryUIState(props: {
 		setPublishAction,
 		isLoading,
 		isSuccess,
+		isLoadingError,
 		isSaving,
 		isAutoSaving,
 		brickTranslationErrors,

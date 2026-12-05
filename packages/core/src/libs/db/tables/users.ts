@@ -329,7 +329,7 @@ export interface LucidUsers {
 	username: string;
 	first_name: string | null;
 	last_name: string | null;
-	password: ColumnType<string, string | undefined, string>;
+	password: string | null;
 	secret: ColumnType<string, string, string>;
 	two_factor_secret: string | null;
 	two_factor_pending_secret: string | null;

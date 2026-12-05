@@ -1,4 +1,4 @@
-import { createRoot, flush } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import brickStore from "@/store/brickStore/brickStore";
 import { useDocumentAutoSave } from "./useDocumentAutoSave";
@@ -56,6 +56,7 @@ describe("draft validation after reverting edits", () => {
 					document: () => ({ id: 1, versionId: 1 }),
 					hasDraftSyncPermission: () => true,
 					autoSaveActive: () => autoSaveActive,
+					isSaving: () => false,
 				});
 			});
 			await vi.advanceTimersByTimeAsync(1000);
@@ -121,6 +122,7 @@ describe("draft validation after reverting edits", () => {
 				document: () => ({ id: 1, versionId: 1 }),
 				hasDraftSyncPermission: () => true,
 				autoSaveActive: () => true,
+				isSaving: () => false,
 			});
 		});
 		brickStore.get.addRepeaterGroup({
@@ -143,5 +145,46 @@ describe("draft validation after reverting edits", () => {
 		});
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(save).toHaveBeenCalledTimes(1);
+	});
+	it("waits for a manual save, then syncs edits made during it to the version it made", async () => {
+		const check = vi
+			.fn<AutoSaveProps["checkSingleVersionMutation"]["action"]["mutate"]>()
+			.mockResolvedValue({ data: { fields: [], bricks: [] } });
+		const save =
+			vi.fn<AutoSaveProps["updateSingleVersionMutation"]["action"]["mutate"]>();
+		const [isSaving, setIsSaving] = createSignal(true);
+		const [versionId, setVersionId] = createSignal(1);
+		createRoot((cleanup) => {
+			dispose = cleanup;
+			useDocumentAutoSave({
+				checkSingleVersionMutation: {
+					action: { isPending: false, mutate: check },
+				},
+				updateSingleVersionMutation: {
+					action: { isPending: false, mutate: save },
+				},
+				collection: () => ({ key: "page" }),
+				document: () => ({ id: 1, versionId: versionId() }),
+				hasDraftSyncPermission: () => true,
+				autoSaveActive: () => true,
+				isSaving,
+			});
+		});
+		brickStore.get.addRepeaterGroup({
+			brickIndex: 0,
+			key: "metadata",
+			fieldConfig: [],
+			locales: [],
+		});
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(check).not.toHaveBeenCalled();
+
+		//* Autosave waits for the saved version to load.
+		setVersionId(2);
+		setIsSaving(false);
+		flush();
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(save).toHaveBeenCalledTimes(1);
+		expect(save.mock.lastCall?.[0].versionId).toBe(2);
 	});
 });

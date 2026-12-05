@@ -235,4 +235,20 @@ describe("rich-text response hydration", () => {
 			attrs: { collectionKey: "pages", documentId: 7 },
 		});
 	});
+
+	test("removes link URLs that aren't allowed before persistence", () => {
+		const linked = (href: string) =>
+			normalizeRichTextValue({
+				type: "text",
+				text: "Link",
+				marks: [{ type: "link", attrs: { kind: "external", href } }],
+			}).marks?.[0]?.attrs;
+
+		expect(linked("javascript:alert(1)")).toEqual({ kind: "external" });
+		expect(linked(" JavaScript:alert(1)")).toEqual({ kind: "external" });
+		expect(linked("https://example.com")).toEqual({
+			kind: "external",
+			href: "https://example.com",
+		});
+	});
 });

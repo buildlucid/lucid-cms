@@ -1,5 +1,7 @@
 import { describe, expect, requires, test, useVariant } from "#harness/vitest";
+import { STORY_KEY } from "#shared/config/collections/story";
 import { IMAGE_PRESET, MEDIA_LIMITS } from "#shared/config/fragments/media";
+import { createDocument } from "#shared/helpers/documents";
 import {
 	countVariants,
 	createMedia,
@@ -50,7 +52,7 @@ describe("upload limits", () => {
 });
 
 describe("what media accepts for its type", () => {
-	requires("feature:mediaStorage");
+	requires("feature:mediaStorage", `collection:${STORY_KEY}`);
 
 	test.for([
 		{ field: "a focal point", body: { focalPoint: { x: 0.5, y: 0.5 } } },
@@ -116,6 +118,35 @@ describe("what media accepts for its type", () => {
 		expect(listed.body.data.map((media) => media.id)).toEqual([
 			created.body.data.id,
 		]);
+	});
+
+	test("won't make an image in use elsewhere a poster", async ({ lucid }) => {
+		const admin = await lucid.admin();
+		const image = await uploadMedia(admin, {
+			title: "Linked",
+			file: files.png(),
+		});
+		await createDocument(admin, STORY_KEY, {
+			fields: [
+				{ key: "title", type: "text", value: "Links media" },
+				{ key: "media", type: "media", value: [image] },
+			],
+		});
+		const file = files.mp4();
+		const key = await uploadFile(admin, file);
+
+		const created = await createMedia(admin, key, {
+			title: "Video",
+			fileName: file.name,
+			body: { posterId: image },
+		});
+		const listed = await admin.request<{ data: Array<{ id: number }> }>({
+			path: "/api/v1/media",
+			query: { "filter[id:in]": [image] },
+		});
+
+		expect(created.status).toBe(400);
+		expect(listed.body.data.map((media) => media.id)).toEqual([image]);
 	});
 });
 

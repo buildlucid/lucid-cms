@@ -31,6 +31,7 @@ import insertConversation from "./helpers/insert-conversation.js";
 import resolveRunSetup from "./helpers/resolve-run-setup.js";
 import startRun from "./helpers/start-run.js";
 import streamModelTurn from "./helpers/stream-model-turn.js";
+import getStartableAgents from "./helpers/subagents/get-startable-agents.js";
 import recoverRuns from "./recover-runs.js";
 import submitInput from "./submit-input.js";
 import { subagentMessageAgentTool } from "./tools/subagent-message/index.js";
@@ -565,6 +566,21 @@ test("sub-agents never ask questions, get a screen or start sub-agents of their 
 	expect(names.filter((name) => name.startsWith("lucid_subagent_"))).toEqual(
 		[],
 	);
+});
+
+test("a run acting as the system only starts the agents its agent lists", () => {
+	const authority = {
+		principal: { type: "system" },
+		permissions: [],
+		superAdmin: true,
+	} as const;
+	const startable = (agents?: readonly string[]) =>
+		getStartableAgents(context, { authority, agents }).map(
+			(agent) => agent.key,
+		);
+
+	expect(startable()).toEqual([]);
+	expect(startable(["helper"])).toEqual(["helper"]);
 });
 
 test("stopping the parent stops its sub-agents without reporting them back", async () => {

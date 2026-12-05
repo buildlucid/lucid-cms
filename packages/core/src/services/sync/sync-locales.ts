@@ -4,10 +4,9 @@ import cacheKeys from "../../libs/kv/cache-keys.js";
 import logger from "../../libs/logger/index.js";
 import { LocalesRepository } from "../../libs/repositories/index.js";
 import type { ServiceContext, ServiceFn } from "../../utils/services/types.js";
+import warnPendingRemovals from "./helpers/warn-pending-removals.js";
 
-/**
- * Syncs the locales in the database with the locales in the config. Handles, creating, soft-deleting, and restoring.
- */
+/** Creates, soft-deletes and restores locales. Warns on every sync until removed locales are purged. */
 const syncLocales: ServiceFn<[], undefined> = async (
 	context: ServiceContext,
 ) => {
@@ -17,7 +16,7 @@ const syncLocales: ServiceFn<[], undefined> = async (
 	);
 
 	const localesRes = await Locales.selectMultiple({
-		select: ["code", "is_deleted"],
+		select: ["code", "is_deleted", "is_deleted_at"],
 		validation: {
 			enabled: true,
 		},
@@ -45,12 +44,19 @@ const syncLocales: ServiceFn<[], undefined> = async (
 			formatter.formatBoolean(locale.is_deleted) === false,
 	);
 	const localesToDeleteCodes = localesToDelete.map((locale) => locale.code);
-	if (localesToDeleteCodes.length > 0) {
-		logger.debug({
-			message: `Marking the following locales as deleted: ${localesToDeleteCodes.join(", ")}`,
-			scope: constants.logScopes.sync,
-		});
-	}
+	warnPendingRemovals({
+		label: "locales",
+		removed: localesRes.data
+			.filter(
+				(locale) =>
+					localeCodes.length > 0 && !localeCodes.includes(locale.code),
+			)
+			.map((locale) => ({
+				key: locale.code,
+				removedAt: locale.is_deleted_at,
+			})),
+		retentionDays: context.config.retention.removedLocales,
+	});
 
 	// Get locals that are in the database as is_deleted but in the config
 	const unDeletedLocales = localesRes.data.filter(

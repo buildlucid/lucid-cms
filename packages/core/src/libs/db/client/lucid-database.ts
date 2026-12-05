@@ -58,6 +58,8 @@ export default class LucidDatabase {
 	private readonly commitCallbacks: Array<() => Promise<unknown>> = [];
 	/** Work queued with `afterRollback` in case this client's transaction rolls back. */
 	private readonly rollbackCallbacks: Array<() => Promise<unknown>> = [];
+	/** Set on commit so callbacks queued after commit run immediately. */
+	private committed = false;
 	/** The parent client of a transaction, savepoint or plugin copy. */
 	private readonly opener?: LucidDatabase;
 	/**
@@ -201,7 +203,7 @@ export default class LucidDatabase {
 	 * cache.
 	 */
 	async afterCommit(callback: () => Promise<unknown>): Promise<void> {
-		if (!this.isTransaction) {
+		if (!this.isTransaction || this.queueOwner.committed) {
 			await callback();
 			return;
 		}
@@ -209,6 +211,7 @@ export default class LucidDatabase {
 	}
 	/** Runs `afterCommit` callbacks and returns their errors to the caller. */
 	async runCommitCallbacks(): Promise<unknown[]> {
+		this.committed = true;
 		this.rollbackCallbacks.length = 0;
 		return runQueued(this.commitCallbacks.splice(0));
 	}

@@ -63,6 +63,7 @@ const collections = [
 		],
 	}),
 );
+const DAY = 24 * 60 * 60 * 1000;
 const collectionKey = "identity_pages";
 let context: ServiceContext;
 let userId: number;
@@ -251,6 +252,18 @@ const allRemoved = {
 	references: 0,
 	previews: 0,
 };
+const runDeleteCollection = (key: string) =>
+	getJobDefinitionRuntime(deleteCollectionJob).execute(
+		context,
+		{ collectionKey: key },
+		{
+			jobId: randomUUID(),
+			attempt: 1,
+			maxAttempts: 1,
+			trigger: { type: "enqueue" },
+			signal: new AbortController().signal,
+		},
+	);
 
 test("relation schema retains authored targets without generating migration drift", async () => {
 	const table = await relationTable();
@@ -263,6 +276,17 @@ test("relation schema retains authored targets without generating migration drif
 	expect(
 		plan.data.collections.flatMap((item) => item.migrationPlan.tables),
 	).toEqual([]);
+});
+
+test("collection deletion leaves a collection still in the config alone", async () => {
+	const key = "identity_revisions";
+	const id = await create(key);
+	const workflow = await dependants(id, key);
+	changes.length = 0;
+
+	expect(await runDeleteCollection(key)).toEqual({ type: "success" });
+	expect(await remaining(id, workflow, key)).toEqual(allPresent);
+	expect(changes).toEqual([]);
 });
 
 test("identity deletion scopes cascades by collection and collection deletion removes its identities", async () => {
@@ -319,20 +343,17 @@ test("identity deletion scopes cascades by collection and collection deletion re
 		{ id: next, collectionKey: otherKey },
 	]);
 	changes.length = 0;
-	const removedCollection = await getJobDefinitionRuntime(
-		deleteCollectionJob,
-	).execute(
-		context,
-		{ collectionKey: otherKey },
-		{
-			jobId: randomUUID(),
-			attempt: 1,
-			maxAttempts: 1,
-			trigger: { type: "enqueue" },
-			signal: new AbortController().signal,
-		},
-	);
-	expect(removedCollection).toEqual({ type: "success" });
+	await context.db.kysely
+		.updateTable("lucid_collections")
+		.set({
+			is_deleted: context.config.db.getDefault("boolean", "true"),
+			is_deleted_at: new Date(
+				Date.now() - (context.config.retention.removedCollections + 1) * DAY,
+			).toISOString(),
+		})
+		.where("key", "=", otherKey)
+		.execute();
+	expect(await runDeleteCollection(otherKey)).toEqual({ type: "success" });
 	expect(
 		changes.filter((change) => change.type === "referencesUpdated"),
 	).toEqual([{ collectionKey, ids: [owner], type: "referencesUpdated" }]);

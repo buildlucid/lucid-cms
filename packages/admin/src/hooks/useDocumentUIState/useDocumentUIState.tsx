@@ -38,6 +38,8 @@ export function useDocumentUIState(props: {
 		typeof api.documents.useUpdateSingleVersion
 	>;
 	publishMutation?: ReturnType<typeof api.documents.usePublishSingle>;
+	/** The saved version is still loading. */
+	isLoadingSavedVersion?: Accessor<boolean>;
 }) {
 	const brickStore = useBrickStore();
 	const { contentLocale } = createDocumentLocalization(props.collection);
@@ -85,19 +87,30 @@ export function useDocumentUIState(props: {
 		return props.collectionQuery.isLoading || props.documentQuery.isLoading;
 	});
 
+	//* Keep the editor visible after a failed refresh.
 	const isSuccess = createMemo(() => {
 		if (props.mode === "create") {
-			return props.collectionQuery.isSuccess;
+			return props.collectionQuery.data !== undefined;
 		}
-		return props.collectionQuery.isSuccess && props.documentQuery.isSuccess;
+		return (
+			props.collectionQuery.data !== undefined &&
+			props.documentQuery.data !== undefined
+		);
 	});
+
+	const isLoadingError = createMemo(
+		() =>
+			props.collectionQuery.isLoadingError ||
+			props.documentQuery.isLoadingError,
+	);
 
 	const isSaving = createMemo(() => {
 		return (
 			props.createSingleVersionMutation?.action.isPending ||
 			props.createDocumentMutation?.action.isPending ||
 			props.requestDocumentMutation?.action.isPending ||
-			props.proposeMutation?.action.isPending
+			props.proposeMutation?.action.isPending ||
+			props.isLoadingSavedVersion?.()
 		);
 	});
 
@@ -326,12 +339,21 @@ export function useDocumentUIState(props: {
 		return hasUpdateAccess();
 	});
 
+	/** Save is pending and will navigate away. */
+	const isSavingAway = createMemo(
+		() =>
+			props.createDocumentMutation?.action.isPending ||
+			props.requestDocumentMutation?.action.isPending ||
+			props.proposeMutation?.action.isPending ||
+			false,
+	);
+
 	/**
-	 * Locks fields when the builder is locked or changes cannot be saved. Header actions use
-	 * `isBuilderLocked`.
+	 * Locks fields when the builder is locked, save permission is missing or a save will navigate
+	 * away. Header actions use `isBuilderLocked`.
 	 */
 	const isContentLocked = createMemo(
-		() => isBuilderLocked() || !hasSavePermission(),
+		() => isBuilderLocked() || !hasSavePermission() || isSavingAway(),
 	);
 
 	const hasAutoSavePermission = createMemo(() => {
@@ -456,6 +478,7 @@ export function useDocumentUIState(props: {
 		setPublishAction,
 		isLoading,
 		isSuccess,
+		isLoadingError,
 		isSaving,
 		isAutoSaving,
 		brickTranslationErrors,

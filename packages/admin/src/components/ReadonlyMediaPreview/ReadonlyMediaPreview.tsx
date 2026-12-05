@@ -10,8 +10,8 @@ import {
 	Show,
 	Switch,
 } from "solid-js";
+import ActionMenu from "@/components/ActionMenu/ActionMenu";
 import AudioPill from "@/components/AudioPill/AudioPill";
-import HdrSwitch from "@/components/HdrSwitch/HdrSwitch";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import VideoPlayer from "@/components/VideoPlayer/VideoPlayer";
 import { useHdrScreen } from "@/hooks/useHdrScreen/useHdrScreen";
@@ -23,7 +23,7 @@ const ReadonlyMediaPreview: Component<{
 		type: MediaType;
 		url: string;
 		sources?: MediaVideoSource[];
-		/** Enables the SDR switch on supported displays. */
+		/** Shows an HDR toggle on supported displays. */
 		hdr?: boolean;
 	};
 	alt: string;
@@ -98,7 +98,20 @@ const ReadonlyMediaPreview: Component<{
 								/>
 							</div>
 							<Show when={hdrPreview()}>
-								<HdrSwitch showHdr={showHdr()} onChange={setShowHdr} />
+								<div class="absolute right-3 top-3 z-30">
+									<ActionMenu
+										placement="bottom-end"
+										actions={[
+											{
+												label: T()("media.hdr.show"),
+												type: "checkbox",
+												icon: "hdr",
+												checked: showHdr(),
+												onClick: () => setShowHdr((value) => !value),
+											},
+										]}
+									/>
+								</div>
 							</Show>
 						</Match>
 						<Match when={props.media.type === "video"}>

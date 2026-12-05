@@ -925,7 +925,7 @@ export default {
 		"Only you can see it. It stays private and out of folders and content until you add it to the library, which can't be undone.",
 	"media.hdr.description":
 		"An HDR image, which HDR screens show with brighter highlights.",
-	"media.hdr.switch": "Dynamic range",
+	"media.hdr.show": "Show HDR",
 	"common.open.in.new.tab": "Open in New Tab",
 	"common.dimensions": "Dimensions",
 	"common.duration": "Duration",
@@ -3552,6 +3552,8 @@ export default {
 		"This document was saved elsewhere after you opened it. Reload to see the latest version, or keep your edits to replace it.",
 	"documents.changed.reload": "Reload",
 	"documents.changed.keep": "Keep My Edits",
+	"documents.saved.load.failed":
+		"Your changes were saved, but the editor couldn't load the new version. Retry before saving again.",
 	"documents.held.title": "Someone Else Is Editing",
 	"documents.held.self.title": "Open in another tab",
 	"documents.held.message":

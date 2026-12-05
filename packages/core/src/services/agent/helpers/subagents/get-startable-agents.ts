@@ -4,15 +4,21 @@ import { hasAgentPermission } from "../../../../libs/permission/agent-permission
 import type { AgentToolAuthority } from "../../../../libs/tools/types.js";
 import type { ServiceContext } from "../../../../utils/services/types.js";
 
-/** The agents a run can start as sub-agents: those its agent lists, or every enabled agent, that the person it acts for can chat with. */
+/**
+ * Returns enabled, permitted sub-agents, restricted to listed agents when configured. System runs
+ * always require a list.
+ */
 const getStartableAgents = (
 	context: Pick<ServiceContext, "config">,
 	props: { authority: AgentToolAuthority; agents?: readonly string[] },
-): AgentDefinition[] =>
-	getAgents(context.config).filter(
+): AgentDefinition[] => {
+	if (props.authority.principal.type === "system" && !props.agents) return [];
+
+	return getAgents(context.config).filter(
 		(agent) =>
 			(!props.agents || props.agents.includes(agent.key)) &&
 			hasAgentPermission(props.authority, agent.key, "chat"),
 	);
+};
 
 export default getStartableAgents;

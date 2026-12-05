@@ -30,6 +30,7 @@ const createAdapter = (adapter: string) =>
 
 const config: LucidConfig = {
 	url: "http://localhost:6543",
+	secrets: "a".repeat(64),
 	collections: [],
 	plugins: [],
 };
@@ -58,6 +59,24 @@ test("processes each config independently", async () => {
 	expect(cached.db).toBe(runtimeAdapter);
 	expect(cached.tables).toEqual([]);
 	expect(cached.telemetry).toBe(true);
+});
+
+test("only a build resolves a config without secrets", async () => {
+	const { secrets: _, ...withoutSecrets } = config;
+
+	//* Host startup must require secrets even when schema validation is skipped.
+	await expect(
+		processConfig(withoutSecrets, {
+			resolvedDb: createAdapter("runtime"),
+			skipValidation: true,
+		}),
+	).rejects.toThrow("Set `secrets` to a 64-character root secret");
+	const built = await processConfig(withoutSecrets, {
+		resolvedDb: createAdapter("build"),
+		mode: "build",
+		skipValidation: true,
+	});
+	expect(Object.values(built.secrets)).toHaveLength(4);
 });
 
 test("applies plugin transforms during fresh config processing", async () => {
@@ -532,7 +551,7 @@ test("each resolution owns collection mutations made by plugins", async () => {
 		details: { labels: { singular: "Page", plural: "Pages" } },
 	});
 	const authored: LucidConfig = {
-		url: "http://localhost:6543",
+		...config,
 		collections: [collection],
 		plugins: [
 			{

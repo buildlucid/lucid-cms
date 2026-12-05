@@ -13,16 +13,46 @@ import detachDocuments from "../../requests/helpers/detach-documents.js";
 
 const input = z.object({ collectionKey: z.string().min(1) });
 
+/**
+ * Purges an expired collection and its documents. Rechecks removal under lock in case sync restored
+ * it.
+ */
 const deleteCollection: JobService<z.infer<typeof input>> = async ({
 	context,
 	input,
 }) => {
+	const Collections = new CollectionsRepository(context.db);
+
+	const lockRes = await Collections.lockForUpdate({ key: input.collectionKey });
+	if (lockRes.error) return lockRes;
+
+	const expiredRes = await Collections.selectSingle({
+		select: ["key"],
+		where: [
+			{ key: "key", operator: "=", value: input.collectionKey },
+			{
+				key: "is_deleted",
+				operator: "=",
+				value: context.config.db.getDefault("boolean", "true"),
+			},
+			{
+				key: "is_deleted_at",
+				operator: "<",
+				value: new Date(
+					Date.now() -
+						context.config.retention.removedCollections * 24 * 60 * 60 * 1000,
+				).toISOString(),
+			},
+		],
+	});
+	if (expiredRes.error) return expiredRes;
+	if (!expiredRes.data) return { error: undefined, data: undefined };
+
 	const nullified = await registeredFields.relation.nullifyReferences(
 		context,
 		input,
 	);
 	if (nullified.error) return nullified;
-	const Collections = new CollectionsRepository(context.db);
 	const detached = await detachDocuments(context, {
 		collectionKey: input.collectionKey,
 	});

@@ -100,6 +100,7 @@
 - Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
 - Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header. ([aaa5b57](https://github.com/buildlucid/lucid-cms/commit/aaa5b5743171dd0c92fd830a4bc1d22c9dfa8906))
 - Email `to`, `cc` and `bcc` take an address, `{ email, name }` or a list of them, and each recipient is stored with its own delivery status. Adapters get them as `{ email, name }` lists, and the emails list filters by `recipient` instead of `toAddress`. ([75fe274](https://github.com/buildlucid/lucid-cms/commit/75fe274ffaae47b3fd678956f70db14c71989f32))
+- `secrets` is now required. A server without it refuses to start, instead of using a placeholder secret anyone could know.
 
 ### Bug Fixes:
 
@@ -178,6 +179,11 @@
 - Fixed plugin errors showing their translation key instead of their message, such as in logs. ([a6b4a6b](https://github.com/buildlucid/lucid-cms/commit/a6b4a6b8cd8e391e8baf59441ad120d1ad13814b))
 - Fixed a resent email's status being overwritten when an earlier send finished later. ([b6f0a5e](https://github.com/buildlucid/lucid-cms/commit/b6f0a5e4f2bc3d94e11206730347b9b3865b81ac))
 - Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolour them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either. ([a905bab](https://github.com/buildlucid/lucid-cms/commit/a905babebfb0fc86f75ba3087e38f15668d719bb))
+- Fixed a content API read made during a save caching the content from before it.
+- Fixed Reset Password locking out users who sign in without a password, such as through a login provider.
+- Fixed collections and locales removed from the config having their content deleted without warning once `retention.removedCollections` or `retention.removedLocales` ran out. Every sync now warns with the date it goes.
+- Fixed the media API accepting an image used elsewhere as a video's poster, which took it out of the library and deleted it with the video.
+- Fixed rich text saving links to script URLs, such as `javascript:`.
 
 ## v0.19.0-alpha.0
 

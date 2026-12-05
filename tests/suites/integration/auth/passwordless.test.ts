@@ -25,6 +25,26 @@ describe("without password login", () => {
 		expect(reset.ok).toBe(false);
 	});
 
+	test("won't ask anyone to change their password", async ({ lucid }) => {
+		const admin = await lucid.admin();
+		const user = await lucid.user();
+		//* Simulate a password set before password sign-in was disabled.
+		await lucid.query((db) =>
+			db
+				.updateTable("lucid_users")
+				.set({ password: "set-before-password-login-was-off" })
+				.where("id", "=", user.id)
+				.execute(),
+		);
+
+		const triggered = await admin.request({
+			method: "PATCH",
+			path: `/api/v1/users/${user.id}`,
+			body: { triggerPasswordReset: true },
+		});
+		expect(triggered.status).toBe(400);
+	});
+
 	test("signs a user in when they accept their invitation", async ({
 		lucid,
 	}) => {

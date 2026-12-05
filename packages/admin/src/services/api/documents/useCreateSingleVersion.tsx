@@ -36,12 +36,14 @@ export const createSingleVersionReq = (params: Params) => {
 };
 
 interface UseCreateSingleVersionProps {
+	onMutate?: (_params: Params) => void;
 	onSuccess?: (
 		_data: ResponseBody<{
 			id: number;
 		}>,
+		_params: Params,
 	) => void;
-	onError?: (_errors: ErrorResponse | undefined) => void;
+	onError?: (_errors: ErrorResponse | undefined, _params: Params) => void;
 	getCollectionName: () => string;
 }
 
@@ -66,6 +68,7 @@ const useCreateSingleVersion = (props: UseCreateSingleVersionProps) => {
 			};
 		},
 		invalidates: [queryKeys.documents.all(), queryKeys.requests.all()],
+		onMutate: props?.onMutate,
 		onSuccess: props?.onSuccess,
 		onError: props?.onError,
 	});

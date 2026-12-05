@@ -1,5 +1,5 @@
-import { isAllowedUri } from "@tiptap/extension-link";
 import { escapeHTMLAttribute } from "@tiptap/static-renderer/json/html-string";
+import { isAllowedLinkHref } from "./is-allowed-link-href.js";
 
 const renderAnchor = (props: {
 	href: string;
@@ -23,7 +23,7 @@ export const renderLinkMark = (props: {
 		? props.children.join("")
 		: (props.children ?? "");
 	const href = typeof props.attrs.href === "string" ? props.attrs.href : "";
-	if (!href || !isAllowedUri(href)) return children;
+	if (!href || !isAllowedLinkHref(href)) return children;
 
 	return renderAnchor({
 		href,

@@ -171,6 +171,8 @@ const resetPassword: ServiceFn<
 			data: {
 				password: hashedPassword,
 				secret: encryptSecret,
+				//* A reset also clears a pending password-change requirement.
+				triggered_password_reset: false,
 				updated_at: new Date().toISOString(),
 			},
 			where: [

@@ -74,6 +74,63 @@ describe("password resets", () => {
 		});
 	});
 
+	test("also complete a password change an admin asked for", async ({
+		lucid,
+	}) => {
+		const admin = await lucid.admin();
+		const user = await lucid.user();
+		const triggered = await admin.request({
+			method: "PATCH",
+			path: `/api/v1/users/${user.id}`,
+			body: { triggerPasswordReset: true },
+		});
+		expect(triggered.ok).toBe(true);
+
+		const token = await resetToken(lucid, user.credentials.email);
+		expect((await resetPassword(lucid.session(), token)).status).toBe(204);
+
+		const visitor = lucid.session();
+		const login = await sendLogin(visitor, {
+			username: user.credentials.username,
+			password: NEW_PASSWORD,
+		});
+		expect(login.status).toBe(200);
+		const account = await visitor.request<{
+			data: { triggerPasswordReset: boolean };
+		}>({ path: "/api/v1/account" });
+		expect(account.body.data.triggerPasswordReset).toBe(false);
+	});
+
+	describe("on a CMS of its own", () => {
+		//* Simulate an account created through a login provider without a password.
+		requires("mode:host");
+
+		test("aren't asked of a user without a password", async ({ lucid }) => {
+			const admin = await lucid.admin();
+			const user = await lucid.user();
+			const triggerReset = () =>
+				admin.request({
+					method: "PATCH",
+					path: `/api/v1/users/${user.id}`,
+					body: { triggerPasswordReset: true },
+				});
+			expect((await triggerReset()).ok).toBe(true);
+			await lucid.query((db) =>
+				db
+					.updateTable("lucid_users")
+					.set({ password: null })
+					.where("id", "=", user.id)
+					.execute(),
+			);
+
+			expect((await triggerReset()).status).toBe(400);
+			const account = await user.session.request<{
+				data: { triggerPasswordReset: boolean };
+			}>({ path: "/api/v1/account" });
+			expect(account.body.data.triggerPasswordReset).toBe(false);
+		});
+	});
+
 	test("answer the same for an address with no account, and send it nothing", async ({
 		lucid,
 	}) => {

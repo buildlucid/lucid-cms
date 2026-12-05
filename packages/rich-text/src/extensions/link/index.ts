@@ -1,12 +1,21 @@
 import { mergeAttributes } from "@tiptap/core";
-import Link, { isAllowedUri } from "@tiptap/extension-link";
+import Link from "@tiptap/extension-link";
 import { parseReferenceId } from "../utils.js";
+import { isAllowedLinkHref } from "./is-allowed-link-href.js";
 
 /** Link mark that stores either an external URL or a Lucid document identity. */
 export const LucidLink = Link.extend({
 	addAttributes() {
 		return {
 			...this.parent?.(),
+			//* Validate the URL here for every link parse rule.
+			href: {
+				default: null,
+				parseHTML: (element) => {
+					const href = element.getAttribute("href");
+					return href && isAllowedLinkHref(href, this.options) ? href : null;
+				},
+			},
 			class: {
 				default: this.options.HTMLAttributes.class,
 				// Server DOMs such as linkedom return "" for a missing class, so check it exists first.
@@ -42,7 +51,17 @@ export const LucidLink = Link.extend({
 		};
 	},
 	parseHTML() {
-		return [{ tag: "a[href]" }, { tag: 'a[data-lucid-link-kind="document"]' }];
+		return [
+			{
+				tag: "a[href]",
+				//* Keep plain text when the URL is disallowed.
+				getAttrs: (element) => {
+					const href = element.getAttribute("href");
+					return href && isAllowedLinkHref(href, this.options) ? null : false;
+				},
+			},
+			{ tag: 'a[data-lucid-link-kind="document"]' },
+		];
 	},
 	renderHTML({ HTMLAttributes }) {
 		const attributes = mergeAttributes(
@@ -51,15 +70,7 @@ export const LucidLink = Link.extend({
 		) as Record<string, unknown>;
 		const href = typeof attributes.href === "string" ? attributes.href : "";
 
-		if (
-			!href ||
-			!this.options.isAllowedUri(href, {
-				defaultValidate: (value) =>
-					Boolean(isAllowedUri(value, this.options.protocols)),
-				protocols: this.options.protocols,
-				defaultProtocol: this.options.defaultProtocol,
-			})
-		) {
+		if (!href || !isAllowedLinkHref(href, this.options)) {
 			delete attributes.href;
 		}
 

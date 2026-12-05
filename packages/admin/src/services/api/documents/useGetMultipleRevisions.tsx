@@ -1,19 +1,14 @@
+import { infiniteQueryOptions } from "@tanstack/solid-query";
 import type { DocumentVersion, ResponseBody } from "@types";
-import { type Accessor, createMemo } from "solid-js";
-import { useQuery } from "@/hooks/useQuery/useQuery";
+import type { Accessor } from "solid-js";
+import { useInfiniteQuery } from "@/hooks/useInfiniteQuery/useInfiniteQuery";
 import { queryKeys } from "@/services/query-keys";
 import { getRequestInterfaceLocale } from "@/translations";
 import type { QueryHook } from "@/types/utils";
 import helpers from "@/utils/helpers";
 import request, { type RequestParams } from "@/utils/request";
-import serviceHelpers from "@/utils/service-helpers";
 
 interface QueryParams {
-	queryString?: Accessor<string>;
-	filters?: Record<
-		string,
-		Accessor<string | string[] | undefined> | string | string[]
-	>;
 	location: {
 		collectionKey: Accessor<string | undefined> | string;
 		documentId: Accessor<number | undefined> | number;
@@ -34,49 +29,51 @@ export const getMultipleRevisionsReq = ({
 		...options,
 	});
 
-const useGetMultipleRevisions = (params: QueryHook<QueryParams>) => {
-	const queryParams = createMemo(() => {
-		const paramsValue = serviceHelpers.getQueryParams<QueryParams>(
-			params.queryParams,
+/** Loads revisions newest first. `fetchNextPage` appends a page and refreshes reload all loaded pages. */
+const useGetMultipleRevisions = (params: QueryHook<QueryParams>) =>
+	useInfiniteQuery(() => {
+		const collectionKey = helpers.resolveValue(
+			params.queryParams.location.collectionKey,
 		);
-		return {
-			queryString: paramsValue.queryString,
-			filters: paramsValue.filters,
-			include: paramsValue.include,
-			exclude: paramsValue.exclude,
-			perPage: paramsValue.perPage,
+		const documentId = helpers.resolveValue(
+			params.queryParams.location.documentId,
+		);
+		const query = {
+			sort: { createdAt: "desc" },
+			perPage: helpers.resolveValue(params.queryParams.perPage),
 		};
-	});
 
-	// -----------------------------
-	// Query
-	return useQuery(() => ({
-		queryKey: queryKeys.documents.revisions(
-			helpers.resolveValue(params.queryParams.location.collectionKey),
-			helpers.resolveValue(params.queryParams.location.documentId),
-			queryParams(),
-			getRequestInterfaceLocale(),
-		),
-		queryFn: ({ signal }) =>
-			getMultipleRevisionsReq({
-				collectionKey: helpers.resolveValue(
-					params.queryParams.location.collectionKey,
+		return infiniteQueryOptions({
+			//* Nest the key under the single-page query so invalidation refreshes both.
+			queryKey: [
+				...queryKeys.documents.revisions(
+					collectionKey,
+					documentId,
+					query,
+					getRequestInterfaceLocale(),
 				),
-				documentId: helpers.resolveValue(
-					params.queryParams.location.documentId,
-				),
-				query: queryParams(),
-				signal,
-				displayErrorToast: false,
-			}),
-		enabled:
-			helpers.resolveValue(params.queryParams.location.collectionKey) !==
-				undefined &&
-			helpers.resolveValue(params.queryParams.location.documentId) !==
-				undefined,
-		...(params.enabled ? { enabled: params.enabled() } : {}),
-		refetchOnWindowFocus: params.refetchOnWindowFocus,
-	}));
-};
+				"pages",
+			] as const,
+			queryFn: ({ pageParam, signal }) =>
+				getMultipleRevisionsReq({
+					collectionKey,
+					documentId,
+					query: { ...query, page: pageParam },
+					signal,
+					displayErrorToast: false,
+				}),
+			initialPageParam: 1,
+			getNextPageParam: (page) =>
+				page.pagination &&
+				page.pagination.currentPage < page.pagination.lastPage
+					? page.pagination.currentPage + 1
+					: undefined,
+			enabled:
+				collectionKey !== undefined &&
+				documentId !== undefined &&
+				(params.enabled?.() ?? true),
+			refetchOnWindowFocus: params.refetchOnWindowFocus,
+		});
+	});
 
 export default useGetMultipleRevisions;

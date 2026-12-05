@@ -8,14 +8,14 @@ import type { ConfigTransform } from "../runtime/types.js";
 import ConfigSchema from "./config-schema.js";
 import mergeConfig from "./merge-config.js";
 import createProviderRegistry from "./utils/create-provider-registry.js";
-import normalizeConfigSecrets from "./utils/normalize-config-secrets.js";
+
+const BUILD_ROOT_SECRET = "0".repeat(64);
 
 /** Resolves defaults, then applies plugin transformations and the final project callback. */
 const resolveConfig = async (
 	config: LucidConfig,
 	options: {
 		resolvedDb: DatabaseAdapter;
-		skipValidation?: boolean;
 		mode?: "runtime" | "build";
 		configure?: ConfigTransform;
 	},
@@ -24,12 +24,13 @@ const resolveConfig = async (
 	const resolvedDb = options.resolvedDb;
 
 	const resolve = () => {
-		const merged = normalizeConfigSecrets(
-			mergeConfig(config, defaults),
-			options.skipValidation ? "build" : options.mode,
-		);
+		const merged = mergeConfig(config, defaults);
 		return ConfigSchema.parse({
 			...merged,
+			//* Builds can read config without runtime secrets.
+			secrets:
+				merged.secrets ??
+				(options.mode === "build" ? BUILD_ROOT_SECRET : undefined),
 			db: resolvedDb,
 			collections: merged.collections?.map((collection) => collection.clone()),
 		});
@@ -90,9 +91,7 @@ const resolveConfig = async (
 			options.configure,
 		);
 	}
-	configRes = ConfigSchema.parse(
-		normalizeConfigSecrets(configRes, options.mode),
-	);
+	configRes = ConfigSchema.parse(configRes);
 
 	return configRes;
 };

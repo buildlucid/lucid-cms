@@ -13,10 +13,6 @@ import { isInaccessibleError } from "@/utils/error-handling";
 import helpers from "@/utils/helpers";
 import { getLatestAccess } from "@/utils/requests";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
-import useQueryState, {
-	pagination,
-	sort,
-} from "../useQueryState/useQueryState";
 import type { RetentionInfo, TimelineGroup, TimelineItem } from "./types";
 import { buildTimeline } from "./utils/build-timeline";
 import { getDateGroupKey } from "./utils/date-group";
@@ -26,16 +22,6 @@ const PER_PAGE = 20;
 export function useDocumentHistoryState() {
 	const params = useParams();
 	const navigate = useNavigate();
-	const searchParams = useQueryState({
-		mode: "memory",
-		schema: {
-			sorts: {
-				createdAt: sort({ defaultValue: "desc" }),
-			},
-			pagination: pagination({ defaultPerPage: PER_PAGE }),
-		},
-		singleSort: true,
-	});
 
 	const [revisionName, setRevisionName] = createSignal("");
 	const [selectedItem, setSelectedItem] = createSignal<TimelineItem | null>(
@@ -54,9 +40,7 @@ export function useDocumentHistoryState() {
 		if (id === undefined) return undefined;
 		return formatRelationFilterValue({ collectionKey: collectionKey(), id });
 	});
-	const canFetchRevisions = createMemo(() => {
-		return documentId() !== undefined && searchParams.ready();
-	});
+	const canFetchRevisions = createMemo(() => documentId() !== undefined);
 	const selectedVersion = createMemo(() => {
 		const item = selectedItem();
 		if (!item) return undefined;
@@ -83,11 +67,11 @@ export function useDocumentHistoryState() {
 	});
 	const revisionsQuery = api.documents.useGetMultipleRevisions({
 		queryParams: {
-			queryString: searchParams.queryString,
 			location: {
 				collectionKey: collectionKey,
 				documentId: documentId,
 			},
+			perPage: PER_PAGE,
 		},
 		enabled: () => canFetchRevisions(),
 		refetchOnWindowFocus: false,
@@ -141,19 +125,19 @@ export function useDocumentHistoryState() {
 	// ------------------------------------------
 	// Memos
 	const collection = createMemo(() => collectionQuery.data?.data);
-	//* Accumulate revisions until the first page reloads.
-	const accumulatedRevisions = createMemo<DocumentVersion[]>(
-		(previous = []) => {
-			const data = revisionsQuery.data?.data;
-			if (!data) return previous;
-			if (searchParams.pagination().page === 1) return data;
-			const existingIds = new Set(previous.map((revision) => revision.id));
-			return [
-				...previous,
-				...data.filter((revision) => !existingIds.has(revision.id)),
-			];
-		},
-	);
+	const revisions = createMemo(() => {
+		const seen = new Set<number>();
+		const loaded: DocumentVersion[] = [];
+		for (const page of revisionsQuery.data?.pages ?? []) {
+			for (const revision of page.data) {
+				//* A new revision can shift an already loaded item onto the next page.
+				if (seen.has(revision.id)) continue;
+				seen.add(revision.id);
+				loaded.push(revision);
+			}
+		}
+		return loaded;
+	});
 	const latestAccess = createMemo(() => getLatestAccess(collection()));
 	const isLoading = createMemo(() => {
 		return (
@@ -162,28 +146,15 @@ export function useDocumentHistoryState() {
 			documentQuery.isLoading
 		);
 	});
+	//* Keep the page visible after a failed refresh.
 	const isSuccess = createMemo(() => {
 		return (
-			collectionQuery.isSuccess &&
-			revisionsQuery.isSuccess &&
-			documentQuery.isSuccess
+			collectionQuery.data !== undefined &&
+			revisionsQuery.data !== undefined &&
+			documentQuery.data !== undefined
 		);
 	});
-	const isError = createMemo(
-		() =>
-			collectionQuery.isError ||
-			revisionsQuery.isError ||
-			documentQuery.isError,
-	);
-	const isEmpty = createMemo(
-		() => isSuccess() && accumulatedRevisions().length === 0,
-	);
-	const meta = createMemo(() => revisionsQuery.data?.pagination);
-	const hasMore = createMemo(() => {
-		const m = meta();
-		if (!m) return false;
-		return m.currentPage < m.lastPage;
-	});
+	const isEmpty = createMemo(() => isSuccess() && revisions().length === 0);
 	const collectionName = createMemo(
 		() =>
 			helpers.getLocaleValue({
@@ -197,10 +168,9 @@ export function useDocumentHistoryState() {
 			}) || T()("common.collection"),
 	);
 	const groupedRevisions = createMemo(() => {
-		const revisions = accumulatedRevisions();
 		const groups: Map<string, DocumentVersion[]> = new Map();
 
-		for (const revision of revisions) {
+		for (const revision of revisions()) {
 			const dateKey = getDateGroupKey(revision.createdAt);
 			const existing = groups.get(dateKey) || [];
 			groups.set(dateKey, [...existing, revision]);
@@ -218,11 +188,18 @@ export function useDocumentHistoryState() {
 	const documentAccessError = createMemo(
 		() => documentQuery.isError && isInaccessibleError(documentQuery.error),
 	);
+	/** Access errors redirect. Other initial load failures show a retry. */
+	const isLoadingError = createMemo(
+		() =>
+			(collectionQuery.isLoadingError ||
+				revisionsQuery.isLoadingError ||
+				documentQuery.isLoadingError) &&
+			!collectionAccessError() &&
+			!documentAccessError(),
+	);
 
 	const timelineData = createMemo((): TimelineGroup[] => {
-		const documentData = document();
-		const revisions = accumulatedRevisions();
-		return buildTimeline({ documentData, revisions });
+		return buildTimeline({ documentData: document(), revisions: revisions() });
 	});
 	const selectedCreatedByUser = createMemo(() => {
 		return findDocumentUserRef(
@@ -353,6 +330,11 @@ export function useDocumentHistoryState() {
 		},
 	});
 
+	const retryLoad = () => {
+		for (const query of [collectionQuery, revisionsQuery, documentQuery]) {
+			if (query.isError) void query.refetch();
+		}
+	};
 	const isItemSelected = (item: TimelineItem): boolean => {
 		const selected = selectedItem();
 		if (!selected) return false;
@@ -376,15 +358,10 @@ export function useDocumentHistoryState() {
 	// ------------------------------------------
 	// Handlers
 	const loadMore = () => {
-		if (hasMore() && !isLoading()) {
-			const currentPage = searchParams.pagination().page;
-			searchParams.setParams({
-				pagination: {
-					page: currentPage + 1,
-					perPage: PER_PAGE,
-				},
-			});
+		if (!revisionsQuery.hasNextPage || revisionsQuery.isFetchingNextPage) {
+			return;
 		}
+		void revisionsQuery.fetchNextPage();
 	};
 	const handleSelectItem = (item: TimelineItem) => {
 		setSelectedItem(item);
@@ -441,18 +418,22 @@ export function useDocumentHistoryState() {
 		selectedVersionDocument: () => selectedVersionDocumentQuery.data?.data,
 		collectionKey,
 		documentId,
-		searchParams,
 		isLoading,
 		isSuccess,
-		isError,
+		isLoadingError,
+		isRetrying: () =>
+			collectionQuery.isFetching ||
+			revisionsQuery.isFetching ||
+			documentQuery.isFetching,
+		retryLoad,
 		isEmpty,
 		collectionName,
 		collectionSingularName,
-		accumulatedRevisions,
+		revisions,
 		groupedRevisions,
-		hasMore,
+		hasMore: () => revisionsQuery.hasNextPage,
+		isLoadingMore: () => revisionsQuery.isFetchingNextPage,
 		loadMore,
-		meta,
 		revisionName,
 		selectedItem,
 		selectedCreatedByUser,

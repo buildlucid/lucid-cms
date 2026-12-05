@@ -9,7 +9,14 @@ import type {
 	FieldError,
 	InternalCollectionDocument,
 } from "@types";
-import { type Accessor, createEffect, createSignal, flush } from "solid-js";
+import {
+	type Accessor,
+	createEffect,
+	createMemo,
+	createSignal,
+	flush,
+	onCleanup,
+} from "solid-js";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
@@ -38,8 +45,22 @@ export function useDocumentMutations(props: {
 	let latestAutoSaveSnapshot: ReturnType<
 		typeof brickStore.get.createSnapshotFromPayload
 	> | null = null;
+	//* Snapshot the submitted edits so later edits stay unsaved.
+	let pendingVersionSave: {
+		counter: number;
+		snapshot: ReturnType<typeof brickStore.get.createSnapshotFromPayload>;
+		versionId: number | null | undefined;
+	} | null = null;
+	//* Track the replaced version until the new one loads.
+	const [replacedVersion, setReplacedVersion] = createSignal<{
+		collectionKey: string;
+		documentId: number;
+		versionId: number;
+	} | null>(null);
 	const [autoSaveMetadata, setAutoSaveMetadata] =
 		createSignal<DocumentVersionUpdateResponse | null>(null);
+	//* Late saves must leave the next document's brick store alone.
+	let editorOpen = true;
 
 	// ----------------------------------------
 	// Queries & Mutations
@@ -106,15 +127,45 @@ export function useDocumentMutations(props: {
 	});
 
 	const createSingleVersionMutation = api.documents.useCreateSingleVersion({
-		onSuccess: () => {
+		onMutate: (params) => {
+			pendingVersionSave = {
+				counter: brickStore.get.autoSaveCounter,
+				snapshot: brickStore.get.createSnapshotFromPayload(params.body),
+				versionId: props.document?.()?.versionId,
+			};
+		},
+		onSuccess: (_data, params) => {
+			const request = pendingVersionSave;
+			pendingVersionSave = null;
+			if (!isCurrentSave(params)) return;
+
 			clearSaveErrors();
+			//* Take the content ID from the refreshed version because the save response omits it.
+			const shown = props.document?.();
+			const replaced = request?.versionId;
+			const loaded =
+				props.version() === "latest" &&
+				shown !== undefined &&
+				shown.versionId !== replaced;
 			brickStore.set((state) => {
-				//* the response has no content ID, so the next load sets the base
-				state.baseContentId = null;
+				state.baseContentId = loaded ? shown.contentId : null;
 			});
+			if (!loaded && replaced) {
+				setReplacedVersion({
+					collectionKey: params.collectionKey,
+					documentId: params.documentId,
+					versionId: replaced,
+				});
+			}
+			if (request && brickStore.get.autoSaveCounter !== request.counter) {
+				brickStore.get.captureInitialSnapshot(request.snapshot);
+				return;
+			}
 			brickStore.get.captureInitialSnapshot();
 		},
-		onError: (errors) => {
+		onError: (errors, params) => {
+			pendingVersionSave = null;
+			if (!isCurrentSave(params)) return;
 			if (errors?.code === "document_held") {
 				props.onHeld?.();
 				return;
@@ -143,8 +194,7 @@ export function useDocumentMutations(props: {
 			latestAutoSaveSnapshot = null;
 
 			if (
-				params.collectionKey !== props.collectionKey() ||
-				params.documentId !== props.documentId() ||
+				!isCurrentSave(params) ||
 				params.versionId !== props.document?.()?.versionId
 			) {
 				return;
@@ -173,9 +223,10 @@ export function useDocumentMutations(props: {
 			// session. The dirty snapshot, not a counter reset, represents saved.
 			brickStore.get.captureInitialSnapshot();
 		},
-		onError: (errors) => {
+		onError: (errors, params) => {
 			latestAutoSaveRequestCounter = null;
 			latestAutoSaveSnapshot = null;
+			if (!isCurrentSave(params)) return;
 			if (errors?.code === "document_held") {
 				props.onHeld?.();
 				return;
@@ -192,24 +243,12 @@ export function useDocumentMutations(props: {
 
 	const checkSingleVersionMutation = api.documents.useCheckSingleVersion({
 		onSuccess: (data, params) => {
-			if (
-				params.requestCounter !== undefined &&
-				brickStore.get.autoSaveCounter !== params.requestCounter
-			) {
-				return;
-			}
-
+			if (!isCurrentDraftCheck(params)) return;
 			clearSaveErrors();
 			brickStore.get.mergeDraftCheckResponse(data.data);
 		},
 		onError: (errors, params) => {
-			if (
-				params.requestCounter !== undefined &&
-				brickStore.get.autoSaveCounter !== params.requestCounter
-			) {
-				return;
-			}
-
+			if (!isCurrentDraftCheck(params)) return;
 			showSaveErrors(errors);
 		},
 	});
@@ -245,7 +284,40 @@ export function useDocumentMutations(props: {
 	});
 
 	// ----------------------------------------
+	// Memos
+	/** The save returned, but its new version has yet to load. */
+	const isLoadingSavedVersion = createMemo(() => {
+		const replaced = replacedVersion();
+		return (
+			replaced !== null &&
+			replaced.collectionKey === props.collectionKey() &&
+			replaced.documentId === props.documentId() &&
+			props.version() === "latest" &&
+			replaced.versionId === props.document?.()?.versionId
+		);
+	});
+
+	// ----------------------------------------
 	// Functions
+	/** Checks that the save still belongs to the open document. */
+	const isCurrentSave = (params: {
+		collectionKey: string;
+		documentId: number;
+	}) =>
+		editorOpen &&
+		params.collectionKey === props.collectionKey() &&
+		params.documentId === props.documentId();
+	/** Checks that a draft response matches the current version and edits. */
+	const isCurrentDraftCheck = (params: {
+		collectionKey: string;
+		documentId: number;
+		versionId: number;
+		requestCounter?: number;
+	}) =>
+		isCurrentSave(params) &&
+		params.versionId === props.document?.()?.versionId &&
+		(params.requestCounter === undefined ||
+			params.requestCounter === brickStore.get.autoSaveCounter);
 	const clearSaveErrors = () => {
 		brickStore.set((state) => {
 			state.fieldsErrors = [];
@@ -409,6 +481,9 @@ export function useDocumentMutations(props: {
 			setAutoSaveMetadata(null);
 		},
 	);
+	onCleanup(() => {
+		editorOpen = false;
+	});
 
 	// ----------------------------------------
 	// Return
@@ -428,6 +503,7 @@ export function useDocumentMutations(props: {
 		autoSaveDocument,
 		autoSaveMetadata,
 		clearAutoSaveMetadata: () => setAutoSaveMetadata(null),
+		isLoadingSavedVersion,
 		restoreRevision,
 		restoreRevisionAction,
 		updateWorkflowAction,

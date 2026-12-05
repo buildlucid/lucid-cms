@@ -610,6 +610,21 @@ describe("generateJSON", () => {
 		expect(marks("color: red; font-weight: 400")).toBeUndefined();
 	});
 
+	test("keeps the text of links whose URL isn't allowed, but not the URL", () => {
+		const parsed = (html: string) =>
+			generateJSON(`<p>${html}</p>`).content?.[0]?.content?.[0];
+
+		expect(parsed('<a href="javascript:alert(1)">Link</a>')).toEqual({
+			type: "text",
+			text: "Link",
+		});
+		expect(
+			parsed(
+				'<a data-lucid-link-kind="document" href="javascript:alert(1)">Link</a>',
+			)?.marks?.[0]?.attrs?.href,
+		).toBeNull();
+	});
+
 	test("leaves the class empty on links without one", () => {
 		const [link] =
 			generateJSON('<p><a href="https://example.com">Link</a></p>').content?.[0]

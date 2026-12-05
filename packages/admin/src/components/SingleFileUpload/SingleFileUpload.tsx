@@ -33,7 +33,6 @@ import FocalPointEditorModal, {
 	type FocalPoint,
 } from "@/components/FocalPointEditorModal/FocalPointEditorModal";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
-import HdrSwitch from "@/components/HdrSwitch/HdrSwitch";
 import MediaStatusPreview from "@/components/MediaStatusPreview/MediaStatusPreview";
 import ProgressBar from "@/components/ProgressBar/ProgressBar";
 import Tooltip from "@/components/Tooltip/Tooltip";
@@ -507,6 +506,15 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 				sortOrder: 0,
 			},
 			{
+				label: T()("media.hdr.show"),
+				type: "checkbox" as const,
+				icon: "hdr" as const,
+				checked: showHdr(),
+				show: hdrUrl() !== undefined,
+				onClick: () => setShowHdr((value) => !value),
+				sortOrder: 20,
+			},
+			{
 				label: T()("media.focal.point.label"),
 				type: "button" as const,
 				icon: "bullseye" as const,
@@ -619,9 +627,6 @@ const FilePreviewScreen: Component<FilePreviewScreenProps> = (props) => {
 									)}
 								/>
 							</div>
-							<Show when={hdrUrl()}>
-								<HdrSwitch showHdr={showHdr()} onChange={setShowHdr} />
-							</Show>
 						</Match>
 						<Match when={props.data.type === "video"}>
 							<div

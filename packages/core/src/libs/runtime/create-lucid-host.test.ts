@@ -78,6 +78,7 @@ const createFixture = () => {
 			db: adapter,
 			config: () => ({
 				url: "http://localhost:6543",
+				secrets: testingConstants.key,
 				tables: [pluginMetadataTable],
 				collections: [],
 				plugins: [

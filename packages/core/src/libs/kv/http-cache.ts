@@ -27,22 +27,17 @@ export const getHttpCacheNamespaceTokens = async (
 	return Object.fromEntries(tagTokenPairs);
 };
 
-/**
- * Invalidates a cache tag by rotating its namespace token.
- */
-export const invalidateHttpCacheTag = async (
-	context: ServiceContext,
-	tag: string,
-) => {
-	await invalidateNamespace(context, toHttpNamespace(tag));
-};
+/** Rotate the cache tag after commit so pre-commit reads use the old namespace. */
+export const invalidateHttpCacheTag = (context: ServiceContext, tag: string) =>
+	context.db.afterCommit(() =>
+		invalidateNamespace(context, toHttpNamespace(tag)),
+	);
 
-/**
- * Invalidates multiple cache tags by rotating namespace tokens.
- */
-export const invalidateHttpCacheTags = async (
+/** Rotate multiple cache tags after commit. */
+export const invalidateHttpCacheTags = (
 	context: ServiceContext,
 	tags: string[],
-) => {
-	await invalidateNamespaces(context, tags.map(toHttpNamespace));
-};
+) =>
+	context.db.afterCommit(() =>
+		invalidateNamespaces(context, tags.map(toHttpNamespace)),
+	);

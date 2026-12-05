@@ -55,6 +55,7 @@ import {
 	seedSchema,
 	tableSchema,
 } from "./definition-schemas.js";
+import deriveSecrets from "./derive-secrets.js";
 
 const HttpExtensionRegisterSchema = z.custom<HttpExtensionRegister>(
 	(data) => typeof data === "function",
@@ -319,6 +320,13 @@ const ContentSecurityPolicySchema = z
 
 const OverridableHeaderSchema = z.union([z.boolean(), z.string()]);
 
+const SecretSchema = z
+	.string()
+	.length(
+		64,
+		"Must be 64 characters long, such as one `openssl rand -hex 32` generates.",
+	);
+
 const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	db: z.custom<DatabaseAdapter>(
 		(value) =>
@@ -380,12 +388,25 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 		routes: z.array(LucidRouteDefinitionSchema),
 		extensions: z.array(HttpExtensionSchema),
 	}),
-	secrets: z.strictObject({
-		encryption: z.string().length(64),
-		cookie: z.string().length(64),
-		accessToken: z.string().length(64),
-		refreshToken: z.string().length(64),
-	}),
+	secrets: z
+		.union(
+			[
+				SecretSchema,
+				z.strictObject({
+					encryption: SecretSchema,
+					cookie: SecretSchema,
+					accessToken: SecretSchema,
+					refreshToken: SecretSchema,
+				}),
+			],
+			{
+				error:
+					"Set `secrets` to a 64-character root secret read from your environment, which `openssl rand -hex 32` can generate.",
+			},
+		)
+		.transform((secrets) =>
+			typeof secrets === "string" ? deriveSecrets(secrets) : secrets,
+		),
 	telemetry: z.boolean(),
 	announcements: z.boolean(),
 	updateChecks: z.boolean(),

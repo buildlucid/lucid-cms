@@ -345,7 +345,12 @@ export const PageBuilderModals: Component<{
 				open={props.hooks.uiState.getDocumentRequestOpen()}
 				setOpen={(open) => {
 					props.hooks.uiState.setDocumentRequestOpen(open);
-					if (!open) props.hooks.mutations.requestDocumentMutation.reset();
+					if (
+						!open &&
+						!props.hooks.mutations.requestDocumentMutation.action.isPending
+					) {
+						props.hooks.mutations.requestDocumentMutation.reset();
+					}
 				}}
 				collectionName={props.hooks.state.collectionSingularName()}
 				loading={props.hooks.mutations.requestDocumentMutation.action.isPending}
@@ -359,7 +364,12 @@ export const PageBuilderModals: Component<{
 							open={props.hooks.uiState.getProposeOpen()}
 							setOpen={(open) => {
 								props.hooks.uiState.setProposeOpen(open);
-								if (!open) props.hooks.mutations.proposeMutation.reset();
+								if (
+									!open &&
+									!props.hooks.mutations.proposeMutation.action.isPending
+								) {
+									props.hooks.mutations.proposeMutation.reset();
+								}
 							}}
 							document={{
 								collectionKey: props.hooks.state.collectionKey(),

@@ -1,13 +1,12 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import { isAllowedLinkHref, type RichTextJSON } from "@lucidcms/richtext";
 
-/** Removes derived and obsolete render values without changing reference IDs. */
+/** Removes derived render data and disallowed URLs while preserving reference IDs. */
 const normalizeRichTextValue = (node: RichTextJSON): RichTextJSON => {
 	const attrs = { ...node.attrs };
 
 	if (node.type === "lucidDocument") delete attrs.document;
 	if (node.type === "lucidMedia") delete attrs.media;
 	if (node.type === "lucidVariable") delete attrs.value;
-	if (node.type === "lucidDocument") delete attrs.document;
 	if (node.type === "lucidEmbeddedBrick") delete attrs.brick;
 
 	return {
@@ -19,7 +18,14 @@ const normalizeRichTextValue = (node: RichTextJSON): RichTextJSON => {
 		...(node.marks
 			? {
 					marks: node.marks.map((mark) => {
-						if (mark.type !== "link" || mark.attrs?.kind !== "document") {
+						if (mark.type !== "link") return mark;
+
+						const href = mark.attrs?.href;
+						//* Resolve document URLs on read. Store validated URLs for external links.
+						if (
+							mark.attrs?.kind !== "document" &&
+							(typeof href !== "string" || isAllowedLinkHref(href))
+						) {
 							return mark;
 						}
 

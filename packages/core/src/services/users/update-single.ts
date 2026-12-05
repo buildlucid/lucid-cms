@@ -56,6 +56,23 @@ const updateSingle: ServiceFn<
 		};
 	}
 
+	//* A forced change requires password sign-in and an existing or newly assigned password.
+	if (
+		data.triggerPasswordReset === true &&
+		context.config.auth.password.enabled === false
+	) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy(
+					"server:core.auth.password.authentication.disabled.message",
+				),
+			},
+			data: undefined,
+		};
+	}
+
 	const userRes = await Users.selectSinglePreset({
 		where: [
 			{
@@ -177,6 +194,21 @@ const updateSingle: ServiceFn<
 						message: copy("server:core.users.username.duplicate"),
 					},
 				},
+			},
+			data: undefined,
+		};
+	}
+
+	if (
+		data.triggerPasswordReset === true &&
+		!userRes.data.password &&
+		!data.password
+	) {
+		return {
+			error: {
+				type: "basic",
+				status: 400,
+				message: copy("server:core.users.password.reset.no.password"),
 			},
 			data: undefined,
 		};

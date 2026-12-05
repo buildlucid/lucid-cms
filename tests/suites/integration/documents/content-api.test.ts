@@ -197,6 +197,53 @@ describe("cached content API responses", () => {
 
 			expect((await readStaging()).body.data.fields.title).toBe("Second");
 		});
+
+		test("caches each set of repeated filter values on its own", async ({
+			lucid,
+		}) => {
+			const admin = await lucid.admin();
+			const read = await createContentReader(admin, lucid.session);
+			const marker = randomUUID();
+			const [apple, endive] = await Promise.all(
+				["Apple", "Endive"].map(async (title) => {
+					const id = await createDocument(
+						admin,
+						STORY_KEY,
+						titled(title, marker),
+					);
+					await publishDocument(admin, STORY_KEY, id, "staging");
+					return id;
+				}),
+			);
+			const listed = async (titles: string[]) => {
+				const response = await read<{ data: ContentDocument[] }>(
+					`documents/${STORY_KEY}`,
+					{
+						version: "staging",
+						"filter[fields.text]": marker,
+						"filter[fields.title:in]": titles,
+					},
+				);
+				return {
+					cache: response.headers.get("x-cache"),
+					ids: response.body.data.map((document) => document.id).toSorted(),
+				};
+			};
+			const both = [apple, endive].toSorted();
+
+			expect(await listed(["Apple", "Endive"])).toEqual({
+				cache: "MISS",
+				ids: both,
+			});
+			expect(await listed(["Apple", "Endive"])).toEqual({
+				cache: "HIT",
+				ids: both,
+			});
+			expect(await listed(["Endive"])).toEqual({
+				cache: "MISS",
+				ids: [endive],
+			});
+		});
 	});
 
 	test("drops a document from cached reads when it is unpublished or binned", async ({

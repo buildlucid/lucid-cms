@@ -78,7 +78,14 @@ const getAuthenticatedUser: ServiceFn<
 	return {
 		error: undefined,
 		data: usersFormatter.formatSingle({
-			user: userRes.data,
+			user: {
+				...userRes.data,
+				//* Require a password change only when password sign-in is enabled and the user has a password.
+				triggered_password_reset:
+					context.config.auth.password.enabled &&
+					Boolean(userRes.data.password) &&
+					userRes.data.triggered_password_reset,
+			},
 			authUser: data.authUser,
 			mediaOptions: {
 				host: getBaseUrl(context),

@@ -157,6 +157,21 @@ test("work queued after commit waits for the commit, and is dropped on rollback"
 	expect(ran).toEqual(["committed", "no transaction"]);
 });
 
+test("work queued by work running after the commit runs too", async () => {
+	const ran: string[] = [];
+
+	await withTransaction(context, async (transaction) => {
+		await transaction.db.afterCommit(async () => {
+			await transaction.db.afterCommit(async () => {
+				ran.push("queued after commit");
+			});
+		});
+		return { error: undefined, data: undefined };
+	});
+
+	expect(ran).toEqual(["queued after commit"]);
+});
+
 test("work queued for a rollback runs only when the transaction rolls back", async () => {
 	const ran: string[] = [];
 

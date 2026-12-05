@@ -17,6 +17,7 @@ import {
 	TbOutlineFileImport,
 	TbOutlineFingerprintOff,
 	TbOutlineFolderPlus,
+	TbOutlineHdr,
 	TbOutlineHistory,
 	TbOutlineInfoCircle,
 	TbOutlineKey,
@@ -67,6 +68,7 @@ export type ActionIconName =
 	| "eye"
 	| "fingerprint-off"
 	| "folder-plus"
+	| "hdr"
 	| "image"
 	| "images"
 	| "import"
@@ -145,6 +147,8 @@ const ActionIcon: Component<ActionIconProps> = (props) => {
 				);
 			case "folder-plus":
 				return <TbOutlineFolderPlus class={iconClasses()} size={iconSize()} />;
+			case "hdr":
+				return <TbOutlineHdr class={iconClasses()} size={iconSize()} />;
 			case "image":
 				return <TbOutlinePhoto class={iconClasses()} size={iconSize()} />;
 			case "images":

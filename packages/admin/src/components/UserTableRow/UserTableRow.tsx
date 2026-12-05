@@ -167,7 +167,9 @@ const UserTableRow: Component<UserRowProps> = (props) => {
 								props.rowTarget.setTrigger("passwordReset", true);
 							},
 							permission: canUpdateNotSelf(),
-							show: props.passwordAuthEnabled === true,
+							show:
+								props.passwordAuthEnabled === true &&
+								props.user.hasPassword === true,
 							variant: "danger",
 						},
 						{

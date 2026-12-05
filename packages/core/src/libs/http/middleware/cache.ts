@@ -70,8 +70,8 @@ const generateCacheKey = (
 	};
 
 	if (mode === "include-query") {
-		const url = new URL(c.req.url);
-		cacheObject.query = Object.fromEntries(url.searchParams.entries());
+		//* Use the raw query string to preserve repeated filter values.
+		cacheObject.query = new URL(c.req.url).search;
 	}
 
 	if (includeHeaders.length > 0) {

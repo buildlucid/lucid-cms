@@ -169,6 +169,7 @@ test("parsed env output reaches every consumer while runtime bindings survive", 
 			});
 			return {
 				url: "http://localhost:6543",
+				secrets: "a".repeat(64),
 				collections: [],
 				plugins: [],
 			};

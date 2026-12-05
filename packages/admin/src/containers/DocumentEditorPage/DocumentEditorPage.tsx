@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "@solidjs/router";
 import type { RequestDetails, RequestDocument } from "@types";
 import classnames from "classnames";
+import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import {
 	type Accessor,
 	type Component,
@@ -26,6 +27,7 @@ import ReadOnlyDocument from "@/components/DocumentComparison/ReadOnlyDocument";
 import { DocumentPreview } from "@/components/DocumentPreview/DocumentPreview";
 import { findPreviewReplacement } from "@/components/DocumentPreview/utils/find-preview-replacement";
 import { DocumentSidebar } from "@/components/DocumentSidebar/DocumentSidebar";
+import ErrorState from "@/components/ErrorState/ErrorState";
 import { FixedBricks } from "@/components/FixedBricks/FixedBricks";
 import {
 	type BuilderView,
@@ -179,6 +181,7 @@ const DocumentEditorPage: Component<{
 		createSingleVersionMutation: mutations.createSingleVersionMutation,
 		updateSingleVersionMutation: mutations.updateSingleVersionMutation,
 		publishMutation: mutations.publishMutation,
+		isLoadingSavedVersion: mutations.isLoadingSavedVersion,
 		//* only create and update requests change content, so a publish request's copy of latest is read only
 		proposalEditable: () => {
 			const request = props.request?.();
@@ -256,6 +259,7 @@ const DocumentEditorPage: Component<{
 		hasDraftSyncPermission: () =>
 			uiState.hasSavePermission() && !uiState.isBuilderLocked(),
 		autoSaveActive: uiState.isAutoSaveActive,
+		isSaving: uiState.isSaving,
 	});
 	//* request snapshots can't change, so only latest and proposals open side by side
 	const comparisonAvailable = () =>
@@ -430,6 +434,13 @@ const DocumentEditorPage: Component<{
 			uiState.isLoading() ||
 			getStateLoading() ||
 			docState.collectionsQuery.isLoading,
+	);
+	/** Access errors redirect. Other initial load failures show a retry. */
+	const loadFailed = createMemo(
+		() =>
+			uiState.isLoadingError() &&
+			!docState.collectionAccessError() &&
+			!docState.documentAccessError(),
 	);
 	/** A publish request's copy of latest, which can't be edited but can be refreshed from latest. */
 	const isPublishCopy = createMemo(() => {
@@ -750,6 +761,11 @@ const DocumentEditorPage: Component<{
 				: "/admin",
 		);
 	};
+	const retryLoad = () => {
+		for (const query of [docState.collectionQuery, docState.documentQuery]) {
+			if (query.isError) void query.refetch();
+		}
+	};
 	/** Drops unsaved edits for the saved content that changed under them. */
 	const reloadChangedContent = async () => {
 		autoSave.debouncedAutoSave.clear();
@@ -787,6 +803,25 @@ const DocumentEditorPage: Component<{
 	// Render
 	return (
 		<Switch>
+			<Match when={loadFailed()}>
+				<ErrorState
+					class="min-h-screen"
+					icon={<TbOutlineAlertTriangle />}
+					actions={
+						<Button
+							variant="primary"
+							size="sm"
+							loading={
+								docState.collectionQuery.isFetching ||
+								docState.documentQuery.isFetching
+							}
+							onClick={retryLoad}
+						>
+							{T()("common.try.again")}
+						</Button>
+					}
+				/>
+			</Match>
 			<Match when={loading()}>
 				<DocumentEditorSkeleton
 					layout={skeletonLayout()}
@@ -934,6 +969,27 @@ const DocumentEditorPage: Component<{
 									<Show when={lockedForCreator()}>
 										<DocumentNotice>
 											{T()("requests.locked.creator")}
+										</DocumentNotice>
+									</Show>
+									<Show
+										when={
+											mutations.isLoadingSavedVersion() &&
+											docState.documentQuery.isError
+										}
+									>
+										<DocumentNotice
+											actions={
+												<Button
+													size="xs"
+													variant="outline"
+													loading={docState.documentQuery.isFetching}
+													onClick={() => void docState.documentQuery.refetch()}
+												>
+													{T()("common.retry")}
+												</Button>
+											}
+										>
+											{T()("documents.saved.load.failed")}
 										</DocumentNotice>
 									</Show>
 									<Show when={brickStore.get.contentChanged}>

@@ -26,6 +26,8 @@ export function useDocumentAutoSave(props: {
 	collection: Accessor<Pick<Collection, "key"> | undefined>;
 	hasDraftSyncPermission: Accessor<boolean | undefined>;
 	autoSaveActive: Accessor<boolean | undefined>;
+	/** Pause drafts until the manual save and its version reload finish. */
+	isSaving: Accessor<boolean | undefined>;
 }) {
 	const brickStore = useBrickStore();
 	let debounceProgressRaf: number | undefined;
@@ -123,7 +125,11 @@ export function useDocumentAutoSave(props: {
 			requestCounter,
 		});
 		if (!draftCheckIsCurrent) return;
-		if (brickStore.get.autoSavePaused || brickStore.get.contentChanged) {
+		if (
+			brickStore.get.autoSavePaused ||
+			brickStore.get.contentChanged ||
+			props.isSaving() === true
+		) {
 			lastAttemptedDraftCounter = 0;
 			return;
 		}
@@ -158,7 +164,8 @@ export function useDocumentAutoSave(props: {
 		() => ({
 			pending:
 				props.updateSingleVersionMutation.action.isPending ||
-				props.checkSingleVersionMutation.action.isPending,
+				props.checkSingleVersionMutation.action.isPending ||
+				props.isSaving() === true,
 			dragging: brickStore.get.relationFieldDragCount > 0,
 			//* changed content waits for the reader to reload or keep their edits
 			paused: brickStore.get.autoSavePaused || brickStore.get.contentChanged,

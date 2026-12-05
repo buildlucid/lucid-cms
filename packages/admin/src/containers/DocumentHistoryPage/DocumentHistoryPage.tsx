@@ -1,4 +1,5 @@
 import { useNavigate } from "@solidjs/router";
+import { TbOutlineAlertTriangle } from "solid-icons/tb";
 import {
 	type Component,
 	createEffect,
@@ -9,6 +10,7 @@ import {
 	Switch,
 } from "solid-js";
 import Button from "@/components/Button/Button";
+import ErrorState from "@/components/ErrorState/ErrorState";
 import { PageBuilderHeader } from "@/components/PageBuilderHeader/PageBuilderHeader";
 import RestoreRevisionModal from "@/components/RestoreRevisionModal/RestoreRevisionModal";
 import Skeleton from "@/components/Skeleton/Skeleton";
@@ -87,9 +89,23 @@ const DocumentHistoryPage: Component = () => {
 	// Render
 	return (
 		<Switch>
-			<Match
-				when={state.isLoading() && state.searchParams.pagination().page === 1}
-			>
+			<Match when={state.isLoadingError()}>
+				<ErrorState
+					class="min-h-screen"
+					icon={<TbOutlineAlertTriangle />}
+					actions={
+						<Button
+							variant="primary"
+							size="sm"
+							loading={state.isRetrying()}
+							onClick={state.retryLoad}
+						>
+							{T()("common.try.again")}
+						</Button>
+					}
+				/>
+			</Match>
+			<Match when={state.isLoading()}>
 				<Skeleton>
 					<span class="absolute top-0 left-0 md:left-55 right-4 h-32 bg-background-hover z-5" />
 					<div class="fixed top-4 left-4 md:left-55 bottom-4 right-4 flex flex-col z-10">
@@ -143,7 +159,7 @@ const DocumentHistoryPage: Component = () => {
 									variant="outline"
 									size="sm"
 									onClick={state.loadMore}
-									loading={state.isLoading()}
+									loading={state.isLoadingMore()}
 									class="w-full"
 								>
 									{T()("common.load.more")}

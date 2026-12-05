@@ -352,12 +352,18 @@ export type AgentFeatures = {
 	/** Registers the `lucid_subagent_*` tools, which start other agents as sub-agents and wait for their results. */
 	subagents: {
 		enabled: boolean;
-		/** The agent keys it can start. Omit to allow every enabled agent. */
+		/**
+		 * Allowed agent keys. Omit for all enabled agents in user runs. System runs need an explicit
+		 * list.
+		 */
 		agents?: readonly string[];
 	};
 };
 
-/** Sub-agents: `false` turns them off, a list of agent keys limits which agents can be started, and leaving it out allows every agent. */
+/**
+ * Set `false` to disable sub-agents or list allowed agent keys. User runs default to enabled agents
+ * they can chat with. System runs require a list.
+ */
 export type AgentSubagentsOption = boolean | readonly string[];
 
 /** Lucid's per-type media generation tools: a boolean turns every type on or off, and omitted types stay on. */
