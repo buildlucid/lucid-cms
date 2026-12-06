@@ -18,23 +18,22 @@ const withoutAdapters = (
 	queue: config.queue && { ...config.queue, adapter: undefined },
 });
 
-/**
- * Merges config over defaults. Set appendStorageAdapters to add plugin adapters in order.
- */
+/** Merges config over defaults. Arrays replace defaults unless `combineArrays` appends them. */
 const mergeConfig = (
 	config: Partial<LucidConfig>,
 	defaultConfig: Partial<LucidConfig>,
-	options?: { appendStorageAdapters?: boolean },
+	options?: { combineArrays?: boolean },
 ) => {
 	const merged = deepMerge(
 		deepMerge({}, withoutAdapters(defaultConfig)),
 		withoutAdapters(config),
+		options,
 	);
 	if (merged.media) {
 		const storageAdapters = config.media?.storageAdapters;
 		if (storageAdapters === undefined) {
 			merged.media.storageAdapters = defaultConfig.media?.storageAdapters;
-		} else if (options?.appendStorageAdapters) {
+		} else if (options?.combineArrays) {
 			merged.media.storageAdapters = [
 				...(defaultConfig.media?.storageAdapters ?? []),
 				...storageAdapters,

@@ -18,7 +18,7 @@ const adapter = {
 } as unknown as DatabaseAdapter;
 
 const echo = defineMcpTool({
-	name: "test_echo",
+	key: "test_echo",
 	description: "Echoes text",
 	input: z.object({ message: z.string() }),
 	output: z.object({ message: z.string() }),
@@ -28,7 +28,7 @@ const echo = defineMcpTool({
 	}),
 });
 const pluginTool = defineMcpTool({
-	name: "plugin_dummy",
+	key: "plugin_dummy",
 	description: "Returns a dummy value",
 	input: z.object({}),
 	output: z.object({ ok: z.boolean() }),
@@ -38,7 +38,7 @@ const pluginTool = defineMcpTool({
 	}),
 });
 const agentEcho = defineAgentTool({
-	name: "test_echo",
+	key: "test_echo",
 	description: "Agent echo",
 	input: z.object({}),
 	output: z.object({}),
@@ -47,22 +47,22 @@ const agentEcho = defineAgentTool({
 	handler: async () => ({ output: {}, summary: "Completed the test action." }),
 });
 const agent = (key: string, tools: AgentToolDefinition[] = [agentEcho]) =>
-	defineAgent({ key, name: "Test", description: "Test", tools });
+	defineAgent({ key, label: "Test", description: "Test", tools });
 
 test("plugins can add MCP tools and agents while configuring", async () => {
 	const config = await processConfig(
 		{
 			url: "http://localhost:6543",
 			secrets: "a".repeat(64),
+			mcp: { tools: [echo] },
 			ai: {
-				mcp: { tools: [echo] },
 				agents: [agent("configured")],
 			},
 			plugins: [
 				{
 					key: "test-plugin",
 					configure: (draft) => {
-						draft.ai.mcp.tools.push(pluginTool);
+						draft.mcp.tools.push(pluginTool);
 						draft.ai.agents.push(agent("plugin"));
 					},
 				},
@@ -70,7 +70,7 @@ test("plugins can add MCP tools and agents while configuring", async () => {
 		},
 		{ resolvedDb: adapter, skipValidation: true },
 	);
-	expect(config.ai.mcp.enabled).toBe(true);
+	expect(config.mcp.enabled).toBe(true);
 	expect([...getMcpToolRegistry(config).keys()]).toEqual([
 		"plugin_dummy",
 		"test_echo",
@@ -81,21 +81,22 @@ test("plugins can add MCP tools and agents while configuring", async () => {
 	]);
 });
 
-test("ai boolean shorthand keeps the remaining AI defaults", async () => {
+test("ai boolean shorthand keeps the remaining AI defaults and leaves MCP alone", async () => {
 	const config = await processConfig(
 		{
 			url: "http://localhost:6543",
 			secrets: "a".repeat(64),
 			ai: false,
+			mcp: { tools: [echo] },
 		},
 		{ resolvedDb: adapter, skipValidation: true },
 	);
 	expect(config.ai).toMatchObject({
 		enabled: false,
 		mediaGeneration: { image: { enabled: true } },
-		mcp: { enabled: false, tools: [], skills: [] },
 		agents: [lucidAgent],
 	});
+	expect(config.mcp).toEqual({ enabled: true, tools: [echo], skills: [] });
 });
 
 test("Lucid's agent passes config checks when no agents are given", async () => {
@@ -106,14 +107,14 @@ test("Lucid's agent passes config checks when no agents are given", async () => 
 	expect(config.ai.agents).toEqual([lucidAgent]);
 });
 
-test("names are unique within a placement, which only holds its own target", async () => {
+test("keys are unique within a placement, which only holds its own target", async () => {
 	const options = { resolvedDb: adapter };
 	await expect(
 		processConfig(
 			{
 				url: "http://localhost:6543",
 				secrets: "a".repeat(64),
-				ai: { mcp: { tools: [echo, echo] } },
+				mcp: { tools: [echo, echo] },
 			},
 			options,
 		),
@@ -127,7 +128,7 @@ test("names are unique within a placement, which only holds its own target", asy
 					agents: [
 						defineAgent({
 							key: "test",
-							name: "Test",
+							label: "Test",
 							description: "Test",
 							// @ts-expect-error agents only accept agent tools
 							tools: [echo],
@@ -145,7 +146,8 @@ test("names are unique within a placement, which only holds its own target", asy
 		{
 			url: "http://localhost:6543",
 			secrets: "a".repeat(64),
-			ai: { mcp: { tools: [echo] }, agents: [agent("one"), agent("two")] },
+			mcp: { tools: [echo] },
+			ai: { agents: [agent("one"), agent("two")] },
 		},
 		options,
 	);
@@ -153,22 +155,22 @@ test("names are unique within a placement, which only holds its own target", asy
 	expect(config.ai.agents[1]?.tools).toContainEqual(agentEcho);
 });
 
-test("a tool name can only be registered once in each placement", async () => {
+test("a tool key can only be registered once in each placement", async () => {
 	const options = { resolvedDb: adapter };
 	await expect(
 		processConfig(
 			{
 				url: "http://localhost:6543",
 				secrets: "a".repeat(64),
-				ai: {
-					mcp: {
-						tools: [mcpTools.collections.list(), mcpTools.collections.list()],
-					},
+				mcp: {
+					tools: [mcpTools.collections.list(), mcpTools.collections.list()],
 				},
 			},
 			options,
 		),
-	).rejects.toThrow('MCP registers tool "collections_list" more than once.');
+	).rejects.toThrow(
+		'MCP registers tool "lucid_collections_list" more than once.',
+	);
 	await expect(
 		processConfig(
 			{
@@ -186,7 +188,7 @@ test("a tool name can only be registered once in each placement", async () => {
 			options,
 		),
 	).rejects.toThrow(
-		'Agent "test" registers tool "collections_list" more than once.',
+		'Agent "test" registers tool "lucid_collections_list" more than once.',
 	);
 });
 
@@ -197,7 +199,7 @@ test("interaction keys cannot use the prefix reserved for Lucid's own widgets, e
 	);
 	const picker = (key: string) =>
 		defineAgentTool({
-			name: "test_picker",
+			key: "test_picker",
 			description: "Picks",
 			input: z.object({}),
 			output: z.object({}),
@@ -237,12 +239,12 @@ test("interaction keys cannot use the prefix reserved for Lucid's own widgets, e
 	expect(check(agentTools.media.select())).not.toThrow();
 });
 
-test("only Lucid's own tools can use the lucid_ name prefix", async () => {
+test("only Lucid's own tools can use the lucid_ key prefix", async () => {
 	const base = await processConfig(
 		{ url: "http://localhost:6543", secrets: "a".repeat(64) },
 		{ resolvedDb: adapter },
 	);
-	const check = (name: string) => () =>
+	const checkAgent = (key: string) => () =>
 		checkToolDefinitions({
 			...base,
 			ai: {
@@ -250,7 +252,7 @@ test("only Lucid's own tools can use the lucid_ name prefix", async () => {
 				agents: [
 					agent("test", [
 						defineAgentTool({
-							name,
+							key,
 							description: "Saves a note",
 							input: z.object({}),
 							output: z.object({}),
@@ -264,19 +266,40 @@ test("only Lucid's own tools can use the lucid_ name prefix", async () => {
 				],
 			},
 		});
+	const checkMcp = (key: string) => () =>
+		checkToolDefinitions({
+			...base,
+			mcp: {
+				...base.mcp,
+				tools: [
+					defineMcpTool({
+						key,
+						description: "Reads a note",
+						input: z.object({}),
+						output: z.object({}),
+						scopes: [],
+						handler: async () => ({ output: {} }),
+					}),
+				],
+			},
+		});
 
-	expect(check("lucid_notes")).toThrow(
-		'Agent tool name "lucid_notes" is reserved.',
+	expect(checkAgent("lucid_notes")).toThrow(
+		'Tool key "lucid_notes" is reserved.',
 	);
-	expect(check("notes")).not.toThrow();
+	expect(checkMcp("lucid_notes")).toThrow(
+		'Tool key "lucid_notes" is reserved.',
+	);
+	expect(checkAgent("notes")).not.toThrow();
+	expect(checkMcp("notes")).not.toThrow();
 });
 
-test("recognises tools from another copy of core, such as one a config loader evaluates", async () => {
+test("recognizes tools from another copy of core, such as one a config loader evaluates", async () => {
 	vi.resetModules();
 	const { default: defineOtherTool } = await import("./define-mcp-tool.js");
 
 	const tool = defineOtherTool({
-		name: "test_other_copy",
+		key: "test_other_copy",
 		description: "Defined by another copy of core",
 		input: z.object({}),
 		output: z.object({}),

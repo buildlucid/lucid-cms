@@ -31,7 +31,10 @@ const checkMemoryAccess: ServiceFn<
 	return {
 		error: undefined,
 		data: {
-			canManageShared: hasPermission(user.data, Permissions.AiMemoriesManage),
+			canManageShared: hasPermission(
+				user.data,
+				Permissions.AiManageSharedMemories,
+			),
 		},
 	};
 };

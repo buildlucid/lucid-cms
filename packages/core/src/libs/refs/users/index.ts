@@ -14,7 +14,7 @@ const userRefResource = {
 		return {
 			error: undefined,
 			data: {
-				users: formatUserRefs(refsRes.data, data.format),
+				users: formatUserRefs(context, refsRes.data, data.format),
 			},
 		};
 	},

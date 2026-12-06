@@ -1,4 +1,5 @@
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import type { RequestBlocker } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import type { RequestRecord, RequestState } from "../types.js";
@@ -7,7 +8,14 @@ import getDocumentBlockers from "./get-document-blockers.js";
 
 /** Collects approval and completion blockers from document checks, open comments and collection hooks. */
 const getBlockers: ServiceFn<
-	[{ request: RequestRecord; state: RequestState }],
+	[
+		{
+			request: RequestRecord;
+			state: RequestState;
+			/** Who is viewing, approving or completing the request, for `requests.afterCheck` hooks. */
+			actor: Actor;
+		},
+	],
 	RequestBlocker[]
 > = async (context, data) => {
 	const blockers: RequestBlocker[] = data.request.documents.flatMap(
@@ -53,7 +61,7 @@ const getBlockers: ServiceFn<
 				collectionInstance: collection,
 			},
 			{
-				meta: {},
+				meta: { actor: data.actor },
 				data: {
 					request: {
 						id: data.request.id,

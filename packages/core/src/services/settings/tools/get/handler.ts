@@ -1,12 +1,12 @@
 import type z from "zod";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import getSettings from "../../get-settings.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
 const getSettingsForTool: ServiceFn<
-	[{ input: z.output<typeof inputSchema>; actor: ToolkitActor }],
+	[{ input: z.output<typeof inputSchema>; actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, props) => {
 	const userRes = await resolveActorUser(context, { actor: props.actor });

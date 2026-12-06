@@ -20,7 +20,7 @@ export const collectionsTable = defineTable("lucid_collections", (adapter) => ({
 			]),
 			type: "boolean",
 		},
-		is_deleted_at: {
+		deleted_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
@@ -37,7 +37,7 @@ export const collectionsTable = defineTable("lucid_collections", (adapter) => ({
 		sorts: {
 			key: "key",
 			isDeleted: "is_deleted",
-			isDeletedAt: "is_deleted_at",
+			deletedAt: "deleted_at",
 			createdAt: "created_at",
 		},
 		operators: {
@@ -49,6 +49,6 @@ export const collectionsTable = defineTable("lucid_collections", (adapter) => ({
 export interface LucidCollections {
 	key: string;
 	is_deleted: ColumnType<BooleanInt, BooleanInt | undefined, BooleanInt>;
-	is_deleted_at: TimestampMutable;
+	deleted_at: TimestampMutable;
 	created_at: TimestampImmutable;
 }

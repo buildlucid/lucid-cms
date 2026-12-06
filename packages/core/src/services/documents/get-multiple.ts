@@ -266,7 +266,7 @@ const getMultiple: ServiceFn<
 		host: baseUrl,
 		mediaOptions: {
 			host: baseUrl,
-			delivery: context.mediaDelivery,
+			context,
 			defaultLocale: context.config.localization.defaultLocale,
 			locales: context.config.localization.locales,
 		},
@@ -287,6 +287,7 @@ const getMultiple: ServiceFn<
 		},
 		{
 			meta: {
+				actor: { type: "user", userId: data.user.id },
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				collectionTableNames: tableNameRes.data,

@@ -17,9 +17,22 @@ import type {
 } from "./send/index.js";
 import send from "./send/index.js";
 
-/** Sends external emails, and reads emails as the system or as a user with `email:read`, who only sees what the admin would show them. */
+/** Sends external emails, and reads emails as the system or as a user with `emails:read`, who only sees what the admin would show them. */
 export type ToolkitEmail = {
-	/** Queues an external email send. */
+	/**
+	 * Queues an external email send.
+	 *
+	 * @example
+	 * ```ts
+	 * await toolkit.email.send({
+	 *   to: "ada@example.com",
+	 *   subject: "Welcome",
+	 *   template: "welcome",
+	 *   data: { name: "Ada" },
+	 *   actor: { type: "system" },
+	 * });
+	 * ```
+	 */
 	send: <Name extends EmailTemplateName>(
 		input: ToolkitEmailSendInput<Name>,
 	) => ServiceResponse<ToolkitEmailSendResult>;

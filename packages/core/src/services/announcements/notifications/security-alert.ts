@@ -12,7 +12,7 @@ import { announcementNotificationData } from "./data.js";
 export const securityAlertNotification = defineNotification({
 	key: "lucid:security-alert",
 	category: notificationCategories.lucid,
-	name: copy("admin:core.notifications.lucid.security-alert.name", {
+	label: copy("admin:core.notifications.lucid.security-alert.label", {
 		defaultMessage: "Security alerts",
 	}),
 	description: copy(

@@ -30,7 +30,10 @@ const prepareMemoryDelete: ServiceFn<
 	const memories = await getEditableMemories(context, {
 		userId: authority.principal.userId,
 		ids: input.memoryIds,
-		canManageShared: hasPermission(authority, Permissions.AiMemoriesManage),
+		canManageShared: hasPermission(
+			authority,
+			Permissions.AiManageSharedMemories,
+		),
 	});
 	if (memories.error) return memories;
 
@@ -38,7 +41,7 @@ const prepareMemoryDelete: ServiceFn<
 		error: undefined,
 		data: {
 			interaction: {
-				title: copy("admin:core.tools.lucid_memory_delete.review.title"),
+				title: copy("admin:core.tools.lucid_memories_delete.review.title"),
 				placement: "composer",
 				data: {
 					action: "delete",

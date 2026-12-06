@@ -36,7 +36,7 @@ export const emailChangeRequestsTable = defineTable(
 				schema: z.union([
 					z.literal(constants.emailChangeRequestStatuses.pending),
 					z.literal(constants.emailChangeRequestStatuses.confirmed),
-					z.literal(constants.emailChangeRequestStatuses.cancelled),
+					z.literal(constants.emailChangeRequestStatuses.canceled),
 					z.literal(constants.emailChangeRequestStatuses.reverted),
 					z.literal(constants.emailChangeRequestStatuses.superseded),
 				]),
@@ -47,7 +47,7 @@ export const emailChangeRequestsTable = defineTable(
 				schema: z.union([z.string(), z.date()]).nullable(),
 				type: "timestamp",
 			},
-			cancelled_at: {
+			canceled_at: {
 				schema: z.union([z.string(), z.date()]).nullable(),
 				type: "timestamp",
 			},
@@ -100,7 +100,7 @@ export interface LucidEmailChangeRequests {
 	revert_token_id: number;
 	status: EmailChangeRequestStatus;
 	confirmed_at: TimestampMutable;
-	cancelled_at: TimestampMutable;
+	canceled_at: TimestampMutable;
 	reverted_at: TimestampMutable;
 	created_at: TimestampImmutable;
 	updated_at: TimestampMutable;

@@ -26,8 +26,8 @@ export type HttpExtensionPhase =
 
 /** An app registration callback with an explicit lifecycle phase. */
 export type HttpExtension = {
-	/** Name used to identify the extension. */
-	name: string;
+	/** Key used to identify the extension, such as `@lucidcms/seo:robots`. */
+	key: string;
 	phase: HttpExtensionPhase;
 	/** Add middleware or routes at the selected phase. */
 	register: HttpExtensionRegister;
@@ -95,7 +95,7 @@ export type LucidRouteDefinitionInput<
 	/** Middleware to run in array order before the handler. */
 	middleware?: LucidRouteMiddleware[];
 	/** OpenAPI operation metadata for this route. */
-	openAPI?: DescribeRouteOptions;
+	docs?: DescribeRouteOptions;
 	/** Produce the route response from validated input. */
 	handler: LucidRouteHandler<TSchema>;
 };

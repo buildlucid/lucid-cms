@@ -26,7 +26,7 @@ const verifyAccessToken: ServiceFn<
 	} catch {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_token",
 				status: 401,
 			},
@@ -38,7 +38,7 @@ const verifyAccessToken: ServiceFn<
 	if (!parsedClaims.success) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_token",
 				status: 401,
 			},
@@ -53,7 +53,7 @@ const verifyAccessToken: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_token",
 				status: 401,
 			},
@@ -67,7 +67,8 @@ const verifyAccessToken: ServiceFn<
 		validation: {
 			enabled: true,
 			defaultError: {
-				type: "authorisation",
+				type: "authorization",
+				code: "invalid_token",
 				status: 401,
 			},
 		},
@@ -86,7 +87,7 @@ const verifyAccessToken: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_token",
 				status: 401,
 			},

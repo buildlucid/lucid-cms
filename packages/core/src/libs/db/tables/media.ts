@@ -202,7 +202,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 			]),
 			type: "boolean",
 		},
-		is_deleted_at: {
+		deleted_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
@@ -447,7 +447,7 @@ export const mediaTable = defineTable("lucid_media", (adapter) => ({
 			mimeType: "mime_type",
 			extension: "file_extension",
 			deletedBy: "deleted_by",
-			isDeletedAt: "is_deleted_at",
+			deletedAt: "deleted_at",
 		},
 	} as const,
 }));
@@ -501,7 +501,7 @@ export interface LucidMedia {
 	/** Media another record manages, such as an OAuth client logo. It stays out of the library and folders. */
 	is_system: ColumnType<BooleanInt, BooleanInt | undefined, BooleanInt>;
 	is_deleted: ColumnType<BooleanInt, BooleanInt | undefined, BooleanInt>;
-	is_deleted_at: TimestampMutable;
+	deleted_at: TimestampMutable;
 	deleted_by: number | null;
 	created_at: TimestampImmutable;
 	updated_at: TimestampMutable;

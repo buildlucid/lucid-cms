@@ -1,10 +1,10 @@
 import type z from "zod";
-import type { ServiceResponse } from "../../utils/services/types.js";
+import type { ServiceContext } from "../../utils/services/types.js";
 import type {
 	AuthProviderConfigSchema,
 	AuthProviderSchema,
 	OAuth2ConfigSchema,
-	OIDCConfigSchema,
+	OidcConfigSchema,
 } from "./schema.js";
 
 /** Provider identity mapped to Lucid. Use a stable provider user ID, not a display name. */
@@ -27,7 +27,7 @@ type AuthProviderMapper<TUserInfoResponse> = {
 	};
 };
 
-export type OIDCUserInfo = AuthProviderUserInfo;
+export type OidcUserInfo = AuthProviderUserInfo;
 
 /** OAuth 2 credentials, endpoints and optional user-info mapping. */
 export type OAuth2AuthConfig<TUserInfoResponse = unknown> = z.infer<
@@ -36,8 +36,8 @@ export type OAuth2AuthConfig<TUserInfoResponse = unknown> = z.infer<
 	AuthProviderMapper<TUserInfoResponse>;
 
 /** OpenID Connect credentials, issuer and optional endpoint overrides. */
-export type OIDCAuthConfig<TUserInfoResponse = unknown> = z.infer<
-	typeof OIDCConfigSchema
+export type OidcAuthConfig<TUserInfoResponse = unknown> = z.infer<
+	typeof OidcConfigSchema
 > &
 	AuthProviderMapper<TUserInfoResponse>;
 
@@ -76,18 +76,22 @@ export interface AuthAdapterCallbackResult {
 	// displayName?: string;
 }
 
-/** Custom sign-in adapter. Return service errors when authorization or identity verification fails. */
+/** Sign-in adapter. Throw a LucidError when authorization or identity verification fails. */
 export interface AuthAdapter {
 	/** Build the provider authorization URL using the supplied redirect URI, state and PKCE challenge. */
-	getAuthUrl: (params: AuthAdapterGetAuthUrlParams) => ServiceResponse<string>;
+	getAuthUrl: (
+		context: ServiceContext,
+		params: AuthAdapterGetAuthUrlParams,
+	) => Promise<string>;
 	/** Exchange the authorization code, verify the response and return the provider identity. */
 	handleCallback: (
+		context: ServiceContext,
 		params: AuthAdapterHandleCallbackParams,
-	) => ServiceResponse<AuthAdapterCallbackResult>;
+	) => Promise<AuthAdapterCallbackResult>;
 }
 
-export interface OIDCAdapter extends AuthAdapter {
-	config: OIDCAuthConfig;
+export interface OidcAdapter extends AuthAdapter {
+	config: OidcAuthConfig;
 }
 
 export interface OAuth2Adapter extends AuthAdapter {

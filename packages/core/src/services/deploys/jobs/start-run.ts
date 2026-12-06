@@ -62,12 +62,14 @@ const startRun: JobService<StartRunInput> = async ({ context, input }) => {
 		where: [{ key: "deploy_key", operator: "=", value: deploy.key }],
 	});
 	if (override.error) return override;
+	//* the deploy was disabled while the run waited, so the system cancels it
 	if (override.data) {
 		return withTransaction(context, (context) =>
 			applyRunUpdate(context, {
 				deploy,
 				runId: run.id,
-				update: { status: "cancelled" },
+				update: { status: "canceled" },
+				actor: { type: "system" },
 			}),
 		);
 	}
@@ -131,7 +133,7 @@ const failRun: JobPermanentFailureHandler<StartRunInput> = async ({
 };
 
 export const startDeployRunJob = defineJob({
-	key: "core:deploy-start",
+	key: "core:start-deploy",
 	version: 1,
 	input: z.object({ runId: z.number().int().positive() }),
 	retry: {

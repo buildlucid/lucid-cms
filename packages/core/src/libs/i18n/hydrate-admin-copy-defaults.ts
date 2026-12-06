@@ -75,8 +75,8 @@ const hydrateValue = (
  * import { hydrateAdminCopyDefaults } from "@lucidcms/core/extension";
  *
  * const details = hydrateAdminCopyDefaults(
- *   { name: copy("admin:collections.blog.name") },
- *   { "collections.blog.name": "Blog" },
+ *   { label: copy("admin:collections.blog.label") },
+ *   { "collections.blog.label": "Blog" },
  * );
  * ```
  */

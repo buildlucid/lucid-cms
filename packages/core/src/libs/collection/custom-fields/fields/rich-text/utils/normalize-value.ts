@@ -1,7 +1,7 @@
-import { isAllowedLinkHref, type RichTextJSON } from "@lucidcms/richtext";
+import { isAllowedLinkHref, type RichTextJson } from "@lucidcms/richtext";
 
 /** Removes derived render data and disallowed URLs while preserving reference IDs. */
-const normalizeRichTextValue = (node: RichTextJSON): RichTextJSON => {
+const normalizeRichTextValue = (node: RichTextJson): RichTextJson => {
 	const attrs = { ...node.attrs };
 
 	if (node.type === "lucidDocument") delete attrs.document;

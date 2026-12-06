@@ -11,11 +11,11 @@ const formatMissingLinks = (
 	if (missing.size === 0) return [];
 
 	const counts = Array.from(missing, ([resource, uids]) => {
-		const label = definitions.get(resource)?.label;
-		const name = label
-			? context.translate(uids.size === 1 ? label.singular : label.plural)
+		const labels = definitions.get(resource)?.labels;
+		const label = labels
+			? context.translate(uids.size === 1 ? labels.singular : labels.plural)
 			: resource;
-		return `${name} (${uids.size})`;
+		return `${label} (${uids.size})`;
 	});
 	return [
 		context.translate(

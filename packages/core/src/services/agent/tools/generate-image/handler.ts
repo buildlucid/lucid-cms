@@ -15,10 +15,10 @@ import checkMediaLibrary from "../../helpers/check-media-library.js";
 import generateAgentMedia from "../../helpers/generate-agent-media.js";
 import paidToolError from "../../helpers/paid-tool-error.js";
 import resolveMediaSource from "../../helpers/resolve-media-source.js";
-import type { editImageToolName } from "../edit-image/constants.js";
+import type { editImageToolKey } from "../edit-image/constants.js";
 import {
 	GENERATE_IMAGE_TIMEOUT_MS,
-	type generateImageToolName,
+	type generateImageToolKey,
 } from "./constants.js";
 import {
 	editableImageMimeTypeSchema,
@@ -34,7 +34,7 @@ import {
 const generateImage: ServiceFn<
 	[
 		{
-			toolName: typeof generateImageToolName | typeof editImageToolName;
+			toolKey: typeof generateImageToolKey | typeof editImageToolKey;
 			input: z.output<typeof inputSchema>;
 			/** Reviewed settings override the agent's input. */
 			settings?: z.output<typeof settingsResponseSchema>;
@@ -108,7 +108,7 @@ const generateImage: ServiceFn<
 		feature: { key: "media.image.generate", version: "v1" },
 		sessionId: execution.run.conversationId,
 		input: [
-			{ type: "text", role: "user-instruction", value: settings.instruction },
+			{ type: "text", role: "user-instruction", value: settings.prompt },
 			...(settings.guidance
 				? [
 						{
@@ -126,7 +126,7 @@ const generateImage: ServiceFn<
 		generation: imageGenerationSettings(model, settings),
 	};
 	const saved = await generateAgentMedia(context, {
-		toolName: props.toolName,
+		toolKey: props.toolKey,
 		request,
 		timeoutMs: GENERATE_IMAGE_TIMEOUT_MS,
 		execution,

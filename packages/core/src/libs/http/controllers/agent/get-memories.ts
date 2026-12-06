@@ -6,19 +6,19 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMemoriesController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the authenticated user's personal agent memories and the shared ones, with each scope's limit.",
 		tags: ["agent"],
 		summary: "Get Agent Memories",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMemories.response,
 		}),
 	})),
@@ -39,7 +39,7 @@ const getMemoriesController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: memories.data }));
+		return c.json(formatApiResponse(c, { data: memories.data }));
 	},
 );
 

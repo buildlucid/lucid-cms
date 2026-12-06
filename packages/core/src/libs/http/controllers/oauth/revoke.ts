@@ -10,7 +10,7 @@ import type { LucidHonoContext } from "../../../../types/hono.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import {
 	parseOAuthClientCredentials,
@@ -20,7 +20,7 @@ import {
 const factory = createFactory();
 
 const revokeController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Revokes the connection behind an OAuth refresh or access token, ending every token issued for it.",
 		tags: ["oauth"],
@@ -41,7 +41,7 @@ const revokeController = factory.createHandlers(
 			required: true,
 			content: {
 				"application/x-www-form-urlencoded": {
-					schema: openAPI.schema(oauthSchemas.revoke.form),
+					schema: openApi.schema(oauthSchemas.revoke.form),
 				},
 			},
 		},
@@ -53,7 +53,7 @@ const revokeController = factory.createHandlers(
 				description: "OAuth protocol error.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(oauthErrorResponseSchema),
+						schema: openApi.schema(oauthErrorResponseSchema),
 					},
 				},
 			},
@@ -109,7 +109,7 @@ const revokeController = factory.createHandlers(
 			return c.json(
 				oauthFormatter.formatError(
 					{
-						type: "authorisation",
+						type: "authorization",
 						code: "invalid_client",
 						status: 401,
 					},
@@ -120,7 +120,7 @@ const revokeController = factory.createHandlers(
 
 		const clientRes = await serviceWrapper(oauthServices.authenticateClient, {
 			transaction: false,
-			defaultError: { type: "authorisation" },
+			defaultError: { type: "authorization" },
 		})(context, credentials);
 		if (clientRes.error) {
 			c.header("Cache-Control", "no-store");

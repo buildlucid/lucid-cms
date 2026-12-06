@@ -33,8 +33,8 @@ const cancelEmailChange: ServiceFn<
 	const [updateRequestRes, revokeTokensRes] = await Promise.all([
 		EmailChangeRequests.updateSingle({
 			data: {
-				status: constants.emailChangeRequestStatuses.cancelled,
-				cancelled_at: now,
+				status: constants.emailChangeRequestStatuses.canceled,
+				canceled_at: now,
 				updated_at: now,
 			},
 			where: [
@@ -57,8 +57,8 @@ const cancelEmailChange: ServiceFn<
 		UserTokens.updateMultiple({
 			data: {
 				revoked_at: now,
-				revoke_reason: constants.userTokenRevokeReasons.emailChangeCancelled,
-				expiry_date: now,
+				revoke_reason: constants.userTokenRevokeReasons.emailChangeCanceled,
+				expires_at: now,
 			},
 			where: [
 				{

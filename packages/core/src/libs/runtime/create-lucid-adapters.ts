@@ -16,8 +16,8 @@ import {
 	getInitializedEmailAdapter,
 } from "../email/lifecycle.js";
 import type { EmailAdapterInstance } from "../email/types.js";
-import { destroyKVAdapter, getInitializedKVAdapter } from "../kv/lifecycle.js";
-import type { KVAdapterInstance } from "../kv/types.js";
+import { destroyKvAdapter, getInitializedKvAdapter } from "../kv/lifecycle.js";
+import type { KvAdapterInstance } from "../kv/types.js";
 import combineMediaDelivery from "../media-delivery/combine-delivery.js";
 import {
 	destroyMediaDeliveryAdapter,
@@ -42,7 +42,7 @@ import type { AdapterRuntimeContext, EnvironmentVariables } from "./types.js";
 /** Adapter instances available to Lucid services. */
 export type LucidAdapterInstances = {
 	queue: QueueAdapterInstance;
-	kv: KVAdapterInstance;
+	kv: KvAdapterInstance;
 	/** Every configured storage adapter, empty when media storage is off. */
 	mediaStorage: ResolvedMediaStorageAdapter[];
 	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */
@@ -91,7 +91,7 @@ const createLucidAdapters = async (
 	options: CreateLucidAdaptersOptions,
 ): Promise<LucidAdapters> => {
 	let queue: QueueAdapterInstance | undefined;
-	let kv: KVAdapterInstance | undefined;
+	let kv: KvAdapterInstance | undefined;
 	let mediaStorage: ResolvedMediaStorageAdapter[] | undefined;
 	let mediaDelivery: MediaDeliveryAdapterInstance | undefined;
 	let cdn: CdnAdapterInstance | null | undefined;
@@ -107,7 +107,7 @@ const createLucidAdapters = async (
 				config: options.config,
 				...lifecycleOptions,
 			}),
-			destroyKVAdapter(kv, {
+			destroyKvAdapter(kv, {
 				config: options.config,
 				...lifecycleOptions,
 			}),
@@ -134,7 +134,7 @@ const createLucidAdapters = async (
 		]);
 
 	try {
-		kv = await getInitializedKVAdapter(options.config, {
+		kv = await getInitializedKvAdapter(options.config, {
 			...lifecycleOptions,
 			adapter: options.overrides?.kv,
 		});

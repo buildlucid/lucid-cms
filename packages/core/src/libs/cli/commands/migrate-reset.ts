@@ -16,7 +16,7 @@ const migrateResetCommand = (options?: { yes?: boolean } & TaskServerOptions) =>
 				yes: options?.yes,
 			});
 			if (!proceed) {
-				cliLogger.info("Reset cancelled");
+				cliLogger.info("Reset canceled");
 				return 0;
 			}
 

@@ -55,6 +55,7 @@ const deleteSingle = (
 				id,
 				actor: user.id === null ? { type: "internal" } : { type: "user", user },
 				userId: user.id,
+				agentRunId: actor.agentRunId,
 			});
 		},
 		name: {

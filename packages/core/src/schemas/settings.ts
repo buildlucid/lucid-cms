@@ -22,7 +22,7 @@ const settingsResponseSchema = z.object({
 			agents: z.array(
 				z.object({
 					key: z.string(),
-					name: z.string(),
+					label: z.string(),
 					sidebar: z.boolean().meta({
 						description: "Whether the agent is offered in the agent sidebar.",
 					}),
@@ -46,7 +46,7 @@ const settingsResponseSchema = z.object({
 						description: "Whether AI alt text generation is enabled",
 						example: true,
 					}),
-					translation: z.boolean().meta({
+					contentTranslation: z.boolean().meta({
 						description: "Whether documents can be translated with AI",
 						example: true,
 					}),
@@ -61,10 +61,6 @@ const settingsResponseSchema = z.object({
 					}),
 					agents: z.boolean().meta({
 						description: "Whether agents are enabled",
-						example: true,
-					}),
-					mcp: z.boolean().meta({
-						description: "Whether the MCP server is enabled",
 						example: true,
 					}),
 				})
@@ -117,13 +113,13 @@ const settingsResponseSchema = z.object({
 			tools: z
 				.array(
 					z.object({
-						name: z.string().meta({
-							description: "The registered MCP tool name",
+						key: z.string().meta({
+							description: "The registered MCP tool's key",
 							example: "reports_content",
 						}),
 						description: z.string().meta({
 							description: "What the tool does",
-							example: "Summarise content activity for a date range.",
+							example: "Summarize content activity for a date range.",
 						}),
 					}),
 				)
@@ -145,8 +141,8 @@ const settingsResponseSchema = z.object({
 							description: "The agent's key",
 							example: "seo",
 						}),
-						name: z.string().meta({
-							description: "The agent's name",
+						label: z.string().meta({
+							description: "The agent's label",
 							example: "SEO Agent",
 						}),
 						description: z.string().meta({
@@ -159,13 +155,13 @@ const settingsResponseSchema = z.object({
 						}),
 						tools: z.array(
 							z.object({
-								name: z.string().meta({
-									description: "The tool name",
-									example: "documents_get",
+								key: z.string().meta({
+									description: "The tool's key",
+									example: "lucid_documents_get",
 								}),
-								title: z.string().meta({
-									description: "The tool's title",
-									example: "Read document",
+								label: z.string().meta({
+									description: "The tool's label",
+									example: "Get document",
 								}),
 							}),
 						),
@@ -175,8 +171,8 @@ const settingsResponseSchema = z.object({
 									description: "The routine's key",
 									example: "weekly-audit",
 								}),
-								name: z.string().meta({
-									description: "The routine's name",
+								label: z.string().meta({
+									description: "The routine's label",
 									example: "Weekly SEO audit",
 								}),
 							}),
@@ -237,15 +233,15 @@ const settingsResponseSchema = z.object({
 			}),
 			kv: z.string().meta({
 				description: "The KV adapter key",
-				example: "memory",
+				example: "sqlite-kv",
 			}),
 			queue: z.string().meta({
 				description: "The queue adapter key",
-				example: "worker",
+				example: "worker-queues",
 			}),
 			mediaStorage: z.array(z.string()).meta({
 				description: "The media storage adapter keys",
-				example: ["file-system"],
+				example: ["filesystem"],
 			}),
 			email: z.string().meta({
 				description: "The email adapter key",
@@ -290,7 +286,7 @@ export const controllerSchemas = {
 		params: undefined,
 		response: settingsResponseSchema,
 	} satisfies ControllerSchema,
-	clearKV: {
+	clearKv: {
 		body: undefined,
 		query: {
 			string: undefined,

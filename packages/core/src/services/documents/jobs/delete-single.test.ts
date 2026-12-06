@@ -15,7 +15,7 @@ import { deleteDocumentJob } from "./delete-single.js";
 
 const fixture = getTestConfig();
 const DAY = 24 * 60 * 60 * 1000;
-const collectionKey = "expiring_pages";
+const collectionKey = "expiring-pages";
 
 let context: ServiceContext;
 let documentTable: string;
@@ -75,7 +75,7 @@ const createDocument = async (binnedAt: Date | null) => {
 		.updateTable(documentTable)
 		.set({
 			is_deleted: binnedAt !== null,
-			is_deleted_at: binnedAt?.toISOString() ?? null,
+			deleted_at: binnedAt?.toISOString() ?? null,
 		})
 		.where("id", "=", created.data)
 		.execute();
@@ -93,9 +93,10 @@ test("deletes only documents still in the bin past their retention when the job 
 
 	//* the inline queue runs each job before enqueueing returns
 	for (const id of [expired, restored, binnedAgain, alreadyDeleted]) {
-		const enqueued = await createToolkit(context).jobs.enqueueJob({
+		const enqueued = await createToolkit(context).jobs.enqueueSingle({
 			job: deleteDocumentJob,
 			payload: { id, collectionKey, userId: null },
+			actor: { type: "system" },
 		});
 		assert(enqueued.data, JSON.stringify(enqueued.error));
 	}

@@ -33,7 +33,7 @@ export const inputSchema = z
 		fields: writeInput.fields.optional(),
 		bricks: z.array(brickChangeSchema).optional().meta({
 			description:
-				"Brick changes in order, using refs and keys from documents_get. Omitted bricks and fields keep their values.",
+				"Brick changes in order, using refs and keys from lucid_documents_get. Omitted bricks and fields keep their values.",
 		}),
 		request: writeInput.request,
 	})

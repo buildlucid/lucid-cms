@@ -96,7 +96,7 @@ export interface Diagnostics {
 		bricks: number;
 		locales: {
 			code: string;
-			default: boolean;
+			isDefault: boolean;
 		}[];
 	};
 	/** Core, the runtime, the database adapter and plugins that declare their package, in that order. */

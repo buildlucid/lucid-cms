@@ -7,19 +7,19 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getCreditsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the credits this CMS can spend through its Lucid connection, and when they reset.",
 		tags: ["ai"],
 		summary: "Get AI Credits",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getCredits.response,
 		}),
 	})),
@@ -39,7 +39,7 @@ const getCreditsController = factory.createHandlers(
 		if (credits.error) throw new LucidError(credits.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: credits.data }));
+		return c.json(formatApiResponse(c, { data: credits.data }));
 	},
 );
 

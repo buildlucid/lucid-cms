@@ -62,7 +62,7 @@ import updateTargets from "./update-targets.js";
 const fixture = getTestConfig();
 let stamps = 0;
 const collections = [
-	...["request_pages", "request_articles"].map((key) =>
+	...["request-pages", "request-articles"].map((key) =>
 		defineCollection({
 			key: key,
 			mode: "multiple",
@@ -83,7 +83,7 @@ const collections = [
 		}),
 	),
 	defineCollection({
-		key: "workflow_pages",
+		key: "workflow-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		revisions: true,
@@ -107,7 +107,7 @@ const collections = [
 		fields: [field.text("title"), field.text("summary")],
 	}),
 	defineCollection({
-		key: "create_request_pages",
+		key: "create-request-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		revisions: true,
@@ -125,11 +125,11 @@ const collections = [
 		fields: [
 			field.text("title", { validation: { required: true } }),
 			field.text("summary"),
-			field.relation("related", { collection: "create_request_pages" }),
+			field.relation("related", { collection: "create-request-pages" }),
 		],
 	}),
 	defineCollection({
-		key: "approval_pages",
+		key: "approval-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		publishing: {
@@ -139,7 +139,7 @@ const collections = [
 		fields: [field.text("title"), field.text("summary")],
 	}),
 	defineCollection({
-		key: "reset_pages",
+		key: "reset-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		publishing: {
@@ -161,19 +161,19 @@ const collections = [
 		fields: [field.text("title"), field.text("summary")],
 	}),
 	defineCollection({
-		key: "reviewed_delete_pages",
+		key: "reviewed-delete-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		publishing: { review: { delete: true } },
 		fields: [
 			field.text("title"),
 			field.text("summary"),
-			field.relation("related", { collection: "reviewed_delete_pages" }),
+			field.relation("related", { collection: "reviewed-delete-pages" }),
 		],
 	}),
 	//* every save stamps the title with a count, so a copy that went through the hook again would differ
 	defineCollection({
-		key: "stamped_pages",
+		key: "stamped-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		publishing: { environments: [{ key: "staging", label: "Staging" }] },
@@ -193,7 +193,7 @@ const collections = [
 		fields: [field.text("title"), field.text("summary")],
 	}),
 	defineCollection({
-		key: "checked_pages",
+		key: "checked-pages",
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		mode: "multiple",
 		publishing: { environments: [{ key: "staging", label: "Staging" }] },
@@ -227,15 +227,12 @@ beforeAll(async () => {
 			...config,
 			collections,
 			jobs: config.jobs.map((job) =>
-				job.name === executeRequestJob.name ? executeRequestJob : job,
+				job.key === executeRequestJob.key ? executeRequestJob : job,
 			),
 			email: { ...config.email, simulate: true },
 		},
 		database: await fixture.getDatabase(),
-		queue: createTestQueueAdapter(async () => ({
-			error: undefined,
-			data: undefined,
-		})),
+		queue: createTestQueueAdapter(),
 		translationStore: createTranslationStore({
 			defaultLocale: "en",
 			bundles: { en: { admin: {}, server: {} } },
@@ -271,7 +268,7 @@ afterAll(async () => {
 });
 
 const createDocument = async (
-	key = "request_pages",
+	key = "request-pages",
 	title = "Source",
 	summary = "Original",
 ) => {
@@ -289,7 +286,7 @@ const createDocument = async (
 const editLatest = async (
 	documentId: number,
 	summary: string,
-	key = "request_pages",
+	key = "request-pages",
 ) => {
 	const written = await upsertSingle(context, {
 		collectionKey: key,
@@ -322,7 +319,7 @@ const createPublishRequest = async (
 	documentId: number,
 	targets: string[] = ["staging"],
 	source = "latest",
-	collectionKey = "request_pages",
+	collectionKey = "request-pages",
 ): Promise<RequestDetails> => {
 	const created = await createSingle(context, {
 		type: "publish",
@@ -336,7 +333,7 @@ const createPublishRequest = async (
 /** Opens an update request, whose proposal of latest lands in latest once completed. */
 const createUpdateRequest = async (
 	documentId: number,
-	collectionKey = "request_pages",
+	collectionKey = "request-pages",
 ): Promise<RequestDetails> => {
 	const created = await createSingle(context, {
 		type: "update",
@@ -398,7 +395,7 @@ const fieldOf = async (
 	fieldKey: string,
 	versionType: string,
 	versionId?: number,
-	collectionKey = "request_pages",
+	collectionKey = "request-pages",
 ) => {
 	const read = await readVersionContent(context, {
 		collectionKey,
@@ -434,7 +431,6 @@ test("scheduled dispatch commits the request link before notifying a consumer", 
 			expect(linked.execution_job_id).toBe(message.jobId);
 			deliveries++;
 		}
-		return { error: undefined, data: undefined };
 	});
 	expect(
 		(
@@ -751,7 +747,7 @@ test("requests hold at most 100 documents", async () => {
 		title: "Too many",
 		user: creator,
 		documents: Array.from({ length: 101 }, (_, index) => ({
-			collectionKey: "request_pages",
+			collectionKey: "request-pages",
 			documentId: 1_000_000 + index,
 			source: "latest",
 			targets: ["staging"],
@@ -833,7 +829,7 @@ test("update requests edit a private proposal of latest, while publish requests 
 
 	const publishing = await createPublishRequest(id, ["staging", "production"]);
 	const edited = await updateVersion(context, {
-		collectionKey: "request_pages",
+		collectionKey: "request-pages",
 		documentId: id,
 		versionId: versionOf(publishing),
 		userId: creator.id,
@@ -863,7 +859,7 @@ test("update requests edit a private proposal of latest, while publish requests 
 					type,
 					title: "Invalid",
 					documents: [
-						{ collectionKey: "request_pages", documentId: id, ...document },
+						{ collectionKey: "request-pages", documentId: id, ...document },
 					],
 					user: creator,
 				})
@@ -900,7 +896,7 @@ test("update requests complete into latest, and every latest edit asks for a rev
 		{ target: "latest", changedSinceCreation: true, acknowledged: false },
 	]);
 	await acknowledge(request, "latest");
-	//* saving latest in place keeps its version, so the acknowledgement is cleared instead
+	//* saving latest in place keeps its version, so the acknowledgment is cleared instead
 	const latest = await readVersionContent(context, {
 		collectionKey: member(request).collectionKey,
 		documentId: id,
@@ -937,7 +933,7 @@ test("the latest a request replaces keeps its author as a revision", async () =>
 	await approveRequest(request.id);
 	await completeRequest(request.id, reviewer);
 
-	const tables = await getTableNames(context, "request_pages");
+	const tables = await getTableNames(context, "request-pages");
 	assert(tables.data);
 	const versions = await context.db.kysely
 		.selectFrom(tables.data.version)
@@ -956,7 +952,7 @@ test("revisions are restored to latest before publishing, and requests' versions
 	await approveRequest(request.id);
 	await completeRequest(request.id, reviewer);
 
-	const tables = await getTableNames(context, "request_pages");
+	const tables = await getTableNames(context, "request-pages");
 	assert(tables.data);
 	const revision = await context.db.kysely
 		.selectFrom(tables.data.version)
@@ -969,7 +965,7 @@ test("revisions are restored to latest before publishing, and requests' versions
 	expect(
 		(
 			await publish(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: id,
 				environment: "staging",
 				sourceVersionId: revision.id,
@@ -980,7 +976,7 @@ test("revisions are restored to latest before publishing, and requests' versions
 	expect(
 		(
 			await restoreRevision(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: id,
 				versionId: versionOf(proposal),
 				userId: creator.id,
@@ -990,7 +986,7 @@ test("revisions are restored to latest before publishing, and requests' versions
 	assert(
 		!(
 			await restoreRevision(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: id,
 				versionId: revision.id,
 				userId: creator.id,
@@ -1045,7 +1041,7 @@ test("parallel update requests stay independent until one lands in latest", asyn
 	).toBe("First summary");
 });
 
-test("acknowledgement holds for the target version, survives proposal edits and rejects stale review", async () => {
+test("acknowledgment holds for the target version, survives proposal edits and rejects stale review", async () => {
 	const id = await createDocument();
 	const first = await createUpdateRequest(id);
 	const second = await createUpdateRequest(id);
@@ -1135,7 +1131,7 @@ test("anyone who can read and edit a request can acknowledge a changed target", 
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
+			getCollectionPermission("request-pages", "read"),
 		],
 	};
 	expect(
@@ -1147,7 +1143,7 @@ test("anyone who can read and edit a request can acknowledge a changed target", 
 		...readOnly,
 		permissions: [
 			...(readOnly.permissions ?? []),
-			getCollectionPermission("request_pages", "update"),
+			getCollectionPermission("request-pages", "update"),
 		],
 	};
 	expect(
@@ -1158,7 +1154,7 @@ test("anyone who can read and edit a request can acknowledge a changed target", 
 		...readOnly,
 		permissions: [
 			...(readOnly.permissions ?? []),
-			getCollectionPermission("request_pages", "publish-request"),
+			getCollectionPermission("request-pages", "publish-request"),
 		],
 	};
 	expect(
@@ -1264,8 +1260,8 @@ test("a publisher without update refreshes a publish copy from latest", async ()
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
-			getCollectionPermission("request_pages", "publish"),
+			getCollectionPermission("request-pages", "read"),
+			getCollectionPermission("request-pages", "publish"),
 		],
 	};
 	const refreshed = await refreshDocument(context, {
@@ -1280,7 +1276,7 @@ test("a publisher without update refreshes a publish copy from latest", async ()
 });
 
 test("refreshing a publish copy copies latest as stored, without running save hooks again", async () => {
-	const key = "stamped_pages";
+	const key = "stamped-pages";
 	const id = await createDocument(key);
 	const request = await createPublishRequest(id, ["staging"], "latest", key);
 	await editLatest(id, "Changed", key);
@@ -1309,7 +1305,7 @@ test("refreshing a publish copy copies latest as stored, without running save ho
 test("restoring a revision to latest needs update, not just restore", async () => {
 	const id = await createDocument();
 	const original = await readVersionContent(context, {
-		collectionKey: "request_pages",
+		collectionKey: "request-pages",
 		documentId: id,
 		versionType: "latest",
 	});
@@ -1319,12 +1315,12 @@ test("restoring a revision to latest needs update, not just restore", async () =
 		...creator,
 		superAdmin: false,
 		permissions: [
-			getCollectionPermission("request_pages", "read"),
-			getCollectionPermission("request_pages", "restore"),
+			getCollectionPermission("request-pages", "read"),
+			getCollectionPermission("request-pages", "restore-revisions"),
 		],
 	};
 	const restored = await restoreRevision(context, {
-		collectionKey: "request_pages",
+		collectionKey: "request-pages",
 		documentId: id,
 		versionId: original.data.id,
 		userId: restorer.id,
@@ -1336,7 +1332,7 @@ test("restoring a revision to latest needs update, not just restore", async () =
 
 test("the addable filter checks the document being added, not only those already in the request", async () => {
 	const page = await createDocument();
-	const article = await createDocument("request_articles");
+	const article = await createDocument("request-articles");
 	const request = await createUpdateRequest(page);
 	//* updates pages directly but only proposes articles, so another person's request can't take an article
 	const user: LucidUser = {
@@ -1344,17 +1340,17 @@ test("the addable filter checks the document being added, not only those already
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
-			getCollectionPermission("request_articles", "read"),
-			getCollectionPermission("request_pages", "update"),
-			getCollectionPermission("request_articles", "update-request"),
+			getCollectionPermission("request-pages", "read"),
+			getCollectionPermission("request-articles", "read"),
+			getCollectionPermission("request-pages", "update"),
+			getCollectionPermission("request-articles", "update-request"),
 		],
 	};
 	const listed = await getMultiple(context, {
 		user,
 		query: {
 			filter: {
-				addable: { value: `request_articles:${article}`, operator: "=" },
+				addable: { value: `request-articles:${article}`, operator: "=" },
 				type: { value: "update", operator: "=" },
 			},
 			page: 1,
@@ -1368,7 +1364,7 @@ test("the addable filter checks the document being added, not only those already
 			await serviceWrapper(addDocuments, { transaction: true })(context, {
 				id: request.id,
 				user,
-				documents: [{ collectionKey: "request_articles", documentId: article }],
+				documents: [{ collectionKey: "request-articles", documentId: article }],
 			})
 		).error?.status,
 	).toBe(403);
@@ -1381,7 +1377,7 @@ test("without requests:read, people see the requests they made, review or can ac
 			"read" | "update" | "update-request" | "review" | "publish"
 		>
 	) =>
-		actions.map((action) => getCollectionPermission("request_pages", action));
+		actions.map((action) => getCollectionPermission("request-pages", action));
 	const as = (user: LucidUser, permissions: string[]): LucidUser => ({
 		...user,
 		superAdmin: false,
@@ -1454,7 +1450,7 @@ test("target changes require new approval while title, reviewer and schedule cha
 		permissions: [
 			Permissions.RequestsRead,
 			...(["read", "update", "review"] as const).map((action) =>
-				getCollectionPermission("request_pages", action),
+				getCollectionPermission("request-pages", action),
 			),
 		],
 	};
@@ -1768,7 +1764,7 @@ test("editing a description only tells people newly mentioned in it", async () =
 });
 
 test("assignment to-dos clear at the last workflow stage and when the request closes", async () => {
-	const key = "reset_pages";
+	const key = "reset-pages";
 	const request = await createPublishRequest(
 		await createDocument(key),
 		["staging"],
@@ -1797,7 +1793,7 @@ test("assignment to-dos clear at the last workflow stage and when the request cl
 			.selectFrom("lucid_notifications")
 			.select(["resolved_at"])
 			.where("type", "=", "workflows:assigned")
-			.where("key", "=", `workflow:${workflow.id}:assignee:${reviewer.id}`)
+			.where("key", "=", `workflows:${workflow.id}:assignee:${reviewer.id}`)
 			.executeTakeFirstOrThrow();
 	};
 
@@ -1836,19 +1832,19 @@ test("target, workflow and proposal changes are recorded in the activity", async
 });
 
 test("listing and reading enforce the document's collection permission", async () => {
-	const id = await createDocument("request_articles");
+	const id = await createDocument("request-articles");
 	const request = await createPublishRequest(
 		id,
 		["staging"],
 		"latest",
-		"request_articles",
+		"request-articles",
 	);
 	const pagesOnly: LucidUser = {
 		...reviewer,
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
+			getCollectionPermission("request-pages", "read"),
 		],
 	};
 	const listed = await getMultiple(context, {
@@ -1892,7 +1888,7 @@ test("closing preserves proposal and comments, and reopening restores edit acces
 					superAdmin: false,
 					permissions: [
 						Permissions.RequestsRead,
-						getCollectionPermission("request_pages", "read"),
+						getCollectionPermission("request-pages", "read"),
 					],
 				},
 			})
@@ -1936,7 +1932,7 @@ test("new requests have timestamps and sort by their latest update", async () =>
 			user: creator,
 			query: {
 				filter: {
-					document: { value: `request_pages:${documentId}`, operator: "=" },
+					document: { value: `request-pages:${documentId}`, operator: "=" },
 				},
 				sort: [{ key: "updatedAt", direction: "desc" }],
 				page: 1,
@@ -1974,7 +1970,7 @@ test("the involvesMe filter lists requests the user made or reviews", async () =
 			user,
 			query: {
 				filter: {
-					document: { value: `request_pages:${documentId}`, operator: "=" },
+					document: { value: `request-pages:${documentId}`, operator: "=" },
 					involvesMe: { value: "true", operator: "=" },
 				},
 				page: 1,
@@ -2005,8 +2001,8 @@ test("the document filter matches the collection as well as the ID", async () =>
 		assert(listed.data, JSON.stringify(listed.error));
 		return listed.data.data.map((request) => request.id);
 	};
-	expect(await list(`request_pages:${documentId}`)).toEqual([held.id]);
-	expect(await list(`request_articles:${documentId}`)).toEqual([]);
+	expect(await list(`request-pages:${documentId}`)).toEqual([held.id]);
+	expect(await list(`request-articles:${documentId}`)).toEqual([]);
 });
 
 test("the addable filter lists open publish requests the user can add the document to", async () => {
@@ -2016,7 +2012,7 @@ test("the addable filter lists open publish requests the user can add the docume
 		type: "publish",
 		title: "Holding",
 		documents: [documentId, other].map((id) => ({
-			collectionKey: "request_pages",
+			collectionKey: "request-pages",
 			documentId: id,
 			source: "latest",
 			targets: ["staging"],
@@ -2034,8 +2030,8 @@ test("the addable filter lists open publish requests the user can add the docume
 			user,
 			query: {
 				filter: {
-					document: { value: `request_pages:${other}`, operator: "=" },
-					addable: { value: `request_pages:${documentId}`, operator: "=" },
+					document: { value: `request-pages:${other}`, operator: "=" },
+					addable: { value: `request-pages:${documentId}`, operator: "=" },
 				},
 				page: 1,
 				perPage: 10,
@@ -2050,19 +2046,19 @@ test("the addable filter lists open publish requests the user can add the docume
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
+			getCollectionPermission("request-pages", "read"),
 		],
 	};
 	expect(await list(readOnly)).toEqual([]);
 });
 
 test("workflow stages only gate targets that some stage lists", async () => {
-	const id = await createDocument("workflow_pages");
+	const id = await createDocument("workflow-pages");
 	const request = await createPublishRequest(
 		id,
 		["staging"],
 		"latest",
-		"workflow_pages",
+		"workflow-pages",
 	);
 	//* copies start in draft, which lists nothing, and no stage lists latest
 	expect(request.blockers).toContainEqual({
@@ -2070,14 +2066,14 @@ test("workflow stages only gate targets that some stage lists", async () => {
 		code: "workflow",
 		target: "staging",
 	});
-	const updating = await createUpdateRequest(id, "workflow_pages");
+	const updating = await createUpdateRequest(id, "workflow-pages");
 	expect(updating.blockers).not.toContainEqual(
 		expect.objectContaining({ code: "workflow", target: "latest" }),
 	);
 });
 
 test("completing a proposal into latest gives latest the proposal's workflow", async () => {
-	const key = "workflow_pages";
+	const key = "workflow-pages";
 	const id = await createDocument(key);
 	const moved = await updateWorkflow(context, {
 		collectionKey: key,
@@ -2107,7 +2103,7 @@ test("completing a proposal into latest gives latest the proposal's workflow", a
 		.selectFrom("lucid_notifications")
 		.select(["href", "resolved_at"])
 		.where("type", "=", "workflows:assigned")
-		.where("key", "like", `workflow:%:assignee:${reviewer.id}`)
+		.where("key", "like", `workflows:%:assignee:${reviewer.id}`)
 		.where("href", "like", `%/${id}`)
 		.executeTakeFirstOrThrow();
 	expect(todo).toEqual({
@@ -2117,7 +2113,7 @@ test("completing a proposal into latest gives latest the proposal's workflow", a
 });
 
 test("proposals start with the default workflow, and only their own stage changes dismiss approval", async () => {
-	const key = "workflow_pages";
+	const key = "workflow-pages";
 	const id = await createDocument(key);
 	const latest = await readVersionContent(context, {
 		collectionKey: key,
@@ -2204,7 +2200,7 @@ test("proposals start with the default workflow, and only their own stage change
 });
 
 test("aligning proposals preserves their workflow and rejects stale replacement requests", async () => {
-	const key = "workflow_pages";
+	const key = "workflow-pages";
 	const id = await createDocument(key);
 	const first = await createUpdateRequest(id, key);
 	const sibling = await createUpdateRequest(id, key);
@@ -2261,7 +2257,7 @@ test("aligning proposals preserves their workflow and rejects stale replacement 
 });
 
 test("aligning latest with an environment retains the old latest as a revision and preserves workflow", async () => {
-	const key = "workflow_pages";
+	const key = "workflow-pages";
 	const id = await createDocument(key);
 	await editLatest(id, "Staging content", key);
 	const request = await createPublishRequest(id, ["staging"], "latest", key);
@@ -2350,9 +2346,9 @@ test("aligning latest with an environment retains the old latest as a revision a
 });
 
 test("cross-collection requests publish every document and target without changing latest", async () => {
-	const pageId = await createDocument("request_pages", "Page", "Page original");
+	const pageId = await createDocument("request-pages", "Page", "Page original");
 	const articleId = await createDocument(
-		"request_articles",
+		"request-articles",
 		"Article",
 		"Article original",
 	);
@@ -2362,13 +2358,13 @@ test("cross-collection requests publish every document and target without changi
 		user: creator,
 		documents: [
 			{
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: pageId,
 				source: "latest",
 				targets: ["staging", "production"],
 			},
 			{
-				collectionKey: "request_articles",
+				collectionKey: "request-articles",
 				documentId: articleId,
 				source: "latest",
 				targets: ["staging"],
@@ -2379,7 +2375,7 @@ test("cross-collection requests publish every document and target without changi
 	const grouped = await readRequest(created.data.id);
 	expect(grouped.documents).toHaveLength(2);
 	await editLatest(pageId, "Page edited later");
-	await editLatest(articleId, "Article edited later", "request_articles");
+	await editLatest(articleId, "Article edited later", "request-articles");
 	const approved = await approveRequest(created.data.id);
 	expect(
 		approved.documents.every(
@@ -2399,7 +2395,7 @@ test("cross-collection requests publish every document and target without changi
 					document.collectionKey,
 				),
 			).toBe(
-				document.collectionKey === "request_pages"
+				document.collectionKey === "request-pages"
 					? "Page original"
 					: "Article original",
 			);
@@ -2412,14 +2408,14 @@ test("cross-collection requests publish every document and target without changi
 			"summary",
 			"latest",
 			undefined,
-			"request_articles",
+			"request-articles",
 		),
 	).toBe("Article edited later");
 	const listed = await getMultiple(context, {
 		user: creator,
 		query: {
 			filter: {
-				document: { value: `request_articles:${articleId}`, operator: "=" },
+				document: { value: `request-articles:${articleId}`, operator: "=" },
 			},
 			page: 1,
 			perPage: 10,
@@ -2433,14 +2429,14 @@ test("cross-collection requests publish every document and target without changi
 
 test("membership changes dismiss group approval, clean up private versions and reject duplicates", async () => {
 	const pageId = await createDocument();
-	const articleId = await createDocument("request_articles");
+	const articleId = await createDocument("request-articles");
 	const request = await createPublishRequest(pageId);
 	const oldReview = reviewInput(await approveRequest(request.id));
 	const added = await addDocuments(context, {
 		id: request.id,
 		documents: [
 			{
-				collectionKey: "request_articles",
+				collectionKey: "request-articles",
 				documentId: articleId,
 				source: "latest",
 				targets: ["staging"],
@@ -2461,7 +2457,7 @@ test("membership changes dismiss group approval, clean up private versions and r
 				id: request.id,
 				documents: [
 					{
-						collectionKey: "request_articles",
+						collectionKey: "request-articles",
 						documentId: articleId,
 						source: "latest",
 						targets: ["staging"],
@@ -2473,7 +2469,7 @@ test("membership changes dismiss group approval, clean up private versions and r
 	).toBe(409);
 	const approved = await approveRequest(request.id);
 	const article = approved.documents.find(
-		(document) => document.collectionKey === "request_articles",
+		(document) => document.collectionKey === "request-articles",
 	);
 	assert(article?.versionId);
 	const removed = await removeDocument(context, {
@@ -2508,7 +2504,7 @@ test("membership changes dismiss group approval, clean up private versions and r
 		id: request.id,
 		documents: [
 			{
-				collectionKey: "request_articles",
+				collectionKey: "request-articles",
 				documentId: articleId,
 				source: "latest",
 				targets: ["staging"],
@@ -2519,7 +2515,7 @@ test("membership changes dismiss group approval, clean up private versions and r
 	assert(!readded.error, JSON.stringify(readded.error));
 	expect(
 		(await readRequest(request.id)).documents.find(
-			(document) => document.collectionKey === "request_articles",
+			(document) => document.collectionKey === "request-articles",
 		)?.versionId,
 	).not.toBe(article.versionId);
 });
@@ -2528,20 +2524,20 @@ test.each(["response", "throw"] as const)(
 	"a %s failure on a later document rolls back the group and can be retried",
 	async (failureMode) => {
 		const pageId = await createDocument();
-		const articleId = await createDocument("request_articles");
+		const articleId = await createDocument("request-articles");
 		const created = await createSingle(context, {
 			type: "publish",
 			title: "Atomic launch",
 			user: creator,
 			documents: [
 				{
-					collectionKey: "request_pages",
+					collectionKey: "request-pages",
 					documentId: pageId,
 					source: "latest",
 					targets: ["staging"],
 				},
 				{
-					collectionKey: "request_articles",
+					collectionKey: "request-articles",
 					documentId: articleId,
 					source: "latest",
 					targets: ["staging"],
@@ -2634,7 +2630,7 @@ test("drift review is scoped to its member, and refreshing either copy dismisses
 		title: "Parallel launch",
 		user: creator,
 		documents: [firstId, secondId].map((documentId) => ({
-			collectionKey: "request_pages",
+			collectionKey: "request-pages",
 			documentId,
 			source: "latest",
 			targets: ["staging"],
@@ -2703,20 +2699,20 @@ test("drift review is scoped to its member, and refreshing either copy dismisses
 
 test("mixed-collection access and publishing permissions cover every member", async () => {
 	const pageId = await createDocument();
-	const articleId = await createDocument("request_articles");
+	const articleId = await createDocument("request-articles");
 	const created = await createSingle(context, {
 		type: "publish",
 		title: "Restricted launch",
 		user: creator,
 		documents: [
 			{
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: pageId,
 				source: "latest",
 				targets: ["staging"],
 			},
 			{
-				collectionKey: "request_articles",
+				collectionKey: "request-articles",
 				documentId: articleId,
 				source: "latest",
 				targets: ["staging"],
@@ -2729,7 +2725,7 @@ test("mixed-collection access and publishing permissions cover every member", as
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
+			getCollectionPermission("request-pages", "read"),
 		],
 	};
 	expect(
@@ -2749,9 +2745,9 @@ test("mixed-collection access and publishing permissions cover every member", as
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
-			getCollectionPermission("request_articles", "read"),
-			getCollectionPermission("request_pages", "publish"),
+			getCollectionPermission("request-pages", "read"),
+			getCollectionPermission("request-articles", "read"),
+			getCollectionPermission("request-pages", "publish"),
 		],
 	};
 	await approveRequest(created.data.id);
@@ -2763,13 +2759,13 @@ test("mixed-collection access and publishing permissions cover every member", as
 
 test("one scheduled job publishes mixed proposals and snapshots for the group", async () => {
 	const pageId = await createDocument();
-	const articleId = await createDocument("request_articles");
+	const articleId = await createDocument("request-articles");
 	await completeNow(
 		await createPublishRequest(
 			articleId,
 			["staging"],
 			"latest",
-			"request_articles",
+			"request-articles",
 		),
 	);
 	const created = await createSingle(context, {
@@ -2778,13 +2774,13 @@ test("one scheduled job publishes mixed proposals and snapshots for the group", 
 		user: creator,
 		documents: [
 			{
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: pageId,
 				source: "latest",
 				targets: ["staging"],
 			},
 			{
-				collectionKey: "request_articles",
+				collectionKey: "request-articles",
 				documentId: articleId,
 				source: "staging",
 				targets: ["production"],
@@ -2831,7 +2827,7 @@ test("one scheduled job publishes mixed proposals and snapshots for the group", 
 			"summary",
 			"production",
 			undefined,
-			"request_articles",
+			"request-articles",
 		),
 	).toBe("Original");
 });
@@ -2841,7 +2837,7 @@ const requestDocument = async (user: LucidUser, title = "Requested") => {
 		type: "create",
 		title: "New page",
 		document: {
-			collectionKey: "create_request_pages",
+			collectionKey: "create-request-pages",
 			fields: [
 				{ key: "title", type: "text", value: title },
 				{ key: "summary", type: "text", value: "Draft" },
@@ -2857,7 +2853,7 @@ const listRequestPages = async (
 	user: LucidUser = creator,
 ) => {
 	const listed = await getDocuments(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		version: "latest",
 		query: {
 			filter: { pending: { value: pending } },
@@ -2876,7 +2872,7 @@ test("creators can close their own requests after losing the permission to chang
 		...creator,
 		superAdmin: false,
 		permissions: (["read", "update-request"] as const).map((action) =>
-			getCollectionPermission("create_request_pages", action),
+			getCollectionPermission("create-request-pages", action),
 		),
 	};
 	const read = await getSingle(context, {
@@ -2937,7 +2933,7 @@ test("requested documents only exist as their create request's proposal until co
 	const pagesReader: LucidUser = {
 		...reviewer,
 		superAdmin: false,
-		permissions: [getCollectionPermission("create_request_pages", "read")],
+		permissions: [getCollectionPermission("create-request-pages", "read")],
 	};
 	expect(await listRequestPages(true, pagesReader)).toEqual([]);
 	expect(
@@ -2946,7 +2942,7 @@ test("requested documents only exist as their create request's proposal until co
 	expect(
 		(
 			await getDocument(context, {
-				collectionKey: "create_request_pages",
+				collectionKey: "create-request-pages",
 				id: requested.id,
 				version: "latest",
 				query: {},
@@ -2956,20 +2952,20 @@ test("requested documents only exist as their create request's proposal until co
 	).toBe(404);
 
 	const direct = await upsertSingle(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		userId: creator.id,
 		fields: [{ key: "title", type: "text", value: "Direct" }],
 	});
 	expect(direct.error?.status).toBe(403);
 	const directSave = await upsertSingle(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		userId: creator.id,
 		fields: [{ key: "title", type: "text", value: "Direct" }],
 	});
 	expect(directSave.error?.status).toBe(404);
 	const directPublish = await publish(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		environment: "staging",
 		user: creator,
@@ -2980,13 +2976,13 @@ test("requested documents only exist as their create request's proposal until co
 		type: "create",
 		title: "Related page",
 		document: {
-			collectionKey: "create_request_pages",
+			collectionKey: "create-request-pages",
 			fields: [
 				{ key: "title", type: "text", value: "Relating" },
 				{
 					key: "related",
 					type: "relation",
-					value: [{ id: requested.id, collectionKey: "create_request_pages" }],
+					value: [{ id: requested.id, collectionKey: "create-request-pages" }],
 				},
 			],
 		},
@@ -3003,7 +2999,7 @@ test("requested documents only exist as their create request's proposal until co
 				id: request.id,
 				documents: [
 					{
-						collectionKey: "request_pages",
+						collectionKey: "request-pages",
 						documentId: await createDocument(),
 						source: "latest",
 						targets: ["staging"],
@@ -3028,14 +3024,14 @@ test("requested documents only exist as their create request's proposal until co
 test("create requests are edited, approved and completed with create access, and requesters keep their own", async () => {
 	const read = [
 		Permissions.RequestsRead,
-		getCollectionPermission("create_request_pages", "read"),
+		getCollectionPermission("create-request-pages", "read"),
 	];
 	const requester: LucidUser = {
 		...creator,
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("create_request_pages", "create-request"),
+			getCollectionPermission("create-request-pages", "create-request"),
 		],
 	};
 	const requested = await requestDocument(requester);
@@ -3054,7 +3050,7 @@ test("create requests are edited, approved and completed with create access, and
 	expect(member(asRequester.data).permissions.edit).toBe(true);
 
 	const edited = await updateVersion(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		versionId: versionOf(asRequester.data),
 		userId: requester.id,
@@ -3069,7 +3065,7 @@ test("create requests are edited, approved and completed with create access, and
 	expect(
 		(
 			await updateVersion(context, {
-				collectionKey: "create_request_pages",
+				collectionKey: "create-request-pages",
 				documentId: requested.id,
 				versionId: versionOf(asRequester.data),
 				userId: otherRequester.id,
@@ -3081,7 +3077,7 @@ test("create requests are edited, approved and completed with create access, and
 
 	const latestId = await createDocument();
 	const latest = await readVersionContent(context, {
-		collectionKey: "request_pages",
+		collectionKey: "request-pages",
 		documentId: latestId,
 		versionType: "latest",
 	});
@@ -3089,7 +3085,7 @@ test("create requests are edited, approved and completed with create access, and
 	expect(
 		(
 			await updateVersion(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: latestId,
 				versionId: latest.data.id,
 				userId: requester.id,
@@ -3108,7 +3104,7 @@ test("create requests are edited, approved and completed with create access, and
 	);
 
 	const ready = await updateWorkflow(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		versionId: versionOf(asRequester.data),
 		stage: "ready",
@@ -3121,17 +3117,17 @@ test("create requests are edited, approved and completed with create access, and
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("create_request_pages", "update"),
-			getCollectionPermission("create_request_pages", "review"),
-			getCollectionPermission("create_request_pages", "publish"),
+			getCollectionPermission("create-request-pages", "update"),
+			getCollectionPermission("create-request-pages", "review"),
+			getCollectionPermission("create-request-pages", "publish"),
 		],
 	};
 	const creatorAccess: LucidUser = {
 		...updater,
 		permissions: [
 			...read,
-			getCollectionPermission("create_request_pages", "create"),
-			getCollectionPermission("create_request_pages", "review"),
+			getCollectionPermission("create-request-pages", "create"),
+			getCollectionPermission("create-request-pages", "review"),
 		],
 	};
 	const asUpdater = await getSingle(context, {
@@ -3173,7 +3169,7 @@ test("completing a create request creates the document in latest with its approv
 	const requested = await requestDocument(creator, "Landing");
 	const request = await readRequest(requested.requestId);
 	const moved = await updateWorkflow(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		versionId: versionOf(request),
 		stage: "ready",
@@ -3195,11 +3191,11 @@ test("completing a create request creates the document in latest with its approv
 			"title",
 			"latest",
 			undefined,
-			"create_request_pages",
+			"create-request-pages",
 		),
 	).toBe("Landing");
 	const created = await getDocument(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		id: requested.id,
 		version: "latest",
 		query: {},
@@ -3209,7 +3205,7 @@ test("completing a create request creates the document in latest with its approv
 	expect(created.data.document.createRequestId).toBeNull();
 	expect(created.data.document.createdBy).toBe(creator.id);
 	const workflow = await getWorkflow(context, {
-		collectionKey: "create_request_pages",
+		collectionKey: "create-request-pages",
 		documentId: requested.id,
 		versionId: null,
 	});
@@ -3220,12 +3216,12 @@ test("completing a create request creates the document in latest with its approv
 });
 
 test("requests need every approval their collections ask for, and withdrawing keeps the others", async () => {
-	const id = await createDocument("approval_pages");
+	const id = await createDocument("approval-pages");
 	const request = await createPublishRequest(
 		id,
 		["staging"],
 		"latest",
-		"approval_pages",
+		"approval-pages",
 	);
 	expect(request.requiredApprovals).toBe(2);
 
@@ -3263,8 +3259,8 @@ test("requests need every approval their collections ask for, and withdrawing ke
 
 test("edits clear partial approvals, and mixed requests need the most approvals", async () => {
 	const request = await createUpdateRequest(
-		await createDocument("approval_pages"),
-		"approval_pages",
+		await createDocument("approval-pages"),
+		"approval-pages",
 	);
 	await approveRequest(request.id);
 	const edited = await editProposal(request, "Changed");
@@ -3278,14 +3274,14 @@ test("edits clear partial approvals, and mixed requests need the most approvals"
 		title: "Mixed",
 		documents: [
 			{
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: await createDocument(),
 				source: "latest",
 				targets: ["staging"],
 			},
 			{
-				collectionKey: "approval_pages",
-				documentId: await createDocument("approval_pages"),
+				collectionKey: "approval-pages",
+				documentId: await createDocument("approval-pages"),
 				source: "latest",
 				targets: ["staging"],
 			},
@@ -3297,10 +3293,10 @@ test("edits clear partial approvals, and mixed requests need the most approvals"
 });
 
 test("content changes move a stage with resetTo back, for latest and proposals", async () => {
-	const id = await createDocument("reset_pages");
+	const id = await createDocument("reset-pages");
 	const moveLatest = async (stage: string) => {
 		const moved = await updateWorkflow(context, {
-			collectionKey: "reset_pages",
+			collectionKey: "reset-pages",
 			documentId: id,
 			stage,
 			user: creator,
@@ -3310,21 +3306,21 @@ test("content changes move a stage with resetTo back, for latest and proposals",
 	const latestStage = async () =>
 		(
 			await getWorkflow(context, {
-				collectionKey: "reset_pages",
+				collectionKey: "reset-pages",
 				documentId: id,
 				versionId: null,
 			})
 		).data?.stage;
 
 	await moveLatest("ready");
-	await editLatest(id, "Changed", "reset_pages");
+	await editLatest(id, "Changed", "reset-pages");
 	expect(await latestStage()).toBe("review");
-	await editLatest(id, "Changed again", "reset_pages");
+	await editLatest(id, "Changed again", "reset-pages");
 	expect(await latestStage()).toBe("review");
 
-	const request = await createUpdateRequest(id, "reset_pages");
+	const request = await createUpdateRequest(id, "reset-pages");
 	const moved = await updateWorkflow(context, {
-		collectionKey: "reset_pages",
+		collectionKey: "reset-pages",
 		documentId: id,
 		versionId: versionOf(request),
 		stage: "ready",
@@ -3345,14 +3341,14 @@ test("collection request checks only see their own collection's documents", asyn
 		title: "Checked",
 		documents: [
 			{
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId: await createDocument(),
 				source: "latest",
 				targets: ["staging"],
 			},
 			{
-				collectionKey: "checked_pages",
-				documentId: await createDocument("checked_pages"),
+				collectionKey: "checked-pages",
+				documentId: await createDocument("checked-pages"),
 				source: "latest",
 				targets: ["staging"],
 			},
@@ -3362,14 +3358,14 @@ test("collection request checks only see their own collection's documents", asyn
 	assert(created.data, JSON.stringify(created.error));
 	const request = await readRequest(created.data.id);
 	const checked = request.documents.find(
-		(document) => document.collectionKey === "checked_pages",
+		(document) => document.collectionKey === "checked-pages",
 	);
 	assert(checked);
 	expect(request.blockers).toEqual([
 		{
 			code: "check",
 			requestDocumentId: checked.id,
-			message: "Checked checked_pages",
+			message: "Checked checked-pages",
 		},
 	]);
 });
@@ -3379,7 +3375,7 @@ test("create requests aren't gated by stages unless the collection requires crea
 		type: "create",
 		title: "New page",
 		document: {
-			collectionKey: "workflow_pages",
+			collectionKey: "workflow-pages",
 			fields: [{ key: "title", type: "text", value: "Requested" }],
 		},
 		user: creator,
@@ -3392,10 +3388,10 @@ test("create requests aren't gated by stages unless the collection requires crea
 
 test("an earlier approval approves the request once its collections need fewer", async () => {
 	const request = await createPublishRequest(
-		await createDocument("approval_pages"),
+		await createDocument("approval-pages"),
 		["staging"],
 		"latest",
-		"approval_pages",
+		"approval-pages",
 	);
 	await approveRequest(request.id);
 
@@ -3404,9 +3400,9 @@ test("an earlier approval approves the request once its collections need fewer",
 		config: {
 			...context.config,
 			collections: context.config.collections.map((collection) =>
-				collection.key === "approval_pages"
+				collection.key === "approval-pages"
 					? defineCollection({
-							key: "approval_pages",
+							key: "approval-pages",
 							details: { labels: { singular: "Page", plural: "Pages" } },
 							mode: "multiple",
 							publishing: {
@@ -3439,7 +3435,7 @@ const createRemoval = async (
 	const created = await createSingle(context, {
 		type,
 		title: "Clean up",
-		documents: [{ collectionKey: "request_pages", documentId, targets }],
+		documents: [{ collectionKey: "request-pages", documentId, targets }],
 		user,
 	});
 	assert(created.data, JSON.stringify(created.error));
@@ -3461,7 +3457,7 @@ test("unpublish requests remove environments in any order, never latest, and fla
 		const invalid = await createSingle(context, {
 			type: "unpublish",
 			title: "Invalid",
-			documents: [{ collectionKey: "request_pages", documentId, ...document }],
+			documents: [{ collectionKey: "request-pages", documentId, ...document }],
 			user: creator,
 		});
 		expect(invalid.error?.status).toBe(400);
@@ -3486,7 +3482,7 @@ test("unpublish requests remove environments in any order, never latest, and fla
 		type: "unpublish",
 		title: "Again",
 		documents: [
-			{ collectionKey: "request_pages", documentId, targets: ["staging"] },
+			{ collectionKey: "request-pages", documentId, targets: ["staging"] },
 		],
 		user: creator,
 	});
@@ -3498,7 +3494,7 @@ test("direct unpublishing is limited to environments that don't need review", as
 	assert(
 		!(
 			await publish(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId,
 				environment: "staging",
 				user: creator,
@@ -3507,7 +3503,7 @@ test("direct unpublishing is limited to environments that don't need review", as
 	);
 	const removal = (environment: string) =>
 		unpublish(context, {
-			collectionKey: "request_pages",
+			collectionKey: "request-pages",
 			documentId,
 			environment,
 			user: creator,
@@ -3523,15 +3519,15 @@ test("direct unpublishing is limited to environments that don't need review", as
 test("people only use their own request permission on requests they made", async () => {
 	const read = [
 		Permissions.RequestsRead,
-		getCollectionPermission("request_pages", "read"),
-		getCollectionPermission("request_articles", "read"),
+		getCollectionPermission("request-pages", "read"),
+		getCollectionPermission("request-articles", "read"),
 	];
 	const owner: LucidUser = {
 		...creator,
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("request_articles", "delete"),
+			getCollectionPermission("request-articles", "delete"),
 		],
 	};
 	const other: LucidUser = {
@@ -3539,8 +3535,8 @@ test("people only use their own request permission on requests they made", async
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("request_articles", "delete"),
-			getCollectionPermission("request_pages", "delete-request"),
+			getCollectionPermission("request-articles", "delete"),
+			getCollectionPermission("request-pages", "delete-request"),
 		],
 	};
 	const created = await createSingle(context, {
@@ -3548,8 +3544,8 @@ test("people only use their own request permission on requests they made", async
 		title: "Clean up",
 		documents: [
 			{
-				collectionKey: "request_articles",
-				documentId: await createDocument("request_articles"),
+				collectionKey: "request-articles",
+				documentId: await createDocument("request-articles"),
 			},
 		],
 		user: owner,
@@ -3559,7 +3555,7 @@ test("people only use their own request permission on requests they made", async
 	const added = await addDocuments(context, {
 		id: created.data.id,
 		documents: [
-			{ collectionKey: "request_pages", documentId: await createDocument() },
+			{ collectionKey: "request-pages", documentId: await createDocument() },
 		],
 		user: other,
 	});
@@ -3569,14 +3565,14 @@ test("people only use their own request permission on requests they made", async
 test("delete requests move documents to the bin with delete access, and requesters keep their own", async () => {
 	const read = [
 		Permissions.RequestsRead,
-		getCollectionPermission("request_pages", "read"),
+		getCollectionPermission("request-pages", "read"),
 	];
 	const requester: LucidUser = {
 		...creator,
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("request_pages", "delete-request"),
+			getCollectionPermission("request-pages", "delete-request"),
 		],
 	};
 	const updater: LucidUser = {
@@ -3584,17 +3580,17 @@ test("delete requests move documents to the bin with delete access, and requeste
 		superAdmin: false,
 		permissions: [
 			...read,
-			getCollectionPermission("request_pages", "update"),
-			getCollectionPermission("request_pages", "review"),
-			getCollectionPermission("request_pages", "publish"),
+			getCollectionPermission("request-pages", "update"),
+			getCollectionPermission("request-pages", "review"),
+			getCollectionPermission("request-pages", "publish"),
 		],
 	};
 	const deleter: LucidUser = {
 		...updater,
 		permissions: [
 			...read,
-			getCollectionPermission("request_pages", "delete"),
-			getCollectionPermission("request_pages", "review"),
+			getCollectionPermission("request-pages", "delete"),
+			getCollectionPermission("request-pages", "review"),
 		],
 	};
 	const documentId = await createDocument();
@@ -3602,7 +3598,7 @@ test("delete requests move documents to the bin with delete access, and requeste
 	const denied = await createSingle(context, {
 		type: "delete",
 		title: "Not allowed",
-		documents: [{ collectionKey: "request_pages", documentId }],
+		documents: [{ collectionKey: "request-pages", documentId }],
 		user: updater,
 	});
 	expect(denied.error?.status).toBe(403);
@@ -3610,7 +3606,7 @@ test("delete requests move documents to the bin with delete access, and requeste
 		type: "delete",
 		title: "Targeted",
 		documents: [
-			{ collectionKey: "request_pages", documentId, targets: ["staging"] },
+			{ collectionKey: "request-pages", documentId, targets: ["staging"] },
 		],
 		user: requester,
 	});
@@ -3646,7 +3642,7 @@ test("delete requests move documents to the bin with delete access, and requeste
 	expect(completed.status).toBe("completed");
 	expect(completed.approved).toBe(true);
 	const binned = await getDocument(context, {
-		collectionKey: "request_pages",
+		collectionKey: "request-pages",
 		id: documentId,
 		version: "latest",
 		query: {},
@@ -3661,7 +3657,7 @@ test("publish requesters can make and edit their own unpublish requests only", a
 	assert(
 		!(
 			await publish(context, {
-				collectionKey: "request_pages",
+				collectionKey: "request-pages",
 				documentId,
 				environment: "staging",
 				user: creator,
@@ -3673,8 +3669,8 @@ test("publish requesters can make and edit their own unpublish requests only", a
 		superAdmin: false,
 		permissions: [
 			Permissions.RequestsRead,
-			getCollectionPermission("request_pages", "read"),
-			getCollectionPermission("request_pages", "publish-request"),
+			getCollectionPermission("request-pages", "read"),
+			getCollectionPermission("request-pages", "publish-request"),
 		],
 	};
 
@@ -3699,7 +3695,7 @@ test("publish requesters can make and edit their own unpublish requests only", a
 });
 
 test("delete requests keep their approval when their documents reference each other", async () => {
-	const key = "reviewed_delete_pages";
+	const key = "reviewed-delete-pages";
 	const referenced = await createDocument(key);
 	const referencing = await upsertSingle(context, {
 		collectionKey: key,
@@ -3739,7 +3735,7 @@ test("delete requests keep their approval when their documents reference each ot
 });
 
 test("collections that review deletions only delete binned documents directly", async () => {
-	const key = "reviewed_delete_pages";
+	const key = "reviewed-delete-pages";
 	const documentId = await createDocument(key);
 	const remove = (hard: boolean) =>
 		deleteSingle(context, {

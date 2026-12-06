@@ -8,21 +8,21 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getUsageChartController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns aggregated AI usage chart data.",
 		tags: ["ai"],
 		summary: "Get AI Usage Chart",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getUsageChart.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getUsageChart.query.string,
 		}),
 	})),
@@ -47,7 +47,7 @@ const getUsageChartController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: aiUsageChart.data,
 			}),
 		);

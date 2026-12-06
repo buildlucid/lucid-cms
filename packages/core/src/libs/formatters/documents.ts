@@ -586,7 +586,10 @@ const fillMeta = (
 	updatedBy: fillUser(meta.updatedBy, context),
 });
 
-/** Builds content responses with hydrated media and users, relations through `depth`, ordered builder bricks, keyed fixed bricks and rich text targets, optionally localizing fields, routes and media text with fallback translations. */
+/**
+ * Builds content responses with hydrated references, ordered bricks and localized fields, routes
+ * and media. Relations expand through `depth`.
+ */
 const formatContentRead = (props: {
 	document: CollectionDocument;
 	refs: ContentReadRefs;
@@ -617,10 +620,13 @@ const formatContentRead = (props: {
 		localization: props.localization,
 		read,
 		media: new Map(
-			(props.refs.media ?? []).map((item) => [
-				item.id,
-				mediaRead ? mediaFormatter.localizeMedia(item, mediaRead) : item,
-			]),
+			(props.refs.media ?? []).map((item) => {
+				const media = mediaFormatter.toPublicMedia(item);
+				return [
+					item.id,
+					mediaRead ? mediaFormatter.localizeMedia(media, mediaRead) : media,
+				];
+			}),
 		),
 		users: new Map(users.map((user) => [user.id, user])),
 		emails: new Map(

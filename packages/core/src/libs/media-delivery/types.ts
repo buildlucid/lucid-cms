@@ -1,4 +1,3 @@
-import type { Readable } from "node:stream";
 import type {
 	MediaAdapterData,
 	MediaHdr,
@@ -30,7 +29,8 @@ export type MediaDeliveryProcessResult =
 	  }
 	| {
 			processed: true;
-			buffer: Buffer;
+			/** The processed image's bytes. */
+			buffer: Uint8Array;
 			mimeType: string;
 			size: number;
 			extension: string;
@@ -39,7 +39,8 @@ export type MediaDeliveryProcessResult =
 	  };
 
 export type MediaDeliveryProcessImageParams = {
-	stream: Readable;
+	/** The original image's bytes. Read it at most once. */
+	stream: ReadableStream<Uint8Array>;
 	options: MediaTransformationOptions;
 	/** HDR encoding used to preserve gain maps or tone-map PQ and HLG. */
 	hdr: MediaHdr | null;
@@ -75,7 +76,8 @@ export type MediaDeliveryFile = {
 };
 
 export type MediaDeliveryResolveFileParams = {
-	host: string;
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	file: MediaDeliveryFile;
 	/** The validated Lucid preset name, when the transformation came from one. */
 	preset?: string;
@@ -104,17 +106,25 @@ export type MediaDeliveryVideo = {
 };
 
 export type MediaDeliveryResolveFile = (
+	context: ServiceContext,
 	params: MediaDeliveryResolveFileParams,
 ) => MediaDeliveryFileResolution;
 
-/** Return playback sources, or null when video delivery is unsupported. */
-export type MediaDeliveryResolveVideo = (params: {
-	host: string;
+export type MediaDeliveryResolveVideoParams = {
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	file: MediaDeliveryFile;
-}) => MediaDeliveryVideo | null;
+};
+
+/** Return playback sources, or null when video delivery is unsupported. */
+export type MediaDeliveryResolveVideo = (
+	context: ServiceContext,
+	params: MediaDeliveryResolveVideoParams,
+) => MediaDeliveryVideo | null;
 
 export type MediaDeliveryRedirectParams = {
-	host: string;
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	file: MediaDeliveryFile;
 	/** The name from a `{ source }` location, or undefined for the file itself. */
 	source?: string;
@@ -122,17 +132,24 @@ export type MediaDeliveryRedirectParams = {
 
 /**
  * Return the URL to send an allowed CDN request to, such as a signed provider URL, or null to
- * stream the file through Lucid. A `source` this doesn't recognise should return null.
+ * stream the file through Lucid. A `source` this doesn't recognize should return null.
  */
 export type MediaDeliveryRedirect = (
+	context: ServiceContext,
 	params: MediaDeliveryRedirectParams,
 ) => string | null | Promise<string | null>;
 
-/** Return only public JSON-safe provider metadata for content API responses. */
-export type MediaDeliveryResolveResponseData = (params: {
-	host: string;
+export type MediaDeliveryResolveResponseDataParams = {
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	file: MediaDeliveryFile;
-}) => MediaAdapterData | null;
+};
+
+/** Return only public JSON-safe provider metadata for content API responses. */
+export type MediaDeliveryResolveResponseData = (
+	context: ServiceContext,
+	params: MediaDeliveryResolveResponseDataParams,
+) => MediaAdapterData | null;
 
 /** Factory that returns a configured adapter, synchronously or asynchronously. */
 export type MediaDeliveryAdapter<T = undefined> = T extends undefined
@@ -145,7 +162,7 @@ export type MediaDeliveryAdapter<T = undefined> = T extends undefined
 export type MediaDeliveryAdapterInstance = {
 	/** The adapter type. */
 	type: "media-delivery-adapter";
-	/** A unique identifier for this delivery adapter. */
+	/** Identifies the adapter, such as `sharp`. Lowercase kebab-case. */
 	key: string;
 	lifecycle?: {
 		init?: (context: AdapterLifecycleContext) => Promise<void>;
@@ -169,9 +186,7 @@ export type MediaDeliveryAdapterInstance = {
  */
 export type ResolvedMediaDelivery = MediaDeliveryAdapterInstance & {
 	/** The origin of the CDN in front of Lucid, which public media URLs use. Unset, they use Lucid's own. */
-	publicHost?: string;
-	/** The storage adapter's key if it handles delivery, otherwise the delivery adapter's key. */
-	resolveAdapterKey: (params: MediaDeliveryResolveFileParams) => string;
+	publicUrl?: string;
 };
 
 /** Delivery a storage adapter gives for the files it holds, used before the delivery adapter. */

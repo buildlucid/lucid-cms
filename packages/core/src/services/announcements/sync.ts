@@ -18,7 +18,7 @@ const definitions = {
 	security: securityAlertNotification,
 };
 
-/** Links may only open Lucid's site or the Lucid GitHub organisation. Returns the normalised link, or null for any other. */
+/** Links may only open Lucid's site or the Lucid GitHub organization. Returns the normalized link, or null for any other. */
 const getLucidUrl = (value: string) => {
 	if (!URL.canParse(value)) return null;
 

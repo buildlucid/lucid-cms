@@ -3,7 +3,7 @@ import collectSeeds from "../../seed/collect-seeds.js";
 import defineRuntimeTask from "./define-runtime-task.js";
 import loadDevModules from "./load-dev-modules.js";
 
-/** Lists every project and plugin seed by name, without opening a database connection. */
+/** Lists every project and plugin seed by key, without opening a database connection. */
 const seedListTask = defineRuntimeTask({
 	input: z.object({}),
 	run: async (context) =>

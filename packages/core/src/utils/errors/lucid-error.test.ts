@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import LucidError from "./lucid-error.js";
 
-test("recognises an error thrown by another copy of the class", async () => {
+test("recognizes an error thrown by another copy of the class", async () => {
 	//* the query string makes this a second evaluation of the module, as a duplicate install would be
 	const { default: OtherLucidError } = (await import(
 		// @ts-expect-error -- TypeScript does not resolve the query string

@@ -2,7 +2,7 @@ import z from "zod";
 import { personSchema } from "../../../libs/tools/person.js";
 
 export const requestIdInput = z.number().int().positive().meta({
-	description: "Request ID, eg. from requests_find or a chat reference.",
+	description: "Request ID, eg. from lucid_requests_find or a chat reference.",
 });
 
 export const htmlInput = z.string().trim().min(1).max(10000);

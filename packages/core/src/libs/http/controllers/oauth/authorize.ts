@@ -10,19 +10,19 @@ import type { LucidHonoContext } from "../../../../types/hono.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import { uniqueOAuthParameters } from "../../utils/oauth.js";
 
 const factory = createFactory();
 
 const authorizeController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Starts an OAuth Authorization Code flow for a registered client or client metadata document using S256 PKCE.",
 		tags: ["oauth"],
 		summary: "Authorize OAuth Client",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: oauthSchemas.authorize.query,
 		}),
 		responses: {
@@ -34,7 +34,7 @@ const authorizeController = factory.createHandlers(
 				description: "OAuth protocol error.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(oauthErrorResponseSchema),
+						schema: openApi.schema(oauthErrorResponseSchema),
 					},
 				},
 			},

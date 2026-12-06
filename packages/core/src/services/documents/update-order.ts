@@ -1,6 +1,7 @@
 import collections from "../../libs/collection/collections.js";
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import {
 	generateKeyBetween,
@@ -10,16 +11,17 @@ import type { ServiceFn } from "../../utils/services/types.js";
 import checkDocumentAccess from "./checks/check-document-access.js";
 import notifyChange from "./notify-change.js";
 
-/** Moves a document between two manual-order neighbours. */
+/** Moves a document between two manual-order neighbors. */
 const updateOrder: ServiceFn<
 	[
 		{
 			collectionKey: string;
 			documentId: number;
-			/** Previous neighbour, or null when moving to the start. */
+			/** Previous neighbor, or null when moving to the start. */
 			previousDocumentId: number | null;
-			/** Next neighbour, or null when moving to the end. */
+			/** Next neighbor, or null when moving to the end. */
 			nextDocumentId: number | null;
+			userId: number | null;
 		},
 	],
 	undefined
@@ -47,7 +49,7 @@ const updateOrder: ServiceFn<
 		};
 	}
 
-	//* validate neighbour ids
+	//* validate neighbor ids
 	if (
 		data.previousDocumentId === data.documentId ||
 		data.nextDocumentId === data.documentId ||
@@ -68,7 +70,7 @@ const updateOrder: ServiceFn<
 	const tableNamesRes = await getTableNames(context, data.collectionKey);
 	if (tableNamesRes.error) return tableNamesRes;
 
-	//* check moved and neighbour documents
+	//* check moved and neighbor documents
 	const documentAccessRes = await checkDocumentAccess(context, {
 		collectionKey: data.collectionKey,
 		ids: [
@@ -82,24 +84,24 @@ const updateOrder: ServiceFn<
 
 	// ----------------------------------------------
 	// Compute order bounds
-	const neighbourIds = [
+	const neighborIds = [
 		...(data.previousDocumentId !== null ? [data.previousDocumentId] : []),
 		...(data.nextDocumentId !== null ? [data.nextDocumentId] : []),
 	];
 
-	const neighbourKeysRes = await Document.selectOrderKeysByIds(
+	const neighborKeysRes = await Document.selectOrderKeysByIds(
 		{
-			ids: neighbourIds,
+			ids: neighborIds,
 		},
 		{
 			tableName: tableNamesRes.data.document,
 		},
 	);
-	if (neighbourKeysRes.error) return neighbourKeysRes;
+	if (neighborKeysRes.error) return neighborKeysRes;
 
 	const orderKeyForId = (id: number | null): string | null => {
 		if (id === null) return null;
-		const key = neighbourKeysRes.data?.find((row) => row.id === id)?.order;
+		const key = neighborKeysRes.data?.find((row) => row.id === id)?.order;
 		return isFractionalOrderKey(key) ? key : null;
 	};
 
@@ -143,6 +145,7 @@ const updateOrder: ServiceFn<
 		change: { type: "updated" },
 		collectionKey: data.collectionKey,
 		ids: [data.documentId],
+		actor: getActor(data),
 	});
 	if (changed.error) return changed;
 

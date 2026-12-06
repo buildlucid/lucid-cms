@@ -3,24 +3,24 @@ import {
 	MAX_MEDIA_BYTES,
 	mediaMimeTypeSchema,
 } from "../../../../libs/lucid-remote/schema/media.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
-import { analyzeMediaToolName } from "./constants.js";
+import { analyzeMediaToolKey } from "./constants.js";
 import analyze from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 /** Answers a question about a Lucid image, audio recording or PDF with a separate analysis model. */
 export const analyzeMediaAgentTool = () =>
-	defineTool({
-		name: analyzeMediaToolName,
-		title: copy("admin:core.tools.media_analyze.title"),
+	defineCoreTool({
+		key: analyzeMediaToolKey,
+		label: copy("admin:core.tools.lucid_media_analyze.label"),
 		description: `Analyze a Lucid image, audio recording, or PDF to answer a question. Uses a separate analysis model and Lucid credits. Maximum file size: ${MAX_MEDIA_BYTES / 1_000_000} MB.`,
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
 		agent: {
 			outputVersion: 1,
-			//* media access is checked when resolved, so owners can analyse their own uploads without `media:read`
+			//* media access is checked when resolved, so owners can analyze their own uploads without `media:read`
 			permissions: [],
 			capabilities: {
 				media: { analyze: { mimeTypes: mediaMimeTypeSchema.options } },

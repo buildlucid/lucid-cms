@@ -14,7 +14,7 @@ import type {
 	ServiceResponse,
 } from "../../utils/services/types.js";
 import type { CopyInput } from "../i18n/types.js";
-import type { ToolkitActor } from "../permission/toolkit-actor.js";
+import type { Actor } from "../permission/actor.js";
 import type { Toolkit } from "../toolkit/types.js";
 
 /** A bundled file for an import: already in storage from a browser upload, or bytes from a script. */
@@ -35,7 +35,7 @@ export type TransferHandlerArgs<TProps> = TProps & {
 };
 
 export type TransferExportProps = {
-	actor: ToolkitActor;
+	actor: Actor;
 	/** IDs on this site, as written in `refs`, eg. `pages:12` for documents. */
 	ids: string[];
 	/** True for records added because exported entries link to them. Leave out any you can't export instead of failing. */
@@ -48,7 +48,7 @@ export type TransferExportProps = {
 };
 
 export type TransferImportProps<TEntry extends TransferEntry> = {
-	actor: ToolkitActor;
+	actor: Actor;
 	entry: TEntry;
 	/** ID of the record on this site with the entry's uid, if there is one. Entries that match are skipped before this runs when `mode` is `skip`. */
 	existing: string | undefined;
@@ -84,8 +84,8 @@ export type TransferDefinitionInput<
 > = {
 	/** Section key in export files. Plugins use their package name, eg. `@acme/lucid-bookings`. */
 	readonly key: TKey;
-	/** Names shown in import rows and messages. */
-	readonly label: { singular: CopyInput; plural: CopyInput };
+	/** Labels shown in import rows and messages. */
+	readonly labels: { singular: CopyInput; plural: CopyInput };
 	/** Checks this section's entries before importing them. Required with `import`. */
 	readonly entry?: z.ZodType<TEntry>;
 	/** Checks what callers select to export and turns it into IDs. Required with `export`. */

@@ -30,7 +30,7 @@ const renderTranslationKeyRegistry = (sources: TranslationTypeSource[]) => {
 ${values};
 
 declare global {
-\tnamespace LucidCMS {
+\tnamespace LucidCms {
 \t\tinterface TranslationKeys extends Record<GeneratedTranslationKey, true> {}
 \t}
 }`;

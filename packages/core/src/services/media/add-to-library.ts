@@ -30,6 +30,7 @@ const addToLibrary: ServiceFn<
 		validation: {
 			enabled: true,
 			defaultError: {
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},

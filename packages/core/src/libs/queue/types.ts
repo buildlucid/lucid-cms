@@ -1,4 +1,4 @@
-import type { ServiceFn } from "../../utils/services/types.js";
+import type { ServiceContext } from "../../utils/services/types.js";
 import type { AdapterLifecycleContext } from "../runtime/types.js";
 
 /** Minimal message sent through a queue adapter; job data stays in the database. */
@@ -32,11 +32,11 @@ export type QueueAdapterInstance = {
 		destroy?: (context: AdapterLifecycleContext) => Promise<void>;
 	};
 	/**
-	 * Notifies the adapter that durable jobs are ready. The same job may be
-	 * published more than once, so transports must support at-least-once delivery.
+	 * Publishes durable jobs with at-least-once delivery. Throw `LucidError` on dispatch failure so
+	 * Lucid retries with backoff.
 	 */
-	readonly publish: ServiceFn<
-		[messages: readonly QueueDeliveryMessage[]],
-		undefined
-	>;
+	readonly publish: (
+		context: ServiceContext,
+		messages: readonly QueueDeliveryMessage[],
+	) => Promise<void>;
 };

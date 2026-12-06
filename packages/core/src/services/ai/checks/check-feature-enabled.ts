@@ -5,9 +5,9 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import getAiAccess from "../../connection/get-ai-access.js";
 
 /**
- * Checks that configuration and organisation permissions allow an AI feature.
- * @remarks `started` skips organisation checks for existing work, while configuration checks still apply.
- * Organisation denials request an access refresh, subject to cooldown and transaction limits.
+ * Checks AI feature configuration and organization access.
+ * @remarks `started` skips organization checks for existing work. Organization denials can trigger
+ * an access refresh.
  */
 const checkFeatureEnabled: ServiceFn<
 	[

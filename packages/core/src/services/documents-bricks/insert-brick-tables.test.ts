@@ -33,7 +33,7 @@ const brick = defineBrick({
 	],
 });
 const collection = defineCollection({
-	key: "batched_content",
+	key: "batched-content",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Page", plural: "Pages" } },

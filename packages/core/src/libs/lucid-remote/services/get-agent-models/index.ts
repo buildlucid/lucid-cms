@@ -32,7 +32,7 @@ const knownEffort = (value: string | null) => {
 	return parsed.success ? parsed.data : null;
 };
 
-/** Reads the agent model catalogue from the connected Lucid service. */
+/** Reads the agent model catalog from the connected Lucid service. */
 const getAgentModels: ServiceFn<
 	[{ accessToken: string }],
 	AiModelCatalog

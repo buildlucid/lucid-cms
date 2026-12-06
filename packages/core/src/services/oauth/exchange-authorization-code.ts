@@ -44,7 +44,7 @@ const exchangeAuthorizationCode: ServiceFn<
 	if (!codeRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -60,7 +60,7 @@ const exchangeAuthorizationCode: ServiceFn<
 		if (revokeRes.error) return revokeRes;
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -78,7 +78,7 @@ const exchangeAuthorizationCode: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -99,7 +99,7 @@ const exchangeAuthorizationCode: ServiceFn<
 			reused = true;
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_grant",
 					status: 400,
 				},
@@ -113,7 +113,7 @@ const exchangeAuthorizationCode: ServiceFn<
 			validation: {
 				enabled: true,
 				defaultError: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_grant",
 					status: 400,
 				},

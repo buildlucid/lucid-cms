@@ -47,7 +47,7 @@ export type AgentReferenceSnapshot = AgentReferenceInput & {
 /** How a resource was linked to a chat. */
 export type AgentReferenceSource =
 	| { type: "message" }
-	| { type: "tool"; toolName: string };
+	| { type: "tool"; toolKey: string };
 
 /** Describes the originating admin screen, whose browser tab answers builder tool calls when it is a document builder. */
 export type AgentScreen = {
@@ -252,11 +252,11 @@ export type AgentCapabilities = {
 	};
 };
 
-/** An agent name used in navigation and saved chat labels. */
+/** An agent's key and label, for navigation and saved chat labels. */
 export type AgentSummary = {
 	key: string;
 	/** Translated for the person viewing it. */
-	name: string;
+	label: string;
 	/** Whether the agent is offered in the agent sidebar beside admin pages. */
 	sidebar: boolean;
 };
@@ -264,7 +264,7 @@ export type AgentSummary = {
 /** Agent details available to the current admin user. */
 export interface Agent {
 	key: string;
-	name: ResolvedAdminCopy;
+	label: ResolvedAdminCopy;
 	description: ResolvedAdminCopy;
 	/** Configures composer attachments and tools for reading and editing the person's open document builder. */
 	features: {
@@ -282,14 +282,14 @@ export interface Agent {
 	capabilities: AgentCapabilities;
 	/** Messages offered when starting a chat. Empty without the agent's chat permission. */
 	suggestions: {
-		title: ResolvedAdminCopy;
+		label: ResolvedAdminCopy;
 		description: ResolvedAdminCopy;
 		message: ResolvedAdminCopy;
 	}[];
 	/** Tools available to this agent. Empty without an agent workflow permission. */
 	tools: {
-		name: string;
-		title: ResolvedAdminCopy;
+		key: string;
+		label: ResolvedAdminCopy;
 		requiresConfirmation: boolean;
 		interactive: boolean;
 		permissions: Permission[];
@@ -334,23 +334,23 @@ export type AgentInputAction =
 	| { kind: "resume" }
 	| { kind: "clear" };
 
-/** Tools the agent runner handles itself. Their names are reserved, so agent tools cannot use them. */
-export type AgentRunnerToolName =
-	| "lucid_preview_media"
-	| "lucid_list_references"
-	| "lucid_register_references"
-	| "lucid_remove_reference"
-	| "lucid_ask_user"
-	| "lucid_share_progress"
-	| "lucid_read_history"
-	| "lucid_load_skill"
-	| "lucid_finish_run";
+/** Tools the agent runner handles itself. Their keys are reserved, so agent tools cannot use them. */
+export type AgentRunnerToolKey =
+	| "lucid_media_preview"
+	| "lucid_references_list"
+	| "lucid_references_register"
+	| "lucid_references_remove"
+	| "lucid_user_ask"
+	| "lucid_progress_share"
+	| "lucid_history_read"
+	| "lucid_skills_load"
+	| "lucid_run_finish";
 
 /** An agent that acted, for the person shown alongside it or for the system. */
 export type AgentActor = {
 	key: string;
-	/** The agent's name, or its key once it is no longer configured. */
-	name: string;
+	/** The agent's label, or its key once it is no longer configured. */
+	label: string;
 	/** It acted as the system rather than for a person. A missing person with this false was deleted. */
 	system: boolean;
 	/** The chat it acted in. Null once the chat is deleted. */
@@ -363,27 +363,27 @@ export type AgentRef = AgentActor & {
 	id: string;
 };
 
-/** Tools registered through agent `features`, with `lucid_` names reserved for core tools. */
-export type AgentLucidToolName =
-	| "web_search"
-	| "web_read"
-	| "media_analyze"
-	| "media_read_file"
-	| "media_generate_image"
-	| "media_edit_image"
-	| "media_generate_audio"
-	| "media_add_to_library"
+/** Tools registered through agent `features`. Every built-in tool key starts with the reserved `lucid_` prefix. */
+export type AgentLucidToolKey =
+	| "lucid_web_search"
+	| "lucid_web_read"
+	| "lucid_media_analyze"
+	| "lucid_media_read_file"
+	| "lucid_media_generate_image"
+	| "lucid_media_edit_image"
+	| "lucid_media_generate_audio"
+	| "lucid_media_add_to_library"
 	| "lucid_builder_read"
 	| "lucid_builder_update"
 	| "lucid_builder_focus"
-	| "lucid_memory_save"
-	| "lucid_memory_delete"
-	| "lucid_subagent_agents"
-	| "lucid_subagent_start"
-	| "lucid_subagent_message"
-	| "lucid_subagent_wait"
-	| "lucid_subagent_read"
-	| "lucid_subagent_stop";
+	| "lucid_memories_save"
+	| "lucid_memories_delete"
+	| "lucid_subagents_list"
+	| "lucid_subagents_start"
+	| "lucid_subagents_message"
+	| "lucid_subagents_wait"
+	| "lucid_subagents_read"
+	| "lucid_subagents_stop";
 
 /** Widgets supplied by Lucid's runner and core tools. */
 export type AgentCoreWidgetKey =
@@ -430,7 +430,7 @@ export type AgentMemoryReviewResponse = {
 
 /** Image settings reviewed before generation. */
 export type AgentImageSettings = {
-	instruction: string;
+	prompt: string;
 	title: string;
 	/** The saved media's alt text, or null to use the title. */
 	alt: string | null;
@@ -463,7 +463,7 @@ export type AgentAudioSettings = {
 	script: string;
 	title: string;
 	/** Delivery instructions, such as tone and pacing, for models that take them. */
-	instruction: string | null;
+	instructions: string | null;
 	/** The speech model, or null for the configured default. */
 	model: string | null;
 	/** The voice, or null for the model's default. */
@@ -478,7 +478,7 @@ export type AgentRunStatus =
 	| "interrupted"
 	| "completed"
 	| "failed"
-	| "cancelled";
+	| "canceled";
 
 /** How a routine run described its result when it finished. */
 export type AgentRunOutcome = "done" | "nothing_to_report" | "needs_review";
@@ -552,19 +552,19 @@ export type AgentInteraction = {
 	/** The prompt translated by the admin's copy helpers. */
 	title: ResolvedAdminCopy;
 	placement: "inline" | "composer";
-	/** Present when submission also authorises this invocation. */
-	confirmation?: { toolName: string; input: Record<string, unknown> };
+	/** Present when submission also authorizes this invocation. */
+	confirmation?: { toolKey: string; input: Record<string, unknown> };
 	/** Exact independent calls covered by a grouped confirmation. Unselected calls are denied. */
 	confirmations?: {
 		toolCallId: string;
-		toolName: string;
+		toolKey: string;
 		title: ResolvedAdminCopy;
 		input: Record<string, unknown>;
 	}[];
 } & (
 	| { status: "pending" }
 	| { status: "answered"; response: Record<string, unknown> }
-	| { status: "dismissed" | "cancelled" }
+	| { status: "dismissed" | "canceled" }
 );
 
 export type AgentWidgetPart = {
@@ -579,8 +579,8 @@ export type AgentWidgetPart = {
 export type AgentToolDetails = {
 	type: "tool";
 	id: string;
-	name: string;
-	title?: ResolvedAdminCopy;
+	key: string;
+	label?: ResolvedAdminCopy;
 	/** Describes the call while pending or running, then the tool's result copy once complete. Failed and skipped calls keep the earlier copy. Resolved in the admin's current language. */
 	summary: ResolvedAdminCopy;
 	input: Record<string, unknown>;
@@ -605,7 +605,7 @@ export type AgentMessagePart =
 	/** Starts a routine run. The instructions stay here for display, and a text part repeats them only when the agent needs them. */
 	| {
 			type: "routine";
-			name: string;
+			label: string;
 			instructions: string;
 			trigger: AgentRoutineTrigger;
 			/** The content changes this run was given, whatever started it. */
@@ -699,7 +699,7 @@ export interface AgentContextUsage {
 	compactable: boolean;
 }
 
-/** A point where older context was summarised. The messages themselves are kept. */
+/** A point where older context was summarized. The messages themselves are kept. */
 export interface AgentCompaction {
 	id: string;
 	createdAt: string | null;
@@ -818,15 +818,15 @@ export interface AgentRoutine {
 	key: string | null;
 	/** Routines defined in code can only be paused, resumed or run early. */
 	source: AgentRoutineSource;
-	/** A code routine's name translated for each viewer, or the name its owner typed as literal copy. */
-	name: ResolvedAdminCopy;
+	/** A code routine's label translated for each viewer, or the label its owner typed as literal copy. */
+	label: ResolvedAdminCopy;
 	instructions: string;
 	conversationMode: AgentRoutineConversationMode;
 	/** The saved chat used in reuse mode. Null until the first run, or after deletion. */
 	conversationId: string | null;
 	/** Null uses the agent's default model. */
 	modelSelection: AiModelSelection | null;
-	/** Per-tool settings by tool name. Missing tools and settings use the tool's defaults. */
+	/** Per-tool settings by tool key. Missing tools and settings use the tool's defaults. */
 	toolSettings: Record<string, AgentRoutineToolSettings>;
 	/** Null when the routine only runs on events. */
 	schedule: AgentRoutineSchedule | null;

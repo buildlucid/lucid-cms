@@ -76,7 +76,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("started_at", adapter.getDataType("timestamp"))
 				.addColumn("completed_at", adapter.getDataType("timestamp"))
 				.addColumn("failed_at", adapter.getDataType("timestamp"))
-				.addColumn("cancelled_at", adapter.getDataType("timestamp"))
+				.addColumn("canceled_at", adapter.getDataType("timestamp"))
 				.addColumn("cancel_requested_at", adapter.getDataType("timestamp"))
 				.addColumn(
 					"created_by_user_id",
@@ -96,65 +96,65 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_job_id")
+				.createIndex("uniq_lucid_jobs_job_id")
 				.unique()
 				.on("lucid_jobs")
 				.column("job_id")
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_idempotency")
+				.createIndex("uniq_lucid_jobs_idempotency_key")
 				.unique()
 				.on("lucid_jobs")
 				.column("idempotency_key")
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_schedule")
+				.createIndex("idx_lucid_jobs_schedule")
 				.on("lucid_jobs")
 				.columns(["schedule_key", "scheduled_for"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_claim")
+				.createIndex("idx_lucid_jobs_claim")
 				.on("lucid_jobs")
 				.columns(["status", "available_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_expired_lease")
+				.createIndex("idx_lucid_jobs_expired_lease")
 				.on("lucid_jobs")
 				.columns(["status", "lease_expires_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_dispatch")
+				.createIndex("idx_lucid_jobs_dispatch")
 				.on("lucid_jobs")
 				.columns(["dispatch_status", "next_dispatch_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_created")
+				.createIndex("idx_lucid_jobs_created_at")
 				.on("lucid_jobs")
 				.column("created_at")
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_completed_retention")
+				.createIndex("idx_lucid_jobs_completed_retention")
 				.on("lucid_jobs")
 				.columns(["status", "completed_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_failed_retention")
+				.createIndex("idx_lucid_jobs_failed_retention")
 				.on("lucid_jobs")
 				.columns(["status", "failed_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_jobs_cancelled_retention")
+				.createIndex("idx_lucid_jobs_canceled_retention")
 				.on("lucid_jobs")
-				.columns(["status", "cancelled_at"])
+				.columns(["status", "canceled_at"])
 				.execute();
 
 			await db.schema
@@ -179,7 +179,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_job_scheduler_key")
+				.createIndex("uniq_lucid_job_scheduler_scheduler_key")
 				.unique()
 				.on("lucid_job_scheduler")
 				.column("scheduler_key")
@@ -202,7 +202,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_job_schedule_override_key")
+				.createIndex("uniq_lucid_job_schedule_overrides_schedule_key")
 				.unique()
 				.on("lucid_job_schedule_overrides")
 				.column("schedule_key")
@@ -229,7 +229,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_triggers_deploy")
+				.createIndex("idx_lucid_deploy_triggers_deploy")
 				.on("lucid_deploy_triggers")
 				.columns(["deploy_key", "created_at"])
 				.execute();
@@ -276,19 +276,19 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_runs_deploy")
+				.createIndex("idx_lucid_deploy_runs_deploy")
 				.on("lucid_deploy_runs")
 				.columns(["deploy_key", "created_at"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_runs_external")
+				.createIndex("idx_lucid_deploy_runs_external")
 				.on("lucid_deploy_runs")
 				.columns(["deploy_key", "external_id"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_runs_queued")
+				.createIndex("uniq_lucid_deploy_runs_queued")
 				.unique()
 				.on("lucid_deploy_runs")
 				.column("deploy_key")
@@ -296,7 +296,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_runs_active")
+				.createIndex("uniq_lucid_deploy_runs_active")
 				.unique()
 				.on("lucid_deploy_runs")
 				.column("deploy_key")
@@ -304,7 +304,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_runs_finished_retention")
+				.createIndex("idx_lucid_deploy_runs_finished_retention")
 				.on("lucid_deploy_runs")
 				.column("finished_at")
 				.execute();
@@ -328,7 +328,7 @@ const Migration00000004: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_deploy_override_key")
+				.createIndex("uniq_lucid_deploy_overrides_deploy_key")
 				.unique()
 				.on("lucid_deploy_overrides")
 				.column("deploy_key")

@@ -9,7 +9,7 @@ import type { TransferDefinition, TransferDefinitionInput } from "./types.js";
  * ```ts
  * const bookingsTransfer = defineTransfer({
  *   key: "@acme/lucid-bookings",
- *   label: { singular: "Booking", plural: "Bookings" },
+ *   labels: { singular: "Booking", plural: "Bookings" },
  *   entry: z.object({ uid: z.string(), date: z.string() }),
  *   selection: z.array(z.number()).transform((ids) => ids.map(String)),
  *   identify: async ({ context, ids }) => new Map(),

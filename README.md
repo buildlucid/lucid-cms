@@ -90,7 +90,7 @@ Or deploy our Cloudflare template by clicking the button below.
 
 ## 📊 Anonymous Telemetry
 
-Telemetry is **enabled by default** and sends anonymised technical data about the Lucid version, setup, enabled features, coarse project size, and whether `dev`, `serve`, or `build` succeeds. Events use a random project identifier and never include content, names, paths, environment values, user data, secrets, error messages, or stack traces.
+Telemetry is **enabled by default** and sends anonymized technical data about the Lucid version, setup, enabled features, coarse project size, and whether `dev`, `preview`, or `build` succeeds. Events use a random project identifier and never include content, names, paths, environment values, user data, secrets, error messages, or stack traces.
 
 Disable it with `telemetry: false` in your Lucid config, or set `LUCID_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1`.
 

@@ -29,6 +29,7 @@ const assertMediaAccess: ServiceFn<
 		return {
 			error: {
 				type: "basic",
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},

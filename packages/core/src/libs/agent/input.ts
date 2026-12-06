@@ -144,7 +144,7 @@ export const messageText = (parts: StoredAgentMessagePart[]) => {
 	//* framed as the routine's standing task, so wording like "every morning" is not read as a request to schedule it.
 	//* A routine run only repeats its instructions when they changed, see routineRequestParts
 	if (routine) {
-		text = routineRequest(routine.name, text);
+		text = routineRequest(routine.label, text);
 	}
 	if (routine?.events?.length) {
 		const changes = routine.events.map((change) =>

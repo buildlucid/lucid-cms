@@ -16,7 +16,7 @@ const clearExpiredCollections: ServiceFn<[], undefined> = async (context) => {
 		select: ["key"],
 		where: [
 			{
-				key: "is_deleted_at",
+				key: "deleted_at",
 				operator: "<",
 				value: compDate,
 			},

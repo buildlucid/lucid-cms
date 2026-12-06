@@ -9,21 +9,21 @@ import { ExternalScopes } from "../../../../permission/external-scopes.js";
 import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAllController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns all enabled locales via an external credential.",
 		tags: ["content-locales"],
 		summary: "Get All Locales",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.getAll.response,
 		}),
-		security: openAPI.security(),
+		security: openApi.security(),
 	})),
 	externalAuthentication(),
 	externalScopes([ExternalScopes.LocalesRead]),
@@ -47,7 +47,7 @@ const getAllController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: locales.data,
 			}),
 		);

@@ -45,13 +45,13 @@ export interface Integration {
 export interface ExternalScopeGroup {
 	key: string;
 	details: {
-		name: ResolvedAdminCopy;
+		label: ResolvedAdminCopy;
 		description?: ResolvedAdminCopy | null;
 	};
 	scopes: Array<{
 		key: string;
 		details: {
-			name: ResolvedAdminCopy;
+			label: ResolvedAdminCopy;
 			description?: ResolvedAdminCopy | null;
 		};
 	}>;

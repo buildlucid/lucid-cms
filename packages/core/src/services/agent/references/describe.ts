@@ -192,7 +192,7 @@ const describe: ServiceFn<
 		const deploy = getDeploy(context.config, reference.deployKey);
 		if (!deploy) continue;
 		details.set(referenceKey(reference), {
-			label: context.translate(deploy.name),
+			label: context.translate(deploy.label),
 		});
 	}
 

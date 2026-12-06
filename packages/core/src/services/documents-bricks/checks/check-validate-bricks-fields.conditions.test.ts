@@ -104,7 +104,7 @@ describe("condition-hidden fields skip validation", () => {
 	});
 
 	test("hide action inverts visibility", () => {
-		const hideCollection = buildCollection("hide_nav").insertFields([
+		const hideCollection = buildCollection("hide-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.text("legacyUrl", {
 				localized: false,
@@ -138,7 +138,7 @@ describe("condition-hidden fields skip validation", () => {
 });
 
 describe("hidden containers skip their subtree", () => {
-	const collection = buildCollection("container_nav").insertFields([
+	const collection = buildCollection("container-nav").insertFields([
 		field.select("menuType", { options: selectOptions }),
 		field.repeater("items", {
 			ui: { condition: showWhen("menuType", "docs") },
@@ -278,7 +278,7 @@ describe("same-tree scoping", () => {
 		//* menuType only exists in the collection tree, so the show condition
 		//* stays unresolved and the brick field remains hidden
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.text("title", {
 					localized: false,
@@ -299,7 +299,7 @@ describe("same-tree scoping", () => {
 
 	test("brick conditions resolve within their own tree", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.select("linkType", { options: selectOptions }),
 				field.text("title", {
@@ -362,7 +362,7 @@ describe("hidden tabs skip their fields", () => {
 
 describe("hidden sections and collapsibles skip their subtree", () => {
 	test("required fields inside a hidden section are skipped", () => {
-		const collection = buildCollection("section_nav").insertFields([
+		const collection = buildCollection("section-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.section("badge", {
 				ui: { condition: showWhen("menuType", "docs") },
@@ -394,7 +394,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 	});
 
 	test("fields inside a hidden section skip value validation", () => {
-		const collection = buildCollection("section_value_nav").insertFields([
+		const collection = buildCollection("section-value-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.section("badge", {
 				ui: { condition: showWhen("menuType", "docs") },
@@ -416,7 +416,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 	});
 
 	test("required fields inside a hidden collapsible are skipped", () => {
-		const collection = buildCollection("collapsible_nav").insertFields([
+		const collection = buildCollection("collapsible-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.collapsible("advanced", {
 				ui: { condition: showWhen("menuType", "docs") },
@@ -448,7 +448,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 	});
 
 	test("deeply nested descendants of hidden structural fields are skipped", () => {
-		const collection = buildCollection("nested_section_nav").insertFields([
+		const collection = buildCollection("nested-section-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.section("outer", {
 				ui: { condition: showWhen("menuType", "docs") },
@@ -484,7 +484,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 	});
 
 	test("repeaters inside hidden sections are skipped", () => {
-		const collection = buildCollection("section_repeater_nav").insertFields([
+		const collection = buildCollection("section-repeater-nav").insertFields([
 			field.select("menuType", { options: selectOptions }),
 			field.section("badge", {
 				ui: { condition: showWhen("menuType", "docs") },
@@ -518,7 +518,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 	});
 
 	test("hidden sections inside repeater groups skip their children per group", () => {
-		const collection = buildCollection("repeater_section_nav").insertFields([
+		const collection = buildCollection("repeater-section-nav").insertFields([
 			field.repeater("links", {
 				fields: [
 					field.select("linkType", { options: selectOptions }),
@@ -566,7 +566,7 @@ describe("hidden sections and collapsibles skip their subtree", () => {
 });
 
 describe("hidden collection tabs skip their fields", () => {
-	const collection = buildCollection("tabbed_collection").insertFields([
+	const collection = buildCollection("tabbed-collection").insertFields([
 		field.select("layout", { options: selectOptions }),
 		field.tab("advancedTab", {
 			ui: { condition: showWhen("layout", "advanced") },
@@ -603,7 +603,7 @@ describe("hidden collection tabs skip their fields", () => {
 
 describe("localized controllers evaluate per locale", () => {
 	const collection = defineCollection({
-		key: "localized_nav",
+		key: "localized-nav",
 		mode: "multiple",
 		details: {
 			labels: {
@@ -654,7 +654,7 @@ describe("localized controllers evaluate per locale", () => {
 
 	test("non-localized fields resolve localized controllers through the default locale", () => {
 		const collection = defineCollection({
-			key: "localized_default_nav",
+			key: "localized-default-nav",
 			mode: "multiple",
 			details: {
 				labels: {
@@ -698,7 +698,7 @@ describe("localized controllers evaluate per locale", () => {
 
 	test("structural containers resolve localized controllers through the default locale", () => {
 		const collection = defineCollection({
-			key: "localized_container_nav",
+			key: "localized-container-nav",
 			mode: "multiple",
 			details: {
 				labels: {
@@ -751,7 +751,7 @@ describe("localized controllers evaluate per locale", () => {
 
 	test("any translation scope can make a non-localized field visible", () => {
 		const collection = defineCollection({
-			key: "localized_any_nav",
+			key: "localized-any-nav",
 			mode: "multiple",
 			details: {
 				labels: {

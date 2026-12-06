@@ -15,7 +15,7 @@ export default class AgentDeployReferencesRepository extends StaticRepository<"l
 		conversationId: string;
 		deployKeys: string[];
 		source: LucidAgentDeployReferences["source"];
-		toolName?: string;
+		toolKey?: string;
 		managed?: boolean;
 	}) {
 		const now = new Date().toISOString();
@@ -27,7 +27,7 @@ export default class AgentDeployReferencesRepository extends StaticRepository<"l
 					conversation_id: props.conversationId,
 					deploy_key: deployKey,
 					source: props.source,
-					tool_name: props.toolName ?? null,
+					tool_key: props.toolKey ?? null,
 					managed: props.managed ?? false,
 					created_at: now,
 				})),
@@ -38,14 +38,14 @@ export default class AgentDeployReferencesRepository extends StaticRepository<"l
 				if (props.managed) {
 					return target.doUpdateSet({
 						source: props.source,
-						tool_name: props.toolName ?? null,
+						tool_key: props.toolKey ?? null,
 						managed: true,
 					});
 				}
 
 				if (props.source !== "message") return conflict.doNothing();
 				return target
-					.doUpdateSet({ source: "message", tool_name: null })
+					.doUpdateSet({ source: "message", tool_key: null })
 					.where(
 						"lucid_agent_deploy_references.managed",
 						"=",

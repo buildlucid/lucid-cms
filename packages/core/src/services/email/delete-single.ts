@@ -1,4 +1,5 @@
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { EmailsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -51,6 +52,7 @@ const deleteSingle: ServiceFn<
 		resource: "emails",
 		table: "lucid_emails",
 		ids: [data.id],
+		actor: getActor({ userId: data.authUser.id }),
 	});
 	if (references.error) return references;
 

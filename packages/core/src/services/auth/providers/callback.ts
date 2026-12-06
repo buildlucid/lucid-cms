@@ -4,6 +4,7 @@ import buildCallbackRedirectUrl from "../../../libs/auth-providers/helpers/build
 import { copy } from "../../../libs/i18n/index.js";
 import { AuthStatesRepository } from "../../../libs/repositories/index.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
+import runHandler from "../../../utils/services/run-handler.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import type { ConsumedProviderState } from "./consume-state.js";
 import processProviderAuth from "./process-provider-auth.js";
@@ -48,18 +49,17 @@ const callback: ServiceFn<
 	}
 
 	//* get provider adapter and use the adapter to handle callback and get user info
-	const adapterRes = getAuthProviderAdapter(provider);
-	if (adapterRes.error) return adapterRes;
-
-	const userInfoRes = await adapterRes.data.handleCallback({
-		code: data.code,
-		redirectUri: buildCallbackRedirectUrl(
-			getBaseUrl(context),
-			data.providerKey,
-		),
-		codeVerifier: data.authState.codeVerifier,
-		nonce: data.authState.nonce ?? undefined,
-	});
+	const userInfoRes = await runHandler(() =>
+		getAuthProviderAdapter(provider).handleCallback(context, {
+			code: data.code,
+			redirectUri: buildCallbackRedirectUrl(
+				getBaseUrl(context),
+				data.providerKey,
+			),
+			codeVerifier: data.authState.codeVerifier,
+			nonce: data.authState.nonce ?? undefined,
+		}),
+	);
 	if (userInfoRes.error) return userInfoRes;
 
 	//* process authentication & cleanup

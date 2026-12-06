@@ -9,29 +9,29 @@ import { getDeployPermission } from "../../../permission/deploy-permissions.js";
 import authenticate from "../../middleware/authenticate.js";
 import { permissionCheck } from "../../middleware/permissions.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const runController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Runs a deploy now, or queues it behind the run in progress, taking any waiting triggers with it.",
 		tags: ["deploys"],
 		summary: "Run Deploy",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.run.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.run.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	rateLimiter({
 		mode: "user",
@@ -59,7 +59,7 @@ const runController = factory.createHandlers(
 		if (run.error) throw new LucidError(run.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: run.data }));
+		return c.json(formatApiResponse(c, { data: run.data }));
 	},
 );
 

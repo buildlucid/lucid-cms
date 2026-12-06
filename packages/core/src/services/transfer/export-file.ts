@@ -2,7 +2,7 @@ import type { TransferEntry, TransferRefs } from "@lucidcms/types";
 import packageJson from "../../../package.json" with { type: "json" };
 import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type { TransferExportFile } from "../../libs/transfer/types.js";
@@ -18,7 +18,7 @@ import getOrCreateConnectionInstanceId from "../connection/helpers/get-or-create
 const exportFile: ServiceFn<
 	[
 		{
-			actor: ToolkitActor;
+			actor: Actor;
 
 			select: Record<string, unknown>;
 			/** Also export documents the selected records link to. */

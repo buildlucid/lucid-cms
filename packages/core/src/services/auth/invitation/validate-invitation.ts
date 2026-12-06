@@ -38,7 +38,7 @@ const validateInvitation: ServiceFn<
 				value: constants.userTokens.invitation,
 			},
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: ">",
 				value: new Date().toISOString(),
 			},

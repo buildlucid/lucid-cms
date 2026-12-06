@@ -86,7 +86,7 @@ const createLoginOptions: ServiceFn<
 					? constants.passkeys.purposes.login
 					: constants.passkeys.purposes.twoFactor,
 			user_id: data.userId ?? null,
-			expiry_date: new Date(Date.now() + expiresInMs).toISOString(),
+			expires_at: new Date(Date.now() + expiresInMs).toISOString(),
 		},
 		returning: ["id"],
 		validation: {

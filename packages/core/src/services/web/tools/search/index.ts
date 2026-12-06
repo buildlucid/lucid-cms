@@ -1,18 +1,18 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import type { WebToolOptions } from "../../helpers/web-tool-options.js";
 import searchWeb from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-export const webSearchToolName = "web_search" satisfies AgentLucidToolName;
+export const webSearchToolKey = "lucid_web_search" satisfies AgentLucidToolKey;
 
 /** Takes options `defineAgent` has already checked with `resolveWebToolOptions`. */
 export const webSearchAgentTool = ({ allowedDomains }: WebToolOptions = {}) =>
-	defineTool({
-		name: webSearchToolName,
-		title: copy("admin:core.tools.web_search.title"),
+	defineCoreTool({
+		key: webSearchToolKey,
+		label: copy("admin:core.tools.lucid_web_search.label"),
 		description:
 			"Search the public web for information. Returns up to five source URLs with excerpts, which may be cached. Queries go to an external provider and must not include private CMS content or secrets.",
 		input: inputSchema,

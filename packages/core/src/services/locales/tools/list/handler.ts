@@ -16,14 +16,14 @@ const listLocales: ServiceFn<
 		...localesRes.data.map((locale) => ({
 			purpose: "content" as const,
 			code: locale.code,
-			name: locale.name ?? locale.code,
+			label: locale.label,
 			direction: locale.direction,
 			isDefault: locale.isDefault,
 		})),
 		...context.config.translations.locales.map((locale) => ({
 			purpose: "interface" as const,
 			code: locale.code,
-			name: locale.label,
+			label: locale.label,
 			direction: locale.direction ?? "ltr",
 			isDefault: locale.code === context.config.translations.defaultLocale,
 		})),

@@ -2,7 +2,7 @@ import z from "zod";
 
 export const inputSchema = z.object({
 	mediaId: z.number().int().positive().meta({
-		description: "Media ID, eg. from media_find.",
+		description: "Media ID, eg. from lucid_media_find.",
 	}),
 	inline: z.boolean().default(false).meta({
 		description:

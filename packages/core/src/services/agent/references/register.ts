@@ -85,8 +85,8 @@ const register: ServiceFn<
 	const deployKeys = snapshots.flatMap((reference) =>
 		reference.type === "deploy" ? [reference.deployKey] : [],
 	);
-	const toolName =
-		input.source.type === "tool" ? input.source.toolName : undefined;
+	const toolKey =
+		input.source.type === "tool" ? input.source.toolKey : undefined;
 	const Media = new AgentMediaReferencesRepository(context.db);
 	const Documents = new AgentDocumentReferencesRepository(context.db);
 	const Requests = new AgentRequestReferencesRepository(context.db);
@@ -98,7 +98,7 @@ const register: ServiceFn<
 					conversationId: input.conversationId,
 					mediaIds,
 					source: input.source.type,
-					toolName,
+					toolKey,
 					managed: input.managed,
 				})
 			: undefined,
@@ -107,7 +107,7 @@ const register: ServiceFn<
 					conversationId: input.conversationId,
 					documents,
 					source: input.source.type,
-					toolName,
+					toolKey,
 					managed: input.managed,
 				})
 			: undefined,
@@ -116,7 +116,7 @@ const register: ServiceFn<
 					conversationId: input.conversationId,
 					requestIds,
 					source: input.source.type,
-					toolName,
+					toolKey,
 					managed: input.managed,
 				})
 			: undefined,
@@ -125,7 +125,7 @@ const register: ServiceFn<
 					conversationId: input.conversationId,
 					deployKeys,
 					source: input.source.type,
-					toolName,
+					toolKey,
 					managed: input.managed,
 				})
 			: undefined,

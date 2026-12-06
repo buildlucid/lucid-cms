@@ -72,13 +72,13 @@ let Compactions: AgentCompactionsRepository;
 let Messages: AgentMessagesRepository;
 const auditRoutine = defineRoutine({
 	key: "audit",
-	name: "Weekly audit",
+	label: "Weekly audit",
 	instructions: "Audit the site.",
 	schedule: { cron: "0 9 * * 1" },
 });
 const testAgent = defineAgent({
 	key: "test",
-	name: "Test Agent",
+	label: "Test Agent",
 	description: "Runs tests.",
 	tools: [],
 	routines: [auditRoutine],
@@ -238,7 +238,7 @@ const dueRoutine = async (conversationMode: "new" | "reuse" = "new") => {
 		conversationMode,
 		agentKey: testAgent.key,
 		userId,
-		name: "Daily review",
+		label: "Daily review",
 		instructions: "Review today's changes.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -491,7 +491,7 @@ describe("routine chat reuse", () => {
 				await updateRoutine(context, {
 					id: routine.id,
 					userId,
-					name: "Renamed",
+					label: "Renamed",
 				})
 			).data?.conversationId,
 		).toBe(second.data.conversationId);
@@ -527,7 +527,7 @@ describe("code routines", () => {
 	const codeRoutine = async () =>
 		(
 			await Routines.selectSingle({
-				select: ["id", "name", "enabled", "user_id", "source", "next_run_at"],
+				select: ["id", "label", "enabled", "user_id", "source", "next_run_at"],
 				where: [
 					{ key: "agent_key", operator: "=", value: testAgent.key },
 					{ key: "key", operator: "=", value: auditRoutine.key },
@@ -539,7 +539,7 @@ describe("code routines", () => {
 		expect((await syncAgentRoutines(context)).error).toBeUndefined();
 		const created = await codeRoutine();
 		expect(created).toMatchObject({
-			name: "Weekly audit",
+			label: "Weekly audit",
 			source: "code",
 			user_id: null,
 		});
@@ -554,8 +554,10 @@ describe("code routines", () => {
 			routines: [
 				{
 					...auditRoutine,
-					name: copy.literal("Monday audit"),
-					toolSettings: { collections_list: { requiresConfirmation: true } },
+					label: copy.literal("Monday audit"),
+					toolSettings: {
+						lucid_collections_list: { requiresConfirmation: true },
+					},
 				},
 			],
 		};
@@ -570,11 +572,11 @@ describe("code routines", () => {
 			},
 		});
 		const updated = await codeRoutine();
-		expect(updated).toMatchObject({ id: created?.id, name: "Monday audit" });
+		expect(updated).toMatchObject({ id: created?.id, label: "Monday audit" });
 		expect(Boolean(updated?.enabled)).toBe(false);
 		const id = created?.id ?? "";
 		expect((await getRoutineTools(context, [id])).data?.[id]).toEqual({
-			collections_list: { requiresConfirmation: true },
+			lucid_collections_list: { requiresConfirmation: true },
 		});
 		await syncAgentRoutines(context);
 		expect((await getRoutineTools(context, [id])).data?.[id]).toEqual({});
@@ -661,12 +663,12 @@ describe("code routines", () => {
 		expect(conversation.data?.user_id).toBeNull();
 	});
 
-	test("a translated name is stored, titled and prompted in the default language, and read as its copy", async () => {
-		const name = copy("admin:routines.digest.name");
+	test("a translated label is stored, titled and prompted in the default language, and read as its copy", async () => {
+		const label = copy("admin:routines.digest.label");
 		const digest = defineRoutine({
 			key: "digest",
-			name,
-			instructions: "Summarise the week.",
+			label,
+			instructions: "Summarize the week.",
 			schedule: { cron: "0 9 * * 5" },
 		});
 		//* a French viewer, so only text with no viewer uses the English default
@@ -677,11 +679,11 @@ describe("code routines", () => {
 					defaultLocale: "en",
 					bundles: {
 						en: {
-							admin: { "routines.digest.name": "Weekly digest" },
+							admin: { "routines.digest.label": "Weekly digest" },
 							server: {},
 						},
 						fr: {
-							admin: { "routines.digest.name": "Résumé hebdomadaire" },
+							admin: { "routines.digest.label": "Résumé hebdomadaire" },
 							server: {},
 						},
 					},
@@ -698,18 +700,18 @@ describe("code routines", () => {
 		};
 		expect((await syncAgentRoutines(french)).error).toBeUndefined();
 		const stored = await Routines.selectSingle({
-			select: ["id", "name"],
+			select: ["id", "label"],
 			where: [
 				{ key: "agent_key", operator: "=", value: testAgent.key },
 				{ key: "key", operator: "=", value: digest.key },
 			],
 		});
-		expect(stored.data?.name).toBe("Weekly digest");
+		expect(stored.data?.label).toBe("Weekly digest");
 		const id = stored.data?.id ?? "";
 
 		const read = await getRoutine(french, { id, userId });
-		expect(read.data?.name).toEqual({
-			...name,
+		expect(read.data?.label).toEqual({
+			...label,
 			defaultMessage: "Weekly digest",
 		});
 

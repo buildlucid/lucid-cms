@@ -24,7 +24,7 @@ import refreshDocument from "./refresh-document.js";
 
 const fixture = getTestConfig();
 const collection = defineCollection({
-	key: "locale_pages",
+	key: "locale-pages",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Page", plural: "Pages" } },
@@ -32,7 +32,7 @@ const collection = defineCollection({
 	fields: [field.text("title"), field.text("slug", { localized: false })],
 });
 const requiredCollection = defineCollection({
-	key: "required_locale_pages",
+	key: "required-locale-pages",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Page", plural: "Pages" } },
@@ -58,10 +58,7 @@ beforeAll(async () => {
 			},
 		},
 		database: await fixture.getDatabase(),
-		queue: createTestQueueAdapter(async () => ({
-			error: undefined,
-			data: undefined,
-		})),
+		queue: createTestQueueAdapter(),
 		translationStore: createTranslationStore({
 			defaultLocale: "en",
 			bundles: { en: { admin: {}, server: {} } },

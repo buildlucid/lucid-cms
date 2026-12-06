@@ -18,7 +18,7 @@ const Migration00000001: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("is_deleted_at", adapter.getDataType("timestamp"), (col) =>
+				.addColumn("deleted_at", adapter.getDataType("timestamp"), (col) =>
 					col.defaultTo(null),
 				)
 				.addColumn("created_at", adapter.getDataType("timestamp"), (col) =>

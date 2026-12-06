@@ -9,26 +9,26 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const setScheduleStateController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Pauses or resumes a registered job schedule.",
 		tags: ["jobs"],
 		summary: "Set Job Schedule State",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.setScheduleState.response,
 		}),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
-		requestBody: openAPI.requestBody(controllerSchemas.setScheduleState.body),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
+		requestBody: openApi.requestBody(controllerSchemas.setScheduleState.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	rateLimiter({
 		mode: "user",
@@ -55,7 +55,7 @@ const setScheduleStateController = factory.createHandlers(
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

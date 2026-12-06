@@ -1,5 +1,5 @@
-import { deleteMemoryToolName } from "../../../services/agent/tools/memory-delete/constants.js";
-import { saveMemoryToolName } from "../../../services/agent/tools/memory-save/constants.js";
+import { deleteMemoryToolKey } from "../../../services/agent/tools/memory-delete/constants.js";
+import { saveMemoryToolKey } from "../../../services/agent/tools/memory-save/constants.js";
 import type { AgentMemoryScope } from "../../../types/response.js";
 
 type MemoryList = {
@@ -54,7 +54,7 @@ export const memoryInstructions = (memory: MemoryContext) => {
 		...lists,
 		...(memory.save
 			? [
-					`Change memories with ${saveMemoryToolName} and ${deleteMemoryToolName}. The person reviews every change, so don't ask first. If they dismiss one, don't propose it again in this chat unless they ask.`,
+					`Change memories with ${saveMemoryToolKey} and ${deleteMemoryToolKey}. The person reviews every change, so don't ask first. If they dismiss one, don't propose it again in this chat unless they ask.`,
 					scopeInstruction(memory.save.scopes, memory.shared !== null),
 				]
 			: []),

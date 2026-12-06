@@ -78,7 +78,7 @@ const unpublishDocument: ServiceFn<
 
 		const linked = await linkReferences(context, {
 			conversationId: props.conversationId,
-			toolName: props.toolName,
+			toolKey: props.toolKey,
 			reference: {
 				type: "document",
 				collectionKey: collection.key,
@@ -136,7 +136,7 @@ const unpublishDocument: ServiceFn<
 	const { request } = requestRes.data;
 	const linked = await linkReferences(context, {
 		conversationId: props.conversationId,
-		toolName: props.toolName,
+		toolKey: props.toolKey,
 		reference: { type: "request", requestId: request.id },
 	});
 	if (linked.error) return linked;

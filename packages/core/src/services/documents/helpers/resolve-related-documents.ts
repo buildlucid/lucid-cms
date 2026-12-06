@@ -3,6 +3,7 @@ import type {
 	ContentReadRefs,
 	ContentRelatedRef,
 } from "../../../libs/formatters/documents.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import type { Refs } from "../../../types/response.js";
 import type {
 	ServiceContext,
@@ -43,6 +44,8 @@ const resolveRelatedDocuments: ServiceFn<
 			source: RelatedSource;
 			depth: number;
 			allowedCollectionKeys?: string[];
+			/** Who is reading, passed to `afterFetch` hooks. */
+			actor: Actor;
 		},
 	],
 	ContentReadRefs
@@ -98,6 +101,7 @@ const resolveRelatedDocuments: ServiceFn<
 					collectionKey: group.collectionKey,
 					versionType: group.versionType,
 					allowedCollectionKeys: data.allowedCollectionKeys,
+					actor: data.actor,
 					query: {
 						filter: { id: { value: group.ids, operator: "in" } },
 						page: 1,

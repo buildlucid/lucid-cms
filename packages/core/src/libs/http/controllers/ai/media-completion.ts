@@ -8,22 +8,22 @@ import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const mediaCompletionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Check a Lucid AI media generation, returning the generated file once it is ready. Responds 202 while it is still queued or processing.",
 		tags: ["ai"],
 		summary: "Get Media Generation",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.mediaCompletion.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.mediaCompletion.params,
 		}),
 	})),
@@ -54,7 +54,7 @@ const mediaCompletionController = factory.createHandlers(
 
 		c.status(isPending ? 202 : 200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: completionRes.data,
 			}),
 		);

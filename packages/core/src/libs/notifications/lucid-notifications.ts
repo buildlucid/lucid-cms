@@ -1,15 +1,15 @@
 import { inputNeededNotification } from "../../services/agent/notifications/input-needed.js";
 import { routineFailedNotification } from "../../services/agent/notifications/routine-failed.js";
 import { routineManagedNotification } from "../../services/agent/notifications/routine-managed.js";
-import { routineNeedsReviewNotification } from "../../services/agent/notifications/routine-needs-review.js";
-import { routineReportNotification } from "../../services/agent/notifications/routine-report.js";
+import { routineReportedNotification } from "../../services/agent/notifications/routine-reported.js";
+import { routineReviewNeededNotification } from "../../services/agent/notifications/routine-review-needed.js";
 import { announcementNotification } from "../../services/announcements/notifications/announcement.js";
 import { securityAlertNotification } from "../../services/announcements/notifications/security-alert.js";
 import { assignedNotification } from "../../services/document-workflows/notifications/assigned.js";
 import { stageChangedNotification } from "../../services/document-workflows/notifications/stage-changed.js";
 import { jobFailedNotification } from "../../services/jobs/notifications/job-failed.js";
 import { processingFailedNotification } from "../../services/media/notifications/processing-failed.js";
-import { storageNotification } from "../../services/media/notifications/storage.js";
+import { storageThresholdReachedNotification } from "../../services/media/notifications/storage-threshold-reached.js";
 import { approvalDismissedNotification } from "../../services/requests/notifications/approval-dismissed.js";
 import { approvedNotification } from "../../services/requests/notifications/approved.js";
 import { closedNotification } from "../../services/requests/notifications/closed.js";
@@ -30,12 +30,13 @@ import { reviewRequestedNotification } from "../../services/requests/notificatio
  * 	type: notifications.requests.commented,
  * 	recipients: [authorId],
  * 	data: { requestId: 12, title: "Homepage launch", excerpt: "Looks good" },
+ * 	actor: { type: "system" },
  * });
  * ```
  */
 export const notifications = {
 	system: {
-		storage: storageNotification,
+		storageThresholdReached: storageThresholdReachedNotification,
 		jobFailed: jobFailedNotification,
 		mediaProcessingFailed: processingFailedNotification,
 	},
@@ -54,11 +55,11 @@ export const notifications = {
 		assigned: assignedNotification,
 		stageChanged: stageChangedNotification,
 	},
-	agent: {
+	agents: {
 		inputNeeded: inputNeededNotification,
 		routineFailed: routineFailedNotification,
-		routineNeedsReview: routineNeedsReviewNotification,
-		routineReport: routineReportNotification,
+		routineReviewNeeded: routineReviewNeededNotification,
+		routineReported: routineReportedNotification,
 		routineManaged: routineManagedNotification,
 	},
 	lucid: {

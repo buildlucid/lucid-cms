@@ -50,7 +50,6 @@ const createPullAdapter = (
 	support: { delayedDelivery: true, maxDelayMs: null },
 	publish: async (_context, messages) => {
 		await publish(messages);
-		return { error: undefined, data: undefined };
 	},
 });
 

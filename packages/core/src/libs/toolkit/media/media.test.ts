@@ -219,7 +219,12 @@ test("notifyChange clears the content API's media caches after direct writes", a
 	const toolkit = createToolkit(context);
 
 	expect(
-		(await toolkit.media.notifyChange({ ids: [media.id] })).error,
+		(
+			await toolkit.media.notifyChange({
+				ids: [media.id],
+				actor: { type: "system" },
+			})
+		).error,
 	).toBeUndefined();
 	expect(invalidateHttpCacheTag).toHaveBeenCalledWith(
 		context,
@@ -239,7 +244,10 @@ test("folders are created by the system or users with media:create, and listed b
 	});
 	expect(denied.error?.status).toBe(403);
 
-	const parent = await toolkit.media.folders.createSingle({ title });
+	const parent = await toolkit.media.folders.createSingle({
+		title,
+		actor: { type: "system" },
+	});
 	assert(parent.data, JSON.stringify(parent.error));
 	const creator = await insertUser(false, [Permissions.MediaCreate]);
 	const child = await toolkit.media.folders.createSingle({

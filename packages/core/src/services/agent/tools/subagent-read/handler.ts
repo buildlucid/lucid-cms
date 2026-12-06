@@ -38,8 +38,8 @@ const handler: ServiceFn<
 				},
 				summary: copy(
 					subagents.data.length === 1
-						? "admin:core.tools.lucid_subagent_read.summary.one"
-						: "admin:core.tools.lucid_subagent_read.summary",
+						? "admin:core.tools.lucid_subagents_read.summary.one"
+						: "admin:core.tools.lucid_subagents_read.summary",
 					{ data: { count: subagents.data.length } },
 				),
 			},

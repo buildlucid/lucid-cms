@@ -1,4 +1,3 @@
-import { Readable } from "node:stream";
 import type { MediaStorageAdapterStreamBody } from "./types.js";
 
 /** Converts stored bytes or a Node stream to a Web stream. Cancellation closes the source. */
@@ -33,20 +32,6 @@ export const toWebReadable = (
 			await iterator.return?.();
 		},
 	});
-};
-
-export const toNodeReadable = (
-	body: MediaStorageAdapterStreamBody,
-): Readable => {
-	if (body instanceof Readable) {
-		return body;
-	}
-
-	if (body instanceof Uint8Array) {
-		return Readable.from(body);
-	}
-
-	return Readable.fromWeb(body as never);
 };
 
 /**

@@ -26,13 +26,13 @@ declare module "./external-scopes.js" {
 const access: AccessGroup[] = [
 	{
 		key: "reports",
-		name: "Reports",
-		permissions: { "reports:read": { name: "Read reports" } },
+		label: "Reports",
+		permissions: { "reports:read": { label: "Read reports" } },
 		scopes: {
 			"reports:read": { userPermission: "reports:read" },
 			"reports:system": {
 				userPermission: null,
-				name: "System reports",
+				label: "System reports",
 				principalTypes: ["system"],
 			},
 		},
@@ -74,7 +74,7 @@ test("permission middleware accepts custom grants and rejects removed permission
 	}
 });
 
-test("scope middleware checks dynamic requirements against the current catalogue and principal", async () => {
+test("scope middleware checks dynamic requirements against the current catalog and principal", async () => {
 	const base = await getConfig();
 	for (const principalType of ["system", "user"] as const) {
 		const app = new Hono<LucidHonoGeneric>();

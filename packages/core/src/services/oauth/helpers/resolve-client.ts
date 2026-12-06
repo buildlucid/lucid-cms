@@ -35,7 +35,7 @@ export const resolveOAuthAuthorizationClient = async (
 		if (!formatter.formatBoolean(clientRes.data.enabled)) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_client",
 					status: 400,
 				},

@@ -1,4 +1,5 @@
 import z from "zod";
+import { actorSchema } from "../../../permission/actor.js";
 
 export const inputSchema = z.object({
 	collectionKey: z.string().min(1),
@@ -20,4 +21,6 @@ export const inputSchema = z.object({
 			}),
 		])
 		.optional(),
+	/** Who made the change, passed to `afterChange` hooks. */
+	actor: actorSchema,
 });

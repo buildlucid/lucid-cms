@@ -41,7 +41,7 @@ const image = {
 	public: false,
 	ownership: { type: "library" },
 	isDeleted: false,
-	isDeletedAt: null,
+	deletedAt: null,
 	deletedBy: null,
 	createdAt: null,
 	updatedAt: null,
@@ -63,7 +63,6 @@ const image = {
 		isLight: null,
 	},
 	delivery: {
-		adapter: "passthrough",
 		data: null,
 		supportsPresetQuery: false,
 	},

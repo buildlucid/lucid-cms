@@ -7,7 +7,7 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 
-/** Reads the hosted catalogue, cached briefly so chats and runs rarely wait on it. */
+/** Reads the hosted model catalog with a short cache lifetime. */
 const getModelCatalog: ServiceFn<[], AiModelCatalog> = async (context) => {
 	const cached = aiModelCatalogSchema.safeParse(
 		await context.kv.get(context, { key: cacheKeys.ai.agentModels }),

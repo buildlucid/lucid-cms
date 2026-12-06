@@ -4,18 +4,18 @@ import { controllerSchemas } from "../../../../../schemas/auth.js";
 import { authServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 
 const factory = createFactory();
 
 const getTwoFactorChallengeController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the two-factor step the current login is waiting on, and whether it can use an authenticator app, a passkey or both, using the challenge cookie set by logging in.",
 		tags: ["auth"],
 		summary: "Get Two-Factor Login",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getTwoFactorChallenge.response,
 		}),
 	})),
@@ -32,7 +32,7 @@ const getTwoFactorChallengeController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					step: challengeRes.data.step,
 					methods: challengeRes.data.methods,

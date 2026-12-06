@@ -9,29 +9,29 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const passkeyLoginController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Logs in with a passkey and sets a refresh and access token as httpOnly cookies. Passkeys check who's holding the device, so there's no two-factor step.",
 		tags: ["auth"],
 		summary: "Passkey Login",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.passkeyLogin.body),
+		requestBody: openApi.requestBody(controllerSchemas.passkeyLogin.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,

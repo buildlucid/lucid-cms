@@ -1,4 +1,4 @@
-import { generateSourceHTML } from "@lucidcms/richtext/server";
+import { generateSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { formatPerson } from "../../../../libs/tools/person.js";
 import type { RequestEvent } from "../../../../types/response.js";
@@ -61,7 +61,7 @@ const getRequest: ServiceFn<
 					type: request.type,
 					title: request.title,
 					description:
-						request.description && generateSourceHTML(request.description),
+						request.description && generateSourceHtml(request.description),
 					status: request.status,
 					approved: request.approved,
 					approvals: {
@@ -71,7 +71,7 @@ const getRequest: ServiceFn<
 						required: request.requiredApprovals,
 					},
 					createdBy: request.createdBy && formatPerson(request.createdBy),
-					createdByAgent: request.createdByAgent?.name ?? null,
+					createdByAgent: request.createdByAgent?.label ?? null,
 					reviewers: request.reviewers.map(formatPerson),
 					scheduledAt: request.scheduledAt,
 					failure: request.failure?.message ?? null,
@@ -118,17 +118,17 @@ const getRequest: ServiceFn<
 					comments: comments.map((comment) => ({
 						id: comment.id,
 						actor: comment.actor && formatPerson(comment.actor),
-						actorAgent: comment.actorAgent?.name ?? null,
+						actorAgent: comment.actorAgent?.label ?? null,
 						byYou: byYou(comment),
-						body: generateSourceHTML(comment.body),
+						body: generateSourceHtml(comment.body),
 						createdAt: comment.createdAt,
 						resolution: comment.resolution,
 						replies: comment.replies.map((reply) => ({
 							id: reply.id,
 							actor: reply.actor && formatPerson(reply.actor),
-							actorAgent: reply.actorAgent?.name ?? null,
+							actorAgent: reply.actorAgent?.label ?? null,
 							byYou: byYou(reply),
-							body: generateSourceHTML(reply.body),
+							body: generateSourceHtml(reply.body),
 							createdAt: reply.createdAt,
 						})),
 					})),
@@ -148,7 +148,7 @@ const getRequest: ServiceFn<
 									...details,
 									...("body" in details
 										? {
-												body: details.body && generateSourceHTML(details.body),
+												body: details.body && generateSourceHtml(details.body),
 											}
 										: {}),
 									...("reviewer" in details
@@ -158,7 +158,7 @@ const getRequest: ServiceFn<
 											}
 										: {}),
 									actor: actor && formatPerson(actor),
-									actorAgent: actorAgent?.name ?? null,
+									actorAgent: actorAgent?.label ?? null,
 								},
 							];
 						}),

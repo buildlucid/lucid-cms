@@ -1,14 +1,14 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { ExternalScopes } from "../../../../libs/permission/external-scopes.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import getMedia from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const getMediaMcpTool = () =>
-	defineTool({
-		name: "media_get",
-		title: copy("admin:core.tools.media_get.title"),
+	defineCoreTool({
+		key: "lucid_media_get",
+		label: copy("admin:core.tools.lucid_media_get.label"),
 		description:
 			"Read a media library item's metadata: title, alt text, description, audio transcript, file details, folder and delivery URL.",
 		input: inputSchema,
@@ -25,11 +25,11 @@ export const getMediaMcpTool = () =>
 	}).mcp;
 
 export const getMediaAgentTool = () =>
-	defineTool({
-		name: "media_get",
-		title: copy("admin:core.tools.media_get.title"),
+	defineCoreTool({
+		key: "lucid_media_get",
+		label: copy("admin:core.tools.lucid_media_get.label"),
 		description:
-			"Read a media item's metadata: title, alt text, description, audio transcript, file details, folder and delivery URL. Works for library media and personal media of the person you act for, such as chat uploads. Values use the shape media_update accepts.",
+			"Read a media item's metadata: title, alt text, description, audio transcript, file details, folder and delivery URL. Works for library media and personal media of the person you act for, such as chat uploads. Values use the shape lucid_media_update accepts.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -47,7 +47,7 @@ export const getMediaAgentTool = () =>
 
 			return {
 				...result.data,
-				summary: copy("admin:core.tools.media_get.summary", {
+				summary: copy("admin:core.tools.lucid_media_get.summary", {
 					data: { id: input.mediaId },
 				}),
 			};

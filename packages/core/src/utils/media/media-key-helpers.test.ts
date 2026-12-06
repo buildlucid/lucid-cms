@@ -106,7 +106,7 @@ describe("media key helpers", () => {
 	it("creates media URLs from the uid, with the query that picks a variant", () => {
 		expect(
 			createMediaUrl({
-				host: "https://example.com",
+				url: "https://example.com",
 				uid: "123e4567-e89b-12d3-a456-426614174000",
 				fileName: "Screenshot 2026-02-13 at 10.png",
 				extension: "webp",

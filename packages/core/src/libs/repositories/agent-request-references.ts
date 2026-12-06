@@ -16,7 +16,7 @@ export default class AgentRequestReferencesRepository extends StaticRepository<"
 		conversationId: string;
 		requestIds: number[];
 		source: LucidAgentRequestReferences["source"];
-		toolName?: string;
+		toolKey?: string;
 		managed?: boolean;
 	}) {
 		const now = new Date().toISOString();
@@ -28,7 +28,7 @@ export default class AgentRequestReferencesRepository extends StaticRepository<"
 					conversation_id: props.conversationId,
 					request_id: requestId,
 					source: props.source,
-					tool_name: props.toolName ?? null,
+					tool_key: props.toolKey ?? null,
 					managed: props.managed ?? false,
 					created_at: now,
 				})),
@@ -39,14 +39,14 @@ export default class AgentRequestReferencesRepository extends StaticRepository<"
 				if (props.managed) {
 					return target.doUpdateSet({
 						source: props.source,
-						tool_name: props.toolName ?? null,
+						tool_key: props.toolKey ?? null,
 						managed: true,
 					});
 				}
 
 				if (props.source !== "message") return conflict.doNothing();
 				return target
-					.doUpdateSet({ source: "message", tool_name: null })
+					.doUpdateSet({ source: "message", tool_key: null })
 					.where(
 						"lucid_agent_request_references.managed",
 						"=",

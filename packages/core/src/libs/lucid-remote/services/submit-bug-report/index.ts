@@ -14,7 +14,7 @@ export type BugReportRequest = {
 	images: string[];
 };
 
-/** Sends a bug report to Lucid, which stores it against the connected organisation. */
+/** Sends a bug report to Lucid, which stores it against the connected organization. */
 const submitBugReport: ServiceFn<
 	[{ accessToken: string; report: BugReportRequest }],
 	undefined

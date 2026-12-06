@@ -7,18 +7,18 @@ import type { LucidHonoGeneric } from "../../../../types/hono.js";
 import { getBaseUrl } from "../../../../utils/helpers/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory<LucidHonoGeneric>();
 
 const callbackController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Consumes a single-use OAuth callback and redirects to Integrations settings.",
 		tags: ["connection"],
 		summary: "Lucid OAuth Callback",
-		responses: openAPI.responses(),
+		responses: openApi.responses(),
 	})),
 	async (c) => {
 		const context = createServiceContext(c);

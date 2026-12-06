@@ -19,7 +19,7 @@ const testConfig = getTestConfig();
 afterAll(testConfig.destroy);
 
 const echo = defineMcpTool({
-	name: "test_echo",
+	key: "test_echo",
 	description: "Echoes text",
 	input: z.object({ message: z.string() }),
 	output: z.object({ message: z.string() }),
@@ -30,7 +30,7 @@ const echo = defineMcpTool({
 });
 
 const restricted = defineMcpTool({
-	name: "test_restricted",
+	key: "test_restricted",
 	description: "Restricted dummy",
 	input: z.object({}),
 	output: z.object({ ok: z.boolean() }),
@@ -75,17 +75,14 @@ const post = (method: string, params: Record<string, unknown>, modern = true) =>
 		}),
 	});
 
-test("SDK serves the active tool catalogue and calls in both protocol eras", async () => {
+test("SDK serves the active tool catalog and calls in both protocol eras", async () => {
 	const base = await testConfig.getConfig();
 	const config = {
 		...base,
-		ai: {
-			...base.ai,
-			mcp: {
-				enabled: true,
-				tools: [...mcpTools.all(), restricted, echo],
-				skills: [],
-			},
+		mcp: {
+			enabled: true,
+			tools: [...mcpTools.all(), restricted, echo],
+			skills: [],
 		},
 	};
 	const context = createServiceContext({
@@ -110,20 +107,20 @@ test("SDK serves the active tool catalogue and calls in both protocol eras", asy
 	expect(
 		listed.result.tools.map((tool: { name: string }) => tool.name),
 	).toEqual([
-		"collections_describe",
-		"collections_list",
-		"documents_find",
-		"documents_get",
+		"lucid_collections_describe",
+		"lucid_collections_list",
+		"lucid_documents_find",
+		"lucid_documents_get",
 		"test_echo",
 	]);
-	//* only titled tools send one, so clients fall back to the name otherwise
+	//* only labeled tools send a title, so clients fall back to the name otherwise
 	const titles = new Map(
 		listed.result.tools.map((tool: { name: string; title?: string }) => [
 			tool.name,
 			tool.title,
 		]),
 	);
-	expect(titles.get("collections_list")).toBe("List collections");
+	expect(titles.get("lucid_collections_list")).toBe("List collections");
 	expect(titles.get("test_echo")).toBeUndefined();
 
 	const call = await handler.fetch(
@@ -147,7 +144,7 @@ test("SDK serves the active tool catalogue and calls in both protocol eras", asy
 
 test("tool input is parsed once, so transforms reach the handler intact", async () => {
 	const measure = defineMcpTool({
-		name: "test_measure",
+		key: "test_measure",
 		description: "Measures text",
 		input: z.object({ length: z.string().transform((text) => text.length) }),
 		output: z.object({ length: z.number() }),
@@ -161,10 +158,7 @@ test("tool input is parsed once, so transforms reach the handler intact", async 
 		context: createServiceContext({
 			config: {
 				...base,
-				ai: {
-					...base.ai,
-					mcp: { enabled: true, tools: [measure], skills: [] },
-				},
+				mcp: { enabled: true, tools: [measure], skills: [] },
 			},
 			database: await testConfig.getDatabase(),
 			translationStore: createTranslationStore({
@@ -186,7 +180,7 @@ test("tool input is parsed once, so transforms reach the handler intact", async 
 
 test("oversized text results ask the client for a smaller request", async () => {
 	const large = defineMcpTool({
-		name: "test_large",
+		key: "test_large",
 		description: "Returns too much text",
 		input: z.object({}),
 		output: z.object({ text: z.string() }),
@@ -198,10 +192,7 @@ test("oversized text results ask the client for a smaller request", async () => 
 		context: createServiceContext({
 			config: {
 				...base,
-				ai: {
-					...base.ai,
-					mcp: { enabled: true, tools: [large], skills: [] },
-				},
+				mcp: { enabled: true, tools: [large], skills: [] },
 			},
 			database: await testConfig.getDatabase(),
 			translationStore: createTranslationStore({
@@ -222,7 +213,7 @@ test("oversized text results ask the client for a smaller request", async () => 
 
 test("serves skills the caller can use with digests that match SKILL.md", async () => {
 	const seo = defineSkill({
-		name: "test-seo",
+		key: "test-seo",
 		description: "Use when writing content.",
 		instructions: `
 			# SEO
@@ -232,7 +223,7 @@ test("serves skills the caller can use with digests that match SKILL.md", async 
 		scopes: [],
 	});
 	const locales = defineSkill({
-		name: "test-locales",
+		key: "test-locales",
 		description: "Use when translating content.",
 		instructions: "Translate every locale.",
 		scopes: [ExternalScopes.LocalesRead],
@@ -242,10 +233,7 @@ test("serves skills the caller can use with digests that match SKILL.md", async 
 		context: createServiceContext({
 			config: {
 				...base,
-				ai: {
-					...base.ai,
-					mcp: { enabled: true, tools: [], skills: [seo, locales] },
-				},
+				mcp: { enabled: true, tools: [], skills: [seo, locales] },
 			},
 			database: await testConfig.getDatabase(),
 			translationStore: createTranslationStore({

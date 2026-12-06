@@ -93,7 +93,7 @@ const banner = defineBrick({
 /** The same pages collection on both sites, except the source still has a field the target removed, and the target can review updates. */
 const pages = (withLegacy: boolean, reviewUpdates = false) => {
 	const collection = defineCollection({
-		key: "transfer_pages",
+		key: "transfer-pages",
 		mode: "multiple",
 		localized: true,
 		details: { labels: { singular: "Page", plural: "Pages" } },
@@ -103,7 +103,7 @@ const pages = (withLegacy: boolean, reviewUpdates = false) => {
 			field.text("title", { localized: true }),
 			field.media("hero", { localized: false }),
 			field.relation("related", {
-				collection: "transfer_pages",
+				collection: "transfer-pages",
 				multiple: true,
 				localized: false,
 			}),
@@ -124,7 +124,7 @@ const pages = (withLegacy: boolean, reviewUpdates = false) => {
 /** Notes, which the target can require review for before new ones are created. */
 const notes = (review: boolean) =>
 	defineCollection({
-		key: "transfer_notes",
+		key: "transfer-notes",
 		mode: "multiple",
 		details: { labels: { singular: "Note", plural: "Notes" } },
 		publishing: review ? { review: { publish: [], create: true } } : undefined,
@@ -215,7 +215,7 @@ describe("transfer", () => {
 		mediaId = media.data.id;
 
 		const team = await source.toolkit.documents.createSingle({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			actor,
 			data: { fields: { title: { en: "Team", fr: "Équipe" } } },
 		});
@@ -223,13 +223,13 @@ describe("transfer", () => {
 		teamId = team.data.id;
 
 		const about = await source.toolkit.documents.createSingle({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			actor,
 			data: {
 				fields: {
 					title: { en: "About", fr: "À propos" },
 					hero: [mediaId],
-					related: [{ id: teamId, collectionKey: "transfer_pages" }],
+					related: [{ id: teamId, collectionKey: "transfer-pages" }],
 					legacy: "Old",
 					//* keys that look like locales stay as they are, as the field isn't localized
 					settings: { en: { key: "one" }, fr: { key: "two" } },
@@ -248,7 +248,7 @@ describe("transfer", () => {
 												type: "link",
 												attrs: {
 													kind: "document",
-													collectionKey: "transfer_pages",
+													collectionKey: "transfer-pages",
 													documentId: teamId,
 												},
 											},
@@ -275,14 +275,14 @@ describe("transfer", () => {
 
 		//* the team page links back and to itself, so the import has to hold links back
 		const linked = await source.toolkit.documents.updateSingle({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			id: teamId,
 			actor,
 			data: {
 				fields: {
 					related: [
-						{ id: aboutId, collectionKey: "transfer_pages" },
-						{ id: teamId, collectionKey: "transfer_pages" },
+						{ id: aboutId, collectionKey: "transfer-pages" },
+						{ id: teamId, collectionKey: "transfer-pages" },
 					],
 				},
 			},
@@ -292,7 +292,7 @@ describe("transfer", () => {
 		const file = await source.toolkit.transfer.export({
 			actor,
 			select: {
-				documents: [{ collectionKey: "transfer_pages", ids: [aboutId] }],
+				documents: [{ collectionKey: "transfer-pages", ids: [aboutId] }],
 			},
 			linked: true,
 		});
@@ -316,7 +316,7 @@ describe("transfer", () => {
 				entry.refs?.media?.[String(mediaId)],
 		);
 		assert(about);
-		expect(about.refs?.documents?.[`transfer_pages:${teamId}`]).toBe(
+		expect(about.refs?.documents?.[`transfer-pages:${teamId}`]).toBe(
 			documents.find((entry) => entry !== about)?.uid,
 		);
 	});
@@ -336,7 +336,7 @@ describe("transfer", () => {
 			["documents", "created"],
 		]);
 		const empty = await target.toolkit.documents.getMultiple({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			version: "latest",
 		});
 		expect(empty.data?.items).toHaveLength(0);
@@ -359,20 +359,20 @@ describe("transfer", () => {
 		const newMediaId = Number(ids["team.png"]);
 		const [aboutKey, newAboutId] = String(ids.About).split(":");
 		const newTeamId = Number(String(ids.Team).split(":")[1]);
-		expect(aboutKey).toBe("transfer_pages");
+		expect(aboutKey).toBe("transfer-pages");
 		expect(
 			imported.data.items.find((item) => item.label === "About")?.warnings,
 		).toEqual(["Left out what this site's collection doesn't have: legacy."]);
 
 		const about = await target.toolkit.documents.getEditable({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			id: Number(newAboutId),
 		});
 		assert(about.data, JSON.stringify(about.error));
 		expect(about.data.data.fields).toMatchObject({
 			title: { en: "About", fr: "À propos" },
 			hero: [newMediaId],
-			related: [{ id: newTeamId, collectionKey: "transfer_pages" }],
+			related: [{ id: newTeamId, collectionKey: "transfer-pages" }],
 			settings: { en: { key: "one" }, fr: { key: "two" } },
 			links: [{ fields: { label: "Contact" } }],
 		});
@@ -389,12 +389,12 @@ describe("transfer", () => {
 		]);
 
 		const team = await target.toolkit.documents.getEditable({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			id: newTeamId,
 		});
 		expect(team.data?.data.fields.related).toEqual([
-			{ id: Number(newAboutId), collectionKey: "transfer_pages" },
-			{ id: newTeamId, collectionKey: "transfer_pages" },
+			{ id: Number(newAboutId), collectionKey: "transfer-pages" },
+			{ id: newTeamId, collectionKey: "transfer-pages" },
 		]);
 
 		const media = await target.toolkit.media.getSingle({
@@ -434,7 +434,7 @@ describe("transfer", () => {
 		]);
 
 		const documents = await target.toolkit.documents.getMultiple({
-			collectionKey: "transfer_pages",
+			collectionKey: "transfer-pages",
 			version: "latest",
 		});
 		expect(documents.data?.items).toHaveLength(4);
@@ -463,12 +463,12 @@ describe("transfer", () => {
 				]),
 			);
 			const team = await fresh.toolkit.documents.getEditable({
-				collectionKey: "transfer_pages",
+				collectionKey: "transfer-pages",
 				id: ids.Team ?? 0,
 			});
 			expect(team.data?.data.fields.related).toEqual([
-				{ id: ids.About, collectionKey: "transfer_pages" },
-				{ id: ids.Team, collectionKey: "transfer_pages" },
+				{ id: ids.About, collectionKey: "transfer-pages" },
+				{ id: ids.Team, collectionKey: "transfer-pages" },
 			]);
 		} finally {
 			await fresh.fixture.destroy();
@@ -477,7 +477,7 @@ describe("transfer", () => {
 
 	test("opens create requests where new documents are reviewed and reports links it can't make", async () => {
 		const note = await source.toolkit.documents.createSingle({
-			collectionKey: "transfer_notes",
+			collectionKey: "transfer-notes",
 			actor,
 			data: { fields: { title: "Draft note" } },
 		});
@@ -487,8 +487,8 @@ describe("transfer", () => {
 			actor,
 			select: {
 				documents: [
-					{ collectionKey: "transfer_notes", ids: [note.data.id] },
-					{ collectionKey: "transfer_pages", ids: [teamId] },
+					{ collectionKey: "transfer-notes", ids: [note.data.id] },
+					{ collectionKey: "transfer-pages", ids: [teamId] },
 				],
 			},
 		});
@@ -531,7 +531,7 @@ describe("transfer", () => {
 		const reviewed = await createSite({ reviewUpdates: true });
 		try {
 			const first = await source.toolkit.documents.createSingle({
-				collectionKey: "transfer_pages",
+				collectionKey: "transfer-pages",
 				actor,
 				data: { fields: { title: { en: "First" } } },
 			});
@@ -540,7 +540,7 @@ describe("transfer", () => {
 				actor,
 				select: {
 					documents: [
-						{ collectionKey: "transfer_pages", ids: [first.data.id] },
+						{ collectionKey: "transfer-pages", ids: [first.data.id] },
 					],
 				},
 			});
@@ -555,24 +555,24 @@ describe("transfer", () => {
 
 			//* the existing page now links to a new one, which the import makes after it
 			const second = await source.toolkit.documents.createSingle({
-				collectionKey: "transfer_pages",
+				collectionKey: "transfer-pages",
 				actor,
 				data: {
 					fields: {
 						title: { en: "Second" },
-						related: [{ collectionKey: "transfer_pages", id: first.data.id }],
+						related: [{ collectionKey: "transfer-pages", id: first.data.id }],
 					},
 				},
 			});
 			assert(second.data, JSON.stringify(second.error));
 			const revised = await source.toolkit.documents.updateSingle({
-				collectionKey: "transfer_pages",
+				collectionKey: "transfer-pages",
 				id: first.data.id,
 				actor,
 				data: {
 					fields: {
 						title: { en: "First, revised" },
-						related: [{ collectionKey: "transfer_pages", id: second.data.id }],
+						related: [{ collectionKey: "transfer-pages", id: second.data.id }],
 					},
 				},
 			});
@@ -581,7 +581,7 @@ describe("transfer", () => {
 				actor,
 				select: {
 					documents: [
-						{ collectionKey: "transfer_pages", ids: [first.data.id] },
+						{ collectionKey: "transfer-pages", ids: [first.data.id] },
 					],
 				},
 				linked: true,

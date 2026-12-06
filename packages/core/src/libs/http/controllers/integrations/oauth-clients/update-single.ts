@@ -7,33 +7,33 @@ import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
 import permissions from "../../../middleware/permissions.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Updates a registered OAuth client.",
 		tags: ["integrations"],
 		summary: "Update OAuth Client",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthClientSchemas.updateSingle.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: oauthClientSchemas.updateSingle.params,
 		}),
-		requestBody: openAPI.requestBody(oauthClientSchemas.updateSingle.body),
+		requestBody: openApi.requestBody(oauthClientSchemas.updateSingle.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.IntegrationUpdate]),
+	permissions([Permissions.IntegrationsUpdate]),
 	validate("param", oauthClientSchemas.updateSingle.params),
 	validate("json", oauthClientSchemas.updateSingle.body),
 	async (c) => {
@@ -56,7 +56,7 @@ const updateSingleController = factory.createHandlers(
 		if (updateRes.error) throw new LucidError(updateRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: updateRes.data }));
+		return c.json(formatApiResponse(c, { data: updateRes.data }));
 	},
 );
 

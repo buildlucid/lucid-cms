@@ -2,7 +2,7 @@ import type { ResolvedLucidConfig } from "../../../exports/types.js";
 import type CollectionDefinition from "../../collection/definitions/collection/index.js";
 import { translate } from "../../i18n/index.js";
 
-/** Validates collection locale options against the project locale catalogue. */
+/** Validates collection locale options against the project locale catalog. */
 const checkCollectionLocalization = (
 	localization: ResolvedLucidConfig["localization"],
 	collection: CollectionDefinition,

@@ -19,19 +19,19 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 	);
 
 	const collectionsRes = await Collections.selectMultiple({
-		select: ["key", "is_deleted", "is_deleted_at"],
+		select: ["key", "is_deleted", "deleted_at"],
 		validation: {
 			enabled: true,
 		},
 	});
 	if (collectionsRes.error) return collectionsRes;
-	const collectionsFromDB = collectionsRes.data.map(
+	const collectionsFromDb = collectionsRes.data.map(
 		(collection) => collection.key,
 	);
 
 	//* new collections
 	const missingCollections = activeCollections.filter(
-		(key) => !collectionsFromDB.includes(key),
+		(key) => !collectionsFromDb.includes(key),
 	);
 	if (missingCollections.length > 0) {
 		logger.debug({
@@ -55,7 +55,7 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 			.filter((collection) => !activeCollections.includes(collection.key))
 			.map((collection) => ({
 				key: collection.key,
-				removedAt: collection.is_deleted_at,
+				removedAt: collection.deleted_at,
 			})),
 		retentionDays: context.config.retention.removedCollections,
 	});
@@ -92,7 +92,7 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 				Collections.updateSingle({
 					data: {
 						is_deleted: true,
-						is_deleted_at: new Date().toISOString(),
+						deleted_at: new Date().toISOString(),
 					},
 					where: [
 						{
@@ -106,7 +106,7 @@ const syncCollections: ServiceFn<[], undefined> = async (context) => {
 				Collections.updateSingle({
 					data: {
 						is_deleted: false,
-						is_deleted_at: null,
+						deleted_at: null,
 					},
 					where: [
 						{

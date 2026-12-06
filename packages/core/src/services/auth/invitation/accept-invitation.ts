@@ -113,7 +113,7 @@ const acceptInvitation: ServiceFn<
 				consumed_at: now,
 				revoked_at: now,
 				revoke_reason: constants.userTokenRevokeReasons.invitationAccepted,
-				expiry_date: now,
+				expires_at: now,
 			},
 			where: [
 				{
@@ -127,7 +127,7 @@ const acceptInvitation: ServiceFn<
 					value: constants.userTokens.invitation,
 				},
 				{
-					key: "expiry_date",
+					key: "expires_at",
 					operator: ">",
 					value: now,
 				},

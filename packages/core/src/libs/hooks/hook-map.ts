@@ -36,7 +36,7 @@ export const hookExecutionKinds: CoreHookExecutionKindMap = {
 		afterUpdate: "effect",
 		afterDelete: "effect",
 	},
-	agent: {
+	agents: {
 		afterRunFinish: "effect",
 	},
 	deploys: {

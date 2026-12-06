@@ -45,7 +45,7 @@ const requestBatchConfirmation: ServiceFn<
 
 		confirmations.push({
 			toolCallId: call.id,
-			toolName: tool.name,
+			toolKey: tool.key,
 			title: tool.describe(call.input),
 			input: call.input,
 		});

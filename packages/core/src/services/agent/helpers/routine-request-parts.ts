@@ -14,10 +14,10 @@ const routineRequestParts: ServiceFn<
 	[
 		{
 			conversationId: string;
-			/** The position the latest compaction summarised through. */
+			/** The position the latest compaction summarized through. */
 			after: number;
 			routine: {
-				name: string;
+				label: string;
 				instructions: string;
 				trigger: AgentRoutineTrigger;
 				events?: ClaimedRoutineEvent[];
@@ -69,7 +69,7 @@ const routineRequestParts: ServiceFn<
 		data: [
 			{
 				type: "routine",
-				name: input.routine.name,
+				label: input.routine.label,
 				instructions: input.routine.instructions,
 				trigger: input.routine.trigger,
 				...(events.length ? { events } : {}),

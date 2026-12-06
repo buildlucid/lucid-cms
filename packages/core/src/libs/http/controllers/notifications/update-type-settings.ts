@@ -7,27 +7,27 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateTypeSettingsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Turn a notification type on or off, toggle its emails and choose who receives it.",
 		tags: ["notifications"],
 		summary: "Update Notification Type Settings",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateTypeSettings.params,
 			headers: { csrf: true },
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.updateTypeSettings.body),
+		requestBody: openApi.requestBody(controllerSchemas.updateTypeSettings.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.SettingsUpdate]),
 	validate("param", controllerSchemas.updateTypeSettings.params),

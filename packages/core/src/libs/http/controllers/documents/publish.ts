@@ -6,29 +6,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const publishController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Publish saved document content to a target that does not need an approved request.",
 		tags: ["documents"],
 		summary: "Publish Document",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.publish.params,
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.publish.body),
+		requestBody: openApi.requestBody(controllerSchemas.publish.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.publish.params),
 	validate("json", controllerSchemas.publish.body),

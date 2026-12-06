@@ -3,23 +3,23 @@ import type { HonoJsonWebKey } from "hono/utils/jwt/jws";
 import z from "zod";
 import type { ServiceResponse } from "../../../../utils/services/types.js";
 import { copy } from "../../../i18n/index.js";
-import { OIDCDiscoverySchema } from "../../schema.js";
-import type { OIDCAuthConfig } from "../../types.js";
+import { OidcDiscoverySchema } from "../../schema.js";
+import type { OidcAuthConfig } from "../../types.js";
 
-type OIDCEndpoints = {
+type OidcEndpoints = {
 	tokenEndpoint: string;
 	jwksEndpoint: string;
 	userinfoEndpoint?: string;
 	expectedIssuer: string;
 };
 
-type OIDCSigningKey = HonoJsonWebKey & {
+type OidcSigningKey = HonoJsonWebKey & {
 	issuer?: string;
 };
 
 type VerifiedIdToken = {
 	claims: Record<string, unknown>;
-	signingKey: OIDCSigningKey;
+	signingKey: OidcSigningKey;
 };
 
 const signingKeySchema = z
@@ -57,7 +57,7 @@ const allowedAlgorithms = [
 
 const signingKeyCache = new Map<
 	string,
-	{ keys: OIDCSigningKey[]; expiresAt: number }
+	{ keys: OidcSigningKey[]; expiresAt: number }
 >();
 
 const getDiscoveryUrl = (issuer: string) =>
@@ -88,8 +88,8 @@ export const resolveExpectedIssuer = (
  * Resolves OIDC endpoints from explicit configuration or provider discovery.
  */
 export const resolveEndpoints = async (
-	config: OIDCAuthConfig,
-): ServiceResponse<OIDCEndpoints> => {
+	config: OidcAuthConfig,
+): ServiceResponse<OidcEndpoints> => {
 	if (config.tokenEndpoint && config.jwksEndpoint) {
 		return {
 			error: undefined,
@@ -120,7 +120,7 @@ export const resolveEndpoints = async (
 			};
 		}
 
-		const discovery = OIDCDiscoverySchema.safeParse(await response.json());
+		const discovery = OidcDiscoverySchema.safeParse(await response.json());
 		if (!discovery.success) {
 			return {
 				error: {
@@ -177,7 +177,7 @@ export const resolveEndpoints = async (
 const fetchSigningKeys = async (
 	endpoint: string,
 	force = false,
-): ServiceResponse<OIDCSigningKey[]> => {
+): ServiceResponse<OidcSigningKey[]> => {
 	const cached = signingKeyCache.get(endpoint);
 	if (!force && cached && cached.expiresAt > Date.now()) {
 		return {
@@ -219,7 +219,7 @@ const fetchSigningKeys = async (
 			};
 		}
 
-		const keys = parsed.data.keys as OIDCSigningKey[];
+		const keys = parsed.data.keys as OidcSigningKey[];
 		signingKeyCache.set(endpoint, {
 			keys,
 			expiresAt: Date.now() + 5 * 60 * 1000,
@@ -244,7 +244,7 @@ const fetchSigningKeys = async (
 
 const verifyWithKeys = async (
 	idToken: string,
-	keys: OIDCSigningKey[],
+	keys: OidcSigningKey[],
 	clientId: string,
 	header: ReturnType<typeof Jwt.decode>["header"],
 ): ServiceResponse<VerifiedIdToken> => {
@@ -328,7 +328,7 @@ const claimsAreCurrent = (claims: Record<string, unknown>) => {
 };
 
 const signingKeyIssuerMatches = (
-	key: OIDCSigningKey | undefined,
+	key: OidcSigningKey | undefined,
 	claims: Record<string, unknown>,
 	expectedIssuer: string,
 ) => {
@@ -343,8 +343,8 @@ const signingKeyIssuerMatches = (
  */
 export const verifyIdToken = async (
 	idToken: string,
-	config: OIDCAuthConfig,
-	endpoints: OIDCEndpoints,
+	config: OidcAuthConfig,
+	endpoints: OidcEndpoints,
 	nonce: string,
 ): ServiceResponse<VerifiedIdToken> => {
 	let decoded: ReturnType<typeof Jwt.decode>;

@@ -5,31 +5,31 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const importEntryController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Imports one entry from an export file. A failed entry is returned as its result, so imports can carry on with the rest.",
 		tags: ["transfer"],
 		summary: "Import Entry",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.importEntry.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.importEntry.body),
+		requestBody: openApi.requestBody(controllerSchemas.importEntry.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.importEntry.body),
 	async (c) => {
@@ -61,7 +61,7 @@ const importEntryController = factory.createHandlers(
 		if (resultRes.error) throw new LucidError(resultRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: resultRes.data }));
+		return c.json(formatApiResponse(c, { data: resultRes.data }));
 	},
 );
 

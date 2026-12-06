@@ -96,14 +96,14 @@ export const oauthAuthorizationRequestResponseSchema = z.object({
 		z.object({
 			key: z.string(),
 			details: z.object({
-				name: resolvedAdminCopySchema,
+				label: resolvedAdminCopySchema,
 				description: resolvedAdminCopySchema.nullable().optional(),
 			}),
 			scopes: z.array(
 				z.object({
 					key: z.string(),
 					details: z.object({
-						name: resolvedAdminCopySchema,
+						label: resolvedAdminCopySchema,
 						description: resolvedAdminCopySchema.nullable().optional(),
 					}),
 				}),

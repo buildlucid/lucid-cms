@@ -14,7 +14,7 @@ const clearExpiredTokens: ServiceFn<[], undefined> = async (context) => {
 		},
 		where: [
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: "<",
 				value: now,
 			},

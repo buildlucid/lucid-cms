@@ -4,23 +4,23 @@ import {
 	agentScreenResponseSchema,
 } from "../../../../libs/agent/screen.js";
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import resolveBuilderScreen from "../../helpers/builder/resolve-builder-screen.js";
 import screenCall from "../../helpers/builder/screen-call.js";
-import { builderReadToolName } from "./constants.js";
+import { builderReadToolKey } from "./constants.js";
 import handler from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const title = copy("admin:core.tools.lucid_builder_read.title");
+const label = copy("admin:core.tools.lucid_builder_read.label");
 
 /** Reads the open builder's content, including unsaved changes. */
 export const builderReadAgentTool = () =>
-	defineTool({
-		name: builderReadToolName,
-		title,
+	defineCoreTool({
+		key: builderReadToolKey,
+		label,
 		description:
-			"Read the document the person has open in the document builder, as they see it, including changes they haven't saved. Returns fields and bricks in the shape documents_get returns, with the refs lucid_builder_update needs, and any validation errors.",
+			"Read the document the person has open in the document builder, as they see it, including changes they haven't saved. Returns fields and bricks in the shape lucid_documents_get returns, with the refs lucid_builder_update needs, and any validation errors.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -38,7 +38,7 @@ export const builderReadAgentTool = () =>
 					if (resolved.error) throw new LucidError(resolved.error);
 
 					return screenCall({
-						title,
+						title: label,
 						call: { action: "read", screen: resolved.data.screen },
 					});
 				},

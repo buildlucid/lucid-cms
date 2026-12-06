@@ -8,7 +8,7 @@ import checkFeatureEnabled from "./check-feature-enabled.js";
 
 /**
  * Checks the CMS has a working Lucid connection and that a feature is on, reading the connection
- * once. Returns the organisation's feature access, for callers that use it next.
+ * once. Returns the organization's feature access, for callers that use it next.
  */
 const checkConnectedFeature: ServiceFn<
 	[{ feature: AiFeature }],

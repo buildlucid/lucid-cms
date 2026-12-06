@@ -5,32 +5,32 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const completeController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Queue completion of an approved request, which publishes or creates each of its documents. Poll the request execution endpoint for the result.",
 		tags: ["requests"],
 		summary: "Complete Request",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 202,
 			dataSchema: controllerSchemas.complete.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.complete.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.complete.params),
 	async (c) => {
@@ -51,7 +51,7 @@ const completeController = factory.createHandlers(
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(202);
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

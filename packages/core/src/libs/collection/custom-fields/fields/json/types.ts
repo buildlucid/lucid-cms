@@ -1,6 +1,6 @@
 import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
-	FieldUIConfig,
+	FieldUiConfig,
 	FieldValidation,
 	SharedFieldConfig,
 } from "../../types.js";
@@ -26,7 +26,7 @@ export interface JsonFieldConfig extends SharedFieldConfig {
 	/** Create a database index for this field. */
 	index?: boolean;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: FieldValidation<JsonFieldValue>;
 }

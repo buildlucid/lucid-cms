@@ -18,7 +18,7 @@ type MediaTranslationRow = Pick<
 
 /**
  * Builds locale rows with only supplied fields, preserving omitted columns on upsert.
- * @remarks Null clears a field; unlabelled values use the default locale unless that field has an explicit default-locale value.
+ * @remarks Null clears a field; unlabeled values use the default locale unless that field has an explicit default-locale value.
  */
 const prepareMediaTranslations = (
 	props: {

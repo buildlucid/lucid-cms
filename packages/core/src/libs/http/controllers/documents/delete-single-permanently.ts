@@ -6,28 +6,28 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const deleteSinglePermanentlyController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Permanently delete a single document by ID. The document must be soft-deleted first before it can be permanently deleted.",
 		tags: ["documents"],
 		summary: "Delete Document Permanently",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.deleteSinglePermanently.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.deleteSinglePermanently.params),
 	collectionPermissions("delete"),

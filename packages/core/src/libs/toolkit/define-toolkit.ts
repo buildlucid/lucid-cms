@@ -18,7 +18,7 @@ type ToolkitServiceKey = Extract<keyof ToolkitServices, string>;
  *   recent: () => core.documents.getMultiple({
  *     collectionKey: "articles",
  *     version: "published",
- *     query: { perPage: 5 },
+ *     perPage: 5,
  *   }),
  * });
  * type ArticlesToolkit = ReturnType<typeof createArticlesToolkit>;

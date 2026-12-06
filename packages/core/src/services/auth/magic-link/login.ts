@@ -65,7 +65,7 @@ const login: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: invalidMessage,
 			},
@@ -76,7 +76,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(magicLink.user_is_deleted)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.suspended.error.message"),
 			},
@@ -87,7 +87,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(magicLink.user_is_locked)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.locked.error.message"),
 			},
@@ -101,7 +101,7 @@ const login: ServiceFn<
 	if (!consumeRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: invalidMessage,
 			},

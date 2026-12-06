@@ -6,29 +6,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateOrderController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
-			"Move a document within an orderable collection's manual order by placing it between two neighbouring documents.",
+			"Move a document within an orderable collection's manual order by placing it between two neighboring documents.",
 		tags: ["documents"],
 		summary: "Update Document Order",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.updateOrder.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.updateOrder.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateOrder.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.updateOrder.body),
 	validate("param", controllerSchemas.updateOrder.params),
@@ -50,6 +50,7 @@ const updateOrderController = factory.createHandlers(
 			documentId: Number.parseInt(id, 10),
 			previousDocumentId,
 			nextDocumentId,
+			userId: c.get("auth").id,
 		});
 		if (updateRes.error) throw new LucidError(updateRes.error);
 

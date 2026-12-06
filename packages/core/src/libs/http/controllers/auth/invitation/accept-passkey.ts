@@ -9,32 +9,32 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const acceptInvitationPasskeyController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Accepts an invitation with a new passkey instead of a password, made with the invitation's passkey options, then logs the user in, setting a refresh and access token as httpOnly cookies. The passkey checked who's holding the device, so there's no two-factor step.",
 		tags: ["auth"],
 		summary: "Accept Invitation With Passkey",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: controllerSchemas.acceptInvitationPasskey.params,
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			controllerSchemas.acceptInvitationPasskey.body,
 		),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,

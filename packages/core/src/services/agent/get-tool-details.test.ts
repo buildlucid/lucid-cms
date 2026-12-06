@@ -17,7 +17,7 @@ import insertConversation from "./helpers/insert-conversation.js";
 const fixture = getTestConfig();
 const agent = defineAgent({
 	key: "tool-details",
-	name: "Tool details",
+	label: "Tool details",
 	description: "Tests saved calls.",
 });
 let context: ServiceContext;
@@ -29,13 +29,13 @@ const messageId = randomUUID();
 const tool: AgentToolDetails = {
 	type: "tool",
 	id: "read/1",
-	name: "documents_get",
+	key: "lucid_documents_get",
 	status: "complete",
 	summary: copy("admin:test.document.read", {
 		data: { title: "Accessibility notes", documentId: 12 },
 		defaultMessage: "Read {{title}}.",
 	}),
-	title: { type: "lucid.literal", value: "Read document" },
+	label: { type: "lucid.literal", value: "Read document" },
 	input: { documentId: 12, instructions: "i".repeat(8192) },
 	output: { content: "o".repeat(32_768) },
 };
@@ -118,8 +118,8 @@ test("history sends a summary and the detail endpoint returns the unchanged save
 		{
 			type: "tool",
 			id: tool.id,
-			name: tool.name,
-			title: tool.title,
+			key: tool.key,
+			label: tool.label,
 			summary: tool.summary,
 			status: "complete",
 			detailsAvailable: true,

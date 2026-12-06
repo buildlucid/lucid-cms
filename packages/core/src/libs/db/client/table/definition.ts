@@ -3,7 +3,7 @@ import z, { type ZodObject, type ZodType, type ZodUnknown } from "zod";
 import type { FilterOperator } from "../../../../types/query-params.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import type DatabaseAdapter from "../../adapter-base.js";
-import type { DatabaseConfig, LucidDB, Select } from "../../types.js";
+import type { DatabaseConfig, LucidDb, Select } from "../../types.js";
 import { codecs } from "../codecs/index.js";
 import type { DatabaseCodec } from "../codecs/types.js";
 
@@ -57,10 +57,10 @@ export type TableDefinitionInput<
 };
 
 export type TableDefinitionOptions = {
-	/** Matches runtime-generated table names represented by a LucidDB pattern key. */
+	/** Matches runtime-generated table names represented by a LucidDb pattern key. */
 	matches?: (tableName: string) => boolean;
-	/** Higher-priority pattern definitions are resolved first. */
-	priority?: number;
+	/** Pattern definitions with a lower order are resolved first, so more specific patterns go lower. Defaults to 0. */
+	order?: number;
 };
 
 export type ResolvedTableColumn = Omit<
@@ -95,7 +95,7 @@ export type ResolvedTableDefinition<Name extends string = string> = {
 	queryConfig: ResolvedTableQueryConfig;
 	results: Readonly<Record<string, ResolvedTableResult>>;
 	matches?: (tableName: string) => boolean;
-	priority: number;
+	order: number;
 };
 
 /** A registered table definition. Describes queries without creating or migrating the table. */
@@ -128,9 +128,9 @@ const resolveDataType = (
 	column: TableColumnDefinition,
 ): ColumnDataType => adapter.getDataType(column.type, ...(column.args ?? []));
 
-type CoreTableDefinitionInput<Name extends keyof LucidDB> =
+type CoreTableDefinitionInput<Name extends keyof LucidDb> =
 	TableDefinitionInput<
-		LucidDB[Name],
+		LucidDb[Name],
 		Name extends `lucid_document__${string}` ? true : false
 	>;
 
@@ -167,7 +167,7 @@ type ExplicitTableDefinitionInput<Row extends object> = [Row] extends [never]
  * 	},
  * });
  */
-export function defineTable<const Name extends keyof LucidDB>(
+export function defineTable<const Name extends keyof LucidDb>(
 	name: Name,
 	definition:
 		| CoreTableDefinitionInput<Name>
@@ -237,7 +237,7 @@ export function defineTable(
 				},
 				results,
 				matches: options.matches,
-				priority: options.priority ?? 0,
+				order: options.order ?? 0,
 			};
 		},
 	};
@@ -276,6 +276,6 @@ export const defineRuntimeTable = (props: {
 		schema,
 		queryConfig: { tableKeys: {} },
 		results: {},
-		priority: Number.MAX_SAFE_INTEGER,
+		order: Number.MIN_SAFE_INTEGER,
 	};
 };

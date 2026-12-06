@@ -1,6 +1,6 @@
 import {
 	extractRichTextReferences,
-	type RichTextJSON,
+	type RichTextJson,
 } from "@lucidcms/richtext";
 import z from "zod";
 import type { ServiceResponse } from "../../../../../exports/types.js";
@@ -131,7 +131,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 		context: CustomFieldContentFormatContext,
 	) {
 		return isPlainObject(value)
-			? hydrateRichTextValue(value as RichTextJSON, context)
+			? hydrateRichTextValue(value as RichTextJson, context)
 			: value;
 	}
 	override normalizeInputValue(value: unknown) {
@@ -150,7 +150,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 		if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
 		const input: FieldRelationValidationInput = {};
-		for (const reference of extractRichTextReferences(value as RichTextJSON)) {
+		for (const reference of extractRichTextReferences(value as RichTextJson)) {
 			if (
 				reference.type === "rich-text-media" &&
 				isReferenceId(reference.mediaId)
@@ -200,7 +200,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 			errors.push(error);
 		};
 
-		for (const reference of extractRichTextReferences(value as RichTextJSON)) {
+		for (const reference of extractRichTextReferences(value as RichTextJson)) {
 			if (reference.type === "rich-text-document") {
 				if (
 					typeof reference.collectionKey !== "string" ||

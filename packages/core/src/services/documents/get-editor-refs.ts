@@ -78,9 +78,12 @@ const getEditorRefs: ServiceFn<
 	for (const id of data.users) {
 		targets.push({ resource: "users", table: usersTable.name, value: id });
 	}
-	//* the email picker needs email:read, so without it nothing is returned
+	//* the email picker needs emails:read, so without it nothing is returned
 	if (
-		hasAccess({ user: data.user, requiredPermissions: [Permissions.EmailRead] })
+		hasAccess({
+			user: data.user,
+			requiredPermissions: [Permissions.EmailsRead],
+		})
 	) {
 		for (const id of data.emails) {
 			targets.push({ resource: "emails", table: emailsTable.name, value: id });

@@ -1,4 +1,4 @@
-import type { AgentRunnerToolName } from "@lucidcms/types";
+import type { AgentRunnerToolKey } from "@lucidcms/types";
 import z from "zod";
 import constants from "../../constants/constants.js";
 import { agentAttachableReferenceInputSchema } from "../../schemas/agent-references.js";
@@ -16,8 +16,8 @@ type RunnerToolContext = {
 };
 
 type RunnerToolDefinition = {
-	name: AgentRunnerToolName;
-	title: ResolvedAdminCopy;
+	key: AgentRunnerToolKey;
+	label: ResolvedAdminCopy;
 	description: string;
 	input: z.ZodObject;
 	available: (context: RunnerToolContext) => boolean;
@@ -31,7 +31,7 @@ const progressInput = z.object({
 		.min(1)
 		.describe("The message to show in the chat."),
 });
-const skillInput = z.object({ name: z.string() });
+const skillInput = z.object({ key: z.string() });
 const finishInput = z.object({
 	outcome: agentRunOutcomeSchema,
 	summary: z.string().trim().min(1).max(4000),
@@ -40,8 +40,8 @@ const finishInput = z.object({
 /** Defines reserved tools the runner executes without confirmation, with handlers in `services/agent/helpers/runner-tools`. */
 const runnerTools = {
 	previewMedia: {
-		name: "lucid_preview_media",
-		title: copy("admin:core.tools.lucid_preview_media.title"),
+		key: "lucid_media_preview",
+		label: copy("admin:core.tools.lucid_media_preview.label"),
 		description: `Display up to ${constants.agent.previewMediaLimit} Lucid images, videos, or audio files in this chat as a preview gallery.`,
 		input: z
 			.object({
@@ -54,16 +54,16 @@ const runnerTools = {
 		available: () => true,
 	},
 	references: {
-		name: "lucid_list_references",
-		title: copy("admin:core.tools.lucid_list_references.title"),
+		key: "lucid_references_list",
+		label: copy("admin:core.tools.lucid_references_list.label"),
 		description:
 			"List media, documents and requests linked to this chat, including reference IDs, names, media file types, and whether the tool that linked them manages them.",
 		input: z.object({ offset: z.number().int().nonnegative().default(0) }),
 		available: () => true,
 	},
 	registerReferences: {
-		name: "lucid_register_references",
-		title: copy("admin:core.tools.lucid_register_references.title"),
+		key: "lucid_references_register",
+		label: copy("admin:core.tools.lucid_references_register.label"),
 		description:
 			"Link documents, media or requests to this chat. Nothing else can be linked.",
 		input: z.object({
@@ -72,16 +72,16 @@ const runnerTools = {
 		available: () => true,
 	},
 	removeReference: {
-		name: "lucid_remove_reference",
-		title: copy("admin:core.tools.lucid_remove_reference.title"),
+		key: "lucid_references_remove",
+		label: copy("admin:core.tools.lucid_references_remove.label"),
 		description:
 			"Remove a tool-added reference from this chat without deleting its resource. Message attachments are managed by the person in the chat UI, and managed references by the tool that linked them.",
 		input: z.object({ referenceId: z.uuid() }),
 		available: () => true,
 	},
 	ask: {
-		name: "lucid_ask_user",
-		title: copy("admin:core.tools.lucid_ask_user.title"),
+		key: "lucid_user_ask",
+		label: copy("admin:core.tools.lucid_user_ask.label"),
 		description:
 			"Ask the person a question, with optional choices, and pause this run until they respond.",
 		input: z.object({
@@ -91,15 +91,15 @@ const runnerTools = {
 		available: ({ attended }) => attended,
 	},
 	progress: {
-		name: "lucid_share_progress",
-		title: copy("admin:core.tools.lucid_share_progress.title"),
+		key: "lucid_progress_share",
+		label: copy("admin:core.tools.lucid_progress_share.label"),
 		description: "Show a progress message in the chat without ending this run.",
 		input: progressInput,
 		available: () => true,
 	},
 	history: {
-		name: "lucid_read_history",
-		title: copy("admin:core.tools.lucid_read_history.title"),
+		key: "lucid_history_read",
+		label: copy("admin:core.tools.lucid_history_read.label"),
 		description:
 			"Recover earlier chat messages and tool results, including summarized or truncated history. Without messageId, returns a paginated list; with messageId, returns that message in character pages.",
 		input: z.object({
@@ -110,15 +110,15 @@ const runnerTools = {
 		available: ({ hasHistory }) => hasHistory,
 	},
 	skill: {
-		name: "lucid_load_skill",
-		title: copy("admin:core.tools.lucid_load_skill.title"),
-		description: "Load task instructions for a configured skill by name.",
+		key: "lucid_skills_load",
+		label: copy("admin:core.tools.lucid_skills_load.label"),
+		description: "Load task instructions for a configured skill by key.",
 		input: skillInput,
 		available: ({ hasSkills }) => hasSkills,
 	},
 	finish: {
-		name: "lucid_finish_run",
-		title: copy("admin:core.tools.lucid_finish_run.title"),
+		key: "lucid_run_finish",
+		label: copy("admin:core.tools.lucid_run_finish.label"),
 		description:
 			"End this routine run with an outcome and a short summary for run history and future runs. Requires a reply with the result first.",
 		input: finishInput,
@@ -126,8 +126,8 @@ const runnerTools = {
 	},
 } as const satisfies Record<string, RunnerToolDefinition>;
 
-export const runnerToolNames: ReadonlySet<string> = new Set(
-	Object.values(runnerTools).map((tool) => tool.name),
+export const runnerToolKeys: ReadonlySet<string> = new Set(
+	Object.values(runnerTools).map((tool) => tool.key),
 );
 
 /** The runner tools offered for a model turn. Config checks use the same list, so both agree. */

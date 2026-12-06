@@ -143,7 +143,7 @@ const createRegistrationOptions: ServiceFn<
 			challenge: options.challenge,
 			purpose: constants.passkeys.purposes.registration,
 			user_id: data.userId,
-			expiry_date: new Date(Date.now() + expiresInMs).toISOString(),
+			expires_at: new Date(Date.now() + expiresInMs).toISOString(),
 		},
 		returning: ["id"],
 		validation: {

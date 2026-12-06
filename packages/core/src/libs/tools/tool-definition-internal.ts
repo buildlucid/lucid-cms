@@ -8,18 +8,18 @@ export const toolDefinitionInternal = Symbol.for(
 );
 
 export const toolDefinitionBase = <
-	const Name extends string,
+	const Key extends string,
 	Description,
 >(options: {
-	name: Name;
-	title?: AdminCopyInput;
+	key: Key;
+	label?: AdminCopyInput;
 	description: Description;
 	input: z.ZodObject;
 	output: z.ZodObject;
 }) => ({
 	type: "tool-definition" as const,
-	name: options.name,
-	title: normalizeCopy(options.title),
+	key: options.key,
+	label: normalizeCopy(options.label),
 	description: options.description,
 	input: options.input,
 	output: options.output,

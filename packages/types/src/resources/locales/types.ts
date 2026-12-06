@@ -16,13 +16,13 @@ export type LiteralCopy = {
 
 /**
  * Admin copy as it appears in API responses: either a copy descriptor or a
- * literal (a plain string authored in config, normalised internally).
+ * literal (a plain string authored in config, normalized internally).
  */
 export type ResolvedAdminCopy = AdminCopyDescriptor | LiteralCopy;
 
 export interface Locale {
 	code: string;
-	name: string | null;
+	label: string;
 	direction: "ltr" | "rtl";
 	isDefault: boolean;
 	createdAt: string | null;

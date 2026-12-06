@@ -6,18 +6,18 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMeController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns the authenticated user based on the access token.",
 		tags: ["account"],
 		summary: "Get Authenticated User",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMe.response,
 		}),
 	})),
@@ -40,7 +40,7 @@ const getMeController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: user.data,
 			}),
 		);

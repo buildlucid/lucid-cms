@@ -1,5 +1,5 @@
 import type { AgentActor } from "../agent/types.js";
-import type { RichTextJSON } from "../documents/types.js";
+import type { RichTextJson } from "../documents/types.js";
 import type { JobStatus } from "../jobs/types.js";
 import type { UserDisplay } from "../users/types.js";
 
@@ -93,7 +93,7 @@ export type RequestEvent = RequestEventBase &
 	(
 		| {
 				type: "comment";
-				body: RichTextJSON;
+				body: RichTextJson;
 				/** How the comment was dealt with. Null while it is open. */
 				resolution: RequestCommentResolution | null;
 				resolvedBy: UserDisplay | null;
@@ -101,7 +101,7 @@ export type RequestEvent = RequestEventBase &
 				/** Oldest first. */
 				replies: RequestCommentReply[];
 		  }
-		| { type: "approved"; body: RichTextJSON | null }
+		| { type: "approved"; body: RichTextJson | null }
 		| {
 				type: "schedule_updated";
 				scheduledAt: string | null;
@@ -157,7 +157,7 @@ export type RequestEventType = RequestEvent["type"];
 export type RequestCommentResolution = "resolved" | "closed";
 
 /** A reply in a comment's thread. Replies don't change the request or need resolving. */
-export type RequestCommentReply = RequestEventBase & { body: RichTextJSON };
+export type RequestCommentReply = RequestEventBase & { body: RichTextJson };
 
 export type RequestPermissions = {
 	/** Edit the title, targets and reviewers, and create and update requests' proposals. A publish request's copy of latest is refreshed instead. */
@@ -176,7 +176,7 @@ export type RequestDetails = {
 	id: number;
 	type: RequestType;
 	title: string;
-	description: RichTextJSON | null;
+	description: RichTextJson | null;
 	status: RequestStatus;
 	/** The content locales the request changes. Completing it writes only their values to latest, so edits to other locales meanwhile are kept. Null for requests that change whole documents. */
 	locales: string[] | null;
@@ -204,7 +204,7 @@ export type RequestDetails = {
 	blockers: RequestBlocker[];
 	/** Comments still waiting to be resolved or closed. These stop approval. */
 	openComments: number;
-	/** Fingerprints the revision, content and targets as read. Acknowledgements and approvals made with it are rejected once any of them change. */
+	/** Fingerprints the revision, content and targets as read. Acknowledgments and approvals made with it are rejected once any of them change. */
 	reviewToken: string;
 	permissions: RequestPermissions;
 };

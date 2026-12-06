@@ -57,6 +57,7 @@ const getSingle = async <TDocument = ContentDocument<string, boolean>>(
 		},
 		depth,
 		allowedCollectionKeys: data.allowedCollectionKeys,
+		actor: data.actor,
 	});
 	if (refsRes.error) return refsRes;
 

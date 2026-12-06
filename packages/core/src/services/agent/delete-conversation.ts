@@ -4,7 +4,7 @@ import resolveNotification from "../notifications/resolve.js";
 import getAccessibleConversation from "./helpers/get-accessible-conversation.js";
 import { inputNeededNotification } from "./notifications/input-needed.js";
 import { agentNotificationKeys } from "./notifications/keys.js";
-import { routineNeedsReviewNotification } from "./notifications/routine-needs-review.js";
+import { routineReviewNeededNotification } from "./notifications/routine-review-needed.js";
 
 /** Deletes a conversation with its messages, runs and sub-agent chats, and clears their to-dos. A worker still executing a run stops at its next write. */
 const deleteConversation: ServiceFn<
@@ -35,7 +35,7 @@ const deleteConversation: ServiceFn<
 			key: agentNotificationKeys.input(subagent.id),
 		})),
 		{
-			definition: routineNeedsReviewNotification,
+			definition: routineReviewNeededNotification,
 			key: agentNotificationKeys.review(input.id),
 		},
 	]) {

@@ -39,8 +39,8 @@ const requestDownload: ServiceFn<
 
 		const downloadUrlRes = await mediaStorageRes.data.getDownloadUrl(context, {
 			key: media.key,
-			host: getBaseUrl(context),
-			secretKey: context.config.secrets.cookie,
+			url: getBaseUrl(context),
+			signingKey: context.config.secrets.signing,
 			fileName: media.file_name,
 			extension: media.file_extension,
 		});

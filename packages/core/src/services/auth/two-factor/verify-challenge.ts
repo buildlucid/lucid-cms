@@ -59,7 +59,7 @@ const verifyChallenge: ServiceFn<
 
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "two_factor_expired",
 				status: 401,
 				message: copy("server:core.auth.two.factor.challenge.attempts.message"),
@@ -80,7 +80,7 @@ const verifyChallenge: ServiceFn<
 		if (!consumeRes.data) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					code: "two_factor_expired",
 					status: 401,
 					message: copy(

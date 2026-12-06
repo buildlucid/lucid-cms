@@ -1,5 +1,6 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
+import checkAdapterKey from "../runtime/check-adapter-key.js";
 import inlineQueueAdapter from "./adapters/inline.js";
 import type { QueueAdapterInstance } from "./types.js";
 
@@ -9,9 +10,11 @@ const getQueueAdapter = async (
 ): Promise<QueueAdapterInstance> => {
 	try {
 		if (!config.queue.adapter) return inlineQueueAdapter();
-		return await (typeof config.queue.adapter === "function"
+		const adapter = await (typeof config.queue.adapter === "function"
 			? config.queue.adapter()
 			: config.queue.adapter);
+		checkAdapterKey("queue", adapter.key);
+		return adapter;
 	} catch (error) {
 		if (error instanceof LucidError) throw error;
 		throw new LucidError({

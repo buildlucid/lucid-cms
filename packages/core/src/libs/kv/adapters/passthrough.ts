@@ -1,4 +1,4 @@
-import type { KVAdapterInstance } from "../types.js";
+import type { KvAdapterInstance } from "../types.js";
 
 /**
  * Passthrough KV adapter implementation.
@@ -6,7 +6,7 @@ import type { KVAdapterInstance } from "../types.js";
  * This adapter is a no-op implementation of both KV adapter call shapes.
  * It does not perform any actual key-value operations and returns as if the operation was successful and that there is no cache.
  */
-const passthroughKVAdapter = (): KVAdapterInstance => ({
+const passthroughKvAdapter = (): KvAdapterInstance => ({
 	type: "kv-adapter",
 	key: "passthrough",
 	get: async () => null,
@@ -25,4 +25,4 @@ const passthroughKVAdapter = (): KVAdapterInstance => ({
 	clear: async () => {},
 });
 
-export default passthroughKVAdapter;
+export default passthroughKvAdapter;

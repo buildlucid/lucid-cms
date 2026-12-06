@@ -4,7 +4,7 @@ import { generationInputSchema } from "../schema.js";
 export const inputSchema = generationInputSchema.extend({
 	/**
 	 * Zod schema for the generated value.
-	 * @remarks Uses Zod's marker to recognise schemas from other installations.
+	 * @remarks Uses Zod's marker to recognize schemas from other installations.
 	 */
 	schema: z.custom<z.ZodType>(
 		(value) => typeof value === "object" && value !== null && "_zod" in value,

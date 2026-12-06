@@ -64,8 +64,8 @@ const revertEmailChange: ServiceFn<
 	if (requestRes.data.status === constants.emailChangeRequestStatuses.pending) {
 		const updateRequestRes = await EmailChangeRequests.updateSingle({
 			data: {
-				status: constants.emailChangeRequestStatuses.cancelled,
-				cancelled_at: now,
+				status: constants.emailChangeRequestStatuses.canceled,
+				canceled_at: now,
 				updated_at: now,
 			},
 			where: [
@@ -94,8 +94,8 @@ const revertEmailChange: ServiceFn<
 				data: {
 					consumed_at: now,
 					revoked_at: now,
-					revoke_reason: constants.userTokenRevokeReasons.emailChangeCancelled,
-					expiry_date: now,
+					revoke_reason: constants.userTokenRevokeReasons.emailChangeCanceled,
+					expires_at: now,
 				},
 				where: [
 					{ key: "id", operator: "=", value: requestRes.data.revert_token_id },
@@ -120,8 +120,8 @@ const revertEmailChange: ServiceFn<
 			UserTokens.updateSingle({
 				data: {
 					revoked_at: now,
-					revoke_reason: constants.userTokenRevokeReasons.emailChangeCancelled,
-					expiry_date: now,
+					revoke_reason: constants.userTokenRevokeReasons.emailChangeCanceled,
+					expires_at: now,
 				},
 				where: [
 					{ key: "id", operator: "=", value: requestRes.data.confirm_token_id },
@@ -251,7 +251,7 @@ const revertEmailChange: ServiceFn<
 					consumed_at: now,
 					revoked_at: now,
 					revoke_reason: constants.userTokenRevokeReasons.emailChangeReverted,
-					expiry_date: now,
+					expires_at: now,
 				},
 				where: [
 					{ key: "id", operator: "=", value: requestRes.data.revert_token_id },
@@ -304,6 +304,7 @@ const revertEmailChange: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: [requestRes.data.user_id],
+		actor: { type: "user", userId: requestRes.data.user_id },
 	});
 	if (references.error) return references;
 

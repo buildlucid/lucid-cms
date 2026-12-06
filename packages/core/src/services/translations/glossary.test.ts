@@ -28,10 +28,7 @@ beforeAll(async () => {
 			},
 		},
 		database: await fixture.getDatabase(),
-		queue: createTestQueueAdapter(async () => ({
-			error: undefined,
-			data: undefined,
-		})),
+		queue: createTestQueueAdapter(),
 		translationStore: createTranslationStore({
 			defaultLocale: "en",
 			bundles: { en: { admin: {}, server: {} } },

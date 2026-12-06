@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, describe, expect, test } from "vitest";
 import constants from "../../../constants/constants.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
@@ -7,7 +7,7 @@ import { translate } from "../../i18n/index.js";
 import createTableQuery from "./create-table-query.js";
 
 describe("createTableQuery", async () => {
-	const db = new SQLiteAdapter({
+	const db = new SqliteAdapter({
 		database: ":memory:",
 	});
 	const connection = await db.connect();

@@ -6,8 +6,8 @@ const localeResponseSchema = z.object({
 		description: "The locale code",
 		example: "en",
 	}),
-	name: z.string().meta({
-		description: "The locale's name",
+	label: z.string().meta({
+		description: "The locale's label",
 		example: "English",
 	}),
 	direction: z.enum(["ltr", "rtl"]).meta({

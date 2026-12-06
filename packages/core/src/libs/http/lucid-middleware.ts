@@ -4,7 +4,7 @@ import externalAuthentication from "./middleware/external-authenticate.js";
 import externalScopes from "./middleware/external-scopes.js";
 import permissions from "./middleware/permissions.js";
 import rateLimiter from "./middleware/rate-limiter.js";
-import validateCSRF from "./middleware/validate-csrf.js";
+import validateCsrf from "./middleware/validate-csrf.js";
 import validate from "./middleware/validate.js";
 
 /**
@@ -24,7 +24,7 @@ import validate from "./middleware/validate.js";
 export const middleware = {
 	/** Requires a signed-in admin user and sets `auth` on the context. */
 	authenticate,
-	/** Caches successful JSON responses in KV. Personalised responses should use `bypass`. */
+	/** Caches successful JSON responses in KV. Personalized responses should use `bypass`. */
 	cache,
 	/** Authenticates external requests with an integration API key or OAuth access token, and sets `externalAuth` on the context. */
 	externalAuthentication,
@@ -40,5 +40,5 @@ export const middleware = {
 	 */
 	validate,
 	/** Checks the CSRF token for cookie-authenticated requests. Use alongside `authenticate`. */
-	validateCSRF,
+	validateCsrf,
 };

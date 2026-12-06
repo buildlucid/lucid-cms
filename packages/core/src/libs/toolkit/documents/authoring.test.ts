@@ -28,6 +28,7 @@ import field from "../../collection/definitions/fields/field.js";
 import planCollectionMigrations from "../../collection/plan-collection-migrations.js";
 import { getTableNames } from "../../collection/schema/runtime/runtime-schema-selectors.js";
 import { copy, createTranslationStore } from "../../i18n/index.js";
+import type { Actor } from "../../permission/actor.js";
 import {
 	DocumentReferencesRepository,
 	UsersRepository,
@@ -91,7 +92,7 @@ const collection = defineCollection({
 
 //* every change to latest goes through an update request
 const reviewedCollection = defineCollection({
-	key: "reviewed_authoring",
+	key: "reviewed-authoring",
 	mode: "multiple",
 	details: { labels: { singular: "Guide", plural: "Guides" } },
 	publishing: { review: { update: true } },
@@ -220,6 +221,7 @@ describe("document authoring toolkit", () => {
 							createToolkit(tx).documents.notifyChange({
 								collectionKey: collection.key,
 								ids: [created.data.id, created.data.id],
+								actor: { type: "system" },
 							}),
 						{ transaction: true },
 					)(context)
@@ -450,6 +452,7 @@ describe("document authoring toolkit", () => {
 				await serviceWrapper(restoreMultiple, { transaction: true })(context, {
 					collectionKey: collection.key,
 					ids: [targetId],
+					userId: null,
 				})
 			).error,
 		).toBeUndefined();
@@ -518,7 +521,11 @@ describe("document authoring toolkit", () => {
 		try {
 			const result = await serviceWrapper(restoreMultiple, {
 				transaction: true,
-			})(context, { collectionKey: collection.key, ids: [target.id] });
+			})(context, {
+				collectionKey: collection.key,
+				ids: [target.id],
+				userId: null,
+			});
 			expect(result.error).toBeUndefined();
 			expect(restored).toHaveBeenCalledExactlyOnceWith(target.id);
 		} finally {
@@ -1277,6 +1284,74 @@ describe("document authoring toolkit", () => {
 		} finally {
 			context.config.hooks = hooks;
 		}
+	});
+
+	test("upsert hooks say whether a save creates or updates a document, and who made it", async () => {
+		const Users = new UsersRepository(context.db);
+		const user = await Users.createSingle({
+			data: {
+				email: "upsert-hooks@example.com",
+				username: "upsert_hooks",
+				secret: "test",
+				super_admin: true,
+			},
+			returning: ["id"],
+			validation: { enabled: true },
+		});
+		assert(user.data);
+		const writer = { type: "user", userId: user.data.id } as const;
+		const seen: Array<{ event: string; action: string; actor: Actor }> = [];
+		const hooks = context.config.hooks;
+		context.config.hooks = [
+			...hooks,
+			{
+				service: "documents",
+				event: "beforeUpsert",
+				handler: async ({ meta }) => {
+					seen.push({
+						event: "before",
+						action: meta.execution.action,
+						actor: meta.actor,
+					});
+					return;
+				},
+			},
+			{
+				service: "documents",
+				event: "afterUpsert",
+				handler: async ({ meta }) => {
+					seen.push({
+						event: "after",
+						action: meta.execution.action,
+						actor: meta.actor,
+					});
+					return;
+				},
+			},
+		];
+		try {
+			const created = await toolkit.documents.createSingle({
+				collectionKey: collection.key,
+				actor: writer,
+				data: { fields: { title: { en: "Hello", fr: "Bonjour" } } },
+			});
+			assert(created.data, JSON.stringify(created.error));
+			const updated = await toolkit.documents.updateSingle({
+				collectionKey: collection.key,
+				id: created.data.id,
+				actor: writer,
+				data: { fields: { featured: true } },
+			});
+			assert(updated.data, JSON.stringify(updated.error));
+		} finally {
+			context.config.hooks = hooks;
+		}
+		expect(seen).toEqual([
+			{ event: "before", action: "create", actor: writer },
+			{ event: "after", action: "create", actor: writer },
+			{ event: "before", action: "update", actor: writer },
+			{ event: "after", action: "update", actor: writer },
+		]);
 	});
 
 	test("releases earlier batch claims when a later document is busy", async () => {

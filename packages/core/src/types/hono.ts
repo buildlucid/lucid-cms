@@ -11,7 +11,7 @@ import type { CdnAdapterInstance } from "../libs/cdn/types.js";
 import type LucidDatabase from "../libs/db/client/lucid-database.js";
 import type { EmailAdapterInstance } from "../libs/email/types.js";
 import type { TranslationStore } from "../libs/i18n/types.js";
-import type { KVAdapterInstance } from "../libs/kv/types.js";
+import type { KvAdapterInstance } from "../libs/kv/types.js";
 import type { ResolvedMediaDelivery } from "../libs/media-delivery/types.js";
 import type { ResolvedMediaStorageAdapter } from "../libs/media-storage/types.js";
 import type { ExternalScope } from "../libs/permission/external-scopes.js";
@@ -112,7 +112,7 @@ export type LucidHonoVariables = {
 	translationStore: TranslationStore;
 	runtimeContext: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;
-	kv: KVAdapterInstance;
+	kv: KvAdapterInstance;
 	mediaStorage: ResolvedMediaStorageAdapter[];
 	mediaDelivery: ResolvedMediaDelivery;
 	email: EmailAdapterInstance;

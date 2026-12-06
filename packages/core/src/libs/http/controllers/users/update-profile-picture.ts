@@ -7,30 +7,30 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateProfilePictureController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Update a user's profile picture.",
 		tags: ["users"],
 		summary: "Update User Profile Picture",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateProfilePicture.params,
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			controllerSchemas.updateProfilePicture.body,
 		),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.UsersUpdate]),
 	validate("param", controllerSchemas.updateProfilePicture.params),

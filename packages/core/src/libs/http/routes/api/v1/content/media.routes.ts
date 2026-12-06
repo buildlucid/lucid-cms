@@ -7,6 +7,6 @@ import resolveUrl from "../../../../controllers/media/content/resolve-url.js";
 const contentMediaRoutes = new Hono<LucidHonoGeneric>()
 	.get("/", ...getMultiple)
 	.get("/:id", ...getSingle)
-	.post("/resolve/:key{.+}", ...resolveUrl);
+	.get("/:id/url", ...resolveUrl);
 
 export default contentMediaRoutes;

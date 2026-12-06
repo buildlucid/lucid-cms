@@ -6,7 +6,7 @@ export const jobStatusSchema = z.enum([
 	"running",
 	"completed",
 	"failed",
-	"cancelled",
+	"canceled",
 ]);
 
 export const jobDispatchStatusSchema = z.enum(["pending", "dispatched"]);

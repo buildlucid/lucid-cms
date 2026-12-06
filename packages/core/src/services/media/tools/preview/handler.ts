@@ -127,7 +127,7 @@ const previewMedia: ServiceFn<
 			error: {
 				type: "basic",
 				status: 499,
-				message: copy("server:core.tools.media.preview.cancelled"),
+				message: copy("server:core.tools.media.preview.canceled"),
 			},
 			data: undefined,
 		};

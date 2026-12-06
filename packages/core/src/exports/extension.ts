@@ -24,16 +24,13 @@ export {
 } from "../libs/i18n/index.js";
 export { consumeJob } from "../libs/jobs/consume/index.js";
 export { createJobPool, type JobPool } from "../libs/jobs/create-job-pool.js";
-export { DEFAULT_KV_NAMESPACE } from "../libs/kv/constants.js";
+export { DEFAULT_KV_PREFIX } from "../libs/kv/constants.js";
 export { default as contentCacheTags } from "../libs/kv/content-cache-tags.js";
 export {
 	getHttpCacheNamespaceTokens as getCacheTagTokens,
 	invalidateHttpCacheTags as invalidateCacheTags,
 } from "../libs/kv/http-cache.js";
-export {
-	getNamespacePrefix as getKVNamespacePrefix,
-	resolveKey as resolveKVKey,
-} from "../libs/kv/utils.js";
+export { getKvPrefix, resolveKey as resolveKvKey } from "../libs/kv/utils.js";
 export { default as getAdapterUploadLimits } from "../libs/media-storage/get-adapter-upload-limits.js";
 export { toWebReadable } from "../libs/media-storage/normalize-body.js";
 export { default as readBoundedBody } from "../libs/media-storage/read-bounded-body.js";

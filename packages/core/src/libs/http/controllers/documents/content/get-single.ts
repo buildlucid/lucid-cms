@@ -11,23 +11,23 @@ import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import buildFormattedQuery from "../../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Get a single document by filters via an external credential.",
 		tags: ["content-documents"],
 		summary: "Get Document",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.getSingle.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.content.getSingle.params,
 			query: controllerSchemas.content.getSingle.query.string,
 		}),
@@ -107,6 +107,7 @@ const getSingleController = factory.createHandlers(
 				context.config,
 				c.get("externalAuth").scopes,
 			),
+			actor: c.get("externalAuth").principal,
 		});
 		if (document.error) throw new LucidError(document.error);
 
@@ -118,7 +119,7 @@ const getSingleController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: document.data,
 			}),
 		);

@@ -1,11 +1,11 @@
 import constants from "../../../../constants/constants.js";
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import deleteMemories from "../../delete-memories.js";
-import { saveMemoryToolName } from "../memory-save/constants.js";
-import { deleteMemoryToolName } from "./constants.js";
+import { saveMemoryToolKey } from "../memory-save/constants.js";
+import { deleteMemoryToolKey } from "./constants.js";
 import prepareMemoryDelete from "./prepare.js";
 import {
 	inputSchema,
@@ -16,13 +16,13 @@ import {
 
 /**
  * Forgets memories once the person has checked which ones will go.
- * @remarks Only offered in chats, like `lucid_memory_save`.
+ * @remarks Only offered in chats, like `lucid_memories_save`.
  */
 export const deleteMemoryAgentTool = () =>
-	defineTool({
-		name: deleteMemoryToolName,
-		title: copy("admin:core.tools.lucid_memory_delete.title"),
-		description: `Forget memories, eg. when the person asks you to forget something, or a memory is wrong or out of date. The person checks which memories will be forgotten first. Use the IDs of the memories in your instructions. To change a memory instead, use ${saveMemoryToolName} with replaces.`,
+	defineCoreTool({
+		key: deleteMemoryToolKey,
+		label: copy("admin:core.tools.lucid_memories_delete.label"),
+		description: `Forget memories, eg. when the person asks you to forget something, or a memory is wrong or out of date. The person checks which memories will be forgotten first. Use the IDs of the memories in your instructions. To change a memory instead, use ${saveMemoryToolKey} with replaces.`,
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
@@ -70,8 +70,8 @@ export const deleteMemoryAgentTool = () =>
 				output: { memoryIds },
 				summary: copy(
 					memoryIds.length === 1
-						? "admin:core.tools.lucid_memory_delete.summary.one"
-						: "admin:core.tools.lucid_memory_delete.summary",
+						? "admin:core.tools.lucid_memories_delete.summary.one"
+						: "admin:core.tools.lucid_memories_delete.summary",
 					{ data: { count: memoryIds.length } },
 				),
 			};

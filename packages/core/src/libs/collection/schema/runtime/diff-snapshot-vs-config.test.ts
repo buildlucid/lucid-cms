@@ -212,7 +212,7 @@ describe("diffSnapshotVsConfig", () => {
 					],
 					indexes: [
 						{
-							name: "lucid_idx__lucid_document__pages__fld___title",
+							name: "idx_lucid_document__pages__fld___title",
 							columns: ["_title"],
 							source: "field",
 						},
@@ -225,7 +225,7 @@ describe("diffSnapshotVsConfig", () => {
 
 		expect(
 			diff.missingIndexesByTable.get("lucid_document__pages__fld"),
-		).toEqual(new Set(["lucid_idx__lucid_document__pages__fld___title"]));
+		).toEqual(new Set(["idx_lucid_document__pages__fld___title"]));
 	});
 
 	test.each<{
@@ -280,7 +280,7 @@ describe("diffSnapshotVsConfig", () => {
 	});
 
 	test("detects an index definition change and ignores index removals", () => {
-		const indexName = "lucid_idx__lucid_document__pages__fld___title";
+		const indexName = "idx_lucid_document__pages__fld___title";
 		const migrated: CollectionSchema = {
 			key: "pages",
 			tables: [

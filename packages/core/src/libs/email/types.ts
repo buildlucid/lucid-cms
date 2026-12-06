@@ -133,7 +133,7 @@ export type EmailAttachment =
 	  });
 
 /** Provider delivery outcome. Include an externalMessageId when later webhook events can update delivery status. */
-export type EmailStrategyResponse = {
+export type EmailAdapterResponse = {
 	success: boolean;
 	deliveryStatus: EmailDeliveryStatus;
 	message: TranslatableCopy;
@@ -158,9 +158,10 @@ export type EmailAdapterSendParams = {
 	text?: string;
 	cc?: EmailAddress[];
 	bcc?: EmailAddress[];
-	replyTo?: string;
+	/** Where replies go, set as the Reply-To header. */
+	replyTo?: EmailAddress[];
 	priority: EmailPriority;
-	/** The reply address is passed separately as `replyTo`. */
+	/** Extra headers. Reply addresses are passed separately as `replyTo`. */
 	headers?: EmailHeaders | null;
 	attachments?: EmailAttachment[];
 	data: Record<string, unknown>;
@@ -172,7 +173,7 @@ export type EmailAdapterSendParams = {
 export type EmailAdapterServiceSend = (
 	context: ServiceContext,
 	params: EmailAdapterSendParams,
-) => Promise<EmailStrategyResponse>;
+) => Promise<EmailAdapterResponse>;
 
 /** Factory that returns a configured adapter, synchronously or asynchronously. */
 export type EmailAdapter<T = undefined> = T extends undefined

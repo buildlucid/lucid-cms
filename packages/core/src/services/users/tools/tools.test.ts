@@ -33,8 +33,8 @@ const collection = (key: string) =>
 		publishing: { environments: [{ key: "production", label: "Production" }] },
 		fields: [field.text("title", { useAsLabel: true })],
 	});
-const pages = collection("user_tool_pages");
-const posts = collection("user_tool_posts");
+const pages = collection("user-tool-pages");
+const posts = collection("user-tool-posts");
 
 let context: ServiceContext;
 let admin: number;
@@ -51,10 +51,7 @@ beforeAll(async () => {
 		config: {
 			...config,
 			collections: [pages, posts],
-			ai: {
-				...config.ai,
-				mcp: { enabled: true, tools: [mcpTools.users.find()], skills: [] },
-			},
+			mcp: { enabled: true, tools: [mcpTools.users.find()], skills: [] },
 		},
 		database: await fixture.getDatabase(),
 		translationStore: createTranslationStore({
@@ -336,7 +333,7 @@ test("MCP finds people with users:list and needs requests:read for canReview", a
 	) =>
 		executeMcpTool({
 			context,
-			name: "users_find",
+			key: "lucid_users_find",
 			input,
 			execution: {
 				authority: {

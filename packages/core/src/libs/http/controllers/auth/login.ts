@@ -6,34 +6,34 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
 import verifyCaptcha from "../../middleware/verify-captcha.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import getClientAddress from "../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const loginController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Authenticates a user and sets a refresh and access token as httpOnly cookies. When a two-factor step is needed, it sets a short-lived challenge cookie instead, and the session waits until the step is done.",
 		tags: ["auth"],
 		summary: "Login",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.login.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 				captcha: false,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.login.body),
+		requestBody: openApi.requestBody(controllerSchemas.login.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,
@@ -69,7 +69,7 @@ const loginController = factory.createHandlers(
 		if (challengeRes.data) {
 			c.status(200);
 			return c.json(
-				formatAPIResponse(c, {
+				formatApiResponse(c, {
 					data: { twoFactor: challengeRes.data.step },
 				}),
 			);
@@ -105,7 +105,7 @@ const loginController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: { twoFactor: null },
 			}),
 		);

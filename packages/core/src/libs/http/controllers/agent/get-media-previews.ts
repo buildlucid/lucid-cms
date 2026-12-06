@@ -7,22 +7,22 @@ import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMediaPreviewsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns current details for images, videos and audio linked to this chat that the current viewer can read, for preview galleries.",
 		tags: ["agent"],
 		summary: "Get Agent Media Previews",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMediaPreviews.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getMediaPreviews.params,
 		}),
 	})),
@@ -48,7 +48,7 @@ const getMediaPreviewsController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: details.data }));
+		return c.json(formatApiResponse(c, { data: details.data }));
 	},
 );
 

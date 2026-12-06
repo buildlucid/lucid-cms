@@ -38,9 +38,9 @@ export const controllerSchemas = {
 								"The path the website couldn't find, without a query string",
 							example: "/about",
 						}),
-						environment: z.string().trim().min(1).default("latest").meta({
+						version: z.string().trim().min(1).default("latest").meta({
 							description:
-								"The environment the website shows. Defaults to latest",
+								"The version the website shows: latest or an environment. Defaults to latest",
 							example: "production",
 						}),
 						locale: z.string().trim().min(1).optional().meta({

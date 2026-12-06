@@ -1,4 +1,5 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
+import getActor from "../../libs/permission/get-actor.js";
 import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
 import type { LucidUser } from "../../types/hono.js";
@@ -46,7 +47,7 @@ const checkSingle: ServiceFn<
 			meta: {
 				collection: updateContextRes.data.collection,
 				collectionKey: data.collectionKey,
-				userId: data.userId,
+				actor: getActor(data),
 				collectionTableNames: updateContextRes.data.tableNames,
 				request: updateContextRes.data.request,
 				execution: {

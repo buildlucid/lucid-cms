@@ -6,29 +6,29 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const passkeyLoginOptionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Creates the options for a passkey sign-in, with a challenge that works once for a few minutes. Pass them to the browser, then send its response to the passkey login endpoint.",
 		tags: ["auth"],
 		summary: "Passkey Login Options",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.passkeyLoginOptions.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.low.limit,
@@ -54,7 +54,7 @@ const passkeyLoginOptionsController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: optionsRes.data,
 			}),
 		);

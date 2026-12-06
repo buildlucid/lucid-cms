@@ -16,7 +16,7 @@ const ask: RunnerToolInputHandler<typeof runnerTools.ask> = async (
 	if (answer?.action === "submit") {
 		return toolResult({
 			output: answer.response,
-			summary: copy("admin:core.tools.lucid_ask_user.summary"),
+			summary: copy("admin:core.tools.lucid_user_ask.summary"),
 		});
 	}
 

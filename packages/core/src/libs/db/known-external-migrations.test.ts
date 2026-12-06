@@ -1,19 +1,19 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { DatabaseConnection } from "./types.js";
 
 const executed = "1788900000000-executed";
 const waiting = "1788900000001-waiting";
-let adapter: SQLiteAdapter;
+let adapter: SqliteAdapter;
 let connection: DatabaseConnection;
 
 beforeAll(async () => {
-	adapter = new SQLiteAdapter({ database: ":memory:" });
+	adapter = new SqliteAdapter({ database: ":memory:" });
 	connection = await adapter.connect();
 	await adapter.migrateCoreToLatest(connection);
 	await sql`
-		INSERT INTO kysely_migration (name, timestamp)
+		INSERT INTO lucid_migrations (name, timestamp)
 		VALUES (${executed}, ${new Date().toISOString()})
 	`.execute(connection.client);
 });

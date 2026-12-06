@@ -47,8 +47,8 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 		};
 	}
 
-	/** Resolves a requested source or crop key to its current active presentation. */
-	async selectSingleActivePresentationByKey(props: { key: string }) {
+	/** Resolves a requested media, poster or crop ID to its current active presentation. */
+	async selectSingleActivePresentationById(props: { id: number }) {
 		const query = this.db
 			.selectFrom("lucid_media as requested")
 			.innerJoin("lucid_media as source", (join) =>
@@ -119,7 +119,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"active_crop.focal_y as active_crop_focal_y",
 				"active_crop.hdr as active_crop_hdr",
 			])
-			.where("requested.key", "=", props.key)
+			.where("requested.id", "=", props.id)
 			.limit(1);
 
 		const exec = await this.executeQuery(
@@ -162,7 +162,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				};
 			},
 			{
-				method: "selectSingleActivePresentationByKey",
+				method: "selectSingleActivePresentationById",
 			},
 		);
 		if (exec.response.error) return exec.response;
@@ -348,7 +348,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"is_light",
 				"hdr",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"deleted_by",
 				"public",
 				"owner_user_id",
@@ -581,7 +581,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"is_light",
 				"hdr",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"deleted_by",
 				"translations",
 				"public",
@@ -646,7 +646,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"is_light",
 				"hdr",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"deleted_by",
 				"public",
 				"owner_user_id",
@@ -879,7 +879,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"is_light",
 				"hdr",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"deleted_by",
 				"translations",
 				"public",
@@ -1023,7 +1023,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 						"lucid_media.created_at",
 						"lucid_media.updated_at",
 						"lucid_media.is_deleted",
-						"lucid_media.is_deleted_at",
+						"lucid_media.deleted_at",
 						"lucid_media.deleted_by",
 						"lucid_media.public",
 						"lucid_media.owner_user_id",
@@ -1228,7 +1228,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 				"created_at",
 				"updated_at",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"deleted_by",
 				"public",
 				"owner_user_id",

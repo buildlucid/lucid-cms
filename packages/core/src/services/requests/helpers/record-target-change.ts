@@ -7,8 +7,8 @@ import type { ServiceFn } from "../../../utils/services/types.js";
 import touchesLocales from "./touches-locales.js";
 
 /**
- * Records target changes and clears affected acknowledgements. Unaffected locale-limited requests
- * carry approval and acknowledgement forward to the new version.
+ * Records target changes and clears affected acknowledgments. Unaffected locale-limited requests
+ * carry approval and acknowledgment forward to the new version.
  */
 const recordTargetChange: ServiceFn<
 	[
@@ -92,7 +92,7 @@ const recordTargetChange: ServiceFn<
 	});
 	if (eventsRes.error) return eventsRes;
 
-	const acknowledgementsRes = await RequestTargets.updateMultiple({
+	const acknowledgmentsRes = await RequestTargets.updateMultiple({
 		data: {
 			acknowledged_version_id: null,
 			acknowledged_by: null,
@@ -108,7 +108,7 @@ const recordTargetChange: ServiceFn<
 			{ key: "target", operator: "=", value: data.target },
 		],
 	});
-	if (acknowledgementsRes.error) return acknowledgementsRes;
+	if (acknowledgmentsRes.error) return acknowledgmentsRes;
 
 	return { error: undefined, data: undefined };
 };

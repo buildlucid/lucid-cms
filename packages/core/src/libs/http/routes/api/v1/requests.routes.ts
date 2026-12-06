@@ -37,7 +37,7 @@ const requestsRoutes = new Hono<LucidHonoGeneric>()
 	.post("/:id/documents/:requestDocumentId/refresh", ...refreshDocument)
 	.patch("/:id/documents/:requestDocumentId/targets", ...updateTargets)
 	.patch(
-		"/:id/documents/:requestDocumentId/targets/acknowledgement",
+		"/:id/documents/:requestDocumentId/targets/acknowledgment",
 		...acknowledgeTarget,
 	)
 	.post("/:id/approve", ...approve)

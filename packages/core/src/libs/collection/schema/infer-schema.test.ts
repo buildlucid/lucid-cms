@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import constants from "../../../constants/constants.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
@@ -13,7 +13,7 @@ import inferSchema from "./infer-schema.js";
 
 describe("Schema inference", async () => {
 	let pagesCollection: CollectionDefinition;
-	const db = new SQLiteAdapter({
+	const db = new SqliteAdapter({
 		database: ":memory:",
 	});
 	const connection = await db.connect();

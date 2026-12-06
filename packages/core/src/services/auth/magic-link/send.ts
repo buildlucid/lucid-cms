@@ -146,7 +146,7 @@ const send: ServiceFn<
 	const userToken = await createUserToken(context, {
 		userId: userRes.data.id,
 		tokenType: constants.userTokens.magicLink,
-		expiryDate: new Date(
+		expiresAt: new Date(
 			now + constants.magicLink.expirationMinutes * 60_000,
 		).toISOString(),
 		code: hashMagicLinkCode(context, code),

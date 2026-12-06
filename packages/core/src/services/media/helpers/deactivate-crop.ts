@@ -14,7 +14,7 @@ const deactivateCrop: ServiceFn<
 		],
 		data: {
 			is_deleted: true,
-			is_deleted_at: new Date().toISOString(),
+			deleted_at: new Date().toISOString(),
 			deleted_by: data.userId,
 			updated_at: new Date().toISOString(),
 			updated_by: data.userId,

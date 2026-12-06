@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isDocumentTableName } from "./document-table-name.js";
 
 describe("isDocumentTableName", () => {
-	it("recognises collection document tables from the shared prefix", () => {
+	it("recognizes collection document tables from the shared prefix", () => {
 		expect(isDocumentTableName("lucid_document__pages")).toBe(true);
 		expect(isDocumentTableName("lucid_document__pages__ver")).toBe(true);
 	});

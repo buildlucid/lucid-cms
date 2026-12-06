@@ -50,7 +50,7 @@ const insertMedia = async (binnedAt: Date | null) => {
 			storage_adapter_key: "test",
 			public: false,
 			is_deleted: binnedAt !== null,
-			is_deleted_at: binnedAt?.toISOString() ?? null,
+			deleted_at: binnedAt?.toISOString() ?? null,
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
@@ -68,16 +68,17 @@ test("deletes only media still in the bin past its retention when the job runs",
 
 	//* the inline queue runs each job before enqueueing returns
 	for (const mediaId of [expired, restored, binnedAgain, alreadyDeleted]) {
-		const enqueued = await createToolkit(context).jobs.enqueueJob({
+		const enqueued = await createToolkit(context).jobs.enqueueSingle({
 			job: hardDeleteSingleMediaJob,
 			payload: { mediaId },
+			actor: { type: "system" },
 		});
 		assert(enqueued.data, JSON.stringify(enqueued.error));
 	}
 
 	expect(
 		mocks.permanentlyDeleteMedia.mock.calls.map(([, data]) => data),
-	).toEqual([{ id: expired }]);
+	).toEqual([{ id: expired, actor: { type: "system" } }]);
 	const jobs = await context.db.kysely
 		.selectFrom("lucid_jobs")
 		.select("status")

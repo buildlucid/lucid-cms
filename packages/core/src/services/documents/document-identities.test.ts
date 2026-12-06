@@ -30,14 +30,14 @@ import upsertSingle from "./upsert-single.js";
 
 const fixture = getTestConfig();
 const collections = [
-	"identity_pages",
-	"identity_articles",
-	"identity_revisions",
+	"identity-pages",
+	"identity-articles",
+	"identity-revisions",
 ].map((key) =>
 	defineCollection({
 		key: key,
 		mode: "multiple",
-		revisions: { enabled: key === "identity_revisions" },
+		revisions: { enabled: key === "identity-revisions" },
 		details: { labels: { singular: "Page", plural: "Pages" } },
 		publishing: {
 			workflow: {
@@ -54,9 +54,9 @@ const collections = [
 			field.text("title", { validation: { required: true } }),
 			field.relation("related", {
 				collection: [
-					"identity_pages",
-					"identity_articles",
-					"identity_revisions",
+					"identity-pages",
+					"identity-articles",
+					"identity-revisions",
 				],
 				multiple: true,
 			}),
@@ -64,7 +64,7 @@ const collections = [
 	}),
 );
 const DAY = 24 * 60 * 60 * 1000;
-const collectionKey = "identity_pages";
+const collectionKey = "identity-pages";
 let context: ServiceContext;
 let userId: number;
 let conversationId: string;
@@ -279,7 +279,7 @@ test("relation schema retains authored targets without generating migration drif
 });
 
 test("collection deletion leaves a collection still in the config alone", async () => {
-	const key = "identity_revisions";
+	const key = "identity-revisions";
 	const id = await create(key);
 	const workflow = await dependants(id, key);
 	changes.length = 0;
@@ -291,7 +291,7 @@ test("collection deletion leaves a collection still in the config alone", async 
 
 test("identity deletion scopes cascades by collection and collection deletion removes its identities", async () => {
 	const first = await create();
-	const otherKey = "identity_articles";
+	const otherKey = "identity-articles";
 	const other = await create(otherKey);
 	expect(other).toBe(first);
 	const firstWorkflow = await dependants(first);
@@ -347,7 +347,7 @@ test("identity deletion scopes cascades by collection and collection deletion re
 		.updateTable("lucid_collections")
 		.set({
 			is_deleted: context.config.db.getDefault("boolean", "true"),
-			is_deleted_at: new Date(
+			deleted_at: new Date(
 				Date.now() - (context.config.retention.removedCollections + 1) * DAY,
 			).toISOString(),
 		})
@@ -370,9 +370,9 @@ test("identity deletion scopes cascades by collection and collection deletion re
 test("creates one identity and retains it through updates, soft deletion and restoration", async () => {
 	const id = await create();
 	const workflowId = await dependants(id);
-	const owner = await create("identity_revisions");
-	await saveRelated(owner, [{ id, collectionKey }], "identity_revisions");
-	const table = await relationTable("identity_revisions");
+	const owner = await create("identity-revisions");
+	await saveRelated(owner, [{ id, collectionKey }], "identity-revisions");
+	const table = await relationTable("identity-revisions");
 	expect(
 		(
 			await upsertSingle(context, {
@@ -399,7 +399,8 @@ test("creates one identity and retains it through updates, soft deletion and res
 			.execute(),
 	).toEqual([]);
 	expect(
-		(await restoreMultiple(context, { collectionKey, ids: [id] })).error,
+		(await restoreMultiple(context, { collectionKey, ids: [id], userId: null }))
+			.error,
 	).toBeUndefined();
 	expect(await identity(id)).toEqual([
 		{ collection_key: collectionKey, document_id: id, uid: expect.any(String) },
@@ -442,7 +443,7 @@ test.each(["single", "multiple"] as const)(
 		const workflows = await Promise.all(ids.map((id) => dependants(id)));
 		const retained = await create();
 		const retainedWorkflow = await dependants(retained);
-		const ownerKey = "identity_revisions";
+		const ownerKey = "identity-revisions";
 		const owner = await create(ownerKey);
 		await saveRelated(
 			owner,
@@ -773,7 +774,7 @@ test("replacing latest cascades version dependants and preserves unpinned links"
 });
 
 test("retaining a revision keeps its identity, and batch document deletion cascades owned indexes", async () => {
-	const key = "identity_revisions";
+	const key = "identity-revisions";
 	const documentId = await create(key);
 	const version = await latestVersion(documentId, key);
 	await pinVersion(documentId, version.id, key);

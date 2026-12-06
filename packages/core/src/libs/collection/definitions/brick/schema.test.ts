@@ -22,3 +22,15 @@ test("brick config passes schema validation", async () => {
 	const res = await BrickConfigSchema.safeParseAsync(brick.config);
 	expect(res.success).toBe(true);
 });
+
+test("brick keys use kebab-case and can't take reserved table parts", async () => {
+	const parse = (key: string) => BrickConfigSchema.safeParseAsync({ key });
+
+	await expect(parse("nav-item")).resolves.toMatchObject({ success: true });
+	await expect(parse("a".repeat(32))).resolves.toMatchObject({
+		success: true,
+	});
+	for (const key of ["navItem", "nav_item", "a".repeat(33), "ver", "fld"]) {
+		await expect(parse(key)).resolves.toMatchObject({ success: false });
+	}
+});

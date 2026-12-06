@@ -91,7 +91,7 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("is_deleted_at", adapter.getDataType("timestamp"))
+				.addColumn("deleted_at", adapter.getDataType("timestamp"))
 				.addColumn("deleted_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
@@ -157,13 +157,13 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("lucid_user_auth_providers_user_id_index")
+				.createIndex("idx_lucid_user_auth_providers_user_id")
 				.on("lucid_user_auth_providers")
 				.column("user_id")
 				.execute();
 
 			await db.schema
-				.createIndex("lucid_user_auth_providers_provider_lookup_index")
+				.createIndex("idx_lucid_user_auth_providers_provider_lookup")
 				.on("lucid_user_auth_providers")
 				.columns(["provider_key", "provider_user_id"])
 				.execute();
@@ -339,7 +339,7 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("expiry_date", adapter.getDataType("timestamp"), (col) =>
+				.addColumn("expires_at", adapter.getDataType("timestamp"), (col) =>
 					col.notNull(),
 				)
 				.execute();
@@ -353,7 +353,7 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 			await db.schema
 				.createIndex("idx_lucid_user_tokens_refresh_lookup")
 				.on("lucid_user_tokens")
-				.columns(["user_id", "token_type", "revoked_at", "expiry_date"])
+				.columns(["user_id", "token_type", "revoked_at", "expires_at"])
 				.execute();
 
 			await db.schema
@@ -380,7 +380,7 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull(),
 				)
 				.addColumn("confirmed_at", adapter.getDataType("timestamp"))
-				.addColumn("cancelled_at", adapter.getDataType("timestamp"))
+				.addColumn("canceled_at", adapter.getDataType("timestamp"))
 				.addColumn("reverted_at", adapter.getDataType("timestamp"))
 				.addColumn("created_at", adapter.getDataType("timestamp"), (col) =>
 					col.defaultTo(
@@ -410,14 +410,14 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_email_change_requests_confirm_token")
+				.createIndex("uniq_lucid_email_change_requests_confirm_token")
 				.on("lucid_email_change_requests")
 				.column("confirm_token_id")
 				.unique()
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_email_change_requests_revert_token")
+				.createIndex("uniq_lucid_email_change_requests_revert_token")
 				.on("lucid_email_change_requests")
 				.column("revert_token_id")
 				.unique()
@@ -568,15 +568,15 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("expiry_date", adapter.getDataType("timestamp"), (col) =>
+				.addColumn("expires_at", adapter.getDataType("timestamp"), (col) =>
 					col.notNull(),
 				)
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_passkey_challenges_expiry_date")
+				.createIndex("idx_lucid_passkey_challenges_expires_at")
 				.on("lucid_passkey_challenges")
-				.column("expiry_date")
+				.column("expires_at")
 				.execute();
 
 			await db.schema
@@ -641,7 +641,7 @@ const Migration00000003: MigrationFn = (adapter: DatabaseAdapter) => {
 						)
 						.notNull(),
 				)
-				.addColumn("expiry_date", adapter.getDataType("timestamp"), (col) =>
+				.addColumn("expires_at", adapter.getDataType("timestamp"), (col) =>
 					col.notNull(),
 				)
 				.addColumn("consumed_at", adapter.getDataType("timestamp"))

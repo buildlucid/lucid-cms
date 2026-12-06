@@ -1,4 +1,4 @@
-/** Matches a catalogue model's current or retired ID. */
+/** Matches a catalog model's current or retired ID. */
 const namesModel = (
 	model: { id: string; replaces?: readonly string[] },
 	id: string | null | undefined,

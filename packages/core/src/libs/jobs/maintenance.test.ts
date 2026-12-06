@@ -92,7 +92,7 @@ describe("recovering expired job leases", () => {
 			},
 			handler: async () => {},
 		});
-		const publish = vi.fn(async () => ({ error: undefined, data: undefined }));
+		const publish = vi.fn(async () => undefined);
 		const context = await createJobsContext(testConfig, {
 			jobs: [job],
 			adapter: createTestQueueAdapter(publish, "test-push"),
@@ -145,7 +145,7 @@ describe("resending lost dispatches", () => {
 			input: z.object({ value: z.number() }),
 			handler: async () => {},
 		});
-		const publish = vi.fn(async () => ({ error: undefined, data: undefined }));
+		const publish = vi.fn(async () => undefined);
 		const context = await createJobsContext(testConfig, {
 			jobs: [job],
 			adapter: createTestQueueAdapter(publish, "test-push"),

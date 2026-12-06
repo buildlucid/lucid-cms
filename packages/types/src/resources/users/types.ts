@@ -17,20 +17,20 @@ export type CorePermission =
 	| "media:update"
 	| "media:delete"
 	| "media:read-all"
-	| "email:read"
-	| "email:delete"
-	| "email:send"
+	| "emails:read"
+	| "emails:delete"
+	| "emails:send"
 	| "jobs:read"
 	| "jobs:run"
 	| "jobs:update"
 	| "requests:read"
 	| `documents:${string}:${CollectionPermissionAction}`
-	| "ai:image-generate"
-	| "ai:audio-generate"
-	| "ai:alt-generate"
+	| "ai:generate-images"
+	| "ai:generate-audio"
+	| "ai:generate-alt-text"
 	| "ai:translate"
-	| "ai:routines-manage-all"
-	| "ai:memories-manage"
+	| "ai:manage-all-routines"
+	| "ai:manage-shared-memories"
 	| `agents:${string}:${"chat" | "manage-own-routines" | "manage-code-routines"}`
 	| `deploys:${string}:${"read" | "run" | "manage"}`
 	| "integrations:read"
@@ -58,7 +58,7 @@ export type PermissionRequirement =
 	| { readonly some: readonly (Permission | readonly Permission[])[] };
 
 export type PermissionDetails = {
-	name: ResolvedAdminCopy;
+	label: ResolvedAdminCopy;
 	description?: ResolvedAdminCopy | null;
 };
 
@@ -74,7 +74,7 @@ export type PermissionGroup = {
 	core: boolean;
 	permissions: PermissionDefinition[];
 	/**
-	 * Labelled sets of permissions shown below the group's own, such as a collection's generated field
+	 * Labeled sets of permissions shown below the group's own, such as a collection's generated field
 	 * permissions.
 	 */
 	subgroups?: PermissionSubgroup[];
@@ -163,7 +163,7 @@ export type UserPreferences = {
 	home?: {
 		/** Ask opens Home on the agent's chat box, Overview on its widgets. */
 		view?: "ask" | "overview";
-		/** Unset until the user customises the overview, so it follows the defaults. */
+		/** Unset until the user customizes the overview, so it follows the defaults. */
 		widgets?: HomeWidgetPreference[];
 	};
 	/** Hidden columns, keyed by table key. */
@@ -197,7 +197,7 @@ export type AuthProviderType = "oidc" | string;
 
 export type AuthProvider = {
 	key: string;
-	name: string;
+	label: string;
 	icon?: string;
 	type: AuthProviderType;
 };

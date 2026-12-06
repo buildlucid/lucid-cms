@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, describe, expect, test } from "vitest";
 import defineBrick from "../../../libs/collection/define-brick.js";
 import defineCollection from "../../../libs/collection/define-collection.js";
@@ -10,7 +10,7 @@ import { copy } from "../../../libs/i18n/index.js";
 import { groupRelationDocumentFilterConditions } from "./resolve-relation-document-filters.js";
 
 describe("relation document filter grouping", async () => {
-	const db = new SQLiteAdapter({ database: ":memory:" });
+	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
 
 	afterAll(() => connection.destroy());

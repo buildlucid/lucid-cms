@@ -14,7 +14,7 @@ const resolveUserAccess: ServiceFn<
 	if (!userRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				message: copy("server:core.permissions.unauthorized"),
 				status: 401,
 			},

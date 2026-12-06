@@ -10,7 +10,7 @@ export default class DeployTriggersRepository extends StaticRepository<"lucid_de
 	// ----------------------------------------
 	// queries
 
-	/** Summarises waiting triggers per deploy, with `last_id` bounding what a run claims. */
+	/** Summarizes waiting triggers per deploy, with `last_id` bounding what a run claims. */
 	async selectPending(props?: { deployKeys?: string[] }) {
 		const query = this.db
 			.selectFrom("lucid_deploy_triggers")

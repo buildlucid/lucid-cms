@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import type { MediaDeliveryFile } from "../../libs/media-delivery/types.js";
+import type {
+	MediaDeliveryFile,
+	ResolvedMediaDelivery,
+} from "../../libs/media-delivery/types.js";
+import type { ServiceContext } from "../services/types.js";
 import resolveDeliveryUrl from "./resolve-delivery-url.js";
+
+const contextWith = (mediaDelivery: ResolvedMediaDelivery) =>
+	({ mediaDelivery }) as ServiceContext;
 
 const file: MediaDeliveryFile = {
 	uid: "123e4567-e89b-12d3-a456-426614174000",
@@ -29,19 +36,20 @@ describe("resolve delivery URL", () => {
 			url: "https://cdn.example.com/video?w=320",
 		}));
 		const result = resolveDeliveryUrl({
-			delivery: {
+			context: contextWith({
 				type: "media-delivery-adapter",
 				key: "provider",
 				resolveFile,
-			},
+			}),
 			file,
-			host: "https://cms.example.com",
+			url: "https://cms.example.com",
 			preset: "thumbnail",
 			transformation: { width: 320 },
 		});
 
 		expect(result).toBe("https://cdn.example.com/video?w=320");
 		expect(resolveFile).toHaveBeenCalledWith(
+			expect.anything(),
 			expect.objectContaining({
 				preset: "thumbnail",
 				transformation: { width: 320 },
@@ -51,13 +59,13 @@ describe("resolve delivery URL", () => {
 
 	it("returns no transformed URL when the adapter cannot process it", () => {
 		const result = resolveDeliveryUrl({
-			delivery: {
+			context: contextWith({
 				type: "media-delivery-adapter",
 				key: "provider",
 				resolveFile: () => ({ type: "unsupported" }),
-			},
+			}),
 			file,
-			host: "https://cms.example.com",
+			url: "https://cms.example.com",
 			preset: "thumbnail",
 			transformation: { width: 320 },
 		});
@@ -67,13 +75,13 @@ describe("resolve delivery URL", () => {
 
 	it("falls back to Lucid when an adapter cannot deliver the original file", () => {
 		const result = resolveDeliveryUrl({
-			delivery: {
+			context: contextWith({
 				type: "media-delivery-adapter",
 				key: "provider",
 				resolveFile: () => ({ type: "unsupported" }),
-			},
+			}),
 			file,
-			host: "https://cms.example.com",
+			url: "https://cms.example.com",
 		});
 
 		expect(result).toBe(
@@ -86,26 +94,26 @@ describe("resolve delivery URL", () => {
 			type: "external" as const,
 			url: "https://cdn.example.com/video",
 		}));
-		const delivery = {
-			type: "media-delivery-adapter" as const,
+		const context = contextWith({
+			type: "media-delivery-adapter",
 			key: "provider",
 			resolveFile,
-		};
+		});
 
 		expect(
 			resolveDeliveryUrl({
-				delivery,
+				context,
 				file: privateFile,
-				host: "https://cms.example.com",
+				url: "https://cms.example.com",
 			}),
 		).toBe(
 			"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",
 		);
 		expect(
 			resolveDeliveryUrl({
-				delivery,
+				context,
 				file: privateFile,
-				host: "https://cms.example.com",
+				url: "https://cms.example.com",
 				transformation: { width: 320 },
 			}),
 		).toBeNull();
@@ -114,24 +122,24 @@ describe("resolve delivery URL", () => {
 });
 
 describe("resolve delivery URL behind a CDN", () => {
-	const delivery = {
-		type: "media-delivery-adapter" as const,
+	const context = contextWith({
+		type: "media-delivery-adapter",
 		key: "passthrough",
-		resolveFile: () => ({ type: "lucid" as const }),
-		publicHost: "https://media.example.com",
-	};
+		resolveFile: () => ({ type: "lucid" }),
+		publicUrl: "https://media.example.com",
+	});
 
 	it("serves public files from the CDN and keeps private ones on the CMS", () => {
 		expect(
-			resolveDeliveryUrl({ delivery, file, host: "https://cms.example.com" }),
+			resolveDeliveryUrl({ context, file, url: "https://cms.example.com" }),
 		).toBe(
 			"https://media.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",
 		);
 		expect(
 			resolveDeliveryUrl({
-				delivery,
+				context,
 				file: privateFile,
-				host: "https://cms.example.com",
+				url: "https://cms.example.com",
 			}),
 		).toBe(
 			"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/video.mp4",

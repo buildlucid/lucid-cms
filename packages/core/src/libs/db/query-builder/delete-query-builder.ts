@@ -1,9 +1,9 @@
 import type { DeleteQueryBuilder } from "kysely";
-import type { LucidDB } from "../types.js";
+import type { LucidDb } from "../types.js";
 import type { QueryBuilderWhere } from "./index.js";
 
-const deleteQueryBuilder = <Table extends keyof LucidDB, O>(
-	query: DeleteQueryBuilder<LucidDB, Table, O>,
+const deleteQueryBuilder = <Table extends keyof LucidDb, O>(
+	query: DeleteQueryBuilder<LucidDb, Table, O>,
 	where: QueryBuilderWhere<Table>,
 ) => {
 	let kyselyQuery = query;

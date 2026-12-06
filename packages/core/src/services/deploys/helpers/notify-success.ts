@@ -40,7 +40,7 @@ const notifySuccess = async (
 				fingerprint: String(props.runId),
 				data: {
 					deployKey: props.deploy.key,
-					name: context.translate(props.deploy.name),
+					label: context.translate(props.deploy.label),
 					detail: detail.data,
 				},
 			});

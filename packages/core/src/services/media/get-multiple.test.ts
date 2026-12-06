@@ -125,7 +125,7 @@ test("content actors never reach binned media, whatever the filters ask for", as
 	const id = await createMedia();
 	const Media = new MediaRepository(context.db);
 	const binned = await Media.updateSingle({
-		data: { is_deleted: true, is_deleted_at: new Date().toISOString() },
+		data: { is_deleted: true, deleted_at: new Date().toISOString() },
 		where: [{ key: "id", operator: "=", value: id }],
 	});
 	expect(binned.error).toBeUndefined();

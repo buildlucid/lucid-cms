@@ -4,16 +4,16 @@ import { seedSchema } from "../config/definition-schemas.js";
 import collectResourceModules from "../resources/collect-resource-modules.js";
 import type { Seed, SeedDefinition } from "./types.js";
 
-const validateSeedName = (name: string, origin: string) => {
-	if (!constants.seeds.nameRegex.test(name)) {
+const validateSeedKey = (key: string, origin: string) => {
+	if (!constants.seeds.keyRegex.test(key)) {
 		throw new LucidError({
-			message: `Invalid seed name "${name}". Seed names may contain lowercase letters, numbers, hyphens and underscores, with optional colon-delimited namespaces such as "pages:example".`,
+			message: `Invalid seed key "${key}". Seed keys may contain lowercase letters, numbers and single hyphens, with optional colon-delimited namespaces such as "pages:example".`,
 			data: { origin },
 		});
 	}
 };
 
-/** Validates imported seed files and inline definitions into seeds keyed by name. */
+/** Validates imported seed files and inline definitions into seeds by key. */
 const collectSeeds = (props: {
 	definitions: SeedDefinition[];
 	modules: Array<{ path: string; module: { default?: unknown } }>;
@@ -22,10 +22,10 @@ const collectSeeds = (props: {
 		label: "seed",
 		helper: "defineSeed",
 		schema: seedSchema,
-		validateName: validateSeedName,
+		validateKey: validateSeedKey,
 		modules: props.modules,
-		definitions: props.definitions.map(({ name, seed }) => ({
-			name,
+		definitions: props.definitions.map(({ key, seed }) => ({
+			key,
 			value: seed,
 		})),
 	});

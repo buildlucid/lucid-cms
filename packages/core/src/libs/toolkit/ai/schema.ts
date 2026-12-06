@@ -1,6 +1,6 @@
 import z from "zod";
 import constants from "../../../constants/constants.js";
-import { toolkitActorSchema } from "../../permission/toolkit-actor.js";
+import { actorSchema } from "../../permission/actor.js";
 
 const limits = constants.customGeneration;
 
@@ -12,7 +12,7 @@ export const idempotencyKeySchema = z.string().trim().min(1).max(200);
 
 export const generationInputSchema = z.object({
 	/** Who the generation is for. A user's ID is recorded with its usage. */
-	actor: toolkitActorSchema,
+	actor: actorSchema,
 	source: sourceSchema,
 	/** How the model should behave, such as its role and tone. */
 	instructions: z
@@ -22,7 +22,7 @@ export const generationInputSchema = z.object({
 		.max(limits.maxInstructionsLength)
 		.optional(),
 	prompt: z.string().trim().min(1).max(limits.maxPromptLength),
-	/** Preferred model from the text catalogue. Lucid may use another based on organisation access. */
+	/** Preferred model from the text catalog. Lucid may use another based on organization access. */
 	model: z.string().trim().min(1).max(200).optional(),
 	/** Output token limit, including reasoning. */
 	maxOutputTokens: z

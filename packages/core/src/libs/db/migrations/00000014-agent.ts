@@ -12,7 +12,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			)
 			.addColumn("key", adapter.getDataType("text"))
 			.addColumn("source", adapter.getDataType("text"), (col) => col.notNull())
-			.addColumn("name", adapter.getDataType("text"), (col) => col.notNull())
+			.addColumn("label", adapter.getDataType("text"), (col) => col.notNull())
 			.addColumn("instructions", adapter.getDataType("text"), (col) =>
 				col.notNull(),
 			)
@@ -84,13 +84,13 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			.addColumn("routine_id", adapter.getDataType("text"), (col) =>
 				col.notNull().references("lucid_agent_routines.id").onDelete("cascade"),
 			)
-			.addColumn("tool_name", adapter.getDataType("text"), (col) =>
+			.addColumn("tool_key", adapter.getDataType("text"), (col) =>
 				col.notNull(),
 			)
 			.addColumn("requires_confirmation", adapter.getDataType("boolean"))
 			.addPrimaryKeyConstraint("pk_lucid_agent_routine_tools", [
 				"routine_id",
-				"tool_name",
+				"tool_key",
 			])
 			.execute();
 
@@ -245,7 +245,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 				col.notNull().references("lucid_media.id").onDelete("cascade"),
 			)
 			.addColumn("source", adapter.getDataType("text"), (col) => col.notNull())
-			.addColumn("tool_name", adapter.getDataType("text"))
+			.addColumn("tool_key", adapter.getDataType("text"))
 			.addColumn("managed", adapter.getDataType("boolean"), (col) =>
 				col
 					.notNull()
@@ -294,7 +294,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 				col.notNull().references("lucid_requests.id").onDelete("cascade"),
 			)
 			.addColumn("source", adapter.getDataType("text"), (col) => col.notNull())
-			.addColumn("tool_name", adapter.getDataType("text"))
+			.addColumn("tool_key", adapter.getDataType("text"))
 			.addColumn("managed", adapter.getDataType("boolean"), (col) =>
 				col
 					.notNull()
@@ -344,7 +344,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 				col.notNull(),
 			)
 			.addColumn("source", adapter.getDataType("text"), (col) => col.notNull())
-			.addColumn("tool_name", adapter.getDataType("text"))
+			.addColumn("tool_key", adapter.getDataType("text"))
 			.addColumn("managed", adapter.getDataType("boolean"), (col) =>
 				col
 					.notNull()
@@ -391,7 +391,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			)
 			.addColumn("version_id", adapter.getDataType("integer"))
 			.addColumn("source", adapter.getDataType("text"), (col) => col.notNull())
-			.addColumn("tool_name", adapter.getDataType("text"))
+			.addColumn("tool_key", adapter.getDataType("text"))
 			.addColumn("managed", adapter.getDataType("boolean"), (col) =>
 				col
 					.notNull()
@@ -647,7 +647,7 @@ const Migration00000014: MigrationFn = (adapter: DatabaseAdapter) => ({
 			.execute();
 
 		await db.schema
-			.createIndex("idx_lucid_agent_messages_conversation_position")
+			.createIndex("uniq_lucid_agent_messages_conversation_position")
 			.unique()
 			.on("lucid_agent_messages")
 			.columns(["conversation_id", "position"])

@@ -24,7 +24,7 @@ import withTransaction from "./with-transaction.js";
  *     return toolkit.documents.getMultiple({
  *       collectionKey,
  *       version: "published",
- *       query: { perPage: 1 },
+ *       perPage: 1,
  *     });
  *   },
  *   { transaction: false, logError: true },

@@ -213,7 +213,7 @@ const devCommand = async (options?: {
 		logServerReady({
 			url: getServerUrl(server.resolvedUrls, server.httpServer?.address()),
 			config: project.config,
-			apiDocs: project.config.http.openAPI.enabled,
+			apiDocs: project.config.http.docs.enabled,
 			heading: "Development server ready",
 			elapsed: elapsed(),
 		});

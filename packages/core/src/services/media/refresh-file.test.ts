@@ -58,7 +58,11 @@ const meta = (status: string) =>
 		data: { size: 1, mimeType: null, etag: null, status, width: 1920 },
 	});
 const refresh = () =>
-	refreshFile({} as never, { adapterKey: "video", key: "video-id" });
+	refreshFile({} as never, {
+		adapterKey: "video",
+		key: "video-id",
+		actor: { type: "system" },
+	});
 
 beforeEach(() => {
 	vi.resetAllMocks();

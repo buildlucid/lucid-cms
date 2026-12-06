@@ -13,18 +13,18 @@ import acknowledge, {
 } from "./acknowledge/index.js";
 import approve, { type ToolkitRequestsApproveInput } from "./approve/index.js";
 import close, { type ToolkitRequestsCloseInput } from "./close/index.js";
-import create, {
-	type ToolkitRequestsCommentsCreateInput,
-} from "./comments/create/index.js";
+import createComment, {
+	type ToolkitRequestsCommentsCreateSingleInput,
+} from "./comments/create-single/index.js";
 import deleteComment, {
-	type ToolkitRequestsCommentsDeleteInput,
-} from "./comments/delete/index.js";
+	type ToolkitRequestsCommentsDeleteSingleInput,
+} from "./comments/delete-single/index.js";
 import resolve, {
 	type ToolkitRequestsCommentsResolveInput,
 } from "./comments/resolve/index.js";
-import update, {
-	type ToolkitRequestsCommentsUpdateInput,
-} from "./comments/update/index.js";
+import updateComment, {
+	type ToolkitRequestsCommentsUpdateSingleInput,
+} from "./comments/update-single/index.js";
 import complete, {
 	type ToolkitRequestsCompleteInput,
 } from "./complete/index.js";
@@ -201,27 +201,27 @@ export type ToolkitRequests = {
 		 *
 		 * @example
 		 * ```ts
-		 * await toolkit.requests.comments.create({
+		 * await toolkit.requests.comments.createSingle({
 		 *   id: 1,
 		 *   actor: execution.actor,
 		 *   body: "<p>The hero image is missing alt text.</p>",
 		 * });
 		 * ```
 		 */
-		create: (
-			input: ToolkitRequestsCommentsCreateInput,
+		createSingle: (
+			input: ToolkitRequestsCommentsCreateSingleInput,
 		) => ServiceResponse<{ id: number }>;
 		/** Rewrites the actor's own comment or reply. */
-		update: (
-			input: ToolkitRequestsCommentsUpdateInput,
+		updateSingle: (
+			input: ToolkitRequestsCommentsUpdateSingleInput,
 		) => ServiceResponse<undefined>;
 		/** Resolves, closes or, with null, reopens a comment's thread. */
 		resolve: (
 			input: ToolkitRequestsCommentsResolveInput,
 		) => ServiceResponse<undefined>;
 		/** Deletes a comment and its replies. */
-		delete: (
-			input: ToolkitRequestsCommentsDeleteInput,
+		deleteSingle: (
+			input: ToolkitRequestsCommentsDeleteSingleInput,
 		) => ServiceResponse<undefined>;
 	};
 };
@@ -247,10 +247,10 @@ export const createRequestsToolkit = (
 		setTargets: (input) => setTargets(context, input),
 	},
 	comments: {
-		create: (input) => create(context, input),
-		update: (input) => update(context, input),
+		createSingle: (input) => createComment(context, input),
+		updateSingle: (input) => updateComment(context, input),
 		resolve: (input) => resolve(context, input),
-		delete: (input) => deleteComment(context, input),
+		deleteSingle: (input) => deleteComment(context, input),
 	},
 });
 

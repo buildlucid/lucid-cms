@@ -45,8 +45,8 @@ const getStatus: ServiceFn<[StatusTokens], undefined> = async (
 	if (refreshUserId === null || !tokens.refreshToken) {
 		return {
 			error: {
-				type: "authorisation",
-				code: "authorisation",
+				type: "authorization",
+				code: "authorization",
 				status: 401,
 				message: copy("server:core.permissions.unauthorized"),
 			},
@@ -74,7 +74,7 @@ const getStatus: ServiceFn<[StatusTokens], undefined> = async (
 				value: null,
 			},
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: ">",
 				value: new Date().toISOString(),
 			},
@@ -85,8 +85,8 @@ const getStatus: ServiceFn<[StatusTokens], undefined> = async (
 	if (!tokenRes.data || tokenRes.data.user_id !== refreshUserId) {
 		return {
 			error: {
-				type: "authorisation",
-				code: "authorisation",
+				type: "authorization",
+				code: "authorization",
 				status: 401,
 				message: copy("server:core.permissions.unauthorized"),
 			},

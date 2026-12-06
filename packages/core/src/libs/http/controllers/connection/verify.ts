@@ -7,27 +7,27 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const verifyController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Refreshes credentials if needed and verifies the Lucid connection.",
 		tags: ["connection"],
 		summary: "Verify Lucid Connection",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.verify.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.ConnectionUpdate]),
 	async (c) => {
@@ -45,7 +45,7 @@ const verifyController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.header("Pragma", "no-cache");
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

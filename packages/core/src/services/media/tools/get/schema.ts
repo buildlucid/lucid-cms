@@ -3,7 +3,7 @@ import { mediaItemSchema } from "../helpers/schema.js";
 
 export const inputSchema = z.object({
 	mediaId: z.number().int().positive().meta({
-		description: "Media ID, eg. from media_find.",
+		description: "Media ID, eg. from lucid_media_find.",
 	}),
 	contentLocale: z.string().trim().min(1).optional().meta({
 		description:

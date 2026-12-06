@@ -11,7 +11,7 @@ import { toolDefinitionInternal } from "./tool-definition-internal.js";
 import type { AgentToolInvocation, McpToolExecution } from "./types.js";
 
 const tool = defineTool({
-	name: "site_echo",
+	key: "site_echo",
 	description: "Return the message.",
 	input: z.object({ message: z.string() }),
 	output: z.object({ message: z.string(), surface: z.string() }),
@@ -69,20 +69,20 @@ const run = async <Execution>(
 test("each block sets how its surface offers the tool", () => {
 	expect(tool.agent).toMatchObject({
 		kind: "agent",
-		name: "site_echo",
+		key: "site_echo",
 		permissions: [Permissions.MediaRead],
 		readOnly: true,
 		parallelSafe: true,
 	});
 	expect(tool.mcp).toMatchObject({
 		kind: "mcp",
-		name: "site_echo",
+		key: "site_echo",
 		scopes: [ExternalScopes.MediaRead],
 		annotations: { readOnlyHint: true, openWorldHint: true },
 	});
 });
 
-test("one handler serves both surfaces, with the agent summary defaulting to the title", async () => {
+test("one handler serves both surfaces, with the agent summary defaulting to the label", async () => {
 	expect(await run(tool.agent, {} as AgentToolInvocation)).toMatchObject({
 		type: "success",
 		data: {
@@ -98,7 +98,7 @@ test("one handler serves both surfaces, with the agent summary defaulting to the
 
 test("a tool is only defined for the surfaces it has a block for", () => {
 	const agentOnly = defineTool({
-		name: "agent_only",
+		key: "agent_only",
 		description: "Agents only.",
 		input: z.object({}),
 		output: z.object({}),

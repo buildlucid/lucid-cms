@@ -2,7 +2,7 @@ import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
 	FieldConfig,
 	FieldTypes,
-	FieldUIConfig,
+	FieldUiConfig,
 	SharedFieldConfig,
 } from "../../types.js";
 
@@ -17,7 +17,7 @@ export interface TabFieldConfig extends Omit<SharedFieldConfig, "ai"> {
 		description?: AdminCopyInput;
 	};
 	/** Editor visibility and layout. */
-	ui?: Pick<FieldUIConfig, "condition">;
+	ui?: Pick<FieldUiConfig, "condition">;
 	fields: Exclude<FieldConfig<FieldTypes>, TabFieldConfig>[];
 }
 

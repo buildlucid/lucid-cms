@@ -7,15 +7,16 @@ import {
 	getScopedCollectionKeys,
 	limitCollections,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
+import getMcpActor from "../../../../libs/tools/get-mcp-actor.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import getDocument from "./handler.js";
 import { agentInputSchema, inputSchema, outputSchema } from "./schema.js";
 
 export const getDocumentMcpTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "documents_get",
-		title: copy("admin:core.tools.documents_get.title"),
+	defineCoreTool({
+		key: "lucid_documents_get",
+		label: copy("admin:core.tools.lucid_documents_get.label"),
 		description:
 			"Read a document's selected content fields and bricks from a collection.",
 		input: inputSchema,
@@ -39,6 +40,7 @@ export const getDocumentMcpTool = (options: CollectionToolOptions = {}) =>
 					execution.authority.scopes,
 					options.collections,
 				),
+				actor: getMcpActor(execution.authority),
 			});
 			if (result.error) throw new LucidError(result.error);
 			return result.data;
@@ -46,11 +48,11 @@ export const getDocumentMcpTool = (options: CollectionToolOptions = {}) =>
 	}).mcp;
 
 export const getDocumentAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "documents_get",
-		title: copy("admin:core.tools.documents_get.title"),
+	defineCoreTool({
+		key: "lucid_documents_get",
+		label: copy("admin:core.tools.lucid_documents_get.label"),
 		description:
-			"Read a document's selected content fields and bricks from a collection, or its proposal in a request with version request:ID. Values use the shape documents_update accepts.",
+			"Read a document's selected content fields and bricks from a collection, or its proposal in a request with version request:ID. Values use the shape lucid_documents_update accepts.",
 		input: agentInputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -70,6 +72,7 @@ export const getDocumentAgentTool = (options: CollectionToolOptions = {}) =>
 					options.collections,
 				),
 				actor: execution.actor,
+				pinnedVersions: true,
 				reader: execution.authority,
 			});
 			if (result.error) throw new LucidError(result.error);
@@ -80,7 +83,7 @@ export const getDocumentAgentTool = (options: CollectionToolOptions = {}) =>
 
 			return {
 				...result.data,
-				summary: copy("admin:core.tools.documents_get.summary", {
+				summary: copy("admin:core.tools.lucid_documents_get.summary", {
 					data: {
 						id: result.data.output.data.id,
 						collection:

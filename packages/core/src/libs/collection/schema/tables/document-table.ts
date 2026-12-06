@@ -82,7 +82,7 @@ const createDocumentTable = (props: {
 						nullable: false,
 					},
 					{
-						name: "is_deleted_at",
+						name: "deleted_at",
 						source: "core",
 						type: props.db.getDataType("timestamp"),
 						nullable: true,

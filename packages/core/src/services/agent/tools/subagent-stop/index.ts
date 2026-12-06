@@ -1,17 +1,17 @@
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import stopRun from "../../helpers/stop-run.js";
 import resolveSubagent from "../../helpers/subagents/resolve-subagent.js";
-import { subagentStopToolName } from "./constants.js";
+import { subagentStopToolKey } from "./constants.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 /** Stops a sub-agent that is still working. Its chat and what it already did are kept. */
 export const subagentStopAgentTool = () =>
-	defineTool({
-		name: subagentStopToolName,
-		title: copy("admin:core.tools.lucid_subagent_stop.title"),
+	defineCoreTool({
+		key: subagentStopToolKey,
+		label: copy("admin:core.tools.lucid_subagents_stop.label"),
 		description:
 			"Stop one of your sub-agents that is still working, eg. when its task is no longer needed or it went off track. Its chat and anything it already changed are kept.",
 		input: inputSchema,
@@ -41,7 +41,7 @@ export const subagentStopAgentTool = () =>
 
 			return {
 				output: { subagentId: subagent.data.id, stopped: stopped.data },
-				summary: copy("admin:core.tools.lucid_subagent_stop.summary", {
+				summary: copy("admin:core.tools.lucid_subagents_stop.summary", {
 					data: { title: subagent.data.title },
 				}),
 			};

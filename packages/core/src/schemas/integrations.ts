@@ -84,7 +84,7 @@ const integrationScopeGroupResponseSchema = z.object({
 		example: "documents:pages",
 	}),
 	details: z.object({
-		name: resolvedAdminCopySchema,
+		label: resolvedAdminCopySchema,
 		description: resolvedAdminCopySchema.nullable().optional(),
 	}),
 	scopes: z
@@ -92,7 +92,7 @@ const integrationScopeGroupResponseSchema = z.object({
 			z.object({
 				key: integrationScopeSchema,
 				details: z.object({
-					name: resolvedAdminCopySchema,
+					label: resolvedAdminCopySchema,
 					description: resolvedAdminCopySchema.nullable().optional(),
 				}),
 			}),

@@ -8,22 +8,22 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getShareAccessController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns share link metadata and whether the current visitor must provide a password.",
 		tags: ["share"],
 		summary: "Get Share Access",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getShareAccess.params,
 		}),
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getShareAccess.response,
 		}),
 	})),
@@ -52,7 +52,7 @@ const getShareAccessController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: accessRes.data,
 			}),
 		);

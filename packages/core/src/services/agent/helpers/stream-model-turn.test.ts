@@ -173,7 +173,7 @@ test.each([
 	expect(result.error?.key).toBe(key);
 });
 
-test("refuses a turn with Lucid's copy when the organisation turned the agent off", async () => {
+test("refuses a turn with Lucid's copy when the organization turned the agent off", async () => {
 	vi.stubGlobal(
 		"fetch",
 		vi.fn(async () =>

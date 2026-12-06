@@ -3,8 +3,9 @@ import collections from "../../../libs/collection/collections.js";
 import getMigrationStatus from "../../../libs/collection/get-collection-migration-status.js";
 import getCurrentCollectionMigrationId from "../../../libs/collection/migration/get-current-collection-migration-id.js";
 import { getTableNames } from "../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../../libs/hooks/types.js";
+import type { DocumentUpsertHookOrigin } from "../../../libs/hooks/types.js";
 import { copy } from "../../../libs/i18n/index.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import {
 	DocumentIdentitiesRepository,
 	DocumentsRepository,
@@ -47,7 +48,7 @@ const saveDocument: ServiceFn<
 			uid?: string;
 			bricks?: Array<BrickInputSchema>;
 			fields?: Array<FieldInputSchema>;
-			origin?: DocumentBeforeUpsertHookOrigin;
+			origin?: DocumentUpsertHookOrigin;
 			/** The create request requesting a new document. Only used when creating. */
 			createRequestId?: number;
 		},
@@ -233,6 +234,7 @@ const saveDocument: ServiceFn<
 	// Create and manage document versions
 	const createVersionRes = await createDocumentVersion(context, {
 		documentId: upsertDocRes.data.id,
+		action: data.documentId === undefined ? "create" : "update",
 		userId: data.userId,
 		authUser: data.authUser,
 		agentRunId: data.agentRunId,
@@ -277,6 +279,7 @@ const saveDocument: ServiceFn<
 			versionId: createVersionRes.data.versionId,
 			versionType: "latest",
 			userId: data.userId,
+			agentRunId: data.agentRunId,
 		});
 		if (resetRes.error) return resetRes;
 
@@ -313,6 +316,7 @@ const saveDocument: ServiceFn<
 				: { type: "updated", version: "latest" },
 		collectionKey: data.collectionKey,
 		ids: [upsertDocRes.data.id],
+		actor: getActor(data),
 	});
 	if (changed.error) return changed;
 

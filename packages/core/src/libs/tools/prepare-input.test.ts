@@ -13,7 +13,7 @@ test("drops nulls sent for optional fields and keeps nulls the schema accepts", 
 
 	const prepared = await prepareToolInput(
 		{
-			name: "test_tool",
+			key: "test_tool",
 			input: z.object({
 				title: z.string(),
 				alt: z.string().min(1).optional(),

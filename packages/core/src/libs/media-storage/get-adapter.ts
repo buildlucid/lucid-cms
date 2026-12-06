@@ -5,6 +5,7 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../utils/services/types.js";
+import checkAdapterKey from "../runtime/check-adapter-key.js";
 import type {
 	MediaStorageAdapterInstance,
 	ResolvedMediaStorageAdapter,
@@ -43,7 +44,7 @@ export const resolveMediaStorageAdapter = (
 	deleteMultiple: toResult(adapter.deleteMultiple.bind(adapter)),
 });
 
-/** Resolves the configured media storage adapters for services, refusing two with one key. */
+/** Resolves the configured media storage adapters for services, refusing invalid keys and two with one key. */
 const getMediaStorageAdapters = async (config: {
 	media: Pick<ResolvedLucidConfig["media"], "storageAdapters">;
 }): Promise<ResolvedMediaStorageAdapter[]> => {
@@ -65,6 +66,7 @@ const getMediaStorageAdapters = async (config: {
 			});
 		}
 
+		checkAdapterKey("media storage", adapter.key);
 		if (adapters.some((existing) => existing.key === adapter.key)) {
 			throw new LucidError({
 				message: `Two media storage adapters use the key "${adapter.key}". Each adapter needs its own key, as stored files are read through the adapter that stored them.`,

@@ -8,7 +8,7 @@ import { announcementNotificationData } from "./data.js";
 export const announcementNotification = defineNotification({
 	key: "lucid:announcement",
 	category: notificationCategories.lucid,
-	name: copy("admin:core.notifications.lucid.announcement.name", {
+	label: copy("admin:core.notifications.lucid.announcement.label", {
 		defaultMessage: "Announcements",
 	}),
 	description: copy("admin:core.notifications.lucid.announcement.description", {

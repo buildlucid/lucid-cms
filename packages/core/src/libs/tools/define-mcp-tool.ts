@@ -7,17 +7,18 @@ import {
 import type { DefineMcpToolOptions, McpToolDefinition } from "./types.js";
 
 /**
- * Defines a tool for Lucid's MCP server. Register it with `ai.mcp.tools`. Its
- * handler receives the caller's scopes; check them before returning scoped data.
+ * Defines a tool registered in `mcp.tools`. Check caller scopes before returning scoped data. Only
+ * core tools may use the `lucid_` prefix.
  */
 const defineMcpTool = <
-	const Name extends string,
+	const Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 >(
-	options: DefineMcpToolOptions<Name, Input, Output>,
-): McpToolDefinition<Name> => {
-	const checkResult = checkToolResult(options);
+	options: DefineMcpToolOptions<Key, Input, Output>,
+	core = false,
+): McpToolDefinition<Key> => {
+	const checkResult = checkToolResult({ ...options, core });
 
 	return {
 		...toolDefinitionBase(options),
@@ -26,6 +27,7 @@ const defineMcpTool = <
 		annotations: options.annotations,
 		possibleScopes: options.possibleScopes,
 		[toolDefinitionInternal]: {
+			core,
 			prepareInput: (input) =>
 				prepareToolInput(
 					{ ...options, requirements: options.inputScopes, checkResult },

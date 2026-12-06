@@ -8,13 +8,13 @@ import { oauthServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { oauthFormatter } from "../../../formatters/index.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const contentProtectedResourceMetadataController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns OAuth metadata for the Lucid content API.",
 		tags: ["oauth"],
 		summary: "Get Content OAuth Protected Resource Metadata",
@@ -23,7 +23,7 @@ const contentProtectedResourceMetadataController = factory.createHandlers(
 				description: "OAuth protected resource metadata.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(
+						schema: openApi.schema(
 							oauthProtectedResourceMetadataResponseSchema,
 						),
 					},
@@ -33,7 +33,7 @@ const contentProtectedResourceMetadataController = factory.createHandlers(
 				description: "OAuth protocol error.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(oauthErrorResponseSchema),
+						schema: openApi.schema(oauthErrorResponseSchema),
 					},
 				},
 			},

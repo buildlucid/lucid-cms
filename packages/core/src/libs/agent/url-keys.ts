@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { analyzeMediaToolName } from "../../services/agent/tools/analyze-media/constants.js";
+import { analyzeMediaToolKey } from "../../services/agent/tools/analyze-media/constants.js";
 import type { StoredAgentMessagePart } from "./messages.js";
 import runnerTools from "./runner-tools.js";
 
@@ -14,12 +14,12 @@ const urlPattern =
  * question, so a file could make it echo that question back inside a URL.
  */
 const echoingTools: ReadonlySet<string> = new Set([
-	runnerTools.previewMedia.name,
-	runnerTools.history.name,
-	runnerTools.progress.name,
-	runnerTools.skill.name,
-	runnerTools.finish.name,
-	analyzeMediaToolName,
+	runnerTools.previewMedia.key,
+	runnerTools.history.key,
+	runnerTools.progress.key,
+	runnerTools.skill.key,
+	runnerTools.finish.key,
+	analyzeMediaToolKey,
 ]);
 
 /** Identifies a page, ignoring scheme, www., trailing slashes and fragments. Query strings must match exactly. */
@@ -72,7 +72,7 @@ export const messageUrlKeys = (message: {
 	for (const part of message.parts) {
 		if (message.role === "user" && part.type === "text") {
 			addWebUrlKeys(keys, part.text);
-		} else if (part.type === "tool" && !echoingTools.has(part.name)) {
+		} else if (part.type === "tool" && !echoingTools.has(part.key)) {
 			addWebUrlKeys(keys, JSON.stringify(part.output ?? null));
 		}
 	}

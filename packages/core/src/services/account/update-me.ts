@@ -186,6 +186,7 @@ const updateMe: ServiceFn<
 			resource: "users",
 			table: "lucid_users",
 			ids: [data.auth.id],
+			actor: { type: "user", userId: data.auth.id },
 		});
 		if (references.error) return references;
 

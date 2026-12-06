@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunnerToolName } from "@lucidcms/types";
+import type { AgentRunnerToolKey } from "@lucidcms/types";
 import { afterAll, assert, beforeAll, expect, test } from "vitest";
 import constants from "../../../constants/constants.js";
 import defineAgent from "../../../libs/agent/define-agent.js";
@@ -63,7 +63,7 @@ import register from "./register.js";
 
 const fixture = getTestConfig();
 const collection = defineCollection({
-	key: "agent_reference_test",
+	key: "agent-reference-test",
 	mode: "multiple",
 	details: {
 		labels: {
@@ -75,7 +75,7 @@ const collection = defineCollection({
 });
 const agent = defineAgent({
 	key: "references",
-	name: "References",
+	label: "References",
 	description: "Tests linked resources.",
 	features: {
 		media: { upload: false, attach: false },
@@ -84,7 +84,7 @@ const agent = defineAgent({
 });
 const production = defineDeploy({
 	key: "production",
-	name: "Production",
+	label: "Production",
 	provider: {
 		type: "deploy-provider",
 		key: "test",
@@ -276,7 +276,7 @@ test("user attachments take precedence over repeated tool registrations for medi
 		const linked = await register(context, {
 			conversationId,
 			references,
-			source: { type: "tool", toolName: "save_note" },
+			source: { type: "tool", toolKey: "save_note" },
 		});
 		expect(linked.error).toBeUndefined();
 		expect(linked.data).toContainEqual({
@@ -290,16 +290,16 @@ test("user attachments take precedence over repeated tool registrations for medi
 
 	const Media = new AgentMediaReferencesRepository(context.db);
 	const sources = await Media.selectMultiple({
-		select: ["source", "tool_name"],
+		select: ["source", "tool_key"],
 		where: [{ key: "conversation_id", operator: "=", value: conversationId }],
 	});
-	expect(sources.data).toEqual([{ source: "message", tool_name: null }]);
+	expect(sources.data).toEqual([{ source: "message", tool_key: null }]);
 	expect(
 		(
 			await register(context, {
 				conversationId,
 				references,
-				source: { type: "tool", toolName: "save_note" },
+				source: { type: "tool", toolKey: "save_note" },
 			})
 		).error,
 	).toBeUndefined();
@@ -867,11 +867,11 @@ test("unlinking removes one reference for the chat's owner only", async () => {
 
 const callReferenceTool = async (
 	conversationId: string,
-	name: AgentRunnerToolName,
+	toolKey: AgentRunnerToolKey,
 	input: Record<string, unknown>,
 	userId: number | null = null,
 ) => {
-	const handler = runnerToolHandlers.get(name);
+	const handler = runnerToolHandlers.get(toolKey);
 	assert(handler);
 	const user =
 		userId === null ? undefined : await resolveUserAccess(context, { userId });
@@ -884,7 +884,7 @@ const callReferenceTool = async (
 			}
 		: { principal: { type: "system" }, superAdmin: true, permissions: [] };
 	return handler(context, {
-		call: { id: randomUUID(), name, input },
+		call: { id: randomUUID(), name: toolKey, input },
 		run: {
 			id: randomUUID(),
 			conversation_id: conversationId,
@@ -931,7 +931,7 @@ test("reference tools register, list and remove resources within their own chat"
 	];
 	for (const chat of [conversationId, otherChat]) {
 		expect(
-			await callReferenceTool(chat, runnerTools.registerReferences.name, {
+			await callReferenceTool(chat, runnerTools.registerReferences.key, {
 				references,
 			}),
 		).toMatchObject({ failed: false });
@@ -940,14 +940,14 @@ test("reference tools register, list and remove resources within their own chat"
 	assert(linked.data);
 	const listed = await callReferenceTool(
 		conversationId,
-		runnerTools.references.name,
+		runnerTools.references.key,
 		{},
 	);
 	expect(listed).toMatchObject({
 		output: {
 			references: linked.data.map(({ id }) => ({
 				id,
-				linkedBy: runnerTools.registerReferences.name,
+				linkedBy: runnerTools.registerReferences.key,
 			})),
 		},
 	});
@@ -956,7 +956,7 @@ test("reference tools register, list and remove resources within their own chat"
 			expect(
 				await callReferenceTool(
 					conversationId,
-					runnerTools.removeReference.name,
+					runnerTools.removeReference.key,
 					{ referenceId: id },
 				),
 			).toMatchObject({ failed: false });
@@ -971,7 +971,7 @@ test("reference tools register, list and remove resources within their own chat"
 	});
 	assert(otherLinks.data);
 	for (const { id } of otherLinks.data) {
-		await callReferenceTool(conversationId, runnerTools.removeReference.name, {
+		await callReferenceTool(conversationId, runnerTools.removeReference.key, {
 			referenceId: id,
 		});
 	}
@@ -996,7 +996,7 @@ test("reference removal tools preserve user attachments", async () => {
 		{ type: "media", mediaId: await createMedia() },
 		...documentReferences(document),
 	];
-	await callReferenceTool(conversationId, runnerTools.registerReferences.name, {
+	await callReferenceTool(conversationId, runnerTools.registerReferences.key, {
 		references,
 	});
 	expect((await link(conversationId, references)).error).toBeUndefined();
@@ -1004,11 +1004,9 @@ test("reference removal tools preserve user attachments", async () => {
 	assert(linked.data);
 	for (const { id } of linked.data) {
 		expect(
-			await callReferenceTool(
-				conversationId,
-				runnerTools.removeReference.name,
-				{ referenceId: id },
-			),
+			await callReferenceTool(conversationId, runnerTools.removeReference.key, {
+				referenceId: id,
+			}),
 		).toMatchObject({ failed: true });
 	}
 	expect((await list(context, { conversationId, userId: null })).data).toEqual(
@@ -1034,8 +1032,9 @@ test("managed links take over other links and only the toolkit can unlink them",
 		(
 			await toolkit.agent.references.link({
 				conversationId,
-				toolName: "create_page",
+				toolKey: "create_page",
 				references,
+				actor: { type: "system" },
 			})
 		).error,
 	).toBeUndefined();
@@ -1049,11 +1048,11 @@ test("managed links take over other links and only the toolkit can unlink them",
 	const managed = links.data.filter((reference) => reference.managed);
 	expect(managed).toHaveLength(4);
 	for (const reference of managed) {
-		expect(reference.source).toEqual({ type: "tool", toolName: "create_page" });
+		expect(reference.source).toEqual({ type: "tool", toolKey: "create_page" });
 		expect(
 			await callReferenceTool(
 				conversationId,
-				runnerTools.removeReference.name,
+				runnerTools.removeReference.key,
 				{ referenceId: reference.id },
 				ownerId,
 			),
@@ -1077,6 +1076,7 @@ test("managed links take over other links and only the toolkit can unlink them",
 			await toolkit.agent.references.unlink({
 				conversationId,
 				references: [...references, attached],
+				actor: { type: "system" },
 			})
 		).error,
 	).toBeUndefined();
@@ -1095,7 +1095,7 @@ test("reference registration checks the whole batch's read permissions and valid
 	expect(
 		await callReferenceTool(
 			conversationId,
-			runnerTools.registerReferences.name,
+			runnerTools.registerReferences.key,
 			{
 				references: [media, ...documentReferences(document)],
 			},
@@ -1107,7 +1107,7 @@ test("reference registration checks the whole batch's read permissions and valid
 	expect(
 		await callReferenceTool(
 			conversationId,
-			runnerTools.registerReferences.name,
+			runnerTools.registerReferences.key,
 			{ references: [media] },
 			userId,
 		),
@@ -1115,7 +1115,7 @@ test("reference registration checks the whole batch's read permissions and valid
 	expect(
 		await callReferenceTool(
 			conversationId,
-			runnerTools.registerReferences.name,
+			runnerTools.registerReferences.key,
 			{ references: [] },
 			userId,
 		),
@@ -1123,7 +1123,7 @@ test("reference registration checks the whole batch's read permissions and valid
 	expect(
 		await callReferenceTool(
 			conversationId,
-			runnerTools.removeReference.name,
+			runnerTools.removeReference.key,
 			{ referenceId: "invalid" },
 			userId,
 		),
@@ -1148,7 +1148,7 @@ test("personal media is only linked and listed for its owner, and system media n
 	expect(
 		await callReferenceTool(
 			ownerChat,
-			runnerTools.registerReferences.name,
+			runnerTools.registerReferences.key,
 			{ references: [upload] },
 			ownerId,
 		),
@@ -1162,7 +1162,7 @@ test("personal media is only linked and listed for its owner, and system media n
 	//* a super admin can see every file in the library, but someone's personal file fails as a missing one does
 	const missing = await callReferenceTool(
 		adminChat,
-		runnerTools.registerReferences.name,
+		runnerTools.registerReferences.key,
 		{ references: [{ type: "media", mediaId: 2_147_483_000 }] },
 		adminId,
 	);
@@ -1171,7 +1171,7 @@ test("personal media is only linked and listed for its owner, and system media n
 		expect(
 			await callReferenceTool(
 				adminChat,
-				runnerTools.registerReferences.name,
+				runnerTools.registerReferences.key,
 				{ references },
 				adminId,
 			),
@@ -1180,7 +1180,7 @@ test("personal media is only linked and listed for its owner, and system media n
 	expect(
 		await callReferenceTool(
 			ownerChat,
-			runnerTools.registerReferences.name,
+			runnerTools.registerReferences.key,
 			{ references: [logo] },
 			ownerId,
 		),
@@ -1201,7 +1201,7 @@ test("media previews register a bounded gallery and owners need no library permi
 	const mediaId = await createMedia({ owner_user_id: ownerId });
 	const outcome = await callReferenceTool(
 		chatId,
-		runnerTools.previewMedia.name,
+		runnerTools.previewMedia.key,
 		{ mediaIds: [mediaId, mediaId] },
 		ownerId,
 	);
@@ -1227,7 +1227,7 @@ test("media previews register a bounded gallery and owners need no library permi
 		expect(
 			await callReferenceTool(
 				chatId,
-				runnerTools.previewMedia.name,
+				runnerTools.previewMedia.key,
 				{ mediaIds },
 				ownerId,
 			),
@@ -1256,7 +1256,7 @@ test("media previews show images, video and audio while other linked files stay 
 	expect(
 		await callReferenceTool(
 			chatId,
-			runnerTools.previewMedia.name,
+			runnerTools.previewMedia.key,
 			{ mediaIds: richMediaIds },
 			ownerId,
 		),
@@ -1303,7 +1303,7 @@ test.each([
 		const fileId = await createMedia({ ...file, owner_user_id: ownerId });
 		const outcome = await callReferenceTool(
 			chatId,
-			runnerTools.previewMedia.name,
+			runnerTools.previewMedia.key,
 			{ mediaIds: [imageId, fileId] },
 			ownerId,
 		);
@@ -1327,7 +1327,7 @@ test("media previews enforce ownership, viewer access and current deletion state
 	expect(
 		await callReferenceTool(
 			otherChat,
-			runnerTools.previewMedia.name,
+			runnerTools.previewMedia.key,
 			{ mediaIds: [mediaId] },
 			otherId,
 		),
@@ -1335,7 +1335,7 @@ test("media previews enforce ownership, viewer access and current deletion state
 	expect(
 		await callReferenceTool(
 			chatId,
-			runnerTools.previewMedia.name,
+			runnerTools.previewMedia.key,
 			{ mediaIds: [mediaId] },
 			ownerId,
 		),
@@ -1367,7 +1367,7 @@ test("upload-only agents accept owned files without enabling existing media or d
 	const ownerId = await createReader([getAgentPermission(agent.key, "chat")]);
 	const uploadOnly = defineAgent({
 		key: agent.key,
-		name: agent.name,
+		label: agent.label,
 		description: agent.description,
 		features: {
 			media: { upload: true, attach: false },
@@ -1425,7 +1425,7 @@ test("chat uploads only take the uploader's own images as posters", async () => 
 				agents: [
 					defineAgent({
 						key: agent.key,
-						name: agent.name,
+						label: agent.label,
 						description: agent.description,
 					}),
 				],
@@ -1475,7 +1475,7 @@ test("a references widget lists what tools newly linked since a call started, sk
 		register(context, {
 			conversationId,
 			references,
-			source: { type: "tool", toolName: "reference_test" },
+			source: { type: "tool", toolKey: "reference_test" },
 		});
 
 	expect(
@@ -1535,9 +1535,9 @@ test("a references widget lists what tools newly linked since a call started, sk
 	});
 });
 
-test("deploys link by key with their name, and only people who can view the deploy see them", async () => {
+test("deploys link by key with their label, and only people who can view the deploy see them", async () => {
 	const conversationId = await createChat();
-	const source = { type: "tool", toolName: "deploys_run" } as const;
+	const source = { type: "tool", toolKey: "lucid_deploys_run" } as const;
 
 	const linked = await register(context, {
 		conversationId,

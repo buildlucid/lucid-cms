@@ -4,7 +4,7 @@ import type { CaptchaAdapterInstance } from "../captcha/types.js";
 import type DatabaseAdapter from "../db/adapter-base.js";
 import { passthroughEmailAdapterInstance } from "../email/adapters/passthrough.js";
 import { getInitializedEmailAdapter } from "../email/lifecycle.js";
-import passthroughKVAdapter from "../kv/adapters/passthrough.js";
+import passthroughKvAdapter from "../kv/adapters/passthrough.js";
 import passthroughMediaDeliveryAdapter from "../media-delivery/adapters/passthrough.js";
 import type { MediaStorageAdapterInstance } from "../media-storage/types.js";
 import type { QueueAdapterInstance } from "../queue/types.js";
@@ -32,7 +32,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 		type: "queue-adapter",
 		key: "test",
 		support: { delayedDelivery: false },
-		publish: async () => ({ error: undefined, data: undefined }),
+		publish: async () => undefined,
 	};
 	const captcha: CaptchaAdapterInstance = {
 		type: "captcha-adapter",
@@ -49,7 +49,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 			adapter: { ...passthroughEmailAdapterInstance },
 			from: { email: "project@example.com" },
 		},
-		kv: { adapter: passthroughKVAdapter() },
+		kv: { adapter: passthroughKvAdapter() },
 		queue: { adapter: queue },
 		captcha: { adapter: captcha, forms: { login: false } },
 	} satisfies Partial<LucidConfig>;
@@ -69,7 +69,7 @@ test("replaces each exclusive provider as a whole instance while merging its opt
 			adapter: { ...passthroughEmailAdapterInstance, lifecycle },
 			from: { name: "Default name" },
 		},
-		kv: { adapter: { ...passthroughKVAdapter(), lifecycle } },
+		kv: { adapter: { ...passthroughKvAdapter(), lifecycle } },
 		queue: { adapter: { ...queue, lifecycle } },
 		captcha: { adapter: { ...captcha, lifecycle }, forms: { setup: false } },
 	} satisfies Partial<LucidConfig>;
@@ -165,7 +165,7 @@ test("adds each plugin's storage adapters in turn, and a project list replaces t
 	const fromPlugins = mergeConfig(
 		{ media: { storageAdapters: [video] } },
 		mergeConfig({}, { media: { storageAdapters: [files] } }),
-		{ appendStorageAdapters: true },
+		{ combineArrays: true },
 	);
 	expect(fromPlugins.media?.storageAdapters).toEqual([files, video]);
 

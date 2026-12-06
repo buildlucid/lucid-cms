@@ -10,6 +10,7 @@ import type { DocumentVersionType } from "../../../libs/db/tables/index.js";
 import { documentsFormatter } from "../../../libs/formatters/index.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
 import { copy } from "../../../libs/i18n/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { DocumentsRepository } from "../../../libs/repositories/index.js";
 import type { ContentGetSingleQueryParams } from "../../../schemas/documents.js";
 import {
@@ -41,6 +42,8 @@ export type ContentDocumentsGetSingleWithRefsInput<
 	allowedCollectionKeys?: string[];
 	/** Whose field permissions apply to refs; omitted for Content API and integration reads. */
 	reader?: FieldAccessActor;
+	/** Who is reading, passed to `afterFetch` hooks. */
+	actor: Actor;
 } & ContentDocumentVersionInput<TCollectionKey>;
 
 type ContentDocumentsGetSingleWithRefsService = <TCollectionKey extends string>(
@@ -102,7 +105,7 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_scope",
 				message: copy("server:core.documents.version.request.only"),
 				status: 403,
@@ -252,7 +255,7 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 		host: baseUrl,
 		mediaOptions: {
 			host: baseUrl,
-			delivery: context.mediaDelivery,
+			context,
 			defaultLocale: context.config.localization.defaultLocale,
 			locales: context.config.localization.locales,
 		},
@@ -268,6 +271,7 @@ const getSingleWithRefs: ContentDocumentsGetSingleWithRefsService = async <
 		},
 		{
 			meta: {
+				actor: data.actor,
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				collectionTableNames: tableNameRes.data,

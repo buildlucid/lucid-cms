@@ -8,7 +8,7 @@ import type {
 	ResolvedTableDefinition,
 	TableDefinition,
 } from "../../db/client/table/definition.js";
-import type { Insert, KyselyDB, LucidDB, Update } from "../../db/types.js";
+import type { Insert, KyselyDb, LucidDb, Update } from "../../db/types.js";
 import { copy } from "../../i18n/index.js";
 import type {
 	ExecuteMeta,
@@ -17,14 +17,14 @@ import type {
 } from "../types.js";
 
 abstract class BaseRepository<
-	Table extends keyof LucidDB,
-	T extends LucidDB[Table] = LucidDB[Table],
+	Table extends keyof LucidDb,
+	T extends LucidDb[Table] = LucidDb[Table],
 > {
 	protected readonly database: LucidDatabase;
-	protected readonly db: KyselyDB;
+	protected readonly db: KyselyDb;
 	protected readonly dbAdapter;
 	protected readonly config: ResolvedTableDefinition<Table>;
-	public readonly tableName: keyof LucidDB;
+	public readonly tableName: keyof LucidDb;
 
 	constructor(database: LucidDatabase, table: TableDefinition<Table>) {
 		this.database = database;
@@ -47,15 +47,15 @@ abstract class BaseRepository<
 	/** Narrows generic repository input; the database plugin owns all encoding. */
 	protected asInsertData(
 		data: Partial<Insert<T>>,
-	): InsertObject<LucidDB, Table> {
-		return data as InsertObject<LucidDB, Table>;
+	): InsertObject<LucidDb, Table> {
+		return data as InsertObject<LucidDb, Table>;
 	}
 
 	/** Narrows generic repository input; the database plugin owns all encoding. */
 	protected asUpdateData(
 		data: Partial<Update<T>>,
-	): UpdateObject<LucidDB, Table> {
-		return data as UpdateObject<LucidDB, Table>;
+	): UpdateObject<LucidDb, Table> {
+		return data as UpdateObject<LucidDb, Table>;
 	}
 
 	/** Builds the validation schema for the repository query's selected mode. */

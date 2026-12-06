@@ -19,7 +19,7 @@ export const levelLabels: Record<LogEntryLevel, string> = {
 };
 
 /**
- * Uses colour only when the terminal supports it and the user has not disabled it.
+ * Uses color only when the terminal supports it and the user has not disabled it.
  */
 export const shouldUseConsoleColors = () =>
 	typeof process !== "undefined" &&

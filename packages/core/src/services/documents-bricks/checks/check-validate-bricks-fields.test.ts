@@ -37,7 +37,7 @@ const TranslatedCollection = defineCollection({
 });
 
 const NonTranslatedCollection = defineCollection({
-	key: "non_translated",
+	key: "non-translated",
 	mode: "multiple",
 	details: {
 		labels: {

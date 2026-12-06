@@ -6,27 +6,27 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updatePreviewDraftController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Show unsaved editor content in a builder preview, or clear it so the preview shows the stored version.",
 		tags: ["documents"],
 		summary: "Update Preview Draft",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.updatePreviewDraft.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.updatePreviewDraft.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updatePreviewDraft.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.updatePreviewDraft.body),
 	validate("param", controllerSchemas.updatePreviewDraft.params),

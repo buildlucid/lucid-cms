@@ -47,7 +47,7 @@ import stream from "./stream/index.js";
 import updateSingle from "./update-single/index.js";
 import uploadFile from "./upload-file/index.js";
 
-/** Provides media helpers with system writes by default or a user actor's live permissions and personal-media access. */
+/** Provides media helpers. Writes take an `actor`: the system, or a user with their live permissions and personal-media access. Reads default to the system. */
 export type ToolkitMedia = {
 	/** Updates media details and returns the ID, requiring `media:update` for user actors. */
 	updateSingle: (
@@ -79,21 +79,22 @@ export type ToolkitMedia = {
 	getSingle: <TLocale extends string | undefined = undefined>(
 		input: ToolkitMediaGetSingleInput<TLocale>,
 	) => ServiceResponse<ContentMedia<Media, IsLocalized<TLocale>>>;
-	/** Resolves a media URL, with optional image transformations; `libraryOnly` limits it to library media, as `POST /api/v1/content/media/resolve/:key` does. */
+	/** Resolves a media item's URL by ID, with optional image transformations; `libraryOnly` limits it to library media, as `GET /api/v1/content/media/:id/url` does. */
 	resolveUrl: (input: ToolkitMediaResolveUrlInput) => ServiceResponse<MediaUrl>;
 	/** Re-reads a file from its storage adapter and saves what changed, such as when a provider reports a video finished encoding. */
 	refreshFile: (
 		input: ToolkitMediaRefreshFileInput,
 	) => ServiceResponse<ToolkitMediaRefreshFileResult>;
 	/**
-	 * Generates an image with Lucid AI and saves it as library media, requiring `ai:image-generate`
+	 * Generates an image with Lucid AI and saves it as library media, requiring `ai:generate-images`
 	 * and `media:create` for user actors. `model` and the image settings are preferences.
 	 *
 	 * @example
 	 * ```ts
 	 * const res = await toolkit.media.generateImage({
+	 *   actor: { type: "system" },
 	 *   source: "blog",
-	 *   prompt: "A lighthouse at dusk, in watercolour",
+	 *   prompt: "A lighthouse at dusk, in watercolor",
 	 *   aspectRatio: "16:9",
 	 * });
 	 * ```
@@ -101,11 +102,11 @@ export type ToolkitMedia = {
 	generateImage: (
 		input: ToolkitMediaGenerateImageInput,
 	) => ServiceResponse<ToolkitMediaGenerateResult>;
-	/** Speaks a script with Lucid AI and saves the audio as library media, requiring `ai:audio-generate` and `media:create` for user actors. */
+	/** Speaks a script with Lucid AI and saves the audio as library media, requiring `ai:generate-audio` and `media:create` for user actors. */
 	generateAudio: (
 		input: ToolkitMediaGenerateAudioInput,
 	) => ServiceResponse<ToolkitMediaGenerateResult>;
-	/** Writes alt text for an image in each locale without saving it, requiring `ai:alt-generate` and `media:read` for user actors. */
+	/** Writes alt text for an image in each locale without saving it, requiring `ai:generate-alt-text` and `media:read` for user actors. */
 	generateAltText: (
 		input: ToolkitMediaGenerateAltTextInput,
 	) => ServiceResponse<ToolkitMediaGenerateAltTextResult>;

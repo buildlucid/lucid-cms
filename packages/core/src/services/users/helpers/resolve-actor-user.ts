@@ -1,6 +1,6 @@
 import { copy } from "../../../libs/i18n/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import systemActor from "../../../libs/permission/system-actor.js";
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
 import type { LucidActor, LucidUser } from "../../../types/hono.js";
 import type {
 	ServiceContext,
@@ -11,15 +11,15 @@ import loadActiveUser from "./load-active-user.js";
 /** Resolves a user actor to their live user permissions or returns the system actor. */
 function resolveActorUser(
 	context: ServiceContext,
-	input: { actor: Extract<ToolkitActor, { type: "user" }> },
+	input: { actor: Extract<Actor, { type: "user" }> },
 ): ServiceResponse<LucidUser>;
 function resolveActorUser(
 	context: ServiceContext,
-	input: { actor: ToolkitActor },
+	input: { actor: Actor },
 ): ServiceResponse<LucidActor>;
 async function resolveActorUser(
 	context: ServiceContext,
-	input: { actor: ToolkitActor },
+	input: { actor: Actor },
 ): ServiceResponse<LucidActor> {
 	if (input.actor.type === "system") {
 		return { error: undefined, data: systemActor };

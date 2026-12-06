@@ -1,6 +1,6 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import getMultiple from "../../get-multiple.js";
@@ -11,7 +11,7 @@ const listedRuns = 5;
 
 /** Reads the deploys the actor can view, or one of them with its recent runs. */
 const getDeploys: ServiceFn<
-	[{ input: z.output<typeof inputSchema>; actor: ToolkitActor }],
+	[{ input: z.output<typeof inputSchema>; actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, props) => {
 	const actor = await resolveActorUser(context, { actor: props.actor });

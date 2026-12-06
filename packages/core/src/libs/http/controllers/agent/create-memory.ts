@@ -6,28 +6,28 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createMemoryController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Adds an agent memory. Shared memories need the manage shared memories permission.",
 		tags: ["agent"],
 		summary: "Create Agent Memory",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 201,
 			dataSchema: controllerSchemas.createMemory.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createMemory.body),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
+		requestBody: openApi.requestBody(controllerSchemas.createMemory.body),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	agentAccess(),
 	validate("json", controllerSchemas.createMemory.body),
@@ -52,7 +52,7 @@ const createMemoryController = factory.createHandlers(
 
 		c.status(201);
 
-		return c.json(formatAPIResponse(c, { data: memory.data }));
+		return c.json(formatApiResponse(c, { data: memory.data }));
 	},
 );
 

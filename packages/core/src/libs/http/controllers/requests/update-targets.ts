@@ -5,29 +5,29 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateTargetsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Change where a request document is published to. This dismisses any approval.",
 		tags: ["requests"],
 		summary: "Update Request Document",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateTargets.params,
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.updateTargets.body),
+		requestBody: openApi.requestBody(controllerSchemas.updateTargets.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.updateTargets.params),
 	validate("json", controllerSchemas.updateTargets.body),

@@ -59,7 +59,7 @@ const registerReferences: RunnerToolInputHandler<
 	const result = await register(context, {
 		conversationId: run.conversation_id,
 		references,
-		source: { type: "tool", toolName: call.name },
+		source: { type: "tool", toolKey: call.name },
 	});
 	if (result.error) {
 		return toolErrorFailure(
@@ -73,8 +73,8 @@ const registerReferences: RunnerToolInputHandler<
 		output: { references: result.data },
 		summary: copy(
 			result.data.length === 1
-				? "admin:core.tools.lucid_register_references.summary.one"
-				: "admin:core.tools.lucid_register_references.summary",
+				? "admin:core.tools.lucid_references_register.summary.one"
+				: "admin:core.tools.lucid_references_register.summary",
 			{ data: { count: result.data.length } },
 		),
 	});

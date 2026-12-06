@@ -69,7 +69,7 @@ describe("restrictValidationData", () => {
 				"documents:pages:read",
 				"documents:settings:read",
 				Permissions.MediaRead,
-				Permissions.EmailRead,
+				Permissions.EmailsRead,
 			]),
 			access: getContentAccess(collection, editor([])),
 			collection,

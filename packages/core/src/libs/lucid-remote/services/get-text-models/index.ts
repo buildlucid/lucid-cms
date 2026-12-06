@@ -6,7 +6,7 @@ import { getLucidRemoteClient } from "../../client.js";
 import { lucidRemotePaths } from "../../constants.js";
 import { textGenerationModelCatalogSchema } from "../../schema/ai.js";
 
-/** Fetches the connected organisation's text model catalogue. */
+/** Fetches the connected organization's text model catalog. */
 const getTextModels: ServiceFn<
 	[{ accessToken: string }],
 	TextGenerationModelCatalog

@@ -1,4 +1,5 @@
 import formatter from "../../../libs/formatters/index.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import notifyChange from "../notify-change.js";
@@ -12,6 +13,8 @@ const syncOwnedVisibility: ServiceFn<
 			ownerUserId: number | null;
 			isSystem: boolean;
 			userId: number | null;
+			/** The agent run making the change, for `userId` or the system. */
+			agentRunId?: string;
 		},
 	],
 	undefined
@@ -49,6 +52,7 @@ const syncOwnedVisibility: ServiceFn<
 				parentId: child.id,
 				public: data.public,
 				userId: data.userId,
+				agentRunId: data.agentRunId,
 				ownerUserId: data.ownerUserId,
 				isSystem: data.isSystem,
 			});
@@ -60,6 +64,7 @@ const syncOwnedVisibility: ServiceFn<
 	const changed = await notifyChange(context, {
 		change: { type: "updated" },
 		ids: childrenRes.data.map((child) => child.id),
+		actor: getActor(data),
 	});
 	if (changed.error) return changed;
 

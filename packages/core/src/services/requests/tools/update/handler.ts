@@ -1,4 +1,4 @@
-import { parseSourceHTML } from "@lucidcms/richtext/server";
+import { parseSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
@@ -76,7 +76,7 @@ const updateRequest: ServiceFn<
 			title,
 			description:
 				typeof description === "string"
-					? parseSourceHTML(description)
+					? parseSourceHtml(description)
 					: description,
 			reviewerIds,
 		});

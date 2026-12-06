@@ -1,4 +1,4 @@
-import { parseSourceHTML } from "@lucidcms/richtext/server";
+import { parseSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
@@ -51,7 +51,7 @@ const commentOnRequest: ServiceFn<
 		id: props.requestId,
 		user: requestRes.data.user,
 		agentRunId: props.actor.agentRunId,
-		body: parseSourceHTML(props.body),
+		body: parseSourceHtml(props.body),
 		parentId: props.replyTo,
 	});
 	if (commentRes.error) return commentRes;

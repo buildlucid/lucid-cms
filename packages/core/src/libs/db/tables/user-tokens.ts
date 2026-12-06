@@ -72,7 +72,7 @@ export const userTokensTable = defineTable("lucid_user_tokens", (adapter) => ({
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
-		expiry_date: {
+		expires_at: {
 			schema: z.union([z.string(), z.date()]),
 			type: "timestamp",
 		},
@@ -132,5 +132,5 @@ export interface LucidUserTokens {
 	consumed_at: TimestampMutable;
 	replaced_by_token_id: number | null;
 	created_at: TimestampImmutable;
-	expiry_date: TimestampMutable;
+	expires_at: TimestampMutable;
 }

@@ -6,30 +6,30 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createPreviewController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Create an expiring preview from a persisted document version.",
 		tags: ["documents"],
 		summary: "Create Preview",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.createPreview.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createPreview.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.createPreview.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.createPreview.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.createPreview.body),
 	validate("param", controllerSchemas.createPreview.params),
@@ -63,7 +63,7 @@ const createPreviewController = factory.createHandlers(
 		c.header("Referrer-Policy", "no-referrer");
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: previewRes.data }));
+		return c.json(formatApiResponse(c, { data: previewRes.data }));
 	},
 );
 

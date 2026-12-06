@@ -15,7 +15,7 @@ import {
 	contentFallbackLocaleSchema,
 	contentLocaleSchema,
 } from "./shared/content.js";
-import { richTextJSONSchema } from "./shared/rich-text.js";
+import { richTextJsonSchema } from "./shared/rich-text.js";
 import { userDisplaySchema } from "./shared/user-display.js";
 
 /** A new request's details, for routes that can open one instead of changing content straight away. */
@@ -24,7 +24,7 @@ const requestDetailsSchema = z.object({
 		description: "The title of the new request",
 		example: "Fix the install steps",
 	}),
-	description: richTextJSONSchema.nullable().optional(),
+	description: richTextJsonSchema.nullable().optional(),
 	reviewerIds: z.array(z.number().int().positive()).optional(),
 });
 
@@ -393,7 +393,7 @@ export const controllerSchemas = {
 				description: "The title of the create request",
 				example: "New about page",
 			}),
-			description: richTextJSONSchema.nullable().optional(),
+			description: richTextJsonSchema.nullable().optional(),
 			reviewerIds: z.array(z.number().int().positive()).optional(),
 			bricks: z
 				.array(brickInputSchema)
@@ -1057,9 +1057,7 @@ export const controllerSchemas = {
 					include: queryString.schema.include(
 						"refs,refs.documents,refs.media,refs.users,refs.emails,refs.agents",
 					),
-					sort: queryString.schema.sort(
-						"createdAt,updatedAt,order,_customFieldKey",
-					),
+					sort: queryString.schema.sort("-updatedAt,fields.title"),
 					page: queryString.schema.page,
 					perPage: queryString.schema.perPage,
 				})
@@ -1361,8 +1359,6 @@ export const controllerSchemas = {
 								example: "Author surname",
 							}),
 						include: queryString.schema.include("bricks,meta"),
-						page: queryString.schema.page,
-						perPage: queryString.schema.perPage,
 					})
 					.meta(queryString.meta),
 				formatted: z.object({
@@ -1445,9 +1441,7 @@ export const controllerSchemas = {
 								example: "Author surname",
 							}),
 						include: queryString.schema.include("bricks,meta"),
-						sort: queryString.schema.sort(
-							"createdAt,updatedAt,order,_customFieldKey",
-						),
+						sort: queryString.schema.sort("-updatedAt,fields.title"),
 						page: queryString.schema.page,
 						perPage: queryString.schema.contentPerPage,
 					})

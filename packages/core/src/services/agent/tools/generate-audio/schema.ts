@@ -7,7 +7,7 @@ const scriptSchema = z
 	.trim()
 	.min(1)
 	.max(constants.media.transcriptMaxLength);
-const instructionSchema = z.string().trim().min(1).max(2_000);
+const instructionsSchema = z.string().trim().min(1).max(2_000);
 const titleSchema = z.string().trim().min(1).max(255);
 
 export const inputSchema = z
@@ -16,7 +16,7 @@ export const inputSchema = z
 			description:
 				"The exact words to speak, written for listening: plain sentences without markdown, links, code or tables. To narrate a document, read it first and adapt its content.",
 		}),
-		instruction: instructionSchema.optional().meta({
+		instructions: instructionsSchema.optional().meta({
 			description:
 				"How to deliver the script, such as tone, pacing and emotion. Only some models follow it, so leave it out unless the person asked for a delivery.",
 		}),
@@ -39,7 +39,7 @@ export const settingsSchema = z
 	.object({
 		script: scriptSchema,
 		title: titleSchema,
-		instruction: instructionSchema.nullable(),
+		instructions: instructionsSchema.nullable(),
 		model: z.string().trim().min(1).max(200).nullable(),
 		voice: z.string().trim().min(1).max(200).nullable(),
 	})

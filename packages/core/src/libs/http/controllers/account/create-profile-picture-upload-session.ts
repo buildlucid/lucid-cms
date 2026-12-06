@@ -5,33 +5,33 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createProfilePictureUploadSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Create an upload session for the authenticated user's profile picture.",
 		tags: ["account"],
 		summary: "Create Profile Picture Upload Session",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.createProfilePictureUploadSession.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			controllerSchemas.createProfilePictureUploadSession.body,
 		),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.createProfilePictureUploadSession.body),
 	async (c) => {
@@ -62,7 +62,7 @@ const createProfilePictureUploadSessionController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: uploadSession.data,
 			}),
 		);

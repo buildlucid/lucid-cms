@@ -30,7 +30,7 @@ const getRoutines: ServiceFn<
 	const routines = await AgentRoutines.selectMultipleFilteredForAccess({
 		userId: input.userId,
 		agentKeys: access.data,
-		manageAll: hasPermission(user.data, Permissions.AiRoutinesManageAll),
+		manageAll: hasPermission(user.data, Permissions.AiManageAllRoutines),
 		queryParams: input.query,
 	});
 	if (routines.error) return routines;

@@ -8,7 +8,7 @@ import { generateImageAgentTool } from "../../services/agent/tools/generate-imag
 import { deleteMemoryAgentTool } from "../../services/agent/tools/memory-delete/index.js";
 import { saveMemoryAgentTool } from "../../services/agent/tools/memory-save/index.js";
 import { readFileAgentTool } from "../../services/agent/tools/read-file/index.js";
-import { subagentAgentsAgentTool } from "../../services/agent/tools/subagent-agents/index.js";
+import { subagentListAgentTool } from "../../services/agent/tools/subagent-list/index.js";
 import { subagentMessageAgentTool } from "../../services/agent/tools/subagent-message/index.js";
 import { subagentReadAgentTool } from "../../services/agent/tools/subagent-read/index.js";
 import { subagentStartAgentTool } from "../../services/agent/tools/subagent-start/index.js";
@@ -50,7 +50,7 @@ const resolveSubagents = (
  * @example
  * const seoAgent = defineAgent({
  * 	key: "seo",
- * 	name: "SEO Agent",
+ * 	label: "SEO Agent",
  * 	description: "Reviews and improves page metadata.",
  * 	tools: [agentTools.read(), customAgentTool],
  * 	features: { web: { allowedDomains: ["example.com"] }, subagents: ["writer"] },
@@ -99,7 +99,7 @@ const defineAgent = <const Key extends string>(
 		key: options.key,
 		enabled: options.enabled ?? true,
 		sidebar: options.sidebar ?? true,
-		name: normalizeCopy(options.name),
+		label: normalizeCopy(options.label),
 		description: normalizeCopy(options.description),
 		instructions: options.instructions ? dedent(options.instructions) : "",
 		tools: toAgentTools([
@@ -133,7 +133,7 @@ const defineAgent = <const Key extends string>(
 				: []),
 			...(features.subagents.enabled
 				? [
-						subagentAgentsAgentTool({ agents: features.subagents.agents }),
+						subagentListAgentTool({ agents: features.subagents.agents }),
 						subagentStartAgentTool({ agents: features.subagents.agents }),
 						subagentMessageAgentTool(),
 						subagentWaitAgentTool(),
@@ -147,7 +147,7 @@ const defineAgent = <const Key extends string>(
 		models: options.models,
 		features,
 		suggestions: (options.suggestions ?? []).map((suggestion) => ({
-			title: normalizeCopy(suggestion.title),
+			label: normalizeCopy(suggestion.label),
 			description: normalizeCopy(suggestion.description),
 			message: normalizeCopy(
 				typeof suggestion.message === "string"

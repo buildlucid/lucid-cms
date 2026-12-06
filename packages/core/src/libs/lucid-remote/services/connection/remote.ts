@@ -7,7 +7,7 @@ import type { RemoteResult } from "../../types.js";
 import { getLucidConnectionUrls } from "./config.js";
 import { requestConnectionJson } from "./request.js";
 
-/** Fetches the authenticated Website organisation and connection identity. */
+/** Fetches the authenticated Website organization and connection identity. */
 export const fetchRemoteConnection = async (
 	context: ServiceContext,
 	accessToken: string,

@@ -1,7 +1,7 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import { getPermittedCollectionKeys } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import requiresReview from "../../helpers/requires-review.js";
@@ -10,19 +10,19 @@ import type { DocumentWriteToolOptions } from "../types.js";
 import updateDocument from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const name = "documents_update";
+const key = "lucid_documents_update";
 
 export const updateDocumentAgentTool = (
 	options: DocumentWriteToolOptions = {},
 ) =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.documents_update.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_documents_update.label"),
 		description: ({ screen }) =>
 			[
 				options.direct
-					? "Update a document's fields and bricks, sending only what changes. Read it with documents_get first and reuse its refs. Before writing new copy, check collections_describe for the collection's writing instructions. Changes are saved to latest, unless the collection reviews updates, when they're proposed in an update request. Pass requestId to change a request's proposal instead, eg. a document waiting in a create request."
-					: "Update a document's fields and bricks, sending only what changes. Read it with documents_get first and reuse its refs. Before writing new copy, check collections_describe for the collection's writing instructions. Changes are proposed in an update request for people to review and approve, and this chat's open request for the document is reused. Pass requestId to change a specific request, eg. a document waiting in a create request.",
+					? "Update a document's fields and bricks, sending only what changes. Read it with lucid_documents_get first and reuse its refs. Before writing new copy, check lucid_collections_describe for the collection's writing instructions. Changes are saved to latest, unless the collection reviews updates, when they're proposed in an update request. Pass requestId to change a request's proposal instead, eg. a document waiting in a create request."
+					: "Update a document's fields and bricks, sending only what changes. Read it with lucid_documents_get first and reuse its refs. Before writing new copy, check lucid_collections_describe for the collection's writing instructions. Changes are proposed in an update request for people to review and approve, and this chat's open request for the document is reused. Pass requestId to change a specific request, eg. a document waiting in a create request.",
 				screen === "document"
 					? "For the document the person has open in the document builder, use lucid_builder_update instead, which keeps their unsaved changes."
 					: "",
@@ -55,7 +55,7 @@ export const updateDocumentAgentTool = (
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 				direct: options.direct ?? false,
 				allowedCollectionKeys: getPermittedCollectionKeys(
 					context.config,
@@ -75,8 +75,8 @@ export const updateDocumentAgentTool = (
 				changes: writeChanges(output),
 				summary: copy(
 					output.outcome === "requested"
-						? "admin:core.tools.documents_update.summary.requested"
-						: "admin:core.tools.documents_update.summary",
+						? "admin:core.tools.lucid_documents_update.summary.requested"
+						: "admin:core.tools.lucid_documents_update.summary",
 					{
 						data: {
 							id: output.document.id,

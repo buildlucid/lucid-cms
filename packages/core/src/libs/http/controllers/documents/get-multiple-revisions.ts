@@ -7,23 +7,23 @@ import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMultipleRevisionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns a document's revisions.",
 		tags: ["documents"],
 		summary: "Get Multiple Revisions",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMultipleRevisions.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getMultipleRevisions.params,
 			query: controllerSchemas.getMultipleRevisions.query.string,
 		}),
@@ -62,7 +62,7 @@ const getMultipleRevisionsController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: documentRevisions.data.data,
 				pagination: {
 					count: documentRevisions.data.count,

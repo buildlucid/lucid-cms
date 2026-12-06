@@ -30,7 +30,7 @@ beforeAll(async () => {
 				agents: [
 					defineAgent({
 						key: "seo",
-						name: "seo",
+						label: "seo",
 						description: "seo",
 						tools: [],
 					}),
@@ -144,7 +144,7 @@ test("content changes queue for matching routines and start one run once they se
 	const routine = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "Alt text",
+		label: "Alt text",
 		instructions: "Write alt text for new images.",
 		schedule: null,
 		events: [{ event: "media:created", filter: { mediaTypes: ["image"] } }],
@@ -242,7 +242,7 @@ test("documents with the same ID in different collections queue separately", asy
 	const routine = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "Review edits",
+		label: "Review edits",
 		instructions: "Review edited documents.",
 		schedule: null,
 		events: [{ event: "documents:updated" }],
@@ -279,7 +279,7 @@ test("repeated changes keep what earlier ones touched", async () => {
 	const routine = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "Image checks",
+		label: "Image checks",
 		instructions: "Check updated images.",
 		schedule: null,
 		events: [{ event: "media:updated" }],

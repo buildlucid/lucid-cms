@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import createLucidDatabase from "../../libs/db/create-lucid-database.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { createTranslationStore } from "../../libs/i18n/index.js";
-import passthroughKVAdapter from "../../libs/kv/adapters/passthrough.js";
+import passthroughKvAdapter from "../../libs/kv/adapters/passthrough.js";
 import inlineQueueAdapter from "../../libs/queue/adapters/inline.js";
 import { LucidError } from "../errors/index.js";
 import getTestConfig from "../test-helpers/get-test-config.js";
@@ -75,7 +75,7 @@ test("basic - one level deep service wrapper success and error", async () => {
 	};
 
 	const queueAdapter = inlineQueueAdapter();
-	const kvAdapter = passthroughKVAdapter();
+	const kvAdapter = passthroughKvAdapter();
 
 	// Execute
 	const [success, error] = await Promise.all([
@@ -182,7 +182,7 @@ test("basic - two level deep service wrapper success and error", async () => {
 	};
 
 	const queueAdapter = inlineQueueAdapter();
-	const kvAdapter = passthroughKVAdapter();
+	const kvAdapter = passthroughKvAdapter();
 
 	// Execute
 	const [success, error] = await Promise.all([
@@ -277,7 +277,7 @@ test("transaction - one level deep service wrapper success and error", async () 
 	};
 
 	const queueAdapter = inlineQueueAdapter();
-	const kvAdapter = passthroughKVAdapter();
+	const kvAdapter = passthroughKvAdapter();
 
 	// Execute
 	const [success, error] = await Promise.all([
@@ -397,7 +397,7 @@ test("transaction - two level deep service wrapper success and error", async () 
 	};
 
 	const queueAdapter = inlineQueueAdapter();
-	const kvAdapter = passthroughKVAdapter();
+	const kvAdapter = passthroughKvAdapter();
 
 	// Execute
 	const [success, error] = await Promise.all([
@@ -468,7 +468,7 @@ test("transaction - two level deep service wrapper success and error", async () 
 test("transaction - a hook that throws a LucidError rolls back and keeps its details", async () => {
 	const config = await testConfig.getConfig();
 	const database = await testConfig.getDatabase();
-	const collectionKey = "transaction_test_hook_throw";
+	const collectionKey = "transaction-test-hook-throw";
 	const context = createServiceContext({
 		config: {
 			...config,
@@ -498,7 +498,7 @@ test("transaction - a hook that throws a LucidError rolls back and keeps its det
 		return executeHooks(
 			service,
 			{ service: "media", event: "afterRestore", config: service.config },
-			{ meta: {}, data: { ids: [1] } },
+			{ meta: { actor: { type: "system" } }, data: { ids: [1] } },
 		);
 	};
 

@@ -1,4 +1,5 @@
 import type { ServiceFn } from "../../exports/types.js";
+import getActor from "../../libs/permission/get-actor.js";
 import type { DocumentEditToken } from "../../libs/toolkit/documents/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import deletePreviewSessionsForDocuments from "../preview-sessions/delete-for-documents.js";
@@ -41,10 +42,11 @@ const deleteSingle: ServiceFn<
 			const token = await checkEditToken(context, data);
 			if (token.error) return token;
 
+			const actor = getActor(data);
 			const beginRes = await beginSingleDeletion(context, {
 				id: data.id,
 				collectionKey: data.collectionKey,
-				userId: data.userId,
+				actor,
 				hardDelete: false,
 				activeOnly: true,
 				rejectLocked: true,
@@ -66,7 +68,7 @@ const deleteSingle: ServiceFn<
 							],
 							data: {
 								is_deleted: true,
-								is_deleted_at: new Date().toISOString(),
+								deleted_at: new Date().toISOString(),
 								deleted_by: data.userId,
 								deleted_by_run_id: data.agentRunId ?? null,
 							},
@@ -82,6 +84,7 @@ const deleteSingle: ServiceFn<
 					nullifyDocumentReferences(context, {
 						collectionKey: collection.key,
 						documentIds: [data.id],
+						actor,
 					}),
 					deletePreviewSessionsForDocuments(context, {
 						collectionKey: data.collectionKey,
@@ -103,7 +106,7 @@ const deleteSingle: ServiceFn<
 				collection,
 				collectionKey: data.collectionKey,
 				tableNames,
-				userId: data.userId,
+				actor,
 				ids: [data.id],
 				hardDelete: false,
 			});
@@ -113,6 +116,7 @@ const deleteSingle: ServiceFn<
 				change: { type: "deleted", permanent: false },
 				collectionKey: data.collectionKey,
 				ids: [data.id],
+				actor,
 			});
 			if (changed.error) return changed;
 

@@ -20,6 +20,7 @@ const resolveConfig = async (
 		configure?: ConfigTransform;
 	},
 ): Promise<ResolvedLucidConfig> => {
+	let pluginDefaults: Partial<LucidConfig> = {};
 	let defaults = mergeConfig({}, defaultConfig);
 	const resolvedDb = options.resolvedDb;
 
@@ -52,7 +53,11 @@ const resolveConfig = async (
 				: plugin.defaults;
 		if (!values) continue;
 		registerProviders(plugin.key, values);
-		defaults = mergeConfig(values, defaults, { appendStorageAdapters: true });
+		//* plugin defaults combine their arrays, then replace Lucid's defaults as a whole
+		pluginDefaults = mergeConfig(values, pluginDefaults, {
+			combineArrays: true,
+		});
+		defaults = mergeConfig(pluginDefaults, defaultConfig);
 		configRes = resolve();
 	}
 

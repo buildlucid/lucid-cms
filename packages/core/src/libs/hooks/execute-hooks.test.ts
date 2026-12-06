@@ -35,6 +35,7 @@ const collection = defineCollection({
 	details: { labels: { singular: "Page", plural: "Pages" } },
 });
 const meta = {
+	actor: { type: "system" },
 	collection,
 	collectionKey: collection.key,
 	collectionTableNames: {
@@ -243,7 +244,7 @@ describe("execute hooks", () => {
 					],
 				},
 			},
-			{ meta: {}, data: { ids: [1] } },
+			{ meta: { actor: { type: "system" } }, data: { ids: [1] } },
 		);
 
 		expect(response.error).toMatchObject(error);
@@ -291,7 +292,7 @@ describe("execute hooks", () => {
 					},
 					onError: (error) => errors.push(error),
 				},
-				{ meta: {}, data: { ids: [1] } },
+				{ meta: { actor: { type: "system" } }, data: { ids: [1] } },
 			);
 			expect(ran).toEqual(["failed undone"]);
 			return { error: undefined, data: undefined };

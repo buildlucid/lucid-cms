@@ -11,7 +11,7 @@ const documentShape = {
 };
 const targetsInput = z.array(z.string().min(1)).meta({
 	description:
-		"See allowedTargets in requests_get. Publish requests take environments after their source, and unpublish requests take the environments to remove documents from. Update requests always target latest, and delete requests take none.",
+		"See allowedTargets in lucid_requests_get. Publish requests take environments after their source, and unpublish requests take the environments to remove documents from. Update requests always target latest, and delete requests take none.",
 });
 
 export const changeSchema = z.discriminatedUnion("type", [
@@ -29,7 +29,7 @@ export const changeSchema = z.discriminatedUnion("type", [
 		type: z.literal("reviewers"),
 		reviewerIds: z.array(z.number().int().positive()).meta({
 			description:
-				"Replaces the people asked to review. Find people who can approve it with users_find and {key:'canReview',value:requestId}.",
+				"Replaces the people asked to review. Find people who can approve it with lucid_users_find and {key:'canReview',value:requestId}.",
 		}),
 	}),
 	z.object({

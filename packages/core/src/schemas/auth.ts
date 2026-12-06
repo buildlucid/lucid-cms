@@ -93,7 +93,7 @@ export const twoFactorRecoveryCodesSchema = z.object({
 });
 
 /** Binary WebAuthn values travel as unpadded base64url. */
-const base64URLSchema = z
+const base64UrlSchema = z
 	.string()
 	.min(1)
 	.max(65_536)
@@ -112,14 +112,14 @@ const passkeyCredentialDescriptorSchema = z.object({
 /** What `navigator.credentials.get()` returns for a passkey sign-in, as JSON. */
 export const passkeyAuthenticationResponseSchema = z
 	.object({
-		id: base64URLSchema,
-		rawId: base64URLSchema,
+		id: base64UrlSchema,
+		rawId: base64UrlSchema,
 		type: z.literal("public-key"),
 		response: z.object({
-			clientDataJSON: base64URLSchema,
-			authenticatorData: base64URLSchema,
-			signature: base64URLSchema,
-			userHandle: base64URLSchema.optional(),
+			clientDataJSON: base64UrlSchema,
+			authenticatorData: base64UrlSchema,
+			signature: base64UrlSchema,
+			userHandle: base64UrlSchema.optional(),
 		}),
 		authenticatorAttachment: passkeyAttachmentSchema.optional(),
 		clientExtensionResults: passkeyExtensionResultsSchema,
@@ -132,16 +132,16 @@ export const passkeyAuthenticationResponseSchema = z
 /** What `navigator.credentials.create()` returns for a new passkey, as JSON. */
 export const passkeyRegistrationResponseSchema = z
 	.object({
-		id: base64URLSchema,
-		rawId: base64URLSchema,
+		id: base64UrlSchema,
+		rawId: base64UrlSchema,
 		type: z.literal("public-key"),
 		response: z.object({
-			clientDataJSON: base64URLSchema,
-			attestationObject: base64URLSchema,
-			authenticatorData: base64URLSchema.optional(),
+			clientDataJSON: base64UrlSchema,
+			attestationObject: base64UrlSchema,
+			authenticatorData: base64UrlSchema.optional(),
 			transports: z.array(z.string().max(32)).max(10).optional(),
 			publicKeyAlgorithm: z.number().optional(),
-			publicKey: base64URLSchema.optional(),
+			publicKey: base64UrlSchema.optional(),
 		}),
 		authenticatorAttachment: passkeyAttachmentSchema.optional(),
 		clientExtensionResults: passkeyExtensionResultsSchema,
@@ -201,7 +201,7 @@ export const passkeyRegistrationOptionsSchema = z
 	});
 
 export const controllerSchemas = {
-	getCSRF: {
+	getCsrf: {
 		body: undefined,
 		query: {
 			string: undefined,
@@ -211,7 +211,7 @@ export const controllerSchemas = {
 		response: z.object({
 			_csrf: z.string().meta({
 				description:
-					"Store this value and use it for the X-CSRF-Token header on required endpoints.",
+					"Store this value and use it for the Lucid-CSRF-Token header on required endpoints.",
 				example:
 					"55b26b90b9715d0e9cc425e8f1ba565cad5157e3d56ae8380d8c832a5fb3fcb7",
 			}),

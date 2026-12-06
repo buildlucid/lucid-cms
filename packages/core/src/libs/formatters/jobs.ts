@@ -34,7 +34,7 @@ type JobPropT = Pick<
 	| "started_at"
 	| "completed_at"
 	| "failed_at"
-	| "cancelled_at"
+	| "canceled_at"
 	| "dispatched_at"
 	| "lease_expires_at"
 	| "created_by_user_id"
@@ -51,7 +51,7 @@ type JobScheduleRunProp = Pick<
 	| "started_at"
 	| "completed_at"
 	| "failed_at"
-	| "cancelled_at"
+	| "canceled_at"
 	| "error_message"
 >;
 
@@ -86,7 +86,7 @@ const formatSingle = (props: { job: JobPropT }): Job => {
 		startedAt: formatter.formatDate(props.job.started_at),
 		completedAt: formatter.formatDate(props.job.completed_at),
 		failedAt: formatter.formatDate(props.job.failed_at),
-		cancelledAt: formatter.formatDate(props.job.cancelled_at),
+		canceledAt: formatter.formatDate(props.job.canceled_at),
 		dispatchedAt: formatter.formatDate(props.job.dispatched_at),
 		leaseExpiresAt: formatter.formatDate(props.job.lease_expires_at),
 		createdByUserId: props.job.created_by_user_id,
@@ -113,7 +113,7 @@ const formatSchedule = (props: {
 	const endedAt = formatter.formatDate(
 		props.lastRun?.completed_at ??
 			props.lastRun?.failed_at ??
-			props.lastRun?.cancelled_at,
+			props.lastRun?.canceled_at,
 	);
 
 	return {

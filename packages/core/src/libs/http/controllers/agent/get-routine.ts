@@ -7,21 +7,21 @@ import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getRoutineController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns a single agent routine.",
 		tags: ["agent"],
 		summary: "Get Agent Routine",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getRoutine.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getRoutine.params,
 		}),
 	})),
@@ -47,7 +47,7 @@ const getRoutineController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: routine.data }));
+		return c.json(formatApiResponse(c, { data: routine.data }));
 	},
 );
 

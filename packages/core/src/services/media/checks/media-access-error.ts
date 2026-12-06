@@ -19,6 +19,7 @@ const mediaAccessError = (props: {
 	if (!canAccessMedia({ ...props, action: "read" })) {
 		return {
 			type: "basic",
+			code: "media_not_found",
 			message: copy("server:core.media.not.found.message"),
 			status: 404,
 		};

@@ -7,7 +7,7 @@ const getAll: ServiceFn<[], Locale[]> = async (context) => {
 	const Locales = new LocalesRepository(context.db);
 
 	const localesRes = await Locales.selectMultiple({
-		select: ["code", "created_at", "updated_at", "is_deleted", "is_deleted_at"],
+		select: ["code", "created_at", "updated_at", "is_deleted", "deleted_at"],
 		where: [
 			{
 				key: "is_deleted",

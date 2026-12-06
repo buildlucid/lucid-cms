@@ -57,8 +57,8 @@ const handler: ServiceFn<
 			output: { subagentId: subagent.data.id, delivery },
 			summary: copy(
 				delivery === "steer"
-					? "admin:core.tools.lucid_subagent_message.summary.steer"
-					: "admin:core.tools.lucid_subagent_message.summary",
+					? "admin:core.tools.lucid_subagents_message.summary.steer"
+					: "admin:core.tools.lucid_subagents_message.summary",
 				{ data: { title: subagent.data.title } },
 			),
 		},

@@ -10,7 +10,7 @@ import { mediaEntrySchema, mediaSelectionSchema } from "./schema.js";
 /** Exports library media details with their file URLs, and imports them by reusing matching files or uploading new ones. */
 const mediaTransfer = defineTransfer({
 	key: "media",
-	label: {
+	labels: {
 		singular: copy("server:core.transfer.media.singular"),
 		plural: copy("server:core.transfer.media.plural"),
 	},

@@ -4,6 +4,7 @@ import type {
 } from "../../../exports/types.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 
 const executeDeleteHook: ServiceFn<
 	[
@@ -12,7 +13,7 @@ const executeDeleteHook: ServiceFn<
 			collection: CollectionDefinition;
 			collectionKey: string;
 			tableNames: CollectionTableNames;
-			userId: number | null;
+			actor: Actor;
 			ids: number[];
 			hardDelete: boolean;
 		},
@@ -31,7 +32,7 @@ const executeDeleteHook: ServiceFn<
 			meta: {
 				collection: data.collection,
 				collectionKey: data.collectionKey,
-				userId: data.userId,
+				actor: data.actor,
 				collectionTableNames: data.tableNames,
 				hardDelete: data.hardDelete,
 			},

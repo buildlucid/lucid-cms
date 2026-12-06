@@ -1,5 +1,6 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	RequestDocumentsRepository,
 	RequestEventsRepository,
@@ -137,7 +138,9 @@ const removeDocument: ServiceFn<
 			config: context.config,
 		},
 		{
-			meta: { userId: data.user.id },
+			meta: {
+				actor: getActor({ userId: data.user.id, agentRunId: data.agentRunId }),
+			},
 			data: {
 				request: getHookRequest({
 					id: request.id,

@@ -8,6 +8,7 @@ import type z from "zod";
 import type { LiteralCopy, ServerCopyDescriptor } from "../libs/i18n/types.js";
 
 export type {
+	ErrorCode,
 	FieldErrorMeta,
 	PublicErrorData,
 	RichTextFieldErrorReference,
@@ -56,6 +57,14 @@ export interface LucidErrorData extends Omit<
 	PublicErrorData,
 	"name" | "message" | "errors"
 > {
+	/** Fills in the status, name, message and code an error doesn't give. Never sent in a response. */
+	type?:
+		| "validation"
+		| "basic"
+		| "forbidden"
+		| "authorization"
+		| "plugin"
+		| "rate_limit";
 	name?: ErrorCopy;
 	message?: ErrorCopy;
 	errors?: ErrorResult;

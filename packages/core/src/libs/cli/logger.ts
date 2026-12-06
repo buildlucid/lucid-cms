@@ -244,6 +244,6 @@ const logger = {
 	errorInstance,
 };
 
-export type CLILogger = typeof logger;
+export type CliLogger = typeof logger;
 
 export default logger;

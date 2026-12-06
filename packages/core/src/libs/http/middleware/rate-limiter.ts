@@ -4,7 +4,7 @@ import type { LucidHonoContext } from "../../../exports/types.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import { copy } from "../../i18n/index.js";
 import cacheKeys from "../../kv/cache-keys.js";
-import { supportsKVIncrement } from "../../kv/utils.js";
+import { supportsKvIncrement } from "../../kv/utils.js";
 import createServiceContext from "../utils/create-service-context.js";
 import getClientAddress from "../utils/get-client-address.js";
 
@@ -68,8 +68,8 @@ const rateLimiter = (options: RateLimitOptions) =>
 					const auth = c.get("auth");
 					if (!auth) {
 						throw new LucidError({
-							type: "authorisation",
-							code: "authorisation",
+							type: "authorization",
+							code: "authorization",
 							message: copy("server:core.rate.limit.authentication.required"),
 							status: 401,
 						});
@@ -81,7 +81,8 @@ const rateLimiter = (options: RateLimitOptions) =>
 					const externalAuth = c.get("externalAuth");
 					if (!externalAuth) {
 						throw new LucidError({
-							type: "authorisation",
+							type: "authorization",
+							code: "authorization",
 							message: copy("server:core.rate.limit.authentication.required"),
 							status: 401,
 						});
@@ -97,8 +98,10 @@ const rateLimiter = (options: RateLimitOptions) =>
 				default: {
 					const address = getClientAddress(c);
 					if (!address) {
+						//* without an address the request can't be counted, so the limiter refuses it
 						throw new LucidError({
-							type: "authorisation",
+							type: "authorization",
+							code: "rate_limit",
 							message: copy("server:core.rate.limit.ip.address.required"),
 							status: 401,
 						});
@@ -113,7 +116,7 @@ const rateLimiter = (options: RateLimitOptions) =>
 		let count: number;
 		let resetSeconds: number;
 
-		if (supportsKVIncrement(kv)) {
+		if (supportsKvIncrement(kv)) {
 			const ttl = Math.max(1, Math.ceil(options.windowMs / 1000));
 			const result = await kv.increment(context, {
 				key: `${key}:counter`,

@@ -36,7 +36,7 @@ const clearToken = async (
 			revoked_at: now,
 			revoke_reason:
 				options?.revokeReason ?? constants.refreshTokenRevokeReasons.logout,
-			expiry_date: now,
+			expires_at: now,
 			...(options?.consume ? { consumed_at: now } : {}),
 		},
 		where: [

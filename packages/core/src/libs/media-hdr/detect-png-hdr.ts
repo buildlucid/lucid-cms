@@ -21,7 +21,7 @@ const detectPngHdr = async (read: ReadBytes): Promise<MediaHdr | null> => {
 
 	let offset = SIGNATURE.length;
 	for (let index = 0; index < MAX_CHUNKS; index++) {
-		//* length and type, then for cICP its colour primaries and transfer characteristic
+		//* length and type, then for cICP its color primaries and transfer characteristic
 		const chunk = await readAt(offset, 10);
 		if (chunk.length < 8) return null;
 

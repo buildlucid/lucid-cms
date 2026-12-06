@@ -35,7 +35,7 @@ export const getCapabilityProviders = (props: {
 		provides: (capabilities: AgentToolCapabilities) => boolean | undefined,
 	) =>
 		props.tools.flatMap((tool) =>
-			tool.capabilities && provides(tool.capabilities) ? [tool.name] : [],
+			tool.capabilities && provides(tool.capabilities) ? [tool.key] : [],
 		);
 	const withMimeTypes = (
 		provides: (
@@ -45,7 +45,7 @@ export const getCapabilityProviders = (props: {
 		props.tools.flatMap((tool) => {
 			const capability = tool.capabilities && provides(tool.capabilities);
 			return capability
-				? [{ tool: tool.name, mimeTypes: capability.mimeTypes }]
+				? [{ tool: tool.key, mimeTypes: capability.mimeTypes }]
 				: [];
 		});
 
@@ -77,7 +77,7 @@ const mimeTypes = (
 		: null;
 
 /** What the agent can do, as the API reports it. */
-export const summariseCapabilities = (
+export const summarizeCapabilities = (
 	providers: ReturnType<typeof getCapabilityProviders>,
 ): AgentCapabilities => ({
 	media: {

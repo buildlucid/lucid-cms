@@ -68,7 +68,7 @@ export const controllerSchemas = {
 			resources: z.array(
 				z.object({
 					key: z.string(),
-					label: z.object({ singular: z.string(), plural: z.string() }),
+					labels: z.object({ singular: z.string(), plural: z.string() }),
 					reuse: z.boolean(),
 				}),
 			),

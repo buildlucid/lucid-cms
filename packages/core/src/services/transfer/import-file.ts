@@ -1,5 +1,5 @@
 import type { TransferImportMode, TransferItemResult } from "@lucidcms/types";
-import type { ToolkitActor } from "../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import type { TransferFileReader } from "../../libs/transfer/types.js";
 import isPlainObject from "../../utils/helpers/is-plain-object.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -14,7 +14,7 @@ import importEntry from "./import-entry.js";
 const importFile: ServiceFn<
 	[
 		{
-			actor: ToolkitActor;
+			actor: Actor;
 			file: unknown;
 			mode: TransferImportMode;
 			/** Reads bundled files by their path in the export, eg. from a seed's folder. */

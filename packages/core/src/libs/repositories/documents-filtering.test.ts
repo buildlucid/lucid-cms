@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import type {
 	DocumentEnvironmentStatusFilter,
@@ -8,7 +8,7 @@ import createLucidDatabase from "../db/create-lucid-database.js";
 import DocumentsRepository from "./documents.js";
 
 describe("related document repository filters", async () => {
-	const db = new SQLiteAdapter({ database: ":memory:" });
+	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
 	const database = createLucidDatabase({
 		client: connection.client,
@@ -257,7 +257,7 @@ describe("related document repository filters", async () => {
 });
 
 describe("document environment status filters", async () => {
-	const db = new SQLiteAdapter({ database: ":memory:" });
+	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
 	const database = createLucidDatabase({
 		client: connection.client,
@@ -364,7 +364,7 @@ describe("document environment status filters", async () => {
 });
 
 describe("document environment status counts", async () => {
-	const db = new SQLiteAdapter({ database: ":memory:" });
+	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
 	const database = createLucidDatabase({
 		client: connection.client,

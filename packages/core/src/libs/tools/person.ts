@@ -17,7 +17,7 @@ export const formatPerson = (
 		[user.firstName, user.lastName].filter(Boolean).join(" ") || user.username,
 });
 
-/** A user in tool output, eg. from users_find or a document's refs. */
+/** A user in tool output, eg. from lucid_users_find or a document's refs. */
 export const userSchema = personSchema.extend({
 	username: z.string(),
 	profilePicture: z

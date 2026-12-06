@@ -5,6 +5,7 @@ import type { RequestType } from "../../../libs/db/tables/requests.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
 import { copy } from "../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../libs/permission/collection-permissions.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import hasAccess from "../../../libs/permission/has-access.js";
 import {
 	DocumentVersionsRepository,
@@ -241,9 +242,9 @@ const captureDocument: ServiceFn<
 		},
 		{
 			meta: {
+				actor: getActor({ userId: data.user.id, agentRunId: data.agentRunId }),
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
-				userId: data.user.id,
 				collectionTableNames: tablesRes.data,
 				request: getHookRequest({
 					id: data.request.id,

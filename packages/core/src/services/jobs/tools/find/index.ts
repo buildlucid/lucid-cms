@@ -1,16 +1,16 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import findJobs from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const findJobsAgentTool = () =>
-	defineTool({
-		name: "jobs_find",
-		title: copy("admin:core.tools.jobs_find.title"),
+	defineCoreTool({
+		key: "lucid_jobs_find",
+		label: copy("admin:core.tools.lucid_jobs_find.label"),
 		description:
-			"Find background jobs, eg. to check whether a request completed, an email sent or a schedule ran, or to list failures. Returns each job's status, attempts and error message. Read one with jobs_get for its stack trace.",
+			"Find background jobs, eg. to check whether a request completed, an email sent or a schedule ran, or to list failures. Returns each job's status, attempts and error message. Read one with lucid_jobs_get for its stack trace.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -27,8 +27,8 @@ export const findJobsAgentTool = () =>
 				output: result.data.output,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.jobs_find.summary.one"
-						: "admin:core.tools.jobs_find.summary",
+						? "admin:core.tools.lucid_jobs_find.summary.one"
+						: "admin:core.tools.lucid_jobs_find.summary",
 					{ data: { count } },
 				),
 			};

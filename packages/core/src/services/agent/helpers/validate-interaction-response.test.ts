@@ -19,7 +19,7 @@ test("only the person a run acts for can answer it", async () => {
 	const config = await testConfig.getConfig();
 	const agent = defineAgent({
 		key: "review",
-		name: "Review",
+		label: "Review",
 		description: "Review content",
 		tools: [],
 	});
@@ -61,7 +61,7 @@ test("only the person a run acts for can answer it", async () => {
 		key: constants.agent.widgets.confirmation,
 		title: { type: "lucid.literal", value: "Confirm write" },
 		data: {},
-		confirmation: { toolName: "write", input: {} },
+		confirmation: { toolKey: "write", input: {} },
 	});
 	const checkpoint: Checkpoint = {
 		version: 1,

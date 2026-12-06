@@ -14,9 +14,9 @@ import checkFeatureEnabled from "../checks/check-feature-enabled.js";
 import getMediaModelCatalog from "../helpers/get-media-model-catalog.js";
 
 /**
- * Filters the catalogue and resolves its default. Retired IDs match their replacements.
- * @remarks Uses the full catalogue if no configured model matches. Tries the configured default,
- * configured available models, Lucid's default, then the first offered model.
+ * Filters the catalog using configured IDs and their replacements. Falls back to the full catalog
+ * if none match. Tries the configured default, configured available models, Lucid's default, then
+ * the first offered model.
  */
 const getMediaModelOptions = async <Type extends MediaGenerationType>(
 	context: ServiceContext,

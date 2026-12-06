@@ -27,7 +27,11 @@ const refreshProcessing: JobService = async ({ context }) => {
 	for (const media of processingRes.data) {
 		const refreshed = await serviceWrapper(refreshFile, { transaction: true })(
 			context,
-			{ adapterKey: media.storage_adapter_key, key: media.key },
+			{
+				adapterKey: media.storage_adapter_key,
+				key: media.key,
+				actor: { type: "system" },
+			},
 		);
 		//* recorded whatever the answer, so a file that keeps erroring doesn't hold up the rest
 		const checked = await Media.updateSingle({

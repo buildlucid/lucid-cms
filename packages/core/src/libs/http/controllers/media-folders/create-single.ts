@@ -7,27 +7,27 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Creates a single media folder.",
 		tags: ["media-folders"],
 		summary: "Create Media Folder",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createSingle.body),
+		requestBody: openApi.requestBody(controllerSchemas.createSingle.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.MediaCreate]),
 	validate("json", controllerSchemas.createSingle.body),

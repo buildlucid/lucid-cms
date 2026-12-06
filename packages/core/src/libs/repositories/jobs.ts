@@ -117,7 +117,7 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 				"job.started_at",
 				"job.completed_at",
 				"job.failed_at",
-				"job.cancelled_at",
+				"job.canceled_at",
 				"job.error_message",
 			]);
 
@@ -331,8 +331,8 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		const query = this.db
 			.updateTable("lucid_jobs")
 			.set({
-				status: "cancelled",
-				cancelled_at: props.now,
+				status: "canceled",
+				canceled_at: props.now,
 				lease_token: null,
 				lease_expires_at: null,
 				heartbeat_at: null,
@@ -349,7 +349,7 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		});
 		return exec.response;
 	}
-	/** Extends a lease while the job remains owned and uncancelled. */
+	/** Extends a lease while the job remains owned and uncanceled. */
 	async renewLease(props: {
 		jobId: string;
 		leaseExpiresAt: string;
@@ -470,13 +470,13 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		});
 		return exec.response;
 	}
-	/** Marks a queued job as cancelled. */
+	/** Marks a queued job as canceled. */
 	async cancelQueued(props: { jobId: string; now: string }) {
 		const query = this.db
 			.updateTable("lucid_jobs")
 			.set({
-				status: "cancelled",
-				cancelled_at: props.now,
+				status: "canceled",
+				canceled_at: props.now,
 				updated_at: props.now,
 			})
 			.where("job_id", "=", props.jobId)
@@ -583,8 +583,8 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		const query = this.db
 			.updateTable("lucid_jobs")
 			.set({
-				status: "cancelled",
-				cancelled_at: now,
+				status: "canceled",
+				canceled_at: now,
 				lease_token: null,
 				lease_expires_at: null,
 				heartbeat_at: null,
@@ -669,13 +669,13 @@ export default class JobsRepository extends StaticRepository<"lucid_jobs"> {
 		});
 		return exec.response;
 	}
-	/** Deletes failed and cancelled jobs older than the configured retention date. */
+	/** Deletes failed and canceled jobs older than the configured retention date. */
 	async deleteFailedBefore(date: string) {
 		const query = this.db
 			.deleteFrom("lucid_jobs")
-			.where("status", "in", ["failed", "cancelled"])
+			.where("status", "in", ["failed", "canceled"])
 			.where((eb) =>
-				eb.or([eb("failed_at", "<", date), eb("cancelled_at", "<", date)]),
+				eb.or([eb("failed_at", "<", date), eb("canceled_at", "<", date)]),
 			);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {

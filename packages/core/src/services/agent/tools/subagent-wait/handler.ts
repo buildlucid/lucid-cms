@@ -35,7 +35,7 @@ const collect: ServiceFn<
 			error: undefined,
 			data: {
 				interaction: {
-					title: copy("admin:core.tools.lucid_subagent_wait.waiting", {
+					title: copy("admin:core.tools.lucid_subagents_wait.waiting", {
 						data: { count: wait.subagentIds.length },
 					}),
 					placement: "composer",
@@ -62,8 +62,8 @@ const collect: ServiceFn<
 			output: { results: results.data },
 			summary: copy(
 				finished.length === 1
-					? "admin:core.tools.lucid_subagent_wait.summary.one"
-					: "admin:core.tools.lucid_subagent_wait.summary",
+					? "admin:core.tools.lucid_subagents_wait.summary.one"
+					: "admin:core.tools.lucid_subagents_wait.summary",
 				{ data: { count: finished.length } },
 			),
 		},

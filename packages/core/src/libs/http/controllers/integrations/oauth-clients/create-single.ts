@@ -7,32 +7,32 @@ import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
 import permissions from "../../../middleware/permissions.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Creates a pre-registered OAuth client.",
 		tags: ["integrations"],
 		summary: "Create OAuth Client",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthClientSchemas.createSingle.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(oauthClientSchemas.createSingle.body),
+		requestBody: openApi.requestBody(oauthClientSchemas.createSingle.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.IntegrationCreate]),
+	permissions([Permissions.IntegrationsCreate]),
 	validate("json", oauthClientSchemas.createSingle.body),
 	async (c) => {
 		const body = c.req.valid("json");
@@ -52,7 +52,7 @@ const createSingleController = factory.createHandlers(
 		if (createRes.error) throw new LucidError(createRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: createRes.data }));
+		return c.json(formatApiResponse(c, { data: createRes.data }));
 	},
 );
 

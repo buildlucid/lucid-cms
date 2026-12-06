@@ -48,7 +48,7 @@ export interface Settings {
 	mcp?: {
 		enabled: boolean;
 		tools: {
-			name: string;
+			key: string;
 			description: string;
 		}[];
 	};
@@ -57,16 +57,16 @@ export interface Settings {
 		enabled: boolean;
 		agents: {
 			key: string;
-			name: string;
+			label: string;
 			description: string;
 			sidebar: boolean;
 			tools: {
-				name: string;
-				title: string;
+				key: string;
+				label: string;
 			}[];
 			routines: {
 				key: string;
-				name: string;
+				label: string;
 			}[];
 		}[];
 	};
@@ -107,11 +107,11 @@ export interface ConnectionStatus {
 		clientName: string;
 		clientOrigin: string | null;
 	} | null;
-	organisation: {
+	organization: {
 		id: string;
 		name: string;
 	} | null;
-	/** The AI features the organisation allows this CMS to use. */
+	/** The AI features the organization allows this CMS to use. */
 	ai: {
 		features: AiAccessFeature[];
 	} | null;

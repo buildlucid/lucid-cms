@@ -19,8 +19,8 @@ export const recoverExpiredJobs: ServiceFn<
 	);
 	const Jobs = new JobsRepository(context.db);
 
-	const cancelled = await Jobs.cancelExpiredLeases(now);
-	if (cancelled.error) return cancelled;
+	const canceled = await Jobs.cancelExpiredLeases(now);
+	if (canceled.error) return canceled;
 
 	const exhausted = await Jobs.failExhaustedLeases({
 		message: finalLeaseError,

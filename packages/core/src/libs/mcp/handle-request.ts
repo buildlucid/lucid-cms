@@ -3,7 +3,9 @@ import {
 	readRequestBody,
 } from "@modelcontextprotocol/server";
 import z from "zod";
+import { LucidError } from "../../utils/errors/index.js";
 import type { ServiceContext } from "../../utils/services/types.js";
+import { copy } from "../i18n/index.js";
 import {
 	type ExternalScope,
 	ExternalScopes,
@@ -37,7 +39,10 @@ export const handleMcpRequest = async (args: {
 			DEFAULT_MAX_REQUEST_BODY_SIZE,
 		);
 		if (body.tooLarge) {
-			return new Response("Request body too large", { status: 413 });
+			throw new LucidError({
+				status: 413,
+				message: copy("server:core.mcp.request.too.large"),
+			});
 		}
 
 		try {

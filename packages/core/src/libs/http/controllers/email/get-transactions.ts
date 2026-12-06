@@ -8,29 +8,29 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getTransactionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns the delivery transactions recorded for one email.",
 		tags: ["emails"],
 		summary: "Get Email Transactions",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getTransactions.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getTransactions.query.string,
 			params: controllerSchemas.getTransactions.params,
 		}),
 	})),
 	authenticate(),
-	permissions([Permissions.EmailRead]),
+	permissions([Permissions.EmailsRead]),
 	validate("query", controllerSchemas.getTransactions.query.string),
 	validate("param", controllerSchemas.getTransactions.params),
 	async (c) => {
@@ -58,7 +58,7 @@ const getTransactionsController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: transactions.data.data,
 				pagination: {
 					count: transactions.data.count,

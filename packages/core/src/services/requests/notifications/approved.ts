@@ -7,7 +7,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const approvedNotification = defineNotification({
 	key: "requests:approved",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.approved.name", {
+	label: copy("admin:core.notifications.requests.approved.label", {
 		defaultMessage: "Approval given",
 	}),
 	description: copy("admin:core.notifications.requests.approved.description", {

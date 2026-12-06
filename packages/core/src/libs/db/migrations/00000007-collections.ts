@@ -19,7 +19,7 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("is_deleted_at", adapter.getDataType("timestamp"))
+				.addColumn("deleted_at", adapter.getDataType("timestamp"))
 				.addColumn("created_at", adapter.getDataType("timestamp"), (col) =>
 					col.defaultTo(
 						adapter.formatDefaultValue(
@@ -122,7 +122,7 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_document_references_owner")
+				.createIndex("uniq_lucid_document_references_owner")
 				.on("lucid_document_references")
 				.columns([
 					"collection_key",
@@ -525,14 +525,14 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_document_workflows_version")
+				.createIndex("uniq_lucid_document_workflows_version")
 				.on("lucid_document_workflows")
 				.columns(["collection_key", "version_id"])
 				.unique()
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_document_workflows_latest")
+				.createIndex("uniq_lucid_document_workflows_latest")
 				.on("lucid_document_workflows")
 				.columns(["collection_key", "document_id"])
 				.unique()
@@ -601,7 +601,7 @@ const Migration00000007: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_document_holds_target")
+				.createIndex("uniq_lucid_document_holds_target")
 				.on("lucid_document_holds")
 				.columns(["collection_key", "document_id", "target"])
 				.unique()

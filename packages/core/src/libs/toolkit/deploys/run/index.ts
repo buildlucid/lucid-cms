@@ -46,7 +46,7 @@ const run = (
 						) {
 							return {
 								error: {
-									type: "authorisation",
+									type: "authorization",
 									status: 403,
 									message: copy("server:core.deploys.run.forbidden"),
 								},
@@ -59,6 +59,7 @@ const run = (
 						key,
 						source: "toolkit",
 						userId: actor.type === "user" ? actor.userId : null,
+						agentRunId: actor.agentRunId,
 					});
 				},
 				{ transaction: true },

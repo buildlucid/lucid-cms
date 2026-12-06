@@ -7,7 +7,7 @@ import type {
 	RequestRecord,
 } from "../types.js";
 import getAllowedTargets from "./get-allowed-targets.js";
-import getTargetAcknowledgement from "./get-target-acknowledgement.js";
+import getTargetAcknowledgment from "./get-target-acknowledgment.js";
 
 const getDocumentBlockers = (
 	context: ServiceContext,
@@ -51,7 +51,7 @@ const getDocumentBlockers = (
 		}
 
 		const currentVersionId = state.versions.get(target.target)?.id ?? null;
-		const acknowledgement = getTargetAcknowledgement({
+		const acknowledgment = getTargetAcknowledgment({
 			target,
 			requestDocumentId: document.id,
 			events: request.events,
@@ -61,8 +61,8 @@ const getDocumentBlockers = (
 			blockers.push({ code: "target_changed", target: target.target });
 		} else if (
 			!approved &&
-			acknowledgement.changedSinceCreation &&
-			!acknowledgement.acknowledged
+			acknowledgment.changedSinceCreation &&
+			!acknowledgment.acknowledged
 		) {
 			blockers.push({ code: "acknowledge_required", target: target.target });
 		}

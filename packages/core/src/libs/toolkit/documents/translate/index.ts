@@ -27,6 +27,7 @@ const translate = (
 		input,
 		handler: async ({
 			actor,
+			ids,
 			locales,
 			direct,
 			...data
@@ -42,6 +43,7 @@ const translate = (
 
 			const input = {
 				...data,
+				documentIds: ids,
 				targetLocales: locales,
 				user: userRes.data,
 				agentRunId: actor.agentRunId,

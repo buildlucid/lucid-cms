@@ -59,7 +59,7 @@ const executeToolStep: ServiceFn<
 			linked,
 			outcome: toolResult({
 				output: { finished: true },
-				summary: copy("admin:core.tools.lucid_finish_run.summary"),
+				summary: copy("admin:core.tools.lucid_run_finish.summary"),
 			}),
 		});
 	}

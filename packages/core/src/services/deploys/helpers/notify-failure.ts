@@ -45,7 +45,7 @@ const notifyFailure = async (
 				key: deployNotificationKeys.failed(props.deploy.key),
 				data: {
 					deployKey: props.deploy.key,
-					name: context.translate(props.deploy.name),
+					label: context.translate(props.deploy.label),
 					status: props.status,
 					message: props.message,
 					detail: detail.data,

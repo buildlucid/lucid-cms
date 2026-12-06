@@ -32,7 +32,7 @@ const authenticateClient: ServiceFn<
 
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_client",
 				status: 401,
 			},
@@ -43,7 +43,7 @@ const authenticateClient: ServiceFn<
 	if (!formatter.formatBoolean(clientRes.data.enabled)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_client",
 				status: 401,
 			},
@@ -55,7 +55,7 @@ const authenticateClient: ServiceFn<
 		if (input.clientSecret !== undefined) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_client",
 					status: 401,
 				},
@@ -82,7 +82,7 @@ const authenticateClient: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_client",
 				status: 401,
 			},

@@ -6,6 +6,7 @@ import type { DocumentVersionType } from "../../libs/db/tables/index.js";
 import { documentsFormatter } from "../../libs/formatters/index.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import type { GetSingleQueryParams } from "../../schemas/documents.js";
 import type { LucidUser } from "../../types/hono.js";
@@ -159,7 +160,7 @@ const getSingle: ServiceFn<
 			host: getBaseUrl(context),
 			mediaOptions: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},
@@ -177,7 +178,7 @@ const getSingle: ServiceFn<
 			host: getBaseUrl(context),
 			mediaOptions: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},
@@ -200,6 +201,7 @@ const getSingle: ServiceFn<
 		},
 		{
 			meta: {
+				actor: getActor({ userId: data.authUser?.id ?? null }),
 				collection: collectionRes.data,
 				collectionKey: documentRes.data.collection_key,
 				collectionTableNames: tableNamesRes.data,

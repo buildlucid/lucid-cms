@@ -212,9 +212,8 @@ const assessTable = (
 };
 
 /**
- * Classifies collection migration operations by their highest potential impact.
- * Safe plans can run automatically, warnings require approval, and destructive
- * plans require explicit acknowledgement that stored data may be lost.
+ * Classifies migrations by impact. Safe plans run automatically, warnings require approval, and
+ * destructive plans require acknowledgment of data loss.
  */
 const assessMigrationPlans = (plans: MigrationPlan[]): MigrationAssessment => {
 	const reasons = plans.flatMap((plan) =>

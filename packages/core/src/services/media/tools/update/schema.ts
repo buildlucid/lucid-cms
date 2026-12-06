@@ -18,7 +18,7 @@ const clearableKeys = [
 export const inputSchema = z
 	.object({
 		mediaId: z.number().int().positive().meta({
-			description: "Media ID, eg. from media_find or media_get.",
+			description: "Media ID, eg. from lucid_media_find or lucid_media_get.",
 		}),
 		contentLocale: z.string().trim().min(1).optional().meta({
 			description:

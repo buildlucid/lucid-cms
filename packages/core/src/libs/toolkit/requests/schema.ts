@@ -1,21 +1,21 @@
-import { parseSourceHTML } from "@lucidcms/richtext/server";
+import { parseSourceHtml } from "@lucidcms/richtext/server";
 import z from "zod";
 import {
 	controllerSchemas,
 	requestDocumentInputSchema,
 } from "../../../schemas/requests.js";
-import { richTextJSONSchema } from "../../../schemas/shared/rich-text.js";
-import { toolkitActorSchema } from "../../permission/toolkit-actor.js";
+import { richTextJsonSchema } from "../../../schemas/shared/rich-text.js";
+import { actorSchema } from "../../permission/actor.js";
 
 export const requestReadSchema = z.strictObject({
 	/** Reads as this user, with their live permissions. Defaults to a trusted system read. */
-	actor: toolkitActorSchema.default({ type: "system" }),
+	actor: actorSchema.default({ type: "system" }),
 });
 
 export const requestWriteSchema = z.strictObject({
 	id: z.number().int().positive(),
 	/** Use a system actor for scripts, or a user actor to check that user's current permissions. */
-	actor: toolkitActorSchema,
+	actor: actorSchema,
 });
 
 export const requestDocumentSchema = requestWriteSchema.extend({
@@ -24,7 +24,7 @@ export const requestDocumentSchema = requestWriteSchema.extend({
 });
 
 export const requestCommentSchema = requestWriteSchema.extend({
-	/** ID of the comment, as returned by `comments.create` or listed in `getSingle` events. */
+	/** ID of the comment, as returned by `comments.createSingle` or listed in `getSingle` events. */
 	commentId: z.number().int().positive(),
 });
 
@@ -34,8 +34,8 @@ export const requestBodySchema = z.union([
 		.string()
 		.trim()
 		.min(1)
-		.transform((html) => parseSourceHTML(html)),
-	richTextJSONSchema,
+		.transform((html) => parseSourceHtml(html)),
+	richTextJsonSchema,
 ]);
 
 const { body: createBody } = controllerSchemas.createSingle;

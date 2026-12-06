@@ -6,23 +6,23 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Get multiple media folders.",
 		tags: ["media-folders"],
 		summary: "Get Multiple Media Folders",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getMultiple.query.string,
 		}),
 	})),
@@ -52,7 +52,7 @@ const getMultipleController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: folders.data.data,
 				pagination: {
 					count: folders.data.count,

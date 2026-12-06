@@ -34,7 +34,7 @@ const insertUser = async (binnedAt: Date | null) => {
 			username: name,
 			secret: "test",
 			is_deleted: binnedAt !== null,
-			is_deleted_at: binnedAt?.toISOString() ?? null,
+			deleted_at: binnedAt?.toISOString() ?? null,
 		})
 		.returning("id")
 		.executeTakeFirstOrThrow();
@@ -52,9 +52,10 @@ test("deletes only users still in the bin past their retention when the job runs
 
 	//* the inline queue runs each job before enqueueing returns
 	for (const id of [expired, restored, binnedAgain, alreadyDeleted]) {
-		const enqueued = await createToolkit(context).jobs.enqueueJob({
+		const enqueued = await createToolkit(context).jobs.enqueueSingle({
 			job: deleteUserJob,
 			payload: { id },
+			actor: { type: "system" },
 		});
 		assert(enqueued.data, JSON.stringify(enqueued.error));
 	}

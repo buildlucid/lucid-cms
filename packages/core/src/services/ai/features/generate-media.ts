@@ -58,7 +58,7 @@ const generateMedia: ServiceFn<
 						type: "audio";
 						script: string;
 						/** Delivery instructions, for models that take them. */
-						instruction?: string;
+						instructions?: string;
 						voice?: string;
 				  };
 			media: {

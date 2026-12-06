@@ -3,18 +3,18 @@ import {
 	type CollectionToolOptions,
 	getPermittedCollectionKeys,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import scheduleRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const name = "requests_schedule";
+const key = "lucid_requests_schedule";
 
 export const scheduleRequestAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.requests_schedule.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_requests_schedule.label"),
 		description:
 			"Schedule when a request completes once it is approved, or pass at as null to remove the schedule. Changes go live at that time, so only schedule requests the person asked you to.",
 		input: inputSchema,
@@ -36,7 +36,7 @@ export const scheduleRequestAgentTool = (options: CollectionToolOptions = {}) =>
 					options.collections,
 				),
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 			});
 			if (result.error) throw new LucidError(result.error);
 
@@ -45,8 +45,8 @@ export const scheduleRequestAgentTool = (options: CollectionToolOptions = {}) =>
 				changes: [{ type: "request", requestId: input.requestId }],
 				summary: copy(
 					input.at === null
-						? "admin:core.tools.requests_schedule.summary.removed"
-						: "admin:core.tools.requests_schedule.summary",
+						? "admin:core.tools.lucid_requests_schedule.summary.removed"
+						: "admin:core.tools.lucid_requests_schedule.summary",
 					{ data: { id: input.requestId } },
 				),
 			};

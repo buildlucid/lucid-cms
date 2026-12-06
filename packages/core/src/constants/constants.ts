@@ -1,5 +1,5 @@
-import type { AgentCoreWidgetKey, AgentLucidToolName } from "@lucidcms/types";
-import type { PublicErrorData } from "../types/errors.js";
+import type { AgentCoreWidgetKey, AgentLucidToolKey } from "@lucidcms/types";
+import type { ErrorCode } from "../types/errors.js";
 import type { AiUsageFeatureKey, MediaType } from "../types/response.js";
 import emailConstants from "./emails.js";
 
@@ -14,6 +14,35 @@ export default Object.freeze({
 		/** Client build files, under `builtAssets.directory`. */
 		assets: "/_assets",
 	},
+	/**
+	 * Reserved key prefixes for project and plugin permissions, scopes, jobs and notification
+	 * types.
+	 */
+	reservedKeyAreas: [
+		"users",
+		"roles",
+		"media",
+		"emails",
+		"jobs",
+		"requests",
+		"ai",
+		"integrations",
+		"settings",
+		"connection",
+		"cache",
+		"documents",
+		"agents",
+		"deploys",
+		"account",
+		"locales",
+		"redirects",
+		"mcp",
+		"workflows",
+		"notifications",
+		"core",
+		"system",
+		"lucid",
+	] as const,
 	/** Client build files, which Vite names by content hash, so browsers may keep them for good. */
 	builtAssets: {
 		directory: "_assets",
@@ -25,16 +54,19 @@ export default Object.freeze({
 	},
 	/** What responses that don't say how they're cached send, so no CDN or proxy shares them. */
 	defaultCacheControl: "private, no-store",
-	openAPIDocsRoute: "/api/documentation",
+	openApiDocsRoute: "/api/documentation",
 	urls: {
 		localhost: "http://localhost:6543",
 	},
+	/** HTTP headers Lucid reads or sends. Lucid's own use the `Lucid-` prefix. */
 	headers: {
-		csrf: "X-CSRF-Token",
+		csrf: "Lucid-CSRF-Token",
 		captcha: "Lucid-Captcha-Token",
-		idempotencyKey: "idempotency-key",
+		idempotencyKey: "Idempotency-Key",
 		interfaceLocale: "Lucid-Locale",
 		requestId: "X-Request-Id",
+		/** Sent on agent run streams, so the admin knows the run before its first event. */
+		agentRunId: "Lucid-Agent-Run-Id",
 	},
 	cookies: {
 		csrf: "_csrf",
@@ -67,7 +99,25 @@ export default Object.freeze({
 		 */
 		concurrency: 2,
 	},
-	fieldBuiler: {
+	/** Key and code formats with their validation hints. */
+	formats: {
+		/** Collection, brick, environment, group, access group, workflow stage, preview breakpoint, agent, routine, deploy, skill and adapter keys. */
+		key: {
+			pattern: /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/,
+			hint: 'Use lowercase letters, numbers and single hyphens, starting with a letter, eg. "product-categories".',
+		},
+		/** Field keys, which name their database columns. */
+		fieldKey: {
+			pattern: /^[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)*$/,
+			hint: 'Use letters, numbers and single underscores, starting with a letter, eg. "heroImage" or "hero_image".',
+		},
+		/** Locale codes, which are language tags. */
+		locale: {
+			pattern: /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/,
+			hint: 'Use a language tag, eg. "en", "en-GB" or "pt-BR".',
+		},
+	},
+	fieldBuilder: {
 		maxRepeaterDepth: 3,
 	},
 	collectionBuilder: {
@@ -88,14 +138,14 @@ export default Object.freeze({
 			proposalVersionType: "proposal" as const,
 			workflow: {
 				stageColors: [
-					"grey",
+					"gray",
 					"red",
 					"yellow",
 					"green",
 					"blue",
 					"purple",
 				] as const,
-				color: "grey" as const,
+				color: "gray" as const,
 			},
 		},
 	},
@@ -168,7 +218,7 @@ export default Object.freeze({
 		name: "Error",
 		message: "An error occurred",
 		status: 500,
-		code: undefined,
+		code: "server_error" as const satisfies ErrorCode,
 		errors: undefined,
 	},
 	rateLimit: {
@@ -221,19 +271,25 @@ export default Object.freeze({
 		prefix: "lucid_" as const,
 		nameSeparator: "__" as const,
 		generatedColumnPrefix: "_" as const,
-		generatedIndexPrefix: "lucid_idx__" as const,
+		//* generated collection index names are "idx_" + their table name + columns, so they all start
+		//* with this. Collection migrations only remove indexes with it, leaving manual ones alone
+		generatedIndexPrefix: "idx_lucid_document__" as const,
 		customFieldTablePrefix: "cf_" as const,
+		migrationTable: "lucid_migrations" as const,
+		migrationLockTable: "lucid_migrations_lock" as const,
 		//* postgres max table name length is 63 bytes
 		minTableNameByteLimit: 63,
-		//* max length for collection, brick keys. With the above and database adapter max table name length, we can ensure the table name is not too long
-		//* This is the max size given table structure "lucid_document__{collection-key:16}__${brick-key:16}__{rep/usr/doc/med}_hash"
-		maxBuilderKeyLength: 16,
+		//* max length for collection and brick keys. Document, version and field table names always fit,
+		//* "lucid_document__{collection-key:32}__ver" is 53 bytes, and toSafeTableName shortens longer
+		//* brick, custom field and index names with a hash
+		maxBuilderKeyLength: 32,
 		//* core migrations use a zero-padded numeric prefix which always sorts before a
 		//* 13 digit timestamp, so external migrations can never clash and always run after core
-		externalMigrationNameRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
+		externalMigrationKeyRegex: /^\d{13}-[a-z0-9][a-z0-9_-]*$/,
 	},
 	seeds: {
-		nameRegex: /^[a-z0-9][a-z0-9_-]*(?::[a-z0-9][a-z0-9_-]*)*$/,
+		/** Kebab-case segments, joined by colons when a plugin namespaces its seeds, eg. "pages:example". */
+		keyRegex: /^[a-z0-9]+(-[a-z0-9]+)*(:[a-z0-9]+(-[a-z0-9]+)*)*$/,
 	},
 	transfer: {
 		/** Export file format version. */
@@ -358,7 +414,7 @@ export default Object.freeze({
 		sharedCachePurgeLimit: 20,
 		/** Maximum character count for audio transcripts and agent speech scripts. */
 		transcriptMaxLength: 20_000,
-		/** How long Lucid's media generation model catalogues are cached. */
+		/** How long Lucid's media generation model catalogs are cached. */
 		modelCatalogTtlSeconds: 300,
 	},
 	/** Toolkit AI limits, aligned with the Lucid API. */
@@ -369,7 +425,7 @@ export default Object.freeze({
 		maxSchemaLength: 50_000,
 		minOutputTokens: 256,
 		maxOutputTokens: 32_000,
-		/** Text model catalogue cache lifetime. */
+		/** Text model catalog cache lifetime. */
 		modelCatalogTtlSeconds: 300,
 	},
 	/** Bug reports sent to Lucid through the connection. Matches what the Lucid API accepts. */
@@ -390,11 +446,11 @@ export default Object.freeze({
 		scope: "cms" as const,
 		pendingExpirationSeconds: 300,
 		accessTokenCacheThresholdSeconds: 60,
-		/** Recheck interval in seconds for stored connection status and organisation AI access. */
+		/** Recheck interval in seconds for stored connection status and organization AI access. */
 		statusRecheckIntervalSeconds: 300,
 		/** Status check claim lifetime. Covers both remote requests. */
 		checkClaimSeconds: 30,
-		/** Cooldown in seconds for forced organisation AI access refreshes. */
+		/** Cooldown in seconds for forced organization AI access refreshes. */
 		aiAccessRefreshCooldownSeconds: 60,
 		remoteRequestTimeoutMs: 10_000,
 	},
@@ -404,7 +460,7 @@ export default Object.freeze({
 		/** The most media one preview gallery shows. */
 		previewMediaLimit: 8,
 		previewMediaTypes: ["image", "video", "audio"] satisfies MediaType[],
-		/** The most media a person can pick for one media_select call. */
+		/** The most media a person can pick for one lucid_media_select call. */
 		selectMediaLimit: 10,
 		memory: {
 			/** Maximum memory length in characters; longer guidance belongs in site context or a skill. */
@@ -436,30 +492,36 @@ export default Object.freeze({
 			/** Pauses a run until its sub-agents finish, answered by the runner rather than a person. */
 			subagentWait: "lucid-subagent-wait" satisfies AgentCoreWidgetKey,
 			reservedPrefix: "lucid-",
-			/** Reserved interaction and result widget keys allowed for each core tool. */
+			/** Reserved interaction and result widget keys allowed for each core tool, by key. Only tools core defines qualify. */
 			tools: {
-				media_select: ["lucid-media-select"],
-				media_generate_image: ["lucid-image-settings", "lucid-media-preview"],
-				media_edit_image: ["lucid-image-settings", "lucid-media-preview"],
-				media_generate_audio: ["lucid-audio-settings", "lucid-media-preview"],
+				lucid_media_select: ["lucid-media-select"],
+				lucid_media_generate_image: [
+					"lucid-image-settings",
+					"lucid-media-preview",
+				],
+				lucid_media_edit_image: ["lucid-image-settings", "lucid-media-preview"],
+				lucid_media_generate_audio: [
+					"lucid-audio-settings",
+					"lucid-media-preview",
+				],
 				lucid_builder_read: ["lucid-screen"],
 				lucid_builder_update: ["lucid-screen", "lucid-builder-changes"],
 				lucid_builder_focus: ["lucid-screen"],
-				lucid_memory_save: ["lucid-memory-review"],
-				lucid_memory_delete: ["lucid-memory-review"],
-				lucid_subagent_start: ["lucid-subagent"],
-				lucid_subagent_wait: ["lucid-subagent-wait"],
+				lucid_memories_save: ["lucid-memory-review"],
+				lucid_memories_delete: ["lucid-memory-review"],
+				lucid_subagents_start: ["lucid-subagent"],
+				lucid_subagents_wait: ["lucid-subagent-wait"],
 			} satisfies Partial<
-				Record<AgentLucidToolName | "media_select", AgentCoreWidgetKey[]>
+				Record<AgentLucidToolKey | "lucid_media_select", AgentCoreWidgetKey[]>
 			>,
 		},
-		/** Agent tool names starting with this are reserved for Lucid's own tools. */
+		/** Agent and MCP tool keys starting with this are reserved for Lucid's own tools. */
 		reservedToolPrefix: "lucid_",
 		runStatuses: {
 			active: ["queued", "running", "waiting", "interrupted"],
 			/** Active runs that are not waiting on a person. */
 			working: ["queued", "running", "interrupted"],
-			terminal: ["completed", "failed", "cancelled"],
+			terminal: ["completed", "failed", "canceled"],
 		},
 		/** Input statuses still to be delivered to a run. */
 		deliverableInputStatuses: ["pending", "claimed"],
@@ -477,11 +539,11 @@ export default Object.freeze({
 		limits: {
 			routineNudges: 2,
 			recoveries: 3,
-			/** Serialised size of the model's output in one turn. */
+			/** Serialized size of the model's output in one turn. */
 			partsChars: 262_144,
-			/** Serialised size of the data a tool saves for its interaction widget. */
+			/** Serialized size of the data a tool saves for its interaction widget. */
 			interactionDataChars: 100_000,
-			/** Maximum serialised interaction response size, allowing builder reads to return unsaved document content. */
+			/** Maximum serialized interaction response size, allowing builder reads to return unsaved document content. */
 			responseChars: 2_000_000,
 		},
 		/** A slice is one uninterrupted stretch of execution before it hands off to the queue. */
@@ -510,7 +572,7 @@ export default Object.freeze({
 		subagents: {
 			/** The most sub-agents one chat can have working at once. */
 			activeLimit: 4,
-			/** The longest sub-agent reply passed back to its parent, in characters. Longer replies are read with lucid_subagent_read. */
+			/** The longest sub-agent reply passed back to its parent, in characters. Longer replies are read with lucid_subagents_read. */
 			replyChars: 8_000,
 		},
 		batchSize: 50,
@@ -542,7 +604,7 @@ export default Object.freeze({
 		/** Heartbeat expiry, allowing 30-second admin heartbeats to slow to a minute in hidden tabs. */
 		ttlMs: 90_000,
 		/** The error code of a save refused because another tab took over the document. */
-		heldCode: "document_held" satisfies PublicErrorData["code"],
+		heldCode: "document_held" satisfies ErrorCode,
 	} as const,
 	oauth: {
 		accessTokenExpirationSeconds: 300,
@@ -595,7 +657,7 @@ export default Object.freeze({
 		invitationAccepted: "invitation_accepted",
 		invitationResent: "invitation_resent",
 		emailChangeConfirmed: "email_change_confirmed",
-		emailChangeCancelled: "email_change_cancelled",
+		emailChangeCanceled: "email_change_canceled",
 		emailChangeReverted: "email_change_reverted",
 		emailChangeSuperseded: "email_change_superseded",
 		magicLinkUsed: "magic_link_used",
@@ -607,7 +669,7 @@ export default Object.freeze({
 	emailChangeRequestStatuses: {
 		pending: "pending",
 		confirmed: "confirmed",
-		cancelled: "cancelled",
+		canceled: "canceled",
 		reverted: "reverted",
 		superseded: "superseded",
 	} as const,

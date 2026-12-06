@@ -1,4 +1,5 @@
 import type { ServiceFn } from "../../exports/types.js";
+import getActor from "../../libs/permission/get-actor.js";
 import type { DocumentEditToken } from "../../libs/toolkit/documents/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import removeTarget from "../document-references/remove-target.js";
@@ -17,6 +18,8 @@ const deleteSinglePermanently: ServiceFn<
 			id: number;
 			collectionKey: string;
 			userId: number | null;
+			/** The agent run doing it, for `userId` or the system. */
+			agentRunId?: string;
 			ifUnchanged?: DocumentEditToken;
 			/**
 			 * Deletes nothing unless the document is still in the bin and was binned before this time,
@@ -56,10 +59,11 @@ const deleteSinglePermanently: ServiceFn<
 				if (!binned.data) return { error: undefined, data: undefined };
 			}
 
+			const actor = getActor(data);
 			const beginRes = await beginSingleDeletion(context, {
 				id: data.id,
 				collectionKey: data.collectionKey,
-				userId: data.userId,
+				actor,
 				hardDelete: true,
 				rejectLocked: true,
 			});
@@ -71,6 +75,7 @@ const deleteSinglePermanently: ServiceFn<
 				collectionKey: data.collectionKey,
 				documentIds: [data.id],
 				tableName: tableNames.document,
+				actor,
 			});
 			if (deleted.error) return deleted;
 
@@ -79,7 +84,7 @@ const deleteSinglePermanently: ServiceFn<
 				collection,
 				collectionKey: data.collectionKey,
 				tableNames,
-				userId: data.userId,
+				actor,
 				ids: [data.id],
 				hardDelete: true,
 			});
@@ -91,6 +96,7 @@ const deleteSinglePermanently: ServiceFn<
 				change: { type: "deleted", permanent: true },
 				collectionKey: data.collectionKey,
 				ids: [data.id],
+				actor,
 			});
 			if (changed.error) return changed;
 
@@ -99,6 +105,7 @@ const deleteSinglePermanently: ServiceFn<
 				table: tableNames.document,
 				collectionKey: data.collectionKey,
 				ids: [data.id],
+				actor,
 			});
 			if (removedReferences.error) return removedReferences;
 

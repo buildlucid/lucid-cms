@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import {
 	afterAll,
 	afterEach,
@@ -80,7 +80,11 @@ const remoteConnection: RemoteConnectionData = {
 	resource,
 };
 
-const adapter = new SQLiteAdapter({ database: ":memory:" });
+/** The display the CMS stores for `remoteConnection`. */
+const { organisation, ...remoteDisplay } = remoteConnection;
+const storedDisplay = { ...remoteDisplay, organization: organisation };
+
+const adapter = new SqliteAdapter({ database: ":memory:" });
 const database = await adapter.connect();
 await adapter.migrateCoreToLatest(database);
 const lucidDatabase = createLucidDatabase({
@@ -96,7 +100,7 @@ const makeConfig = (): ResolvedLucidConfig =>
 		url: "https://cms.example.test",
 		secrets: {
 			encryption: testingConstants.key,
-			cookie: testingConstants.key,
+			signing: testingConstants.key,
 			accessToken: testingConstants.key,
 			refreshToken: testingConstants.key,
 		},
@@ -319,7 +323,7 @@ describe("Lucid remote connection", () => {
 		);
 	});
 
-	test("refreshes stale organisation access, forcing refreshes at most once per cooldown", async () => {
+	test("refreshes stale organization access, forcing refreshes at most once per cooldown", async () => {
 		const fetchMock = installOAuthFetch();
 		const context = makeContext();
 		const row = await resolveWritableConnection(context);
@@ -328,7 +332,7 @@ describe("Lucid remote connection", () => {
 		await replaceConnectionRegistration(context, row.data.id, registration);
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
-			display: { ...remoteConnection, ai: { features: [] } },
+			display: { ...storedDisplay, ai: { features: [] } },
 			lastAttempt: checkedAt,
 			lastVerified: checkedAt,
 		});
@@ -354,7 +358,7 @@ describe("Lucid remote connection", () => {
 		await replaceConnectionRegistration(context, row.data.id, registration);
 		await persistConnectionGrantState(context, row.data.id, grant(), {
 			status: "connected",
-			display: remoteConnection,
+			display: storedDisplay,
 			lastAttempt: checkedAt,
 			lastVerified: checkedAt,
 		});
@@ -451,7 +455,7 @@ describe("Lucid remote connection", () => {
 				context,
 				row.data.id,
 				grant({ accessTokenExpiresAt: now() }),
-				{ status: "connected", display: remoteConnection },
+				{ status: "connected", display: storedDisplay },
 			);
 
 			//* Lucid answers only once Reset has run

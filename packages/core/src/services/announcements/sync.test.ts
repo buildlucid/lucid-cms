@@ -81,13 +81,13 @@ test("mirrors announcements for this version and resolves ones that end", async 
 		announcement({ publicId: "older", lucidVersions: "<0.0.1" }),
 		announcement({ publicId: "news", url: "https://example.com/phish" }),
 		announcement({
-			publicId: "normalised",
+			publicId: "normalized",
 			url: "HTTPS://lucidjs.build/blog",
 		}),
 	]);
 	await sync();
 
-	expect((await notification("normalised"))?.href).toBe(
+	expect((await notification("normalized"))?.href).toBe(
 		"https://lucidjs.build/blog",
 	);
 	expect(await notification("security")).toMatchObject({

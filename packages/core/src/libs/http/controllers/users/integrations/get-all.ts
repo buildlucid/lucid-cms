@@ -11,23 +11,23 @@ import { Permissions } from "../../../../permission/definitions.js";
 import hasAccess from "../../../../permission/has-access.js";
 import authenticate from "../../../middleware/authenticate.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import buildFormattedQuery from "../../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAllController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns API key integrations owned by the selected user.",
 		tags: ["integrations"],
 		summary: "Get User Integrations",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getAll.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: userIntegrationParamsSchema,
 			query: controllerSchemas.getAll.query.string,
 		}),
@@ -45,7 +45,7 @@ const getAllController = factory.createHandlers(
 				optionalPermissions: [Permissions.UsersRead, Permissions.UsersUpdate],
 			})
 		) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		const formattedQuery = await buildFormattedQuery(
 			c,
@@ -67,7 +67,7 @@ const getAllController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: getAllRes.data.data,
 				pagination: {
 					count: getAllRes.data.count,

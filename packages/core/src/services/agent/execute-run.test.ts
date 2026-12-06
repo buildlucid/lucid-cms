@@ -80,7 +80,7 @@ import streamModelTurn from "./helpers/stream-model-turn.js";
 import { executeAgentRunJob } from "./jobs/execute-run.js";
 import { inputNeededNotification } from "./notifications/input-needed.js";
 import { agentNotificationKeys } from "./notifications/keys.js";
-import { routineNeedsReviewNotification } from "./notifications/routine-needs-review.js";
+import { routineReviewNeededNotification } from "./notifications/routine-review-needed.js";
 import notifyWaitingRuns from "./notify-waiting-runs.js";
 import recoverRuns from "./recover-runs.js";
 import retryConversation from "./retry-conversation.js";
@@ -133,7 +133,7 @@ const writeHandler = vi.fn(async () => ({
 	data: { output: { done: true }, summary: "Completed the document action." },
 }));
 const writeTool = defineAgentTool({
-	name: "test_write",
+	key: "test_write",
 	description: "Test write",
 	input: z.object({ content: z.string().optional() }),
 	output: z.object({ done: z.boolean() }),
@@ -145,7 +145,7 @@ const writeTool = defineAgentTool({
 	},
 });
 const restrictedWriteTool = defineAgentTool({
-	name: "test_restricted_write",
+	key: "test_restricted_write",
 	description: "Requires permission even without confirmation",
 	input: z.object({}),
 	output: z.object({ done: z.boolean() }),
@@ -162,7 +162,7 @@ const readHandler = vi.fn(async () => ({
 	data: { output: { done: true }, summary: "Completed the document action." },
 }));
 const readTool = defineAgentTool({
-	name: "test_read",
+	key: "test_read",
 	description: ({ mode }) => `Read in ${mode} mode`,
 	input: z.object({}),
 	output: z.object({ done: z.boolean() }),
@@ -184,8 +184,8 @@ const parallelHandler = vi.fn<
 	data: { output: input, summary: `Read result ${input.id}.` },
 }));
 const parallelTool = defineAgentTool({
-	name: "test_parallel_read",
-	title: copy("admin:test.parallel_read.title", {
+	key: "test_parallel_read",
+	label: copy("admin:test.parallel_read.label", {
 		data: { source: "document" },
 		defaultMessage: "Read {{source}}",
 	}),
@@ -242,12 +242,12 @@ const selectionOptions = {
 };
 const selectionTool = defineAgentTool({
 	...selectionOptions,
-	name: "test_select",
+	key: "test_select",
 	readOnly: true,
 });
 const selectionWriteTool = defineAgentTool({
 	...selectionOptions,
-	name: "test_select_write",
+	key: "test_select_write",
 });
 /** Returns a second interaction before completing. */
 const stepHandler = vi.fn(
@@ -303,13 +303,13 @@ const stepOptions = {
 };
 const stepTool = defineAgentTool({
 	...stepOptions,
-	name: "test_steps",
+	key: "test_steps",
 	readOnly: true,
 });
 /** Requires both responses before writing. */
 const stepWriteTool = defineAgentTool({
 	...stepOptions,
-	name: "test_step_write",
+	key: "test_step_write",
 });
 const skippableHandler = vi.fn(
 	async ({ response }: { response: { value: string } | undefined }) => ({
@@ -321,7 +321,7 @@ const skippableHandler = vi.fn(
 	}),
 );
 const skippableTool = defineAgentTool({
-	name: "test_skippable",
+	key: "test_skippable",
 	description: "Asks only when told to",
 	input: z.object({ ask: z.boolean() }),
 	output: z.object({ value: z.string() }),
@@ -354,7 +354,7 @@ const screenHandler = vi.fn(async () => ({
 	data: { output: { done: true }, summary: "Changed the open document." },
 }));
 const screenTool = defineAgentTool({
-	name: "test_screen",
+	key: "test_screen",
 	description: "Changes the open screen",
 	input: z.object({}),
 	output: z.object({ done: z.boolean() }),
@@ -379,8 +379,8 @@ const screenTool = defineAgentTool({
 	},
 });
 const confirmationTool = defineAgentTool({
-	name: "test_confirmation",
-	title: "save API note",
+	key: "test_confirmation",
+	label: "save API note",
 	description: "A tool that opts in to confirmation",
 	permissions: [],
 	requiresConfirmation: true,
@@ -394,7 +394,7 @@ const confirmationTool = defineAgentTool({
 });
 const testAgent = defineAgent({
 	key: "test",
-	name: "Test Agent",
+	label: "Test Agent",
 	description: "Runs tests.",
 	features: {
 		media: { analyze: false, readFile: false },
@@ -420,7 +420,7 @@ const testAgent = defineAgent({
 //* Keep optional tool descriptions out of compaction test token budgets.
 const webAgent = defineAgent({
 	key: "test-web",
-	name: "Web Agent",
+	label: "Web Agent",
 	description: "Researches the web in tests.",
 });
 const usage: ModelUsage = {
@@ -600,7 +600,7 @@ const prepareRoutine = async () => {
 	const routine = await createRoutine(context, {
 		agentKey: testAgent.key,
 		userId,
-		name: "Check",
+		label: "Check",
 		instructions: "Check things.",
 		schedule: { cron: "0 9 * * 1", timezone: "UTC" },
 		events: [],
@@ -668,14 +668,14 @@ const finishRun = (
 		await modelInput.emit({
 			type: "tool-call",
 			id,
-			name: "lucid_finish_run",
+			name: "lucid_run_finish",
 			input,
 		});
 		return { error: undefined, data: { usage, connectionId } };
 	});
 const parallelCall = (id: string, payload?: string) => ({
 	id,
-	name: parallelTool.name,
+	name: parallelTool.key,
 	input: { id, ...(payload ? { payload } : {}) },
 });
 
@@ -724,14 +724,14 @@ describe("independent read batches", () => {
 				type: "tool",
 				id: "2",
 				status: "running",
-				summary: parallelTool.title,
+				summary: parallelTool.label,
 			}),
 		);
 		expect((await selectRun(prepared.runId))?.checkpoint?.parts).toContainEqual(
 			expect.objectContaining({
 				id: "2",
 				status: "pending",
-				summary: parallelTool.title,
+				summary: parallelTool.label,
 			}),
 		);
 		gates[2]?.resolve();
@@ -778,7 +778,7 @@ describe("independent read batches", () => {
 		expect(results?.[0]).toEqual({
 			role: "tool",
 			toolCallId: "0",
-			name: parallelTool.name,
+			name: parallelTool.key,
 			output: { id: "0" },
 		});
 		const savedCalls = (await partsOf(prepared.conversationId))?.filter(
@@ -852,9 +852,9 @@ describe("independent read batches", () => {
 		callTools([
 			parallelCall("a"),
 			parallelCall("b"),
-			{ id: "write", name: writeTool.name, input: {} },
+			{ id: "write", name: writeTool.key, input: {} },
 			parallelCall("c"),
-			{ id: "dependent", name: readTool.name, input: {} },
+			{ id: "dependent", name: readTool.key, input: {} },
 			parallelCall("d"),
 		]);
 		reply("Done");
@@ -944,7 +944,7 @@ describe("independent read batches", () => {
 	test("preflight rejects invalid input and input-dependent permissions before asking", async () => {
 		const prepared = await prepare({ confirmationMode: "confirm-all" });
 		callTools([
-			{ id: "invalid", name: parallelTool.name, input: { id: 123 } },
+			{ id: "invalid", name: parallelTool.key, input: { id: 123 } },
 			parallelCall("restricted"),
 			parallelCall("valid"),
 		]);
@@ -1083,7 +1083,7 @@ describe("independent read batches", () => {
 		callTools([
 			parallelCall("slow"),
 			parallelCall("fast"),
-			{ id: "write", name: writeTool.name, input: {} },
+			{ id: "write", name: writeTool.key, input: {} },
 		]);
 		const running = await executeRun(context, {
 			runId: prepared.runId,
@@ -1189,7 +1189,7 @@ describe("independent read batches", () => {
 			parallelCall("b"),
 			parallelCall("c"),
 			parallelCall("unstarted"),
-			{ id: "write", name: writeTool.name, input: {} },
+			{ id: "write", name: writeTool.key, input: {} },
 		]);
 		reply("Changed direction");
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -1225,11 +1225,11 @@ describe("agent runner", () => {
 				hasHistory: false,
 			});
 			expect(
-				setup.definitions.find((tool) => tool.name === readTool.name)
+				setup.definitions.find((tool) => tool.name === readTool.key)
 					?.description,
 			).toBe(`Read in ${mode} mode`);
 			expect(
-				setup.definitions.some((tool) => tool.name === "lucid_share_progress"),
+				setup.definitions.some((tool) => tool.name === "lucid_progress_share"),
 			).toBe(true);
 		},
 	);
@@ -1240,12 +1240,12 @@ describe("agent runner", () => {
 		{ tool: writeTool, override: true, waits: true },
 		{ tool: writeTool, override: undefined, waits: false },
 	])(
-		"routine confirmation for $tool.name with override $override",
+		"routine confirmation for $tool.key with override $override",
 		async ({ tool, override, waits }) => {
 			const routine = await createRoutine(context, {
 				agentKey: testAgent.key,
 				userId,
-				name: "Confirmation policy",
+				label: "Confirmation policy",
 				instructions: "Write a note",
 				schedule: { cron: "0 9 * * 1", timezone: "UTC" },
 				events: [],
@@ -1253,7 +1253,7 @@ describe("agent runner", () => {
 				toolSettings:
 					override === undefined
 						? {}
-						: { [tool.name]: { requiresConfirmation: override } },
+						: { [tool.key]: { requiresConfirmation: override } },
 			});
 			if (routine.error) throw routine.error;
 			expect(
@@ -1262,13 +1262,13 @@ describe("agent runner", () => {
 			).toEqual(
 				override === undefined
 					? {}
-					: { [tool.name]: { requiresConfirmation: override } },
+					: { [tool.key]: { requiresConfirmation: override } },
 			);
 			const prepared = await prepare({
 				routineId: routine.data.id,
 				confirmationMode: "automatic",
 			});
-			callTool({ id: "routine-policy", name: tool.name, input: {} });
+			callTool({ id: "routine-policy", name: tool.key, input: {} });
 			finishRun({ outcome: "done", summary: "Written" });
 			expect(
 				await executeRun(context, { runId: prepared.runId }),
@@ -1297,16 +1297,16 @@ describe("agent runner", () => {
 		const routine = await createRoutine(context, {
 			agentKey: testAgent.key,
 			userId,
-			name: "Snapshot policy",
+			label: "Snapshot policy",
 			instructions: "Write",
 			schedule: { cron: "0 9 * * 1", timezone: "UTC" },
 			events: [],
 			enabled: false,
-			toolSettings: { [writeTool.name]: { requiresConfirmation: true } },
+			toolSettings: { [writeTool.key]: { requiresConfirmation: true } },
 		});
 		if (routine.error) throw routine.error;
 		const prepared = await prepare({ routineId: routine.data.id });
-		callTool({ id: "snapshot", name: writeTool.name, input: {} });
+		callTool({ id: "snapshot", name: writeTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
@@ -1320,7 +1320,7 @@ describe("agent runner", () => {
 			).error,
 		).toBeUndefined();
 		expect((await selectRun(prepared.runId))?.checkpoint?.routineTools).toEqual(
-			{ [writeTool.name]: { requiresConfirmation: true } },
+			{ [writeTool.key]: { requiresConfirmation: true } },
 		);
 		expect(
 			(
@@ -1353,7 +1353,7 @@ describe("agent runner", () => {
 			confirmationMode: "tool-defaults",
 			routineTools: {},
 		});
-		callTool({ id: "followup", name: writeTool.name, input: {} });
+		callTool({ id: "followup", name: writeTool.key, input: {} });
 		reply("Done");
 		expect(
 			await executeRun(context, { runId: followup.data.runId }),
@@ -1365,16 +1365,16 @@ describe("agent runner", () => {
 		const routine = await createRoutine(context, {
 			agentKey: testAgent.key,
 			userId,
-			name: "Interactive policy",
+			label: "Interactive policy",
 			instructions: "Select",
 			schedule: { cron: "0 9 * * 1", timezone: "UTC" },
 			events: [],
 			enabled: false,
-			toolSettings: { [selectionTool.name]: { requiresConfirmation: false } },
+			toolSettings: { [selectionTool.key]: { requiresConfirmation: false } },
 		});
 		if (routine.error) throw routine.error;
 		const prepared = await prepare({ routineId: routine.data.id });
-		callTool({ id: "interactive-policy", name: selectionTool.name, input: {} });
+		callTool({ id: "interactive-policy", name: selectionTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
@@ -1389,10 +1389,10 @@ describe("agent runner", () => {
 		{ mode: "automatic", tool: confirmationTool, waits: false },
 		{ mode: "confirm-all", tool: writeTool, waits: true },
 		{ mode: "confirm-all", tool: readTool, waits: true },
-	] as const)("$mode applies to $tool.name", async ({ mode, tool, waits }) => {
+	] as const)("$mode applies to $tool.key", async ({ mode, tool, waits }) => {
 		const handler = tool === readTool ? readHandler : writeHandler;
 		const prepared = await prepare({ confirmationMode: mode });
-		callTool({ id: "policy", name: tool.name, input: {} });
+		callTool({ id: "policy", name: tool.key, input: {} });
 		reply("Done");
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: waits ? "waiting" : "completed" },
@@ -1402,7 +1402,7 @@ describe("agent runner", () => {
 		expect(
 			(await selectRun(prepared.runId))?.checkpoint?.pending?.widget.interaction
 				.title,
-		).toEqual(tool.title);
+		).toEqual(tool.label);
 		const id = await interactionId(prepared.conversationId);
 		expect(
 			await executeRun(context, {
@@ -1420,11 +1420,11 @@ describe("agent runner", () => {
 			where: [{ key: "id", operator: "=", value: prepared.conversationId }],
 			data: { confirmation_mode: "automatic" },
 		});
-		callTool({ id: "denied", name: writeTool.name, input: {} });
+		callTool({ id: "denied", name: writeTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
-		reply("Cancelled");
+		reply("Canceled");
 		expect(
 			await executeRun(context, {
 				runId: prepared.runId,
@@ -1458,7 +1458,7 @@ describe("agent runner", () => {
 
 	test("only the person the run acts for can respond", async () => {
 		const prepared = await prepare({ confirmationMode: "tool-defaults" });
-		callTool({ id: "confirmation", name: confirmationTool.name, input: {} });
+		callTool({ id: "confirmation", name: confirmationTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
 		const otherUserId = (
 			await context.db.kysely
@@ -1490,13 +1490,13 @@ describe("agent runner", () => {
 		prepareSelection.mockClear();
 		selectedHandler.mockClear();
 		const prepared = await prepare({ confirmationMode: "confirm-all" });
-		callTool({ id: "combined", name: selectionWriteTool.name, input: {} });
+		callTool({ id: "combined", name: selectionWriteTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
 		const pending = (await selectRun(prepared.runId))?.checkpoint?.pending;
-		expect(pending?.widget.interaction.confirmation?.toolName).toBe(
-			selectionWriteTool.name,
+		expect(pending?.widget.interaction.confirmation?.toolKey).toBe(
+			selectionWriteTool.key,
 		);
 		const id = await interactionId(prepared.conversationId);
 		expect(
@@ -1548,10 +1548,10 @@ describe("agent runner", () => {
 		});
 		expect(model.mock.calls[0]?.[1].tools.map((tool) => tool.name)).toEqual(
 			expect.arrayContaining([
-				"collections_list",
-				"collections_describe",
-				"documents_find",
-				"documents_get",
+				"lucid_collections_list",
+				"lucid_collections_describe",
+				"lucid_documents_find",
+				"lucid_documents_get",
 				"test_read",
 			]),
 		);
@@ -1578,12 +1578,12 @@ describe("agent runner", () => {
 		const prepared = await prepare();
 		callTool({
 			id: "progress-1",
-			name: "lucid_share_progress",
+			name: "lucid_progress_share",
 			input: { message: "I found the relevant pages." },
 		});
 		callTool({
 			id: "progress-2",
-			name: "lucid_share_progress",
+			name: "lucid_progress_share",
 			input: { message: "I checked their current status." },
 		});
 		reply("Here is the result.");
@@ -1605,11 +1605,11 @@ describe("agent runner", () => {
 			),
 		).toMatchObject([
 			{
-				name: "lucid_share_progress",
+				key: "lucid_progress_share",
 				summary: copy.literal("I found the relevant pages."),
 			},
 			{
-				name: "lucid_share_progress",
+				key: "lucid_progress_share",
 				summary: copy.literal("I checked their current status."),
 			},
 		]);
@@ -1651,7 +1651,7 @@ describe("agent runner", () => {
 		const prepared = await prepareRoutine();
 		callTool({
 			id: "progress",
-			name: "lucid_share_progress",
+			name: "lucid_progress_share",
 			input: { message: "I found the relevant pages." },
 		});
 		finishRun({ outcome: "done", summary: "Here is the result." });
@@ -1663,7 +1663,7 @@ describe("agent runner", () => {
 		expect(await partsOf(prepared.conversationId)).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
-					name: "lucid_share_progress",
+					key: "lucid_progress_share",
 					status: "complete",
 					summary: copy.literal("I found the relevant pages."),
 					output: { shared: true },
@@ -1790,14 +1790,14 @@ describe("agent runner", () => {
 	});
 
 	test.each(["test_select", "test_select_write"])(
-		"cancelling %s does not require valid form input or execute its handler",
+		"canceling %s does not require valid form input or execute its handler",
 		async (name) => {
 			selectedHandler.mockClear();
 			const prepared = await prepare();
-			callTool({ id: "cancelled", name, input: {} });
+			callTool({ id: "canceled", name, input: {} });
 			await executeRun(context, { runId: prepared.runId });
 			const id = await interactionId(prepared.conversationId);
-			reply("Cancelled");
+			reply("Canceled");
 			expect(
 				await executeRun(context, {
 					runId: prepared.runId,
@@ -1808,7 +1808,7 @@ describe("agent runner", () => {
 			expect(await partsOf(prepared.conversationId)).toContainEqual(
 				expect.objectContaining({
 					type: "widget",
-					interaction: expect.objectContaining({ id, status: "cancelled" }),
+					interaction: expect.objectContaining({ id, status: "canceled" }),
 				}),
 			);
 		},
@@ -1875,8 +1875,8 @@ describe("agent runner", () => {
 		const prepared = await prepare();
 		callTool({
 			id: "q1",
-			name: "lucid_ask_user",
-			input: { question: "Which colour?", options: ["Blue", "Red"] },
+			name: "lucid_user_ask",
+			input: { question: "Which color?", options: ["Blue", "Red"] },
 		});
 		const events: AgentStreamEvent[] = [];
 		expect(
@@ -1912,7 +1912,7 @@ describe("agent runner", () => {
 		expect(model.mock.calls[1]?.[1].messages).toContainEqual({
 			role: "tool",
 			toolCallId: "q1",
-			name: "lucid_ask_user",
+			name: "lucid_user_ask",
 			output: { answer: "Blue" },
 		});
 	});
@@ -1921,8 +1921,8 @@ describe("agent runner", () => {
 		const prepared = await prepare();
 		callTool({
 			id: "q1",
-			name: "lucid_ask_user",
-			input: { question: "Which colour?", options: ["Blue", "Red"] },
+			name: "lucid_user_ask",
+			input: { question: "Which color?", options: ["Blue", "Red"] },
 		});
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
@@ -1975,9 +1975,9 @@ describe("agent runner", () => {
 				const routine = await createRoutine(context, {
 					agentKey: testAgent.key,
 					userId,
-					name: "Automatic write",
+					label: "Automatic write",
 					toolSettings: {
-						[confirmationTool.name]: { requiresConfirmation: false },
+						[confirmationTool.key]: { requiresConfirmation: false },
 					},
 					instructions: "Write a note.",
 					schedule: { cron: "0 9 * * 1", timezone: "UTC" },
@@ -1993,7 +1993,7 @@ describe("agent runner", () => {
 			});
 			callTool({
 				id: "automatic",
-				name: mode === "routine" ? confirmationTool.name : writeTool.name,
+				name: mode === "routine" ? confirmationTool.key : writeTool.key,
 				input: {},
 			});
 			if (mode === "routine") {
@@ -2030,7 +2030,7 @@ describe("agent runner", () => {
 		const prepared = await prepare();
 		callTool({
 			id: "restricted",
-			name: restrictedWriteTool.name,
+			name: restrictedWriteTool.key,
 			input: {},
 		});
 		reply("Not permitted");
@@ -2056,7 +2056,7 @@ describe("agent runner", () => {
 				}
 				return update.call(this, props);
 			});
-		callTool({ id: "uncertain", name: writeTool.name, input: {} });
+		callTool({ id: "uncertain", name: writeTool.key, input: {} });
 		await expect(
 			executeRun(context, { runId: prepared.runId }),
 		).rejects.toThrow("Lost write outcome");
@@ -2140,7 +2140,7 @@ describe("agent runner", () => {
 		expect(model.mock.calls[1]?.[1].messages).toContainEqual(
 			expect.objectContaining({
 				role: "user",
-				content: expect.stringContaining("lucid_finish_run"),
+				content: expect.stringContaining("lucid_run_finish"),
 			}),
 		);
 		expect(await selectRun(prepared.runId)).toMatchObject({
@@ -2166,7 +2166,7 @@ describe("agent runner", () => {
 		const prepared = await prepareRoutine();
 		callTool({
 			id: "early",
-			name: "lucid_finish_run",
+			name: "lucid_run_finish",
 			input: { outcome: "done", summary: "Checked." },
 		});
 		finishRun({ outcome: "done", summary: "Checked." });
@@ -2185,10 +2185,10 @@ describe("agent runner", () => {
 			[
 				{
 					id: "finish",
-					name: "lucid_finish_run",
+					name: "lucid_run_finish",
 					input: { outcome: "needs_review", summary: "Please check this." },
 				},
-				{ id: "trailing", name: writeTool.name, input: {} },
+				{ id: "trailing", name: writeTool.key, input: {} },
 			],
 			"Please check this.",
 		);
@@ -2273,7 +2273,7 @@ describe("agent runner", () => {
 		const prepared = await prepareRoutine();
 		callTool({
 			id: "invalid",
-			name: "lucid_finish_run",
+			name: "lucid_run_finish",
 			input: { outcome: "done", summary: "   " },
 		});
 		finishRun(
@@ -2318,7 +2318,7 @@ describe("agent runner", () => {
 		});
 		expect(
 			await notificationOf(
-				routineNeedsReviewNotification,
+				routineReviewNeededNotification,
 				agentNotificationKeys.review(prepared.conversationId),
 			),
 		).toBeUndefined();
@@ -2343,7 +2343,7 @@ describe("agent runner", () => {
 		});
 		expect(
 			await notificationOf(
-				routineNeedsReviewNotification,
+				routineReviewNeededNotification,
 				agentNotificationKeys.review(prepared.conversationId),
 			),
 		).toMatchObject({ resolved_at: null, recipients: [userId] });
@@ -2385,7 +2385,7 @@ describe("agent runner", () => {
 		});
 		expect(
 			await notificationOf(
-				routineNeedsReviewNotification,
+				routineReviewNeededNotification,
 				agentNotificationKeys.review(prepared.conversationId),
 			),
 		).toBeUndefined();
@@ -2409,7 +2409,7 @@ describe("agent runner", () => {
 				hooks: [
 					...context.config.hooks,
 					{
-						service: "agent",
+						service: "agents",
 						event: "afterRunFinish",
 						handler: async ({ meta, data }) => {
 							finished.push({ meta, data });
@@ -2425,7 +2425,9 @@ describe("agent runner", () => {
 		});
 		expect(finished).toEqual([
 			{
-				meta: { userId },
+				meta: {
+					actor: { type: "user", userId, agentRunId: prepared.runId },
+				},
 				data: {
 					runId: prepared.runId,
 					conversationId: prepared.conversationId,
@@ -2448,7 +2450,7 @@ describe("agent runner", () => {
 				hooks: [
 					...context.config.hooks,
 					{
-						service: "agent",
+						service: "agents",
 						event: "afterRunFinish",
 						handler: async () => {
 							throw new LucidError({
@@ -2459,7 +2461,7 @@ describe("agent runner", () => {
 						},
 					},
 					{
-						service: "agent",
+						service: "agents",
 						event: "afterRunFinish",
 						handler: async ({ data }) => {
 							ranAfterFailure.push(data.runId);
@@ -2473,7 +2475,7 @@ describe("agent runner", () => {
 		expect(
 			(await cancelRun(failing, { runId: chat.runId, userId })).error,
 		).toBeUndefined();
-		expect(await selectRun(chat.runId)).toMatchObject({ status: "cancelled" });
+		expect(await selectRun(chat.runId)).toMatchObject({ status: "canceled" });
 		//* a hook that fails doesn't stop the ones after it
 		expect(ranAfterFailure).toEqual([chat.runId]);
 		expect(logged).toHaveBeenCalledWith(
@@ -2629,7 +2631,7 @@ describe("agent runner", () => {
 			return streamRun(c, context, { runId: prepared.runId });
 		});
 		const response = await app.request("/run", { method: "POST" });
-		expect(response.headers.get("X-Lucid-Agent-Run-ID")).toBe(prepared.runId);
+		expect(response.headers.get("Lucid-Agent-Run-Id")).toBe(prepared.runId);
 		expect(response.headers.get("Cache-Control")).toBe(
 			"no-cache, no-transform",
 		);
@@ -2700,7 +2702,7 @@ describe("agent runner", () => {
 		});
 
 		const response = await app.request("/run", { method: "POST" });
-		expect(response.headers.get("X-Lucid-Agent-Run-ID")).toBe(prepared.runId);
+		expect(response.headers.get("Lucid-Agent-Run-Id")).toBe(prepared.runId);
 		expect(await response.text()).toContain("id: live:hosted:1");
 		expect(hostStart).toHaveBeenCalledWith(hosted, { runId: prepared.runId });
 		expect(hostWatch).toHaveBeenCalledWith(
@@ -2748,7 +2750,7 @@ describe("agent runner", () => {
 
 	test("recovery returns a run stopped before its question was answered to waiting, so the answer can continue it", async () => {
 		const prepared = await prepare();
-		callTool({ id: "unanswered", name: confirmationTool.name, input: {} });
+		callTool({ id: "unanswered", name: confirmationTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
@@ -2790,7 +2792,7 @@ describe("agent runner", () => {
 		"an agent runner is only handed an answer the run accepts, so a rejected one can't replace another (handed: $handed)",
 		async ({ response, handed }) => {
 			const prepared = await prepare();
-			callTool({ id: "step-write", name: stepWriteTool.name, input: {} });
+			callTool({ id: "step-write", name: stepWriteTool.key, input: {} });
 			await executeRun(context, { runId: prepared.runId });
 			const hostStart = vi.fn<AgentRunnerInstance["start"]>(async () => ({
 				error: undefined,
@@ -2822,7 +2824,7 @@ describe("agent runner", () => {
 	test("the run job hands its run to the agent runner, answering as a submission", async () => {
 		const prepared = await prepare();
 		const runId = prepared.runId;
-		callTool({ id: "step-write", name: stepWriteTool.name, input: {} });
+		callTool({ id: "step-write", name: stepWriteTool.key, input: {} });
 		await executeRun(context, { runId });
 		model.mockClear();
 		const hostStart = vi.fn<AgentRunnerInstance["start"]>(async () => ({
@@ -2919,7 +2921,7 @@ describe("agent runner", () => {
 			stop: "a missing answer",
 			retried: false,
 			arrange: async (runId: string) => {
-				callTool({ id: "unanswered", name: confirmationTool.name, input: {} });
+				callTool({ id: "unanswered", name: confirmationTool.key, input: {} });
 				await executeRun(context, { runId });
 			},
 		},
@@ -3088,7 +3090,7 @@ describe("agent runner", () => {
 		expect(changed).toHaveBeenCalledTimes(1);
 	});
 
-	test("saved user messages register provenance once and retries cannot authorise changed URLs", async () => {
+	test("saved user messages register provenance once and retries cannot authorize changed URLs", async () => {
 		const prepared = await prepare({
 			text: "Read https://example.com/original",
 		});
@@ -3119,7 +3121,7 @@ describe("agent runner", () => {
 });
 
 describe("conversation compaction", () => {
-	//* longer than the tail kept verbatim at this limit, so there is always something to summarise
+	//* longer than the tail kept verbatim at this limit, so there is always something to summarize
 	const longReply = `Draft saved. No publishing was requested. ${"Detail. ".repeat(300)}`;
 	const summaryOf = (checkpoint?: Checkpoint | null) =>
 		(JSON.stringify(checkpoint?.messages[0]) ?? "").includes(
@@ -3225,11 +3227,11 @@ describe("conversation compaction", () => {
 			role: "user",
 			content: sentAs("Continue in French"),
 		});
-		//* history is only offered once context has been summarised
-		const toolNames = (index: number) =>
+		//* history is only offered once context has been summarized
+		const toolKeys = (index: number) =>
 			model.mock.calls[index]?.[1].tools.map((tool) => tool.name);
-		expect(toolNames(0)).not.toContain("lucid_read_history");
-		expect(toolNames(2)).toContain("lucid_read_history");
+		expect(toolKeys(0)).not.toContain("lucid_history_read");
+		expect(toolKeys(2)).toContain("lucid_history_read");
 		const charged = await context.db.kysely
 			.selectFrom("lucid_ai_generations")
 			.select(["feature_key"])
@@ -3339,13 +3341,13 @@ describe("conversation compaction", () => {
 		});
 		callTool({
 			id: "foreign",
-			name: "lucid_read_history",
+			name: "lucid_history_read",
 			input: { messageId: other.requestId },
 		});
-		callTool({ id: "first", name: "lucid_read_history", input: { messageId } });
+		callTool({ id: "first", name: "lucid_history_read", input: { messageId } });
 		callTool({
 			id: "rest",
-			name: "lucid_read_history",
+			name: "lucid_history_read",
 			input: { messageId, offset: 8000 },
 		});
 		reply("Read the saved details.");
@@ -3473,7 +3475,7 @@ describe("conversation compaction", () => {
 			await input.emit({
 				type: "tool-call",
 				id: "missing",
-				name: "lucid_read_history",
+				name: "lucid_history_read",
 				input: { messageId: randomUUID() },
 			});
 			return {
@@ -3952,7 +3954,7 @@ describe("queued and steering inputs", () => {
 		]);
 	});
 
-	test("cancelling an input removes it without adding it to the transcript", async () => {
+	test("canceling an input removes it without adding it to the transcript", async () => {
 		const prepared = await prepare();
 		const id = randomUUID();
 		await submit(prepared.conversationId, "Never send", undefined, id);
@@ -4129,7 +4131,7 @@ test("concurrent idle submissions keep both messages", async () => {
 	expect(ids).toContain(conversation.data?.latestRun?.id);
 });
 
-test("a lost steering acknowledgement does not inject the correction twice", async () => {
+test("a lost steering acknowledgment does not inject the correction twice", async () => {
 	const prepared = await prepare();
 	const id = randomUUID();
 	model.mockImplementationOnce(async (_context, input) => {
@@ -4157,7 +4159,7 @@ test("a lost steering acknowledgement does not inject the correction twice", asy
 			error: {
 				type: "basic",
 				status: 500,
-				message: copy.literal("Lost acknowledgement"),
+				message: copy.literal("Lost acknowledgment"),
 			},
 		});
 	expect(
@@ -4248,7 +4250,7 @@ describe("runs acting as the system", () => {
 		const prepared = await prepareSystem();
 		callTool({
 			id: "system-confirmation",
-			name: confirmationTool.name,
+			name: confirmationTool.key,
 			input: {},
 		});
 		reply("Done");
@@ -4269,7 +4271,7 @@ describe("runs acting as the system", () => {
 
 	test("writes retain the system authority", async () => {
 		const prepared = await prepareSystem();
-		callTool({ id: "system-write", name: writeTool.name, input: {} });
+		callTool({ id: "system-write", name: writeTool.key, input: {} });
 		reply("Written");
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "completed" },
@@ -4290,10 +4292,10 @@ describe("runs acting as the system", () => {
 		const offered = model.mock.calls
 			.at(-1)?.[1]
 			.tools.map((tool: { name: string }) => tool.name);
-		expect(offered).toContain(writeTool.name);
-		expect(offered).toContain(skippableTool.name);
-		expect(offered).not.toContain(selectionTool.name);
-		expect(offered).not.toContain("lucid_ask_user");
+		expect(offered).toContain(writeTool.key);
+		expect(offered).toContain(skippableTool.key);
+		expect(offered).not.toContain(selectionTool.key);
+		expect(offered).not.toContain("lucid_user_ask");
 	});
 
 	test("skippable questions are skipped outside routines too", async () => {
@@ -4301,7 +4303,7 @@ describe("runs acting as the system", () => {
 		const prepared = await prepareSystem();
 		callTool({
 			id: "system-skippable",
-			name: skippableTool.name,
+			name: skippableTool.key,
 			input: { ask: true },
 		});
 		reply("Done");
@@ -4437,7 +4439,7 @@ test("chats follow shared and personal memories, and see changes from the next r
 		await input.emit({
 			type: "tool-call",
 			id: "progress",
-			name: "lucid_share_progress",
+			name: "lucid_progress_share",
 			input: { message: "Working on it." },
 		});
 		await context.db.kysely
@@ -4453,7 +4455,9 @@ test("chats follow shared and personal memories, and see changes from the next r
 	const [first, second] = model.mock.calls.map(([, input]) => input);
 	expect(first?.instructions).toContain("Use British spelling.");
 	expect(first?.instructions).toContain("Reply briefly.");
-	expect(first?.tools.map((tool) => tool.name)).toContain("lucid_memory_save");
+	expect(first?.tools.map((tool) => tool.name)).toContain(
+		"lucid_memories_save",
+	);
 	expect(second?.instructions).toContain("Use British spelling.");
 	expect(second?.instructions).not.toContain("Reply briefly.");
 });
@@ -4496,7 +4500,7 @@ test("web tools use normal transcript rows and persist non-model usage", async (
 	});
 	callTool({
 		id: "search-call",
-		name: "web_search",
+		name: "lucid_web_search",
 		input: { query: "Example docs" },
 	});
 	reply("Found the docs.");
@@ -4523,14 +4527,14 @@ test("web tools use normal transcript rows and persist non-model usage", async (
 	expect(events).toContainEqual(
 		expect.objectContaining({
 			type: "tool",
-			name: "web_search",
+			key: "lucid_web_search",
 			status: "running",
 		}),
 	);
 	expect(await partsOf(prepared.conversationId)).toContainEqual(
 		expect.objectContaining({
 			type: "tool",
-			name: "web_search",
+			key: "lucid_web_search",
 			status: "complete",
 			output,
 		}),
@@ -4571,7 +4575,7 @@ test("every attempt at one web call reuses its key, so a resumed run never pays 
 	for (const callId of ["search", "search", "other"]) await attempt(callId);
 
 	const keys = webCalls().map(
-		([, options]) => options.headers["idempotency-key"],
+		([, options]) => options.headers["Idempotency-Key"],
 	);
 	expect(keys[0]).toBe(keys[1]);
 	expect(keys[2]).not.toBe(keys[0]);
@@ -4621,7 +4625,7 @@ test("confirm actions asks before web research and runs it once confirmed", asyn
 	remoteRequest.mockResolvedValue(webResponse("search", { results: [] }));
 	callTool({
 		id: "confirmed-search",
-		name: "web_search",
+		name: "lucid_web_search",
 		input: { query: "Example docs" },
 	});
 	expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -4647,7 +4651,7 @@ test("reads only pages whose URL already appeared in the chat", async () => {
 	const prepared = await prepare({
 		agentKey: webAgent.key,
 		confirmationMode: "automatic",
-		text: "Summarise example.com/about for me.",
+		text: "Summarize example.com/about for me.",
 	});
 	const page = {
 		url: "https://example.com/docs",
@@ -4666,22 +4670,22 @@ test("reads only pages whose URL already appeared in the chat", async () => {
 	);
 	callTool({
 		id: "search",
-		name: "web_search",
+		name: "lucid_web_search",
 		input: { query: "Example docs" },
 	});
 	callTool({
 		id: "from-message",
-		name: "web_read",
+		name: "lucid_web_read",
 		input: { url: "https://www.example.com/about/" },
 	});
 	callTool({
 		id: "from-result",
-		name: "web_read",
+		name: "lucid_web_read",
 		input: { url: "https://example.com/docs" },
 	});
 	callTool({
 		id: "with-data",
-		name: "web_read",
+		name: "lucid_web_read",
 		input: { url: "https://example.com/about?token=secret" },
 	});
 	reply("Done.");
@@ -4747,10 +4751,10 @@ test("confirm-all asks before media analysis starts", async () => {
 	});
 	callTool({
 		id: "analyze-file",
-		name: "media_analyze",
+		name: "lucid_media_analyze",
 		input: {
 			mediaId: 1,
-			question: "Summarise this file",
+			question: "Summarize this file",
 		},
 	});
 	expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -4766,10 +4770,10 @@ test("confirm-all asks before media analysis starts", async () => {
 			type: "widget",
 			interaction: expect.objectContaining({
 				confirmation: {
-					toolName: "media_analyze",
+					toolKey: "lucid_media_analyze",
 					input: {
 						mediaId: 1,
-						question: "Summarise this file",
+						question: "Summarize this file",
 					},
 				},
 			}),
@@ -4778,7 +4782,7 @@ test("confirm-all asks before media analysis starts", async () => {
 });
 
 test("retrying a failed chat answers again without adding a message", async () => {
-	const prepared = await prepare({ text: "Summarise the homepage" });
+	const prepared = await prepare({ text: "Summarize the homepage" });
 	model.mockImplementationOnce(async () => ({
 		data: undefined,
 		error: {
@@ -4808,7 +4812,7 @@ test("retrying a failed chat answers again without adding a message", async () =
 	).toMatchObject({ data: { status: "completed" } });
 	expect(model.mock.calls.at(-1)?.[1].messages.at(-1)).toEqual({
 		role: "user",
-		content: sentAs("Summarise the homepage"),
+		content: sentAs("Summarize the homepage"),
 	});
 	const after = await Messages.selectLatest({
 		conversationId: prepared.conversationId,
@@ -4832,7 +4836,7 @@ test("retrying a failed chat answers again without adding a message", async () =
 describe("interactive tools", () => {
 	test("a handler can ask again, and each question is saved before the tool finishes", async () => {
 		const prepared = await prepare();
-		callTool({ id: "steps", name: stepTool.name, input: {} });
+		callTool({ id: "steps", name: stepTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
@@ -4897,7 +4901,7 @@ describe("interactive tools", () => {
 
 	test("a screen tool confirms on its own first, and its answered screen calls leave the transcript", async () => {
 		const prepared = await prepare({ confirmationMode: "confirm-all" });
-		callTool({ id: "screen", name: screenTool.name, input: {} });
+		callTool({ id: "screen", name: screenTool.key, input: {} });
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
 			data: { status: "waiting" },
 		});
@@ -4906,7 +4910,7 @@ describe("interactive tools", () => {
 			(await selectRun(prepared.runId))?.checkpoint?.pending?.widget,
 		).toMatchObject({
 			key: constants.agent.widgets.confirmation,
-			interaction: { confirmation: { toolName: screenTool.name } },
+			interaction: { confirmation: { toolKey: screenTool.key } },
 		});
 
 		expect(
@@ -4972,7 +4976,7 @@ describe("interactive tools", () => {
 		"a retry that resubmits a saved answer carries on without answering again, when the slice stopped $stop",
 		async ({ event: stopAt, ran }) => {
 			const prepared = await prepare();
-			callTool({ id: "saved-answer", name: confirmationTool.name, input: {} });
+			callTool({ id: "saved-answer", name: confirmationTool.key, input: {} });
 			expect(
 				await executeRun(context, { runId: prepared.runId }),
 			).toMatchObject({
@@ -5006,7 +5010,7 @@ describe("interactive tools", () => {
 
 	test("a write that asks again isn't treated as interrupted when the person answers", async () => {
 		const prepared = await prepare();
-		callTool({ id: "step-write", name: stepWriteTool.name, input: {} });
+		callTool({ id: "step-write", name: stepWriteTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
 		expect(
 			await executeRun(context, {
@@ -5049,7 +5053,7 @@ describe("interactive tools", () => {
 		const prepared = await prepare({ confirmationMode: "confirm-all" });
 		callTool({
 			id: "skippable",
-			name: skippableTool.name,
+			name: skippableTool.key,
 			input: { ask: false },
 		});
 		expect(await executeRun(context, { runId: prepared.runId })).toMatchObject({
@@ -5080,7 +5084,7 @@ describe("interactive tools", () => {
 		const routine = await createRoutine(context, {
 			agentKey: testAgent.key,
 			userId,
-			name: "Skippable question",
+			label: "Skippable question",
 			instructions: "Pick a value",
 			schedule: { cron: "0 9 * * 1", timezone: "UTC" },
 			events: [],
@@ -5093,7 +5097,7 @@ describe("interactive tools", () => {
 		});
 		callTool({
 			id: "skippable",
-			name: skippableTool.name,
+			name: skippableTool.key,
 			input: { ask: true },
 		});
 		finishRun({ outcome: "done", summary: "Done" });
@@ -5105,7 +5109,7 @@ describe("interactive tools", () => {
 
 	test("a failed run marks its unfinished calls failed instead of leaving them waiting", async () => {
 		const prepared = await prepare();
-		callTool({ id: "step-write", name: stepWriteTool.name, input: {} });
+		callTool({ id: "step-write", name: stepWriteTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
 		//* Simulate the in-flight write left by an interrupted run.
 		const Runs = new AgentRunsRepository(context.db);
@@ -5137,9 +5141,9 @@ describe("interactive tools", () => {
 		);
 	});
 
-	test("a cancelled screen call leaves the reply and tells the model the screen closed", async () => {
+	test("a canceled screen call leaves the reply and tells the model the screen closed", async () => {
 		const prepared = await prepare();
-		callTool({ id: "screen-cancel", name: screenTool.name, input: {} });
+		callTool({ id: "screen-cancel", name: screenTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
 		reply("Done");
 		expect(
@@ -5174,7 +5178,7 @@ describe("interactive tools", () => {
 
 	test("a write waiting on a follow-up question saves as running", async () => {
 		const prepared = await prepare();
-		callTool({ id: "step-running", name: stepWriteTool.name, input: {} });
+		callTool({ id: "step-running", name: stepWriteTool.key, input: {} });
 		await executeRun(context, { runId: prepared.runId });
 		await executeRun(context, {
 			runId: prepared.runId,

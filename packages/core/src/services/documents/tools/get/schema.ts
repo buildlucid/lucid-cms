@@ -49,7 +49,7 @@ export const translationStateSchema = z.enum([
 export const agentInputSchema = inputSchema.extend({
 	version: inputSchema.shape.version.meta({
 		description:
-			"Content version: latest, an environment, request:ID for the document's proposal in that request, eg. request:12 for one opened by documents_create or documents_update, or version:ID for one of the document's versions, eg. the version_id of a document_history screen.",
+			"Content version: latest, an environment, request:ID for the document's proposal in that request, eg. request:12 for one opened by lucid_documents_create or lucid_documents_update, or version:ID for one of the document's versions, eg. the version_id of a document_history screen.",
 	}),
 });
 

@@ -26,7 +26,7 @@ export interface UserPropT {
 	invitation_accepted: BooleanInt;
 	is_locked: BooleanInt;
 	is_deleted: BooleanInt | null;
-	is_deleted_at: Date | string | null;
+	deleted_at: Date | string | null;
 	password?: string | null;
 	two_factor_enabled_at?: Date | string | null;
 	profile_picture?: MediaPosterPropsT[];
@@ -119,7 +119,7 @@ const formatSingle = (props: {
 	};
 
 	if (canViewDetails) {
-		response.deletedAt = formatter.formatDate(props.user.is_deleted_at);
+		response.deletedAt = formatter.formatDate(props.user.deleted_at);
 		response.createdAt = formatter.formatDate(props.user.created_at);
 		response.updatedAt = formatter.formatDate(props.user.updated_at);
 	}

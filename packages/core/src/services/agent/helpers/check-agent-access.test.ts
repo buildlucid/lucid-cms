@@ -15,7 +15,7 @@ test("agent access follows live roles per agent, revocation and account locks", 
 	const config = await testConfig.getConfig();
 	const agent = defineAgent({
 		key: "seo",
-		name: "SEO Agent",
+		label: "SEO Agent",
 		description: "Reviews metadata.",
 		tools: [],
 	});

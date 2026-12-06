@@ -22,7 +22,7 @@ export default class AgentDocumentReferencesRepository extends StaticRepository<
 			versionId?: number;
 		}[];
 		source: LucidAgentDocumentReferences["source"];
-		toolName?: string;
+		toolKey?: string;
 		managed?: boolean;
 	}) {
 		const now = new Date().toISOString();
@@ -44,7 +44,7 @@ export default class AgentDocumentReferencesRepository extends StaticRepository<
 						document_id: document.documentId,
 						version_id: document.versionId ?? null,
 						source: props.source,
-						tool_name: props.toolName ?? null,
+						tool_key: props.toolKey ?? null,
 						managed: props.managed ?? false,
 						created_at: now,
 					})),
@@ -67,13 +67,13 @@ export default class AgentDocumentReferencesRepository extends StaticRepository<
 					if (props.managed) {
 						return target.doUpdateSet({
 							source: props.source,
-							tool_name: props.toolName ?? null,
+							tool_key: props.toolKey ?? null,
 							managed: true,
 						});
 					}
 
 					return target
-						.doUpdateSet({ source: "message", tool_name: null })
+						.doUpdateSet({ source: "message", tool_key: null })
 						.where(
 							"lucid_agent_document_references.managed",
 							"=",

@@ -414,7 +414,7 @@ test("collection workflow features normalizes defaults", async () => {
 				label: copy("admin:tests.workflow.todo.name", {
 					defaultMessage: "To do",
 				}),
-				color: "grey",
+				color: "gray",
 				targets: [],
 				resetTo: null,
 			},
@@ -557,7 +557,7 @@ test("collection group config normalizes shorthand and named groups", () => {
 	});
 });
 
-test("plain string copy on details and fields is normalised to literal copy", () => {
+test("plain string copy on details and fields is normalized to literal copy", () => {
 	const collection = defineCollection({
 		key: "snippets",
 		mode: "multiple",

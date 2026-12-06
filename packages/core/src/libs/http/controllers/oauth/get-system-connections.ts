@@ -7,23 +7,23 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getSystemConnectionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns system-scoped OAuth integration connections.",
 		tags: ["oauth-connections"],
 		summary: "Get System OAuth Connections",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: z.array(oauthConnectionResponseSchema),
 		}),
 	})),
 	authenticate(),
-	permissions(Permissions.IntegrationRead),
+	permissions(Permissions.IntegrationsRead),
 	async (c) => {
 		const context = createServiceContext(c);
 		const result = await serviceWrapper(oauthServices.getConnections, {
@@ -34,7 +34,7 @@ const getSystemConnectionsController = factory.createHandlers(
 		});
 		if (result.error) throw new LucidError(result.error);
 
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

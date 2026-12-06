@@ -73,7 +73,7 @@ export default class DeployRunsRepository extends StaticRepository<"lucid_deploy
 			.select("id")
 			.where("deploy_key", "=", props.deployKey)
 			.where("id", ">", props.id)
-			.where("status", "not in", ["queued", "starting", "cancelled"])
+			.where("status", "not in", ["queued", "starting", "canceled"])
 			.limit(1);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {

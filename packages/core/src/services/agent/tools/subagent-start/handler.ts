@@ -154,7 +154,7 @@ const handler: ServiceFn<
 		});
 		if (timezone.error) return timezone;
 
-		//* the transaction opens here rather than around the whole tool, so looking up models, which can call the remote catalogue, stays outside it
+		//* the transaction opens here rather than around the whole tool, so looking up models, which can call the remote catalog, stays outside it
 		const created = await withTransaction(context, async (context) => {
 			const running = await checkParentRunning(context, {
 				runId: execution.run.id,
@@ -217,8 +217,8 @@ const handler: ServiceFn<
 					} satisfies AgentSubagentWidgetData,
 				},
 			],
-			summary: copy("admin:core.tools.lucid_subagent_start.summary", {
-				data: { agent: translate(agent.name) },
+			summary: copy("admin:core.tools.lucid_subagents_start.summary", {
+				data: { agent: translate(agent.label) },
 			}),
 		},
 	};

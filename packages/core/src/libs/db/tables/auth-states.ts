@@ -50,7 +50,7 @@ export const authStatesTable = defineTable("lucid_auth_states", () => ({
 			schema: z.string().nullable(),
 			type: "text",
 		},
-		expiry_date: {
+		expires_at: {
 			schema: z.union([z.string(), z.date()]),
 			type: "timestamp",
 		},
@@ -76,7 +76,7 @@ export interface LucidAuthStates {
 	nonce: string | null;
 	authenticated_user_id: number | null;
 	action_type: AuthStateActionType;
-	expiry_date: TimestampImmutable;
+	expires_at: TimestampImmutable;
 	consumed_at: TimestampMutable;
 	redirect_path: string | null;
 	invitation_token_id: number | null;

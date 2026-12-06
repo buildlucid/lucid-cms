@@ -7,19 +7,19 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getPackageUpdatesController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Compares core, the runtime, the database adapter and plugins that declare their package with their latest versions on npm. Returns an empty list when update checks are off.",
 		tags: ["diagnostics"],
 		summary: "Get Package Updates",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getPackageUpdates.response,
 		}),
 	})),
@@ -41,7 +41,7 @@ const getPackageUpdatesController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: updates.data,
 			}),
 		);

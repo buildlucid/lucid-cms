@@ -40,7 +40,7 @@ const fixture = getTestConfig();
 const tool = readFileAgentTool();
 const agent = defineAgent({
 	key: "files",
-	name: "Files",
+	label: "Files",
 	description: "Reads files.",
 });
 let context: ServiceContext;
@@ -361,16 +361,16 @@ test("advertises a default file reader and allows opting out", () => {
 		});
 	expect(tool.requiresConfirmation).toBe(false);
 	expect(setup(agent).instructions).toContain(
-		`Read Lucid text files with ${tool.name}.`,
+		`Read Lucid text files with ${tool.key}.`,
 	);
 	const disabled = defineAgent({
 		key: "disabled",
-		name: "Disabled",
+		label: "Disabled",
 		description: "No reader",
 		features: { media: { readFile: false } },
 	});
 	expect(setup(disabled).definitions.map((tool) => tool.name)).not.toContain(
-		tool.name,
+		tool.key,
 	);
 });
 

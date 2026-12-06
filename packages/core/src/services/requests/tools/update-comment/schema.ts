@@ -21,7 +21,7 @@ export const actionSchema = z
 export const inputSchema = z.object({
 	requestId: requestIdInput,
 	commentId: z.number().int().positive().meta({
-		description: "A comment or reply you wrote, from requests_get.",
+		description: "A comment or reply you wrote, from lucid_requests_get.",
 	}),
 	action: actionSchema,
 });

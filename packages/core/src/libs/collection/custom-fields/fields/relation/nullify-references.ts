@@ -10,6 +10,7 @@ import notifyChange from "../../../../../services/documents/notify-change.js";
 import invalidateRequests from "../../../../../services/requests/helpers/invalidate-requests.js";
 import type { LucidBrickTableName } from "../../../../db/tables/index.js";
 import { copy } from "../../../../i18n/index.js";
+import type { Actor } from "../../../../permission/actor.js";
 import {
 	DocumentBricksRepository,
 	DocumentReferencesRepository,
@@ -102,6 +103,8 @@ const nullifyRelationReferences: ServiceFn<
 			collectionKey: string;
 			/** The delete request doing the deleting, which keeps its approval when its documents reference each other. */
 			requestId?: number;
+			/** Who deleted the documents, passed to referencing documents' `afterChange` hooks. */
+			actor: Actor;
 		},
 	],
 	undefined
@@ -311,6 +314,7 @@ const nullifyRelationReferences: ServiceFn<
 							.map((version) => version.documentId),
 					),
 				],
+				actor: data.actor,
 			});
 			if (notifyRes.error) return notifyRes;
 		}

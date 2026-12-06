@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
 import {
@@ -27,7 +27,7 @@ const updateSingle: ServiceFn<
 			user: LucidActor;
 			agentRunId?: string;
 			title?: string;
-			description?: RichTextJSON | null;
+			description?: RichTextJson | null;
 			reviewerIds?: number[];
 			scheduledAt?: string | null;
 			scheduledTimezone?: string | null;

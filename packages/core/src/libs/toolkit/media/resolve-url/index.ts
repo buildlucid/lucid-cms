@@ -8,7 +8,7 @@ import { runToolkitService } from "../../utils.js";
 import resolveReadActor from "../resolve-read-actor.js";
 import { inputSchema } from "./schema.js";
 
-/** Storage key and optional named preset or format for media URL resolution. */
+/** Media ID and optional named preset or format for media URL resolution. */
 export type ToolkitMediaResolveUrlInput = z.input<typeof inputSchema>;
 
 const resolveUrl = async (
@@ -26,7 +26,7 @@ const resolveUrl = async (
 			if (actorRes.error) return actorRes;
 
 			return resolveMediaUrl(context, {
-				key: data.key,
+				id: data.id,
 				options: {
 					preset: data.preset,
 					format: data.format,

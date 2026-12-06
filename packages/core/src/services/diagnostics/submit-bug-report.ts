@@ -1,5 +1,5 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
-import { generateHTML, generateText } from "@lucidcms/richtext/server";
+import type { RichTextJson } from "@lucidcms/richtext";
+import { generateHtml, generateText } from "@lucidcms/richtext/server";
 import packageJson from "../../../package.json" with { type: "json" };
 import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
@@ -14,7 +14,7 @@ import getAccessToken from "../connection/token-manager.js";
 const submitBugReport: ServiceFn<
 	[
 		Omit<BugReportRequest, "message" | "lucidVersion"> & {
-			message: RichTextJSON;
+			message: RichTextJson;
 		},
 	],
 	undefined
@@ -30,7 +30,7 @@ const submitBugReport: ServiceFn<
 		};
 	}
 
-	const message = generateHTML(data.message);
+	const message = generateHtml(data.message);
 	if (message.length > constants.bugReports.maxMessageLength) {
 		return {
 			error: {

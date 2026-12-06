@@ -68,6 +68,47 @@ test("collection options pass schema validation", async () => {
 	expect(res.success).toBe(true);
 });
 
+test("collection, environment and workflow stage keys use kebab-case", async () => {
+	const parse = (overrides: Record<string, unknown>) =>
+		CollectionConfigSchema.safeParseAsync({
+			key: "product-categories",
+			mode: "multiple",
+			details: { labels: { singular: "Category", plural: "Categories" } },
+			...overrides,
+		});
+	const environment = (key: string) => ({
+		publishing: { environments: [{ key, label: "Environment" }] },
+	});
+	const stage = (key: string) => ({
+		publishing: { workflow: { stages: [{ key, label: "Stage" }] } },
+	});
+
+	await expect(parse({})).resolves.toMatchObject({ success: true });
+	await expect(parse({ key: "a".repeat(32) })).resolves.toMatchObject({
+		success: true,
+	});
+	for (const key of ["a".repeat(33), "2-pages", "blog--posts", "pages-"]) {
+		await expect(parse({ key })).resolves.toMatchObject({ success: false });
+	}
+	const snakeCase = await parse({ key: "blog_posts" });
+	expect(snakeCase.error?.issues[0]?.message).toBe(
+		'Invalid collection key "blog_posts". Use lowercase letters, numbers and single hyphens, starting with a letter, eg. "product-categories".',
+	);
+
+	await expect(parse(environment("pre-production"))).resolves.toMatchObject({
+		success: true,
+	});
+	await expect(parse(environment("pre_production"))).resolves.toMatchObject({
+		success: false,
+	});
+	await expect(parse(stage("in-review"))).resolves.toMatchObject({
+		success: true,
+	});
+	await expect(parse(stage("in_review"))).resolves.toMatchObject({
+		success: false,
+	});
+});
+
 test("collection localization accepts scoped locales or a default override", async () => {
 	const config = {
 		key: "articles",

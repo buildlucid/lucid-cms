@@ -214,14 +214,14 @@ describe("consuming durable jobs", () => {
 		const enqueued = await enqueueJob(context, { job, payload: {} });
 		if (enqueued.error) throw new Error("Failed to enqueue the test job");
 
-		const cancelled = await cancelJob(context, { id: enqueued.data.jobId });
+		const canceled = await cancelJob(context, { id: enqueued.data.jobId });
 		const consumed = await consumeJob(context, {
 			jobId: enqueued.data.jobId,
 		});
 
-		expect(cancelled).toEqual({
+		expect(canceled).toEqual({
 			error: undefined,
-			data: { type: "cancelled" },
+			data: { type: "canceled" },
 		});
 		expect(consumed).toEqual({ type: "ignored" });
 		expect(handler).not.toHaveBeenCalled();
@@ -336,7 +336,7 @@ describe("consuming durable jobs", () => {
 		expect(stored.error_message).toBe("Expected crash");
 		expect(stored.error_stack).toContain("Error: Expected crash");
 		expect(await notification()).toEqual({
-			key: "job:test:thrown-failure:failed",
+			key: "jobs:test:thrown-failure:failed",
 			resolved_at: null,
 		});
 

@@ -85,10 +85,11 @@ const callAgent = (
 	});
 };
 
-test("finds jobs by name and reads one by its public ID with its stack trace", async () => {
-	const enqueued = await createToolkit(context).jobs.enqueueJob({
+test("finds jobs by key and reads one by its public ID with its stack trace", async () => {
+	const enqueued = await createToolkit(context).jobs.enqueueSingle({
 		job: tidyJob,
 		payload: { reason: "manual" },
+		actor: { type: "system" },
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 

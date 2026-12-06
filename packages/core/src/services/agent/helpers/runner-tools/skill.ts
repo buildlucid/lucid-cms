@@ -7,15 +7,15 @@ const skill: RunnerToolInputHandler<typeof runnerTools.skill> = async (
 	context,
 	{ input, setup },
 ) => {
-	const found = setup.skills.find((skill) => skill.name === input.name);
+	const found = setup.skills.find((skill) => skill.key === input.key);
 	if (!found) {
 		return toolFailure(context.translate("server:agent.skill.unavailable"));
 	}
 
 	return toolResult({
-		output: { name: found.name, instructions: found.instructions },
-		summary: copy("admin:core.tools.lucid_load_skill.summary", {
-			data: { name: found.name },
+		output: { key: found.key, instructions: found.instructions },
+		summary: copy("admin:core.tools.lucid_skills_load.summary", {
+			data: { key: found.key },
 		}),
 	});
 };

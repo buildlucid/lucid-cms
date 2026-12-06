@@ -19,7 +19,7 @@ const getAgentActors: ServiceFn<
 	const attributionsRes = await AgentAttributions.selectMultipleByRun(runIds);
 	if (attributionsRes.error) return attributionsRes;
 
-	//* disabled agents keep their name, so past work still reads the same
+	//* disabled agents keep their label, so past work still reads the same
 	const definitions = context.config.ai.agents;
 	return {
 		error: undefined,
@@ -34,7 +34,9 @@ const getAgentActors: ServiceFn<
 					{
 						key: attribution.agent_key,
 						system: formatter.formatBoolean(attribution.system),
-						name: agent ? context.translate(agent.name) : attribution.agent_key,
+						label: agent
+							? context.translate(agent.label)
+							: attribution.agent_key,
 						conversationId: attribution.conversation_id,
 					},
 				];

@@ -26,13 +26,13 @@ const updateInput: ServiceFn<
 	const { action } = input;
 	switch (action.kind) {
 		case "cancel": {
-			const cancelled = await Inputs.cancel({
+			const canceled = await Inputs.cancel({
 				conversationId: input.conversationId,
 				id: action.id,
 			});
-			if (cancelled.error) return cancelled;
+			if (canceled.error) return canceled;
 			//* the input moved on, such as its run starting, since the person saw it
-			if (!cancelled.data) {
+			if (!canceled.data) {
 				return {
 					data: undefined,
 					error: {

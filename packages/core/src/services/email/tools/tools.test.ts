@@ -61,8 +61,8 @@ beforeAll(async () => {
 				email_id: failed,
 				delivery_status: "failed",
 				message: "Mailbox full",
-				strategy_identifier: "passthrough",
-				strategy_data: null,
+				adapter_key: "passthrough",
+				adapter_data: null,
 				external_message_id: null,
 				simulate: 1,
 				created_at: hoursAgo(2),
@@ -71,8 +71,8 @@ beforeAll(async () => {
 				email_id: failed,
 				delivery_status: "failed",
 				message: "Mailbox still full",
-				strategy_identifier: "passthrough",
-				strategy_data: null,
+				adapter_key: "passthrough",
+				adapter_data: null,
 				external_message_id: null,
 				simulate: 1,
 				created_at: hoursAgo(1),
@@ -124,7 +124,7 @@ const insertEmail = async ({
 			is_system: 0,
 			current_status: "sent",
 			attempt_count: 1,
-			//* inside the resend window, so emails_resend can send it again
+			//* inside the resend window, so lucid_emails_resend can send it again
 			created_at: new Date().toISOString(),
 			...values,
 		})
@@ -153,7 +153,7 @@ const callAgent = (
 	userId: number,
 	tool: AgentToolDefinition,
 	input: unknown,
-	permissions: string[] = [Permissions.EmailRead],
+	permissions: string[] = [Permissions.EmailsRead],
 ) => {
 	const runId = randomUUID();
 	return executeAgentTool({
@@ -259,7 +259,7 @@ test("reads one email with redacted data and its latest delivery attempts, rende
 		"Mailbox still full",
 		"Mailbox full",
 	]);
-	expect(email.deliveries[0]).not.toHaveProperty("strategyData");
+	expect(email.deliveries[0]).not.toHaveProperty("adapterData");
 
 	expect(
 		await callAgent(support, agentTools.emails.get(), { emailId: 999_999 }),
@@ -278,7 +278,7 @@ test("resends a stored email after confirmation, but not one outside the resend 
 	expect(resend.requiresConfirmation).toBe(true);
 
 	const result = await callAgent(support, resend, { emailId: sent }, [
-		Permissions.EmailSend,
+		Permissions.EmailsSend,
 	]);
 	assert(result.type === "success", JSON.stringify(result));
 	expect(result.data.output).toMatchObject({
@@ -297,17 +297,17 @@ test("resends a stored email after confirmation, but not one outside the resend 
 	});
 	expect(
 		await callAgent(support, resend, { emailId: stale }, [
-			Permissions.EmailSend,
+			Permissions.EmailsSend,
 		]),
 	).toMatchObject({ type: "failed" });
 	expect(
 		await callAgent(support, resend, { emailId: sent }, [
-			Permissions.EmailRead,
+			Permissions.EmailsRead,
 		]),
 	).toMatchObject({ type: "forbidden" });
 	expect(
 		await callAgent(support, resend, { emailId: system }, [
-			Permissions.EmailSend,
+			Permissions.EmailsSend,
 		]),
 	).toMatchObject({ type: "failed" });
 });

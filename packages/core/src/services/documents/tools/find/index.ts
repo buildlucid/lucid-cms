@@ -7,17 +7,18 @@ import {
 	getScopedCollectionKeys,
 	limitCollections,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
+import getMcpActor from "../../../../libs/tools/get-mcp-actor.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import findDocuments from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const findDocumentsMcpTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "documents_find",
-		title: copy("admin:core.tools.documents_find.title"),
+	defineCoreTool({
+		key: "lucid_documents_find",
+		label: copy("admin:core.tools.lucid_documents_find.label"),
 		description:
-			"Search a collection for documents matching field, brick, or repeater filters, including nested fields. Returns paginated summaries; read a document with documents_get for its bricks.",
+			"Search a collection for documents matching field, brick, or repeater filters, including nested fields. Returns paginated summaries; read a document with lucid_documents_get for its bricks.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -39,6 +40,7 @@ export const findDocumentsMcpTool = (options: CollectionToolOptions = {}) =>
 					execution.authority.scopes,
 					options.collections,
 				),
+				actor: getMcpActor(execution.authority),
 			});
 			if (result.error) throw new LucidError(result.error);
 			return result.data;
@@ -46,11 +48,11 @@ export const findDocumentsMcpTool = (options: CollectionToolOptions = {}) =>
 	}).mcp;
 
 export const findDocumentsAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "documents_find",
-		title: copy("admin:core.tools.documents_find.title"),
+	defineCoreTool({
+		key: "lucid_documents_find",
+		label: copy("admin:core.tools.lucid_documents_find.label"),
 		description:
-			"Search a collection for documents matching field, brick, or repeater filters, including nested fields. Returns paginated summaries; read a document with documents_get for its bricks and before updating it.",
+			"Search a collection for documents matching field, brick, or repeater filters, including nested fields. Returns paginated summaries; read a document with lucid_documents_get for its bricks and before updating it.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -69,6 +71,7 @@ export const findDocumentsAgentTool = (options: CollectionToolOptions = {}) =>
 					execution.authority,
 					options.collections,
 				),
+				actor: execution.actor,
 				reader: execution.authority,
 			});
 			if (result.error) throw new LucidError(result.error);
@@ -81,8 +84,8 @@ export const findDocumentsAgentTool = (options: CollectionToolOptions = {}) =>
 				...result.data,
 				summary: copy(
 					result.data.output.data.length === 1
-						? "admin:core.tools.documents_find.summary.one"
-						: "admin:core.tools.documents_find.summary",
+						? "admin:core.tools.lucid_documents_find.summary.one"
+						: "admin:core.tools.lucid_documents_find.summary",
 					{
 						data: {
 							count: result.data.output.data.length,

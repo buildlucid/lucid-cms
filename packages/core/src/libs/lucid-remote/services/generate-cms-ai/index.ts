@@ -21,7 +21,7 @@ const generateCmsAi: ServiceFn<
 		retries: 0,
 		method: "POST",
 		accessToken: props.accessToken,
-		headers: { "idempotency-key": props.idempotencyKey ?? "" },
+		headers: { "Idempotency-Key": props.idempotencyKey ?? "" },
 		body: { ...props.request, actor: props.actor },
 		signal: props.signal,
 	});

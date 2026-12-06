@@ -7,7 +7,7 @@ import withTransaction from "../../../utils/services/with-transaction.js";
 import checkFeatureEnabled from "../../ai/checks/check-feature-enabled.js";
 import { generateAgentTitleJob } from "../jobs/generate-title.js";
 
-/** Queues a durable job for provisional chat titles when configuration and organisation permissions allow it. */
+/** Queues a durable job for provisional chat titles when configuration and organization permissions allow it. */
 const enqueueTitle: ServiceFn<
 	[
 		{

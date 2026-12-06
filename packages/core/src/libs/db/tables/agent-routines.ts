@@ -26,7 +26,7 @@ export const agentRoutinesTable = defineTable(
 			agent_key: { schema: z.string(), type: "text" },
 			key: { schema: z.string().nullable(), type: "text" },
 			source: { schema: agentRoutineSourceSchema, type: "text" },
-			name: { schema: z.string(), type: "text" },
+			label: { schema: z.string(), type: "text" },
 			instructions: { schema: z.string(), type: "text" },
 			conversation_mode: {
 				schema: agentRoutineConversationModeSchema,
@@ -62,9 +62,13 @@ export const agentRoutinesTable = defineTable(
 			},
 		},
 		query: {
-			filters: { name: "name", agentKey: "agent_key", ownerId: "user_id" },
-			sorts: { name: "name", createdAt: "created_at", updatedAt: "updated_at" },
-			operators: { name: "contains" },
+			filters: { label: "label", agentKey: "agent_key", ownerId: "user_id" },
+			sorts: {
+				label: "label",
+				createdAt: "created_at",
+				updatedAt: "updated_at",
+			},
+			operators: { label: "contains" },
 		},
 	}),
 );
@@ -76,8 +80,8 @@ export interface LucidAgentRoutines {
 	/** Only set for routines defined in code. */
 	key: string | null;
 	source: z.infer<typeof agentRoutineSourceSchema>;
-	/** The name typed in the admin, or a code routine's name in the default language. */
-	name: string;
+	/** The label typed in the admin, or a code routine's label in the default language. */
+	label: string;
 	instructions: string;
 	conversation_mode: Generated<
 		z.infer<typeof agentRoutineConversationModeSchema>

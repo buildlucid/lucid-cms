@@ -43,7 +43,7 @@ const generateAudio = (
 				!hasAccess({
 					user: userRes.data,
 					requiredPermissions: [
-						Permissions.AiAudioGenerate,
+						Permissions.AiGenerateAudio,
 						Permissions.MediaCreate,
 					],
 				})

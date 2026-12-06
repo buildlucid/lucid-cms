@@ -7,7 +7,7 @@ export const agentRoutineToolsTable = defineTable(
 	(adapter) => ({
 		columns: {
 			routine_id: { schema: z.uuid(), type: "text" },
-			tool_name: { schema: z.string(), type: "text" },
+			tool_key: { schema: z.string(), type: "text" },
 			requires_confirmation: {
 				schema: z
 					.union([
@@ -24,6 +24,6 @@ export const agentRoutineToolsTable = defineTable(
 /** A routine's settings for one tool. Null settings use the tool's defaults. */
 export interface LucidAgentRoutineTools {
 	routine_id: string;
-	tool_name: string;
+	tool_key: string;
 	requires_confirmation: BooleanInt | null;
 }

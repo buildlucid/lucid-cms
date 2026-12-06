@@ -24,8 +24,8 @@ test("generates project and plugin access keys and removes stale declarations", 
 				access: [
 					{
 						key: "reports",
-						name: "Reports",
-						permissions: { "reports:read": { name: "Read reports" } },
+						label: "Reports",
+						permissions: { "reports:read": { label: "Read reports" } },
 					},
 				],
 				plugins: [
@@ -34,7 +34,7 @@ test("generates project and plugin access keys and removes stale declarations", 
 						configure(config) {
 							config.access.push({
 								key: "exports",
-								name: "Exports",
+								label: "Exports",
 								scopes: { "exports:read": { userPermission: "reports:read" } },
 							});
 						},
@@ -144,21 +144,21 @@ test("generates collection-aware client document types that lean on the public L
 			],
 		},
 		fields: [
-			field.text("_page_title", {
+			field.text("page_title", {
 				localized: true,
 			}),
-			field.relation("_related_page", {
+			field.relation("related_page", {
 				collection: "page",
 				localized: false,
 			}),
-			field.relation("_related_content", {
+			field.relation("related_content", {
 				collection: ["page", "blog"],
 				localized: false,
 				multiple: true,
 			}),
 			field.repeater("sections", {
 				fields: [
-					field.text("_section_title", {
+					field.text("section_title", {
 						localized: false,
 					}),
 				],
@@ -254,11 +254,11 @@ test("generates collection-aware client document types that lean on the public L
 		expect(clientContent).toContain(`from "@lucidcms/core/types";`);
 		expect(clientContent)
 			.toContain(`export type PageCollectionDocumentFields = {
-	"_page_title": CollectionDocumentTranslations<string | null, "page">;
-	"_related_page": Array<RelationFieldValue<"page">>;
-	"_related_content": Array<RelationFieldValue<"page" | "blog">>;
+	"page_title": CollectionDocumentTranslations<string | null, "page">;
+	"related_page": Array<RelationFieldValue<"page">>;
+	"related_content": Array<RelationFieldValue<"page" | "blog">>;
 	"sections": Array<{
-		"_section_title": string | null;
+		"section_title": string | null;
 	}>;
 }`);
 		expect(clientContent)
@@ -269,14 +269,14 @@ test("generates collection-aware client document types that lean on the public L
 	"createdAt"?: FilterCondition;
 	"updatedAt"?: FilterCondition;
 	"fields"?: {
-		"_page_title"?: FilterCondition;
-		"_related_page"?: FilterCondition<number | number[] | \`page:\${number}\`> | {
+		"page_title"?: FilterCondition;
+		"related_page"?: FilterCondition<number | number[] | \`page:\${number}\`> | {
 			"page"?: {
 				"fields"?: {
-					"_page_title"?: FilterCondition;
-					"_related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
-					"_related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
-					"_section_title"?: FilterCondition;
+					"page_title"?: FilterCondition;
+					"related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
+					"related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
+					"section_title"?: FilterCondition;
 				};
 				"bricks"?: {
 					"banner"?: {
@@ -286,10 +286,10 @@ test("generates collection-aware client document types that lean on the public L
 				};
 			};
 			"fields"?: {
-				"_page_title"?: FilterCondition;
-				"_related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
-				"_related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
-				"_section_title"?: FilterCondition;
+				"page_title"?: FilterCondition;
+				"related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
+				"related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
+				"section_title"?: FilterCondition;
 			};
 			"bricks"?: {
 				"banner"?: {
@@ -298,13 +298,13 @@ test("generates collection-aware client document types that lean on the public L
 				};
 			};
 		};
-		"_related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`> | {
+		"related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`> | {
 			"page"?: {
 				"fields"?: {
-					"_page_title"?: FilterCondition;
-					"_related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
-					"_related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
-					"_section_title"?: FilterCondition;
+					"page_title"?: FilterCondition;
+					"related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
+					"related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
+					"section_title"?: FilterCondition;
 				};
 				"bricks"?: {
 					"banner"?: {
@@ -314,10 +314,10 @@ test("generates collection-aware client document types that lean on the public L
 				};
 			};
 			"fields"?: {
-				"_page_title"?: FilterCondition;
-				"_related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
-				"_related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
-				"_section_title"?: FilterCondition;
+				"page_title"?: FilterCondition;
+				"related_page"?: FilterCondition<number | number[] | \`page:\${number}\`>;
+				"related_content"?: FilterCondition<number | number[] | \`page:\${number}\` | \`blog:\${number}\`>;
+				"section_title"?: FilterCondition;
 			};
 			"bricks"?: {
 				"banner"?: {
@@ -326,7 +326,7 @@ test("generates collection-aware client document types that lean on the public L
 				};
 			};
 		};
-		"_section_title"?: FilterCondition;
+		"section_title"?: FilterCondition;
 	};
 	"bricks"?: {
 		"banner"?: {
@@ -336,7 +336,7 @@ test("generates collection-aware client document types that lean on the public L
 	};
 }`);
 		expect(clientContent).toContain(
-			`export type PageCollectionDocumentSortKey = "createdAt" | "updatedAt" | "fields._page_title";`,
+			`export type PageCollectionDocumentSortKey = "createdAt" | "updatedAt" | "fields.page_title";`,
 		);
 		expect(clientContent).toContain(
 			`export type PageCollectionDocumentVersion = "latest" | "revision" | "snapshot" | "published";`,

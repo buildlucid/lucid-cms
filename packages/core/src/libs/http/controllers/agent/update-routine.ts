@@ -6,30 +6,30 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateRoutineController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Updates an agent routine. Routines defined in code can only be paused or resumed.",
 		tags: ["agent"],
 		summary: "Update Agent Routine",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.updateRoutine.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.updateRoutine.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.updateRoutine.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateRoutine.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	agentAccess(),
 	validate("param", controllerSchemas.updateRoutine.params),
@@ -49,7 +49,7 @@ const updateRoutineController = factory.createHandlers(
 		})(context, {
 			id: param.id,
 			userId: c.get("auth").id,
-			name: body.name,
+			label: body.label,
 			instructions: body.instructions,
 			schedule: body.schedule,
 			events: body.events,
@@ -62,7 +62,7 @@ const updateRoutineController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: routine.data }));
+		return c.json(formatApiResponse(c, { data: routine.data }));
 	},
 );
 

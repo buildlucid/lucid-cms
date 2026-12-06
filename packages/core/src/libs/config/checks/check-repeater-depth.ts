@@ -7,7 +7,7 @@ const checkRepeaterDepth = (
 	repeaterDepth: Record<string, number>,
 ) => {
 	for (const [repeaterKey, depth] of Object.entries(repeaterDepth)) {
-		if (depth > constants.fieldBuiler.maxRepeaterDepth) {
+		if (depth > constants.fieldBuilder.maxRepeaterDepth) {
 			throw new Error(
 				translate("server:core.fields.repeater.validation.depth.message", {
 					data: {
@@ -15,7 +15,7 @@ const checkRepeaterDepth = (
 						typeKey: typeKey,
 						repeaterKey: repeaterKey,
 						depth: depth,
-						maxRepeaterDepth: constants.fieldBuiler.maxRepeaterDepth,
+						maxRepeaterDepth: constants.fieldBuilder.maxRepeaterDepth,
 					},
 				}),
 			);

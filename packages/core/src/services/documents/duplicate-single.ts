@@ -1,6 +1,6 @@
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import formatter from "../../libs/formatters/index.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../libs/hooks/types.js";
+import type { DocumentUpsertHookOrigin } from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../libs/permission/collection-permissions.js";
 import hasAccess from "../../libs/permission/has-access.js";
@@ -111,7 +111,7 @@ const duplicateSingle: ServiceFn<
 	if (sourceContentRes.error) return sourceContentRes;
 
 	const sourceContent = prepareDuplicateContent(sourceContentRes.data);
-	const origin: DocumentBeforeUpsertHookOrigin = {
+	const origin: DocumentUpsertHookOrigin = {
 		type: "duplicate",
 		sourceDocumentId: data.documentId,
 		sourceVersionId,

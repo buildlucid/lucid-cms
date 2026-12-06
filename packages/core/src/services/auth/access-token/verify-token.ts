@@ -18,8 +18,8 @@ const verifyToken = async (
 		if (!_access) {
 			return {
 				error: {
-					type: "authorisation",
-					code: "authorisation",
+					type: "authorization",
+					code: "authorization",
 					message: copy("server:core.permissions.unauthorized"),
 				},
 				data: undefined,
@@ -39,8 +39,8 @@ const verifyToken = async (
 	} catch (_err) {
 		return {
 			error: {
-				type: "authorisation",
-				code: "authorisation",
+				type: "authorization",
+				code: "authorization",
 				message: copy("server:core.permissions.unauthorized"),
 			},
 			data: undefined,

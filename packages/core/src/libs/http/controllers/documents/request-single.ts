@@ -6,33 +6,33 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import type { ServiceContext } from "../../../../utils/services/types.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const requestSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Request a new document through a create request. The document is only created once the request is approved and completed.",
 		tags: ["documents"],
 		summary: "Request Document",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 201,
 			dataSchema: controllerSchemas.requestSingle.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.requestSingle.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.requestSingle.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.requestSingle.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.requestSingle.body),
 	validate("param", controllerSchemas.requestSingle.params),
@@ -64,7 +64,7 @@ const requestSingleController = factory.createHandlers(
 
 		c.status(201);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: { id: result.data.document.id, requestId: result.data.id },
 			}),
 		);

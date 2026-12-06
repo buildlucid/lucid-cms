@@ -1,6 +1,7 @@
 import type z from "zod";
 import type { FieldAccessActor } from "../../../../libs/collection/field-access/types.js";
 import { copy } from "../../../../libs/i18n/index.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { getPagination } from "../../../../libs/tools/pagination.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getMultipleWithRefs from "../../content/get-multiple-with-refs.js";
@@ -22,6 +23,8 @@ const findDocuments: ServiceFn<
 			allowedCollectionKeys: string[];
 			/** Whose field permissions apply, with external integrations reading every field their scopes allow. */
 			reader?: FieldAccessActor;
+			/** Who is reading, for `afterFetch` hooks. */
+			actor: Actor;
 		},
 	],
 	{ output: z.output<typeof outputSchema> }
@@ -56,6 +59,7 @@ const findDocuments: ServiceFn<
 		query: props.input.query,
 		allowedCollectionKeys: props.allowedCollectionKeys,
 		reader: props.reader,
+		actor: props.actor,
 	});
 	if (documentsRes.error) return documentsRes;
 

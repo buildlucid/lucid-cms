@@ -8,7 +8,7 @@ import type {
 } from "../types/response.js";
 import type { ControllerSchema } from "../types/schema.js";
 import { controllerSchemas as settingsControllerSchemas } from "./settings.js";
-import { richTextJSONSchema } from "./shared/rich-text.js";
+import { richTextJsonSchema } from "./shared/rich-text.js";
 
 const settingsAiSchema =
 	settingsControllerSchemas.getSettings.response.shape.ai.unwrap();
@@ -135,7 +135,7 @@ const diagnosticsResponseSchema = z.object({
 				code: z
 					.string()
 					.meta({ description: "The locale code", example: "en" }),
-				default: z.boolean().meta({
+				isDefault: z.boolean().meta({
 					description: "Whether this is the default content locale",
 					example: true,
 				}),
@@ -219,7 +219,7 @@ const diagnosticsResponseSchema = z.object({
 	jobs: z.object({
 		queue: z.string().meta({
 			description: "The queue adapter key",
-			example: "worker",
+			example: "worker-queues",
 		}),
 		schedules: z.number().meta({
 			description: "Registered job schedules",
@@ -329,7 +329,7 @@ export const controllerSchemas = {
 	} satisfies ControllerSchema,
 	submitBugReport: {
 		body: z.object({
-			message: richTextJSONSchema.meta({
+			message: richTextJsonSchema.meta({
 				description: "What went wrong, as rich text",
 			}),
 			diagnostics: z

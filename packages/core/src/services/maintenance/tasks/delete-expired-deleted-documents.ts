@@ -45,7 +45,7 @@ const deleteExpiredDeletedDocuments: ServiceFn<[], undefined> = async (
 							value: context.config.db.getDefault("boolean", "true"),
 						},
 						{
-							key: "is_deleted_at",
+							key: "deleted_at",
 							operator: "<",
 							value: compDate,
 						},

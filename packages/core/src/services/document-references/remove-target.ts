@@ -1,3 +1,4 @@
+import type { Actor } from "../../libs/permission/actor.js";
 import type { FieldRefResource } from "../../libs/refs/types.js";
 import { DocumentReferencesRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -12,6 +13,8 @@ const removeTarget: ServiceFn<
 			table: string;
 			ids: number[];
 			collectionKey?: string;
+			/** Who deleted the targets. */
+			actor: Actor;
 		},
 	],
 	undefined

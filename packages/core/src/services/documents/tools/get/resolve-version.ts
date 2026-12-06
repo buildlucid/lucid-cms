@@ -2,7 +2,7 @@ import constants from "../../../../constants/constants.js";
 import { getTableNames } from "../../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import type { DocumentVersionType } from "../../../../libs/db/tables/index.js";
 import { copy } from "../../../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { DocumentVersionsRepository } from "../../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import checkRequestVersionAccess from "../../../requests/helpers/check-request-version-access.js";
@@ -19,7 +19,7 @@ const resolveVersion: ServiceFn<
 			collectionLabel: string;
 			documentId: number;
 			version: string;
-			actor: ToolkitActor;
+			actor: Actor;
 		},
 	],
 	| {

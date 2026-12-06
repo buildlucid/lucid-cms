@@ -5,7 +5,7 @@ import type { RequestWriteToolProps } from "../types.js";
 /** Links a request the agent changed to its chat, within the write transaction. */
 const linkRequest: ServiceFn<
 	[
-		Pick<RequestWriteToolProps, "conversationId" | "toolName"> & {
+		Pick<RequestWriteToolProps, "conversationId" | "toolKey"> & {
 			requestId: number;
 		},
 	],
@@ -13,7 +13,7 @@ const linkRequest: ServiceFn<
 > = (context, props) =>
 	linkReferences(context, {
 		conversationId: props.conversationId,
-		toolName: props.toolName,
+		toolKey: props.toolKey,
 		reference: { type: "request", requestId: props.requestId },
 	});
 

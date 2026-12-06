@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import type { ServiceContext } from "../../utils/services/types.js";
 import type { ResolvedMediaStorageAdapter } from "../media-storage/types.js";
 import combineMediaDelivery from "./combine-delivery.js";
 import type { MediaDeliveryFile } from "./types.js";
@@ -19,6 +20,9 @@ const file = (adapterKey: string): MediaDeliveryFile => ({
 	storage: { adapterKey, adapterData: null },
 });
 
+//* delivery reads nothing from the context here
+const context = {} as ServiceContext;
+
 test("lets a storage adapter deliver its own files, and the delivery adapter the rest", async () => {
 	const video = {
 		key: "video",
@@ -37,21 +41,22 @@ test("lets a storage adapter deliver its own files, and the delivery adapter the
 	);
 
 	expect(
-		delivery.resolveVideo?.({ host: "", file: file("video") })?.sources,
+		delivery.resolveVideo?.(context, { url: "", file: file("video") })?.sources,
 	).toHaveLength(1);
-	expect(await delivery.redirect?.({ host: "", file: file("video") })).toBe(
-		"https://video.example.com/signed",
-	);
-	expect(delivery.resolveVideo?.({ host: "", file: file("files") })).toBeNull();
 	expect(
-		await delivery.redirect?.({ host: "", file: file("files") }),
+		await delivery.redirect?.(context, { url: "", file: file("video") }),
+	).toBe("https://video.example.com/signed");
+	expect(
+		delivery.resolveVideo?.(context, { url: "", file: file("files") }),
 	).toBeNull();
-	expect(delivery.resolveFile({ host: "", file: file("video") })).toEqual({
+	expect(
+		await delivery.redirect?.(context, { url: "", file: file("files") }),
+	).toBeNull();
+	//* the video adapter declines to resolve its file's URL, so the delivery adapter resolves it
+	expect(
+		delivery.resolveFile(context, { url: "", file: file("video") }),
+	).toEqual({
 		type: "lucid",
 	});
 	expect(resolveFile).toHaveBeenCalledOnce();
-	//* the video adapter declines to resolve its file's URL, so the delivery adapter resolved it
-	expect(delivery.resolveAdapterKey({ host: "", file: file("video") })).toBe(
-		"passthrough",
-	);
 });

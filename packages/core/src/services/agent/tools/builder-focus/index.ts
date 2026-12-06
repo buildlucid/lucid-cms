@@ -5,21 +5,21 @@ import {
 	agentScreenResponseSchema,
 } from "../../../../libs/agent/screen.js";
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import resolveBuilderScreen from "../../helpers/builder/resolve-builder-screen.js";
 import screenCall from "../../helpers/builder/screen-call.js";
 import screenUnavailableMessage from "../../helpers/builder/screen-unavailable-message.js";
-import { builderFocusToolName } from "./constants.js";
+import { builderFocusToolKey } from "./constants.js";
 import { outputSchema } from "./schema.js";
 
-const title = copy("admin:core.tools.lucid_builder_focus.title");
+const label = copy("admin:core.tools.lucid_builder_focus.label");
 
 /** Scrolls the person's document builder to a field or brick and highlights it. */
 export const builderFocusAgentTool = () =>
-	defineTool({
-		name: builderFocusToolName,
-		title,
+	defineCoreTool({
+		key: builderFocusToolKey,
+		label,
 		description:
 			"Scroll the person's document builder to a field or brick and highlight it, eg. to show them one you are asking about.",
 		input: agentBuilderFocusSchema,
@@ -39,7 +39,7 @@ export const builderFocusAgentTool = () =>
 					if (resolved.error) throw new LucidError(resolved.error);
 
 					return screenCall({
-						title,
+						title: label,
 						call: {
 							action: "focus",
 							screen: resolved.data.screen,

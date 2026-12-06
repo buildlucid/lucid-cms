@@ -20,7 +20,7 @@ export const localesTable = defineTable("lucid_locales", (adapter) => ({
 			]),
 			type: "boolean",
 		},
-		is_deleted_at: {
+		deleted_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
@@ -41,7 +41,7 @@ export const localesTable = defineTable("lucid_locales", (adapter) => ({
 		sorts: {
 			code: "code",
 			isDeleted: "is_deleted",
-			isDeletedAt: "is_deleted_at",
+			deletedAt: "deleted_at",
 			createdAt: "created_at",
 			updatedAt: "updated_at",
 		},
@@ -56,5 +56,5 @@ export interface LucidLocales {
 	created_at: TimestampImmutable;
 	updated_at: TimestampMutable;
 	is_deleted: ColumnType<BooleanInt, BooleanInt | undefined, BooleanInt>;
-	is_deleted_at: TimestampMutable;
+	deleted_at: TimestampMutable;
 }

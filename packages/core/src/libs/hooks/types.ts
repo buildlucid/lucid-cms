@@ -19,6 +19,7 @@ import type {
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
 import type { DocumentVersionType } from "../db/tables/index.js";
 import type { RequestType } from "../db/tables/requests.js";
+import type { Actor } from "../permission/actor.js";
 import type { Toolkit } from "../toolkit/types.js";
 
 // --------------------------------------------------
@@ -74,11 +75,19 @@ export type DocumentHookRequest = {
 	}>;
 };
 
-type RequestHookMeta = {
-	userId: number | null;
+/** Every core event's metadata carries its actor. */
+type ActorHookMeta = {
+	/**
+	 * Who made the change, or who is reading for `documents.afterFetch` and checking for
+	 * `requests.afterCheck`. Jobs and code acting as the system are `{ type: "system" }`, and
+	 * agent runs add their `agentRunId`.
+	 */
+	actor: Actor;
 };
 
-type CollectionHookMeta = {
+type RequestHookMeta = ActorHookMeta;
+
+type CollectionHookMeta = ActorHookMeta & {
 	collection: CollectionDefinition;
 	collectionKey: string;
 };
@@ -87,13 +96,12 @@ type DocumentHookMeta = CollectionHookMeta & {
 	collectionTableNames: CollectionTableNames;
 };
 
-type DocumentUserHookMeta = DocumentHookMeta & {
-	userId: number | null;
+type DocumentWriteHookMeta = DocumentHookMeta & {
 	/** Set when the version written belongs to a request, eg. a proposal edit or capture. */
 	request?: DocumentHookRequest;
 };
 
-export type DocumentBeforeUpsertHookOrigin =
+export type DocumentUpsertHookOrigin =
 	| {
 			type: "standard";
 	  }
@@ -108,28 +116,42 @@ export type DocumentBeforeUpsertHookOrigin =
 			type: "import";
 	  };
 
-/** Explains whether this is a save, validation check or duplication. Check willPersist before performing side effects. */
-export type DocumentBeforeUpsertHookExecution = {
-	mode: "upsert" | "check";
+/** Whether a save creates a document or updates one, and where its content came from. */
+export type DocumentUpsertHookExecution = {
+	/** `create` when the save creates a new document, `update` when it saves an existing one. */
 	action: "create" | "update";
-	/** Whether this operation intends to write the document. */
-	willPersist: boolean;
-	origin: DocumentBeforeUpsertHookOrigin;
+	origin: DocumentUpsertHookOrigin;
 };
 
-type DocumentBeforeUpsertHookMeta = DocumentUserHookMeta & {
+/** Also explains whether this is a save or a validation check. Check willPersist before performing side effects. */
+export type DocumentBeforeUpsertHookExecution = DocumentUpsertHookExecution & {
+	mode: "upsert" | "check";
+	/** Whether this operation intends to write the document. */
+	willPersist: boolean;
+};
+
+type DocumentBeforeUpsertHookMeta = DocumentWriteHookMeta & {
 	execution: DocumentBeforeUpsertHookExecution;
 };
 
-type DocumentDeleteHookMeta = DocumentUserHookMeta & {
+type DocumentAfterUpsertHookMeta = DocumentWriteHookMeta & {
+	execution: DocumentUpsertHookExecution;
+};
+
+type DocumentDeleteHookMeta = DocumentWriteHookMeta & {
 	hardDelete: boolean;
 };
 
-type MediaHookMeta = Record<string, never>;
+type MediaHookMeta = ActorHookMeta;
 
 type AgentHookMeta = {
-	/** Who the run acted for. Null when it acted as the system, eg. a routine defined in code. */
-	userId: number | null;
+	/** Who the run acted for, with the run as `agentRunId`. The system for routines defined in code. */
+	actor: Actor;
+};
+
+type DeployHookMeta = {
+	/** Who started the run, or who canceled it for `deploys.afterRunFinish`. */
+	actor: Actor;
 };
 
 export type DocumentBeforeUpsertHookData = {
@@ -237,7 +259,6 @@ export type DocumentWorkflowAfterUpdateHookData = {
 	versionId: number;
 	collectionKey: string;
 	documentId: number;
-	userId: number | null;
 	previousStage: string;
 	nextStage: string;
 	previousAssigneeIds: number[];
@@ -247,11 +268,10 @@ export type DocumentWorkflowAfterUpdateHookData = {
 };
 
 /** The notification being sent. Data is what the sender passed, already validated. */
-type NotificationHookMeta = {
+type NotificationHookMeta = ActorHookMeta & {
 	type: string;
 	key: string | null;
 	data: Record<string, unknown>;
-	actorUserId: number | null;
 };
 
 /** Who will receive the notification. Empty the list to suppress it. */
@@ -270,22 +290,19 @@ export type NotificationAfterSendHookData = {
 
 export type MediaAfterCreateHookData = {
 	id: number;
-	userId: number | null;
 	media: Media;
 };
 
 export type MediaAfterUpdateHookData = {
 	id: number;
-	userId: number | null;
 };
 
 export type MediaAfterDeleteHookData = {
 	ids: number[];
-	userId: number | null;
 	hardDelete: boolean;
 };
 
-/** An agent run stopped for good. Fires once, whether it completed, failed or was cancelled. */
+/** An agent run stopped for good. Fires once, whether it completed, failed or was canceled. */
 export type AgentRunFinishedHookData = {
 	runId: string;
 	conversationId: string;
@@ -309,10 +326,6 @@ export type DeployRunStartedHookData = {
 	runId: number;
 	/** What started the run, such as a trigger, the schedule or someone in the admin. */
 	source: DeployRunSource;
-	/** The user who started the run, if a person did. */
-	startedByUserId: number | null;
-	/** The agent run that started the run, for the person in `startedByUserId` or for the system. */
-	agentRunId: string | null;
 	/** The host's page for the run, such as its build log, if it gave one. */
 	url: string | null;
 	startedAt: string;
@@ -330,7 +343,7 @@ export type DeployRunFinishedHookData = Omit<
 	status: Exclude<DeployRunStatus, "queued" | "starting" | "running">;
 	/** How the run finished, such as why it failed. */
 	message: string | null;
-	/** Null for a run cancelled before it started. */
+	/** Null for a run canceled before it started. */
 	startedAt: string | null;
 	finishedAt: string;
 };
@@ -419,8 +432,9 @@ type CoreHookEvents = {
 			DocumentBeforeUpsertHookMeta,
 			DocumentBeforeUpsertHookData
 		>;
+		/** Fires for every write, including exact copies of stored content that skip `beforeUpsert`, eg. refreshing a publish request's copy of latest. */
 		afterUpsert: EffectHookEvent<
-			DocumentUserHookMeta,
+			DocumentAfterUpsertHookMeta,
 			DocumentAfterUpsertHookData
 		>;
 		afterFetch: TransformHookEvent<
@@ -436,27 +450,27 @@ type CoreHookEvents = {
 			DocumentDeleteHookData
 		>;
 		beforeUnpublish: EffectHookEvent<
-			DocumentUserHookMeta,
+			DocumentWriteHookMeta,
 			DocumentBeforeUnpublishHookData
 		>;
 		afterRestore: EffectHookEvent<DocumentHookMeta, DocumentDeleteHookData>;
 		afterVersionPromote: EffectHookEvent<
-			DocumentUserHookMeta,
+			DocumentWriteHookMeta,
 			DocumentVersionPromoteHookData
 		>;
 		afterVersionCapture: EffectHookEvent<
-			DocumentUserHookMeta,
+			DocumentWriteHookMeta,
 			DocumentVersionCaptureHookData
 		>;
 	};
 	documentWorkflows: {
 		afterUpdate: EffectHookEvent<
-			DocumentUserHookMeta,
+			DocumentWriteHookMeta,
 			DocumentWorkflowAfterUpdateHookData
 		>;
 	};
 	requests: {
-		afterCheck: TransformHookEvent<Record<string, never>, RequestCheckHookData>;
+		afterCheck: TransformHookEvent<RequestHookMeta, RequestCheckHookData>;
 		afterComplete: EffectHookEvent<RequestHookMeta, RequestCompletedHookData>;
 		afterDocumentRemove: EffectHookEvent<
 			RequestHookMeta,
@@ -483,18 +497,12 @@ type CoreHookEvents = {
 		afterUpdate: EffectHookEvent<MediaHookMeta, MediaAfterUpdateHookData>;
 		afterDelete: EffectHookEvent<MediaHookMeta, MediaAfterDeleteHookData>;
 	};
-	agent: {
+	agents: {
 		afterRunFinish: EffectHookEvent<AgentHookMeta, AgentRunFinishedHookData>;
 	};
 	deploys: {
-		afterRunStart: EffectHookEvent<
-			Record<string, never>,
-			DeployRunStartedHookData
-		>;
-		afterRunFinish: EffectHookEvent<
-			Record<string, never>,
-			DeployRunFinishedHookData
-		>;
+		afterRunStart: EffectHookEvent<DeployHookMeta, DeployRunStartedHookData>;
+		afterRunFinish: EffectHookEvent<DeployHookMeta, DeployRunFinishedHookData>;
 	};
 };
 

@@ -72,7 +72,7 @@ const migrateRollbackCommand = (
 							yes: options?.yes,
 						});
 						if (!proceed) {
-							cliLogger.info("Rollback cancelled");
+							cliLogger.info("Rollback canceled");
 							return 0;
 						}
 

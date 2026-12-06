@@ -67,7 +67,7 @@ const runToolCall = async (
 	const runnerTool = runnerToolHandlers.get(call.name);
 	if (runnerTool) return runnerTool(context, { ...props, answer });
 
-	const tool = setup.tools.find((tool) => tool.name === call.name);
+	const tool = setup.tools.find((tool) => tool.key === call.name);
 	if (!tool) {
 		return toolFailure(context.translate("server:agent.tool.unavailable"));
 	}
@@ -93,7 +93,7 @@ const runToolCall = async (
 		);
 	}
 	const confirmation = requiresConfirmation
-		? { toolName: tool.name, input: call.input }
+		? { toolKey: tool.key, input: call.input }
 		: undefined;
 	const execution = getToolExecution({
 		run,

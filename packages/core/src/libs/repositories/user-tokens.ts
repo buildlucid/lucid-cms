@@ -31,7 +31,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				"lucid_user_tokens.token_type",
 				"lucid_user_tokens.token",
 				"lucid_user_tokens.created_at",
-				"lucid_user_tokens.expiry_date",
+				"lucid_user_tokens.expires_at",
 			])
 			.innerJoin("lucid_users", "lucid_users.id", "lucid_user_tokens.user_id")
 			.select([
@@ -42,7 +42,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				"lucid_users.is_deleted as user_is_deleted",
 				"lucid_users.is_locked as user_is_locked",
 			])
-			.where("lucid_user_tokens.expiry_date", ">", new Date().toISOString())
+			.where("lucid_user_tokens.expires_at", ">", new Date().toISOString())
 			.where("lucid_user_tokens.revoked_at", "is", null)
 			.where("lucid_user_tokens.consumed_at", "is", null)
 			.where("lucid_user_tokens.id", "=", props.id);
@@ -61,7 +61,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				"token_type",
 				"token",
 				"created_at",
-				"expiry_date",
+				"expires_at",
 				"user_email",
 				"user_first_name",
 				"user_last_name",
@@ -87,7 +87,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 			.leftJoin("lucid_users", "lucid_users.id", "lucid_user_tokens.user_id")
 			.where("lucid_user_tokens.token", "=", props.token)
 			.where("lucid_user_tokens.token_type", "=", props.tokenType)
-			.where("lucid_user_tokens.expiry_date", ">", new Date().toISOString())
+			.where("lucid_user_tokens.expires_at", ">", new Date().toISOString())
 			.where("lucid_user_tokens.revoked_at", "is", null)
 			.where("lucid_user_tokens.consumed_at", "is", null)
 			.where((eb) =>
@@ -139,7 +139,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 			)
 			//* links only work while the address they were sent to is still the account's email
 			.whereRef("lucid_user_tokens.email", "=", "lucid_users.email")
-			.where("lucid_user_tokens.expiry_date", ">", new Date().toISOString())
+			.where("lucid_user_tokens.expires_at", ">", new Date().toISOString())
 			.where("lucid_user_tokens.revoked_at", "is", null)
 			.where("lucid_user_tokens.consumed_at", "is", null)
 			.orderBy("lucid_user_tokens.id", "desc")
@@ -200,7 +200,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				constants.userTokens.twoFactorChallenge,
 			)
 			.where("lucid_user_tokens.token", "=", props.token)
-			.where("lucid_user_tokens.expiry_date", ">", new Date().toISOString())
+			.where("lucid_user_tokens.expires_at", ">", new Date().toISOString())
 			.where("lucid_user_tokens.revoked_at", "is", null)
 			.where("lucid_user_tokens.consumed_at", "is", null);
 
@@ -235,7 +235,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 				consumed_at: now,
 				revoked_at: now,
 				revoke_reason: constants.refreshTokenRevokeReasons.rotated,
-				expiry_date: now,
+				expires_at: now,
 			})
 			.where("token", "=", props.token)
 			.where("token_type", "=", constants.userTokens.refresh)
@@ -263,7 +263,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 			})
 			.where("id", "=", props.id)
 			.where("token_type", "=", constants.userTokens.twoFactorChallenge)
-			.where("expiry_date", ">", now)
+			.where("expires_at", ">", now)
 			.where("revoked_at", "is", null)
 			.where("consumed_at", "is", null)
 			.returning("id");
@@ -288,7 +288,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 			})
 			.where("id", "=", props.id)
 			.where("token_type", "=", constants.userTokens.magicLink)
-			.where("expiry_date", ">", now)
+			.where("expires_at", ">", now)
 			.where("revoked_at", "is", null)
 			.where("consumed_at", "is", null)
 			.where((eb) =>
@@ -318,7 +318,7 @@ export default class UserTokensRepository extends StaticRepository<"lucid_user_t
 			})
 			.where("id", "=", props.id)
 			.where("code_attempts", "<", props.maxAttempts)
-			.where("expiry_date", ">", new Date().toISOString())
+			.where("expires_at", ">", new Date().toISOString())
 			.where("revoked_at", "is", null)
 			.where("consumed_at", "is", null)
 			.returning("id");

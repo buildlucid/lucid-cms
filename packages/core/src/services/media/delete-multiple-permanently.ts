@@ -2,6 +2,7 @@ import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -71,10 +72,12 @@ const deleteMultiplePermanently: ServiceFn<
 		};
 	}
 
+	const actor = getActor(data);
 	for (const id of data.ids) {
 		const deleteRes = await permanentlyDeleteMedia(context, {
 			id,
 			invalidateCache: false,
+			actor,
 		});
 		if (deleteRes.error) return deleteRes;
 	}
@@ -92,10 +95,9 @@ const deleteMultiplePermanently: ServiceFn<
 			config: context.config,
 		},
 		{
-			meta: {},
+			meta: { actor },
 			data: {
 				ids: data.ids,
-				userId: data.userId,
 				hardDelete: true,
 			},
 		},
@@ -105,6 +107,7 @@ const deleteMultiplePermanently: ServiceFn<
 	const changed = await notifyChange(context, {
 		change: { type: "deleted", permanent: true },
 		ids: data.ids,
+		actor,
 	});
 	if (changed.error) return changed;
 

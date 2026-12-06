@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type {
 	DocumentFieldMap,
 	DocumentFieldValueMap,
@@ -105,7 +105,7 @@ const getUserFieldValue = (
 
 /** Adds response-only render values while preserving reference identity and hydrating supplied `document` and `brick` targets for content API reads. */
 const hydrateRichTextValue = (
-	value: RichTextJSON,
+	value: RichTextJson,
 	context: CustomFieldResponseFormatContext &
 		Partial<
 			Pick<
@@ -113,7 +113,7 @@ const hydrateRichTextValue = (
 				"document" | "brick" | "documentLocale"
 			>
 		>,
-): RichTextJSON => {
+): RichTextJson => {
 	const documents = (context.refs?.documents ?? []).filter(isDocumentRef);
 	const media = (context.refs?.media ?? []).filter(isMediaRef);
 	const users = (context.refs?.users ?? []).filter(isUserRef);
@@ -126,7 +126,7 @@ const hydrateRichTextValue = (
 	const mediaMap = new Map(media.map((reference) => [reference.id, reference]));
 	const userMap = new Map(users.map((reference) => [reference.id, reference]));
 
-	const visit = (node: RichTextJSON): RichTextJSON => {
+	const visit = (node: RichTextJson): RichTextJson => {
 		const attrs = { ...node.attrs };
 
 		if (node.type === "lucidMedia") {

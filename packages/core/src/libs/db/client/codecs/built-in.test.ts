@@ -1,9 +1,9 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { describe, expect, test } from "vitest";
 import { codecs } from "./built-in.js";
 
 describe("built-in database codecs", () => {
-	const adapter = new SQLiteAdapter({ database: ":memory:" });
+	const adapter = new SqliteAdapter({ database: ":memory:" });
 
 	test("serializes JSON inputs and decodes one database serialization layer", () => {
 		const value = {

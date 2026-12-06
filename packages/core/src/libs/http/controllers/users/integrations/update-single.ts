@@ -13,28 +13,28 @@ import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import hasAccess from "../../../../permission/has-access.js";
 import authenticate from "../../../middleware/authenticate.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Updates an API key integration owned by the selected user.",
 		tags: ["integrations"],
 		summary: "Update User Integration",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.updateSingle.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.updateSingle.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: userIntegrationItemParamsSchema,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.updateSingle.body),
 	validate("param", userIntegrationItemParamsSchema),
@@ -49,7 +49,7 @@ const updateSingleController = factory.createHandlers(
 				requiredPermissions: [Permissions.UsersUpdate],
 			})
 		) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		const context = createServiceContext(c);
 

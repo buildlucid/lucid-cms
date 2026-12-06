@@ -22,7 +22,7 @@ import type { EmailAdapter, EmailAdapterInstance } from "../email/types.js";
 import type { HttpExtension, HttpExtensionRegister } from "../http/types.js";
 import { isJobDefinition } from "../jobs/registry.js";
 import type { AnyJobDefinition } from "../jobs/types.js";
-import type { KVAdapter, KVAdapterInstance } from "../kv/types.js";
+import type { KvAdapter, KvAdapterInstance } from "../kv/types.js";
 import { LogLevelSchema, LogTransportSchema } from "../logger/schema.js";
 import type {
 	MediaDeliveryAdapter,
@@ -65,7 +65,7 @@ const HttpExtensionRegisterSchema = z.custom<HttpExtensionRegister>(
 );
 
 const HttpExtensionSchema = z.strictObject({
-	name: z.string().trim().min(1),
+	key: z.string().trim().min(1),
 	phase: z.enum(["beforeMiddleware", "afterRoutes", "afterSetup", "fallback"]),
 	register: HttpExtensionRegisterSchema,
 }) satisfies z.ZodType<HttpExtension>;
@@ -176,7 +176,7 @@ const AiConfigSchema = z.strictObject({
 	enabled: z.boolean().default(true),
 	chatTitles: z.boolean().default(true),
 	altGeneration: z.boolean().default(true),
-	translation: z.boolean().default(true),
+	contentTranslation: z.boolean().default(true),
 	customGeneration: z.boolean().default(true),
 	mediaGeneration: z
 		.preprocess(
@@ -219,28 +219,29 @@ const AiConfigSchema = z.strictObject({
 		.union([z.literal(false), z.array(AgentDefinitionSchema)])
 		.default([lucidAgent])
 		.transform((agents) => agents || []),
-	mcp: z
-		.preprocess(
-			enabledShorthand,
-			z.strictObject({
-				enabled: z.boolean().default(true),
-				tools: z.preprocess(
-					(tools) => (Array.isArray(tools) ? toMcpTools(tools) : tools),
-					z.array(McpToolDefinitionSchema).default([]),
-				),
-				skills: z.array(SkillDefinitionSchema).default([]),
-			}),
-		)
-		.prefault({ enabled: false }),
 });
 
-const KVAdapterSchema = z.custom<
-	KVAdapter | KVAdapterInstance | Promise<KVAdapterInstance>
+const McpConfigSchema = z
+	.preprocess(
+		enabledShorthand,
+		z.strictObject({
+			enabled: z.boolean().default(true),
+			tools: z.preprocess(
+				(tools) => (Array.isArray(tools) ? toMcpTools(tools) : tools),
+				z.array(McpToolDefinitionSchema).default([]),
+			),
+			skills: z.array(SkillDefinitionSchema).default([]),
+		}),
+	)
+	.prefault({ enabled: false });
+
+const KvAdapterSchema = z.custom<
+	KvAdapter | KvAdapterInstance | Promise<KvAdapterInstance>
 >(
 	(data) =>
 		typeof data === "function" || (typeof data === "object" && data !== null),
 	{
-		message: "Expected a KVAdapter function",
+		message: "Expected a KvAdapter function",
 	},
 );
 
@@ -251,6 +252,15 @@ const MediaStorageAdapterSchema = z.custom<MediaStorageAdapterConfig>(
 		message: "Expected a MediaStorageAdapter function",
 	},
 );
+
+const LocaleSchema = z.strictObject({
+	label: z.string(),
+	code: z.string().regex(constants.formats.locale.pattern, {
+		error: (issue) =>
+			`Invalid locale code "${issue.input}". ${constants.formats.locale.hint}`,
+	}),
+	direction: z.enum(["ltr", "rtl"]).default("ltr"),
+});
 
 const MetadataSettingSchema = z.enum(["keep", "remove"]);
 
@@ -365,7 +375,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 				.optional(),
 			cors: z
 				.strictObject({
-					origin: z.array(z.string()).optional(),
+					origins: z.array(z.string()).optional(),
 					allowHeaders: z.array(z.string()).optional(),
 				})
 				.optional(),
@@ -381,7 +391,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 				})
 				.optional(),
 		}),
-		openAPI: z.strictObject({
+		docs: z.strictObject({
 			enabled: z.boolean(),
 		}),
 		serverTiming: z.boolean(),
@@ -394,7 +404,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 				SecretSchema,
 				z.strictObject({
 					encryption: SecretSchema,
-					cookie: SecretSchema,
+					signing: SecretSchema,
 					accessToken: SecretSchema,
 					refreshToken: SecretSchema,
 				}),
@@ -456,33 +466,22 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 			AiConfigSchema,
 		)
 		.prefault({}),
+	mcp: McpConfigSchema,
 	localization: z.strictObject({
-		locales: z.array(
-			z.strictObject({
-				label: z.string(),
-				code: z.string(),
-				direction: z.enum(["ltr", "rtl"]).default("ltr"),
-			}),
-		),
+		locales: z.array(LocaleSchema),
 		defaultLocale: z.string().nullable(),
 	}),
 	translations: z.strictObject({
-		locales: z.array(
-			z.strictObject({
-				label: z.string(),
-				code: z.string(),
-				direction: z.enum(["ltr", "rtl"]).default("ltr"),
-			}),
-		),
+		locales: z.array(LocaleSchema),
 		defaultLocale: z.string(),
 	}),
 	migrations: z.array(
 		z.strictObject({
-			name: z.string(),
+			key: z.string(),
 			migration: migrationSchema,
 		}),
 	),
-	seeds: z.array(z.strictObject({ name: z.string(), seed: seedSchema })),
+	seeds: z.array(z.strictObject({ key: z.string(), seed: seedSchema })),
 	email: z.strictObject({
 		from: z
 			.strictObject({
@@ -590,7 +589,7 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	notifications: z.array(NotificationDefinitionSchema),
 	kv: z
 		.strictObject({
-			adapter: KVAdapterSchema.optional(),
+			adapter: KvAdapterSchema.optional(),
 		})
 		.optional(),
 	collections: z.array(
@@ -603,9 +602,6 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 	build: z.strictObject({
 		outDir: z.string(),
 		clientTypes: z.array(z.string()),
-		watch: z.strictObject({
-			ignore: z.array(z.string()),
-		}),
 	}),
 	retention: z.strictObject({
 		deletedDocuments: z.number().int().nonnegative(),

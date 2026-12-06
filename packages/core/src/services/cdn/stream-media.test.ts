@@ -61,7 +61,7 @@ describe("cdn stream media", () => {
 			} as never,
 			{
 				key: "123e4567e89b12d3a456426614174000",
-				adapterKey: "file-system",
+				adapterKey: "filesystem",
 				mimeType: "image/png",
 				focalPoint: { x: 0.25, y: 0.75 },
 				query: { preset: "portrait" },
@@ -121,7 +121,7 @@ describe("cdn stream media", () => {
 			} as never,
 			{
 				key,
-				adapterKey: "file-system",
+				adapterKey: "filesystem",
 				mimeType: "image/png",
 				focalPoint: null,
 				query: { preset: "thumb" },

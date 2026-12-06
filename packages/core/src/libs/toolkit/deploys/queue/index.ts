@@ -16,14 +16,16 @@ const queue = (
 	runToolkitService({
 		schema: inputSchema,
 		input,
-		handler: async (data) => {
+		handler: async ({ key }) => {
 			const [{ default: serviceWrapper }, { default: queueDeploy }] =
 				await Promise.all([
 					import("../../../../utils/services/service-wrapper.js"),
 					import("../../../../services/deploys/queue.js"),
 				]);
 
-			return serviceWrapper(queueDeploy, { transaction: true })(context, data);
+			return serviceWrapper(queueDeploy, { transaction: true })(context, {
+				key,
+			});
 		},
 		name: { key: "core.toolkit.deploys.error.name" },
 		message: { key: "core.toolkit.deploys.queue.error.message" },

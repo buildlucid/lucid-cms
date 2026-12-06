@@ -122,18 +122,18 @@ const toolValuePreview = <Value>(
 	value: Value,
 	source: { messageId: string; toolCallId: string },
 ): { value: Value | ToolValuePreview; truncated: boolean } => {
-	const serialised = JSON.stringify(value ?? null);
-	if (serialised.length <= contextLimits.messageChars) {
+	const serialized = JSON.stringify(value ?? null);
+	if (serialized.length <= contextLimits.messageChars) {
 		return { value, truncated: false };
 	}
 
 	return {
 		value: {
-			preview: serialised.slice(0, contextLimits.messageChars),
+			preview: serialized.slice(0, contextLimits.messageChars),
 			truncated: true,
 			historyMessageId: source.messageId,
 			toolCallId: source.toolCallId,
-			note: `Use ${runnerTools.history.name} to retrieve it in full.`,
+			note: `Use ${runnerTools.history.key} to retrieve it in full.`,
 		},
 		truncated: true,
 	};
@@ -213,7 +213,9 @@ export const settleToolCall = (
 	return (
 		settled ?? {
 			type: "tool" as const,
-			...call,
+			id: call.id,
+			key: call.name,
+			input: call.input,
 			...result,
 			summary: result.summary ?? copy.literal(call.name.replaceAll("_", " ")),
 		}
@@ -261,7 +263,7 @@ export const historyMessage = (message: {
 							? {
 									toolCalls: tools.map((part) => ({
 										id: part.id,
-										name: part.name,
+										name: part.key,
 										input: preview(part.input, part.id),
 									})),
 								}
@@ -272,7 +274,7 @@ export const historyMessage = (message: {
 						sourceId: message.id,
 						role: "tool" as const,
 						toolCallId: part.id,
-						name: part.name,
+						name: part.key,
 						output: preview(
 							part.output ?? { error: "No result was recorded for this call." },
 							part.id,
@@ -284,8 +286,8 @@ export const historyMessage = (message: {
 };
 
 /**
- * How many leading messages to summarise. The newest messages, up to `retain`
- * tokens, stay verbatim, and the summarised prefix fits in one `max`-token
+ * How many leading messages to summarize. The newest messages, up to `retain`
+ * tokens, stay verbatim, and the summarized prefix fits in one `max`-token
  * request. It never splits a saved message or a tool call from its result.
  */
 export const compactionCut = (

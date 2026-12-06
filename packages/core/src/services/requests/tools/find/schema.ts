@@ -56,7 +56,9 @@ export const inputSchema = z.object({
 export const outputSchema = z.object({
 	data: z.array(
 		z.object({
-			id: z.number().meta({ description: "Request ID for requests_get." }),
+			id: z
+				.number()
+				.meta({ description: "Request ID for lucid_requests_get." }),
 			type: requestTypeSchema,
 			title: z.string(),
 			status: requestStatusSchema,

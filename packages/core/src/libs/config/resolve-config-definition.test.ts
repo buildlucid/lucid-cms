@@ -37,7 +37,7 @@ test("resolves no-call runtime and database adapter creators", async () => {
 				url: "http://localhost:6543",
 				secrets: {
 					encryption: env.SECRET as string,
-					cookie: env.SECRET as string,
+					signing: env.SECRET as string,
 					refreshToken: env.SECRET as string,
 					accessToken: env.SECRET as string,
 				},
@@ -75,7 +75,7 @@ test("resolves a named env schema supplied separately from the config definition
 				url: "http://localhost:6543",
 				secrets: {
 					encryption: secret,
-					cookie: secret,
+					signing: secret,
 					refreshToken: secret,
 					accessToken: secret,
 				},

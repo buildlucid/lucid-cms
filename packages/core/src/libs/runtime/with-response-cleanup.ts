@@ -7,7 +7,7 @@ const withResponseCleanup = async (
 	cleanup: () => void | Promise<void>,
 	options: {
 		waitUntil?: (promise: Promise<unknown>) => void;
-		/** Handles disconnects even if the server stops reading without cancelling the body. */
+		/** Handles disconnects even if the server stops reading without canceling the body. */
 		signal?: AbortSignal;
 	} = {},
 ): Promise<Response> => {
@@ -28,7 +28,7 @@ const withResponseCleanup = async (
 		return cleaning;
 	};
 	const cancel = async (reason: unknown) => {
-		//* Cancelling a tee can wait for its other branch, so start cleanup immediately.
+		//* Canceling a tee can wait for its other branch, so start cleanup immediately.
 		reader.cancel(reason).catch(() => {});
 		await runCleanup();
 	};

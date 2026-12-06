@@ -1,6 +1,6 @@
 import type { TransferImportMode, TransferItemResult } from "@lucidcms/types";
 import { copy } from "../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type {
@@ -25,7 +25,7 @@ import transferKey from "./helpers/transfer-key.js";
 const importEntry: ServiceFn<
 	[
 		{
-			actor: ToolkitActor;
+			actor: Actor;
 			/** The site the file was exported from. */
 			source: { instanceId: string };
 			resource: string;

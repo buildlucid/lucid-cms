@@ -8,7 +8,7 @@ const screenDetails = {
 	tabId: z.string().trim().min(1).max(64),
 	label: z.string().trim().max(screenLabelLength),
 };
-/** A list's applied filter preset, labelled like its name. */
+/** A list's applied filter preset, labeled like its name. */
 const screenFilter = z.string().trim().max(screenLabelLength).nullable();
 
 /** A document open in the builder, which the builder tools work on. */

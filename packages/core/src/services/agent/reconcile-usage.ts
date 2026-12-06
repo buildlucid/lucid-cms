@@ -90,7 +90,7 @@ const reconcileUsage: ServiceFn<
 			settled++;
 			continue;
 		}
-		//* failed and cancelled turns were never charged
+		//* failed and canceled turns were never charged. "cancelled" is the Lucid API's spelling
 		const uncharged =
 			remote?.status === "failed" || remote?.status === "cancelled";
 		if (response.error?.status !== 404 && !uncharged) continue;

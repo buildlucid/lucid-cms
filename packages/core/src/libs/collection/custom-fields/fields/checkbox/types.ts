@@ -1,5 +1,5 @@
 import type { AdminCopyInput } from "../../../../i18n/types.js";
-import type { FieldUIConfig, SharedFieldConfig } from "../../types.js";
+import type { FieldUiConfig, SharedFieldConfig } from "../../types.js";
 
 export interface CheckboxFieldConfig extends SharedFieldConfig {
 	type: "checkbox";
@@ -21,7 +21,7 @@ export interface CheckboxFieldConfig extends SharedFieldConfig {
 	/** Create a database index for this field. */
 	index?: boolean;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: {
 		/** Require a value when validating the document. */

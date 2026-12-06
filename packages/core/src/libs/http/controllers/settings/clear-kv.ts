@@ -2,21 +2,21 @@ import { createFactory } from "hono/factory";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
-import openAPI from "../../openapi/index.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
-const clearKVController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+const clearKvController = factory.createHandlers(
+	openApi.describeRoute(() => ({
 		description: "Clears the KV store, invalidating cached data.",
 		tags: ["settings"],
 		summary: "Clear KV",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
+		responses: openApi.responses(),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.CacheClear]),
 	async (c) => {
@@ -28,4 +28,4 @@ const clearKVController = factory.createHandlers(
 	},
 );
 
-export default clearKVController;
+export default clearKvController;

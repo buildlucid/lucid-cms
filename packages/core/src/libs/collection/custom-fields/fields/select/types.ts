@@ -1,5 +1,5 @@
 import type { AdminCopyInput } from "../../../../i18n/types.js";
-import type { FieldUIConfig, SharedFieldConfig } from "../../types.js";
+import type { FieldUiConfig, SharedFieldConfig } from "../../types.js";
 
 export interface SelectFieldConfig extends SharedFieldConfig {
 	type: "select";
@@ -21,7 +21,7 @@ export interface SelectFieldConfig extends SharedFieldConfig {
 	/** Create a database index for this field. */
 	index?: boolean;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: {
 		/** Require a value when validating the document. */
@@ -31,12 +31,12 @@ export interface SelectFieldConfig extends SharedFieldConfig {
 
 export type SelectFieldProps = Partial<Omit<SelectFieldConfig, "key" | "type">>;
 
-export type SelectReValue = string | null;
+export type SelectResValue = string | null;
 
 export type SelectCustomFieldMapItem = {
 	props: SelectFieldProps;
 	config: SelectFieldConfig;
 	response: {
-		value: SelectReValue;
+		value: SelectResValue;
 	};
 };

@@ -30,7 +30,7 @@ export const OAuth2ConfigSchema = z.object({
 	...OAuthConfigFields,
 });
 
-export const OIDCConfigSchema = z.object({
+export const OidcConfigSchema = z.object({
 	type: z.literal("oidc"),
 	/** Expected OpenID Connect issuer URL. */
 	issuer: z.url(),
@@ -56,14 +56,14 @@ export const OIDCConfigSchema = z.object({
 
 export const AuthProviderConfigSchema = z.discriminatedUnion("type", [
 	OAuth2ConfigSchema,
-	OIDCConfigSchema,
+	OidcConfigSchema,
 ]);
 
 export const AuthProviderSchema = z.object({
 	/** Stable unique provider identifier. */
 	key: z.string(),
-	/** Provider name displayed on the login screen. */
-	name: z.string(),
+	/** Provider label displayed on the login screen. */
+	label: z.string(),
 	/** Provider icon URL. */
 	icon: z.string().optional(),
 	/** Whether users can sign in through this provider. */
@@ -81,7 +81,7 @@ export const OAuthTokenResponseSchema = z
 	})
 	.passthrough();
 
-export const OIDCDiscoverySchema = z.object({
+export const OidcDiscoverySchema = z.object({
 	/** Expected OpenID Connect issuer URL. */
 	issuer: z.string(),
 	token_endpoint: z.url(),

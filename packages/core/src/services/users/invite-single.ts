@@ -113,14 +113,14 @@ const inviteSingle: ServiceFn<
 	if (newUserRes.error) return newUserRes;
 
 	// Email Invite
-	const expiryDate = new Date(
+	const expiresAt = new Date(
 		Date.now() + constants.userInviteTokenExpirationMinutes * 60_000,
 	).toISOString();
 
 	const userTokenRes = await createUserToken(context, {
 		userId: newUserRes.data.id,
 		tokenType: constants.userTokens.invitation,
-		expiryDate: expiryDate,
+		expiresAt,
 	});
 	if (userTokenRes.error) return userTokenRes;
 

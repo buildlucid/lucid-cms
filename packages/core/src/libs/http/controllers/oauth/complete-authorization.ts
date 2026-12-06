@@ -7,29 +7,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { Permissions } from "../../../permission/definitions.js";
 import hasAccess from "../../../permission/has-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const completeAuthorizationController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: `Allows or denies a pending OAuth authorization request. Allowing one needs a login or reauthentication within the last ${constants.reauthentication.windowSeconds / 60} minutes.`,
 		tags: ["oauth-connections"],
 		summary: "Complete OAuth Authorization",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthSchemas.completeAuthorization.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 			params: oauthSchemas.completeAuthorization.params,
 		}),
-		requestBody: openAPI.requestBody(oauthSchemas.completeAuthorization.body),
+		requestBody: openApi.requestBody(oauthSchemas.completeAuthorization.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", oauthSchemas.completeAuthorization.params),
 	validate("json", oauthSchemas.completeAuthorization.body),
@@ -53,7 +53,7 @@ const completeAuthorizationController = factory.createHandlers(
 				authTime: auth.authTime,
 				canConnectAsSystem: hasAccess({
 					user: auth,
-					requiredPermissions: [Permissions.IntegrationCreate],
+					requiredPermissions: [Permissions.IntegrationsCreate],
 				}),
 			},
 		});
@@ -61,7 +61,7 @@ const completeAuthorizationController = factory.createHandlers(
 
 		c.header("Cache-Control", "no-store");
 		c.header("Pragma", "no-cache");
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

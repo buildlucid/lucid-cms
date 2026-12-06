@@ -21,12 +21,12 @@ const prepareAudioSettings = async (props: {
 		error: undefined,
 		data: {
 			interaction: {
-				title: copy("admin:core.tools.media_generate_audio.review.title"),
+				title: copy("admin:core.tools.lucid_media_generate_audio.review.title"),
 				placement: "composer",
 				data: {
 					script: props.input.script,
 					title: props.input.title,
-					instruction: props.input.instruction ?? null,
+					instructions: props.input.instructions ?? null,
 					model: null,
 					voice: null,
 				},

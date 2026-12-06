@@ -133,7 +133,7 @@ export type FieldWidth = (typeof fieldWidths)[number];
 export type StructuralFieldOutput = "nested" | "inline";
 
 /** Admin presentation settings whose hidden or disabled states do not enforce access; use `permissions` for server restrictions. */
-export type FieldUIConfig = {
+export type FieldUiConfig = {
 	/** Hide the input from editors. */
 	hidden?: boolean;
 	/** Display the input without allowing edits. */

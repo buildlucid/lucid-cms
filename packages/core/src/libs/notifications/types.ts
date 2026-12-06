@@ -96,7 +96,7 @@ export type NotificationEmail<Data, Template extends string = never> = {
 	delayMinutes?: number;
 	/**
 	 * Template accepting `NotificationEmailData`, defaulting to Lucid's. A per-type file at
-	 * `emails/notifications/<namespace>/<name>.kiln` overrides it.
+	 * `emails/notifications/<area>/<event>.kiln` overrides it.
 	 */
 	template?: Template;
 } & NotificationEmailDataOption<Data, Template>;
@@ -106,10 +106,10 @@ export type DefineNotificationOptions<
 	Data extends z.ZodObject,
 	Template extends NotificationEmailTemplateName<z.output<Data>> = never,
 > = {
-	/** Unique `namespace:name` key, eg. `shop:order-failed`. */
+	/** Unique `area:event` key with the event in the past tense, eg. `shop:order-failed`. */
 	key: Key;
 	category: NotificationCategory;
-	name: AdminCopyInput;
+	label: AdminCopyInput;
 	description?: AdminCopyInput;
 	/** Defaults to `info`. */
 	level?: NotificationLevel;
@@ -139,7 +139,7 @@ export type NotificationDefinition<
 	type: "notification-definition";
 	key: Key;
 	category: NotificationCategory;
-	name: AdminCopyInput;
+	label: AdminCopyInput;
 	description?: AdminCopyInput;
 	level: NotificationLevel;
 	actionRequired: boolean;

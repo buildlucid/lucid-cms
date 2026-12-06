@@ -2,10 +2,10 @@
 export const firstPartyRuntimeAdapterKeys = {
 	runtime: ["node", "cloudflare"],
 	database: ["sqlite", "postgres", "libsql"],
-	mediaStorage: ["file-system", "s3", "cloudflare-r2", "bunny-stream"],
+	mediaStorage: ["filesystem", "s3", "cloudflare-r2", "bunny-stream"],
 	mediaDelivery: ["passthrough", "sharp", "cloudflare-images"],
-	queue: ["inline", "worker", "cloudflare-queues"],
-	kv: ["passthrough", "sqlite", "redis", "cloudflare-kv"],
+	queue: ["inline", "worker-queues", "cloudflare-queues"],
+	kv: ["passthrough", "sqlite-kv", "redis", "cloudflare-kv"],
 	email: ["passthrough", "resend", "nodemailer", "cloudflare-email"],
 	cdn: ["bunny-cdn"],
 	captcha: ["cloudflare-turnstile", "google-recaptcha"],

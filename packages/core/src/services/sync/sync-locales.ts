@@ -16,18 +16,18 @@ const syncLocales: ServiceFn<[], undefined> = async (
 	);
 
 	const localesRes = await Locales.selectMultiple({
-		select: ["code", "is_deleted", "is_deleted_at"],
+		select: ["code", "is_deleted", "deleted_at"],
 		validation: {
 			enabled: true,
 		},
 	});
 	if (localesRes.error) return localesRes;
 
-	const localeCodesFromDB = localesRes.data.map((locale) => locale.code);
+	const localeCodesFromDb = localesRes.data.map((locale) => locale.code);
 
 	// Get locale codes that are in the config but not in the database
 	const missingLocales = localeCodes.filter(
-		(locale) => !localeCodesFromDB.includes(locale),
+		(locale) => !localeCodesFromDb.includes(locale),
 	);
 	if (missingLocales.length > 0) {
 		logger.debug({
@@ -53,7 +53,7 @@ const syncLocales: ServiceFn<[], undefined> = async (
 			)
 			.map((locale) => ({
 				key: locale.code,
-				removedAt: locale.is_deleted_at,
+				removedAt: locale.deleted_at,
 			})),
 		retentionDays: context.config.retention.removedLocales,
 	});
@@ -83,7 +83,7 @@ const syncLocales: ServiceFn<[], undefined> = async (
 			Locales.updateSingle({
 				data: {
 					is_deleted: true,
-					is_deleted_at: new Date().toISOString(),
+					deleted_at: new Date().toISOString(),
 					updated_at: new Date().toISOString(),
 				},
 				where: [
@@ -102,7 +102,7 @@ const syncLocales: ServiceFn<[], undefined> = async (
 			Locales.updateSingle({
 				data: {
 					is_deleted: false,
-					is_deleted_at: null,
+					deleted_at: null,
 					updated_at: new Date().toISOString(),
 				},
 				where: [

@@ -9,7 +9,7 @@ const clearExpiredAuthStates: ServiceFn<[], undefined> = async (context) => {
 	const clearRes = await AuthStates.deleteMultiple({
 		where: [
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: "<",
 				value: now,
 			},

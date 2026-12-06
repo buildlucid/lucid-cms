@@ -8,8 +8,10 @@ const toolCallPart = (call: ToolCall, setup: RunSetup) => {
 
 	return {
 		type: "tool" as const,
-		...call,
-		title: presentation?.title,
+		id: call.id,
+		key: call.name,
+		input: call.input,
+		label: presentation?.label,
 		summary:
 			presentation?.describe(call.input) ??
 			copy.literal(call.name.replaceAll("_", " ")),

@@ -9,6 +9,7 @@ import {
 import { documentBricksFormatter } from "../../libs/formatters/index.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	DocumentBricksRepository,
 	DocumentsRepository,
@@ -387,7 +388,7 @@ const promoteVersion: ServiceFn<
 						meta: {
 							collection: collectionRes.data,
 							collectionKey: data.collectionKey,
-							userId: data.userId,
+							actor: getActor(data),
 							collectionTableNames: tableNameRes.data,
 						},
 						data: {
@@ -420,6 +421,7 @@ const promoteVersion: ServiceFn<
 					versionId: createVersionRes.data.id,
 					versionType: data.toVersionType,
 					userId: data.userId,
+					agentRunId: data.agentRunId,
 				});
 				if (resetRes.error) return resetRes;
 			}
@@ -461,6 +463,7 @@ const promoteVersion: ServiceFn<
 					},
 					collectionKey: data.collectionKey,
 					ids: [data.documentId],
+					actor: getActor(data),
 				});
 				if (changed.error) return changed;
 			}

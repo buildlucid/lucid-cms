@@ -32,9 +32,9 @@ program
 	.action(lazy(async () => (await import("./commands/dev.js")).default));
 
 program
-	.command("serve")
-	.description("Build the application and serve the build")
-	.action(lazy(async () => (await import("./commands/serve.js")).default));
+	.command("preview")
+	.description("Build the application and preview the build locally")
+	.action(lazy(async () => (await import("./commands/preview.js")).default));
 
 program
 	.command("build")
@@ -114,7 +114,7 @@ program
 	);
 
 program
-	.command("seed [name]")
+	.command("seed [key]")
 	.description("Run a registered data seed")
 	.option("--all", "Run all registered seeds")
 	.option("--remote", remoteOptionDescription)
@@ -129,7 +129,7 @@ program
 	);
 
 program
-	.command("seed:new <name>")
+	.command("seed:new <key>")
 	.description("Create a new seed file")
 	.action(lazy(async () => (await import("./commands/seed-new.js")).default));
 

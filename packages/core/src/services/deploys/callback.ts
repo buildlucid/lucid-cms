@@ -14,7 +14,7 @@ const callback: ServiceFn<
 	if (!deployCallbackTokenMatches(context, data.id, data.token)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.deploys.callback.invalid"),
 			},

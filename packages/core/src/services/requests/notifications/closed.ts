@@ -8,7 +8,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const closedNotification = defineNotification({
 	key: "requests:closed",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.closed.name", {
+	label: copy("admin:core.notifications.requests.closed.label", {
 		defaultMessage: "Request closed",
 	}),
 	description: copy("admin:core.notifications.requests.closed.description", {

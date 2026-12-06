@@ -1,7 +1,10 @@
 import type { LucidErrorData } from "../../exports/types.js";
 import { copy } from "../../libs/i18n/copy.js";
 
-/** Fills in the status, name and message an error type implies, keeping any the error already has. */
+/**
+ * Fills in the status, name, message and code an error type implies, keeping any the error already has.
+ * Authorization errors get no default code, as the admin refreshes its session on `authorization`.
+ */
 const errorTypeDefaults = (error: LucidErrorData) => {
 	switch (error.type) {
 		case "validation": {
@@ -9,14 +12,16 @@ const errorTypeDefaults = (error: LucidErrorData) => {
 				status: error.status ?? 400,
 				name: error.name ?? copy("server:core.errors.validation.name"),
 				message: error.message ?? copy("server:core.errors.validation.message"),
+				code: error.code ?? "validation",
 			};
 		}
-		case "authorisation": {
+		case "authorization": {
 			return {
 				status: error.status ?? 401,
 				name: error.name ?? copy("server:core.errors.authorization.name"),
 				message:
 					error.message ?? copy("server:core.authorization.error.message"),
+				code: error.code,
 			};
 		}
 		case "forbidden": {
@@ -24,6 +29,7 @@ const errorTypeDefaults = (error: LucidErrorData) => {
 				status: error.status ?? 403,
 				name: error.name ?? copy("server:core.errors.forbidden.name"),
 				message: error.message ?? copy("server:core.forbidden.error.message"),
+				code: error.code ?? "forbidden",
 			};
 		}
 		default: {
@@ -31,6 +37,7 @@ const errorTypeDefaults = (error: LucidErrorData) => {
 				status: error.status,
 				name: error.name ?? copy("server:core.errors.default.name"),
 				message: error.message ?? copy("server:core.errors.default.message"),
+				code: error.code,
 			};
 		}
 	}

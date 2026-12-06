@@ -116,7 +116,7 @@ describe("assessMigrationPlans", () => {
 						? {
 								type,
 								index: {
-									name: "lucid_idx__title",
+									name: "idx_lucid_document__pages__fld___title",
 									columns: ["_title"],
 									source: "field" as const,
 									unique: false,
@@ -125,7 +125,7 @@ describe("assessMigrationPlans", () => {
 						: {
 								type,
 								index: {
-									name: "lucid_idx__title",
+									name: "idx_lucid_document__pages__fld___title",
 									columns: ["_title"],
 									unique: false,
 								},
@@ -173,7 +173,7 @@ describe("assessMigrationPlans", () => {
 		"treats %s unique index as warning",
 		(type) => {
 			const index = {
-				name: "lucid_idx__slug",
+				name: "idx_lucid_document__pages__fld___slug",
 				columns: ["_slug"],
 				unique: true,
 			};

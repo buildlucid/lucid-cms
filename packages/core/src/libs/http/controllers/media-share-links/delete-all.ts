@@ -6,20 +6,20 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
-import openAPI from "../../openapi/index.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const deleteAllController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Deletes every media share link in the CMS.",
 		tags: ["media-share-links"],
 		summary: "Delete Every Media Share Link",
-		responses: openAPI.responses(),
+		responses: openApi.responses(),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.MediaDelete]),
 	async (c) => {

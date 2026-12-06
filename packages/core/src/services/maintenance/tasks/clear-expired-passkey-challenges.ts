@@ -10,7 +10,7 @@ const clearExpiredPasskeyChallenges: ServiceFn<[], undefined> = async (
 	const clearRes = await PasskeyChallenges.deleteMultiple({
 		where: [
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: "<",
 				value: now,
 			},

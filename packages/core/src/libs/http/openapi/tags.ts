@@ -5,7 +5,7 @@ type Tag = OpenAPIV3_1.TagObject & {
 	"x-displayName": string;
 };
 
-/** Sets the sidebar order for core tags. Other tags go in the Plugins group. */
+/** Sets the sidebar order for core tags. Other tags go in the Plugins group. Only the content API, CDN and OAuth tags are public; the rest are the admin's internal API. */
 const tagGroups: Array<{ name: string; tags: Tag[] }> = [
 	{
 		name: "Content API",
@@ -61,7 +61,7 @@ const tagGroups: Array<{ name: string; tags: Tag[] }> = [
 				name: "oauth",
 				"x-displayName": "OAuth",
 				description:
-					"The OAuth server that lets external applications act for a user, with discovery metadata for the content API and MCP.",
+					"The OAuth server that lets external applications act for a user, with discovery metadata for the content API and MCP. Part of the public API.",
 			},
 			{
 				name: "oauth-connections",
@@ -134,7 +134,7 @@ const tagGroups: Array<{ name: string; tags: Tag[] }> = [
 			{
 				name: "media-folders",
 				"x-displayName": "Media Folders",
-				description: "Folders that organise the media library.",
+				description: "Folders that organize the media library.",
 			},
 			{
 				name: "media-share-links",
@@ -151,7 +151,7 @@ const tagGroups: Array<{ name: string; tags: Tag[] }> = [
 				name: "cdn",
 				"x-displayName": "CDN",
 				description:
-					"Streams media files, and resizes or converts images on request.",
+					"Streams media files, and resizes or converts images on request. Part of the public API.",
 			},
 		],
 	},

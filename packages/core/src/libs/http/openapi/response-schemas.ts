@@ -14,9 +14,9 @@ export const errorResponseSchema = z.object({
 	status: z.number().meta({ example: 404 }),
 	name: z.string().optional(),
 	message: z.string().optional(),
-	code: z.string().optional().meta({
+	code: z.string().meta({
 		description:
-			"A stable code for errors clients act on, such as `csrf`, `not_found` or `reauthentication_required`",
+			"A stable code clients can act on, such as `validation`, `csrf`, `not_found` or `reauthentication_required`",
 	}),
 	key: z.string().optional(),
 	errors: z.record(z.string(), z.unknown()).optional().meta({

@@ -9,35 +9,35 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
 import verifyCaptcha from "../../../middleware/verify-captcha.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const acceptInvitationController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Accepts an invitation and sets the user's password. When password login is disabled, no password is needed and the user is logged in straight away, setting a refresh and access token as httpOnly cookies, unless two-factor authentication has to be set up first.",
 		tags: ["auth"],
 		summary: "Accept Invitation",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.acceptInvitation.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 				captcha: false,
 			},
 			params: controllerSchemas.acceptInvitation.params,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.acceptInvitation.body),
+		requestBody: openApi.requestBody(controllerSchemas.acceptInvitation.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,
@@ -79,7 +79,7 @@ const acceptInvitationController = factory.createHandlers(
 			if (challengeRes.data) {
 				c.status(200);
 				return c.json(
-					formatAPIResponse(c, {
+					formatApiResponse(c, {
 						data: { twoFactor: challengeRes.data.step },
 					}),
 				);
@@ -117,7 +117,7 @@ const acceptInvitationController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: { twoFactor: null },
 			}),
 		);

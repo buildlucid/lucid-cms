@@ -1,5 +1,5 @@
 import type { AdminCopyInput } from "../../../../i18n/types.js";
-import type { FieldUIConfig, SharedFieldConfig } from "../../types.js";
+import type { FieldUiConfig, SharedFieldConfig } from "../../types.js";
 
 export type RelationCustomFieldValue = {
 	id: number;
@@ -27,7 +27,7 @@ export interface RelationFieldConfig extends SharedFieldConfig {
 	/** Allow more than one selection. The stored value remains an array. */
 	multiple?: boolean;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: {
 		/** Require a value when validating the document. */

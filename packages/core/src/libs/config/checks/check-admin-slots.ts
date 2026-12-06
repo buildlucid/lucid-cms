@@ -4,14 +4,14 @@ import logger from "../../logger/index.js";
 import { requirementPermissions } from "../../permission/match-permissions.js";
 import { isRegisteredPermission } from "../../permission/registry.js";
 
-/** Warns about equal-priority exclusive slots and rejects slots requiring unavailable role permissions. */
+/** Warns about tied exclusive slots and rejects unknown role permissions. */
 const checkAdminSlots = (config: ResolvedLucidConfig) => {
 	const slots = config.admin.slots ?? [];
 
 	for (const conflict of findSlotConflicts(slots)) {
 		logger.warn({
 			owner: "admin",
-			message: `Admin slots "${conflict.previous}" and "${conflict.winner}" overlap at the same priority; "${conflict.winner}" wins where both match.`,
+			message: `Admin slots "${conflict.previous}" and "${conflict.winner}" overlap at the same order; "${conflict.winner}" wins where both match.`,
 			data: conflict,
 		});
 	}

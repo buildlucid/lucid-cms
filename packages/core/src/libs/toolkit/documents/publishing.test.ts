@@ -14,7 +14,7 @@ import { createTranslationStore } from "../../i18n/index.js";
 import createToolkit from "../create-toolkit.js";
 
 const collection = defineCollection({
-	key: "toolkit_publishing",
+	key: "toolkit-publishing",
 	mode: "multiple",
 	details: { labels: { singular: "Article", plural: "Articles" } },
 	publishing: {

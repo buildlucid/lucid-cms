@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -29,7 +29,7 @@ describe("query input codecs", () => {
 	};
 
 	beforeAll(async () => {
-		const adapter = new SQLiteAdapter({ database: ":memory:" });
+		const adapter = new SqliteAdapter({ database: ":memory:" });
 		connection = await adapter.connect();
 		database = createLucidDatabase({
 			client: connection.client,

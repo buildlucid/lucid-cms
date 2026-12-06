@@ -1,4 +1,5 @@
 import z from "zod";
+import constants from "../../../constants/constants.js";
 import {
 	agentRoutineConversationModeSchema,
 	routineToolSettingsSchema,
@@ -46,17 +47,17 @@ const featuresSchema = z
 	})
 	.strict() satisfies z.ZodType<AgentFeatures>;
 
-//* keys appear in permission names, so they share the skill naming rules
-const keyPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+//* keys appear in permission keys, so they use the shared kebab-case key format
+const keyFormat = constants.formats.key;
 const suggestionSchema = z
 	.object({
-		title: resolvedAdminCopySchema,
+		label: resolvedAdminCopySchema,
 		description: resolvedAdminCopySchema,
 		message: resolvedAdminCopySchema,
 	})
 	.strict();
 const detailsSchema = z.object({
-	name: resolvedAdminCopySchema,
+	label: resolvedAdminCopySchema,
 	description: resolvedAdminCopySchema,
 });
 
@@ -67,10 +68,8 @@ const checkAgentDefinitions = (config: {
 	const keys = new Set<string>();
 
 	for (const agent of config.ai.agents) {
-		if (agent.key.length > 64 || !keyPattern.test(agent.key)) {
-			throw new Error(
-				`Invalid agent key "${agent.key}". Use lowercase letters, numbers and single hyphens.`,
-			);
+		if (agent.key.length > 64 || !keyFormat.pattern.test(agent.key)) {
+			throw new Error(`Invalid agent key "${agent.key}". ${keyFormat.hint}`);
 		}
 
 		if (keys.has(agent.key)) {
@@ -81,10 +80,10 @@ const checkAgentDefinitions = (config: {
 		const details = detailsSchema.safeParse(agent);
 		if (
 			!details.success ||
-			writtenCopyText(details.data.name)?.trim() === "" ||
+			writtenCopyText(details.data.label)?.trim() === "" ||
 			writtenCopyText(details.data.description)?.trim() === ""
 		) {
-			throw new Error(`Agent "${agent.key}" needs a name and description.`);
+			throw new Error(`Agent "${agent.key}" needs a label and description.`);
 		}
 
 		const suggestions = z.array(suggestionSchema).safeParse(agent.suggestions);
@@ -139,19 +138,19 @@ const checkAgentDefinitions = (config: {
 				);
 			}
 
-			const label = `${agent.key}:${routine.key}`;
+			const fullKey = `${agent.key}:${routine.key}`;
 			const conversationMode = agentRoutineConversationModeSchema.safeParse(
 				routine.conversationMode,
 			);
 			if (!conversationMode.success) {
 				throw new Error(
-					`Routine "${label}" has an invalid conversation mode: ${z.prettifyError(conversationMode.error)}`,
+					`Routine "${fullKey}" has an invalid conversation mode: ${z.prettifyError(conversationMode.error)}`,
 				);
 			}
 			const model = aiModelSelectionSchema.optional().safeParse(routine.model);
 			if (!model.success) {
 				throw new Error(
-					`Routine "${label}" has an invalid model: ${z.prettifyError(model.error)}`,
+					`Routine "${fullKey}" has an invalid model: ${z.prettifyError(model.error)}`,
 				);
 			}
 
@@ -162,7 +161,7 @@ const checkAgentDefinitions = (config: {
 				!available.includes(routine.model.modelId)
 			) {
 				throw new Error(
-					`Routine "${label}" uses model "${routine.model.modelId}", which is not in its agent's available models.`,
+					`Routine "${fullKey}" uses model "${routine.model.modelId}", which is not in its agent's available models.`,
 				);
 			}
 
@@ -173,52 +172,50 @@ const checkAgentDefinitions = (config: {
 			if (
 				!toolSettings.success ||
 				Object.keys(toolSettings.data).some(
-					(name) => !tools.some((tool) => tool.name === name),
+					(key) => !tools.some((tool) => tool.key === key),
 				)
 			) {
 				throw new Error(
-					`Routine "${label}" toolSettings must name tools available to its agent and only set "requiresConfirmation" to a boolean.`,
+					`Routine "${fullKey}" toolSettings must name tools available to its agent and only set "requiresConfirmation" to a boolean.`,
 				);
 			}
 
-			if (routine.key.length > 64 || !keyPattern.test(routine.key)) {
-				throw new Error(
-					`Invalid routine key "${label}". Use lowercase letters, numbers and single hyphens.`,
-				);
+			if (routine.key.length > 64 || !keyFormat.pattern.test(routine.key)) {
+				throw new Error(`Invalid routine key "${fullKey}". ${keyFormat.hint}`);
 			}
 
 			if (routineKeys.has(routine.key)) {
-				throw new Error(`Routine "${label}" is registered more than once.`);
+				throw new Error(`Routine "${fullKey}" is registered more than once.`);
 			}
 
 			routineKeys.add(routine.key);
 
-			const name = resolvedAdminCopySchema.safeParse(routine.name);
-			const nameText = name.success ? writtenCopyText(name.data) : "";
+			const label = resolvedAdminCopySchema.safeParse(routine.label);
+			const labelText = label.success ? writtenCopyText(label.data) : "";
 			if (
-				nameText?.trim() === "" ||
-				(nameText?.length ?? 0) > 255 ||
+				labelText?.trim() === "" ||
+				(labelText?.length ?? 0) > 255 ||
 				!routine.instructions ||
 				routine.instructions.length > 20_000
 			) {
 				throw new Error(
-					`Routine "${label}" needs a name of up to 255 characters and instructions of up to 20000 characters.`,
+					`Routine "${fullKey}" needs a label of up to 255 characters and instructions of up to 20000 characters.`,
 				);
 			}
 
 			if (routine.schedule && nextRoutineOccurrence(routine.schedule).error) {
-				throw new Error(`Routine "${label}" has an invalid schedule.`);
+				throw new Error(`Routine "${fullKey}" has an invalid schedule.`);
 			}
 
 			const events = contentEventsSchema.safeParse(routine.events);
 			if (!events.success) {
 				throw new Error(
-					`Routine "${label}" has invalid events: ${z.prettifyError(events.error)}`,
+					`Routine "${fullKey}" has invalid events: ${z.prettifyError(events.error)}`,
 				);
 			}
 			if (!routine.schedule && events.data.length === 0) {
 				throw new Error(
-					`Routine "${label}" needs a schedule or at least one event.`,
+					`Routine "${fullKey}" needs a schedule or at least one event.`,
 				);
 			}
 		}

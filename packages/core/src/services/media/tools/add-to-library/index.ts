@@ -1,16 +1,16 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
-import { addMediaToLibraryToolName } from "./constants.js";
+import { addMediaToLibraryToolKey } from "./constants.js";
 import addMediaToLibrary from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const addMediaToLibraryAgentTool = () =>
-	defineTool({
-		name: addMediaToLibraryToolName,
-		title: copy("admin:core.tools.media_add_to_library.title"),
+	defineCoreTool({
+		key: addMediaToLibraryToolKey,
+		label: copy("admin:core.tools.lucid_media_add_to_library.label"),
 		description:
 			"Add personal media to the media library so it can be used in documents. Only the person who owns it can do this. Asks them to confirm first, as it may make the file public.",
 		input: inputSchema,
@@ -21,8 +21,8 @@ export const addMediaToLibraryAgentTool = () =>
 			describe: ({ input }) =>
 				copy(
 					input.public
-						? "admin:core.tools.media_add_to_library.public.describe"
-						: "admin:core.tools.media_add_to_library.describe",
+						? "admin:core.tools.lucid_media_add_to_library.public.describe"
+						: "admin:core.tools.lucid_media_add_to_library.describe",
 					{ data: { id: input.mediaId } },
 				),
 		},
@@ -37,8 +37,8 @@ export const addMediaToLibraryAgentTool = () =>
 				changes: [{ type: "media", mediaId: input.mediaId }],
 				summary: copy(
 					input.public
-						? "admin:core.tools.media_add_to_library.public.summary"
-						: "admin:core.tools.media_add_to_library.summary",
+						? "admin:core.tools.lucid_media_add_to_library.public.summary"
+						: "admin:core.tools.lucid_media_add_to_library.summary",
 					{ data: { id: input.mediaId } },
 				),
 			};

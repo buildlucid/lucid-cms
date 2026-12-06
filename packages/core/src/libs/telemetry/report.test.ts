@@ -18,7 +18,7 @@ const config = {
 	tables: [],
 	localization: { locales: [{ label: "English", code: "en" }] },
 	ai: { enabled: false },
-	http: { openAPI: { enabled: false } },
+	http: { docs: { enabled: false } },
 	auth: { password: { enabled: true }, providers: [] },
 	collections: [],
 	plugins: [],

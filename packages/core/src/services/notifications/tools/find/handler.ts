@@ -1,6 +1,6 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { getPagination } from "../../../../libs/tools/pagination.js";
 import { formatPerson } from "../../../../libs/tools/person.js";
 import { getBaseUrl } from "../../../../utils/helpers/index.js";
@@ -10,7 +10,7 @@ import type { inputSchema, outputSchema } from "./schema.js";
 
 /** Lists the user's own notifications and rejects system actors, which have no inbox. */
 const findNotifications: ServiceFn<
-	[{ input: z.output<typeof inputSchema>; actor: ToolkitActor }],
+	[{ input: z.output<typeof inputSchema>; actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, props) => {
 	const { query } = props.input;
@@ -45,7 +45,7 @@ const findNotifications: ServiceFn<
 					title: notification.title,
 					body: notification.body,
 					actor: notification.actor && formatPerson(notification.actor),
-					actorAgent: notification.actorAgent?.name ?? null,
+					actorAgent: notification.actorAgent?.label ?? null,
 					readAt: notification.readAt,
 					resolvedAt: notification.resolvedAt,
 					createdAt: notification.createdAt,

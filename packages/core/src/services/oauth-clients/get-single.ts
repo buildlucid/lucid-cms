@@ -27,7 +27,7 @@ const getSingle: ServiceFn<[{ id: number }], OAuthClient> = async (
 			client: clientRes.data,
 			mediaOptions: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},

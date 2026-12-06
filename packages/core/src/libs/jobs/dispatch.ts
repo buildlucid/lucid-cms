@@ -1,4 +1,5 @@
 import constants from "../../constants/constants.js";
+import { LucidError } from "../../utils/errors/index.js";
 import type { ServiceContext, ServiceFn } from "../../utils/services/types.js";
 import type { LucidDatabase } from "../db/client/index.js";
 import { copy } from "../i18n/index.js";
@@ -41,16 +42,16 @@ export const dispatchPendingJobs: ServiceFn<
 	}
 
 	const jobIds = pending.data.map((job) => job.job_id);
-	const published = await context.queue.publish(
-		context,
-		pending.data.map((job) => ({
-			version: 1,
-			jobId: job.job_id,
-			availableAt: new Date(job.available_at).toISOString(),
-		})),
-	);
-
-	if (published.error) {
+	try {
+		await context.queue.publish(
+			context,
+			pending.data.map((job) => ({
+				version: 1,
+				jobId: job.job_id,
+				availableAt: new Date(job.available_at).toISOString(),
+			})),
+		);
+	} catch (error) {
 		const attempt = Math.max(
 			0,
 			...pending.data.map((job) => job.dispatch_attempts),
@@ -60,9 +61,15 @@ export const dispatchPendingJobs: ServiceFn<
 				Math.min(DISPATCH_RETRY_BASE_MS * 2 ** attempt, DISPATCH_RETRY_MAX_MS),
 		).toISOString();
 
-		const message = context.translate.english(
-			published.error.message ?? copy("server:core.jobs.dispatch.failed"),
-		);
+		//* adapters throw LucidError with translatable copy; other errors keep their own message
+		const message =
+			error instanceof LucidError
+				? context.translate.english(
+						error.error.message ?? copy("server:core.jobs.dispatch.failed"),
+					)
+				: error instanceof Error
+					? error.message
+					: context.translate.english(copy("server:core.jobs.dispatch.failed"));
 
 		const recorded = await Jobs.recordDispatchFailure({
 			jobIds,
@@ -72,7 +79,7 @@ export const dispatchPendingJobs: ServiceFn<
 		});
 
 		logger.error({
-			error: published.error,
+			error,
 			event: "jobs.dispatch.failed",
 			message: "Job dispatch failed",
 			scope: constants.logScopes.jobs,

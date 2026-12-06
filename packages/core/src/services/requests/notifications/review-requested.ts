@@ -7,7 +7,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const reviewRequestedNotification = defineNotification({
 	key: "requests:review-requested",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.review-requested.name", {
+	label: copy("admin:core.notifications.requests.review-requested.label", {
 		defaultMessage: "Review requested",
 	}),
 	description: copy(

@@ -4,7 +4,7 @@ import type { Translator } from "../../i18n/index.js";
 /**
  * Build a url with error information appended as query params
  */
-const buildErrorURL = (
+const buildErrorUrl = (
 	baseUrl: string,
 	err: LucidErrorData,
 	translator: Translator,
@@ -25,4 +25,4 @@ const buildErrorURL = (
 	}
 };
 
-export default buildErrorURL;
+export default buildErrorUrl;

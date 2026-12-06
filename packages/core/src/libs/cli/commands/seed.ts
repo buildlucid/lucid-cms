@@ -10,15 +10,15 @@ export const seedListCommand = (options?: TaskServerOptions) =>
 	runTaskCommand(
 		"Failed to list seeds",
 		async (run) => {
-			const names = await run("seed:list", {});
-			if (names.length === 0) {
+			const keys = await run("seed:list", {});
+			if (keys.length === 0) {
 				cliLogger.info("No seeds are registered");
 				return 0;
 			}
 
-			cliLogger.info(`Found ${names.length} registered seed(s)`);
-			for (const name of names) {
-				cliLogger.log(cliLogger.color.cyan(name), {
+			cliLogger.info(`Found ${keys.length} registered seed(s)`);
+			for (const key of keys) {
+				cliLogger.log(cliLogger.color.cyan(key), {
 					indent: 2,
 					symbol: "child",
 				});
@@ -28,42 +28,45 @@ export const seedListCommand = (options?: TaskServerOptions) =>
 		options,
 	);
 
-/** Runs the named seed, every seed with `--all`, or one picked from a list in a terminal, in the runtime. */
+/** Runs the seed with the given key, every seed with `--all`, or one picked from a list in a terminal, in the runtime. */
 const seedCommand = (
-	seedName?: string,
+	seedKey?: string,
 	options?: { all?: boolean } & TaskServerOptions,
 ) =>
 	runTaskCommand(
 		"Seed failed",
 		async (run, elapsed) => {
-			if (seedName && options?.all) {
+			if (seedKey && options?.all) {
 				throw new LucidError({
-					message: "Specify either a seed name or --all, not both.",
+					message: "Specify either a seed key or --all, not both.",
 				});
 			}
-			if (!seedName && !options?.all && !process.stdin.isTTY) {
+			if (!seedKey && !options?.all && !process.stdin.isTTY) {
 				throw new LucidError({
 					message:
-						"There's no terminal to pick a seed in. Name the seed to run, or re-run with --all to run every seed.",
+						"There's no terminal to pick a seed in. Give the key of the seed to run, or re-run with --all to run every seed.",
 				});
 			}
 
-			let names = seedName ? [seedName] : [];
-			if (!seedName) {
+			let keys = seedKey ? [seedKey] : [];
+			if (!seedKey) {
 				const available = await run("seed:list", {});
 				if (available.length === 0) {
 					cliLogger.info("No seeds are registered");
 					return 0;
 				}
 
-				names = options?.all
+				keys = options?.all
 					? available
 					: [
 							await runPrompt((output) =>
 								select(
 									{
 										message: "Select a seed to run:",
-										choices: available.map((name) => ({ name, value: name })),
+										choices: available.map((key) => ({
+											name: key,
+											value: key,
+										})),
 									},
 									{ output },
 								),
@@ -71,7 +74,7 @@ const seedCommand = (
 						];
 			}
 
-			const { seeded } = await run("seed", { names });
+			const { seeded } = await run("seed", { keys });
 
 			cliLogger.log(
 				cliLogger.createBadge("LUCID CMS"),

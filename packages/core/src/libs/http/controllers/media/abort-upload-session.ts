@@ -5,25 +5,25 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const abortUploadSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Abort a resumable upload session.",
 		tags: ["media"],
 		summary: "Abort Upload Session",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 			params: controllerSchemas.abortUploadSession.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.abortUploadSession.params),
 	async (c) => {
@@ -44,7 +44,7 @@ const abortUploadSessionController = factory.createHandlers(
 		if (aborted.error) throw new LucidError(aborted.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: aborted.data }));
+		return c.json(formatApiResponse(c, { data: aborted.data }));
 	},
 );
 

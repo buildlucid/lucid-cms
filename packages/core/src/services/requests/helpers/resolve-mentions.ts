@@ -1,6 +1,6 @@
 import {
 	extractRichTextReferences,
-	type RichTextJSON,
+	type RichTextJson,
 	richTextNodeNames,
 } from "@lucidcms/richtext";
 import { copy } from "../../../libs/i18n/index.js";
@@ -17,10 +17,10 @@ const resolveMentions: ServiceFn<
 	[
 		{
 			request: RequestReadFacts;
-			body: RichTextJSON;
+			body: RichTextJson;
 		},
 	],
-	RichTextJSON
+	RichTextJson
 > = async (context, data) => {
 	const userIds = extractRichTextReferences(data.body).flatMap((reference) =>
 		reference.type === "rich-text-mention" ? [reference.userId] : [],
@@ -45,7 +45,7 @@ const resolveMentions: ServiceFn<
 		};
 	}
 
-	const relabel = (node: RichTextJSON): RichTextJSON => {
+	const relabel = (node: RichTextJson): RichTextJson => {
 		if (node.type === richTextNodeNames.mention) {
 			const user = readers.get(node.attrs?.userId);
 			if (!user) return node;

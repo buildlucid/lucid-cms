@@ -3,25 +3,25 @@ import constants from "../../../../constants/constants.js";
 import { authServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
-import openAPI from "../../openapi/index.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
+import openApi from "../../openapi/index.js";
 
 const factory = createFactory();
 
 const tokenController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Verifies the refresh token and issues a new access and refresh token.",
 		tags: ["auth"],
 		summary: "Refresh Token",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.refresh.limit,

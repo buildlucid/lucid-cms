@@ -8,23 +8,23 @@ import { ExternalScopes } from "../../../../permission/external-scopes.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const resolveController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns where a website path redirects to, or null. Call it when no page matches the path.",
 		tags: ["content-redirects"],
 		summary: "Resolve Redirect",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.resolve.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.content.resolve.query.string,
 		}),
 	})),
@@ -47,7 +47,7 @@ const resolveController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: redirect.data,
 			}),
 		);

@@ -1,6 +1,6 @@
 import type { MediaHdr } from "../../types/response.js";
 
-/** ITU-T H.273 transfer characteristics, which PNG `cICP` chunks and HEIF `nclx` colour boxes use. */
+/** ITU-T H.273 transfer characteristics, which PNG `cICP` chunks and HEIF `nclx` color boxes use. */
 const PQ_TRANSFER = 16;
 const HLG_TRANSFER = 18;
 

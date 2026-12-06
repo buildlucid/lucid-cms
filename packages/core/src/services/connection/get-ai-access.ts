@@ -10,12 +10,9 @@ import { claimConnectionCheck, resolveEffectiveConnection } from "./storage.js";
 import verify from "./verify.js";
 
 /**
- * Returns organisation feature access, refreshing eligible connections when the applicable interval expires.
- * @remarks Missing access allows all known features; Lucid enforces remote access.
- * Refreshes require an encrypted grant and no transaction, using the later attempt or verification time.
- * When requests overlap, one refreshes and the rest use the stored access.
- * Intervals are `statusRecheckIntervalSeconds`, or `aiAccessRefreshCooldownSeconds` for `refresh`.
- * Pass a `connection` row the caller has just read to save reading it again.
+ * Returns organization AI access and refreshes eligible connections when stale.
+ * @remarks Refreshes require an encrypted grant and run outside transactions. Concurrent callers
+ * use stored access while one refreshes. Pass a connection to reuse an already loaded row.
  */
 const getAiAccess: ServiceFn<
 	[

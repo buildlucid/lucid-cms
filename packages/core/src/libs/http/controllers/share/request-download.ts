@@ -11,22 +11,22 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const requestDownloadController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Request a direct download URL for a shared media item after validating share access.",
 		tags: ["share"],
 		summary: "Request Share Download URL",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.requestDownload.params,
 		}),
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.requestDownload.response,
 		}),
 	})),
@@ -64,7 +64,7 @@ const requestDownloadController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					url: downloadRes.data.url,
 				},

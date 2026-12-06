@@ -58,7 +58,7 @@ export type NotificationAudienceSummary =
 /** A registered type with its current settings. */
 export type NotificationTypeSettings = {
 	type: string;
-	name: string;
+	label: string;
 	description: string | null;
 	category: NotificationCategorySummary;
 	level: NotificationLevel;
@@ -77,7 +77,7 @@ export type NotificationTypeSettings = {
 /** A person's email choice for one type. Types that are turned off are left out. */
 export type NotificationPreference = {
 	type: string;
-	name: string;
+	label: string;
 	description: string | null;
 	category: NotificationCategorySummary;
 	/** False when an admin turned the type's emails off for everyone. */

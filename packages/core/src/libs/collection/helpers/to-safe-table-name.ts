@@ -9,9 +9,7 @@ const crc32Hex = (value: string): string => {
 
 const byteLength = (value: string): number => Buffer.byteLength(value, "utf8");
 
-/**
- * Converts a table name to a safe table name by truncating the name if it exceeds the limit
- */
+/** Shortens names to the database limit, appending a hash of the full name. */
 const toSafeTableName = (name: string, limit: number | null) => {
 	if (limit === null || limit === undefined || !Number.isFinite(limit)) {
 		return {
@@ -44,13 +42,8 @@ const toSafeTableName = (name: string, limit: number | null) => {
 		}
 	}
 
-	if (!name.startsWith(constants.db.generatedIndexPrefix)) {
-		return {
-			name,
-			rawName: name,
-		};
-	}
-
+	// Otherwise keep as much of the start as fits. Brick tables still have three sections, as
+	// collection keys leave room for part of the brick key.
 	const maxPrefixBytes = effectiveLimit - byteLength(suffix);
 	let truncated = "";
 	for (const char of name) {
@@ -60,7 +53,8 @@ const toSafeTableName = (name: string, limit: number | null) => {
 	}
 
 	return {
-		name: `${truncated}${suffix}`,
+		//* trailing underscores are dropped so the hash never reads as another section
+		name: `${truncated.replace(/_+$/, "")}${suffix}`,
 		rawName: name,
 	};
 };

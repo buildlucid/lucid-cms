@@ -1,6 +1,6 @@
 import z from "zod";
 
-/** Model-facing collection, brick and field guidance returned by `collections_describe`. */
+/** Model-facing collection, brick and field guidance returned by `lucid_collections_describe`. */
 export type AiInstructionsConfig = {
 	/**
 	 * Content guidance on format, length, tone and relationships, excluded from editor UI.

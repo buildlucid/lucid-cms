@@ -6,7 +6,7 @@ import schema from "./schema.js";
 import security from "./security.js";
 
 /** OpenAPI route, parameter, body, schema, response and security helpers. */
-const openAPI = {
+const openApi = {
 	describeRoute,
 	parameters,
 	requestBody,
@@ -16,4 +16,4 @@ const openAPI = {
 	security,
 };
 
-export default openAPI;
+export default openApi;

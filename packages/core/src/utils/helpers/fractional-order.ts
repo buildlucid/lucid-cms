@@ -1,7 +1,7 @@
 import { copy, translate } from "../../libs/i18n/index.js";
 import { LucidError } from "../errors/index.js";
 
-/** Fractional order keys are base-36 strings with room between neighbours. */
+/** Fractional order keys are base-36 strings with room between neighbors. */
 
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 
@@ -68,7 +68,7 @@ const midpoint = (a: string, b: string | null): string => {
 	return DIGITS.charAt(digitA) + midpoint(a.slice(1), null);
 };
 
-/** Generates an order key between two neighbouring keys. */
+/** Generates an order key between two neighboring keys. */
 export const generateKeyBetween = (
 	a: string | null,
 	b: string | null,

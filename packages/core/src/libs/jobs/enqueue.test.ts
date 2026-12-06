@@ -50,30 +50,36 @@ describe("enqueueing durable jobs", () => {
 		});
 		const toolkit = createToolkit(context);
 
-		const enqueued = await toolkit.jobs.enqueueJob({
+		const system = { type: "system" } as const;
+
+		const enqueued = await toolkit.jobs.enqueueSingle({
 			job,
 			payload: { value: 1 },
+			actor: system,
 		});
 		if (enqueued.error) throw new Error("Failed to enqueue the test job");
-		const cancelled = await toolkit.jobs.cancelJob({
+		const canceled = await toolkit.jobs.cancelSingle({
 			id: enqueued.data.jobId,
+			actor: system,
 		});
-		const enqueuedBatch = await toolkit.jobs.enqueueJobs({
+		const enqueuedBatch = await toolkit.jobs.enqueueMultiple({
 			job,
 			payload: [{ value: 2 }, { value: 3 }],
+			actor: system,
 		});
 		if (enqueuedBatch.error) throw new Error("Failed to enqueue test jobs");
-		const cancelledBatch = await toolkit.jobs.cancelJobs({
+		const canceledBatch = await toolkit.jobs.cancelMultiple({
 			ids: enqueuedBatch.data.map(({ jobId }) => jobId),
+			actor: system,
 		});
 
-		expect(cancelled).toEqual({
+		expect(canceled).toEqual({
 			error: undefined,
-			data: { type: "cancelled" },
+			data: { type: "canceled" },
 		});
-		expect(cancelledBatch).toEqual({
+		expect(canceledBatch).toEqual({
 			error: undefined,
-			data: [{ type: "cancelled" }, { type: "cancelled" }],
+			data: [{ type: "canceled" }, { type: "canceled" }],
 		});
 	});
 
@@ -88,7 +94,7 @@ describe("enqueueing durable jobs", () => {
 			describe: ({ input: { value } }) => ({ value }),
 			handler,
 		});
-		const publish = vi.fn(async () => ({ error: undefined, data: undefined }));
+		const publish = vi.fn(async () => undefined);
 		const context = await createJobsContext(testConfig, {
 			jobs: [job],
 			adapter: createTestQueueAdapter(publish),
@@ -169,7 +175,7 @@ describe("enqueueing durable jobs", () => {
 			input: z.object({ value: z.number() }),
 			handler: async () => {},
 		});
-		const publish = vi.fn(async () => ({ error: undefined, data: undefined }));
+		const publish = vi.fn(async () => undefined);
 		const context = await createJobsContext(testConfig, {
 			jobs: [job],
 			adapter: createTestQueueAdapter(publish),
@@ -209,7 +215,7 @@ describe("enqueueing durable jobs", () => {
 			input: z.object({ value: z.number() }),
 			handler: async () => {},
 		});
-		const publish = vi.fn(async () => ({ error: undefined, data: undefined }));
+		const publish = vi.fn(async () => undefined);
 		const base = await createJobsContext(testConfig, {
 			jobs: [job],
 			adapter: createTestQueueAdapter(publish),
@@ -262,7 +268,6 @@ describe("enqueueing durable jobs", () => {
 					.where("job_id", "=", messages[0]?.jobId ?? "")
 					.executeTakeFirst();
 				expect(stored).toBeDefined();
-				return { error: undefined, data: undefined };
 			},
 		);
 		const context = await createJobsContext(testConfig, {
@@ -293,10 +298,7 @@ describe("enqueueing durable jobs", () => {
 				input: z.object({ id: z.number() }),
 				handler: async () => {},
 			});
-			const publish = vi.fn(async () => ({
-				error: undefined,
-				data: undefined,
-			}));
+			const publish = vi.fn(async () => undefined);
 			const context = await createJobsContext(testConfig, {
 				jobs: [job],
 				adapter: createTestQueueAdapter(publish),
@@ -308,9 +310,10 @@ describe("enqueueing durable jobs", () => {
 					event: "afterRestore",
 					handler: async ({ context: hookContext, toolkit, data }) => {
 						expect(hookContext.db.isTransaction).toBe(true);
-						const enqueued = await toolkit.jobs.enqueueJob({
+						const enqueued = await toolkit.jobs.enqueueSingle({
 							job,
 							payload: { id: data.ids[0] ?? 0 },
+							actor: { type: "system" },
 						});
 						if (enqueued.error) throw new LucidError(enqueued.error);
 
@@ -324,7 +327,7 @@ describe("enqueueing durable jobs", () => {
 				executeHooks(
 					context,
 					{ service: "media", event: "afterRestore", config: context.config },
-					{ meta: {}, data: { ids: [1] } },
+					{ meta: { actor: { type: "system" } }, data: { ids: [1] } },
 				);
 			const result = await serviceWrapper(restore, { transaction: true })(
 				context,
@@ -351,10 +354,11 @@ describe("enqueueing durable jobs", () => {
 		});
 		const context = await createJobsContext(testConfig, {
 			jobs: [job],
-			adapter: createTestQueueAdapter(async () => ({
-				error: { message: copy.literal("Transport unavailable") },
-				data: undefined,
-			})),
+			adapter: createTestQueueAdapter(async () => {
+				throw new LucidError({
+					message: copy.literal("Transport unavailable"),
+				});
+			}),
 		});
 
 		const enqueued = await enqueueJob(context, {

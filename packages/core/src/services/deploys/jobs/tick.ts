@@ -32,7 +32,7 @@ const tick: JobService = async ({ context }) => {
 
 /** Registered only when deploys are configured. */
 export const deploysTickJob = defineJob({
-	key: "core:deploys-tick",
+	key: "core:tick-deploys",
 	version: 1,
 	input: z.null(),
 	notifyOnFailure: false,

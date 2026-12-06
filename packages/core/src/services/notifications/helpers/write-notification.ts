@@ -11,6 +11,7 @@ import type {
 	AnyNotificationDefinition,
 	NotificationReceipt,
 } from "../../../libs/notifications/types.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import {
 	NotificationRecipientsRepository,
 	NotificationsRepository,
@@ -74,6 +75,7 @@ const writeNotification: ServiceFn<
 	}
 	const data: Record<string, unknown> = parsed.data;
 	const actorUserId = input.actorUserId ?? null;
+	const actor = getActor({ userId: actorUserId, agentRunId: input.actorRunId });
 	const key = input.key ?? null;
 
 	const settingsRes = await getTypeSettings(context, { definition });
@@ -95,7 +97,7 @@ const writeNotification: ServiceFn<
 		context,
 		{ service: "notifications", event: "beforeSend", config: context.config },
 		{
-			meta: { type: definition.key, key, data, actorUserId },
+			meta: { type: definition.key, key, data, actor },
 			data: { recipients: recipientsRes.data },
 		},
 	);
@@ -287,7 +289,7 @@ const writeNotification: ServiceFn<
 		context,
 		{ service: "notifications", event: "afterSend", config: context.config },
 		{
-			meta: { type: definition.key, key, data, actorUserId },
+			meta: { type: definition.key, key, data, actor },
 			data: {
 				id,
 				type: definition.key,

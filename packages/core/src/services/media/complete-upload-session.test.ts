@@ -29,7 +29,7 @@ describe("complete upload session", () => {
 			data: {
 				session_id: "session-id",
 				key: "example.png",
-				adapter_key: "file-system",
+				adapter_key: "filesystem",
 				adapter_upload_id: null,
 				protocol: "http",
 				status: "active",
@@ -59,7 +59,7 @@ describe("complete upload session", () => {
 				db: {},
 				mediaStorage: [
 					{
-						key: "file-system",
+						key: "filesystem",
 						getMeta,
 					},
 				],

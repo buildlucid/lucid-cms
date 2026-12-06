@@ -16,6 +16,8 @@ import type {
 	MediaType,
 	MediaVideoFile,
 	MediaVideoSource,
+	PublicMedia,
+	PublicMediaListItem,
 } from "../../types/response.js";
 import isPlainObject from "../../utils/helpers/is-plain-object.js";
 import {
@@ -24,11 +26,11 @@ import {
 	mediaAdapterDataSchema,
 	resolveDeliveryUrl,
 } from "../../utils/media/index.js";
+import type { ServiceContext } from "../../utils/services/types.js";
 import type { BooleanInt } from "../db/types.js";
 import type {
 	MediaDeliveryFile,
 	MediaDeliveryLocation,
-	ResolvedMediaDelivery,
 } from "../media-delivery/types.js";
 import formatter, { type ContentReadLocale } from "./helpers.js";
 
@@ -45,7 +47,8 @@ export type MediaFormatterOptions = {
 	defaultLocale: string | null;
 	locales: { code: string }[];
 	host: string;
-	delivery: ResolvedMediaDelivery;
+	/** Service context whose `mediaDelivery` resolves each file's URLs. */
+	context: ServiceContext;
 	/** Uses authenticated CMS URLs for binned files. */
 	binned?: boolean;
 };
@@ -97,7 +100,7 @@ export interface MediaPropsT extends MediaPosterPropsT {
 	owner_user_id: number | null;
 	is_system: BooleanInt;
 	is_deleted: BooleanInt;
-	is_deleted_at: Date | string | null;
+	deleted_at: Date | string | null;
 	deleted_by: number | null;
 }
 
@@ -162,13 +165,13 @@ export const toDeliveryFile = (
 const locate = (
 	file: MediaDeliveryFile,
 	location: MediaDeliveryLocation,
-	options: Pick<MediaFormatterOptions, "host" | "delivery">,
+	options: Pick<MediaFormatterOptions, "host" | "context">,
 ): string | null => {
 	if ("source" in location) {
 		return createMediaUrl({
 			uid: file.uid,
-			host: file.public
-				? (options.delivery.publicHost ?? options.host)
+			url: file.public
+				? (options.context.mediaDelivery.publicUrl ?? options.host)
 				: options.host,
 			fileName: file.fileName,
 			extension: file.extension,
@@ -182,19 +185,21 @@ const formatFile = (
 	media: MediaPosterPropsT,
 	options: MediaFormatterOptions,
 ) => {
+	const { context } = options;
+	const delivery = context.mediaDelivery;
 	const file = toDeliveryFile(media, options);
 	const isPublic = file.public;
 	const url = resolveDeliveryUrl({
-		delivery: options.delivery,
+		context,
 		file,
-		host: options.host,
+		url: options.host,
 	});
 	const deliveryData =
-		isPublic && options.delivery.resolveResponseData
+		isPublic && delivery.resolveResponseData
 			? mediaAdapterDataSchema
 					.nullable()
 					.parse(
-						options.delivery.resolveResponseData({ host: options.host, file }),
+						delivery.resolveResponseData(context, { url: options.host, file }),
 					)
 			: null;
 
@@ -208,15 +213,14 @@ const formatFile = (
 			fileSize: media.file_size,
 		},
 		delivery: {
-			adapter: options.delivery.resolveAdapterKey({ host: options.host, file }),
 			data: deliveryData,
 			supportsPresetQuery:
 				media.type === "image" &&
 				media.status === "ready" &&
-				Boolean(options.delivery.processImage) &&
+				Boolean(delivery.processImage) &&
 				(!isPublic ||
-					options.delivery.resolveFile({
-						host: options.host,
+					delivery.resolveFile(context, {
+						url: options.host,
 						file,
 					}).type !== "external"),
 		},
@@ -410,10 +414,10 @@ const formatVideoFile = (
 
 	if (media.status === "ready") {
 		const deliveryFile = toDeliveryFile(media, options);
-		const resolvedVideo = options.delivery.resolveVideo?.({
-			host: options.host,
-			file: deliveryFile,
-		});
+		const resolvedVideo = options.context.mediaDelivery.resolveVideo?.(
+			options.context,
+			{ url: options.host, file: deliveryFile },
+		);
 		if (resolvedVideo) {
 			sources = resolvedVideo.sources.flatMap((source) => {
 				const url = locate(deliveryFile, source, options);
@@ -463,7 +467,7 @@ const formatMedia = (props: {
 	};
 	const lifecycle = {
 		isDeleted: formatter.formatBoolean(props.media.is_deleted),
-		isDeletedAt: formatter.formatDate(props.media.is_deleted_at),
+		deletedAt: formatter.formatDate(props.media.deleted_at),
 		deletedBy: props.media.deleted_by,
 		createdAt: formatter.formatDate(props.media.created_at),
 		updatedAt: formatter.formatDate(props.media.updated_at),
@@ -578,53 +582,86 @@ const formatMedia = (props: {
 	}
 };
 
+/** Leaves out the details only the admin uses, as content API reads do. */
+function toPublicMedia(media: Media): PublicMedia;
+function toPublicMedia(media: MediaListItem): PublicMediaListItem;
+function toPublicMedia(
+	media: MediaListItem,
+): PublicMedia | PublicMediaListItem {
+	const {
+		folderId: _folderId,
+		ownership: _ownership,
+		isDeleted: _isDeleted,
+		deletedAt: _deletedAt,
+		deletedBy: _deletedBy,
+		...publicMedia
+	} = media;
+	return publicMedia;
+}
+
+type FormatOptions = {
+	options: MediaFormatterOptions;
+	/** Leaves out the details only the admin uses, for content API reads. */
+	public?: boolean;
+};
+
 /** Formats media, with its text in one locale when given a read locale, or every translation without one. */
-function formatSingle(props: {
-	media: MediaPropsT;
-	options: MediaFormatterOptions;
-	read?: null;
-}): Media;
-function formatSingle(props: {
-	media: MediaPropsT;
-	options: MediaFormatterOptions;
-	read?: ContentReadLocale | null;
-}): Media | LocalizedMedia<Media>;
-function formatSingle(props: {
-	media: MediaPropsT;
-	options: MediaFormatterOptions;
-	read?: ContentReadLocale | null;
-}): Media | LocalizedMedia<Media> {
-	const media = formatMedia(props);
+function formatSingle(
+	props: FormatOptions & {
+		media: MediaPropsT;
+		read?: null;
+		public?: false;
+	},
+): Media;
+function formatSingle(
+	props: FormatOptions & {
+		media: MediaPropsT;
+		read?: ContentReadLocale | null;
+	},
+): PublicMedia | LocalizedMedia<PublicMedia>;
+function formatSingle(
+	props: FormatOptions & {
+		media: MediaPropsT;
+		read?: ContentReadLocale | null;
+	},
+): PublicMedia | LocalizedMedia<PublicMedia> {
+	const formatted = formatMedia(props);
+	const media = props.public ? toPublicMedia(formatted) : formatted;
 	return props.read ? localizeMedia(media, props.read) : media;
 }
 
 /** Formats media for lists, leaving audio transcripts out unless the list includes them, with text in one locale when given a read locale. */
-function formatMultiple(props: {
-	media: MediaPropsT[];
-	options: MediaFormatterOptions;
-	include: { transcripts: boolean };
-	read?: null;
-}): MediaListItem[];
-function formatMultiple(props: {
-	media: MediaPropsT[];
-	options: MediaFormatterOptions;
-	include: { transcripts: boolean };
-	read?: ContentReadLocale | null;
-}): Array<MediaListItem | LocalizedMedia<MediaListItem>>;
-function formatMultiple(props: {
-	media: MediaPropsT[];
-	options: MediaFormatterOptions;
-	include: { transcripts: boolean };
-	read?: ContentReadLocale | null;
-}): Array<MediaListItem | LocalizedMedia<MediaListItem>> {
+function formatMultiple(
+	props: FormatOptions & {
+		media: MediaPropsT[];
+		include: { transcripts: boolean };
+		read?: null;
+		public?: false;
+	},
+): MediaListItem[];
+function formatMultiple(
+	props: FormatOptions & {
+		media: MediaPropsT[];
+		include: { transcripts: boolean };
+		read?: ContentReadLocale | null;
+	},
+): Array<PublicMediaListItem | LocalizedMedia<PublicMediaListItem>>;
+function formatMultiple(
+	props: FormatOptions & {
+		media: MediaPropsT[];
+		include: { transcripts: boolean };
+		read?: ContentReadLocale | null;
+	},
+): Array<PublicMediaListItem | LocalizedMedia<PublicMediaListItem>> {
 	const { read } = props;
 	return props.media.map((media) => {
-		const item: MediaListItem = formatMedia({ media, options: props.options });
+		let item: MediaListItem = formatMedia({ media, options: props.options });
 		if (item.type === "audio" && !props.include.transcripts) {
 			const { transcript: _transcript, ...listed } = item;
-			return read ? localizeMedia(listed, read) : listed;
+			item = listed;
 		}
-		return read ? localizeMedia(item, read) : item;
+		const shaped = props.public ? toPublicMedia(item) : item;
+		return read ? localizeMedia(shaped, read) : shaped;
 	});
 }
 
@@ -651,7 +688,7 @@ const localizeText = (media: object, read: ContentReadLocale): object =>
 
 /** Gives media, or an image preview such as a profile picture, its text in the read's locale, including a video poster's. */
 const localizeMedia = <
-	TMedia extends Media | MediaListItem | MediaImagePreview,
+	TMedia extends PublicMedia | PublicMediaListItem | MediaImagePreview,
 >(
 	media: TMedia,
 	read: ContentReadLocale,
@@ -662,6 +699,7 @@ const localizeMedia = <
 export default {
 	formatMultiple,
 	formatSingle,
+	toPublicMedia,
 	formatMediaImagePreview,
 	formatPoster,
 	formatFocalPoint,

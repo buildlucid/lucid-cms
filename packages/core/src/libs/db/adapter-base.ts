@@ -35,7 +35,7 @@ import type {
 	DatabaseMigrationStatus,
 	ExternalMigration,
 	InferredTable,
-	KyselyDB,
+	KyselyDb,
 } from "./types.js";
 import getQueryBatchSize, {
 	type QueryBatchOptions,
@@ -88,7 +88,7 @@ export default abstract class DatabaseAdapter {
 	/**
 	 * Infers the database schema using the supplied connection or transaction.
 	 */
-	abstract inferSchema(db: KyselyDB): Promise<InferredTable[]>;
+	abstract inferSchema(db: KyselyDb): Promise<InferredTable[]>;
 	abstract dropAllTables(connection: DatabaseConnection): Promise<void>;
 	/**
 	 * Handles formatting of certain values based on the columns data type. This is used specifically for default values
@@ -177,7 +177,7 @@ export default abstract class DatabaseAdapter {
 	 */
 	registerExternalMigrations(migrations: Record<string, ExternalMigration>) {
 		for (const name of Object.keys(migrations)) {
-			if (!constants.db.externalMigrationNameRegex.test(name)) {
+			if (!constants.db.externalMigrationKeyRegex.test(name)) {
 				throw new LucidError({
 					message: `External migration "${name}" must start with a 13 digit timestamp, eg. "1751400000000-example".`,
 				});
@@ -245,6 +245,8 @@ export default abstract class DatabaseAdapter {
 					return migrations;
 				},
 			},
+			migrationTableName: constants.db.migrationTable,
+			migrationLockTableName: constants.db.migrationLockTable,
 			//* a future core migration is allowed to sort before an already executed external migration
 			allowUnorderedMigrations: true,
 		});
@@ -311,7 +313,7 @@ export default abstract class DatabaseAdapter {
 	 * Reads migration history once and separates pending Lucid migrations from
 	 * pending external migrations so callers can enforce their execution phases.
 	 */
-	async getMigrationStatus(db: KyselyDB): Promise<DatabaseMigrationStatus> {
+	async getMigrationStatus(db: KyselyDb): Promise<DatabaseMigrationStatus> {
 		const core = Object.keys(this.coreMigrations).sort();
 		const external = [
 			...new Set([
@@ -324,7 +326,7 @@ export default abstract class DatabaseAdapter {
 
 		try {
 			const executedMigrations = await sql<{ name: string }>`
-				SELECT name FROM kysely_migration ORDER BY ${sql.ref("timestamp")}, name
+				SELECT name FROM ${sql.table(constants.db.migrationTable)} ORDER BY ${sql.ref("timestamp")}, name
 			`.execute(db);
 			executed = executedMigrations.rows.map((row) => row.name);
 		} catch (_) {
@@ -340,10 +342,10 @@ export default abstract class DatabaseAdapter {
 			pendingCore: core.filter((name) => !executedNames.has(name)),
 			pendingExternal: external.filter((name) => !executedNames.has(name)),
 			missing: unregistered.filter(
-				(name) => !constants.db.externalMigrationNameRegex.test(name),
+				(name) => !constants.db.externalMigrationKeyRegex.test(name),
 			),
 			retired: unregistered.filter((name) =>
-				constants.db.externalMigrationNameRegex.test(name),
+				constants.db.externalMigrationKeyRegex.test(name),
 			),
 		};
 	}
@@ -374,7 +376,7 @@ export default abstract class DatabaseAdapter {
 					}
 					const migrationContext = context;
 
-					return this.runExternalMigration(db as KyselyDB, (database) => {
+					return this.runExternalMigration(db as KyselyDb, (database) => {
 						const scoped: ServiceContext = {
 							...migrationContext,
 							db: migrationContext.db.withKysely(database),
@@ -394,7 +396,7 @@ export default abstract class DatabaseAdapter {
 							}
 							const migrationContext = context;
 
-							return this.runExternalMigration(db as KyselyDB, (database) => {
+							return this.runExternalMigration(db as KyselyDb, (database) => {
 								const scoped: ServiceContext = {
 									...migrationContext,
 									db: migrationContext.db.withKysely(database),
@@ -417,8 +419,8 @@ export default abstract class DatabaseAdapter {
 	 * not open a transaction.
 	 */
 	private runExternalMigration(
-		db: KyselyDB,
-		run: (database: KyselyDB) => Promise<void>,
+		db: KyselyDb,
+		run: (database: KyselyDb) => Promise<void>,
 	): Promise<void> {
 		return db.isTransaction ? run(db) : db.transaction().execute(run);
 	}

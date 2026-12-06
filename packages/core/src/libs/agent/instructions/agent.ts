@@ -1,11 +1,11 @@
-/** Introduces the agent by its name in the default language. */
+/** Introduces the agent by its label in the default language. */
 export const agentInstructions = (agent: {
-	name: string;
+	label: string;
 	instructions: string;
 }) =>
 	[
 		"## Agent",
-		`You are ${agent.name}, an agent in Lucid CMS.`,
+		`You are ${agent.label}, an agent in Lucid CMS.`,
 		agent.instructions,
 	]
 		.filter(Boolean)

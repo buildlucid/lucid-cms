@@ -49,12 +49,12 @@ const fixture = getTestConfig();
 const analyzeMediaTool = analyzeMediaAgentTool();
 const agent = defineAgent({
 	key: "analysis",
-	name: "Analysis",
+	label: "Analysis",
 	description: "Tests media analysis.",
 });
 const withoutAnalysis = defineAgent({
 	key: "no-analysis",
-	name: "No analysis",
+	label: "No analysis",
 	description: "Has no analysis tools.",
 	features: { media: { analyze: false, readFile: false } },
 });
@@ -345,15 +345,15 @@ test("analysis is on by default without library permission and can be disabled",
 
 	const listed = setup(agent);
 	expect(listed.definitions.map((tool) => tool.name)).toContain(
-		analyzeMediaTool.name,
+		analyzeMediaTool.key,
 	);
 	expect(listed.instructions).toContain(
-		`Analyze Lucid rich media with ${analyzeMediaTool.name}.`,
+		`Analyze Lucid rich media with ${analyzeMediaTool.key}.`,
 	);
 
 	const unlisted = setup(withoutAnalysis);
 	expect(unlisted.definitions.map((tool) => tool.name)).not.toContain(
-		analyzeMediaTool.name,
+		analyzeMediaTool.key,
 	);
 	expect(unlisted.instructions).toContain(
 		"There are no tools that support analyzing rich media.",

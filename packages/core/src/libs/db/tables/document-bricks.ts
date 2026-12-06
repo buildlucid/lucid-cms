@@ -86,7 +86,7 @@ export const documentBricksTable = defineTable(
 		},
 	}),
 	{
-		priority: 200,
+		order: 200,
 		matches: (tableName) =>
 			isDocumentTableName(tableName) &&
 			tableName.split("__").length >= 3 &&

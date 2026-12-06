@@ -72,8 +72,8 @@ const createSend = (emailId: number, externalMessageId: string) =>
 			email_id: emailId,
 			delivery_status: "sent",
 			message: null,
-			strategy_identifier: "test",
-			strategy_data: null,
+			adapter_key: "test",
+			adapter_data: null,
 			external_message_id: externalMessageId,
 			simulate: 0,
 		})

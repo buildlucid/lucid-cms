@@ -15,7 +15,7 @@ import createViteLogger from "./create-vite-logger.js";
 export type TaskServerOptions = {
 	/** Connects the runtime's bindings to their deployed resources, for `--remote`. */
 	remote?: boolean;
-	/** Vite env mode, defaulting to `development`, with `production` for `serve` so tasks use the build's resources. */
+	/** Vite env mode, defaulting to `development`, with `production` for `preview` so tasks use the build's resources. */
 	mode?: string;
 };
 

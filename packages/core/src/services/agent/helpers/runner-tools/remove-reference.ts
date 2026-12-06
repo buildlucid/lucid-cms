@@ -48,8 +48,8 @@ const removeReference: RunnerToolInputHandler<
 		output: { referenceId: input.referenceId },
 		summary: copy(
 			reference
-				? "admin:core.tools.lucid_remove_reference.summary"
-				: "admin:core.tools.lucid_remove_reference.absent.summary",
+				? "admin:core.tools.lucid_references_remove.summary"
+				: "admin:core.tools.lucid_references_remove.absent.summary",
 		),
 	});
 };

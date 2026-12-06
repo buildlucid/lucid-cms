@@ -4,7 +4,7 @@ import constants from "../../../../constants/constants.js";
 import type { LucidErrorData } from "../../../../exports/types.js";
 import { copy } from "../../../i18n/index.js";
 import logger from "../../../logger/index.js";
-import type { KyselyDB } from "../../types.js";
+import type { KyselyDb } from "../../types.js";
 import logValidationFailure from "./log-validation-failure.js";
 import { captureQueryTableName } from "./metadata.js";
 
@@ -178,7 +178,7 @@ export class ManagedQuery<Output> {
 	}
 }
 
-export type QueryFactory<Output> = (db: KyselyDB) => Executable<Output>;
+export type QueryFactory<Output> = (db: KyselyDb) => Executable<Output>;
 
 /** Executes a query and provides the shared Lucid logging/error envelope. */
 export const executeManagedQuery = async <T>(

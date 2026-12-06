@@ -1,4 +1,5 @@
 import constants from "../../../constants/constants.js";
+import { LucidError } from "../../../utils/errors/index.js";
 import { copy } from "../../i18n/index.js";
 import { consumeJob } from "../../jobs/consume/index.js";
 import logger from "../../logger/index.js";
@@ -33,15 +34,11 @@ const inlineQueueAdapter = (): QueueAdapterInstance => ({
 					.map((message) => consumeJob(context, { jobId: message.jobId })),
 			);
 			if (results.some((result) => result.type === "retry-transport")) {
-				return {
-					error: {
-						message: copy("server:core.queue.inline.consume.failed"),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					message: copy("server:core.queue.inline.consume.failed"),
+				});
 			}
 		}
-		return { error: undefined, data: undefined };
 	},
 });
 

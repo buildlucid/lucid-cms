@@ -4,7 +4,7 @@ import type { Job } from "../../../types/response.js";
 
 export const jobIdInput = z.uuid().meta({
 	description:
-		"The job's jobId, eg. from jobs_find or the job a tool such as requests_complete returned.",
+		"The job's jobId, eg. from lucid_jobs_find or the job a tool such as lucid_requests_complete returned.",
 });
 
 /** A job as listings show it, without its row ID or queue and lease internals. */

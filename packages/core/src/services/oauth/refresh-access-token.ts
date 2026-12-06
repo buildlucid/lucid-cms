@@ -41,7 +41,7 @@ const refreshAccessToken: ServiceFn<
 	if (!tokenRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -58,7 +58,7 @@ const refreshAccessToken: ServiceFn<
 		if (revokeRes.error) return revokeRes;
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -79,7 +79,7 @@ const refreshAccessToken: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "invalid_grant",
 				status: 400,
 			},
@@ -100,7 +100,7 @@ const refreshAccessToken: ServiceFn<
 			reused = true;
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_grant",
 					status: 400,
 				},
@@ -114,7 +114,7 @@ const refreshAccessToken: ServiceFn<
 			validation: {
 				enabled: true,
 				defaultError: {
-					type: "authorisation",
+					type: "authorization",
 					code: "invalid_grant",
 					status: 400,
 				},

@@ -7,7 +7,7 @@ import {
 	getScopedCollectionKeys,
 	limitCollections,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import describeCollection from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
@@ -15,9 +15,9 @@ import { inputSchema, outputSchema } from "./schema.js";
 export const describeCollectionMcpTool = (
 	options: CollectionToolOptions = {},
 ) =>
-	defineTool({
-		name: "collections_describe",
-		title: copy("admin:core.tools.collections_describe.title"),
+	defineCoreTool({
+		key: "lucid_collections_describe",
+		label: copy("admin:core.tools.lucid_collections_describe.label"),
 		description:
 			"Describe a collection's fields, bricks, routing, content languages, publishing options, and instructions for writing its content. Returns paginated details.",
 		input: inputSchema,
@@ -50,9 +50,9 @@ export const describeCollectionMcpTool = (
 export const describeCollectionAgentTool = (
 	options: CollectionToolOptions = {},
 ) =>
-	defineTool({
-		name: "collections_describe",
-		title: copy("admin:core.tools.collections_describe.title"),
+	defineCoreTool({
+		key: "lucid_collections_describe",
+		label: copy("admin:core.tools.lucid_collections_describe.label"),
 		description:
 			"Describe a collection's fields, bricks, routing, content languages, publishing options, and instructions for writing its content. Returns paginated details.",
 		input: inputSchema,
@@ -79,7 +79,7 @@ export const describeCollectionAgentTool = (
 
 			return {
 				...result.data,
-				summary: copy("admin:core.tools.collections_describe.summary", {
+				summary: copy("admin:core.tools.lucid_collections_describe.summary", {
 					data: { collection: result.data.output.meta.collection.label },
 				}),
 			};

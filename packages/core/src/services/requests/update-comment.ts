@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { generateText } from "@lucidcms/richtext/server";
 import { copy } from "../../libs/i18n/index.js";
 import { RequestEventsRepository } from "../../libs/repositories/index.js";
@@ -16,7 +16,7 @@ const updateComment: ServiceFn<
 			commentId: number;
 			user: LucidActor;
 			agentRunId?: string;
-			body: RichTextJSON;
+			body: RichTextJson;
 		},
 	],
 	undefined

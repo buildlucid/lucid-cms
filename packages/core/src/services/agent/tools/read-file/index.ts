@@ -1,20 +1,20 @@
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import dedent from "../../../../utils/helpers/dedent.js";
 import {
 	FILE_PAGE_CHARS,
 	MAX_FILE_BYTES,
-	readFileToolName,
+	readFileToolKey,
 } from "./constants.js";
 import readFile from "./handler.js";
 import { fileMimeTypeSchema, inputSchema, outputSchema } from "./schema.js";
 
 /** Reads or searches a Lucid text file in bounded passages. */
 export const readFileAgentTool = () =>
-	defineTool({
-		name: readFileToolName,
-		title: copy("admin:core.tools.media_read_file.title"),
+	defineCoreTool({
+		key: readFileToolKey,
+		label: copy("admin:core.tools.lucid_media_read_file.label"),
 		description: dedent(`
 			Read or search a Lucid text file by media ID. Supports UTF-8 and UTF-16 files up to ${MAX_FILE_BYTES / 1_000_000} MB.
 			Returns up to ${FILE_PAGE_CHARS} characters per call as pages or matching excerpts, with positions and nextOffset for continuation. Results may cover only part of the file.

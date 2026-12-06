@@ -109,7 +109,7 @@ export const agentRunStatusSchema = z.enum([
 	"interrupted",
 	"completed",
 	"failed",
-	"cancelled",
+	"canceled",
 ]) satisfies z.ZodType<AgentRunStatus>;
 
 export const agentRunWaitingForSchema = z.enum([
@@ -153,7 +153,7 @@ const agentInteractionSchema = z
 		answeredByUserId: z.number().optional(),
 		confirmation: z
 			.object({
-				toolName: z.string(),
+				toolKey: z.string(),
 				input: z.record(z.string(), z.unknown()),
 			})
 			.optional(),
@@ -161,7 +161,7 @@ const agentInteractionSchema = z
 			.array(
 				z.object({
 					toolCallId: z.string().min(1),
-					toolName: z.string().min(1),
+					toolKey: z.string().min(1),
 					title: resolvedAdminCopySchema,
 					input: z.record(z.string(), z.unknown()),
 				}),
@@ -178,7 +178,7 @@ const agentInteractionSchema = z
 				response: z.record(z.string(), z.unknown()),
 			}),
 			z.object({ status: z.literal("dismissed") }),
-			z.object({ status: z.literal("cancelled") }),
+			z.object({ status: z.literal("canceled") }),
 		]),
 	);
 
@@ -196,8 +196,8 @@ export const agentToolDetailsSchema = z
 	.object({
 		type: z.literal("tool"),
 		id: z.string(),
-		name: z.string(),
-		title: resolvedAdminCopySchema.optional(),
+		key: z.string(),
+		label: resolvedAdminCopySchema.optional(),
 		summary: resolvedAdminCopySchema,
 		input: z.record(z.string(), z.unknown()),
 		output: z.unknown().optional(),
@@ -249,7 +249,7 @@ export const agentMessageContextPartSchema = z
 export const agentRoutinePartSchema = z
 	.object({
 		type: z.literal("routine"),
-		name: z.string(),
+		label: z.string(),
 		instructions: z.string(),
 		trigger: agentRoutineTriggerSchema,
 		events: z
@@ -387,7 +387,7 @@ const agentCatalogResponseSchema = z.object({
 	agents: z.array(
 		z.object({
 			key: z.string(),
-			name: resolvedAdminCopySchema,
+			label: resolvedAdminCopySchema,
 			description: resolvedAdminCopySchema,
 			features: z.object({
 				media: z.object({
@@ -409,15 +409,15 @@ const agentCatalogResponseSchema = z.object({
 			}) satisfies z.ZodType<AgentCapabilities>,
 			suggestions: z.array(
 				z.object({
-					title: resolvedAdminCopySchema,
+					label: resolvedAdminCopySchema,
 					description: resolvedAdminCopySchema,
 					message: resolvedAdminCopySchema,
 				}),
 			),
 			tools: z.array(
 				z.object({
-					name: z.string(),
-					title: resolvedAdminCopySchema,
+					key: z.string(),
+					label: resolvedAdminCopySchema,
 					requiresConfirmation: z.boolean(),
 					interactive: z.boolean(),
 					permissions: z.array(z.string()),
@@ -449,7 +449,7 @@ const agentRoutineScheduleSchema = z
 	})
 	.strict() satisfies z.ZodType<AgentRoutineSchedule>;
 
-/** Per-tool settings for a routine, keyed by tool name. Missing settings use the tool's defaults. */
+/** Per-tool settings for a routine, keyed by tool key. Missing settings use the tool's defaults. */
 export const routineToolSettingsSchema = z.record(
 	z.string().min(1).max(128),
 	z
@@ -464,7 +464,7 @@ const agentRoutineResponseSchema = z.object({
 	owner: userDisplaySchema.nullable(),
 	key: z.string().nullable(),
 	source: agentRoutineSourceSchema,
-	name: resolvedAdminCopySchema,
+	label: resolvedAdminCopySchema,
 	instructions: z.string(),
 	conversationMode: agentRoutineConversationModeSchema,
 	conversationId: z.uuid().nullable(),
@@ -507,7 +507,7 @@ const noQuery = { string: undefined, formatted: undefined };
 const routineBody = z.object({
 	conversationMode: agentRoutineConversationModeSchema.optional(),
 	toolSettings: routineToolSettingsSchema.optional(),
-	name: z.string().trim().min(1).max(255),
+	label: z.string().trim().min(1).max(255),
 	instructions: z.string().trim().min(1).max(20_000),
 	/** Null uses the agent's default model. */
 	modelSelection: aiModelSelectionSchema.nullable().optional(),
@@ -845,10 +845,10 @@ export const controllerSchemas = {
 		query: {
 			string: z
 				.object({
-					"filter[name]": queryString.schema.filter(false),
+					"filter[label]": queryString.schema.filter(false),
 					"filter[agentKey]": queryString.schema.filter(false),
 					"filter[ownerId]": queryString.schema.filter(true),
-					sort: queryString.schema.sort("name,createdAt,updatedAt"),
+					sort: queryString.schema.sort("label,createdAt,updatedAt"),
 					page: queryString.schema.page,
 					perPage: queryString.schema.perPage,
 				})
@@ -856,7 +856,7 @@ export const controllerSchemas = {
 			formatted: z.object({
 				filter: z
 					.strictObject({
-						name: queryFormatted.schema.filters.single.optional(),
+						label: queryFormatted.schema.filters.single.optional(),
 						agentKey: queryFormatted.schema.filters.single.optional(),
 						ownerId: queryFormatted.schema.filters.union.optional(),
 					})
@@ -865,7 +865,7 @@ export const controllerSchemas = {
 				sort: z
 					.array(
 						z.object({
-							key: z.enum(["name", "createdAt", "updatedAt"]),
+							key: z.enum(["label", "createdAt", "updatedAt"]),
 							direction: z.enum(["asc", "desc"]),
 						}),
 					)

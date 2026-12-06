@@ -1,6 +1,7 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -14,6 +15,7 @@ const deleteSingle: ServiceFn<
 			id: number;
 			actor: MediaActor;
 			userId: number | null;
+			agentRunId?: string;
 		},
 	],
 	undefined
@@ -37,7 +39,7 @@ const deleteSingle: ServiceFn<
 		],
 		data: {
 			is_deleted: true,
-			is_deleted_at: new Date().toISOString(),
+			deleted_at: new Date().toISOString(),
 			deleted_by: data.userId,
 		},
 		returning: ["id"],
@@ -53,6 +55,7 @@ const deleteSingle: ServiceFn<
 	]);
 
 	if (deleteMediaRes.data) {
+		const actor = getActor(data);
 		const hookRes = await executeHooks(
 			context,
 			{
@@ -61,10 +64,9 @@ const deleteSingle: ServiceFn<
 				config: context.config,
 			},
 			{
-				meta: {},
+				meta: { actor },
 				data: {
 					ids: [deleteMediaRes.data.id],
-					userId: data.userId,
 					hardDelete: false,
 				},
 			},
@@ -74,6 +76,7 @@ const deleteSingle: ServiceFn<
 		const changed = await notifyChange(context, {
 			change: { type: "deleted", permanent: false },
 			ids: [deleteMediaRes.data.id],
+			actor,
 		});
 		if (changed.error) return changed;
 	}

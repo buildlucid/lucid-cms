@@ -138,7 +138,7 @@ const branchConversation: ServiceFn<
 				if (part.type === "widget" && part.interaction?.status === "pending") {
 					return {
 						...part,
-						interaction: { ...part.interaction, status: "cancelled" },
+						interaction: { ...part.interaction, status: "canceled" },
 					};
 				}
 				return part;
@@ -179,7 +179,7 @@ const branchConversation: ServiceFn<
 			validation: { enabled: true },
 		}),
 		AgentMediaReferences.selectMultiple({
-			select: ["media_id", "source", "tool_name", "created_at"],
+			select: ["media_id", "source", "tool_key", "created_at"],
 			where: [
 				{ key: "conversation_id", operator: "=", value: input.conversationId },
 				{ key: "created_at", operator: "<=", value: linkedBy },
@@ -192,7 +192,7 @@ const branchConversation: ServiceFn<
 				"document_id",
 				"version_id",
 				"source",
-				"tool_name",
+				"tool_key",
 				"created_at",
 			],
 			where: [

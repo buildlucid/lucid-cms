@@ -26,7 +26,7 @@ import { createHandler } from "./create-handler.js";
 
 const fixture = getTestConfig();
 const pages = defineCollection({
-	key: "mcp_pages",
+	key: "mcp-pages",
 	mode: "multiple",
 	localized: true,
 	routing: { field: "path" },
@@ -57,7 +57,7 @@ const pages = defineCollection({
 	],
 });
 const restricted = defineCollection({
-	key: "mcp_restricted",
+	key: "mcp-restricted",
 	mode: "multiple",
 	details: { labels: { singular: "Restricted", plural: "Restricted" } },
 	fields: [field.text("title")],
@@ -127,10 +127,7 @@ beforeAll(async () => {
 			...config,
 			url: "https://cms.example.test",
 			collections: [pages, restricted],
-			ai: {
-				...config.ai,
-				mcp: { enabled: true, tools: mcpTools.all(), skills: [] },
-			},
+			mcp: { enabled: true, tools: mcpTools.all(), skills: [] },
 			localization: {
 				defaultLocale: "en",
 				locales: [
@@ -207,26 +204,26 @@ test("MCP advertises usable schemas for the enabled read-only tools", async () =
 		.parse(body);
 	expect(listed.result.tools.map((tool) => tool.name)).toEqual(
 		expect.arrayContaining([
-			"collections_list",
-			"collections_describe",
-			"documents_find",
-			"documents_get",
+			"lucid_collections_list",
+			"lucid_collections_describe",
+			"lucid_documents_find",
+			"lucid_documents_get",
 		]),
 	);
 	const mediaFind = listed.result.tools.find(
-		(tool) => tool.name === "media_find",
+		(tool) => tool.name === "lucid_media_find",
 	);
 	expect(JSON.stringify(mediaFind?.inputSchema)).toContain('"starts-with"');
 });
 
 test("MCP discovery describes routing and excludes inaccessible collections", async () => {
-	const listed = await call("collections_list", {});
+	const listed = await call("lucid_collections_list", {});
 	expect(listed.isError).not.toBe(true);
 	expect(JSON.stringify(listed.structuredContent)).toContain(pages.key);
 	expect(JSON.stringify(listed.structuredContent)).not.toContain(
 		restricted.key,
 	);
-	const described = await call("collections_describe", {
+	const described = await call("lucid_collections_describe", {
 		collectionKey: pages.key,
 	});
 	expect(described.isError).not.toBe(true);
@@ -237,7 +234,7 @@ test("MCP discovery describes routing and excludes inaccessible collections", as
 			},
 		},
 	});
-	const locales = await call("locales_list", {});
+	const locales = await call("lucid_locales_list", {});
 	expect(locales.structuredContent).toMatchObject({
 		data: expect.arrayContaining([
 			expect.objectContaining({ purpose: "content", code: "fr" }),
@@ -253,7 +250,7 @@ test("MCP document reads use real custom-field, brick and repeater filters", asy
 		[{ key: "bricks.hero.heading", value: "About heading" }],
 		[{ key: "fields.caption", value: "Team" }],
 	]) {
-		const result = await call("documents_find", {
+		const result = await call("lucid_documents_find", {
 			collectionKey: pages.key,
 			query: { filter },
 		});
@@ -263,7 +260,7 @@ test("MCP document reads use real custom-field, brick and repeater filters", asy
 			.parse(result.structuredContent);
 		expect(data.data.map((item) => item.id)).toEqual([aboutId]);
 	}
-	const document = await call("documents_get", {
+	const document = await call("lucid_documents_get", {
 		collectionKey: pages.key,
 		documentId: aboutId,
 		contentLocale: "fr",
@@ -276,7 +273,7 @@ test("MCP document reads use real custom-field, brick and repeater filters", asy
 	expect(JSON.stringify(document.structuredContent)).toContain(
 		`https://cms.example.test/admin/collections/${pages.key}/latest/${aboutId}`,
 	);
-	const denied = await call("documents_get", {
+	const denied = await call("lucid_documents_get", {
 		collectionKey: restricted.key,
 		documentId: aboutId,
 	});
@@ -284,21 +281,21 @@ test("MCP document reads use real custom-field, brick and repeater filters", asy
 });
 
 test("MCP document reads respect pagination, field selection and content locales", async () => {
-	const first = await call("documents_find", {
+	const first = await call("lucid_documents_find", {
 		collectionKey: pages.key,
 		query: { page: 1, perPage: 1 },
 	});
 	expect(first.structuredContent).toMatchObject({
 		pagination: { page: 1, perPage: 1, count: 2, nextPage: 2 },
 	});
-	const second = await call("documents_find", {
+	const second = await call("lucid_documents_find", {
 		collectionKey: pages.key,
 		query: { page: 2, perPage: 1 },
 	});
 	expect(second.structuredContent).toMatchObject({
 		pagination: { nextPage: null },
 	});
-	const selected = await call("documents_get", {
+	const selected = await call("lucid_documents_get", {
 		collectionKey: pages.key,
 		documentId: aboutId,
 		fieldKeys: ["path"],
@@ -312,7 +309,7 @@ test("MCP document reads respect pagination, field selection and content locales
 		})
 		.parse(selected.structuredContent);
 	expect(Object.keys(selectedData.data.fields)).toEqual(["path"]);
-	const invalidLocale = await call("documents_get", {
+	const invalidLocale = await call("lucid_documents_get", {
 		collectionKey: pages.key,
 		documentId: aboutId,
 		contentLocale: "unknown",
@@ -327,7 +324,7 @@ test("MCP document filters preserve content API operators and OR groups", async 
 		[{ key: "fields.path", operator: "!=", value: "/contact" }],
 		[{ key: "fields.path", operator: "in", value: ["/about"] }],
 	]) {
-		const result = await call("documents_find", {
+		const result = await call("lucid_documents_find", {
 			collectionKey: pages.key,
 			query: { filter },
 		});
@@ -338,7 +335,7 @@ test("MCP document filters preserve content API operators and OR groups", async 
 		expect(parsed.data.map((item) => item.id)).toEqual([aboutId]);
 	}
 
-	const orResult = await call("documents_find", {
+	const orResult = await call("lucid_documents_find", {
 		collectionKey: pages.key,
 		query: {
 			filterOr: [

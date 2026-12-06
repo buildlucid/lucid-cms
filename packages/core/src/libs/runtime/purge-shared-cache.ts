@@ -54,13 +54,15 @@ const purgeSharedCache = async (
 	if (existing) return;
 	if (db.isTransaction) pendingPurges.set(db, pending);
 
+	//* the purge runs once the transaction has ended, so caches get a context outside it
+	const committed = { ...context, db: context.db.outsideTransaction };
 	await db.afterCommit(async () => {
 		pendingPurges.delete(db);
 		const purged = resolveTags(pending);
 		await Promise.all(
 			sharedCaches.map(async (sharedCache) => {
 				try {
-					await sharedCache.purge(purged);
+					await sharedCache.purge(committed, { tags: purged });
 				} catch (error) {
 					logger.error({
 						message: "The shared cache didn't purge changed responses",

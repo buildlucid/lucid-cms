@@ -45,7 +45,9 @@ export const isCorePermission = (
 	);
 };
 
-/** Builds the core, collection and custom permission catalogue, listing subgroup permissions under their subgroups in declaration order. */
+/**
+ * Builds the permission catalog from core, collection and custom permissions in declaration order.
+ */
 export const getPermissionRegistry = (
 	config: AccessConfig,
 ): PermissionGroup[] => {
@@ -92,17 +94,17 @@ export const getPermissionRegistry = (
 const permissionGroupOrder = new Map(
 	[
 		"documents",
-		"media_permissions",
-		"request_permissions",
+		"media",
+		"requests",
 		"agents",
-		"ai_permissions",
-		"users_permissions",
-		"roles_permissions",
-		"integrations_permissions",
-		"emails_permissions",
+		"ai",
+		"users",
+		"roles",
+		"integrations",
+		"emails",
 		"deploys",
-		"jobs_permissions",
-		"settings_permissions",
+		"jobs",
+		"settings",
 	].map((key, index) => [key, index]),
 );
 
@@ -174,7 +176,7 @@ export const getValidPermissions = (config: AccessConfig): string[] => {
 	);
 };
 
-/** Verifies that a permission exists in the current internal catalogue. */
+/** Verifies that a permission exists in the current internal catalog. */
 export const isRegisteredPermission = (
 	config: AccessConfig,
 	permission: string,

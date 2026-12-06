@@ -49,7 +49,7 @@ const tick: JobService = async ({ context }) => {
  * it. Registered only when agents are in use.
  */
 export const agentTickJob = defineJob({
-	key: "core:agent-tick",
+	key: "core:tick-agents",
 	version: 1,
 	input: z.null(),
 	schedules: [

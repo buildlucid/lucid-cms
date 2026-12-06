@@ -3,7 +3,7 @@ import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
 import { getPermittedCollectionKeys } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import type { AgentResource } from "../../../../types/response.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import dedent from "../../../../utils/helpers/dedent.js";
@@ -12,21 +12,21 @@ import type { DocumentWriteToolOptions } from "../types.js";
 import translateDocumentsTool from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const name = "documents_translate";
+const key = "lucid_documents_translate";
 
 export const translateDocumentAgentTool = (
 	options: DocumentWriteToolOptions = {},
 ) =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.documents_translate.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_documents_translate.label"),
 		description: dedent(`
 			Translate documents' localized text from the collection's default locale with Lucid AI. ${
 				options.direct
 					? "Translations are saved to latest. Pass requestId to translate an open request's proposals instead."
 					: "Opens one request per locale for people to review, or pass requestId to translate an open request's proposals, eg. one a person asked you to translate."
-			} Use it for any translation instead of writing translations with documents_update or the builder tools.
-			By default only missing and out-of-date machine translations are made, and translations people wrote are left alone. Set overwrite only when the person asks to replace those too. documents_get with translations shows what each language needs first.
+			} Use it for any translation instead of writing translations with lucid_documents_update or the builder tools.
+			By default only missing and out-of-date machine translations are made, and translations people wrote are left alone. Set overwrite only when the person asks to replace those too. lucid_documents_get with translations shows what each language needs first.
 			Uses Lucid credits.
 		`),
 		input: inputSchema,
@@ -34,7 +34,7 @@ export const translateDocumentAgentTool = (
 		agent: {
 			permissions: [Permissions.AiTranslate],
 			available: ({ config, aiAccess }) =>
-				isAiFeatureEnabled(config, "translation", aiAccess),
+				isAiFeatureEnabled(config, "contentTranslation", aiAccess),
 			//* requests already receive review, so only saving to latest needs confirmation
 			requiresConfirmation: options.direct
 				? ({ input }) => input.requestId === undefined
@@ -52,7 +52,7 @@ export const translateDocumentAgentTool = (
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 				direct: options.direct ?? false,
 				allowedCollectionKeys: getPermittedCollectionKeys(
 					context.config,
@@ -86,12 +86,12 @@ export const translateDocumentAgentTool = (
 				changes,
 				summary: copy(
 					count === 0
-						? "admin:core.tools.documents_translate.summary.none"
+						? "admin:core.tools.lucid_documents_translate.summary.none"
 						: output.outcome === "applied"
-							? "admin:core.tools.documents_translate.summary.applied"
+							? "admin:core.tools.lucid_documents_translate.summary.applied"
 							: count === 1
-								? "admin:core.tools.documents_translate.summary.one"
-								: "admin:core.tools.documents_translate.summary",
+								? "admin:core.tools.lucid_documents_translate.summary.one"
+								: "admin:core.tools.lucid_documents_translate.summary",
 					{ data: { count } },
 				),
 			};

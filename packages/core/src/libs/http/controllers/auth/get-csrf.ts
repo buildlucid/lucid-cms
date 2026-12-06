@@ -5,19 +5,19 @@ import { authServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 
 const factory = createFactory();
 
 const csrfController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
-			"This endpoint returns a CSRF token in the response body as well as setting a _csrf httpOnly cookie. Some endpoints require this value to be passed via a X-CSRF-Token header.",
+			"This endpoint returns a CSRF token in the response body as well as setting a _csrf httpOnly cookie. Some endpoints require this value to be passed via a Lucid-CSRF-Token header.",
 		tags: ["auth"],
 		summary: "CSRF Token",
-		responses: openAPI.responses({
-			dataSchema: controllerSchemas.getCSRF.response,
+		responses: openApi.responses({
+			dataSchema: controllerSchemas.getCsrf.response,
 		}),
 	})),
 	rateLimiter({
@@ -32,7 +32,7 @@ const csrfController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					_csrf: tokenRes.data,
 				},

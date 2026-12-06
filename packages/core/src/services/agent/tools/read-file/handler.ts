@@ -7,7 +7,7 @@ import type {
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import readMedia from "../../helpers/read-media.js";
 import register from "../../references/register.js";
-import { MAX_FILE_BYTES, readFileToolName } from "./constants.js";
+import { MAX_FILE_BYTES, readFileToolKey } from "./constants.js";
 import decodeText from "./decode-text.js";
 import readPassages from "./read-passages.js";
 import {
@@ -44,7 +44,7 @@ const readFile: ServiceFn<
 	const linked = await register(context, {
 		conversationId: execution.run.conversationId,
 		references: [{ type: "media", mediaId: input.mediaId }],
-		source: { type: "tool", toolName: readFileToolName },
+		source: { type: "tool", toolKey: readFileToolKey },
 	});
 	if (linked.error) return linked;
 
@@ -66,8 +66,8 @@ const readFile: ServiceFn<
 
 	const summaryKey =
 		output.mode === "search"
-			? "admin:core.tools.media_read_file.search.summary"
-			: "admin:core.tools.media_read_file.summary";
+			? "admin:core.tools.lucid_media_read_file.search.summary"
+			: "admin:core.tools.lucid_media_read_file.summary";
 
 	return {
 		error: undefined,

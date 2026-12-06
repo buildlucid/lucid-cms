@@ -22,9 +22,9 @@ export const Permissions = {
 	MediaReadAll: "media:read-all",
 
 	// Email permissions
-	EmailRead: "email:read",
-	EmailDelete: "email:delete",
-	EmailSend: "email:send",
+	EmailsRead: "emails:read",
+	EmailsDelete: "emails:delete",
+	EmailsSend: "emails:send",
 
 	// Job permissions
 	JobsRead: "jobs:read",
@@ -35,19 +35,19 @@ export const Permissions = {
 	RequestsRead: "requests:read",
 
 	// AI permissions
-	AiImageGenerate: "ai:image-generate",
-	AiAudioGenerate: "ai:audio-generate",
-	AiAltGenerate: "ai:alt-generate",
+	AiGenerateImages: "ai:generate-images",
+	AiGenerateAudio: "ai:generate-audio",
+	AiGenerateAltText: "ai:generate-alt-text",
 	AiTranslate: "ai:translate",
-	AiRoutinesManageAll: "ai:routines-manage-all",
-	AiMemoriesManage: "ai:memories-manage",
+	AiManageAllRoutines: "ai:manage-all-routines",
+	AiManageSharedMemories: "ai:manage-shared-memories",
 
 	// Integration permissions
-	IntegrationRead: "integrations:read",
-	IntegrationCreate: "integrations:create",
-	IntegrationUpdate: "integrations:update",
-	IntegrationDelete: "integrations:delete",
-	IntegrationRegenerate: "integrations:regenerate",
+	IntegrationsRead: "integrations:read",
+	IntegrationsCreate: "integrations:create",
+	IntegrationsUpdate: "integrations:update",
+	IntegrationsDelete: "integrations:delete",
+	IntegrationsRegenerate: "integrations:regenerate",
 
 	// Settings permissions
 	SettingsRead: "settings:read",
@@ -67,9 +67,9 @@ export const RoleReadRequirement = {
 
 export const PermissionGroups = Object.freeze({
 	users: {
-		key: "users_permissions",
+		key: "users",
 		details: {
-			name: copy("admin:core.permissions.user.permissions", {
+			label: copy("admin:core.permissions.user.permissions", {
 				defaultMessage: "Users",
 			}),
 		},
@@ -78,7 +78,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.UsersRead,
 				details: {
-					name: copy("admin:core.permissions.read.users", {
+					label: copy("admin:core.permissions.read.users", {
 						defaultMessage: "Read",
 					}),
 				},
@@ -87,7 +87,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.UsersCreate,
 				details: {
-					name: copy("admin:core.permissions.create.users", {
+					label: copy("admin:core.permissions.create.users", {
 						defaultMessage: "Create",
 					}),
 				},
@@ -96,7 +96,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.UsersUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.users", {
+					label: copy("admin:core.permissions.update.users", {
 						defaultMessage: "Update",
 					}),
 				},
@@ -105,7 +105,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.UsersDelete,
 				details: {
-					name: copy("admin:core.permissions.delete.users", {
+					label: copy("admin:core.permissions.delete.users", {
 						defaultMessage: "Delete",
 					}),
 				},
@@ -114,9 +114,9 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	roles: {
-		key: "roles_permissions",
+		key: "roles",
 		details: {
-			name: copy("admin:core.permissions.role.permissions", {
+			label: copy("admin:core.permissions.role.permissions", {
 				defaultMessage: "Roles",
 			}),
 		},
@@ -125,7 +125,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.RolesRead,
 				details: {
-					name: copy("admin:core.permissions.read.roles", {
+					label: copy("admin:core.permissions.read.roles", {
 						defaultMessage: "Read",
 					}),
 				},
@@ -134,7 +134,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.RolesCreate,
 				details: {
-					name: copy("admin:core.permissions.create.roles", {
+					label: copy("admin:core.permissions.create.roles", {
 						defaultMessage: "Create",
 					}),
 				},
@@ -143,7 +143,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.RolesUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.roles", {
+					label: copy("admin:core.permissions.update.roles", {
 						defaultMessage: "Update",
 					}),
 				},
@@ -152,7 +152,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.RolesDelete,
 				details: {
-					name: copy("admin:core.permissions.delete.roles", {
+					label: copy("admin:core.permissions.delete.roles", {
 						defaultMessage: "Delete",
 					}),
 				},
@@ -161,9 +161,9 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	media: {
-		key: "media_permissions",
+		key: "media",
 		details: {
-			name: copy("admin:core.permissions.media.permissions", {
+			label: copy("admin:core.permissions.media.permissions", {
 				defaultMessage: "Media",
 			}),
 		},
@@ -172,7 +172,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.MediaRead,
 				details: {
-					name: copy("admin:core.permissions.read.media", {
+					label: copy("admin:core.permissions.read.media", {
 						defaultMessage: "Read",
 					}),
 				},
@@ -181,7 +181,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.MediaCreate,
 				details: {
-					name: copy("admin:core.permissions.create.media", {
+					label: copy("admin:core.permissions.create.media", {
 						defaultMessage: "Create",
 					}),
 				},
@@ -190,7 +190,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.MediaUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.media", {
+					label: copy("admin:core.permissions.update.media", {
 						defaultMessage: "Update",
 					}),
 				},
@@ -199,7 +199,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.MediaDelete,
 				details: {
-					name: copy("admin:core.permissions.delete.media", {
+					label: copy("admin:core.permissions.delete.media", {
 						defaultMessage: "Delete",
 					}),
 				},
@@ -208,7 +208,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.MediaReadAll,
 				details: {
-					name: copy("admin:core.permissions.read.all.media", {
+					label: copy("admin:core.permissions.read.all.media", {
 						defaultMessage: "Read All",
 					}),
 					description: copy(
@@ -224,36 +224,36 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	ai: {
-		key: "ai_permissions",
+		key: "ai",
 		details: {
-			name: copy("admin:core.permissions.ai.permissions", {
+			label: copy("admin:core.permissions.ai.permissions", {
 				defaultMessage: "AI",
 			}),
 		},
 		core: true,
 		permissions: [
 			{
-				key: Permissions.AiImageGenerate,
+				key: Permissions.AiGenerateImages,
 				details: {
-					name: copy("admin:core.permissions.image.generate", {
+					label: copy("admin:core.permissions.image.generate", {
 						defaultMessage: "Generate Images",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.AiAudioGenerate,
+				key: Permissions.AiGenerateAudio,
 				details: {
-					name: copy("admin:core.permissions.audio.generate", {
+					label: copy("admin:core.permissions.audio.generate", {
 						defaultMessage: "Generate Audio",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.AiAltGenerate,
+				key: Permissions.AiGenerateAltText,
 				details: {
-					name: copy("admin:core.permissions.alt.generate", {
+					label: copy("admin:core.permissions.alt.generate", {
 						defaultMessage: "Generate Alt Text",
 					}),
 				},
@@ -262,7 +262,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.AiTranslate,
 				details: {
-					name: copy("admin:core.permissions.translate", {
+					label: copy("admin:core.permissions.translate", {
 						defaultMessage: "Translate Documents",
 					}),
 					description: copy("admin:core.permissions.translate.description", {
@@ -273,9 +273,9 @@ export const PermissionGroups = Object.freeze({
 				core: true,
 			},
 			{
-				key: Permissions.AiRoutinesManageAll,
+				key: Permissions.AiManageAllRoutines,
 				details: {
-					name: copy("admin:core.permissions.routines.manage.all", {
+					label: copy("admin:core.permissions.routines.manage.all", {
 						defaultMessage: "Manage All Routines",
 					}),
 					description: copy(
@@ -289,9 +289,9 @@ export const PermissionGroups = Object.freeze({
 				core: true,
 			},
 			{
-				key: Permissions.AiMemoriesManage,
+				key: Permissions.AiManageSharedMemories,
 				details: {
-					name: copy("admin:core.permissions.memories.manage", {
+					label: copy("admin:core.permissions.memories.manage", {
 						defaultMessage: "Manage Shared Memories",
 					}),
 					description: copy(
@@ -307,36 +307,36 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	emails: {
-		key: "emails_permissions",
+		key: "emails",
 		details: {
-			name: copy("admin:core.permissions.email.permissions", {
+			label: copy("admin:core.permissions.email.permissions", {
 				defaultMessage: "Emails",
 			}),
 		},
 		core: true,
 		permissions: [
 			{
-				key: Permissions.EmailRead,
+				key: Permissions.EmailsRead,
 				details: {
-					name: copy("admin:core.permissions.read.emails", {
+					label: copy("admin:core.permissions.read.emails", {
 						defaultMessage: "Read",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.EmailDelete,
+				key: Permissions.EmailsDelete,
 				details: {
-					name: copy("admin:core.permissions.delete.emails", {
+					label: copy("admin:core.permissions.delete.emails", {
 						defaultMessage: "Delete",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.EmailSend,
+				key: Permissions.EmailsSend,
 				details: {
-					name: copy("admin:core.permissions.send.emails", {
+					label: copy("admin:core.permissions.send.emails", {
 						defaultMessage: "Send",
 					}),
 				},
@@ -345,9 +345,9 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	jobs: {
-		key: "jobs_permissions",
+		key: "jobs",
 		details: {
-			name: copy("admin:core.permissions.jobs.permissions", {
+			label: copy("admin:core.permissions.jobs.permissions", {
 				defaultMessage: "Jobs",
 			}),
 		},
@@ -356,7 +356,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.JobsRead,
 				details: {
-					name: copy("admin:core.permissions.read.jobs", {
+					label: copy("admin:core.permissions.read.jobs", {
 						defaultMessage: "Read",
 					}),
 				},
@@ -365,7 +365,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.JobsRun,
 				details: {
-					name: copy("admin:core.permissions.run.jobs", {
+					label: copy("admin:core.permissions.run.jobs", {
 						defaultMessage: "Run",
 					}),
 				},
@@ -374,7 +374,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.JobsUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.jobs", {
+					label: copy("admin:core.permissions.update.jobs", {
 						defaultMessage: "Update Schedules",
 					}),
 				},
@@ -383,16 +383,16 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	requests: {
-		key: "request_permissions",
+		key: "requests",
 		details: {
-			name: copy("admin:permissions.groups.requests"),
+			label: copy("admin:permissions.groups.requests"),
 		},
 		core: true,
 		permissions: [
 			{
 				key: Permissions.RequestsRead,
 				details: {
-					name: copy("admin:permissions.requests.read"),
+					label: copy("admin:permissions.requests.read"),
 					description: copy("admin:permissions.requests.read.description"),
 				},
 				core: true,
@@ -400,54 +400,54 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	integrations: {
-		key: "integrations_permissions",
+		key: "integrations",
 		details: {
-			name: copy("admin:core.permissions.integrations.permissions", {
+			label: copy("admin:core.permissions.integrations.permissions", {
 				defaultMessage: "Integrations",
 			}),
 		},
 		core: true,
 		permissions: [
 			{
-				key: Permissions.IntegrationRead,
+				key: Permissions.IntegrationsRead,
 				details: {
-					name: copy("admin:core.permissions.read.integrations", {
+					label: copy("admin:core.permissions.read.integrations", {
 						defaultMessage: "Read",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.IntegrationCreate,
+				key: Permissions.IntegrationsCreate,
 				details: {
-					name: copy("admin:core.permissions.create.integrations", {
+					label: copy("admin:core.permissions.create.integrations", {
 						defaultMessage: "Create",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.IntegrationUpdate,
+				key: Permissions.IntegrationsUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.integrations", {
+					label: copy("admin:core.permissions.update.integrations", {
 						defaultMessage: "Update",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.IntegrationDelete,
+				key: Permissions.IntegrationsDelete,
 				details: {
-					name: copy("admin:core.permissions.delete.integrations", {
+					label: copy("admin:core.permissions.delete.integrations", {
 						defaultMessage: "Delete",
 					}),
 				},
 				core: true,
 			},
 			{
-				key: Permissions.IntegrationRegenerate,
+				key: Permissions.IntegrationsRegenerate,
 				details: {
-					name: copy("admin:core.permissions.regenerate.api.keys", {
+					label: copy("admin:core.permissions.regenerate.api.keys", {
 						defaultMessage: "Regenerate API Keys",
 					}),
 				},
@@ -456,9 +456,9 @@ export const PermissionGroups = Object.freeze({
 		],
 	},
 	settings: {
-		key: "settings_permissions",
+		key: "settings",
 		details: {
-			name: copy("admin:core.permissions.setting.permissions", {
+			label: copy("admin:core.permissions.setting.permissions", {
 				defaultMessage: "Settings",
 			}),
 		},
@@ -467,7 +467,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.SettingsRead,
 				details: {
-					name: copy("admin:core.permissions.read.settings", {
+					label: copy("admin:core.permissions.read.settings", {
 						defaultMessage: "Read",
 					}),
 				},
@@ -476,7 +476,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.SettingsUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.settings", {
+					label: copy("admin:core.permissions.update.settings", {
 						defaultMessage: "Update",
 					}),
 				},
@@ -485,7 +485,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.ConnectionUpdate,
 				details: {
-					name: copy("admin:core.permissions.update.connection", {
+					label: copy("admin:core.permissions.update.connection", {
 						defaultMessage: "Update Connection",
 					}),
 				},
@@ -494,7 +494,7 @@ export const PermissionGroups = Object.freeze({
 			{
 				key: Permissions.CacheClear,
 				details: {
-					name: copy("admin:core.permissions.clear.cache", {
+					label: copy("admin:core.permissions.clear.cache", {
 						defaultMessage: "Clear Cache",
 					}),
 				},

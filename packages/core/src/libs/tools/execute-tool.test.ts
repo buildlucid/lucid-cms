@@ -26,7 +26,7 @@ const mcpHandler = vi.fn(async () => ({ output: { source: "mcp" } }));
 const schema = z.object({});
 const output = z.object({ source: z.string() });
 const agentTool = defineAgentTool({
-	name: "shared_name",
+	key: "shared_key",
 	description: "Agent write",
 	input: schema,
 	output,
@@ -35,7 +35,7 @@ const agentTool = defineAgentTool({
 	handler: agentHandler,
 });
 const mcpTool = defineMcpTool({
-	name: "shared_name",
+	key: "shared_key",
 	description: "MCP read",
 	input: schema,
 	output,
@@ -48,10 +48,7 @@ beforeAll(async () => {
 	context = createServiceContext({
 		config: {
 			...config,
-			ai: {
-				...config.ai,
-				mcp: { enabled: true, tools: [mcpTool], skills: [] },
-			},
+			mcp: { enabled: true, tools: [mcpTool], skills: [] },
 		},
 		database: await testConfig.getDatabase(),
 		translationStore: createTranslationStore({
@@ -137,18 +134,18 @@ test("MCP resolves only its own tools and requires their scopes", async () => {
 	expect(
 		await executeMcpTool({
 			context,
-			name: "shared_name",
+			key: "shared_key",
 			input: {},
 			execution,
 		}),
 	).toMatchObject({ type: "success", data: { output: { source: "mcp" } } });
 	expect(
-		await executeMcpTool({ context, name: "missing", input: {}, execution }),
+		await executeMcpTool({ context, key: "missing", input: {}, execution }),
 	).toEqual({ type: "not-found" });
 	expect(
 		await executeMcpTool({
 			context,
-			name: "shared_name",
+			key: "shared_key",
 			input: {},
 			execution: {
 				...execution,
@@ -172,7 +169,7 @@ test.each([
 	"preserves summary descriptors and interpolation values",
 	async (summary) => {
 		const tool = defineAgentTool({
-			name: "source_summary",
+			key: "source_summary",
 			description: "Reads sources",
 			input: schema,
 			output,
@@ -206,11 +203,11 @@ test.each([
 	["a blank summary", "   "],
 	["an oversized summary", "x".repeat(2001)],
 ])(
-	"falls back to the title for %s instead of failing the call",
+	"falls back to the label for %s instead of failing the call",
 	async (_, summary) => {
 		const tool = defineAgentTool({
-			name: "invalid_summary",
-			title: "Read source",
+			key: "invalid_summary",
+			label: "Read source",
 			description: "Returns a valid output with invalid transcript copy",
 			input: schema,
 			output,
@@ -242,10 +239,10 @@ test.each([
 	},
 );
 
-test("describes a call from its input, or by its title when the input is invalid", () => {
+test("describes a call from its input, or by its label when the input is invalid", () => {
 	const tool = defineAgentTool({
-		name: "describe_source",
-		title: "Read source",
+		key: "describe_source",
+		label: "Read source",
 		description: "Reads one source",
 		input: z.object({ id: z.number() }),
 		output,
@@ -276,7 +273,7 @@ test("keeps the resources a call changed and drops an invalid list without faili
 			},
 		});
 	const changed = defineAgentTool({
-		name: "change_source",
+		key: "change_source",
 		description: "Changes a source",
 		input: schema,
 		output,
@@ -288,7 +285,7 @@ test("keeps the resources a call changed and drops an invalid list without faili
 		}),
 	});
 	const invalid = defineAgentTool({
-		name: "change_source_badly",
+		key: "change_source_badly",
 		description: "Changes a source",
 		input: schema,
 		output,
@@ -312,7 +309,7 @@ test("keeps the resources a call changed and drops an invalid list without faili
 
 test("interaction schemas preserve raw JSON across validation and apply transforms once in the handler", async () => {
 	const tool = defineAgentTool({
-		name: "transform_picker",
+		key: "transform_picker",
 		description: "Transform test",
 		input: z.object({}),
 		output: z.object({ count: z.number() }),

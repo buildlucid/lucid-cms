@@ -2,25 +2,25 @@ import type { ServiceContext } from "../../utils/services/types.js";
 import type { AdapterLifecycleContext } from "../runtime/types.js";
 
 /** Factory that returns a configured adapter, synchronously or asynchronously. */
-export type KVAdapter<T = undefined> = T extends undefined
-	? () => KVAdapterInstance | Promise<KVAdapterInstance>
-	: (options: T) => KVAdapterInstance | Promise<KVAdapterInstance>;
+export type KvAdapter<T = undefined> = T extends undefined
+	? () => KvAdapterInstance | Promise<KvAdapterInstance>
+	: (options: T) => KvAdapterInstance | Promise<KvAdapterInstance>;
 
-/** Namespace prefix applied before provider-specific key limits are checked. */
-export type KVNamespace = string | false;
+/** Key prefix applied before provider-specific key limits are checked, or `false` for none. */
+export type KvPrefix = string | false;
 
-export interface KVAdapterOptions {
+export interface KvAdapterOptions {
 	/**
-	 * Prefix all keys with a non-empty namespace so shared backing stores can safely clear
-	 * only keys owned by this Lucid instance.
+	 * Prefixes every key, so a shared backing store can clear only the keys this Lucid instance
+	 * owns. Defaults to `lucid`. `false` turns it off.
 	 */
-	namespace?: KVNamespace;
+	prefix?: KvPrefix;
 }
 
 /**
  * Batch key input. Object form lets callers override key options per item.
  */
-export type KVKeyInput =
+export type KvKeyInput =
 	| string
 	| {
 			key: string;
@@ -34,7 +34,7 @@ export type KVKeyInput =
 /**
  * Batch set input. Object form keeps value and per-item write options together.
  */
-export type KVSetInput<T = unknown> = {
+export type KvSetInput<T = unknown> = {
 	key: string;
 	value: T;
 	/** Hash the key before accessing the backing store. */
@@ -45,13 +45,13 @@ export type KVSetInput<T = unknown> = {
 	expiresAtSeconds?: number;
 };
 
-export type KVGetParams = {
+export type KvGetParams = {
 	key: string;
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 };
 
-export type KVSetParams<T = unknown> = {
+export type KvSetParams<T = unknown> = {
 	key: string;
 	value: T;
 	/** Hash the key before accessing the backing store. */
@@ -62,26 +62,26 @@ export type KVSetParams<T = unknown> = {
 	expiresAtSeconds?: number;
 };
 
-export type KVHasParams = {
+export type KvHasParams = {
 	key: string;
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 };
 
-export type KVDeleteParams = {
+export type KvDeleteParams = {
 	key: string;
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 };
 
-export type KVGetManyParams = {
-	keys: KVKeyInput[];
+export type KvGetManyParams = {
+	keys: KvKeyInput[];
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 };
 
-export type KVSetManyParams<T = unknown> = {
-	items: Array<KVSetInput<T>>;
+export type KvSetManyParams<T = unknown> = {
+	items: Array<KvSetInput<T>>;
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 	/** Lifetime in seconds, relative to the write. */
@@ -90,13 +90,13 @@ export type KVSetManyParams<T = unknown> = {
 	expiresAtSeconds?: number;
 };
 
-export type KVDeleteManyParams = {
-	keys: KVKeyInput[];
+export type KvDeleteManyParams = {
+	keys: KvKeyInput[];
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
 };
 
-export type KVIncrementParams = {
+export type KvIncrementParams = {
 	key: string;
 	/** Hash the key before accessing the backing store. */
 	hash?: boolean;
@@ -107,7 +107,7 @@ export type KVIncrementParams = {
 };
 
 /** Result returned from an atomic counter increment operation. */
-export interface KVIncrementResult {
+export interface KvIncrementResult {
 	value: number;
 	/** Lifetime in seconds, relative to the write. */
 	ttlSeconds?: number;
@@ -119,19 +119,19 @@ export interface KVIncrementResult {
  * This is intentionally not required: eventually consistent stores such as
  * Cloudflare KV cannot provide the same semantics safely.
  */
-export type KVIncrementCapability = {
+export type KvIncrementCapability = {
 	increment: (
 		context: ServiceContext,
-		params: KVIncrementParams,
-	) => Promise<KVIncrementResult>;
+		params: KvIncrementParams,
+	) => Promise<KvIncrementResult>;
 };
 
 /** Adapter contract used by Lucid. Use the context supplied to each operation for current request and transaction state. */
-export type KVAdapterInstance = {
+export type KvAdapterInstance = {
 	/** The adapter type */
 	type: "kv-adapter";
-	/** A unique identifier key for the adapter of this type */
-	key: "passthrough" | "sqlite" | string;
+	/** Identifies the adapter, such as `redis`. Lowercase kebab-case. */
+	key: string;
 	/** Data is local to this machine and unavailable to other deployments. */
 	local?: true;
 	/**
@@ -144,34 +144,34 @@ export type KVAdapterInstance = {
 		destroy?: (context: AdapterLifecycleContext) => Promise<void>;
 	};
 	/** Read a single key, returning null when the key is missing or expired. */
-	get: <R>(context: ServiceContext, params: KVGetParams) => Promise<R | null>;
+	get: <R>(context: ServiceContext, params: KvGetParams) => Promise<R | null>;
 	/** Set a single key, optionally with an expiration. */
-	set: <T>(context: ServiceContext, params: KVSetParams<T>) => Promise<void>;
+	set: <T>(context: ServiceContext, params: KvSetParams<T>) => Promise<void>;
 	/** Check whether a non-expired key exists. */
-	has: (context: ServiceContext, params: KVHasParams) => Promise<boolean>;
+	has: (context: ServiceContext, params: KvHasParams) => Promise<boolean>;
 	/** Delete a single key. */
-	delete: (context: ServiceContext, params: KVDeleteParams) => Promise<void>;
+	delete: (context: ServiceContext, params: KvDeleteParams) => Promise<void>;
 	/**
 	 * Read many keys, preserving input order. Missing or expired keys should be
 	 * returned with a null value.
 	 */
 	getMany: <R>(
 		context: ServiceContext,
-		params: KVGetManyParams,
+		params: KvGetManyParams,
 	) => Promise<Array<{ key: string; value: R | null }>>;
 	/** Set many keys. Adapters should use provider batch primitives where available. */
 	setMany: <T>(
 		context: ServiceContext,
-		params: KVSetManyParams<T>,
+		params: KvSetManyParams<T>,
 	) => Promise<void>;
 	/** Delete many keys. Adapters should use provider batch primitives where available. */
 	deleteMany: (
 		context: ServiceContext,
-		params: KVDeleteManyParams,
+		params: KvDeleteManyParams,
 	) => Promise<void>;
 	/**
-	 * Clear Lucid-owned keys for the adapter namespace. Adapters configured with
-	 * namespace: false may clear the whole backing store.
+	 * Clear Lucid-owned keys under the adapter's prefix. Adapters configured with
+	 * `prefix: false` may clear the whole backing store.
 	 */
 	clear: (context: ServiceContext) => Promise<void>;
-} & Partial<KVIncrementCapability>;
+} & Partial<KvIncrementCapability>;

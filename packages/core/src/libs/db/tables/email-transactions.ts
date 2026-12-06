@@ -33,11 +33,11 @@ export const emailTransactionsTable = defineTable(
 				schema: z.string().nullable(),
 				type: "text",
 			},
-			strategy_identifier: {
+			adapter_key: {
 				schema: z.string(),
 				type: "text",
 			},
-			strategy_data: {
+			adapter_data: {
 				schema: z.record(z.string(), z.unknown()).nullable(),
 				type: "json",
 			},
@@ -60,7 +60,7 @@ export const emailTransactionsTable = defineTable(
 		query: {
 			filters: {
 				deliveryStatus: "delivery_status",
-				strategyIdentifier: "strategy_identifier",
+				adapterKey: "adapter_key",
 				message: "message",
 				externalMessageId: "external_message_id",
 				simulate: "simulate",
@@ -72,7 +72,7 @@ export const emailTransactionsTable = defineTable(
 				updatedAt: "updated_at",
 			},
 			operators: {
-				strategyIdentifier: "contains",
+				adapterKey: "contains",
 				message: "contains",
 				externalMessageId: "contains",
 			},
@@ -86,8 +86,8 @@ export interface LucidEmailTransactions {
 	delivery_status: EmailDeliveryStatus;
 	message: string | null;
 	external_message_id: string | null;
-	strategy_identifier: string;
-	strategy_data: JSONColumnType<
+	adapter_key: string;
+	adapter_data: JSONColumnType<
 		Record<string, unknown>,
 		Record<string, unknown> | null,
 		Record<string, unknown> | null

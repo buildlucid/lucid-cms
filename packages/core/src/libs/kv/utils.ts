@@ -1,34 +1,35 @@
 import { createHash } from "node:crypto";
 import type {
-	KVAdapterInstance,
-	KVIncrementCapability,
-	KVNamespace,
+	KvAdapterInstance,
+	KvIncrementCapability,
+	KvPrefix,
 } from "./types.js";
 
 export const HASH_PREFIX = "h:" as const;
 
 type ResolveKeyOptions = {
 	maxKeyBytes?: number;
-	namespace?: KVNamespace;
+	prefix?: KvPrefix;
 };
 
 type ParsedResolveKeyOptions = ResolveKeyOptions & {
-	namespacePrefix: string;
+	keyPrefix: string;
 };
 
 /**
- * Converts a namespace option into the literal prefix stored in the backing KV.
+ * Converts a `prefix` option into the literal key prefix stored in the backing KV, such as
+ * `lucid:`, or an empty string when it is off.
  */
-export const getNamespacePrefix = (namespace?: KVNamespace): string => {
-	if (namespace === undefined || namespace === false) return "";
+export const getKvPrefix = (prefix?: KvPrefix): string => {
+	if (prefix === undefined || prefix === false) return "";
 
-	if (namespace.length === 0) {
+	if (prefix.length === 0) {
 		throw new Error(
-			"KV namespace cannot be an empty string. Use false to disable namespacing.",
+			"The KV prefix cannot be an empty string. Use false to turn it off.",
 		);
 	}
 
-	return `${namespace}:`;
+	return `${prefix}:`;
 };
 
 /**
@@ -50,7 +51,7 @@ const parseResolveKeyOptions = (
 
 	return {
 		...resolved,
-		namespacePrefix: getNamespacePrefix(resolved.namespace),
+		keyPrefix: getKvPrefix(resolved.prefix),
 	};
 };
 
@@ -64,19 +65,16 @@ export const resolveKey = (
 	},
 	resolveOptions?: number | ResolveKeyOptions,
 ): string => {
-	const { maxKeyBytes, namespacePrefix } =
-		parseResolveKeyOptions(resolveOptions);
-	const namespacedKey = `${namespacePrefix}${key}`;
+	const { maxKeyBytes, keyPrefix } = parseResolveKeyOptions(resolveOptions);
+	const prefixedKey = `${keyPrefix}${key}`;
 
 	const shouldHash =
 		options?.hash ||
 		(typeof maxKeyBytes === "number" &&
 			maxKeyBytes > 0 &&
-			utf8ByteLength(namespacedKey) > maxKeyBytes);
+			utf8ByteLength(prefixedKey) > maxKeyBytes);
 
-	const resolvedKey = shouldHash
-		? `${namespacePrefix}${hashKey(key)}`
-		: namespacedKey;
+	const resolvedKey = shouldHash ? `${keyPrefix}${hashKey(key)}` : prefixedKey;
 
 	if (
 		typeof maxKeyBytes === "number" &&
@@ -84,7 +82,7 @@ export const resolveKey = (
 		utf8ByteLength(resolvedKey) > maxKeyBytes
 	) {
 		throw new Error(
-			`Resolved KV key exceeds the maximum size of ${maxKeyBytes} bytes. Use a shorter KV namespace.`,
+			`Resolved KV key exceeds the maximum size of ${maxKeyBytes} bytes. Use a shorter KV prefix.`,
 		);
 	}
 
@@ -94,7 +92,7 @@ export const resolveKey = (
 /**
  * Type guard for adapters that provide provider-backed atomic increments.
  */
-export const supportsKVIncrement = (
-	adapter: KVAdapterInstance,
-): adapter is KVAdapterInstance & KVIncrementCapability =>
+export const supportsKvIncrement = (
+	adapter: KvAdapterInstance,
+): adapter is KvAdapterInstance & KvIncrementCapability =>
 	typeof adapter.increment === "function";

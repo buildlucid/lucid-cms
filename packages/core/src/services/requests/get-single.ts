@@ -1,4 +1,5 @@
 import { requestsFormatter } from "../../libs/formatters/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import type { LucidActor } from "../../types/hono.js";
 import type { RequestDetails } from "../../types/response.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -11,11 +12,18 @@ import getRequestAccess from "./helpers/get-request-access.js";
 import getRequestState from "./helpers/get-request-state.js";
 import getRequiredApprovals from "./helpers/get-required-approvals.js";
 import getReviewToken from "./helpers/get-review-token.js";
-import getTargetAcknowledgement from "./helpers/get-target-acknowledgement.js";
+import getTargetAcknowledgment from "./helpers/get-target-acknowledgment.js";
 import loadRequest from "./helpers/load-request.js";
 
 const getSingle: ServiceFn<
-	[{ id: number; user: LucidActor }],
+	[
+		{
+			id: number;
+			user: LucidActor;
+			/** The agent run reading it, for `user`. */
+			agentRunId?: string;
+		},
+	],
 	RequestDetails
 > = async (context, data) => {
 	const requestRes = await loadRequest(context, data);
@@ -59,6 +67,7 @@ const getSingle: ServiceFn<
 	const blockersRes = await getBlockers(context, {
 		request,
 		state: stateRes.data,
+		actor: getActor({ userId: data.user.id, agentRunId: data.agentRunId }),
 	});
 	if (blockersRes.error) return blockersRes;
 
@@ -89,11 +98,11 @@ const getSingle: ServiceFn<
 					)
 					.map((document) => document.id),
 			),
-			acknowledgements: new Map(
+			acknowledgments: new Map(
 				request.documents.flatMap((document) =>
 					document.targets.map((target) => [
 						target.id,
-						getTargetAcknowledgement({
+						getTargetAcknowledgment({
 							target,
 							requestDocumentId: document.id,
 							events: request.events,

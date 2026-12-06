@@ -2,6 +2,7 @@ import type { ServiceFn } from "../../exports/types.js";
 import collections from "../../libs/collection/collections.js";
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import deletePreviewSessionsForDocuments from "../preview-sessions/delete-for-documents.js";
@@ -138,12 +139,13 @@ const deleteMultiple: ServiceFn<
 				};
 			}
 
+			const actor = getActor(data);
 			const hookBeforeRes = await executeDeleteHook(context, {
 				event: "beforeDelete",
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				tableNames: tableNamesRes.data,
-				userId: data.userId,
+				actor,
 				ids: data.ids,
 				hardDelete: false,
 			});
@@ -163,7 +165,7 @@ const deleteMultiple: ServiceFn<
 							],
 							data: {
 								is_deleted: true,
-								is_deleted_at: new Date().toISOString(),
+								deleted_at: new Date().toISOString(),
 								deleted_by: data.userId,
 								deleted_by_run_id: data.agentRunId ?? null,
 							},
@@ -183,6 +185,7 @@ const deleteMultiple: ServiceFn<
 						collectionKey: collectionRes.data.key,
 						documentIds: data.ids,
 						requestId: data.requestId,
+						actor,
 					}),
 				]);
 			if (deleteDocUpdateRes.error) return deleteDocUpdateRes;
@@ -202,7 +205,7 @@ const deleteMultiple: ServiceFn<
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				tableNames: tableNamesRes.data,
-				userId: data.userId,
+				actor,
 				ids: data.ids,
 				hardDelete: false,
 			});
@@ -213,6 +216,7 @@ const deleteMultiple: ServiceFn<
 					change: { type: "deleted", permanent: false },
 					collectionKey: data.collectionKey,
 					ids: data.ids,
+					actor,
 				});
 				if (changed.error) return changed;
 			}

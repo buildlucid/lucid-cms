@@ -62,7 +62,7 @@ describe("abort upload session", () => {
 		const response = await abortUploadSession(
 			{
 				db: {},
-				mediaStorage: [{ key: "file-system", delete: deleteFile }],
+				mediaStorage: [{ key: "filesystem", delete: deleteFile }],
 			} as never,
 			{ sessionId: "session-id", userId: 1 },
 		);

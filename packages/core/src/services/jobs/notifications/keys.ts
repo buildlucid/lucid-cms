@@ -1,3 +1,3 @@
 export const jobNotificationKeys = {
-	failed: (jobKey: string) => `job:${jobKey}:failed`,
+	failed: (jobKey: string) => `jobs:${jobKey}:failed`,
 };

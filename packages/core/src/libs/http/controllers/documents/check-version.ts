@@ -6,32 +6,32 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const checkVersionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Check a draft document version without persisting any changes.",
 		tags: ["documents"],
 		summary: "Check Document Version Draft",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.checkVersion.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.checkVersion.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.checkVersion.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.checkVersion.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.checkVersion.body),
 	validate("param", controllerSchemas.checkVersion.params),
@@ -62,7 +62,7 @@ const checkVersionController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: checkRes.data,
 			}),
 		);

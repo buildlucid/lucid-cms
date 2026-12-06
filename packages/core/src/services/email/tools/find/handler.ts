@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { getPagination } from "../../../../libs/tools/pagination.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
@@ -8,7 +8,7 @@ import type { inputSchema, outputSchema } from "./schema.js";
 
 /** Lists emails the actor could see in the admin, which includes system emails for super admins. */
 const findEmails: ServiceFn<
-	[{ input: z.output<typeof inputSchema>; actor: ToolkitActor }],
+	[{ input: z.output<typeof inputSchema>; actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, props) => {
 	const { query } = props.input;

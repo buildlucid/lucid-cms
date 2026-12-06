@@ -3,10 +3,11 @@ import constants from "../../constants/constants.js";
 import urlAddPath from "../../utils/helpers/url-add-path.js";
 
 type CreateSignedMediaUrlParams = {
-	host: string;
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	path: string;
 	key: string;
-	secretKey: string;
+	signingKey: string;
 	query?: Record<string, string | number | undefined>;
 };
 
@@ -14,7 +15,7 @@ type CreateSignedMediaTokenParams = {
 	path: string;
 	key: string;
 	timestamp: string | number;
-	secretKey: string;
+	signingKey: string;
 	query?: Record<string, string | number | undefined>;
 };
 
@@ -37,7 +38,7 @@ export const createSignedMediaToken = (
 	params: CreateSignedMediaTokenParams,
 ): string => {
 	return crypto
-		.createHmac("sha256", params.secretKey)
+		.createHmac("sha256", params.signingKey)
 		.update(
 			[
 				params.path,
@@ -58,7 +59,7 @@ export const createSignedMediaUrl = (
 		path: params.path,
 		key: params.key,
 		timestamp,
-		secretKey: params.secretKey,
+		signingKey: params.signingKey,
 		query: normalizedQuery,
 	});
 
@@ -73,7 +74,7 @@ export const createSignedMediaUrl = (
 	}
 
 	const basePath = urlAddPath(
-		params.host,
+		params.url,
 		`${constants.paths.api}/v1/${params.path}`,
 	);
 
@@ -97,7 +98,7 @@ export const validateSignedMediaUrl = (
 		path: params.path,
 		key: params.key,
 		timestamp,
-		secretKey: params.secretKey,
+		signingKey: params.signingKey,
 		query: params.query,
 	});
 

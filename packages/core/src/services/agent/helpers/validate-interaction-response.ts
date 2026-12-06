@@ -57,7 +57,7 @@ const validateInteractionResponse: ServiceFn<
 	}
 
 	const { widgets } = constants.agent;
-	//* built-in widgets accept answers for their current version only; older ones can still be cancelled
+	//* built-in widgets accept answers for their current version only; older ones can still be canceled
 	if (
 		pending.widget.key.startsWith(widgets.reservedPrefix) &&
 		pending.widget.version !== 1
@@ -153,7 +153,7 @@ const validateInteractionResponse: ServiceFn<
 		mode: checkpoint.mode,
 		hasHistory: checkpoint.trimmed === true,
 		screen: checkpoint.screen,
-	}).tools.find((tool) => tool.name === call?.name);
+	}).tools.find((tool) => tool.key === call?.name);
 	const interaction = tool?.[toolDefinitionInternal].interaction;
 
 	if (

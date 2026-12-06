@@ -69,8 +69,8 @@ const fetchAuthState = async (
 		validation: {
 			enabled: true,
 			defaultError: {
-				type: "authorisation",
-				code: "authorisation",
+				type: "authorization",
+				code: "authorization",
 				message: copy("server:core.permissions.unauthorized"),
 				status: 401,
 			},
@@ -118,8 +118,8 @@ const resolveAuthState = async (
 	//* every session of the user ended after this token was issued, such as when they signed out everywhere
 	if (token.sessionVersion !== sessionVersion) {
 		throw new LucidError({
-			type: "authorisation",
-			code: "authorisation",
+			type: "authorization",
+			code: "authorization",
 			message: copy("server:core.permissions.unauthorized"),
 			status: 401,
 		});

@@ -3,9 +3,9 @@ import CheckboxCustomField from "../../custom-fields/fields/checkbox/custom-fiel
 import CodeCustomField from "../../custom-fields/fields/code/custom-field.js";
 import CollapsibleCustomField from "../../custom-fields/fields/collapsible/custom-field.js";
 import ColorCustomField from "../../custom-fields/fields/color/custom-field.js";
-import DateTimeCF from "../../custom-fields/fields/datetime/custom-field.js";
+import DatetimeCustomField from "../../custom-fields/fields/datetime/custom-field.js";
 import EmailCustomField from "../../custom-fields/fields/email/custom-field.js";
-import JSONCF from "../../custom-fields/fields/json/custom-field.js";
+import JsonCustomField from "../../custom-fields/fields/json/custom-field.js";
 import LinkCustomField from "../../custom-fields/fields/link/custom-field.js";
 import MediaCustomField from "../../custom-fields/fields/media/custom-field.js";
 import NumberCustomField from "../../custom-fields/fields/number/custom-field.js";
@@ -36,11 +36,11 @@ const createField = (node: FieldNode): CustomField<FieldTypes> => {
 		case "color":
 			return new ColorCustomField(node.key, node.options);
 		case "datetime":
-			return new DateTimeCF(node.key, node.options);
+			return new DatetimeCustomField(node.key, node.options);
 		case "email":
 			return new EmailCustomField(node.key, node.options);
 		case "json":
-			return new JSONCF(node.key, node.options);
+			return new JsonCustomField(node.key, node.options);
 		case "link":
 			return new LinkCustomField(node.key, node.options);
 		case "media":

@@ -2,8 +2,12 @@ import { randomUUID } from "node:crypto";
 import resolveCollectionLocalization from "../../libs/collection/helpers/resolve-collection-localization.js";
 import { documentVersionsFormatter } from "../../libs/formatters/index.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../libs/hooks/types.js";
+import type {
+	DocumentUpsertHookExecution,
+	DocumentUpsertHookOrigin,
+} from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	DocumentsRepository,
 	DocumentVersionsRepository,
@@ -41,7 +45,7 @@ const updateSingle: ServiceFn<
 			authUser?: LucidActor;
 			agentRunId?: string;
 			/** Why the version is saved, passed to `beforeUpsert` hooks. Defaults to a standard save. */
-			origin?: DocumentBeforeUpsertHookOrigin;
+			origin?: DocumentUpsertHookOrigin;
 			documentId: number;
 			versionId: number;
 			/** Callers that already hold the document's write claim, eg. request syncs. */
@@ -148,7 +152,13 @@ const updateSingle: ServiceFn<
 						})
 					: contentRes.data;
 
-			// Fire beforeUpsert transform hooks, which an exact copy already went through when it was saved
+			const actor = getActor(data);
+			const execution: DocumentUpsertHookExecution = {
+				action: "update",
+				origin: data.origin ?? { type: "standard" },
+			};
+
+			//* an exact copy already went through beforeUpsert when its content was saved, and transforms would change it
 			const hookResponse = data.exact
 				? {
 						error: undefined,
@@ -166,15 +176,10 @@ const updateSingle: ServiceFn<
 							meta: {
 								collection: updateContextRes.data.collection,
 								collectionKey: data.collectionKey,
-								userId: data.userId,
+								actor,
 								collectionTableNames: updateContextRes.data.tableNames,
 								request: updateContextRes.data.request,
-								execution: {
-									mode: "upsert",
-									action: "update",
-									willPersist: true,
-									origin: data.origin ?? { type: "standard" },
-								},
+								execution: { ...execution, mode: "upsert", willPersist: true },
 							},
 							data: {
 								documentId: data.documentId,
@@ -225,7 +230,7 @@ const updateSingle: ServiceFn<
 			});
 			if (createMultipleBricks.error) return createMultipleBricks;
 
-			// Fire afterUpsert hook
+			// Fire afterUpsert hook, including for exact copies, as the version's content still changed
 			const hookAfterRes = await executeHooks(
 				context,
 				{
@@ -238,9 +243,10 @@ const updateSingle: ServiceFn<
 					meta: {
 						collection: updateContextRes.data.collection,
 						collectionKey: data.collectionKey,
-						userId: data.userId,
+						actor,
 						collectionTableNames: updateContextRes.data.tableNames,
 						request: updateContextRes.data.request,
+						execution,
 					},
 					data: {
 						documentId: data.documentId,
@@ -345,6 +351,7 @@ const updateSingle: ServiceFn<
 				versionId: data.versionId,
 				versionType: updateContextRes.data.versionType,
 				userId: data.userId,
+				agentRunId: data.agentRunId,
 			});
 			if (resetRes.error) return resetRes;
 
@@ -352,6 +359,7 @@ const updateSingle: ServiceFn<
 				change: { type: "updated", version: updateContextRes.data.versionType },
 				collectionKey: data.collectionKey,
 				ids: [data.documentId],
+				actor,
 			});
 			if (changed.error) return changed;
 

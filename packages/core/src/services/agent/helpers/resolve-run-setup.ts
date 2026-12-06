@@ -19,13 +19,13 @@ import allowOptionalNulls from "../../../libs/tools/allow-optional-nulls.js";
 import type { AgentToolAuthority } from "../../../libs/tools/types.js";
 import type { AgentScreen, AiAccessFeature } from "../../../types/response.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
-import { deleteMemoryToolName } from "../tools/memory-delete/constants.js";
-import { saveMemoryToolName } from "../tools/memory-save/constants.js";
+import { deleteMemoryToolKey } from "../tools/memory-delete/constants.js";
+import { saveMemoryToolKey } from "../tools/memory-save/constants.js";
 import getMemoryScopes from "./get-memory-scopes.js";
 
-const memoryToolNames: ReadonlySet<string> = new Set([
-	saveMemoryToolName,
-	deleteMemoryToolName,
+const memoryToolKeys: ReadonlySet<string> = new Set([
+	saveMemoryToolKey,
+	deleteMemoryToolKey,
 ]);
 
 //* definitions are immutable, so each input schema only needs converting once
@@ -48,7 +48,7 @@ const resolveRunSetup = (
 	props: {
 		agent: AgentDefinition;
 		authority: AgentToolAuthority;
-		/** Organisation AI permissions used to filter available tools. */
+		/** Organization AI permissions used to filter available tools. */
 		aiAccess: readonly AiAccessFeature[];
 		mode: RunMode;
 		hasHistory: boolean;
@@ -68,7 +68,7 @@ const resolveRunSetup = (
 	const attended = authority.principal.type === "user" && !subagent;
 	const memoryScopes = getMemoryScopes(
 		context.config,
-		hasPermission(authority, Permissions.AiMemoriesManage),
+		hasPermission(authority, Permissions.AiManageSharedMemories),
 	);
 	const tools = getAvailableTools(agent, authority, {
 		config: context.config,
@@ -84,9 +84,7 @@ const resolveRunSetup = (
 				hiddenInteractionKeys.has(tool.interaction.key),
 		)
 		//* Hide memory tools when the user has no enabled, writable scope.
-		.filter(
-			(tool) => memoryScopes.length > 0 || !memoryToolNames.has(tool.name),
-		);
+		.filter((tool) => memoryScopes.length > 0 || !memoryToolKeys.has(tool.key));
 
 	const skills = agent.skills.filter((skill) =>
 		skill.scopes.every((scope) => {
@@ -113,11 +111,11 @@ const resolveRunSetup = (
 		skills,
 		presentation: new Map(
 			orderedTools.map((tool) => [
-				tool.name,
+				tool.key,
 				{
-					title: tool.title,
+					label: tool.label,
 					describe: (input: Record<string, unknown>) =>
-						"describe" in tool ? tool.describe(input) : tool.title,
+						"describe" in tool ? tool.describe(input) : tool.label,
 					//* runner tools show widgets instead of versioned outputs
 					outputVersion:
 						"outputVersion" in tool ? tool.outputVersion : undefined,
@@ -125,7 +123,7 @@ const resolveRunSetup = (
 			]),
 		),
 		definitions: orderedTools.map((tool): ModelToolDefinition => ({
-			name: tool.name,
+			name: tool.key,
 			description:
 				typeof tool.description === "function"
 					? tool.description({
@@ -136,11 +134,11 @@ const resolveRunSetup = (
 			inputSchema: toInputSchema(tool.input),
 		})),
 		instructions: buildInstructions({
-			//* the prompt stays the same for everyone, so the name uses the default language
+			//* the prompt stays the same for everyone, so the label uses the default language
 			agent: {
-				name: context.translate.forLocale(
+				label: context.translate.forLocale(
 					context.config.translations.defaultLocale,
-				)(agent.name),
+				)(agent.label),
 				instructions: agent.instructions,
 			},
 			siteContext: context.config.ai.context,
@@ -153,7 +151,7 @@ const resolveRunSetup = (
 			screen,
 			memory: props.memories && {
 				...props.memories,
-				save: tools.some((tool) => tool.name === saveMemoryToolName)
+				save: tools.some((tool) => tool.key === saveMemoryToolKey)
 					? { scopes: memoryScopes }
 					: undefined,
 			},

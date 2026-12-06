@@ -16,6 +16,7 @@ import createPkce from "../../../utils/helpers/create-pkce.js";
 import { encrypt } from "../../../utils/helpers/encrypt-decrypt.js";
 import hashUserToken from "../../../utils/helpers/hash-user-token.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
+import runHandler from "../../../utils/services/run-handler.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /** Creates the state and redirect URL for an auth-provider flow. */
@@ -55,7 +56,7 @@ const initiate: ServiceFn<
 	let invitationTokenId: number | undefined;
 	if (data.invitationToken) {
 		const invitationTokenRes = await UserTokens.selectSingle({
-			select: ["id", "user_id", "expiry_date"],
+			select: ["id", "user_id", "expires_at"],
 			where: [
 				{
 					key: "token",
@@ -68,7 +69,7 @@ const initiate: ServiceFn<
 					value: constants.userTokens.invitation,
 				},
 				{
-					key: "expiry_date",
+					key: "expires_at",
 					operator: ">",
 					value: new Date().toISOString(),
 				},
@@ -151,24 +152,23 @@ const initiate: ServiceFn<
 					: undefined,
 			action_type: data.actionType,
 			authenticated_user_id: data.authenticatedUserId,
-			expiry_date: new Date(Date.now() + constants.authState.ttl).toISOString(),
+			expires_at: new Date(Date.now() + constants.authState.ttl).toISOString(),
 			redirect_path: data.redirectPath,
 		},
 	});
 	if (stateRes.error) return stateRes;
 
-	const adapterRes = getAuthProviderAdapter(provider);
-	if (adapterRes.error) return adapterRes;
-
-	const redirectUrl = await adapterRes.data.getAuthUrl({
-		redirectUri: buildCallbackRedirectUrl(
-			getBaseUrl(context),
-			data.providerKey,
-		),
-		state: stateToken,
-		codeChallenge,
-		nonce,
-	});
+	const redirectUrl = await runHandler(() =>
+		getAuthProviderAdapter(provider).getAuthUrl(context, {
+			redirectUri: buildCallbackRedirectUrl(
+				getBaseUrl(context),
+				data.providerKey,
+			),
+			state: stateToken,
+			codeChallenge,
+			nonce,
+		}),
+	);
 	if (redirectUrl.error) return redirectUrl;
 
 	return {

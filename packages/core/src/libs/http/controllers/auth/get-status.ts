@@ -5,18 +5,18 @@ import { authServices } from "../../../../services/index.js";
 import type { LucidHonoContext } from "../../../../types/hono.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getStatusController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Checks whether the current browser cookies represent an active session without refreshing or rotating tokens.",
 		tags: ["auth"],
 		summary: "Get Auth Status",
-		responses: openAPI.responses(),
+		responses: openApi.responses(),
 	})),
 	rateLimiter({
 		mode: "ip",

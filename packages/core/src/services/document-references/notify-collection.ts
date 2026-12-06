@@ -3,7 +3,10 @@ import { DocumentReferencesRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "./notify-dependants.js";
 
-/** Collection removal/restoration changes the resolution of all incoming edges. */
+/**
+ * Collection removal/restoration changes the resolution of all incoming edges. Config syncs and
+ * jobs do both, so the system is the actor.
+ */
 const notifyCollection: ServiceFn<
 	[{ collectionKey: string }],
 	undefined
@@ -31,6 +34,7 @@ const notifyCollection: ServiceFn<
 			table: table.data.name,
 			collectionKey: data.collectionKey,
 			ids: targets.data.map((row) => row.target_id),
+			actor: { type: "system" },
 		});
 		if (notified.error) return notified;
 

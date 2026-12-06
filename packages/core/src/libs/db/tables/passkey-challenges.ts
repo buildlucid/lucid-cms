@@ -38,7 +38,7 @@ export const passkeyChallengesTable = defineTable(
 				schema: z.union([z.string(), z.date()]).nullable(),
 				type: "timestamp",
 			},
-			expiry_date: {
+			expires_at: {
 				schema: z.union([z.string(), z.date()]),
 				type: "timestamp",
 			},
@@ -58,5 +58,5 @@ export interface LucidPasskeyChallenges {
 	user_id: number | null;
 	consumed_at: TimestampMutable;
 	created_at: TimestampImmutable;
-	expiry_date: TimestampMutable;
+	expires_at: TimestampMutable;
 }

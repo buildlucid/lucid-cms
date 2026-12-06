@@ -127,9 +127,9 @@ const createLucidHost = async (
 					},
 				});
 
-	//* a server only reports on external migrations, so it needs their names and not their code
+	//* a server only reports on external migrations, so it needs their keys and not their code
 	resolved.config.db.registerKnownExternalMigrations([
-		...resolved.config.migrations.map((migration) => migration.name),
+		...resolved.config.migrations.map((migration) => migration.key),
 		...("meta" in options ? (options.meta?.migrationFiles ?? []) : []),
 	]);
 

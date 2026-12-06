@@ -141,7 +141,7 @@ const createDocument: ServiceFn<
 	const { id, requestId } = written.data;
 	const linked = await linkReferences(context, {
 		conversationId: props.conversationId,
-		toolName: props.toolName,
+		toolKey: props.toolKey,
 		reference:
 			requestId === undefined
 				? {

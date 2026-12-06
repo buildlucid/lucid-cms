@@ -2,7 +2,7 @@ import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
 	FieldConfig,
 	FieldTypes,
-	FieldUIConfig,
+	FieldUiConfig,
 	SharedFieldConfig,
 	StructuralFieldOutput,
 	TabFieldConfig,
@@ -20,7 +20,7 @@ export interface SectionFieldConfig extends SharedFieldConfig {
 	/** Use nested to group child values under this field key, or inline to place them alongside siblings. Defaults to nested. */
 	output: StructuralFieldOutput;
 	/** Editor visibility and layout. */
-	ui?: Pick<FieldUIConfig, "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "condition" | "width">;
 	fields: Exclude<FieldConfig<FieldTypes>, TabFieldConfig>[];
 }
 

@@ -35,7 +35,7 @@ const responseSchema = z.object({
 	}),
 }) satisfies z.ZodType<{ data: AiCredits }, unknown>;
 
-/** Reads the organisation's credit balance and limits from the connected Lucid service. */
+/** Reads the organization's credit balance and limits from the connected Lucid service. */
 const getCredits: ServiceFn<[{ accessToken: string }], AiCredits> = async (
 	context,
 	input,

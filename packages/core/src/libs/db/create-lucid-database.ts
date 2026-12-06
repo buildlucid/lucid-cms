@@ -3,10 +3,10 @@ import type TableRegistry from "./client/table/registry.js";
 import createLucidTableRegistry, {
 	type CreateLucidTableRegistryOptions,
 } from "./create-lucid-table-registry.js";
-import type { KyselyDB } from "./types.js";
+import type { KyselyDb } from "./types.js";
 
 export type CreateLucidDatabaseOptions = {
-	client: KyselyDB;
+	client: KyselyDb;
 } & (
 	| (CreateLucidTableRegistryOptions & { registry?: never })
 	| {

@@ -1,4 +1,4 @@
-import type { AgentRunnerToolName } from "@lucidcms/types";
+import type { AgentRunnerToolKey } from "@lucidcms/types";
 import type z from "zod";
 import runnerTools from "../../../../libs/agent/runner-tools.js";
 import { describeInputIssues } from "../../../../libs/tools/prepare-input.js";
@@ -30,28 +30,28 @@ const withInput =
 export const runnerToolHandlers: ReadonlyMap<string, RunnerToolHandler> =
 	new Map(
 		Object.entries({
-			[runnerTools.previewMedia.name]: withInput(
+			[runnerTools.previewMedia.key]: withInput(
 				runnerTools.previewMedia,
 				previewMedia,
 			),
-			[runnerTools.ask.name]: withInput(runnerTools.ask, ask),
-			[runnerTools.references.name]: withInput(
+			[runnerTools.ask.key]: withInput(runnerTools.ask, ask),
+			[runnerTools.references.key]: withInput(
 				runnerTools.references,
 				references,
 			),
-			[runnerTools.registerReferences.name]: withInput(
+			[runnerTools.registerReferences.key]: withInput(
 				runnerTools.registerReferences,
 				registerReferences,
 			),
-			[runnerTools.removeReference.name]: withInput(
+			[runnerTools.removeReference.key]: withInput(
 				runnerTools.removeReference,
 				removeReference,
 			),
-			[runnerTools.progress.name]: withInput(runnerTools.progress, progress),
-			[runnerTools.history.name]: withInput(runnerTools.history, history),
-			[runnerTools.skill.name]: withInput(runnerTools.skill, skill),
-			[runnerTools.finish.name]: withInput(runnerTools.finish, finish),
-		} satisfies Record<AgentRunnerToolName, RunnerToolHandler>),
+			[runnerTools.progress.key]: withInput(runnerTools.progress, progress),
+			[runnerTools.history.key]: withInput(runnerTools.history, history),
+			[runnerTools.skill.key]: withInput(runnerTools.skill, skill),
+			[runnerTools.finish.key]: withInput(runnerTools.finish, finish),
+		} satisfies Record<AgentRunnerToolKey, RunnerToolHandler>),
 	);
 
 export type * from "./types.js";

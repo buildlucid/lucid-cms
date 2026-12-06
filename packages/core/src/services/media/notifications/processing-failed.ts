@@ -7,7 +7,7 @@ import defineNotification from "../../../libs/notifications/define-notification.
 export const processingFailedNotification = defineNotification({
 	key: "system:media-processing-failed",
 	category: notificationCategories.system,
-	name: copy("admin:core.notifications.system.media-processing-failed.name", {
+	label: copy("admin:core.notifications.system.media-processing-failed.label", {
 		defaultMessage: "Media processing failed",
 	}),
 	description: copy(

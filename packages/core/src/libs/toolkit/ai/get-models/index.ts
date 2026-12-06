@@ -44,7 +44,7 @@ const readers: {
 };
 
 /**
- * Lists allowed models in organisation order with the default. Media models also respect
+ * Lists allowed models in organization order with the default. Media models also respect
  * `ai.mediaGeneration`.
  */
 const getModels = <Type extends ToolkitAiModelType>(

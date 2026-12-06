@@ -7,22 +7,22 @@ import { copy } from "../../../../i18n/index.js";
 import { ExternalScopes } from "../../../../permission/external-scopes.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the account associated with an external user credential.",
 		tags: ["content-account"],
 		summary: "Get Account",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.get.response,
 		}),
-		security: openAPI.security(),
+		security: openApi.security(),
 	})),
 	externalAuthentication({ principalType: "user" }),
 	externalScopes([ExternalScopes.AccountRead]),
@@ -44,7 +44,7 @@ const getController = factory.createHandlers(
 		c.header("Pragma", "no-cache");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: accountRes.data,
 			}),
 		);

@@ -23,7 +23,7 @@ const selectMedia: ServiceFn<
 			response: z.output<ReturnType<typeof responseSchema>>;
 			authority: AgentToolAuthority;
 			conversationId: string;
-			toolName: string;
+			toolKey: string;
 		},
 	],
 	{ output: z.output<typeof outputSchema> }
@@ -59,7 +59,7 @@ const selectMedia: ServiceFn<
 			type: "media" as const,
 			mediaId: media.id,
 		})),
-		source: { type: "tool", toolName: props.toolName },
+		source: { type: "tool", toolKey: props.toolKey },
 	});
 	if (linked.error) return linked;
 

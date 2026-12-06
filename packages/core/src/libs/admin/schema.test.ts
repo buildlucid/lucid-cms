@@ -56,7 +56,7 @@ describe("brick side slots", () => {
 		).toBe(true);
 	});
 
-	it("accepts overlapping panels for priority-based selection", () => {
+	it("accepts overlapping panels for order-based selection", () => {
 		for (const change of [
 			{ slot: "brick.start" },
 			{ width: 5 },
@@ -121,7 +121,7 @@ describe("document list slots", () => {
 						slot: "documentList.column",
 						component: "./column.tsx",
 						column: { label: "Summary" },
-						priority: 2,
+						order: -2,
 					},
 				],
 			}).success,
@@ -143,7 +143,7 @@ describe("document list slots", () => {
 				slot: "documentList.column",
 				component: "./column.tsx",
 				column: { label: "Summary" },
-				priority: Infinity,
+				order: -Infinity,
 			},
 		])
 			expect(adminConfigSchema.safeParse({ slots: [slot] }).success).toBe(
@@ -214,7 +214,7 @@ describe("home widget slots", () => {
 });
 
 describe("component options", () => {
-	it("accepts JSON and rejects values that cannot be serialised", () => {
+	it("accepts JSON and rejects values that cannot be serialized", () => {
 		expect(
 			adminConfigSchema.safeParse({
 				slots: [

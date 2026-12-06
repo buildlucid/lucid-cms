@@ -61,7 +61,7 @@ test.each([
 	expect(webUrlSchema.safeParse(url).success).toBe(false);
 });
 
-test("domain scopes normalise hostnames and need at least one", () => {
+test("domain scopes normalize hostnames and need at least one", () => {
 	expect(webScopeSchema.parse({ allowedDomains: [" Example.com "] })).toEqual({
 		allowedDomains: ["example.com"],
 	});

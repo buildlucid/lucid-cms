@@ -83,7 +83,7 @@ export const jobsTable = defineTable("lucid_jobs", () => ({
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
-		cancelled_at: {
+		canceled_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
@@ -115,7 +115,7 @@ export const jobsTable = defineTable("lucid_jobs", () => ({
 			startedAt: "started_at",
 			completedAt: "completed_at",
 			failedAt: "failed_at",
-			cancelledAt: "cancelled_at",
+			canceledAt: "canceled_at",
 			dispatchedAt: "dispatched_at",
 			leaseExpiresAt: "lease_expires_at",
 		},
@@ -137,7 +137,7 @@ export const jobsTable = defineTable("lucid_jobs", () => ({
 			startedAt: "started_at",
 			completedAt: "completed_at",
 			failedAt: "failed_at",
-			cancelledAt: "cancelled_at",
+			canceledAt: "canceled_at",
 			dispatchedAt: "dispatched_at",
 			leaseExpiresAt: "lease_expires_at",
 			updatedAt: "updated_at",
@@ -189,7 +189,7 @@ export interface LucidJobs {
 	started_at: TimestampMutable;
 	completed_at: TimestampMutable;
 	failed_at: TimestampMutable;
-	cancelled_at: TimestampMutable;
+	canceled_at: TimestampMutable;
 	cancel_requested_at: TimestampMutable;
 	created_by_user_id: number | null;
 	updated_at: TimestampRequired;

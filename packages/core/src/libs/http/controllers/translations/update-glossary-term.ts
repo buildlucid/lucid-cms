@@ -7,26 +7,26 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateGlossaryTermController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Replace a glossary term's term, locale and translation.",
 		tags: ["translations"],
 		summary: "Update Glossary Term",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.updateGlossaryTerm.params,
 			headers: { csrf: true },
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.updateGlossaryTerm.body),
+		requestBody: openApi.requestBody(controllerSchemas.updateGlossaryTerm.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.SettingsUpdate]),
 	validate("param", controllerSchemas.updateGlossaryTerm.params),

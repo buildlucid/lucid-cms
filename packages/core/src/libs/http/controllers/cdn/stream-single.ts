@@ -9,7 +9,7 @@ import { copy } from "../../../i18n/index.js";
 import cacheKeys from "../../../kv/cache-keys.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import applySharedCache from "../../utils/apply-shared-cache.js";
 import authorizeMediaStream from "../../utils/authorize-media-stream.js";
 import createServiceContext from "../../utils/create-service-context.js";
@@ -24,12 +24,12 @@ const factory = createFactory();
 
 /** Streams media by key. */
 const streamSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Streams a piece of media based on its uid, which stays the same when its file is replaced. If its an image, you can resize and format it on request. These will count towards the processed image usage that is unique to each image. This limit is configurable on a per project bases. Once it has been hit, instead of returning the processed image, it will return the original image. This is to prevent abuse of the endpoint.",
 		tags: ["cdn"],
 		summary: "Stream Media",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.streamSingle.params,
 			query: controllerSchemas.streamSingle.query.string,
 		}),
@@ -117,10 +117,10 @@ const streamSingleController = factory.createHandlers(
 				},
 			},
 			416: {
-				...openAPI.errorResponse(),
+				...openApi.errorResponse(),
 				description: "Range Not Satisfiable",
 			},
-			default: openAPI.errorResponse(),
+			default: openApi.errorResponse(),
 		},
 	})),
 	rateLimiter({
@@ -147,8 +147,8 @@ const streamSingleController = factory.createHandlers(
 
 		const redirectUrl =
 			media &&
-			(await context.mediaDelivery.redirect?.({
-				host: getBaseUrl(context),
+			(await context.mediaDelivery.redirect?.(context, {
+				url: getBaseUrl(context),
 				file: media,
 				source: query.source,
 			}));
@@ -200,6 +200,7 @@ const streamSingleController = factory.createHandlers(
 						type: "basic",
 						status: 404,
 						name: copy("server:core.media.not.found.name"),
+						code: "media_not_found",
 						message: copy("server:core.media.not.found.message"),
 					},
 					data: undefined,
@@ -257,7 +258,7 @@ const streamSingleController = factory.createHandlers(
 			etag,
 		});
 		if (shared && access) {
-			applySharedCache(c, {
+			applySharedCache(c, context, {
 				ttlSeconds: constants.media.sharedCacheTtlSeconds,
 				tags: [
 					cacheKeys.sharedCache.media,

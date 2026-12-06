@@ -34,7 +34,7 @@ const verifyToken = async (
 		if (!_refresh) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.auth.refresh.token.error.name"),
 					message: copy("server:core.auth.refresh.token.missing"),
 				},
@@ -59,7 +59,7 @@ const verifyToken = async (
 		const hashedRefreshToken = hashUserToken(_refresh);
 
 		const tokenRes = await UserTokens.selectSingle({
-			select: ["user_id", "expiry_date", "revoked_at", "replaced_by_token_id"],
+			select: ["user_id", "expires_at", "revoked_at", "replaced_by_token_id"],
 			where: [
 				{
 					key: "token",
@@ -78,7 +78,7 @@ const verifyToken = async (
 		if (!tokenRes.data || tokenRes.data.user_id !== decode.id) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.auth.refresh.token.error.name"),
 					message: copy("server:core.auth.refresh.token.missing"),
 				},
@@ -105,7 +105,7 @@ const verifyToken = async (
 
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.auth.refresh.token.error.name"),
 					message: copy("server:core.auth.refresh.token.error.message"),
 				},
@@ -118,7 +118,7 @@ const verifyToken = async (
 
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.auth.refresh.token.error.name"),
 					message: copy("server:core.auth.refresh.token.missing"),
 				},
@@ -126,13 +126,13 @@ const verifyToken = async (
 			};
 		}
 
-		const expiryMs = tokenRes.data.expiry_date
-			? new Date(tokenRes.data.expiry_date).getTime()
+		const expiryMs = tokenRes.data.expires_at
+			? new Date(tokenRes.data.expires_at).getTime()
 			: Number.NaN;
 		if (Number.isNaN(expiryMs) || expiryMs <= Date.now()) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.auth.refresh.token.error.name"),
 					message: copy("server:core.auth.refresh.token.missing"),
 				},
@@ -157,7 +157,7 @@ const verifyToken = async (
 
 				return {
 					error: {
-						type: "authorisation",
+						type: "authorization",
 						name: copy("server:core.auth.refresh.token.error.name"),
 						message: copy("server:core.auth.refresh.token.error.message"),
 					},
@@ -190,7 +190,7 @@ const verifyToken = async (
 
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				name: copy("server:core.auth.refresh.token.error.name"),
 				message: copy("server:core.auth.refresh.token.error.message"),
 			},

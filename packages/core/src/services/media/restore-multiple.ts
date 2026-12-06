@@ -2,6 +2,7 @@ import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
@@ -14,6 +15,7 @@ const restoreMultiple: ServiceFn<
 		{
 			ids: number[];
 			actor: MediaActor;
+			userId: number | null;
 		},
 	],
 	undefined
@@ -70,7 +72,7 @@ const restoreMultiple: ServiceFn<
 	const updateRes = await Media.updateSingle({
 		data: {
 			is_deleted: false,
-			is_deleted_at: null,
+			deleted_at: null,
 			deleted_by: null,
 		},
 		where: [
@@ -85,16 +87,18 @@ const restoreMultiple: ServiceFn<
 	});
 	if (updateRes.error) return updateRes;
 
+	const actor = getActor(data);
 	const hooks = await executeHooks(
 		context,
 		{ service: "media", event: "afterRestore", config: context.config },
-		{ meta: {}, data: { ids: data.ids } },
+		{ meta: { actor }, data: { ids: data.ids } },
 	);
 	if (hooks.error) return hooks;
 
 	const changed = await notifyChange(context, {
 		change: { type: "restored" },
 		ids: data.ids,
+		actor,
 	});
 	if (changed.error) return changed;
 

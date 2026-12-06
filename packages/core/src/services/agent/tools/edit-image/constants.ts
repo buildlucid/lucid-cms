@@ -1,4 +1,4 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 
-export const editImageToolName =
-	"media_edit_image" satisfies AgentLucidToolName;
+export const editImageToolKey =
+	"lucid_media_edit_image" satisfies AgentLucidToolKey;

@@ -10,7 +10,7 @@ import type { LucidHonoContext } from "../../../../types/hono.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { oauthFormatter } from "../../../formatters/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import {
 	parseOAuthClientCredentials,
@@ -20,7 +20,7 @@ import {
 const factory = createFactory();
 
 const tokenController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Exchanges an authorization code or rotating refresh token for OAuth tokens.",
 		tags: ["oauth"],
@@ -41,7 +41,7 @@ const tokenController = factory.createHandlers(
 			required: true,
 			content: {
 				"application/x-www-form-urlencoded": {
-					schema: openAPI.schema(oauthSchemas.token.form),
+					schema: openApi.schema(oauthSchemas.token.form),
 				},
 			},
 		},
@@ -50,7 +50,7 @@ const tokenController = factory.createHandlers(
 				description: "OAuth access and refresh tokens.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(oauthSchemas.token.response),
+						schema: openApi.schema(oauthSchemas.token.response),
 					},
 				},
 			},
@@ -58,7 +58,7 @@ const tokenController = factory.createHandlers(
 				description: "OAuth protocol error.",
 				content: {
 					"application/json": {
-						schema: openAPI.schema(oauthErrorResponseSchema),
+						schema: openApi.schema(oauthErrorResponseSchema),
 					},
 				},
 			},
@@ -137,7 +137,7 @@ const tokenController = factory.createHandlers(
 			return c.json(
 				oauthFormatter.formatError(
 					{
-						type: "authorisation",
+						type: "authorization",
 						code: "invalid_client",
 						status: 401,
 					},
@@ -148,7 +148,7 @@ const tokenController = factory.createHandlers(
 
 		const clientRes = await serviceWrapper(oauthServices.authenticateClient, {
 			transaction: false,
-			defaultError: { type: "authorisation" },
+			defaultError: { type: "authorization" },
 		})(context, credentials);
 		if (clientRes.error) {
 			c.header("Cache-Control", "no-store");
@@ -169,7 +169,7 @@ const tokenController = factory.createHandlers(
 				? //* the service owns its transaction so revoking a reused code's connection isn't rolled back
 					await serviceWrapper(oauthServices.exchangeAuthorizationCode, {
 						transaction: false,
-						defaultError: { type: "authorisation" },
+						defaultError: { type: "authorization" },
 					})(context, {
 						code: parsed.data.code,
 						clientId: clientRes.data.clientId,
@@ -180,7 +180,7 @@ const tokenController = factory.createHandlers(
 				: //* the service owns its transaction so reuse revocation isn't rolled back
 					await serviceWrapper(oauthServices.refreshAccessToken, {
 						transaction: false,
-						defaultError: { type: "authorisation" },
+						defaultError: { type: "authorization" },
 					})(context, {
 						refreshToken: parsed.data.refresh_token,
 						clientId: clientRes.data.clientId,

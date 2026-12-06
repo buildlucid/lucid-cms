@@ -1,5 +1,5 @@
 import type { ContentPagination } from "../resources/content/types.js";
-import type { ErrorResult } from "./errors.js";
+import type { ErrorCode, ErrorResult } from "./errors.js";
 
 export interface ResponseBody<D = unknown, R = never> {
 	data: D;
@@ -10,7 +10,7 @@ export interface ResponseBody<D = unknown, R = never> {
 
 export interface ErrorResponse {
 	status: number;
-	code?: string;
+	code?: ErrorCode;
 	key?: string;
 	name: string;
 	message: string;

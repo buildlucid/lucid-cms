@@ -3,6 +3,7 @@ import collections from "../../libs/collection/collections.js";
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import checkDocumentAccess from "./checks/check-document-access.js";
 import notifyChange from "./notify-change.js";
@@ -12,6 +13,7 @@ const restoreMultiple: ServiceFn<
 		{
 			ids: number[];
 			collectionKey: string;
+			userId: number | null;
 		},
 	],
 	undefined
@@ -89,7 +91,7 @@ const restoreMultiple: ServiceFn<
 		{
 			data: {
 				is_deleted: false,
-				is_deleted_at: null,
+				deleted_at: null,
 			},
 			where: [{ key: "id", operator: "in", value: data.ids }],
 			returning: ["id"],
@@ -99,6 +101,7 @@ const restoreMultiple: ServiceFn<
 	);
 	if (updateRes.error) return updateRes;
 
+	const actor = getActor(data);
 	const hooks = await executeHooks(
 		context,
 		{
@@ -109,6 +112,7 @@ const restoreMultiple: ServiceFn<
 		},
 		{
 			meta: {
+				actor,
 				collectionKey: data.collectionKey,
 				collection: collectionRes.data,
 				collectionTableNames: tableNamesRes.data,
@@ -122,6 +126,7 @@ const restoreMultiple: ServiceFn<
 		change: { type: "restored" },
 		collectionKey: data.collectionKey,
 		ids: data.ids,
+		actor,
 	});
 	if (changed.error) return changed;
 

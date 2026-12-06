@@ -7,10 +7,10 @@ import type { ServiceResponse } from "../../../utils/services/types.js";
 const verifyToken = (
 	c: LucidHonoContext,
 ): Awaited<ServiceResponse<undefined>> => {
-	const cookieCSRF = getCookie(c, constants.cookies.csrf);
-	const headerCSRF = c.req.header(constants.headers.csrf);
+	const cookieCsrf = getCookie(c, constants.cookies.csrf);
+	const headerCsrf = c.req.header(constants.headers.csrf);
 
-	if (!cookieCSRF || !headerCSRF) {
+	if (!cookieCsrf || !headerCsrf) {
 		return {
 			error: {
 				type: "forbidden",
@@ -20,7 +20,7 @@ const verifyToken = (
 			data: undefined,
 		};
 	}
-	if (cookieCSRF !== headerCSRF) {
+	if (cookieCsrf !== headerCsrf) {
 		return {
 			error: {
 				type: "forbidden",

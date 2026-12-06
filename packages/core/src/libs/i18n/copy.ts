@@ -129,7 +129,7 @@ export const translatableCopySchema = z.union([
 ]);
 
 /**
- * Normalises copy authored in config into Lucid's internal descriptor shape.
+ * Normalizes copy authored in config into Lucid's internal descriptor shape.
  *
  * Plain strings become literal copy (`copy.literal`) so they flow through the
  * same translator pipeline as descriptors. Existing descriptors/literals and
@@ -165,7 +165,7 @@ export function normalizeCopy(
 
 /**
  * Schema for copy authored in config: accepts a plain string, a copy
- * descriptor, or a literal, and normalises strings into literal copy.
+ * descriptor, or a literal, and normalizes strings into literal copy.
  *
  * The static output is typed as {@link CopyInput} so processed config types stay
  * compatible with their authored counterparts; at runtime the value is always a
@@ -184,7 +184,7 @@ export const adminCopyInputSchema = z
 	.transform((value): AdminCopyInput => normalizeCopy(value));
 
 /**
- * Schema for already-normalised admin copy as it appears in API responses
+ * Schema for already-normalized admin copy as it appears in API responses
  * (descriptor or literal — never a bare string). Use this in resource schemas.
  */
 export const resolvedAdminCopySchema = z.union([

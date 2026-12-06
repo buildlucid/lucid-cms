@@ -10,31 +10,31 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const passkeyTwoFactorVerifyController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Answers a login's two-factor step with one of the user's passkeys, using the challenge cookie set by logging in. Once it checks out, sets a refresh and access token as httpOnly cookies.",
 		tags: ["auth"],
 		summary: "Verify Two-Factor Login With Passkey",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			controllerSchemas.passkeyTwoFactorVerify.body,
 		),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,

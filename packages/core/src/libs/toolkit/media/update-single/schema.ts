@@ -1,7 +1,7 @@
 import z from "zod";
+import { actorSchema } from "../../../permission/actor.js";
 import {
 	focalPointSchema,
-	mediaActorSchema,
 	originSchema,
 	translationsSchema,
 } from "../schema.js";
@@ -27,5 +27,5 @@ export const inputSchema = z.strictObject({
 	base64: z.string().trim().nullable().optional(),
 	isDark: z.boolean().nullable().optional(),
 	isLight: z.boolean().nullable().optional(),
-	actor: mediaActorSchema,
+	actor: actorSchema,
 });

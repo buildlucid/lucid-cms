@@ -1,14 +1,14 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import createLucidDatabase from "../create-lucid-database.js";
 import type { DatabaseConnection } from "../types.js";
 
 describe("core table definitions", () => {
-	let adapter: SQLiteAdapter;
+	let adapter: SqliteAdapter;
 	let connection: DatabaseConnection;
 
 	beforeAll(async () => {
-		adapter = new SQLiteAdapter({ database: ":memory:" });
+		adapter = new SqliteAdapter({ database: ":memory:" });
 		connection = await adapter.connect();
 		await adapter.migrateCoreToLatest(connection);
 	});

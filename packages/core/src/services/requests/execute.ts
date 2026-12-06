@@ -5,7 +5,8 @@ import { getTableNames } from "../../libs/collection/schema/runtime/runtime-sche
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
 import logger from "../../libs/logger/index.js";
-import type { ToolkitActor } from "../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../libs/permission/actor.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	RequestDocumentsRepository,
 	RequestEventsRepository,
@@ -43,7 +44,7 @@ const execute: ServiceFn<
 			jobId: string;
 			revision: number;
 			/** Who completes it. Null when the person who scheduled it was deleted, so it fails. */
-			actor: ToolkitActor | null;
+			actor: Actor | null;
 		},
 	],
 	undefined
@@ -85,6 +86,7 @@ const execute: ServiceFn<
 				data: undefined,
 			};
 		}
+		const actor = getActor({ userId: user.id, agentRunId });
 
 		const stateRes = await getRequestState(context, { request });
 		if (stateRes.error) return stateRes;
@@ -92,6 +94,7 @@ const execute: ServiceFn<
 		const blockersRes = await getBlockers(context, {
 			request,
 			state: stateRes.data,
+			actor,
 		});
 		if (blockersRes.error) return blockersRes;
 		if (blockersRes.data.length > 0) {
@@ -290,7 +293,7 @@ const execute: ServiceFn<
 					meta: {
 						collection,
 						collectionKey: document.collection_key,
-						userId: user.id,
+						actor,
 						collectionTableNames: tableNames,
 						request: getHookRequest(request),
 					},
@@ -310,7 +313,7 @@ const execute: ServiceFn<
 			context,
 			{ service: "requests", event: "afterComplete", config: context.config },
 			{
-				meta: { userId: user.id },
+				meta: { actor },
 				data: {
 					request: {
 						id: request.id,
@@ -340,7 +343,7 @@ const execute: ServiceFn<
 			promoted,
 			unpublished,
 			deleted,
-			agentRunId,
+			actor,
 		});
 		if (changesRes.error) return changesRes;
 

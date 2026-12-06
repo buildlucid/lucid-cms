@@ -1,6 +1,6 @@
 import z from "zod";
 import defineJob from "../../../libs/jobs/define-job.js";
-import { toolkitActorSchema } from "../../../libs/permission/toolkit-actor.js";
+import { actorSchema } from "../../../libs/permission/actor.js";
 import { LucidError } from "../../../utils/errors/index.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
 import translateDocuments from "../translate-documents.js";
@@ -14,8 +14,8 @@ export const translateDocumentsJob = defineJob({
 		documentIds: z.array(z.number().int().positive()).min(1),
 		locale: z.string(),
 		overwrite: z.boolean(),
-		note: z.string().optional(),
-		actor: toolkitActorSchema,
+		instructions: z.string().optional(),
+		actor: actorSchema,
 	}),
 	//* each attempt pays for its translations, so failures aren't retried
 	retry: { type: "none" },
@@ -29,7 +29,7 @@ export const translateDocumentsJob = defineJob({
 			documentIds: input.documentIds,
 			targetLocales: [input.locale],
 			overwrite: input.overwrite,
-			note: input.note,
+			instructions: input.instructions,
 			delivery: "request",
 			user: userRes.data,
 			agentRunId: input.actor.agentRunId,

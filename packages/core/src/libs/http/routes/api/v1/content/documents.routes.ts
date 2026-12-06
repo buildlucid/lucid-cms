@@ -4,7 +4,7 @@ import getMultiple from "../../../../controllers/documents/content/get-multiple.
 import getSingle from "../../../../controllers/documents/content/get-single.js";
 
 const contentDocumentsRoutes = new Hono<LucidHonoGeneric>()
-	.get("/document/:collectionKey", ...getSingle)
+	.get("/documents/:collectionKey/single", ...getSingle)
 	.get("/documents/:collectionKey", ...getMultiple);
 
 export default contentDocumentsRoutes;

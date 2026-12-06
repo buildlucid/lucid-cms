@@ -147,10 +147,6 @@ const mediaFileIdentityResponseShape = {
 		example: "placeholder-image.png",
 	}),
 	delivery: z.object({
-		adapter: z.string().meta({
-			description:
-				"Key of the adapter that delivers this file: the storage adapter holding it when that resolves its own files, or else the media delivery adapter",
-		}),
 		data: mediaAdapterDataSchema.nullable().meta({
 			description: "JSON-safe data explicitly exposed by the delivery adapter",
 		}),
@@ -357,10 +353,6 @@ const mediaIdResponseSchema = z
 
 const mediaBaseResponseShape = {
 	status: mediaStatusSchema,
-	folderId: z.number().nullable().meta({
-		description: "Media folder ID",
-		example: 1,
-	}),
 	origin: mediaOriginSchema.meta({
 		description: "The provenance origin of the media item",
 		example: "human",
@@ -389,19 +381,6 @@ const mediaStateResponseShape = {
 			"Media visibility. Private media can only be accessed by authorized users and when shared",
 		example: true,
 	}),
-	ownership: mediaOwnershipResponseSchema,
-	isDeleted: z.boolean().nullable().meta({
-		description: "Whether the media is deleted",
-		example: true,
-	}),
-	isDeletedAt: z.string().nullable().meta({
-		description: "The date the media was deleted",
-		example: "2022-01-01T00:00:00Z",
-	}),
-	deletedBy: z.number().nullable().meta({
-		description: "The user who deleted the media",
-		example: 1,
-	}),
 	createdAt: z.string().nullable().meta({
 		description: "Creation timestamp",
 		example: "2022-01-01T00:00:00Z",
@@ -412,90 +391,124 @@ const mediaStateResponseShape = {
 	}),
 };
 
-const mediaImageResponseShape = {
-	id: mediaIdResponseSchema,
-	type: z.literal("image"),
-	...mediaBaseResponseShape,
-	alt: mediaTranslationsResponseSchema,
-	...mediaStateResponseShape,
+/** Details only the admin uses, which content API responses leave out. */
+const mediaAdminResponseShape = {
+	folderId: z.number().nullable().meta({
+		description: "Media folder ID",
+		example: 1,
+	}),
+	ownership: mediaOwnershipResponseSchema,
+	isDeleted: z.boolean().nullable().meta({
+		description: "Whether the media is deleted",
+		example: true,
+	}),
+	deletedAt: z.string().nullable().meta({
+		description: "The date the media was deleted",
+		example: "2022-01-01T00:00:00Z",
+	}),
+	deletedBy: z.number().nullable().meta({
+		description: "The user who deleted the media",
+		example: 1,
+	}),
 };
 
-const mediaAudioResponseShape = {
-	id: mediaIdResponseSchema,
-	type: z.literal("audio"),
-	...mediaBaseResponseShape,
-	description: mediaTranslationsResponseSchema,
-	...mediaAudioFileResponseShape,
-	...mediaStateResponseShape,
-};
-
-const mediaTypeResponseSchemas = [
-	z.discriminatedUnion("sourceType", [
-		z.object({
-			...mediaImageResponseShape,
-			...mediaImageOriginalResponseShape,
-		}),
-		z.object({
-			...mediaImageResponseShape,
-			...mediaImageCropResponseShape,
-		}),
-	]),
-	z.object({
+/** Builds the single and list media response schemas, with the admin's details for admin routes or none for content routes. */
+const createMediaResponseSchemas = <TAdminShape extends z.ZodRawShape>(
+	adminShape: TAdminShape,
+) => {
+	const stateShape = { ...mediaStateResponseShape, ...adminShape };
+	const imageShape = {
 		id: mediaIdResponseSchema,
-		type: z.literal("video"),
+		type: z.literal("image"),
+		...mediaBaseResponseShape,
+		alt: mediaTranslationsResponseSchema,
+		...stateShape,
+	};
+	const audioShape = {
+		id: mediaIdResponseSchema,
+		type: z.literal("audio"),
 		...mediaBaseResponseShape,
 		description: mediaTranslationsResponseSchema,
-		...mediaVideoFileResponseShape,
-		poster: mediaPosterResponseSchema.nullable().meta({
-			description: "Poster image data",
+		...mediaAudioFileResponseShape,
+		...stateShape,
+	};
+	const typeSchemas = [
+		z.discriminatedUnion("sourceType", [
+			z.object({
+				...imageShape,
+				...mediaImageOriginalResponseShape,
+			}),
+			z.object({
+				...imageShape,
+				...mediaImageCropResponseShape,
+			}),
+		]),
+		z.object({
+			id: mediaIdResponseSchema,
+			type: z.literal("video"),
+			...mediaBaseResponseShape,
+			description: mediaTranslationsResponseSchema,
+			...mediaVideoFileResponseShape,
+			poster: mediaPosterResponseSchema.nullable().meta({
+				description: "Poster image data",
+			}),
+			...stateShape,
 		}),
-		...mediaStateResponseShape,
-	}),
-	z.object({
-		id: mediaIdResponseSchema,
-		type: z.literal("document"),
-		...mediaBaseResponseShape,
-		summary: mediaTranslationsResponseSchema,
-		...mediaFileResponseShape,
-		...mediaStateResponseShape,
-	}),
-	z.object({
-		id: mediaIdResponseSchema,
-		type: z.literal("archive"),
-		...mediaBaseResponseShape,
-		...mediaFileResponseShape,
-		...mediaStateResponseShape,
-	}),
-	z.object({
-		id: mediaIdResponseSchema,
-		type: z.literal("unknown"),
-		...mediaBaseResponseShape,
-		...mediaFileResponseShape,
-		...mediaStateResponseShape,
-	}),
-] as const;
+		z.object({
+			id: mediaIdResponseSchema,
+			type: z.literal("document"),
+			...mediaBaseResponseShape,
+			summary: mediaTranslationsResponseSchema,
+			...mediaFileResponseShape,
+			...stateShape,
+		}),
+		z.object({
+			id: mediaIdResponseSchema,
+			type: z.literal("archive"),
+			...mediaBaseResponseShape,
+			...mediaFileResponseShape,
+			...stateShape,
+		}),
+		z.object({
+			id: mediaIdResponseSchema,
+			type: z.literal("unknown"),
+			...mediaBaseResponseShape,
+			...mediaFileResponseShape,
+			...stateShape,
+		}),
+	] as const;
 
-export const mediaResponseSchema = z.union([
-	...mediaTypeResponseSchemas,
-	z.object({
-		...mediaAudioResponseShape,
-		transcript: mediaTranslationsResponseSchema.meta({
-			description: "The words spoken, as a text alternative to the audio",
-		}),
-	}),
-]);
+	return {
+		single: z.union([
+			...typeSchemas,
+			z.object({
+				...audioShape,
+				transcript: mediaTranslationsResponseSchema.meta({
+					description: "The words spoken, as a text alternative to the audio",
+				}),
+			}),
+		]),
+		/** List responses include audio transcripts only when requested with `transcripts`, while single-media responses always include them. */
+		listItem: z.union([
+			...typeSchemas,
+			z.object({
+				...audioShape,
+				transcript: mediaTranslationsResponseSchema.optional().meta({
+					description:
+						"The words spoken, as a text alternative to the audio, when the list includes transcripts",
+				}),
+			}),
+		]),
+	};
+};
 
-/** List responses include audio transcripts only when requested with `transcripts`, while single-media responses always include them. */
-export const mediaListItemResponseSchema = z.union([
-	...mediaTypeResponseSchemas,
-	z.object({
-		...mediaAudioResponseShape,
-		transcript: mediaTranslationsResponseSchema.optional().meta({
-			description:
-				"The words spoken, as a text alternative to the audio, when the list includes transcripts",
-		}),
-	}),
-]);
+const adminMediaResponseSchemas = createMediaResponseSchemas(
+	mediaAdminResponseShape,
+);
+const publicMediaResponseSchemas = createMediaResponseSchemas({});
+
+export const mediaResponseSchema = adminMediaResponseSchemas.single;
+export const mediaListItemResponseSchema = adminMediaResponseSchemas.listItem;
 
 const mediaGetMultipleQueryStringSchema = z
 	.object({
@@ -522,12 +535,6 @@ const mediaGetMultipleQueryStringSchema = z
 		"filter[extension]": queryString.schema.filter(true, {
 			example: "jpg",
 		}),
-		"filter[isDeleted]": queryString.schema.filter(false, {
-			example: "true",
-		}),
-		"filter[deletedBy]": queryString.schema.filter(true, {
-			example: "1",
-		}),
 		"filter[public]": queryString.schema.filter(false, {
 			example: "true",
 		}),
@@ -550,7 +557,7 @@ const mediaGetMultipleQueryStringSchema = z
 			example: "2026-01-01T00:00:00Z",
 		}),
 		sort: queryString.schema.sort(
-			"createdAt,updatedAt,title,mimeType,extension",
+			"createdAt,updatedAt,title,fileSize,width,height,mimeType,extension",
 		),
 		include: queryString.schema.include("transcripts"),
 		page: queryString.schema.page,
@@ -561,12 +568,21 @@ const mediaGetMultipleQueryStringSchema = z
 //* the admin library can also list personal and system media
 const mediaAdminGetMultipleQueryStringSchema = mediaGetMultipleQueryStringSchema
 	.extend({
+		"filter[isDeleted]": queryString.schema.filter(false, {
+			example: "true",
+		}),
+		"filter[deletedBy]": queryString.schema.filter(true, {
+			example: "1",
+		}),
 		"filter[ownership]": queryString.schema.filter(true, {
 			example: "library",
 		}),
 		"filter[ownerId]": queryString.schema.filter(true, {
 			example: "1",
 		}),
+		sort: queryString.schema.sort(
+			"createdAt,updatedAt,title,fileSize,width,height,mimeType,extension,deletedBy,deletedAt",
+		),
 	})
 	.meta(queryString.meta);
 
@@ -579,8 +595,6 @@ const mediaFilterShape = {
 	folderId: queryFormatted.schema.filters.single.optional(),
 	type: queryFormatted.schema.filters.union.optional(),
 	extension: queryFormatted.schema.filters.union.optional(),
-	isDeleted: queryFormatted.schema.filters.single.optional(),
-	deletedBy: queryFormatted.schema.filters.union.optional(),
 	public: queryFormatted.schema.filters.single.optional(),
 	origin: queryFormatted.schema.filters.union.optional(),
 	fileSize: queryFormatted.schema.filters.single.optional(),
@@ -590,43 +604,52 @@ const mediaFilterShape = {
 	updatedAt: queryFormatted.schema.filters.single.optional(),
 };
 
-const mediaGetMultipleQueryFormattedSchema = z.object({
-	filter: z.strictObject(mediaFilterShape).optional(),
-	filterOr: queryFormatted.schema.filterOr,
-	sort: z
+const mediaSortKeys = [
+	"createdAt",
+	"updatedAt",
+	"title",
+	"fileSize",
+	"width",
+	"height",
+	"mimeType",
+	"extension",
+] as const;
+
+const mediaSortSchema = <TKey extends string>(
+	keys: readonly [TKey, ...TKey[]],
+) =>
+	z
 		.array(
 			z.object({
-				key: z.enum([
-					"createdAt",
-					"updatedAt",
-					"title",
-					"fileSize",
-					"width",
-					"height",
-					"mimeType",
-					"extension",
-					"deletedBy",
-					"isDeletedAt",
-				]),
+				key: z.enum(keys),
 				direction: z.enum(["asc", "desc"]),
 			}),
 		)
-		.optional(),
+		.optional();
+
+const mediaGetMultipleQueryFormattedSchema = z.object({
+	filter: z.strictObject(mediaFilterShape).optional(),
+	filterOr: queryFormatted.schema.filterOr,
+	sort: mediaSortSchema(mediaSortKeys),
 	/** Audio transcripts, which lists otherwise leave out. */
 	include: z.array(z.enum(["transcripts"])).optional(),
 	page: queryFormatted.schema.page,
 	perPage: queryFormatted.schema.perPage,
 });
 
+//* the admin library also filters and sorts by what's in the bin and who owns it
 const mediaAdminGetMultipleQueryFormattedSchema =
 	mediaGetMultipleQueryFormattedSchema.extend({
 		filter: z
 			.strictObject({
 				...mediaFilterShape,
+				isDeleted: queryFormatted.schema.filters.single.optional(),
+				deletedBy: queryFormatted.schema.filters.union.optional(),
 				ownership: queryFormatted.schema.filters.union.optional(),
 				ownerId: queryFormatted.schema.filters.union.optional(),
 			})
 			.optional(),
+		sort: mediaSortSchema([...mediaSortKeys, "deletedBy", "deletedAt"]),
 	});
 
 export const createMediaSchema = z.object({
@@ -1302,20 +1325,31 @@ export const controllerSchemas = {
 	} satisfies ControllerSchema,
 	content: {
 		resolveUrl: {
-			body: z
-				.object({
-					preset: z.string().trim().optional(),
-					format: z.enum(["jpeg", "png", "webp", "avif"]).optional(),
-				})
-				.default({}),
+			body: undefined,
 			query: {
-				string: undefined,
+				string: z.object({
+					preset: z
+						.string()
+						.trim()
+						.meta({
+							description: "An image preset to apply",
+							example: "thumbnail-small",
+						})
+						.optional(),
+					format: z
+						.enum(["jpeg", "png", "webp", "avif"])
+						.meta({
+							description: "The format to convert an image to",
+							example: "webp",
+						})
+						.optional(),
+				}),
 				formatted: undefined,
 			},
 			params: z.object({
-				key: z.string().trim().meta({
-					description: "The media key you wish to stream",
-					example: "123e4567e89b12d3a456426614174000",
+				id: z.string().trim().meta({
+					description: "The media ID",
+					example: 1,
 				}),
 			}),
 			response: z.object({
@@ -1341,7 +1375,7 @@ export const controllerSchemas = {
 					example: 1,
 				}),
 			}),
-			response: mediaResponseSchema,
+			response: publicMediaResponseSchemas.single,
 		} satisfies ControllerSchema,
 		getMultiple: {
 			query: {
@@ -1356,7 +1390,7 @@ export const controllerSchemas = {
 			},
 			params: undefined,
 			body: undefined,
-			response: z.array(mediaListItemResponseSchema),
+			response: z.array(publicMediaResponseSchemas.listItem),
 		} satisfies ControllerSchema,
 	},
 };

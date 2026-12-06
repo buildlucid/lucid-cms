@@ -90,7 +90,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				oc.column("id").doUpdateSet((eb) => ({
 					collection_migration_id: eb.ref("excluded.collection_migration_id"),
 					is_deleted: eb.ref("excluded.is_deleted"),
-					is_deleted_at: eb.ref("excluded.is_deleted_at"),
+					deleted_at: eb.ref("excluded.deleted_at"),
 					deleted_by: eb.ref("excluded.deleted_by"),
 					deleted_by_run_id: eb.ref("excluded.deleted_by_run_id"),
 					updated_at: eb.ref("excluded.updated_at"),
@@ -148,7 +148,7 @@ export default class DocumentsRepository extends DynamicRepository<LucidDocument
 				oc.column("id").doUpdateSet((eb) => ({
 					collection_migration_id: eb.ref("excluded.collection_migration_id"),
 					is_deleted: eb.ref("excluded.is_deleted"),
-					is_deleted_at: eb.ref("excluded.is_deleted_at"),
+					deleted_at: eb.ref("excluded.deleted_at"),
 					deleted_by: eb.ref("excluded.deleted_by"),
 					deleted_by_run_id: eb.ref("excluded.deleted_by_run_id"),
 					updated_at: eb.ref("excluded.updated_at"),

@@ -8,7 +8,7 @@ import checkUserAccess from "./checks/check-user-access.js";
 const restoreMultiple: ServiceFn<
 	[
 		{
-			auth: Pick<LucidAuth, "superAdmin">;
+			auth: Pick<LucidAuth, "id" | "superAdmin">;
 			ids: number[];
 		},
 	],
@@ -32,7 +32,7 @@ const restoreMultiple: ServiceFn<
 	const updateRes = await Users.updateSingle({
 		data: {
 			is_deleted: false,
-			is_deleted_at: null,
+			deleted_at: null,
 			deleted_by: null,
 		},
 		where: [
@@ -53,6 +53,7 @@ const restoreMultiple: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: data.ids,
+		actor: { type: "user", userId: data.auth.id },
 	});
 	if (references.error) return references;
 

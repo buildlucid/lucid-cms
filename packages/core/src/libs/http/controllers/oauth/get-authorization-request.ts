@@ -7,22 +7,22 @@ import { Permissions } from "../../../permission/definitions.js";
 import hasAccess from "../../../permission/has-access.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAuthorizationRequestController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the pending OAuth request and effective scopes for the consent screen.",
 		tags: ["oauth-connections"],
 		summary: "Get OAuth Authorization Request",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthSchemas.authorizationRequest.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: oauthSchemas.authorizationRequest.params,
 		}),
 	})),
@@ -39,7 +39,7 @@ const getAuthorizationRequestController = factory.createHandlers(
 			requestId,
 			canConnectAsSystem: hasAccess({
 				user: auth,
-				requiredPermissions: [Permissions.IntegrationCreate],
+				requiredPermissions: [Permissions.IntegrationsCreate],
 			}),
 			actor: {
 				superAdmin: auth.superAdmin,
@@ -50,7 +50,7 @@ const getAuthorizationRequestController = factory.createHandlers(
 
 		c.header("Cache-Control", "no-store");
 		c.header("Pragma", "no-cache");
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

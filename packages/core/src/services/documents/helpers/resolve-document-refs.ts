@@ -52,7 +52,7 @@ const resolveDocumentRefs: ServiceFn<
 			/** Built-in document refs contributed outside custom field storage. */
 			refTargets?: Iterable<RefTarget>;
 			allowedDocumentCollectionKeys?: string[];
-			/** Content API mode flattens relation fields, omits user emails and email recipients, and limits media to the library; admin readers need the matching `users:read` or `email:read` permission for those details. */
+			/** Content API mode flattens relation fields, omits user emails and email recipients, and limits media to the library; admin readers need the matching `users:read` or `emails:read` permission for those details. */
 			content?: boolean;
 			/** Who media refs are read for. Defaults to the library for content API mode, or all media for trusted admin reads. */
 			mediaActor?: MediaActor;
@@ -87,7 +87,6 @@ const resolveDocumentRefs: ServiceFn<
 
 	const mediaFormat = {
 		host: data.host,
-		mediaDelivery: context.mediaDelivery,
 		defaultLocale: context.config.localization.defaultLocale,
 		locales: context.config.localization.locales,
 	};
@@ -128,7 +127,7 @@ const resolveDocumentRefs: ServiceFn<
 			registeredRefResources.emails.resolve(context, {
 				targets,
 				format: {
-					delivery: data.content !== true && readerCan(Permissions.EmailRead),
+					delivery: data.content !== true && readerCan(Permissions.EmailsRead),
 				},
 			}),
 		agents: (targets) =>

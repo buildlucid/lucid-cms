@@ -2,7 +2,7 @@ import z from "zod";
 import constants from "../../../constants/constants.js";
 import type { AiAccessFeature } from "../../../types/response.js";
 
-/** Lucid AI features an organisation can allow its connected CMSs to use. */
+/** Lucid AI features an organization can allow its connected CMSs to use. */
 export const aiAccessFeatureSchema = z.enum([
 	"agent",
 	"chat_titles",
@@ -15,7 +15,7 @@ export const aiAccessFeatureSchema = z.enum([
 	"web_research",
 ]) satisfies z.ZodType<AiAccessFeature>;
 
-/** Organisation AI permissions stored and returned by the CMS. */
+/** Organization AI permissions stored and returned by the CMS. */
 export const aiAccessSchema = z
 	.object({ features: z.array(aiAccessFeatureSchema) })
 	.strict();
@@ -58,13 +58,14 @@ export const remoteConnectionDataSchema = z
 				clientOrigin: z.string().nullable(),
 			})
 			.strict(),
+		/** Lucid's API spells this key the British way. The CMS stores and returns it as `organization`. */
 		organisation: z
 			.object({
 				id: z.string(),
 				name: z.string(),
 			})
 			.strict(),
-		/** Organisation AI permissions, with unknown features and settings discarded. */
+		/** Organization AI permissions, with unknown features and settings discarded. */
 		ai: z.object({
 			features: z.array(z.string()).transform((features) =>
 				features.flatMap((feature) => {

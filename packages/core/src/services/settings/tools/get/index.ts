@@ -1,14 +1,14 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import getSettings from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const getSettingsAgentTool = () =>
-	defineTool({
-		name: "settings_get",
-		title: copy("admin:core.tools.settings_get.title"),
+	defineCoreTool({
+		key: "lucid_settings_get",
+		label: copy("admin:core.tools.lucid_settings_get.label"),
 		description:
 			"Read how this CMS is set up: the runtime, database, queue, KV, email and media adapters, media storage used and remaining, whether emails are simulated, the email templates, the AI features and agents that are on, the MCP tools served, and the website's URL.",
 		input: inputSchema,
@@ -27,7 +27,7 @@ export const getSettingsAgentTool = () =>
 
 			return {
 				output: result.data.output,
-				summary: copy("admin:core.tools.settings_get.summary"),
+				summary: copy("admin:core.tools.lucid_settings_get.summary"),
 			};
 		},
 	}).agent;

@@ -5,43 +5,58 @@ import type {
 import type {
 	AnyJobDefinition,
 	JobCancelResult,
-	JobEnqueueOptions,
-	JobInput,
 	JobReceipt,
 } from "../../jobs/types.js";
-import cancelJob from "./cancel-job/index.js";
-import cancelJobs from "./cancel-jobs/index.js";
-import enqueueJob from "./enqueue-job/index.js";
-import enqueueJobs from "./enqueue-jobs/index.js";
+import cancelMultiple, {
+	type ToolkitJobsCancelMultipleInput,
+} from "./cancel-multiple/index.js";
+import cancelSingle, {
+	type ToolkitJobsCancelSingleInput,
+} from "./cancel-single/index.js";
+import enqueueMultiple, {
+	type ToolkitJobsEnqueueMultipleInput,
+} from "./enqueue-multiple/index.js";
+import enqueueSingle, {
+	type ToolkitJobsEnqueueSingleInput,
+} from "./enqueue-single/index.js";
 
-/** Helpers for enqueueing and cancelling durable jobs. */
+/** Helpers for enqueueing and canceling durable jobs. */
 export type ToolkitJobs = {
-	/** Validates and stores one durable job for execution. */
-	enqueueJob: <Definition extends AnyJobDefinition>(input: {
-		job: Definition;
-		payload: JobInput<Definition>;
-		options?: JobEnqueueOptions;
-	}) => ServiceResponse<JobReceipt>;
+	/**
+	 * Validates and stores one durable job for execution.
+	 *
+	 * @example
+	 * ```ts
+	 * await toolkit.jobs.enqueueSingle({
+	 *   job: rebuildIndexJob,
+	 *   payload: { collectionKey: "page" },
+	 *   actor: { type: "system" },
+	 * });
+	 * ```
+	 */
+	enqueueSingle: <Definition extends AnyJobDefinition>(
+		input: ToolkitJobsEnqueueSingleInput<Definition>,
+	) => ServiceResponse<JobReceipt>;
 	/** Validates and stores multiple durable jobs in one database write. */
-	enqueueJobs: <Definition extends AnyJobDefinition>(input: {
-		job: Definition;
-		payload: readonly JobInput<Definition>[];
-		options?: JobEnqueueOptions;
-	}) => ServiceResponse<JobReceipt[]>;
+	enqueueMultiple: <Definition extends AnyJobDefinition>(
+		input: ToolkitJobsEnqueueMultipleInput<Definition>,
+	) => ServiceResponse<JobReceipt[]>;
 	/** Cancels a queued job or asks a running job to stop. */
-	cancelJob: (input: { id: string }) => ServiceResponse<JobCancelResult>;
+	cancelSingle: (
+		input: ToolkitJobsCancelSingleInput,
+	) => ServiceResponse<JobCancelResult>;
 	/** Cancels multiple jobs and returns each outcome in input order. */
-	cancelJobs: (input: {
-		ids: readonly string[];
-	}) => ServiceResponse<JobCancelResult[]>;
+	cancelMultiple: (
+		input: ToolkitJobsCancelMultipleInput,
+	) => ServiceResponse<JobCancelResult[]>;
 };
 
 /** Creates durable job helpers for a toolkit instance. */
 export const createJobsToolkit = (context: ServiceContext): ToolkitJobs => ({
-	enqueueJob: (input) => enqueueJob(context, input),
-	enqueueJobs: (input) => enqueueJobs(context, input),
-	cancelJob: (input) => cancelJob(context, input),
-	cancelJobs: (input) => cancelJobs(context, input),
+	enqueueSingle: (input) => enqueueSingle(context, input),
+	enqueueMultiple: (input) => enqueueMultiple(context, input),
+	cancelSingle: (input) => cancelSingle(context, input),
+	cancelMultiple: (input) => cancelMultiple(context, input),
 });
 
 export default createJobsToolkit;

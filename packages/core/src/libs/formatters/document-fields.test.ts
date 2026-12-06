@@ -7,7 +7,7 @@ import documentFieldsFormatter from "./document-fields.js";
 describe("content response shaping for structural fields", () => {
 	test("sections nest their children under the section key by default", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.text("title"),
 				field.section("badge", {
@@ -35,7 +35,7 @@ describe("content response shaping for structural fields", () => {
 
 	test("inline sections flatten their children as if absent", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.section("badge", {
 					output: "inline",
@@ -57,14 +57,14 @@ describe("content response shaping for structural fields", () => {
 
 	test("collapsibles support nested and inline output", () => {
 		const nestedBrick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.collapsible("advanced", { fields: [field.text("anchorLabel")] }),
 			],
 		});
 
 		const inlineBrick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.collapsible("advanced", {
 					output: "inline",
@@ -98,7 +98,7 @@ describe("content response shaping for structural fields", () => {
 
 	test("tabs stay transparent in content responses", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.tab("contentTab", { fields: [field.text("title")] }),
 				field.tab("settingsTab", {
@@ -122,7 +122,7 @@ describe("content response shaping for structural fields", () => {
 
 	test("sections inside repeater groups shape each group", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.repeater("items", {
 					fields: [
@@ -175,7 +175,7 @@ describe("content response shaping for structural fields", () => {
 
 	test("nested structural fields shape recursively", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.section("outer", {
 					fields: [

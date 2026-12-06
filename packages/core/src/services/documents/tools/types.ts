@@ -1,5 +1,5 @@
+import type { Actor } from "../../../libs/permission/actor.js";
 import type { CollectionToolOptions } from "../../../libs/permission/readable-collections.js";
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
 
 export type DocumentWriteToolOptions = CollectionToolOptions & {
 	/**
@@ -10,9 +10,9 @@ export type DocumentWriteToolOptions = CollectionToolOptions & {
 };
 
 export type DocumentWriteToolProps = {
-	actor: ToolkitActor;
+	actor: Actor;
 	conversationId: string;
-	toolName: string;
+	toolKey: string;
 	direct: boolean;
 	allowedCollectionKeys: string[];
 };

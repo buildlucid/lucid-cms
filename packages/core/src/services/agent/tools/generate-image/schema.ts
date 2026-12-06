@@ -19,13 +19,13 @@ export const editableImageMimeTypeSchema = z.enum([
 /** Shared input for image generation and editing. */
 export const inputSchema = z
 	.object({
-		instruction: z.string().trim().min(1).max(8_000).meta({
+		prompt: z.string().trim().min(1).max(8_000).meta({
 			description:
 				"What to create, in detail: subject, setting, composition, lighting and mood, plus any text to include.",
 		}),
 		guidance: imageGuidanceSchema.optional().meta({
 			description:
-				"A style preset applied with the instruction. Leave it out when the instruction already sets the style.",
+				"A style preset applied with the prompt. Leave it out when the prompt already sets the style.",
 		}),
 		aspectRatio: mediaImageAspectRatioSchema.default("1:1").meta({
 			description:
@@ -48,7 +48,7 @@ export const inputSchema = z
 		}),
 		skipReview: z.boolean().default(false).meta({
 			description:
-				"In chats the person checks and can adjust the instruction, style, model, shape and quality before generating. Only skip that when they already gave the settings or asked you to go ahead without checking. Routines never ask.",
+				"In chats the person checks and can adjust the prompt, style, model, shape and quality before generating. Only skip that when they already gave the settings or asked you to go ahead without checking. Routines never ask.",
 		}),
 	})
 	.strict();
@@ -56,7 +56,7 @@ export const inputSchema = z
 /** Reviewed settings returned by the image widget. */
 export const settingsResponseSchema = z
 	.object({
-		instruction: inputSchema.shape.instruction,
+		prompt: inputSchema.shape.prompt,
 		title: inputSchema.shape.title,
 		alt: z.string().trim().min(1).max(1_000).nullable(),
 		guidance: imageGuidanceSchema.nullable(),

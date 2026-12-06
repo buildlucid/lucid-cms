@@ -17,7 +17,7 @@ import { checkContentLocale } from "../locales/checks/index.js";
 
 /**
  * Reads accessible media with optional locale and fallback. Content actors exclude deleted media.
- * Callers supply the localized result type.
+ * Callers supply the result type.
  */
 const getSingle = async <TMedia = Media>(
 	context: ServiceContext,
@@ -26,6 +26,8 @@ const getSingle = async <TMedia = Media>(
 		actor: MediaActor;
 		locale?: string;
 		fallbackLocale?: string;
+		/** Leaves out the details only the admin uses, for the content API. */
+		public?: boolean;
 	},
 ): ServiceResponse<TMedia> => {
 	const localeRes = await checkContentLocale(context, data);
@@ -38,6 +40,7 @@ const getSingle = async <TMedia = Media>(
 		validation: {
 			enabled: true,
 			defaultError: {
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},
@@ -55,6 +58,7 @@ const getSingle = async <TMedia = Media>(
 		return {
 			error: {
 				type: "basic",
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},
@@ -68,13 +72,14 @@ const getSingle = async <TMedia = Media>(
 			media: mediaRes.data,
 			options: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},
 			read: data.locale
 				? { locale: data.locale, fallbackLocale: data.fallbackLocale ?? null }
 				: null,
+			public: data.public,
 		}) as TMedia,
 	};
 };

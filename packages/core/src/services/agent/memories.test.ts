@@ -27,7 +27,7 @@ beforeAll(async () => {
 				agents: [
 					defineAgent({
 						key: "writer",
-						name: "Writer",
+						label: "Writer",
 						description: "Writes.",
 					}),
 				],
@@ -91,10 +91,10 @@ test("personal memories stay private, and only managers change shared ones", asy
 	const editor = await createUser("memory-editor", [chat]);
 	const admin = await createUser("memory-admin", [
 		chat,
-		Permissions.AiMemoriesManage,
+		Permissions.AiManageSharedMemories,
 	]);
 	const outsider = await createUser("memory-outsider", [
-		Permissions.AiMemoriesManage,
+		Permissions.AiManageSharedMemories,
 	]);
 	expect((await getMemories(context, { userId: outsider })).error?.status).toBe(
 		403,
@@ -174,7 +174,7 @@ test("replacing memories merges them into the first, and the limit counts what r
 test("an approval reviewed before someone else's edit changes nothing", async () => {
 	const admin = await createUser("memory-reviewer", [
 		chat,
-		Permissions.AiMemoriesManage,
+		Permissions.AiManageSharedMemories,
 	]);
 	const rule = await save(admin, {
 		scope: "shared",
@@ -211,10 +211,10 @@ test("an approval reviewed before someone else's edit changes nothing", async ()
 test("agents only get memory tools when the person can save to a scope", async () => {
 	const agent = defineAgent({
 		key: "writer",
-		name: "Writer",
+		label: "Writer",
 		description: "Writes.",
 	});
-	const toolNames = (personal: boolean) =>
+	const runSetup = (personal: boolean) =>
 		resolveRunSetup(
 			{
 				...context,
@@ -243,12 +243,12 @@ test("agents only get memory tools when the person can save to a scope", async (
 			},
 		);
 
-	expect(toolNames(true).tools.map((tool) => tool.name)).toContain(
-		"lucid_memory_save",
+	expect(runSetup(true).tools.map((tool) => tool.key)).toContain(
+		"lucid_memories_save",
 	);
-	const blocked = toolNames(false);
+	const blocked = runSetup(false);
 	expect(
-		blocked.tools.some((tool) => tool.name.startsWith("lucid_memory_")),
+		blocked.tools.some((tool) => tool.key.startsWith("lucid_memories_")),
 	).toBe(false);
-	expect(blocked.instructions).not.toContain("lucid_memory_save");
+	expect(blocked.instructions).not.toContain("lucid_memories_save");
 });

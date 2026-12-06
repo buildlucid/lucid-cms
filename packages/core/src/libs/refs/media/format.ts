@@ -1,18 +1,20 @@
+import type { ServiceContext } from "../../../utils/services/types.js";
 import mediaFormatter from "../../formatters/media.js";
 import type { MediaRefData, MediaRefResolveInput } from "./types.js";
 
 const formatMediaRefs = (
+	context: ServiceContext,
 	rows: MediaRefData,
-	context: MediaRefResolveInput["format"],
+	format: MediaRefResolveInput["format"],
 ) =>
 	rows.map((media) =>
 		mediaFormatter.formatSingle({
 			media,
 			options: {
-				host: context.host,
-				delivery: context.mediaDelivery,
-				defaultLocale: context.defaultLocale,
-				locales: context.locales,
+				host: format.host,
+				context,
+				defaultLocale: format.defaultLocale,
+				locales: format.locales,
 			},
 		}),
 	);

@@ -15,7 +15,7 @@ const connectionStatusResponseSchema = z
 			})
 			.strict()
 			.nullable(),
-		organisation: z
+		organization: z
 			.object({
 				id: z.string(),
 				name: z.string(),

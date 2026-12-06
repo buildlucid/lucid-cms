@@ -4,14 +4,14 @@ import type {
 	ServiceResponse,
 } from "../../../utils/services/types.js";
 import { copy } from "../../i18n/index.js";
+import type { Actor } from "../../permission/actor.js";
 import { Permissions } from "../../permission/definitions.js";
 import hasAccess from "../../permission/has-access.js";
-import type { ToolkitActor } from "../../permission/toolkit-actor.js";
 
-/** Resolves the actor and enforces `email:read` for users. */
+/** Resolves the actor and enforces `emails:read` for users. */
 const resolveReadActor = async (
 	context: ServiceContext,
-	data: { actor: ToolkitActor },
+	data: { actor: Actor },
 ): ServiceResponse<LucidActor> => {
 	const { default: resolveActorUser } =
 		await import("../../../services/users/helpers/resolve-actor-user.js");
@@ -21,7 +21,7 @@ const resolveReadActor = async (
 	if (
 		!hasAccess({
 			user: userRes.data,
-			requiredPermissions: [Permissions.EmailRead],
+			requiredPermissions: [Permissions.EmailsRead],
 		})
 	) {
 		return {

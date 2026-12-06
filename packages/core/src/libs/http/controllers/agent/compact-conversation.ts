@@ -6,29 +6,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import { streamRun } from "../../utils/agent-stream-events.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const compactConversationController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Compacts older conversation context and streams progress.",
 		tags: ["agent"],
 		summary: "Compact Agent Conversation",
-		responses: openAPI.responses({ stream: true }),
-		requestBody: openAPI.requestBody(
+		responses: openApi.responses({ stream: true }),
+		requestBody: openApi.requestBody(
 			controllerSchemas.compactConversation.body,
 		),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.compactConversation.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	agentAccess(true),
 	validate("param", controllerSchemas.compactConversation.params),

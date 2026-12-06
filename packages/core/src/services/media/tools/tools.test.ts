@@ -29,7 +29,7 @@ import { outputSchema as updateOutputSchema } from "./update/schema.js";
 const fixture = getTestConfig();
 const agent = defineAgent({
 	key: "librarian",
-	name: "Librarian",
+	label: "Librarian",
 	description: "Looks after media.",
 });
 
@@ -49,11 +49,8 @@ beforeAll(async () => {
 					{ code: "fr", label: "French" },
 				],
 			},
-			ai: {
-				...config.ai,
-				mcp: { enabled: true, tools: [mcpTools.media.get()], skills: [] },
-				agents: [agent],
-			},
+			mcp: { enabled: true, tools: [mcpTools.media.get()], skills: [] },
+			ai: { ...config.ai, agents: [agent] },
 		},
 		database: await fixture.getDatabase(),
 		translationStore: createTranslationStore({
@@ -181,14 +178,14 @@ const references = (conversationId: string) =>
 		.orderBy("media_id")
 		.execute();
 
-test("media_get reads library media over MCP and the run owner's personal media for agents", async () => {
+test("lucid_media_get reads library media over MCP and the run owner's personal media for agents", async () => {
 	const library = await insertMedia();
 	const personal = await insertMedia({ ownerUserId: owner });
 	const othersPersonal = await insertMedia({ ownerUserId: other });
 	const mcp = (mediaId: number) =>
 		executeMcpTool({
 			context,
-			name: "media_get",
+			key: "lucid_media_get",
 			input: { mediaId },
 			execution: {
 				authority: {
@@ -216,7 +213,7 @@ test("media_get reads library media over MCP and the run owner's personal media 
 	).toBe("failed");
 });
 
-test("media_update changes one locale, records the run and links the media as a managed reference", async () => {
+test("lucid_media_update changes one locale, records the run and links the media as a managed reference", async () => {
 	const mediaId = await insertMedia({ type: "document" });
 	const run = await startRun(owner);
 
@@ -233,13 +230,13 @@ test("media_update changes one locale, records the run and links the media as a 
 	});
 
 	//* text left out keeps its value in that locale
-	const summarised = await run.call(agentTools.media.update(), {
+	const summarized = await run.call(agentTools.media.update(), {
 		mediaId,
 		contentLocale: "fr",
 		summary: "Un guide pratique",
 	});
-	assert(summarised.type === "success", JSON.stringify(summarised));
-	expect(updateOutputSchema.parse(summarised.data.output).media).toMatchObject({
+	assert(summarized.type === "success", JSON.stringify(summarized));
+	expect(updateOutputSchema.parse(summarized.data.output).media).toMatchObject({
 		title: "Guide",
 		description: "Un guide pratique",
 	});
@@ -275,7 +272,7 @@ test("people manage their own uploads without media permissions, but library upd
 	expect((await update(reader, library)).type).toBe("failed");
 });
 
-test("media_update refuses fields the media type lacks and folders for personal media", async () => {
+test("lucid_media_update refuses fields the media type lacks and folders for personal media", async () => {
 	const document = await insertMedia({ type: "document" });
 	const personal = await insertMedia({ ownerUserId: owner });
 	const folder = await context.db.kysely
@@ -307,7 +304,7 @@ test("media_update refuses fields the media type lacks and folders for personal 
 	expect(await references(run.conversationId)).toEqual([]);
 });
 
-test("media_update only clears the fields it lists, and clearing one the type lacks changes nothing", async () => {
+test("lucid_media_update only clears the fields it lists, and clearing one the type lacks changes nothing", async () => {
 	const mediaId = await insertMedia();
 	const run = await startRun(owner);
 	const update = async (input: Record<string, unknown>) => {
@@ -338,7 +335,7 @@ test("media_update only clears the fields it lists, and clearing one the type la
 	).toBe("invalid-input");
 });
 
-test("media_add_to_library with only a title keeps the audio's description and transcript", async () => {
+test("lucid_media_add_to_library with only a title keeps the audio's description and transcript", async () => {
 	const media = await context.db.kysely
 		.insertInto("lucid_media")
 		.values({
@@ -387,7 +384,7 @@ test("media_add_to_library with only a title keeps the audio's description and t
 	]);
 });
 
-test("media_select offers personal media only to user runs, then checks and links the picked media", async () => {
+test("lucid_media_select offers personal media only to user runs, then checks and links the picked media", async () => {
 	const tool = agentTools.media.select();
 	const interaction = tool[toolDefinitionInternal].interaction;
 	assert(interaction);

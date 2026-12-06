@@ -132,9 +132,9 @@ const sendReview = (requestId: number, key?: string) =>
 	});
 
 test("a send reaches its recipients, never the actor, and a keyed resend is a no-op", async () => {
-	const first = await sendReview(1, "request:1:review");
+	const first = await sendReview(1, "requests:1:review");
 	assert(first.data?.id, JSON.stringify(first.error));
-	const again = await sendReview(1, "request:1:review");
+	const again = await sendReview(1, "requests:1:review");
 	expect(again.data?.id).toBe(first.data.id);
 
 	const listed = await inbox(reviewer);
@@ -150,7 +150,7 @@ test("a send reaches its recipients, never the actor, and a keyed resend is a no
 });
 
 test("resolving clears the to-do and a later send reopens it unread", async () => {
-	const first = await sendReview(2, "request:2:review");
+	const first = await sendReview(2, "requests:2:review");
 	assert(first.data?.id);
 	expect(
 		(
@@ -164,7 +164,7 @@ test("resolving clears the to-do and a later send reopens it unread", async () =
 
 	const resolved = await resolve(context, {
 		definition: notifications.requests.reviewRequested,
-		key: "request:2:review",
+		key: "requests:2:review",
 	});
 	expect(resolved.error).toBeUndefined();
 	expect((await row(first.data.id)).resolved_at).not.toBeNull();
@@ -172,7 +172,7 @@ test("resolving clears the to-do and a later send reopens it unread", async () =
 		(await inbox(reviewer, "actionRequired")).map((entry) => entry.id),
 	).not.toContain(first.data.id);
 
-	const reopened = await sendReview(2, "request:2:review");
+	const reopened = await sendReview(2, "requests:2:review");
 	expect(reopened.data?.id).toBe(first.data.id);
 	const after = await row(first.data.id);
 	expect(after.resolved_at).toBeNull();
@@ -181,9 +181,9 @@ test("resolving clears the to-do and a later send reopens it unread", async () =
 });
 
 test("an upsert refreshes content quietly and only re-notifies when the fingerprint changes", async () => {
-	const key = "storage";
+	const key = "system:storage";
 	const first = await upsert(context, {
-		definition: notifications.system.storage,
+		definition: notifications.system.storageThresholdReached,
 		key,
 		fingerprint: "80",
 		data: {
@@ -206,7 +206,7 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 	).toBeUndefined();
 
 	const same = await upsert(context, {
-		definition: notifications.system.storage,
+		definition: notifications.system.storageThresholdReached,
 		key,
 		fingerprint: "80",
 		data: {
@@ -225,7 +225,7 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 	expect(quiet?.readAt).not.toBeNull();
 
 	const climbed = await upsert(context, {
-		definition: notifications.system.storage,
+		definition: notifications.system.storageThresholdReached,
 		key,
 		fingerprint: "90",
 		data: {
@@ -244,7 +244,7 @@ test("an upsert refreshes content quietly and only re-notifies when the fingerpr
 });
 
 test("an upsert keeps the audience in step and emails people it adds", async () => {
-	const key = "request:9:failed";
+	const key = "requests:9:failed";
 	const failed = (recipients: number[], fingerprint?: string) =>
 		upsert(context, {
 			definition: notifications.requests.failed,
@@ -326,7 +326,7 @@ test("turning a type off suppresses it, and mandatory types stay on", async () =
 	expect(suppressed.data).toEqual({ id: null });
 
 	const forced = await updateTypeSettings(context, {
-		type: notifications.system.storage.key,
+		type: notifications.system.storageThresholdReached.key,
 		enabled: false,
 		email: true,
 		roleIds: null,
@@ -334,7 +334,7 @@ test("turning a type off suppresses it, and mandatory types stay on", async () =
 	});
 	expect(forced.error).toBeUndefined();
 	const still = await upsert(context, {
-		definition: notifications.system.storage,
+		definition: notifications.system.storageThresholdReached,
 		key: "storage-mandatory",
 		data: {
 			thresholdPercent: 100,
@@ -360,7 +360,7 @@ const asUser = (
 });
 
 test("email preferences only list the types people could receive", async () => {
-	const collectionKey = "notified_pages";
+	const collectionKey = "notified-pages";
 	const withPages: ServiceContext = {
 		...context,
 		config: {
@@ -417,7 +417,7 @@ test("delayed emails only reach people who haven't read the notification or opte
 
 	const sent = await send(context, {
 		definition: notifications.requests.reviewRequested,
-		key: "request:4:review",
+		key: "requests:4:review",
 		recipients: [reviewer, bystander, editor],
 		actorUserId: author,
 		data: { requestId: 4, title: "Spring launch" },
@@ -466,7 +466,7 @@ test("a project template for a type replaces its email and gets the type and dat
 
 	const sent = await send(context, {
 		definition,
-		key: "request:7:review",
+		key: "requests:7:review",
 		recipients: [editor],
 		actorUserId: author,
 		data: { requestId: 7, title: "Spring launch" },
@@ -502,7 +502,7 @@ test("a project template for a type replaces its email and gets the type and dat
 test("nobody is emailed about a notification resolved before its email is due", async () => {
 	const sent = await send(context, {
 		definition: notifications.requests.reviewRequested,
-		key: "request:5:review",
+		key: "requests:5:review",
 		recipients: [editor],
 		actorUserId: author,
 		data: { requestId: 5, title: "Spring launch" },
@@ -511,7 +511,7 @@ test("nobody is emailed about a notification resolved before its email is due", 
 	const before = await emailsTo(editor);
 	const resolved = await resolve(context, {
 		definition: notifications.requests.reviewRequested,
-		key: "request:5:review",
+		key: "requests:5:review",
 	});
 	expect(resolved.error).toBeUndefined();
 
@@ -523,7 +523,7 @@ test("nobody is emailed about a notification resolved before its email is due", 
 });
 
 test("a reopened notification is emailed again, unless it goes unsent past the expiry", async () => {
-	const key = "request:6:review";
+	const key = "requests:6:review";
 	const sendAgain = () =>
 		send(context, {
 			definition: notifications.requests.reviewRequested,

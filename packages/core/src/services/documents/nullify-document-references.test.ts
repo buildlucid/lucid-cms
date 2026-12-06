@@ -30,7 +30,7 @@ import upsertSingle from "./upsert-single.js";
 const fixture = getTestConfig();
 const postgresUrl = process.env.LUCID_REQUEST_TEST_POSTGRES_URL;
 let postgresDatabase: DatabaseConnection | undefined;
-const key = "relation_request_docs";
+const key = "relation-request-docs";
 const collection = defineCollection({
 	key: key,
 	mode: "multiple",

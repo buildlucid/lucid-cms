@@ -8,32 +8,32 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const mediaSaveController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Copies your finished media generation into media storage. Create or update media with the returned key before it expires.",
 		tags: ["ai"],
 		summary: "Save Generated Media",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.mediaSave.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.mediaSave.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.mediaSave.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: controllerSchemas.mediaSave.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions({ some: mediaGenerationPermissions }),
 	permissions({ some: [Permissions.MediaCreate, Permissions.MediaUpdate] }),
@@ -60,7 +60,7 @@ const mediaSaveController = factory.createHandlers(
 		if (saved.error) throw new LucidError(saved.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: saved.data }));
+		return c.json(formatApiResponse(c, { data: saved.data }));
 	},
 );
 

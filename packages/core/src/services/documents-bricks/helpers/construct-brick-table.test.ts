@@ -33,7 +33,7 @@ describe("brick table construction", () => {
 			],
 		});
 		const collection = defineCollection({
-			key: "unique_references",
+			key: "unique-references",
 			mode: "multiple",
 			localized: true,
 			details: { labels: { singular: "Page", plural: "Pages" } },
@@ -350,7 +350,7 @@ describe("brick table construction", () => {
 			(item) => item.parent_id === secondItemParentRef,
 		);
 
-		//* parent ids are localised
+		//* parent ids are localized
 		expect(nestedItemsUnderFirst).toHaveLength(2); // 2 nested items × 1 locales
 		expect(nestedItemsUnderSecond).toHaveLength(2); // 2 nested items × 1 locales
 

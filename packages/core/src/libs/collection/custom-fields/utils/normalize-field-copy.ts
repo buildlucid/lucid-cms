@@ -5,7 +5,7 @@ import type { FieldConfig, FieldTypes } from "../types.js";
 /** Copy-bearing keys that may appear on a field config's `details` object. */
 const detailCopyKeys = ["label", "description", "placeholder", "true", "false"];
 
-/** Normalises existing field detail and select option copy in place, converting plain strings to literals while preserving absent keys. */
+/** Normalizes existing field and option copy to literals in place. */
 const normalizeFieldCopy = (config: FieldConfig<FieldTypes>): void => {
 	const details = (config as { details?: Record<string, AdminCopyInput> })
 		.details;

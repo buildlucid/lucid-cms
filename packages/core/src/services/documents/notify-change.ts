@@ -1,5 +1,6 @@
+import type z from "zod";
 import buildTableName from "../../libs/collection/helpers/build-table-name.js";
-import type { ToolkitDocumentsNotifyChangeInput } from "../../libs/toolkit/documents/notify-change/index.js";
+import type { inputSchema } from "../../libs/toolkit/documents/notify-change/schema.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
 import emitDocumentChange from "./helpers/emit-change.js";
@@ -7,7 +8,7 @@ import invalidateContentDocumentCache from "./helpers/invalidate-content-cache.j
 
 /** Call after persistence; write services must maintain references. */
 const notifyChange: ServiceFn<
-	[ToolkitDocumentsNotifyChangeInput],
+	[z.output<typeof inputSchema>],
 	undefined
 > = async (context, data) => {
 	//* changes without a version, such as creates, deletes and reordering, affect every version
@@ -34,6 +35,7 @@ const notifyChange: ServiceFn<
 		ids: data.ids,
 		collectionKey: data.collectionKey,
 		version,
+		actor: data.actor,
 	});
 };
 export default notifyChange;

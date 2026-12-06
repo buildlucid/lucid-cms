@@ -11,25 +11,25 @@ import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import buildFormattedQuery from "../../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Get multiple documents by filters via an external credential.",
 		tags: ["content-documents"],
 		summary: "Get Multiple Documents",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.getMultiple.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.content.getMultiple.params,
 			query: controllerSchemas.content.getMultiple.query.string,
 		}),
@@ -112,6 +112,7 @@ const getMultipleController = factory.createHandlers(
 				context.config,
 				c.get("externalAuth").scopes,
 			),
+			actor: c.get("externalAuth").principal,
 		});
 		if (documents.error) throw new LucidError(documents.error);
 
@@ -123,7 +124,7 @@ const getMultipleController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: documents.data.documents,
 				pagination: {
 					count: documents.data.count,

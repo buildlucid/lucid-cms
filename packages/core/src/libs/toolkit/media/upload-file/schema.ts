@@ -1,8 +1,8 @@
 import z from "zod";
+import { actorSchema } from "../../../permission/actor.js";
 import {
 	fileMetadataSchema,
 	fileSchema,
-	mediaActorSchema,
 	originSchema,
 	translationsSchema,
 	uploadValidationSchema,
@@ -11,7 +11,7 @@ import {
 export const inputSchema = fileMetadataSchema.extend({
 	/** File, bytes or a binary stream to upload. */
 	file: fileSchema,
-	actor: mediaActorSchema,
+	actor: actorSchema,
 	/** File provenance. Defaults to human. */
 	origin: originSchema.default("human"),
 	/** Allow unauthenticated file access. Defaults to false. */

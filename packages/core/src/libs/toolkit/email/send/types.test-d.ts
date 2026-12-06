@@ -11,7 +11,11 @@ declare module "../../../email/types.js" {
 }
 
 declare const email: ToolkitEmail;
-const base = { to: "ada@example.com", subject: "Hello" };
+const base = {
+	to: "ada@example.com",
+	subject: "Hello",
+	actor: { type: "system" as const },
+};
 
 email.send({ ...base, template: "invoice", data: { total: 10 } });
 // @ts-expect-error `invoice` needs its own data.

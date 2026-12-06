@@ -1,5 +1,5 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 
-/** Avoids import cycles when other tools and instructions reference the tool name. */
-export const subagentStopToolName =
-	"lucid_subagent_stop" satisfies AgentLucidToolName;
+/** Avoids import cycles when other tools and instructions reference the tool key. */
+export const subagentStopToolKey =
+	"lucid_subagents_stop" satisfies AgentLucidToolKey;

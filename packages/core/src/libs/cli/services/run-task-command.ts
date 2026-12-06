@@ -31,7 +31,7 @@ const taskSteps: Record<RuntimeTaskName, string> = {
 	plugin: "Running the plugin's task",
 };
 
-/** Runs a runtime task with spinner updates. Cancelled prompts exit successfully. */
+/** Runs a runtime task with spinner updates. Canceled prompts exit successfully. */
 const runTaskCommand = async (
 	failure: string,
 	command: (

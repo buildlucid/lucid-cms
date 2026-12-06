@@ -11,7 +11,7 @@ import {
 	AgentMessagesRepository,
 } from "../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import { subagentWaitToolName } from "../tools/subagent-wait/constants.js";
+import { subagentWaitToolKey } from "../tools/subagent-wait/constants.js";
 import getInputsEvent from "./get-inputs-event.js";
 import type { RunSession } from "./run-session.js";
 import startNextTurn from "./start-next-turn.js";
@@ -59,7 +59,7 @@ const consumeSteering: ServiceFn<
 			if (isToolCallComplete(checkpoint, call.id)) continue;
 			const skipped = settleToolCall(checkpoint, call, {
 				status: "skipped",
-				output: call.name === subagentWaitToolName ? waitOutput : output,
+				output: call.name === subagentWaitToolKey ? waitOutput : output,
 			});
 
 			//* hidden interactions are only for their tool, so they leave the reply rather than stay in it dismissed

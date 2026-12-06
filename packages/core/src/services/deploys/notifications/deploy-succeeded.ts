@@ -11,7 +11,7 @@ import { receivesDeploys } from "./shared.js";
 export const deploySucceededNotification = defineNotification({
 	key: "deploys:succeeded",
 	category: notificationCategories.deploys,
-	name: copy("admin:core.notifications.deploys.succeeded.name", {
+	label: copy("admin:core.notifications.deploys.succeeded.label", {
 		defaultMessage: "Deploy succeeded",
 	}),
 	description: copy("admin:core.notifications.deploys.succeeded.description", {
@@ -24,14 +24,14 @@ export const deploySucceededNotification = defineNotification({
 	defaults: { email: false },
 	data: z.object({
 		deployKey: z.string(),
-		name: z.string(),
+		label: z.string(),
 		/** Who or what started the run and how long it took. */
 		detail: z.string().nullable(),
 	}),
 	render: ({ data }) => ({
 		title: copy("server:core.notifications.deploys.succeeded.title", {
-			data: { name: data.name },
-			defaultMessage: "{{name}} is live",
+			data: { label: data.label },
+			defaultMessage: "{{label}} is live",
 		}),
 		...(data.detail && { body: copy.literal(data.detail) }),
 		href: `/admin/system/deploys#deploy-${data.deployKey}`,

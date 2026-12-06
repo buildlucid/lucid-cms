@@ -71,7 +71,7 @@ const audienceSchema = z.discriminatedUnion("kind", [
 
 const notificationTypeResponseSchema = z.object({
 	type: z.string().meta({ example: "requests:review-requested" }),
-	name: z.string(),
+	label: z.string(),
 	description: z.string().nullable(),
 	category: categorySchema,
 	level: notificationLevelSchema,
@@ -91,7 +91,7 @@ const notificationTypeResponseSchema = z.object({
 
 const notificationPreferenceResponseSchema = z.object({
 	type: z.string().meta({ example: "requests:review-requested" }),
-	name: z.string(),
+	label: z.string(),
 	description: z.string().nullable(),
 	category: categorySchema,
 	emailAvailable: z.boolean().meta({
@@ -202,7 +202,7 @@ export const controllerSchemas = {
 		}),
 		query: noQuery,
 		params: z.object({
-			type: z.string().meta({ example: "system:storage" }),
+			type: z.string().meta({ example: "system:storage-threshold-reached" }),
 		}),
 		response: undefined,
 	} satisfies ControllerSchema,

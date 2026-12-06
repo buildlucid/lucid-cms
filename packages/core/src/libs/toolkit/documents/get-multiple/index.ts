@@ -43,6 +43,7 @@ const createGetMultiple =
 					fallbackLocale: data.fallbackLocale,
 					depth: data.depth,
 					query: data.query,
+					actor: { type: "system" },
 				});
 				if (result.error) return result;
 

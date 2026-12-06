@@ -217,7 +217,7 @@ const collectionResponseSchema = z.object({
 		updateRequest: z.string(),
 		delete: z.string(),
 		deleteRequest: z.string(),
-		restore: z.string(),
+		restoreRevisions: z.string(),
 		publish: z.string(),
 		publishRequest: z.string(),
 		review: z.string(),
@@ -332,7 +332,7 @@ const collectionResponseSchema = z.object({
 					z.object({
 						key: z.string(),
 						label: resolvedAdminCopySchema,
-						color: z.enum(["grey", "red", "yellow", "green", "blue", "purple"]),
+						color: z.enum(["gray", "red", "yellow", "green", "blue", "purple"]),
 						targets: z.array(z.string()).meta({
 							description:
 								"Targets this stage allows: environments, for direct publishing and requests, or latest, for create and update requests",

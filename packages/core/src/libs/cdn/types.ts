@@ -6,7 +6,7 @@ import type { AdapterLifecycleContext, SharedCache } from "../runtime/types.js";
  */
 export type CdnAdapterInstance = {
 	type: "cdn-adapter";
-	/** A unique identifier for this CDN adapter. */
+	/** Identifies the adapter, such as `bunny-cdn`. Lowercase kebab-case. */
 	key: string;
 	/** The CDN origin that forwards requests to Lucid and is added to CSP. */
 	url: string;

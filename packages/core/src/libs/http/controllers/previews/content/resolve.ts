@@ -9,22 +9,22 @@ import { copy } from "../../../../i18n/index.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const resolvePreviewController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Validate a preview token for use by a browser application.",
 		tags: ["content-previews"],
 		summary: "Resolve Preview",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.resolve.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.resolve.body),
-		security: openAPI.security({ optional: true }),
+		requestBody: openApi.requestBody(controllerSchemas.resolve.body),
+		security: openApi.security({ optional: true }),
 	})),
 	externalAuthentication({ optional: true }),
 	rateLimiter({
@@ -55,7 +55,7 @@ const resolvePreviewController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					mode: preview.data.mode,
 					expiresAt: preview.data.expiresAt,

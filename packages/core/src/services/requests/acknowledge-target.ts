@@ -13,7 +13,7 @@ import getRequestState from "./helpers/get-request-state.js";
 import getReviewToken from "./helpers/get-review-token.js";
 
 /**
- * Acknowledges or withdraws acknowledgement of a target version against the supplied review token.
+ * Acknowledges or withdraws acknowledgment of a target version against the supplied review token.
  * @remarks Requires request read and document edit access; both actions record activity.
  */
 const acknowledgeTarget: ServiceFn<

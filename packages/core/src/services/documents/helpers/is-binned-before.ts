@@ -21,7 +21,7 @@ const isBinnedBefore: ServiceFn<
 					operator: "=",
 					value: context.config.db.getDefault("boolean", "true"),
 				},
-				{ key: "is_deleted_at", operator: "<", value: data.before },
+				{ key: "deleted_at", operator: "<", value: data.before },
 			],
 		},
 		{ tableName: tableNames.data.document },

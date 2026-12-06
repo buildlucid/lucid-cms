@@ -6,25 +6,25 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { Permissions } from "../../../permission/definitions.js";
 import { canManageOAuthConnection } from "../../../permission/oauth-connections.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const revokeConnectionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Revokes an OAuth connection and its active tokens.",
 		tags: ["oauth-connections"],
 		summary: "Revoke OAuth Connection",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 			params: oauthSchemas.connection.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", oauthSchemas.connection.params),
 	async (c) => {
@@ -46,10 +46,10 @@ const revokeConnectionController = factory.createHandlers(
 			!canManageOAuthConnection({
 				connection: current.data,
 				auth: c.get("auth"),
-				systemPermission: Permissions.IntegrationDelete,
+				systemPermission: Permissions.IntegrationsDelete,
 			})
 		) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		if (current.data.principalType === "user" && current.data.userId !== null) {
 			const userAccessRes = await userServices.checks.checkUserAccess(context, {

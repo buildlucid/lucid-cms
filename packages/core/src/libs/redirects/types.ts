@@ -1,4 +1,4 @@
-import type { ServiceFn } from "../../utils/services/types.js";
+import type { ServiceContext } from "../../utils/services/types.js";
 
 /** HTTP statuses a redirect can be sent with. */
 export type RedirectStatus = 301 | 302 | 307 | 308;
@@ -7,8 +7,8 @@ export type RedirectStatus = 301 | 302 | 307 | 308;
 export type RedirectLookup = {
 	/** A root-relative path without a query string, such as `/about`. */
 	path: string;
-	/** The environment the website shows, or `latest`. */
-	environment: string;
+	/** The version the website shows: `latest` or an environment. */
+	version: string;
 	/** The visitor's locale, preferred when a path redirects differently per locale. */
 	locale?: string;
 };
@@ -21,10 +21,10 @@ export type ResolvedRedirect = {
 };
 
 /**
- * Returns a redirect or null for a path. Register in config `redirects` or plugin `configure`; the
- * first matching resolver wins.
+ * Returns a redirect or null for a path, and throws a LucidError when the lookup fails. Register in
+ * config `redirects` or plugin `configure`; the first matching resolver wins.
  */
-export type RedirectResolver = ServiceFn<
-	[RedirectLookup],
-	ResolvedRedirect | null
->;
+export type RedirectResolver = (
+	context: ServiceContext,
+	lookup: RedirectLookup,
+) => Promise<ResolvedRedirect | null>;

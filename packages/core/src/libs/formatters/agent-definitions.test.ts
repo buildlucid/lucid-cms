@@ -27,12 +27,12 @@ test("agent details expose suggestions to users, tools to managers and nothing t
 	const base = await testConfig.getConfig();
 	const agent = defineAgent({
 		key: "reviewer",
-		name: "Reviewer",
+		label: "Reviewer",
 		description: "Reviews content.",
 		tools: [agentTools.read()],
 		suggestions: [
 			{
-				title: copy("admin:review.title"),
+				label: copy("admin:review.title"),
 				description: "Find work",
 				message: "Review the latest pages.",
 			},
@@ -57,7 +57,7 @@ test("agent details expose suggestions to users, tools to managers and nothing t
 	const user = format([getAgentPermission("reviewer", "chat")]);
 	expect(user.enabled).toBe(true);
 	expect(user.agents[0]?.suggestions[0]).toMatchObject({
-		title: { defaultMessage: "Review content" },
+		label: { defaultMessage: "Review content" },
 		message: { type: "lucid.literal", value: "Review the latest pages." },
 	});
 	expect(user.agents[0]?.tools.length).toBeGreaterThan(0);

@@ -15,8 +15,8 @@ import type {
 } from "../../utils/services/types.js";
 import type { RunMode } from "../agent/types.js";
 import type { AdminCopyInput, ResolvedAdminCopy } from "../i18n/types.js";
+import type { Actor } from "../permission/actor.js";
 import type { ExternalScope } from "../permission/external-scopes.js";
-import type { ToolkitActor } from "../permission/toolkit-actor.js";
 import type { Permission } from "../permission/types.js";
 import type { Toolkit } from "../toolkit/types.js";
 import type { toolDefinitionInternal } from "./tool-definition-internal.js";
@@ -37,7 +37,7 @@ export type McpToolExecution = {
 export type AgentToolExecution = {
 	authority: AgentToolAuthority;
 	/** Pass to toolkit writes, eg. `toolkit.documents.updateSingle`, so they act for the run's principal and are attributed to the run. */
-	actor: ToolkitActor;
+	actor: Actor;
 	signal: AbortSignal;
 	/** Stable per tool call. Use for idempotent writes. */
 	operationId: string;
@@ -62,7 +62,7 @@ export type AgentToolInvocation = AgentToolExecution & {
 	};
 };
 
-/** MCP behaviour hints accompanying the tool's `title`. */
+/** MCP behavior hints accompanying the tool's `label`. */
 export type McpToolAnnotations = {
 	/** The tool does not change anything. */
 	readOnlyHint?: boolean;
@@ -83,7 +83,10 @@ export type McpToolResult<Output> = {
 };
 export type AgentToolResult<Output> = {
 	output: Output;
-	/** Short, factual admin copy shown in the transcript. Translated text outside 1–2000 characters is logged and replaced by the title. Kept out of the model's output. */
+	/**
+	 * Short factual text for the transcript, excluded from model output. Invalid translations fall
+	 * back to the label.
+	 */
 	summary: AdminCopyInput;
 	/** Trusted UI data rendered through the agent.widget slot. */
 	widgets?: { key: string; version: number; data: Record<string, JsonValue> }[];
@@ -92,7 +95,7 @@ export type AgentToolResult<Output> = {
 	content?: never;
 };
 
-/** A checked result with literal strings normalised into admin copy. */
+/** A checked result with literal strings normalized into admin copy. */
 export type ResolvedAgentToolResult<Output> = Omit<
 	AgentToolResult<Output>,
 	"summary"
@@ -121,7 +124,7 @@ export type McpToolHandler<Input, Output> = ToolHandler<
 /** Capabilities combined across an agent's tools to describe supported attachments, media and web operations. */
 export type AgentToolCapabilities = {
 	media?: {
-		/** Analyses attached media of these MIME types, eg. "application/pdf" or "image/*". */
+		/** Analyzes attached media of these MIME types, eg. "application/pdf" or "image/*". */
 		analyze?: { mimeTypes: readonly string[] };
 		/** Reads attached text files of these MIME types. */
 		readFile?: { mimeTypes: readonly string[] };
@@ -148,24 +151,27 @@ export type AgentToolDescription =
 
 export type AgentToolAvailabilityProps = {
 	config: ResolvedLucidConfig;
-	/** The Lucid AI features the organisation allows this CMS to use. */
+	/** The Lucid AI features the organization allows this CMS to use. */
 	aiAccess: readonly AiAccessFeature[];
 	/** The originating screen type, when the run has a screen. */
 	screen?: AgentScreen["type"];
-	/** The run's mode. Tool lists outside a run, such as the agent catalogue, leave it out. */
+	/** The run's mode. Tool lists outside a run, such as the agent catalog, leave it out. */
 	mode?: RunMode;
 };
 
 export type ToolOptions<
-	Name extends string,
+	Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 	Description = string,
 > = {
-	/** Unique among MCP tools, or within an agent. Prefix plugin tools to avoid collisions. */
-	name: Name;
-	/** A plain-language name shown to people, eg. "Save note". Agent tools default to the name with spaces. */
-	title?: AdminCopyInput;
+	/**
+	 * Tool name sent to models and MCP clients. Keys are unique per agent or across MCP tools. The
+	 * `lucid_` prefix is reserved.
+	 */
+	key: Key;
+	/** A plain-language label shown to people, eg. "Save note". Agent tools default to the key with spaces. */
+	label?: AdminCopyInput;
 	/** Model-facing guidance: what the tool does, when to use it and its constraints. */
 	description: Description;
 	input: Input;
@@ -187,10 +193,10 @@ export type ToolScopeOptions<Input> =
 	| { inputScopes?: never; possibleScopes?: never };
 
 export type DefineMcpToolOptions<
-	Name extends string,
+	Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
-> = ToolOptions<Name, Input, Output> &
+> = ToolOptions<Key, Input, Output> &
 	ToolScopeOptions<z.output<Input>> & {
 		scopes: readonly ExternalScope[];
 		annotations?: McpToolAnnotations;
@@ -212,10 +218,10 @@ type AgentToolReadOptions =
 
 /** Options shared by ordinary and interactive agent tools. */
 export type AgentToolBaseOptions<
-	Name extends string,
+	Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
-> = ToolOptions<Name, Input, Output, AgentToolDescription> &
+> = ToolOptions<Key, Input, Output, AgentToolDescription> &
 	AgentToolReadOptions & {
 		/** Permissions required to offer the tool, with `[]` allowing every user with agent access. */
 		permissions: readonly Permission[];
@@ -237,7 +243,7 @@ export type AgentToolBaseOptions<
 		capabilities?: AgentToolCapabilities;
 		/** Controls whether the tool is offered, defaulting to always available. */
 		available?: (props: AgentToolAvailabilityProps) => boolean;
-		/** Describes a call before execution or confirmation, defaulting to the title. */
+		/** Describes a call before execution or confirmation, defaulting to the label. */
 		describe?: (props: { input: z.output<Input> }) => AdminCopyInput;
 		/**
 		 * Output version saved with each call so the admin can render older results.
@@ -247,10 +253,10 @@ export type AgentToolBaseOptions<
 	};
 
 export type DefineAgentToolOptions<
-	Name extends string,
+	Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
-> = AgentToolBaseOptions<Name, Input, Output> & {
+> = AgentToolBaseOptions<Key, Input, Output> & {
 	handler: AgentToolHandler<z.output<Input>, z.output<Output>>;
 };
 
@@ -264,7 +270,7 @@ export type AgentToolInteraction<Data> = {
 	};
 };
 
-/** A checked interaction with its title normalised into admin copy. */
+/** A checked interaction with its title normalized into admin copy. */
 export type ResolvedAgentToolInteraction<Data> = {
 	interaction: Omit<AgentToolInteraction<Data>["interaction"], "title"> & {
 		title: ResolvedAdminCopy;
@@ -284,13 +290,13 @@ export type AgentToolAnswer<
 	| (Skippable extends true ? { data: undefined; response: undefined } : never);
 
 export type DefineInteractiveAgentToolOptions<
-	Name extends string,
+	Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 	Data extends z.ZodType<Record<string, unknown>>,
 	Response extends z.ZodType<Record<string, unknown>>,
 	Skippable extends boolean = false,
-> = AgentToolBaseOptions<Name, Input, Output> & {
+> = AgentToolBaseOptions<Key, Input, Output> & {
 	interaction: {
 		/** Matches an `agent.widget` admin slot. Keys starting with `lucid-` are reserved. */
 		key: string;
@@ -350,48 +356,50 @@ export type ToolPreparationResult<Execution, Result, Requirement> =
 	| { type: "invalid-input"; message: string };
 
 type Definition<
-	Name extends string,
+	Key extends string,
 	Execution,
 	Result,
 	Requirement,
 	Description = string,
 > = {
 	readonly type: "tool-definition";
-	readonly name: Name;
+	readonly key: Key;
 	readonly description: Description;
 	readonly input: z.ZodObject;
 	readonly output: z.ZodObject;
 	readonly [toolDefinitionInternal]: {
+		/** Set for Lucid's own tools, which alone may use the reserved `lucid_` key prefix and core widgets. */
+		readonly core: boolean;
 		readonly prepareInput: (
 			input: unknown,
 		) => Promise<ToolPreparationResult<Execution, Result, Requirement>>;
 	};
 };
 
-export type McpToolDefinition<Name extends string = string> = Definition<
-	Name,
+export type McpToolDefinition<Key extends string = string> = Definition<
+	Key,
 	McpToolExecution,
 	McpToolResult<Record<string, JsonValue>>,
 	ExternalScope
 > & {
 	readonly kind: "mcp";
-	/** Sent to MCP clients only when set; they fall back to the name. */
-	readonly title?: ResolvedAdminCopy;
+	/** Sent to MCP clients as the tool's `title` only when set; they fall back to the key. */
+	readonly label?: ResolvedAdminCopy;
 	readonly scopes: readonly ExternalScope[];
 	readonly annotations?: McpToolAnnotations;
 	readonly possibleScopes?: (props: {
 		config: ResolvedLucidConfig;
 	}) => readonly ExternalScope[];
 };
-export type AgentToolDefinition<Name extends string = string> = Definition<
-	Name,
+export type AgentToolDefinition<Key extends string = string> = Definition<
+	Key,
 	AgentToolInvocation,
 	AgentToolPreparation,
 	Permission,
 	AgentToolDescription
 > & {
 	readonly kind: "agent";
-	readonly title: ResolvedAdminCopy;
+	readonly label: ResolvedAdminCopy;
 	readonly permissions: readonly Permission[];
 	readonly readOnly: boolean;
 	readonly parallelSafe: boolean;
@@ -399,7 +407,7 @@ export type AgentToolDefinition<Name extends string = string> = Definition<
 	readonly requiresConfirmation: boolean;
 	readonly capabilities?: AgentToolCapabilities;
 	readonly available?: (props: AgentToolAvailabilityProps) => boolean;
-	/** Describes a call before it runs. Invalid input, or a tool without `describe`, uses the title. */
+	/** Describes a call before it runs. Invalid input, or a tool without `describe`, uses the label. */
 	readonly describe: (input: Record<string, unknown>) => ResolvedAdminCopy;
 	readonly outputVersion?: number;
 	readonly interaction?: {
@@ -433,21 +441,21 @@ export type AgentToolDefinition<Name extends string = string> = Definition<
 	};
 };
 
-/** One surface's opaque definition of a `defineTool` tool, for `ai.mcp.tools` or an agent's `tools`. */
-export type ToolDefinition<Name extends string = string> =
-	| AgentToolDefinition<Name>
-	| McpToolDefinition<Name>;
+/** One surface's opaque definition of a `defineTool` tool, for `mcp.tools` or an agent's `tools`. */
+export type ToolDefinition<Key extends string = string> =
+	| AgentToolDefinition<Key>
+	| McpToolDefinition<Key>;
 
 /** A tool from `defineTool`, holding one definition per surface it has a block for. */
 export type Tool<
-	Name extends string = string,
+	Key extends string = string,
 	Surface extends "agent" | "mcp" = "agent" | "mcp",
-> = { readonly type: "tool"; readonly name: Name } & ("agent" extends Surface
-	? { readonly agent: AgentToolDefinition<Name> }
+> = { readonly type: "tool"; readonly key: Key } & ("agent" extends Surface
+	? { readonly agent: AgentToolDefinition<Key> }
 	: unknown) &
-	("mcp" extends Surface ? { readonly mcp: McpToolDefinition<Name> } : unknown);
+	("mcp" extends Surface ? { readonly mcp: McpToolDefinition<Key> } : unknown);
 
 /** What an agent's `tools` list takes: a `defineTool` tool with an `agent` block, or a tool from a bundle such as `agentTools.read()`. */
 export type AgentToolListItem = AgentToolDefinition | Tool<string, "agent">;
-/** What `ai.mcp.tools` takes: a `defineTool` tool with an `mcp` block, or a tool from a bundle such as `mcpTools.all()`. */
+/** What `mcp.tools` takes: a `defineTool` tool with an `mcp` block, or a tool from a bundle such as `mcpTools.all()`. */
 export type McpToolListItem = McpToolDefinition | Tool<string, "mcp">;

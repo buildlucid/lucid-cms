@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import resendSingle from "../../resend-single.js";
@@ -7,7 +7,7 @@ import type { inputSchema, outputSchema } from "./schema.js";
 
 /** Queues a stored email the actor can see to send again. */
 const resendEmail: ServiceFn<
-	[z.output<typeof inputSchema> & { actor: ToolkitActor }],
+	[z.output<typeof inputSchema> & { actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, props) => {
 	const userRes = await resolveActorUser(context, { actor: props.actor });

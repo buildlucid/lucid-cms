@@ -5,9 +5,8 @@ import { AgentMessagesRepository } from "../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
- * Reads a conversation's saved messages in batches, oldest first, including
- * those summarised out of context. `visit` returns true to stop early. The
- * result says whether it stopped.
+ * Visits all saved messages oldest first in batches, including summarized messages. Return true to
+ * stop early.
  */
 const scanMessages: ServiceFn<
 	[

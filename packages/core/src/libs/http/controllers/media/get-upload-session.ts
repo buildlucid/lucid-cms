@@ -5,28 +5,28 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getUploadSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Get resumable upload session state.",
 		tags: ["media"],
 		summary: "Get Upload Session",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getUploadSession.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 			params: controllerSchemas.getUploadSession.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.getUploadSession.params),
 	async (c) => {
@@ -47,7 +47,7 @@ const getUploadSessionController = factory.createHandlers(
 		if (uploadSession.error) throw new LucidError(uploadSession.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: uploadSession.data }));
+		return c.json(formatApiResponse(c, { data: uploadSession.data }));
 	},
 );
 

@@ -43,7 +43,7 @@ const deleteSingle: ServiceFn<
 	const deleteUserRes = await Users.updateSingle({
 		data: {
 			is_deleted: true,
-			is_deleted_at: new Date().toISOString(),
+			deleted_at: new Date().toISOString(),
 			deleted_by: data.auth.id,
 		},
 		where: [
@@ -74,6 +74,7 @@ const deleteSingle: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: [data.userId],
+		actor: { type: "user", userId: data.auth.id },
 	});
 	if (references.error) return references;
 

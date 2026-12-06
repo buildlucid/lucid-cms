@@ -454,12 +454,12 @@ export const controllerSchemas = {
 			.object({
 				/** Groups attempts made together, such as regenerating until the result fits. */
 				sessionId: z.uuid().optional(),
-				instruction: z.string().trim().min(1).max(8_000).optional(),
+				instructions: z.string().trim().min(1).max(8_000).optional(),
 				previousResponses: z
 					.array(
 						z
 							.object({
-								instruction: z.string().trim().min(1).max(8_000).optional(),
+								instructions: z.string().trim().min(1).max(8_000).optional(),
 								output: generatedContentSchema(z.string()),
 							})
 							.strict(),
@@ -530,9 +530,10 @@ export const controllerSchemas = {
 			.object({
 				/** Groups attempts made together, such as regenerating until the result fits. */
 				sessionId: z.uuid().optional(),
-				instruction: z.string().trim().min(1).max(8_000),
+				prompt: z.string().trim().min(1).max(8_000),
 				guidance: z.string().trim().min(1).optional(),
-				previousInstructions: z
+				/** Prompts from earlier attempts in the session. */
+				previousPrompts: z
 					.array(z.string().trim().min(1).max(8_000))
 					.max(10)
 					.optional(),
@@ -583,7 +584,7 @@ export const controllerSchemas = {
 					.meta({
 						description: "The text to speak.",
 					}),
-				instruction: z.string().trim().min(1).max(2_000).optional().meta({
+				instructions: z.string().trim().min(1).max(2_000).optional().meta({
 					description:
 						"Delivery instructions, such as tone and pacing, for models that take them.",
 				}),

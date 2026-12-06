@@ -26,7 +26,7 @@ export default class PasskeyChallengesRepository extends StaticRepository<"lucid
 			.set({ consumed_at: now })
 			.where("challenge", "=", props.challenge)
 			.where("purpose", "=", props.purpose)
-			.where("expiry_date", ">", now)
+			.where("expires_at", ">", now)
 			.where("consumed_at", "is", null)
 			.returning("id");
 

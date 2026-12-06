@@ -5,7 +5,7 @@
 ### Features:
 
 - Added an AI agent that edits content, manages media and runs routines on a schedule or when content changes, with its changes sent as requests for review. ([912ce16](https://github.com/buildlucid/lucid-cms/commit/912ce1634b7fac8233bf6985ce9e761e591ef9b4))
-- Added an MCP server at `/mcp`, with `defineTool` and `defineSkill` for registering scoped tools and skills through `ai.mcp`. ([5ee7adf](https://github.com/buildlucid/lucid-cms/commit/5ee7adf847a90b6ca1f944ad3212a7d9b09a9da8))
+- Added an MCP server at `/mcp`, with `defineTool` and `defineSkill` for registering scoped tools and skills through `mcp`. ([5ee7adf](https://github.com/buildlucid/lucid-cms/commit/5ee7adf847a90b6ca1f944ad3212a7d9b09a9da8))
 - Lucid now runs on Vite. ([224ed66](https://github.com/buildlucid/lucid-cms/commit/224ed6681d22ac954eab19cccef074e920773f60))
 - Added AI audio generation to the media library, for turning text into speech. ([3cc200e](https://github.com/buildlucid/lucid-cms/commit/3cc200ea3b694c068f9708ac7d140be2d5a07391))
 - Added AI translation, which translates documents into a request per language for review and tracks which translations are out of date. ([d8b9fbc](https://github.com/buildlucid/lucid-cms/commit/d8b9fbc0662f71ce62aff262ce68a8ecbb21d5cc))
@@ -63,7 +63,7 @@
 - Every `@lucidcms` package now shares one version, and the database, runtime and plugin packages dropped their `db-`, `runtime-` and `plugin-` prefixes, so `@lucidcms/db-sqlite` is now `@lucidcms/sqlite`. `@lucidcms/rich-text` is now `@lucidcms/richtext`. ([1b306d9](https://github.com/buildlucid/lucid-cms/commit/1b306d966b47249986ddc8cd20b5fe33408225d0))
 - Removed the `lucid` version range from `definePlugin` and runtime adapters. Packages declare the Lucid version they need as a peer dependency. ([1b306d9](https://github.com/buildlucid/lucid-cms/commit/1b306d966b47249986ddc8cd20b5fe33408225d0))
 - Plugins dropped the `Plugin` suffix from their exports, so `resendPlugin()` is now `resend()`. Plugins and database adapters no longer have default exports. ([1b306d9](https://github.com/buildlucid/lucid-cms/commit/1b306d966b47249986ddc8cd20b5fe33408225d0))
-- Removed system alerts in favour of the new notification system. ([8b02c5e](https://github.com/buildlucid/lucid-cms/commit/8b02c5ec47d9b621ef10b0b3efe25acedec9c2e0))
+- Removed system alerts in favor of the new notification system. ([8b02c5e](https://github.com/buildlucid/lucid-cms/commit/8b02c5ec47d9b621ef10b0b3efe25acedec9c2e0))
 - Publishing requests are now called requests. Their API moved from `/api/v1/publishing` to `/api/v1/requests`, and the `publish-operations:read` permission is now `requests:read`. ([3ee99f1](https://github.com/buildlucid/lucid-cms/commit/3ee99f1a1a61293fc936cae5cdd439d7ea600da1))
 - Removed AI generation for individual custom fields, including the field `ai` option, the `ai.features.customFieldGeneration` flag and the `ai:custom-field-value` permission. ([8b26feb](https://github.com/buildlucid/lucid-cms/commit/8b26feb6fb99ed1650c29a87e331e1373799ce9d))
 - Content API document responses now fill in their references instead of returning `refs`, with bricks split into `bricks` and `fixed`. ([7abb351](https://github.com/buildlucid/lucid-cms/commit/7abb3516b22e7909a8cb548c27a4e99fecbe39cd))
@@ -86,7 +86,7 @@
 - Collections and bricks are now defined with `defineCollection`, `defineBrick` and nested `field` helpers, replacing `CollectionBuilder`, `BrickBuilder` and their chained `add` methods. Plugins add fields with `collection.insertFields`, and the types are now `CollectionDefinition` and `BrickDefinition`. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
 - Admin slot and route components are now typed from their definition with `SlotComponent<typeof slot>` and `RouteComponent<typeof route>`, replacing the per-slot component types. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
 - `@lucidcms/admin/services` now only exports the `queryKeys` its `queries` read, and `useTranslation` only accepts your own keys and Lucid's `common.*` keys. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
-- Exclusive admin slots at the same priority now go to the more specific `match`. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
+- Exclusive admin slots with the same `order` now go to the more specific `match`. ([74a262a](https://github.com/buildlucid/lucid-cms/commit/74a262a342ae1cbd278b438e0eee39091250ec74))
 - Replaced Lucid's own bundler, development server and runtime adapters' CLI handlers with Vite, so projects have no `vite.config.ts`. Plugin CLI `dev` and `build` hooks are replaced by `vite`. ([224ed66](https://github.com/buildlucid/lucid-cms/commit/224ed6681d22ac954eab19cccef074e920773f60))
 - Removed the D1 database adapter. Database adapters must now support transactions. ([224ed66](https://github.com/buildlucid/lucid-cms/commit/224ed6681d22ac954eab19cccef074e920773f60))
 - Renamed the runtime context's `configEntryPoint` to `buildModule`, the path of an emitted `lucid:build` module. ([3d70045](https://github.com/buildlucid/lucid-cms/commit/3d70045394d133d17481d72ceaab2baf5a8161e5))
@@ -98,9 +98,40 @@
 - Delivery adapters' `resolveVideo` now also runs for private videos. Those keep only sources named with `{ source }`, which `/cdn` serves through the new `redirect`. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
 - Responses that don't set their own `Cache-Control`, including custom routes and site pages, now send `private, no-store`, so a CDN or proxy never shares them. Set `Cache-Control` on those you want cached. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
 - Videos no longer have a `thumbnail`, in media responses or from delivery adapters. Use the poster instead. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
-- Email adapters get the reply address as `replyTo` only, no longer also as a `Reply-To` header. ([aaa5b57](https://github.com/buildlucid/lucid-cms/commit/aaa5b5743171dd0c92fd830a4bc1d22c9dfa8906))
+- Email adapters get reply addresses as a `replyTo` list, no longer also as a `Reply-To` header, and `replyTo` takes the same forms as `to`. ([aaa5b57](https://github.com/buildlucid/lucid-cms/commit/aaa5b5743171dd0c92fd830a4bc1d22c9dfa8906))
 - Email `to`, `cc` and `bcc` take an address, `{ email, name }` or a list of them, and each recipient is stored with its own delivery status. Adapters get them as `{ email, name }` lists, and the emails list filters by `recipient` instead of `toAddress`. ([75fe274](https://github.com/buildlucid/lucid-cms/commit/75fe274ffaae47b3fd678956f70db14c71989f32))
 - `secrets` is now required. A server without it refuses to start, instead of using a placeholder secret anyone could know.
+- Renamed `secrets.cookie` to `secrets.signing`.
+- Renamed `http.security.cors.origin` to `http.security.cors.origins`.
+- Renamed `http.openAPI` to `http.docs`, the route `openAPI` option to `docs`, and the `openAPI` and `formatAPIResponse` exports to `openApi` and `formatApiResponse`.
+- Removed `build.watch.ignore`.
+- Renamed `lucidcms serve` to `lucidcms preview`.
+- Access groups, their permissions and scopes, and auth providers now take `label` instead of `name`.
+- Migration and seed entries and `http.extensions` now take `key` instead of `name`, such as `{ key, migration }`.
+- Collection, brick, environment, workflow stage, preview breakpoint, group, access group and seed keys must now be lowercase kebab-case, such as `product-categories`, and permission and scope keys kebab-case parts joined by colons, such as `reports:export`. Field keys must use letters, numbers and single underscores, such as `heroImage`, and be unique ignoring case.
+- Locale codes must now be language tags, such as `en` or `pt-BR`, and locales from the content API and `toolkit.locales.getAll()` have `label` instead of `name`.
+- Renamed the `email:read`, `email:send` and `email:delete` permissions to `emails:read`, `emails:send` and `emails:delete`, `ai:image-generate` to `ai:generate-images` and `ai:alt-generate` to `ai:generate-alt-text`. The collection `restore` permission and scope is now `restore-revisions`, such as `documents:page:restore-revisions`, and `ExternalScopes.DocumentRestore` is now `DocumentRestoreRevisions`.
+- Project and plugin permissions, scopes and job keys can no longer start with an area Lucid owns, such as `users:`, `media:` or `core:`.
+- Admin slots and `defineTable` patterns take `order` instead of `priority`, and lower values now come first.
+- Hooks get who acted as `meta.actor`, `{ type: "user", userId }` or `{ type: "system" }`, which replaces `meta.userId` on document hooks and `data.userId` on media and `documentWorkflows.afterUpdate` hooks.
+- `execution.action` in document upsert hooks is now `create` only when a save creates a document, and `update` for every save of an existing one. `DocumentBeforeUpsertHookOrigin` is now `DocumentUpsertHookOrigin`.
+- Renamed `toolkit.auth.status()` to `toolkit.auth.getStatus()`, `toolkit.previews.state()` to `toolkit.previews.getState()`, and `toolkit.jobs.enqueueJob()`, `enqueueJobs()`, `cancelJob()` and `cancelJobs()` to `enqueueSingle()`, `enqueueMultiple()`, `cancelSingle()` and `cancelMultiple()`, with their input types renamed to match.
+- Toolkit writes now require an `actor`, `{ type: "system" }` or `{ type: "user", userId }`, including `toolkit.email.send()`, `toolkit.jobs` and both `notifyChange()` helpers. It replaces `userId` on media uploads and replacements, `options.createdByUserId` on jobs and `kind` on document writes.
+- Moved `/api/v1/content/document/:collectionKey` to `/api/v1/content/documents/:collectionKey/single`, and `/api/v1/content/preview` to `/api/v1/content/previews/resolve`.
+- Replaced `POST /api/v1/content/media/resolve/:key` with `GET /api/v1/content/media/:id/url`, which takes `preset` and `format` in the query string, and `toolkit.media.resolveUrl()` now takes the media `id` instead of its `key`.
+- Content API media no longer includes `folderId`, `isDeleted`, `isDeletedAt` or `deletedBy`, and no media includes `delivery.adapter`. Toolkit media has `deletedAt` instead of `isDeletedAt`.
+- The `authorisation` error type and code are now `authorization`. Every API error now has a `code`, including the new `invalid_credentials` and `conflict`.
+- The CSRF header is now `Lucid-CSRF-Token` instead of `X-CSRF-Token`.
+- Workflow stages' `grey` color is now `gray`, and job statuses and `toolkit.jobs` cancel results use `canceled` instead of `cancelled`.
+- Email transactions have `adapterData` instead of `strategyData`, and `EmailStrategyResponse` is now `EmailAdapterResponse`.
+- Storage adapters, `createSignedMediaUrl` and `validateSignedMediaUrl` take `url` and `signingKey` instead of `host` and `secretKey`.
+- Delivery adapters get `url` instead of `host`, `resolveFile`, `resolveVideo` and `resolveResponseData` take `(context, params)`, and `processImage` gets a web `ReadableStream` and returns a `Uint8Array` instead of a Node `Readable` and `Buffer`.
+- Queue adapters' `publish` now returns nothing and throws `LucidError` to fail, instead of returning `{ error, data }`.
+- KV adapter options take `prefix` instead of `namespace`, and `DEFAULT_KV_NAMESPACE`, `getKVNamespacePrefix` and `resolveKVKey` are now `DEFAULT_KV_PREFIX`, `getKvPrefix` and `resolveKvKey`.
+- Adapter keys must now be lowercase kebab-case, such as `my-storage`.
+- Type names now write acronyms as words, so `KyselyDB`, `LucidDB`, `OIDCAdapter`, `OIDCAuthConfig`, `FieldUIConfig`, `CollectionPreviewURLResolver` and its props, and the global `LucidCMS` namespace are now `KyselyDb`, `LucidDb`, `OidcAdapter`, `OidcAuthConfig`, `FieldUiConfig`, `CollectionPreviewUrlResolver` and `LucidCms`. `SelectReValue` is now `SelectResValue`.
+- Middleware exports such as `authenticateMiddleware` and `validateCSRFMiddleware` are now on `middleware`, such as `middleware.authenticate()` and `middleware.validateCsrf()`. `logRouteMiddleware` and `authorizePrivateMediaMiddleware` were removed.
+- Arrays in plugin `defaults` now combine across plugins, instead of a later plugin's array replacing an earlier one's.
 
 ### Bug Fixes:
 
@@ -111,7 +142,7 @@
 - Fixed embedded bricks in localized rich text requiring values in every locale. ([677dd6f](https://github.com/buildlucid/lucid-cms/commit/677dd6f378b5d1ee6e598257c3e94e16aa686607))
 - Fixed wrapped service errors dropping their `key`. ([036ba67](https://github.com/buildlucid/lucid-cms/commit/036ba677dcff65dd68c96f747c5145e5c9223c81))
 - Fixed migrations failing after removing a plugin that had its own migrations. They are now skipped with a warning, and their tables are left in place. ([33a66b8](https://github.com/buildlucid/lucid-cms/commit/33a66b87904d44c0a2c3120185e2e6e1fa04f71c))
-- Fixed `lucidcms migrate` and `serve` exiting successfully when migrations needed review and there was no terminal to ask in. ([eaf605d](https://github.com/buildlucid/lucid-cms/commit/eaf605db85f9b80bc3bbc31f2a2c8f9d962ad46f))
+- Fixed `lucidcms migrate` and `preview` exiting successfully when migrations needed review and there was no terminal to ask in. ([eaf605d](https://github.com/buildlucid/lucid-cms/commit/eaf605db85f9b80bc3bbc31f2a2c8f9d962ad46f))
 - Fixed password hashing blocking the server. Hashing now runs off the main thread, two at a time so a flood of logins can't slow other requests, and existing hashes still verify. ([e031c52](https://github.com/buildlucid/lucid-cms/commit/e031c52bca645661f71988cd89bad8540cd2348d))
 - Fixed every API key and OAuth client secret check running a slow password hash. ([6f33fab](https://github.com/buildlucid/lucid-cms/commit/6f33fab4fe85577fd6fe24f050f607b07a1e44eb))
 - Fixed other sessions staying logged in after a password change or account recovery. ([3c99c8f](https://github.com/buildlucid/lucid-cms/commit/3c99c8fb45befa8ac2e9b51692e735e988521cfc))
@@ -124,7 +155,7 @@
 - Fixed password reset emails having no limit per account. Each account now gets at most one a minute and 5 an hour. ([1fe8f3b](https://github.com/buildlucid/lucid-cms/commit/1fe8f3b394362628207d0df2fd1a63362ed43aff))
 - Fixed password reset, invitation and email change links being kept in email history. ([ad94add](https://github.com/buildlucid/lucid-cms/commit/ad94add3576c2969d3cbe44969f9ec4cb4244ffa))
 - Fixed tokens from emailed links being written to request logs. ([8a80d7f](https://github.com/buildlucid/lucid-cms/commit/8a80d7f18a1cd9842c40cd4ecac436a3f396a619))
-- Fixed a second email change cancelling the undo link sent to the old address. ([8a80d7f](https://github.com/buildlucid/lucid-cms/commit/8a80d7f18a1cd9842c40cd4ecac436a3f396a619))
+- Fixed a second email change canceling the undo link sent to the old address. ([8a80d7f](https://github.com/buildlucid/lucid-cms/commit/8a80d7f18a1cd9842c40cd4ecac436a3f396a619))
 - Fixed provider invitation logins storing the invitation token unencrypted. ([8a80d7f](https://github.com/buildlucid/lucid-cms/commit/8a80d7f18a1cd9842c40cd4ecac436a3f396a619))
 - Fixed a username set to someone else's email stopping them logging in with it. Usernames can no longer contain `@`. ([1fe8f3b](https://github.com/buildlucid/lucid-cms/commit/1fe8f3b394362628207d0df2fd1a63362ed43aff))
 - Fixed people who manage users or roles being able to give access they don't have. ([f7d7ee0](https://github.com/buildlucid/lucid-cms/commit/f7d7ee0dcc9df9f860af6a0f92bf7d1abc239eed))
@@ -178,7 +209,7 @@
 - Fixed websites on other origins being blocked from showing public media when `http.security.headers.crossOriginResourcePolicy` is set. ([dd305ef](https://github.com/buildlucid/lucid-cms/commit/dd305ef3d037c8b46b74bcb1cb18feaad6017f07))
 - Fixed plugin errors showing their translation key instead of their message, such as in logs. ([a6b4a6b](https://github.com/buildlucid/lucid-cms/commit/a6b4a6b8cd8e391e8baf59441ad120d1ad13814b))
 - Fixed a resent email's status being overwritten when an earlier send finished later. ([b6f0a5e](https://github.com/buildlucid/lucid-cms/commit/b6f0a5e4f2bc3d94e11206730347b9b3865b81ac))
-- Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolour them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either. ([a905bab](https://github.com/buildlucid/lucid-cms/commit/a905babebfb0fc86f75ba3087e38f15668d719bb))
+- Fixed the logo in built-in emails disappearing when mail apps such as Gmail recolor them for dark mode. The emails are now light, with a dark version for apps that support one, and the admin's email preview can show either. ([a905bab](https://github.com/buildlucid/lucid-cms/commit/a905babebfb0fc86f75ba3087e38f15668d719bb))
 - Fixed a content API read made during a save caching the content from before it.
 - Fixed Reset Password locking out users who sign in without a password, such as through a login provider.
 - Fixed collections and locales removed from the config having their content deleted without warning once `retention.removedCollections` or `retention.removedLocales` ran out. Every sync now warns with the date it goes.

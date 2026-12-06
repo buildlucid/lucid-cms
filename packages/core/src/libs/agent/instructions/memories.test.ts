@@ -12,28 +12,32 @@ beforeAll(async () => {
 });
 
 test("memory tools are only offered in chats", () => {
-	const agent = defineAgent({ key: "test", name: "Test", description: "Test" });
+	const agent = defineAgent({
+		key: "test",
+		label: "Test",
+		description: "Test",
+	});
 	const memoryTools = (mode?: "chat" | "routine") =>
 		getAvailableTools(
 			agent,
 			{ superAdmin: false, permissions: [] },
 			{ config, aiAccess: [], mode },
 		)
-			.map((tool) => tool.name)
-			.filter((name) => name.startsWith("lucid_memory_"));
+			.map((tool) => tool.key)
+			.filter((key) => key.startsWith("lucid_memories_"));
 
 	expect(memoryTools("chat")).toEqual([
-		"lucid_memory_save",
-		"lucid_memory_delete",
+		"lucid_memories_save",
+		"lucid_memories_delete",
 	]);
 	expect(memoryTools("routine")).toEqual([]);
 	expect(
 		defineAgent({
 			key: "reader",
-			name: "Reader",
+			label: "Reader",
 			description: "Reader",
 			features: { memory: { save: false } },
-		}).tools.some((tool) => tool.name.startsWith("lucid_memory_")),
+		}).tools.some((tool) => tool.key.startsWith("lucid_memories_")),
 	).toBe(false);
 });
 
@@ -47,7 +51,7 @@ test("instructions list memories and only explain saving when the agent can save
 	expect(routine).toContain(
 		'<shared_memories count="1" limit="50">\n<memory id="a">Use British spelling.</memory>\n</shared_memories>',
 	);
-	expect(routine).not.toContain("lucid_memory_save");
+	expect(routine).not.toContain("lucid_memories_save");
 
 	const chat = memoryInstructions({
 		shared,

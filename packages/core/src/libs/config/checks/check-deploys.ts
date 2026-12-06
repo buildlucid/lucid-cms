@@ -1,9 +1,10 @@
 import { Cron } from "croner";
+import constants from "../../../constants/constants.js";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
 import getHookKind from "../../hooks/get-hook-kind.js";
 
-//* keys appear in URLs and schedule names, so they share the agent key rules
-const keyPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+//* keys appear in URLs and schedule keys, so they use the shared kebab-case key format
+const keyFormat = constants.formats.key;
 
 const isWholeSeconds = (value: number, min: number) =>
 	Number.isSafeInteger(value) && value >= min;
@@ -24,10 +25,8 @@ const checkDeploys = (
 	const keys = new Set<string>();
 
 	for (const deploy of config.deploys) {
-		if (deploy.key.length > 64 || !keyPattern.test(deploy.key)) {
-			throw new Error(
-				`Invalid deploy key "${deploy.key}". Use lowercase letters, numbers and single hyphens.`,
-			);
+		if (deploy.key.length > 64 || !keyFormat.pattern.test(deploy.key)) {
+			throw new Error(`Invalid deploy key "${deploy.key}". ${keyFormat.hint}`);
 		}
 		if (keys.has(deploy.key)) {
 			throw new Error(`Deploy "${deploy.key}" is registered more than once.`);
@@ -40,6 +39,11 @@ const checkDeploys = (
 		) {
 			throw new Error(
 				`Deploy "${deploy.key}" needs a provider, such as deployWebhook().`,
+			);
+		}
+		if (!keyFormat.pattern.test(deploy.provider.key)) {
+			throw new Error(
+				`Deploy "${deploy.key}" has an invalid provider key "${deploy.provider.key}". ${keyFormat.hint}`,
 			);
 		}
 

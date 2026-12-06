@@ -7,7 +7,7 @@ const getProviders: ServiceFn<[], AuthProviders> = async (context) => {
 
 	const providers = providersRes.providers.map((p) => {
 		return {
-			name: p.name,
+			label: p.label,
 			icon: p.icon,
 			type: p.type,
 			key: p.key,

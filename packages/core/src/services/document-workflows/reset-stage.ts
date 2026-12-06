@@ -1,6 +1,7 @@
 import type { CollectionTableNames } from "../../exports/types.js";
 import type CollectionDefinition from "../../libs/collection/definitions/collection/index.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentWorkflowsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import recordProposalActivity from "../requests/helpers/record-proposal-activity.js";
@@ -22,6 +23,8 @@ const resetStage: ServiceFn<
 			/** Latest or a request proposal. */
 			versionType: string;
 			userId: number | null;
+			/** The agent run whose change resets the stage, for `userId` or the system. */
+			agentRunId?: string;
 		},
 	],
 	undefined
@@ -129,13 +132,12 @@ const resetStage: ServiceFn<
 			meta: {
 				collection: data.collection,
 				collectionKey: data.collection.key,
-				userId: data.userId,
+				actor: getActor(data),
 				collectionTableNames: data.tableNames,
 			},
 			data: {
 				collectionKey: data.collection.key,
 				documentId: data.documentId,
-				userId: data.userId,
 				versionId: data.versionId,
 				previousStage: currentStage.key,
 				nextStage,

@@ -6,7 +6,7 @@ export const inputSchema = generateInputSchema.extend({
 		description:
 			"The Lucid image the person asked you to change, eg. one they attached. Supported types: image/webp, image/png, image/jpeg.",
 	}),
-	instruction: generateInputSchema.shape.instruction.meta({
+	prompt: generateInputSchema.shape.prompt.meta({
 		description:
 			"How to change the image, in detail: what to add, remove or restyle, and what to keep.",
 	}),

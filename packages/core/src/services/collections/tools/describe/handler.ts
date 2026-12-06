@@ -94,7 +94,7 @@ const describeCollection: ServiceFn<
 		for (const field of fieldConfigSchema.array().parse(fields)) {
 			const level = fieldAccess.get(field.key) ?? "editable";
 
-			//* tabs and inline groups only arrange the editor, so paths match the values documents_get returns
+			//* tabs and inline groups only arrange the editor, so paths match the values lucid_documents_get returns
 			if (
 				Array.isArray(field.fields) &&
 				(field.type === "tab" || field.output === "inline")

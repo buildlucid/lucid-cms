@@ -91,7 +91,7 @@ describe("beginSingleDeletion", () => {
 		const response = await beginSingleDeletion(context, {
 			id: 12,
 			collectionKey: "pages",
-			userId: 4,
+			actor: { type: "user", userId: 4 },
 			hardDelete: false,
 			activeOnly: true,
 			rejectLocked: true,
@@ -122,7 +122,7 @@ describe("beginSingleDeletion", () => {
 		await beginSingleDeletion(context, {
 			id: 12,
 			collectionKey: "pages",
-			userId: 4,
+			actor: { type: "user", userId: 4 },
 			hardDelete: true,
 		});
 
@@ -148,7 +148,7 @@ describe("beginSingleDeletion", () => {
 		const response = await beginSingleDeletion(context, {
 			id: 12,
 			collectionKey: "pages",
-			userId: 4,
+			actor: { type: "user", userId: 4 },
 			hardDelete: false,
 			rejectLocked: true,
 		});

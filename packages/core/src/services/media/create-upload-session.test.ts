@@ -74,7 +74,7 @@ describe("create upload session", () => {
 				db: {},
 				mediaStorage: [
 					{
-						key: "file-system",
+						key: "filesystem",
 						createUploadSession: adapterCreateUploadSession,
 					},
 				],
@@ -85,7 +85,7 @@ describe("create upload session", () => {
 					url: "https://example.com",
 					db: {},
 					secrets: {
-						cookie: "secret",
+						signing: "secret",
 					},
 					media: {
 						limits: {
@@ -152,7 +152,7 @@ describe("create upload session", () => {
 					url: "https://example.com",
 					db: {},
 					secrets: {
-						cookie: "secret",
+						signing: "secret",
 					},
 					media: {
 						limits: {
@@ -214,7 +214,7 @@ describe("create upload session", () => {
 				config: {
 					url: "https://example.com",
 					db: {},
-					secrets: { cookie: "secret" },
+					secrets: { signing: "secret" },
 					media: { limits: { uploadBytes: 100, uploadBytesByType: {} } },
 				},
 			} as never,

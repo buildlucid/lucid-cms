@@ -1,19 +1,19 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { DatabaseConnection } from "./types.js";
 
 const retired = "1788900000000-removed-plugin";
-let adapter: SQLiteAdapter;
+let adapter: SqliteAdapter;
 let connection: DatabaseConnection;
 
 beforeAll(async () => {
-	adapter = new SQLiteAdapter({ database: ":memory:" });
+	adapter = new SqliteAdapter({ database: ":memory:" });
 	connection = await adapter.connect();
 	await adapter.migrateCoreToLatest(connection);
 	//* as if a plugin ran this migration and was then removed
 	await sql`
-		INSERT INTO kysely_migration (name, timestamp)
+		INSERT INTO lucid_migrations (name, timestamp)
 		VALUES (${retired}, ${new Date().toISOString()})
 	`.execute(connection.client);
 });
@@ -45,7 +45,7 @@ test("adding a removed plugin back doesn't run its migrations again", async () =
 
 test("unregistered Lucid migrations still stop migrations", async () => {
 	await sql`
-		INSERT INTO kysely_migration (name, timestamp)
+		INSERT INTO lucid_migrations (name, timestamp)
 		VALUES (${"00000099-removed"}, ${new Date().toISOString()})
 	`.execute(connection.client);
 	await expect(adapter.migrateCoreToLatest(connection)).rejects.toThrow(

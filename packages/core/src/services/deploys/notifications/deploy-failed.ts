@@ -12,7 +12,7 @@ import { receivesDeploys } from "./shared.js";
 export const deployFailedNotification = defineNotification({
 	key: "deploys:failed",
 	category: notificationCategories.deploys,
-	name: copy("admin:core.notifications.deploys.failed.name", {
+	label: copy("admin:core.notifications.deploys.failed.label", {
 		defaultMessage: "Deploy failed",
 	}),
 	description: copy("admin:core.notifications.deploys.failed.description", {
@@ -24,7 +24,7 @@ export const deployFailedNotification = defineNotification({
 	receivable: receivesDeploys("manage"),
 	data: z.object({
 		deployKey: z.string(),
-		name: z.string(),
+		label: z.string(),
 		status: z.enum(["failed", "timed-out"]),
 		message: z.string().nullable(),
 		/** Who or what started the run, how long it ran and the host's message. */
@@ -34,12 +34,12 @@ export const deployFailedNotification = defineNotification({
 		title:
 			data.status === "timed-out"
 				? copy("server:core.notifications.deploys.timed-out.title", {
-						data: { name: data.name },
-						defaultMessage: "{{name}} deploy timed out",
+						data: { label: data.label },
+						defaultMessage: "{{label}} deploy timed out",
 					})
 				: copy("server:core.notifications.deploys.failed.title", {
-						data: { name: data.name },
-						defaultMessage: "{{name}} deploy failed",
+						data: { label: data.label },
+						defaultMessage: "{{label}} deploy failed",
 					}),
 		...((data.detail ?? data.message) && {
 			body: copy.literal(data.detail ?? data.message ?? ""),

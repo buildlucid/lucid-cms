@@ -35,7 +35,7 @@ const findRequests: ServiceFn<
 					status: request.status,
 					approved: request.approved,
 					createdBy: request.createdBy && formatPerson(request.createdBy),
-					createdByAgent: request.createdByAgent?.name ?? null,
+					createdByAgent: request.createdByAgent?.label ?? null,
 					reviewers: request.reviewers.map(formatPerson),
 					documents: request.documents.map((document) => ({
 						collectionKey: document.collectionKey,

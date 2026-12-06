@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { ServiceContext } from "../../utils/services/types.js";
 import passthroughMediaDeliveryAdapter from "../media-delivery/adapters/passthrough.js";
 import combineMediaDelivery from "../media-delivery/combine-delivery.js";
 import type { ResolvedMediaStorageAdapter } from "../media-storage/types.js";
@@ -32,7 +33,7 @@ const video: MediaPropsT = {
 	owner_user_id: null,
 	is_system: 0,
 	is_deleted: 0,
-	is_deleted_at: null,
+	deleted_at: null,
 	deleted_by: null,
 };
 
@@ -57,7 +58,7 @@ const delivery = combineMediaDelivery(passthroughMediaDeliveryAdapter(), [
 ]);
 const options = {
 	host: "https://cms.example.com",
-	delivery,
+	context: { mediaDelivery: delivery } as ServiceContext,
 	defaultLocale: null,
 	locales: [],
 };
@@ -70,7 +71,6 @@ test("gives public videos the provider's URLs and its named sources through Luci
 		"https://video.example.com/video-id/playlist.m3u8",
 		"https://cms.example.com/cdn/123e4567-e89b-12d3-a456-426614174000/clip.mp4?source=hls",
 	]);
-	expect(formatted.delivery.adapter).toBe("video");
 });
 
 test("keeps private videos on sources Lucid checks access to", () => {

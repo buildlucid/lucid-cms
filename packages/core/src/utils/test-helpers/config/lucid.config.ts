@@ -15,7 +15,7 @@ export default defineConfig({
 		url: "http://localhost:6543",
 		secrets: {
 			encryption: testingConstants.key,
-			cookie: testingConstants.key,
+			signing: testingConstants.key,
 			refreshToken: testingConstants.key,
 			accessToken: testingConstants.key,
 		},

@@ -7,11 +7,11 @@ import field from "../../../libs/collection/definitions/fields/field.js";
 import planCollectionMigrations from "../../../libs/collection/plan-collection-migrations.js";
 import { getTableNames } from "../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import { createTranslationStore } from "../../../libs/i18n/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { getCollectionPermission } from "../../../libs/permission/collection-permissions.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
 import { ExternalScopes } from "../../../libs/permission/external-scopes.js";
 import systemActor from "../../../libs/permission/system-actor.js";
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
 import { UserRolesRepository } from "../../../libs/repositories/index.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import { executeAgentTool } from "../../../libs/tools/execute-tool.js";
@@ -42,16 +42,16 @@ const collection = (key: string) =>
 		publishing: { environments: [{ key: "production", label: "Production" }] },
 		fields: [field.text("title", { useAsLabel: true })],
 	});
-const pages = collection("request_tool_pages");
-const posts = collection("request_tool_posts");
+const pages = collection("request-tool-pages");
+const posts = collection("request-tool-posts");
 const reviewer = defineAgent({
 	key: "reviewer",
-	name: "Reviewer",
+	label: "Reviewer",
 	description: "Reviews requests.",
 });
 const editor = defineAgent({
 	key: "editor",
-	name: "Editor",
+	label: "Editor",
 	description: "Edits pages.",
 });
 
@@ -134,7 +134,7 @@ const startRun = async (
 		})
 		.execute();
 
-	const actor: ToolkitActor =
+	const actor: Actor =
 		userId === null
 			? { type: "system", agentRunId: runId }
 			: { type: "user", userId, agentRunId: runId };
@@ -365,7 +365,7 @@ test("agents comment and reply as their run and only change comments their agent
 		requestId,
 		body: "<p>The title needs work</p>",
 	})) as { comment: { id: number } };
-	const person = await createToolkit(context).requests.comments.create({
+	const person = await createToolkit(context).requests.comments.createSingle({
 		id: requestId,
 		actor: { type: "user", userId: user.id },
 		body: "<p>Agreed</p>",
@@ -377,7 +377,7 @@ test("agents comment and reply as their run and only change comments their agent
 			commentId: 999_999,
 			body: "<p>Done</p>",
 		}),
-	).toContain("requests_comment");
+	).toContain("lucid_requests_comment");
 	await run.call(replyToRequest, {
 		requestId,
 		commentId: person.data.id,
@@ -463,7 +463,7 @@ test("an agent's comments stay the agent's, even after its chat is deleted", asy
 	//* the person the agent acted for can resolve it like anyone's, but not rewrite it
 	expect(
 		(
-			await toolkit.requests.comments.update({
+			await toolkit.requests.comments.updateSingle({
 				id: requestId,
 				commentId: commented.comment.id,
 				actor: { type: "user", userId: user.id },
@@ -496,7 +496,7 @@ test("an agent's comments stay the agent's, even after its chat is deleted", asy
 		request.data.events.find((event) => event.id === commented.comment.id),
 	).toMatchObject({
 		actor: { id: user.id },
-		actorAgent: { key: reviewer.key, name: "Reviewer", conversationId: null },
+		actorAgent: { key: reviewer.key, label: "Reviewer", conversationId: null },
 		resolvedByAgent: null,
 	});
 	await (
@@ -658,7 +658,7 @@ test("updates details, documents and status together", async () => {
 	).toMatchObject({
 		actorAgent: {
 			key: reviewer.key,
-			name: "Reviewer",
+			label: "Reviewer",
 			conversationId: run.conversationId,
 		},
 	});
@@ -771,7 +771,7 @@ test("the toolkit approves as a person, only what they reviewed, and withdraws i
 		expect.objectContaining({
 			type: "approved",
 			actor: { id: user.id, name: "Will" },
-			actorAgent: context.translate(reviewer.name),
+			actorAgent: context.translate(reviewer.label),
 		}),
 	);
 
@@ -856,7 +856,7 @@ test("toolkit reads and writes use the actor's live permissions", async () => {
 	).toBe(404);
 	expect(
 		(
-			await toolkit.requests.comments.create({
+			await toolkit.requests.comments.createSingle({
 				id: requestId,
 				actor: { type: "user", userId: outsider.id },
 				body: "<p>Hello</p>",
@@ -911,7 +911,7 @@ test("people attach requests they can read in every collection, unless the agent
 				agents: [
 					defineAgent({
 						key: reviewer.key,
-						name: reviewer.name,
+						label: reviewer.label,
 						description: reviewer.description,
 						features: { requests: { attach: false } },
 					}),

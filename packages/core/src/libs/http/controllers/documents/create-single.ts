@@ -6,32 +6,32 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Create a single document for a given collection.",
 		tags: ["documents"],
 		summary: "Create Document",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 201,
 			dataSchema: controllerSchemas.createSingle.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createSingle.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.createSingle.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.createSingle.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.createSingle.body),
 	validate("param", controllerSchemas.createSingle.params),
@@ -59,7 +59,7 @@ const createSingleController = factory.createHandlers(
 
 		c.status(201);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					id: documentId.data,
 				},

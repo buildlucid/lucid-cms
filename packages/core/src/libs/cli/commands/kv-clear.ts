@@ -14,7 +14,7 @@ const kvClearCommand = (options?: { yes?: boolean } & TaskServerOptions) =>
 				yes: options?.yes,
 			});
 			if (!proceed) {
-				cliLogger.info("KV clear cancelled");
+				cliLogger.info("KV clear canceled");
 				return 0;
 			}
 

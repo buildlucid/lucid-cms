@@ -8,7 +8,7 @@ const isLowSurrogate = (character: string) => /[\uDC00-\uDFFF]/.test(character);
 
 /**
  * Slices the longest passage from `offset` towards `end`, up to `maxChars`,
- * that keeps the serialised result within FILE_RESULT_CHARS once added to
+ * that keeps the serialized result within FILE_RESULT_CHARS once added to
  * `output`. Room is left for the continuation fields, and surrogate pairs are
  * never split.
  */
@@ -29,7 +29,7 @@ const fitPassage = (props: {
 		offset--;
 	}
 
-	//* binary search, since JSON escaping makes the serialised length uneven
+	//* binary search, since JSON escaping makes the serialized length uneven
 	let start = offset;
 	let limit = Math.min(props.end, text.length, offset + props.maxChars);
 	while (start < limit) {

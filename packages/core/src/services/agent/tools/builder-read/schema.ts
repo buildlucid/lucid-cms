@@ -34,7 +34,7 @@ export const outputSchema = z.object({
 	contentLocale: z.string().nullable(),
 	fields: z.record(z.string(), z.unknown()).meta({
 		description:
-			"Selected field values in the content language, in the shape documents_get returns.",
+			"Selected field values in the content language, in the shape lucid_documents_get returns.",
 	}),
 	bricks: z.array(brickSchema),
 	brickPagination: paginationSchema,

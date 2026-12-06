@@ -12,7 +12,7 @@ import mediaAltGenerate from "./media-alt-generate.js";
 
 const IMAGE_TIMEOUT_MS = 60_000;
 
-/** Localised media text, omitting empty values. */
+/** Localized media text, omitting empty values. */
 const describedText = (text: MediaTranslationMap) => {
 	if (text === null) return undefined;
 	if (typeof text === "string") return text;
@@ -25,7 +25,7 @@ const describedText = (text: MediaTranslationMap) => {
 };
 
 /**
- * Prepares a stored image on the server and returns localised alt text. Records usage under `source`.
+ * Prepares a stored image on the server and returns localized alt text. Records usage under `source`.
  * @remarks Callers check permissions first. Formats other than WebP need a delivery adapter that can
  * convert them.
  */
@@ -38,8 +38,8 @@ const generateMediaAlt: ServiceFn<
 			source: string;
 			/** Groups calls in AI usage. */
 			sessionId?: string;
-			instruction?: string;
-			/** Defaults to all locales, or one unlocalised value when none exist. */
+			instructions?: string;
+			/** Defaults to all locales, or one unlocalized value when none exist. */
 			locales?: string[];
 		},
 	],
@@ -96,7 +96,7 @@ const generateMediaAlt: ServiceFn<
 		props.locales ?? localization.locales.map((locale) => locale.code);
 	const generated = await mediaAltGenerate(context, {
 		sessionId: props.sessionId,
-		instruction: props.instruction,
+		instructions: props.instructions,
 		image: {
 			data: image.data.buffer.toString("base64"),
 			mimeType: "image/webp",

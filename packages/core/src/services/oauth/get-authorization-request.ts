@@ -88,7 +88,7 @@ const getAuthorizationRequest: ServiceFn<
 				poster: requestRes.data.client_logo[0],
 				options: {
 					host: getBaseUrl(context),
-					delivery: context.mediaDelivery,
+					context,
 					defaultLocale: context.config.localization.defaultLocale,
 					locales: context.config.localization.locales,
 				},

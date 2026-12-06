@@ -47,7 +47,7 @@ const readHistory: ServiceFn<
 		return {
 			error: undefined,
 			data: {
-				summary: copy("admin:core.tools.lucid_read_history.message.summary", {
+				summary: copy("admin:core.tools.lucid_history_read.message.summary", {
 					data: { position: message.data.position },
 				}),
 				output: {
@@ -73,8 +73,8 @@ const readHistory: ServiceFn<
 		data: {
 			summary: copy(
 				page.data.length === 1
-					? "admin:core.tools.lucid_read_history.summary.one"
-					: "admin:core.tools.lucid_read_history.summary",
+					? "admin:core.tools.lucid_history_read.summary.one"
+					: "admin:core.tools.lucid_history_read.summary",
 				{
 					data: { count: page.data.length },
 				},

@@ -24,9 +24,9 @@ const mediaAltGenerate: ServiceFn<
 	[
 		{
 			sessionId?: string;
-			instruction?: string;
+			instructions?: string;
 			previousResponses?: {
-				instruction?: string;
+				instructions?: string;
 				output: AiGeneratedContent<string>;
 			}[];
 			image: {
@@ -63,11 +63,11 @@ const mediaAltGenerate: ServiceFn<
 
 	const input: MediaAltGenerateV1Request["input"] = [];
 
-	if (props.instruction) {
+	if (props.instructions) {
 		input.push({
 			type: "text",
 			role: "user-instruction",
-			value: props.instruction,
+			value: props.instructions,
 		});
 	}
 
@@ -93,7 +93,10 @@ const mediaAltGenerate: ServiceFn<
 		context: {
 			locale: props.locale,
 			media: props.media,
-			previousResponses: props.previousResponses,
+			previousResponses: props.previousResponses?.map((response) => ({
+				instruction: response.instructions,
+				output: response.output,
+			})),
 		},
 	};
 

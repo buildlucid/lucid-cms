@@ -7,27 +7,27 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const restoreMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Restore multiple users by IDs.",
 		tags: ["users"],
 		summary: "Restore Multiple Users",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.restoreMultiple.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.restoreMultiple.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.UsersUpdate]),
 	validate("json", controllerSchemas.restoreMultiple.body),

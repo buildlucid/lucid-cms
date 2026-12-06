@@ -25,7 +25,7 @@ export const agentModelCatalog = {
 	],
 } satisfies AiModelCatalog;
 
-/** Replaces the remote catalogue request, so tests never call the Lucid service. */
+/** Replaces the remote catalog request, so tests never call the Lucid service. */
 export const mockAgentModels = (
 	catalog: () => AiModelCatalog = () => agentModelCatalog,
 ) => vi.fn(async () => ({ data: catalog(), error: undefined }));

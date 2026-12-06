@@ -24,7 +24,7 @@ const prepare = async <Execution, Result, Requirement>(
 	args: ExecutionArgs<Execution>,
 	tool:
 		| {
-				name: string;
+				key: string;
 				requirements: readonly Requirement[];
 				prepareInput: (
 					input: unknown,
@@ -47,7 +47,7 @@ const prepare = async <Execution, Result, Requirement>(
 	} catch (error) {
 		logger.error({
 			event: "tools.execution.failed",
-			message: `Tool ${tool.name} failed`,
+			message: `Tool ${tool.key} failed`,
 			error,
 		});
 		return {
@@ -74,7 +74,7 @@ const execute = async <Execution, Result, Requirement>(
 	} catch (error) {
 		logger.error({
 			event: "tools.execution.failed",
-			message: `Tool ${tool?.name} failed`,
+			message: `Tool ${tool?.key} failed`,
 			error,
 		});
 		return {
@@ -85,9 +85,9 @@ const execute = async <Execution, Result, Requirement>(
 };
 
 export const executeMcpTool = (
-	args: ExecutionArgs<McpToolExecution> & { name: string },
+	args: ExecutionArgs<McpToolExecution> & { key: string },
 ) => {
-	const tool = getMcpToolRegistry(args.context.config).get(args.name);
+	const tool = getMcpToolRegistry(args.context.config).get(args.key);
 	const scopes = new Set(
 		filterExternalScopes(
 			args.context.config,
@@ -99,7 +99,7 @@ export const executeMcpTool = (
 	return execute(
 		args,
 		tool && {
-			name: tool.name,
+			key: tool.key,
 			requirements: tool.scopes,
 			prepareInput: tool[toolDefinitionInternal].prepareInput,
 		},
@@ -121,7 +121,7 @@ const agentPermissionCheck = (args: ExecutionArgs<AgentToolExecution>) => {
 
 /**
  * Resolves tools within the run's agent, passing saved interaction answers as `execution.answer`.
- * @remarks Tool names are unique within each agent.
+ * @remarks Tool keys are unique within each agent.
  */
 export const executeAgentTool = (
 	args: ExecutionArgs<AgentToolInvocation> & { tool: AgentToolDefinition },
@@ -129,7 +129,7 @@ export const executeAgentTool = (
 	execute(
 		args,
 		{
-			name: args.tool.name,
+			key: args.tool.key,
 			requirements: args.tool.permissions,
 			prepareInput: args.tool[toolDefinitionInternal].prepareInput,
 		},
@@ -143,7 +143,7 @@ export const preflightAgentTool = (
 	prepare(
 		args,
 		{
-			name: args.tool.name,
+			key: args.tool.key,
 			requirements: args.tool.permissions,
 			prepareInput: args.tool[toolDefinitionInternal].prepareInput,
 		},
@@ -159,7 +159,7 @@ export const prepareAgentTool = (
 	return execute(
 		args,
 		interaction && {
-			name: args.tool.name,
+			key: args.tool.key,
 			requirements: args.tool.permissions,
 			prepareInput: interaction.prepareInput,
 		},

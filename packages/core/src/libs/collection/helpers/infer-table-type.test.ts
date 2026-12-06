@@ -8,7 +8,7 @@ const TABLE_NAME_LIMIT = 63;
 describe("inferTableType", () => {
 	test("document names (short + hashed)", () => {
 		const shortRaw = "lucid_document__pages";
-		const longRaw = `lucid_document__${"a".repeat(60)}`;
+		const longRaw = `lucid_document__${"a".repeat(32)}`;
 
 		const shortSafe = toSafeTableName(shortRaw, TABLE_NAME_LIMIT);
 		const longSafe = toSafeTableName(longRaw, TABLE_NAME_LIMIT);
@@ -27,7 +27,7 @@ describe("inferTableType", () => {
 
 	test("versions names (short + hashed)", () => {
 		const shortRaw = "lucid_document__pages__ver";
-		const longRaw = `lucid_document__${"a".repeat(38)}__ver`;
+		const longRaw = `lucid_document__${"a".repeat(32)}__ver`;
 
 		const shortSafe = toSafeTableName(shortRaw, TABLE_NAME_LIMIT);
 		const longSafe = toSafeTableName(longRaw, TABLE_NAME_LIMIT);
@@ -46,7 +46,7 @@ describe("inferTableType", () => {
 
 	test("document-fields names (short + hashed)", () => {
 		const shortRaw = "lucid_document__pages__fld";
-		const longRaw = `lucid_document__${"a".repeat(50)}__fld`;
+		const longRaw = `lucid_document__${"a".repeat(32)}__fld`;
 
 		const shortSafe = toSafeTableName(shortRaw, TABLE_NAME_LIMIT);
 		const longSafe = toSafeTableName(longRaw, TABLE_NAME_LIMIT);
@@ -65,13 +65,13 @@ describe("inferTableType", () => {
 
 	test("brick names (short + hashed)", () => {
 		const shortRaw = "lucid_document__pages__hero";
-		const longRaw = `lucid_document__${"a".repeat(38)}__${"hero".repeat(6)}`;
+		const longRaw = `lucid_document__${"a".repeat(32)}__${"hero".repeat(8)}`;
 
 		const shortSafe = toSafeTableName(shortRaw, TABLE_NAME_LIMIT);
 		const longSafe = toSafeTableName(longRaw, TABLE_NAME_LIMIT);
 
 		expect(shortSafe.name).toBe(shortRaw);
-		expect(longSafe.name).toBe(longRaw);
+		expect(longSafe.name).not.toBe(longRaw);
 
 		const shortRes = inferTableType(shortSafe.name);
 		const longRes = inferTableType(longSafe.name);

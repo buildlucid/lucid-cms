@@ -69,8 +69,10 @@ export type MediaStorageAdapterCreateUploadSessionResponse =
 
 export type MediaStorageAdapterCreateUploadSessionParams = {
 	key: string;
-	host: string;
-	secretKey: string;
+	/** Lucid's base URL, such as `https://cms.example.com`, for upload URLs Lucid serves. */
+	url: string;
+	/** Signs Lucid-served upload URLs, from `secrets.signing`. */
+	signingKey: string;
 	fileName: string;
 	mimeType: string;
 	extension?: string;
@@ -166,8 +168,10 @@ export type MediaStorageAdapterServiceAbortUploadSession = (
 
 export type MediaStorageAdapterGetDownloadUrlParams = {
 	key: string;
-	host: string;
-	secretKey: string;
+	/** Lucid's base URL, such as `https://cms.example.com`, for download URLs Lucid serves. */
+	url: string;
+	/** Signs Lucid-served download URLs, from `secrets.signing`. */
+	signingKey: string;
 	fileName?: string | null;
 	extension?: string | null;
 };
@@ -299,8 +303,8 @@ export type MediaStorageAdapter<T = undefined> = T extends undefined
 export type MediaStorageAdapterInstance<T = unknown> = {
 	/** The adapter type */
 	type: "media-storage-adapter";
-	/** A unique identifier key for the adapter of this type */
-	key: "file-system" | string;
+	/** Identifies the adapter, such as `filesystem`. Stored with each file, so it must stay the same. Lowercase kebab-case. */
+	key: string;
 	/** Files are local to this machine and unavailable to other deployments. */
 	local?: true;
 	/**
@@ -352,11 +356,9 @@ export type MediaStorageAdapterInstance<T = unknown> = {
 	getOptions?: () => T;
 };
 
-export type FileSystemStorageAdapterOptions = {
+export type FilesystemStorageAdapterOptions = {
 	/** The directory where the files will be uploaded. Defaults to "uploads" */
 	uploadDir: string;
-	/** Signs media URLs. Defaults to the final config's secrets.encryption value. */
-	secretKey?: string;
 };
 
 /** Turns an adapter operation that throws into one that returns a service result. */

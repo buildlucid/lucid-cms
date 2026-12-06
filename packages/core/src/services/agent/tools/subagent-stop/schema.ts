@@ -1,9 +1,9 @@
 import z from "zod";
-import { subagentStartToolName } from "../subagent-start/constants.js";
+import { subagentStartToolKey } from "../subagent-start/constants.js";
 
 export const inputSchema = z.object({
 	subagentId: z.uuid().meta({
-		description: `The sub-agent's ID from ${subagentStartToolName}.`,
+		description: `The sub-agent's ID from ${subagentStartToolKey}.`,
 	}),
 });
 

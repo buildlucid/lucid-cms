@@ -9,32 +9,32 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 
 const factory = createFactory();
 
 const magicLinkLoginController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Logs in with a magic link's token, or its email address and code, and sets a refresh and access token as httpOnly cookies. When a two-factor step is needed, it sets a short-lived challenge cookie instead, and the session waits until the step is done.",
 		tags: ["auth"],
 		summary: "Magic Link Login",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.magicLinkLogin.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.magicLinkLogin.body),
+		requestBody: openApi.requestBody(controllerSchemas.magicLinkLogin.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	rateLimiter({
 		mode: "ip",
 		limit: constants.rateLimit.scopes.sensitive.limit,
@@ -65,7 +65,7 @@ const magicLinkLoginController = factory.createHandlers(
 		if (challengeRes.data) {
 			c.status(200);
 			return c.json(
-				formatAPIResponse(c, {
+				formatApiResponse(c, {
 					data: { twoFactor: challengeRes.data.step },
 				}),
 			);
@@ -101,7 +101,7 @@ const magicLinkLoginController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: { twoFactor: null },
 			}),
 		);

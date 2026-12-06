@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import {
 	afterAll,
 	beforeAll,
@@ -27,7 +27,7 @@ type JsonTable = {
 };
 
 describe("LucidDatabase codecs", () => {
-	let adapter: SQLiteAdapter;
+	let adapter: SqliteAdapter;
 	let connection: DatabaseConnection;
 	let database: LucidDatabase;
 	let encodeCount = 0;
@@ -50,7 +50,7 @@ describe("LucidDatabase codecs", () => {
 	};
 
 	beforeAll(async () => {
-		adapter = new SQLiteAdapter({ database: ":memory:" });
+		adapter = new SqliteAdapter({ database: ":memory:" });
 		connection = await adapter.connect();
 		const codecTable = defineTable<CodecTable>("test_codec", {
 			columns: {

@@ -28,7 +28,7 @@ beforeAll(async () => {
 				agents: [
 					defineAgent({
 						key: "seo",
-						name: "seo",
+						label: "seo",
 						description: "seo",
 						tools: [],
 					}),
@@ -123,7 +123,7 @@ test("branches copy a routine chat up to a finished reply into the requester's o
 			{
 				type: "tool" as const,
 				id: "call-1",
-				name: "documents_get",
+				key: "lucid_documents_get",
 				summary: { type: "lucid.literal" as const, value: "Read a page" },
 				input: {},
 				status: "running" as const,
@@ -216,7 +216,7 @@ test("branches copy a routine chat up to a finished reply into the requester's o
 					...finishedReply.parts[1],
 					interaction: {
 						...finishedReply.parts[1]?.interaction,
-						status: "cancelled",
+						status: "canceled",
 					},
 				},
 			],

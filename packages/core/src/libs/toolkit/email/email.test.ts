@@ -76,11 +76,11 @@ const insertEmail = async (subject: string, isSystem: boolean) => {
 	return email.id;
 };
 
-test("user actors need email:read and don't see system emails, which the system does", async () => {
+test("user actors need emails:read and don't see system emails, which the system does", async () => {
 	const subject = randomUUID();
 	const external = await insertEmail(subject, false);
 	const system = await insertEmail(subject, true);
-	const reader = await insertUser([Permissions.EmailRead]);
+	const reader = await insertUser([Permissions.EmailsRead]);
 	const toolkit = createToolkit(context);
 	const listed = async (actor?: { type: "user"; userId: number }) =>
 		(

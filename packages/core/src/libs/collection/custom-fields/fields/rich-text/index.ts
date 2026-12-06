@@ -1,13 +1,13 @@
 import {
 	extractEmbeddedBrickRefs,
 	mapRichTextReferences,
-	type RichTextJSON,
+	type RichTextJson,
 	removeRichTextEmbeddedBricks,
 } from "@lucidcms/richtext";
 import {
-	generateSourceHTML,
+	generateSourceHtml,
 	generateText,
-	parseSourceHTML,
+	parseSourceHtml,
 } from "@lucidcms/richtext/server";
 import isPlainObject from "../../../../../utils/helpers/is-plain-object.js";
 import { createValueFieldTypeGenerator } from "../../../type-gen/custom-field.js";
@@ -24,26 +24,26 @@ export default {
 	restrictValidationData: restrictRichTextValidationData,
 	contentTypeGen: createValueFieldTypeGenerator("RichTextFieldValue | null"),
 	extractEmbeddedBrickRefs: (value: unknown) =>
-		extractEmbeddedBrickRefs(value as RichTextJSON | null),
+		extractEmbeddedBrickRefs(value as RichTextJson | null),
 	//* tools read and write HTML, which models write more reliably than editor JSON
 	formatToolValue: (value: unknown) =>
-		isPlainObject(value) ? generateSourceHTML(value as RichTextJSON) : value,
+		isPlainObject(value) ? generateSourceHtml(value as RichTextJson) : value,
 	parseToolValue: (value: unknown) =>
-		typeof value === "string" ? parseSourceHTML(value) : value,
+		typeof value === "string" ? parseSourceHtml(value) : value,
 	mapRefs: (value: unknown, map: FieldRefMapper) =>
 		isPlainObject(value)
-			? mapRichTextReferences(value as RichTextJSON, map)
+			? mapRichTextReferences(value as RichTextJson, map)
 			: value,
 	removeEmbeddedBrickRefs: (value: unknown, refs: ReadonlySet<string>) =>
 		isPlainObject(value)
-			? removeRichTextEmbeddedBricks(value as RichTextJSON, refs)
+			? removeRichTextEmbeddedBricks(value as RichTextJson, refs)
 			: value,
 	//* translated as source HTML so marks, links and embedded content keep their attributes
 	translation: {
 		read: (value) =>
-			isPlainObject(value) && generateText(value as RichTextJSON).trim() !== ""
-				? { format: "html", text: generateSourceHTML(value as RichTextJSON) }
+			isPlainObject(value) && generateText(value as RichTextJson).trim() !== ""
+				? { format: "html", text: generateSourceHtml(value as RichTextJson) }
 				: null,
-		write: (text) => parseSourceHTML(text),
+		write: (text) => parseSourceHtml(text),
 	} satisfies FieldTranslation,
 };

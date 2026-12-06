@@ -3,16 +3,16 @@ import type {
 	OperandValueExpressionOrList,
 	ReferenceExpression,
 } from "kysely";
-import type { LucidDB } from "../types.js";
+import type { LucidDb } from "../types.js";
 import deleteQueryBuilder from "./delete-query-builder.js";
 import queryBuilder from "./query-builder.js";
 import selectQueryBuilder from "./select-query-builder.js";
 import updateQueryBuilder from "./update-query-builder.js";
 
-export type QueryBuilderWhere<Table extends keyof LucidDB> = Array<{
-	key: ReferenceExpression<LucidDB, Table>;
+export type QueryBuilderWhere<Table extends keyof LucidDb> = Array<{
+	key: ReferenceExpression<LucidDb, Table>;
 	operator: ComparisonOperatorExpression;
-	value: OperandValueExpressionOrList<LucidDB, Table, keyof Table>;
+	value: OperandValueExpressionOrList<LucidDb, Table, keyof Table>;
 	/** Skips this where clause when false, useful for optional service filters. */
 	condition?: boolean | (() => boolean);
 }>;

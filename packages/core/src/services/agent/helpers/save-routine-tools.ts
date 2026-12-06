@@ -14,9 +14,9 @@ const saveRoutineTools: ServiceFn<
 	});
 	if (removed.error) return removed;
 
-	const data = Object.entries(input.tools).map(([tool_name, settings]) => ({
+	const data = Object.entries(input.tools).map(([tool_key, settings]) => ({
 		routine_id: input.routineId,
-		tool_name,
+		tool_key,
 		requires_confirmation: settings.requiresConfirmation ?? null,
 	}));
 	if (data.length) {

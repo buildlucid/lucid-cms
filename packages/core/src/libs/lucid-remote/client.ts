@@ -418,7 +418,7 @@ const createLucidRemoteClient = (props: {
 
 /**
  * Returns a cached client for Lucid-owned remote services.
- * Centralises remote domain config, CMS origin headers, JSON parsing, retries,
+ * Centralizes remote domain config, CMS origin headers, JSON parsing, retries,
  * and conversion of remote Lucid errors into core service errors.
  */
 export const getLucidRemoteClient = (context: ServiceContext) => {

@@ -14,17 +14,17 @@ export default defineSeed({
 `;
 
 /** Creates a project seed file without replacing an existing seed definition. */
-const seedNewCommand = async (name: string) => {
+const seedNewCommand = async (key: string) => {
 	try {
-		if (!constants.seeds.nameRegex.test(name) || name.includes(":")) {
+		if (!constants.seeds.keyRegex.test(key) || key.includes(":")) {
 			cliLogger.error(
-				`Invalid seed name "${name}". Project seed names must only contain lowercase letters, numbers, hyphens and underscores.`,
+				`Invalid seed key "${key}". Project seed keys must only contain lowercase letters, numbers and single hyphens.`,
 			);
 			process.exit(1);
 		}
 
 		const directory = await getResourceDirectory("seeds");
-		const filePath = path.join(directory, `${name}.ts`);
+		const filePath = path.join(directory, `${key}.ts`);
 
 		await fs.mkdir(directory, { recursive: true });
 		await fs.writeFile(filePath, seedTemplate, { flag: "wx" });

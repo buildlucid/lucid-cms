@@ -20,10 +20,10 @@ type AgentReferenceLink = AgentReferenceInput & {
 
 const linkSource = (row: {
 	source: "message" | "tool";
-	tool_name: string | null;
+	tool_key: string | null;
 }): AgentReferenceSource =>
-	row.source === "tool" && row.tool_name
-		? { type: "tool", toolName: row.tool_name }
+	row.source === "tool" && row.tool_key
+		? { type: "tool", toolKey: row.tool_key }
 		: { type: "message" };
 
 /** Lists linked identities the current principal can read, without fetching resource contents. */
@@ -43,7 +43,7 @@ const list: ServiceFn<
 
 	const [media, documents, requests, deploys] = await Promise.all([
 		Media.selectMultiple({
-			select: ["id", "media_id", "source", "tool_name", "managed"],
+			select: ["id", "media_id", "source", "tool_key", "managed"],
 			where: [
 				{ key: "conversation_id", operator: "=", value: input.conversationId },
 			],
@@ -60,7 +60,7 @@ const list: ServiceFn<
 				"document_id",
 				"version_id",
 				"source",
-				"tool_name",
+				"tool_key",
 				"managed",
 			],
 			where: [
@@ -73,7 +73,7 @@ const list: ServiceFn<
 			validation: { enabled: true },
 		}),
 		Requests.selectMultiple({
-			select: ["id", "request_id", "source", "tool_name", "managed"],
+			select: ["id", "request_id", "source", "tool_key", "managed"],
 			where: [
 				{ key: "conversation_id", operator: "=", value: input.conversationId },
 			],
@@ -84,7 +84,7 @@ const list: ServiceFn<
 			validation: { enabled: true },
 		}),
 		Deploys.selectMultiple({
-			select: ["id", "deploy_key", "source", "tool_name", "managed"],
+			select: ["id", "deploy_key", "source", "tool_key", "managed"],
 			where: [
 				{ key: "conversation_id", operator: "=", value: input.conversationId },
 			],

@@ -7,7 +7,7 @@ import {
 import type { ServiceFn } from "../../utils/services/types.js";
 import resolveUserAuthority from "./resolve-user-authority.js";
 
-/** Lists the external scope catalogue. */
+/** Lists the external scope catalog. */
 const getScopes: ServiceFn<
 	[
 		{

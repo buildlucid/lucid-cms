@@ -102,7 +102,7 @@ const startChallenge = async (userId: number) => {
 	const res = await createUserToken(context, {
 		userId,
 		tokenType: constants.userTokens.twoFactorChallenge,
-		expiryDate: new Date(Date.now() + 600_000).toISOString(),
+		expiresAt: new Date(Date.now() + 600_000).toISOString(),
 		authMethod: "password",
 	});
 	return res.data?.tokenId ?? 0;

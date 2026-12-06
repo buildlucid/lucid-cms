@@ -5,14 +5,12 @@ import defineNotification from "../../../libs/notifications/define-notification.
 import { Permissions } from "../../../libs/permission/definitions.js";
 
 /**
- * A job failed after its final attempt. It's informational, since people can't
- * act on it in the admin. Keyed per job name and resolved once that job next
- * completes, so the next failure tells people again.
+ * Informational notification after a job's final failure. Resolves when that job next completes.
  */
 export const jobFailedNotification = defineNotification({
 	key: "system:job-failed",
 	category: notificationCategories.system,
-	name: copy("admin:core.notifications.system.job-failed.name", {
+	label: copy("admin:core.notifications.system.job-failed.label", {
 		defaultMessage: "Job failed",
 	}),
 	description: copy("admin:core.notifications.system.job-failed.description", {
@@ -28,8 +26,8 @@ export const jobFailedNotification = defineNotification({
 	}),
 	render: ({ data }) => ({
 		title: copy("server:core.notifications.system.job-failed.title", {
-			data: { name: data.jobKey },
-			defaultMessage: "{{name}} failed",
+			data: { key: data.jobKey },
+			defaultMessage: "{{key}} failed",
 		}),
 		body: copy.literal(data.errorMessage),
 		href: `/admin/system/jobs?${new URLSearchParams({ "filter[jobId]": data.jobId })}`,

@@ -12,20 +12,20 @@ const defineRoutine = <const Key extends string>(
 ): RoutineDefinition<Key> => ({
 	type: "routine-definition",
 	key: options.key,
-	name: normalizeCopy(options.name),
+	label: normalizeCopy(options.label),
 	instructions: dedent(options.instructions),
 	conversationMode: options.conversationMode ?? "new",
 	model: options.model,
 	//* unset settings are dropped so sync compares code and stored settings exactly
 	toolSettings: Object.fromEntries(
 		Object.entries(options.toolSettings ?? {}).map(
-			([name, { requiresConfirmation }]) => [
-				name,
+			([toolKey, { requiresConfirmation }]) => [
+				toolKey,
 				requiresConfirmation === undefined ? {} : { requiresConfirmation },
 			],
 		),
 	),
-	features: options.features ?? [],
+	requires: options.requires ?? [],
 	schedule: options.schedule
 		? {
 				cron: options.schedule.cron.trim().split(/\s+/).join(" "),

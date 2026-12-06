@@ -3,16 +3,16 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../utils/services/types.js";
-import resolve, { type ToolkitPreviewsResolveInput } from "./resolve/index.js";
-import state, {
+import getState, {
 	type ToolkitPreviewState,
-	type ToolkitPreviewStateInput,
-} from "./state/index.js";
+	type ToolkitPreviewsGetStateInput,
+} from "./get-state/index.js";
+import resolve, { type ToolkitPreviewsResolveInput } from "./resolve/index.js";
 
 export type ToolkitPreviews = {
 	/** Resolves preview state and synchronizes its session for a frontend request. */
-	state: (
-		input: ToolkitPreviewStateInput,
+	getState: (
+		input: ToolkitPreviewsGetStateInput,
 	) => ServiceResponse<ToolkitPreviewState>;
 	/** Validates a preview token and returns its runtime metadata. */
 	resolve: (
@@ -23,7 +23,7 @@ export type ToolkitPreviews = {
 export const createPreviewsToolkit = (
 	context: ServiceContext,
 ): ToolkitPreviews => ({
-	state: (input) => state(context, input),
+	getState: (input) => getState(context, input),
 	resolve: (input) => resolve(context, input),
 });
 

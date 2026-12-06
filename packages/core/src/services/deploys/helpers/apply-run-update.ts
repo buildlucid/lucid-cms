@@ -1,4 +1,5 @@
 import type { DeployDefinition } from "../../../libs/deploys/types.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { DeployRunsRepository } from "../../../libs/repositories/index.js";
 import type { DeployRunStatus } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
@@ -28,7 +29,7 @@ const updatableFrom: Record<RunUpdate["status"], DeployRunStatus[]> = {
 	failed: ["starting", "running", "timed-out"],
 	triggered: ["starting", "running", "timed-out"],
 	"timed-out": ["starting", "running"],
-	cancelled: ["queued", "starting", "running"],
+	canceled: ["queued", "starting", "running"],
 };
 
 /**
@@ -38,7 +39,15 @@ const updatableFrom: Record<RunUpdate["status"], DeployRunStatus[]> = {
  * or ignored, so each hook fires only for the update that made the transition.
  */
 const applyRunUpdate: ServiceFn<
-	[{ deploy: DeployDefinition; runId: number; update: RunUpdate }],
+	[
+		{
+			deploy: DeployDefinition;
+			runId: number;
+			update: RunUpdate;
+			/** Who canceled the run, for `deploys.afterRunFinish` hooks. Defaults to whoever started it. */
+			actor?: Actor;
+		},
+	],
 	undefined
 > = async (context, data) => {
 	const DeployRuns = new DeployRunsRepository(context.db);
@@ -109,7 +118,11 @@ const applyRunUpdate: ServiceFn<
 		return { error: undefined, data: undefined };
 	}
 
-	await executeRunFinishedHooks(context, { run: updated.data, status });
+	await executeRunFinishedHooks(context, {
+		run: updated.data,
+		status,
+		actor: data.actor,
+	});
 
 	//* a late result for an older run leaves the newer run's notification alone
 	const newer = await DeployRuns.selectNewerReached({
@@ -126,7 +139,7 @@ const applyRunUpdate: ServiceFn<
 				status: data.update.status,
 				message: data.update.message ?? null,
 			});
-		} else if (data.update.status !== "cancelled") {
+		} else if (data.update.status !== "canceled") {
 			await resolveFailure(context, data.deploy.key);
 			if (data.update.status === "succeeded") {
 				await notifySuccess(context, {

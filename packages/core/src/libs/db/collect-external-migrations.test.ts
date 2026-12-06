@@ -3,7 +3,7 @@ import collectExternalMigrations from "./collect-external-migrations.js";
 
 const migration = { up: async () => {} };
 
-test("names file migrations by their stem and requires a timestamped name", () => {
+test("keys file migrations by their stem and requires a timestamped key", () => {
 	const migrations = collectExternalMigrations({
 		modules: [
 			{
@@ -18,7 +18,7 @@ test("names file migrations by their stem and requires a timestamped name", () =
 	expect(() =>
 		collectExternalMigrations({
 			modules: [],
-			definitions: [{ name: "example", migration }],
+			definitions: [{ key: "example", migration }],
 		}),
-	).toThrow('Invalid migration name "example"');
+	).toThrow('Invalid migration key "example"');
 });

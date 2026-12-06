@@ -64,7 +64,7 @@ export const documentVersionsTable = defineTable(
 		},
 	}),
 	{
-		priority: 300,
+		order: 100,
 		matches: (tableName) =>
 			isDocumentTableName(tableName) && tableName.endsWith("__ver"),
 	},

@@ -1,5 +1,6 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
+import checkAdapterKey from "../runtime/check-adapter-key.js";
 import type { CdnAdapterInstance } from "./types.js";
 
 /** Resolves the configured CDN adapter, returning null when omitted. */
@@ -9,9 +10,11 @@ const getCdnAdapter = async (
 	if (!config.cdn?.adapter) return null;
 
 	try {
-		return await (typeof config.cdn.adapter === "function"
+		const adapter = await (typeof config.cdn.adapter === "function"
 			? config.cdn.adapter()
 			: config.cdn.adapter);
+		checkAdapterKey("CDN", adapter.key);
+		return adapter;
 	} catch (error) {
 		if (error instanceof LucidError) throw error;
 		throw new LucidError({

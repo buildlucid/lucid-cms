@@ -1,9 +1,9 @@
 import type { Kysely } from "kysely";
-import type { LucidDB } from "../../exports/types.js";
+import type { LucidDb } from "../../exports/types.js";
 
-// Public augmentation must also work when LucidDB inherits dynamic table keys.
+// Public augmentation must also work when LucidDb inherits dynamic table keys.
 declare module "../../exports/types.js" {
-	interface LucidDB {
+	interface LucidDb {
 		plugin_type_contract_notes: { id: number; message: string };
 	}
 }
@@ -14,11 +14,11 @@ type Equal<A, B> =
 		: false;
 type Assert<T extends true> = T;
 
-type DocumentRow = LucidDB["lucid_document__articles"];
-type VersionRow = LucidDB["lucid_document__articles__ver"];
-type BrickRow = LucidDB["lucid_document__articles__hero"];
-type FieldsRow = LucidDB["lucid_document__articles__fld"];
-type RepeaterRow = LucidDB["lucid_document__articles__hero__links"];
+type DocumentRow = LucidDb["lucid_document__articles"];
+type VersionRow = LucidDb["lucid_document__articles__ver"];
+type BrickRow = LucidDb["lucid_document__articles__hero"];
+type FieldsRow = LucidDb["lucid_document__articles__fld"];
+type RepeaterRow = LucidDb["lucid_document__articles__hero__links"];
 
 type DocumentOrder = Assert<Equal<DocumentRow["order"], string | null>>;
 type VersionContent = Assert<Equal<VersionRow["content_id"], string>>;
@@ -29,10 +29,10 @@ type RepeaterParent = Assert<
 	Equal<RepeaterRow["parent_id"], number | null | undefined>
 >;
 type AugmentedRow = Assert<
-	Equal<LucidDB["plugin_type_contract_notes"], { id: number; message: string }>
+	Equal<LucidDb["plugin_type_contract_notes"], { id: number; message: string }>
 >;
 
-const selectRows = (db: Kysely<LucidDB>) => ({
+const selectRows = (db: Kysely<LucidDb>) => ({
 	document: db
 		.selectFrom("lucid_document__articles")
 		.select(["id", "order"])

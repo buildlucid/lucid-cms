@@ -10,23 +10,23 @@ import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Get a single media item by ID via an external credential. Returns translated metadata.",
 		tags: ["content-media"],
 		summary: "Get Media",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.getSingle.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.content.getSingle.params,
 			query: controllerSchemas.content.getSingle.query.string,
 		}),
@@ -61,12 +61,13 @@ const getSingleController = factory.createHandlers(
 			actor: { type: "content" },
 			locale,
 			fallbackLocale,
+			public: true,
 		});
 		if (media.error) throw new LucidError(media.error);
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: media.data,
 			}),
 		);

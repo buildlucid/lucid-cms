@@ -24,18 +24,19 @@ type ResultCheck<Result, Checked> = (
 	context: ServiceContext,
 ) => Promise<ToolRunResult<Checked>>;
 
+/** Checks a handler's result. Only Lucid's own tools may show the reserved widgets listed for their key. */
 export const checkToolResult =
-	(tool: { name: string; output: z.ZodObject }) =>
+	(tool: { key: string; output: z.ZodObject; core: boolean }) =>
 	async <Result extends AgentToolResult<unknown> | McpToolResult<unknown>>(
 		result: Result,
 		context: ServiceContext,
 	): Promise<ToolRunResult<Result & { output: Record<string, JsonValue> }>> => {
-		const reservedKeys = coreToolWidgets.get(tool.name) ?? [];
+		const reservedKeys = tool.core ? (coreToolWidgets.get(tool.key) ?? []) : [];
 		const output = await tool.output.safeParseAsync(result.output);
 		if (!output.success || !isJsonObject(output.data)) {
 			logger.error({
 				event: "tools.output.invalid",
-				message: `Tool ${tool.name} returned invalid output`,
+				message: `Tool ${tool.key} returned invalid output`,
 				error: output.success
 					? new Error("Output is not lossless JSON")
 					: output.error,
@@ -82,7 +83,7 @@ const prepareToolInput = async <
 	Requirement,
 >(
 	options: {
-		name: string;
+		key: string;
 		input: Input;
 		requirements?: (props: {
 			input: z.output<Input>;
@@ -120,7 +121,7 @@ const prepareToolInput = async <
 					if (!clientError) {
 						logger.error({
 							event: "tools.execution.failed",
-							message: `Tool ${options.name} returned an error`,
+							message: `Tool ${options.key} returned an error`,
 							error: result.error,
 						});
 					}

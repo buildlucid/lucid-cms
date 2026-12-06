@@ -1,11 +1,11 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import {
 	requestStatusSchema,
 	requestTypeSchema,
 } from "../../../schemas/requests.js";
-import { richTextJSONSchema } from "../../../schemas/shared/rich-text.js";
+import { richTextJsonSchema } from "../../../schemas/shared/rich-text.js";
 import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
@@ -28,7 +28,7 @@ export const requestsTable = defineTable("lucid_requests", (adapter) => ({
 			type: "text",
 		},
 		description: {
-			schema: richTextJSONSchema.nullable(),
+			schema: richTextJsonSchema.nullable(),
 			type: "json",
 		},
 		status: {
@@ -151,9 +151,9 @@ export interface LucidRequests {
 	type: RequestType;
 	title: string;
 	description: JSONColumnType<
-		RichTextJSON | null,
-		RichTextJSON | null,
-		RichTextJSON | null
+		RichTextJson | null,
+		RichTextJson | null,
+		RichTextJson | null
 	>;
 	status: Generated<RequestStatus>;
 	/** The content locales an update request changes, or null for whole documents. */

@@ -11,7 +11,7 @@ import generateCollectionTypes from "./index.js";
 
 test("generated toolkit inputs and patch paths type-check real calls", async () => {
 	const collection = defineCollection({
-		key: "typed_article",
+		key: "typed-article",
 		mode: "multiple",
 		localized: true,
 		details: { labels: { singular: "Article", plural: "Articles" } },
@@ -30,7 +30,7 @@ test("generated toolkit inputs and patch paths type-check real calls", async () 
 				fields: [field.text("label", { localized: false })],
 			}),
 			field.relation("related", {
-				collection: "typed_article",
+				collection: "typed-article",
 				localized: false,
 				multiple: true,
 			}),
@@ -73,25 +73,25 @@ import type { Toolkit, DocumentEditToken } from "@lucidcms/core/types";
 declare const toolkit: Toolkit;
 declare const token: DocumentEditToken;
 const actor = { type: "system" } as const;
-toolkit.documents.createSingle({ collectionKey: "typed_article", actor, data: { fields: { title: { en: "Hello" }, links: [{ fields: { label: "Label" } }] } } });
-toolkit.documents.updateSingle({ collectionKey: "typed_article", id: 1, actor, ifUnchanged: token, data: { fields: { title: { fr: "Bonjour" } } } });
-toolkit.documents.patchSingle({ collectionKey: "typed_article", id: 1, actor, operations: [{ op: "set", path: ["fields", "links", { ref: "item" }, "fields", "label"], value: "Updated" }] });
-toolkit.documents.patchSingle({ collectionKey: "typed_article", id: 1, actor, operations: [{ op: "set", path: ["bricks", "builder", { key: "hero", ref: "item" }, "fields", "heading", "en"], value: "Heading" }] });
+toolkit.documents.createSingle({ collectionKey: "typed-article", actor, data: { fields: { title: { en: "Hello" }, links: [{ fields: { label: "Label" } }] } } });
+toolkit.documents.updateSingle({ collectionKey: "typed-article", id: 1, actor, ifUnchanged: token, data: { fields: { title: { fr: "Bonjour" } } } });
+toolkit.documents.patchSingle({ collectionKey: "typed-article", id: 1, actor, operations: [{ op: "set", path: ["fields", "links", { ref: "item" }, "fields", "label"], value: "Updated" }] });
+toolkit.documents.patchSingle({ collectionKey: "typed-article", id: 1, actor, operations: [{ op: "set", path: ["bricks", "builder", { key: "hero", ref: "item" }, "fields", "heading", "en"], value: "Heading" }] });
 // @ts-expect-error Unknown fields are rejected for generated collections.
-toolkit.documents.updateSingle({ collectionKey: "typed_article", id: 1, actor, data: { fields: { typo: true } } });
+toolkit.documents.updateSingle({ collectionKey: "typed-article", id: 1, actor, data: { fields: { typo: true } } });
 // @ts-expect-error Locale maps only accept enabled locales.
-toolkit.documents.updateSingle({ collectionKey: "typed_article", id: 1, actor, data: { fields: { title: { de: "Wrong locale" } } } });
+toolkit.documents.updateSingle({ collectionKey: "typed-article", id: 1, actor, data: { fields: { title: { de: "Wrong locale" } } } });
 // @ts-expect-error Values retain their field type.
-toolkit.documents.updateSingle({ collectionKey: "typed_article", id: 1, actor, data: { fields: { title: { en: 123 } } } });
+toolkit.documents.updateSingle({ collectionKey: "typed-article", id: 1, actor, data: { fields: { title: { en: 123 } } } });
 // @ts-expect-error Edit tokens cannot be confused with arbitrary strings.
-toolkit.documents.updateSingle({ collectionKey: "typed_article", id: 1, actor, ifUnchanged: "latest", data: {} });
+toolkit.documents.updateSingle({ collectionKey: "typed-article", id: 1, actor, ifUnchanged: "latest", data: {} });
 // @ts-expect-error JSON is a whole value, not a traversable field group.
-toolkit.documents.patchSingle({ collectionKey: "typed_article", id: 1, actor, operations: [{ op: "set", path: ["fields", "settings", "nested"], value: true }] });
+toolkit.documents.patchSingle({ collectionKey: "typed-article", id: 1, actor, operations: [{ op: "set", path: ["fields", "settings", "nested"], value: true }] });
 // @ts-expect-error The selected text field needs a string or null.
-toolkit.documents.patchSingle({ collectionKey: "typed_article", id: 1, actor, operations: [{ op: "set", path: ["fields", "title", "en"], value: 123 }] });
+toolkit.documents.patchSingle({ collectionKey: "typed-article", id: 1, actor, operations: [{ op: "set", path: ["fields", "title", "en"], value: 123 }] });
 // @ts-expect-error Connections use the collection-aware relation value.
-toolkit.documents.patchSingle({ collectionKey: "typed_article", id: 1, actor, operations: [{ op: "connect", path: ["fields", "related"], values: [{ collectionKey: "other", id: 1 }] }] });
-const result = await toolkit.documents.getEditable({ collectionKey: "typed_article", id: 1 });
+toolkit.documents.patchSingle({ collectionKey: "typed-article", id: 1, actor, operations: [{ op: "connect", path: ["fields", "related"], values: [{ collectionKey: "other", id: 1 }] }] });
+const result = await toolkit.documents.getEditable({ collectionKey: "typed-article", id: 1 });
 if (result.data) {
     const title: string | null = result.data.data.fields.title.en;
     const ref: string | undefined = result.data.data.fields.links[0]?.ref;

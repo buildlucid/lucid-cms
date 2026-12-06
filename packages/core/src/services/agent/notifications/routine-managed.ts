@@ -6,13 +6,13 @@ import { receivesAgent } from "./shared.js";
 
 /** Tells an owner that someone overseeing routines paused, resumed or deleted one of theirs. */
 export const routineManagedNotification = defineNotification({
-	key: "agent:routine-managed",
-	category: notificationCategories.agent,
-	name: copy("admin:core.notifications.agent.routine-managed.name", {
+	key: "agents:routine-managed",
+	category: notificationCategories.agents,
+	label: copy("admin:core.notifications.agents.routine-managed.label", {
 		defaultMessage: "Routine changed by an admin",
 	}),
 	description: copy(
-		"admin:core.notifications.agent.routine-managed.description",
+		"admin:core.notifications.agents.routine-managed.description",
 		{
 			defaultMessage:
 				"Someone who manages all routines pauses, resumes or deletes one of yours.",
@@ -23,7 +23,7 @@ export const routineManagedNotification = defineNotification({
 	receivable: receivesAgent,
 	defaults: { email: false },
 	data: z.object({
-		name: z.string(),
+		label: z.string(),
 		action: z.enum(["paused", "resumed", "deleted"]),
 	}),
 	render: ({ data }) => {
@@ -31,10 +31,10 @@ export const routineManagedNotification = defineNotification({
 			case "paused":
 				return {
 					title: copy(
-						"server:core.notifications.agent.routine-managed.paused",
+						"server:core.notifications.agents.routine-managed.paused",
 						{
-							data: { name: data.name },
-							defaultMessage: "{{name}} was paused",
+							data: { label: data.label },
+							defaultMessage: "{{label}} was paused",
 						},
 					),
 					href: "/admin/agent/routines",
@@ -42,10 +42,10 @@ export const routineManagedNotification = defineNotification({
 			case "resumed":
 				return {
 					title: copy(
-						"server:core.notifications.agent.routine-managed.resumed",
+						"server:core.notifications.agents.routine-managed.resumed",
 						{
-							data: { name: data.name },
-							defaultMessage: "{{name}} was resumed",
+							data: { label: data.label },
+							defaultMessage: "{{label}} was resumed",
 						},
 					),
 					href: "/admin/agent/routines",
@@ -53,14 +53,14 @@ export const routineManagedNotification = defineNotification({
 			case "deleted":
 				return {
 					title: copy(
-						"server:core.notifications.agent.routine-managed.deleted",
+						"server:core.notifications.agents.routine-managed.deleted",
 						{
-							data: { name: data.name },
-							defaultMessage: "{{name}} was deleted",
+							data: { label: data.label },
+							defaultMessage: "{{label}} was deleted",
 						},
 					),
 					body: copy(
-						"server:core.notifications.agent.routine-managed.deleted.body",
+						"server:core.notifications.agents.routine-managed.deleted.body",
 						{ defaultMessage: "Its past chats are kept." },
 					),
 				};

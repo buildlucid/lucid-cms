@@ -2,7 +2,7 @@ import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
 	FieldConfig,
 	FieldTypes,
-	FieldUIConfig,
+	FieldUiConfig,
 	SharedFieldConfig,
 	TabFieldConfig,
 } from "../../types.js";
@@ -18,7 +18,7 @@ export interface RepeaterFieldConfig extends SharedFieldConfig {
 		description?: AdminCopyInput;
 	};
 	/** Editor visibility and layout. */
-	ui?: Pick<FieldUIConfig, "disabled" | "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "disabled" | "condition" | "width">;
 	/** Checks applied when saving field values. */
 	validation?: {
 		/** Maximum number of repeated groups. */

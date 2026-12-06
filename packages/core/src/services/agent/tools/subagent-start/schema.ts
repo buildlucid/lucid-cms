@@ -4,14 +4,14 @@ import {
 	aiReasoningEffortSchema,
 } from "../../../../libs/agent/model-selection.js";
 import runnerTools from "../../../../libs/agent/runner-tools.js";
-import { subagentAgentsToolName } from "../subagent-agents/constants.js";
+import { subagentListToolKey } from "../subagent-list/constants.js";
 
 export const inputSchema = z.object({
 	agentKey: z
 		.string()
 		.min(1)
 		.meta({
-			description: `The key of an agent from ${subagentAgentsToolName}.`,
+			description: `The key of an agent from ${subagentListToolKey}.`,
 		}),
 	task: z.string().trim().min(1).max(20_000).meta({
 		description:
@@ -29,14 +29,14 @@ export const inputSchema = z.object({
 		.extend({ reasoningEffort: aiReasoningEffortSchema.optional() })
 		.optional()
 		.meta({
-			description: `A model and reasoning effort from ${subagentAgentsToolName}. Leave out to use the agent's default.`,
+			description: `A model and reasoning effort from ${subagentListToolKey}. Leave out to use the agent's default.`,
 		}),
 	referenceIds: z
 		.array(z.uuid())
 		.max(20)
 		.optional()
 		.meta({
-			description: `IDs from ${runnerTools.references.name} for media, documents or requests the sub-agent should have attached.`,
+			description: `IDs from ${runnerTools.references.key} for media, documents or requests the sub-agent should have attached.`,
 		}),
 });
 

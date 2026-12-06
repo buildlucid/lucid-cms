@@ -29,7 +29,7 @@ const scheduleRequest: ServiceFn<
 	});
 	if (scheduleRes.error) return scheduleRes;
 
-	//* the stored time is normalised, eg. to the minute
+	//* the stored time is normalized, eg. to the minute
 	const Requests = new RequestsRepository(context.db);
 	const storedRes = await Requests.selectSingle({
 		select: ["scheduled_at"],

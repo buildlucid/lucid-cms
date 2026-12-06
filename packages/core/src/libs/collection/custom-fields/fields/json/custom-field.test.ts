@@ -10,7 +10,7 @@ import JsonCustomField from "./custom-field.js";
 
 // -----------------------------------------------
 // Validation
-const JSONCollection = defineCollection({
+const JsonCollection = defineCollection({
 	key: "collection",
 	mode: "multiple",
 	details: {
@@ -53,14 +53,14 @@ test("successfully validate field - json", async () => {
 			},
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("standard_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -73,14 +73,14 @@ test("successfully validate field - json", async () => {
 			value: "",
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("standard_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -96,14 +96,14 @@ test("successfully validate field - json", async () => {
 			},
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("required_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("required_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -120,14 +120,14 @@ test("successfully validate field - json", async () => {
 			},
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("zod_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("zod_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -143,14 +143,14 @@ test("fail to validate field - json", async () => {
 			value: "invalid json",
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("standard_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("standard_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -170,14 +170,14 @@ test("fail to validate field - json", async () => {
 			value: undefined,
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("required_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("required_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});
@@ -200,14 +200,14 @@ test("fail to validate field - json", async () => {
 			},
 		},
 		// oxlint-disable-next-line typescript/no-non-null-assertion
-		instance: getFieldSetState(JSONCollection).fields.get("zod_json")!,
+		instance: getFieldSetState(JsonCollection).fields.get("zod_json")!,
 		validationData: {
 			media: [],
 			user: [],
 			relation: [],
 		},
 		meta: {
-			localized: JSONCollection.getData.localized,
+			localized: JsonCollection.getData.localized,
 			defaultLocale: "en",
 		},
 	});

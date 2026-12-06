@@ -6,7 +6,7 @@ import type { DocumentWriteToolProps } from "../types.js";
 /** Links changed documents or requests to the chat within the write transaction so later calls can reuse them. */
 const linkReferences: ServiceFn<
 	[
-		Pick<DocumentWriteToolProps, "conversationId" | "toolName"> & {
+		Pick<DocumentWriteToolProps, "conversationId" | "toolKey"> & {
 			reference: AgentReferenceInput;
 		},
 	],
@@ -15,7 +15,7 @@ const linkReferences: ServiceFn<
 	const linked = await register(context, {
 		conversationId: input.conversationId,
 		references: [input.reference],
-		source: { type: "tool", toolName: input.toolName },
+		source: { type: "tool", toolKey: input.toolKey },
 		managed: true,
 	});
 	if (linked.error) return linked;

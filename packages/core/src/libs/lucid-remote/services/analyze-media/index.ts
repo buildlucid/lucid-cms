@@ -8,7 +8,7 @@ import {
 import type { CmsAiActor } from "../generate-cms-ai/type.js";
 import runCmsAiRequest from "../run-cms-ai-request/index.js";
 
-/** Analyses a file and recovers a request already running under the same identity. */
+/** Analyzes a file and recovers a request already running under the same identity. */
 const analyzeMedia: ServiceFn<
 	[
 		{

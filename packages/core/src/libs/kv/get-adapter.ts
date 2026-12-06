@@ -1,18 +1,21 @@
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
-import passthroughKVAdapter from "./adapters/passthrough.js";
-import type { KVAdapterInstance } from "./types.js";
+import checkAdapterKey from "../runtime/check-adapter-key.js";
+import passthroughKvAdapter from "./adapters/passthrough.js";
+import type { KvAdapterInstance } from "./types.js";
 
 /** Resolves the configured KV adapter, using passthrough storage when omitted. */
-const getKVAdapter = async (
+const getKvAdapter = async (
 	config: Pick<ResolvedLucidConfig, "kv">,
-): Promise<KVAdapterInstance> => {
-	if (!config.kv?.adapter) return passthroughKVAdapter();
+): Promise<KvAdapterInstance> => {
+	if (!config.kv?.adapter) return passthroughKvAdapter();
 
 	try {
-		return await (typeof config.kv.adapter === "function"
+		const adapter = await (typeof config.kv.adapter === "function"
 			? config.kv.adapter()
 			: config.kv.adapter);
+		checkAdapterKey("KV", adapter.key);
+		return adapter;
 	} catch (error) {
 		if (error instanceof LucidError) throw error;
 		throw new LucidError({
@@ -24,4 +27,4 @@ const getKVAdapter = async (
 	}
 };
 
-export default getKVAdapter;
+export default getKvAdapter;

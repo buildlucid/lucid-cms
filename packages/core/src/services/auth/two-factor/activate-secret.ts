@@ -66,7 +66,7 @@ const activateSecret: ServiceFn<
 	if (step === null) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.two.factor.invalid.code.message"),
 			},

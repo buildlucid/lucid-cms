@@ -13,12 +13,11 @@ const SKILLS_EXTENSION = "io.modelcontextprotocol/skills";
 /** Skill listings vary by caller scopes and deploy, so clients should not reuse them. */
 const cacheFields = { ttlMs: 0, cacheScope: "private" } as const;
 
-const getSkillUri = (skill: SkillDefinition) =>
-	`skill://${skill.name}/SKILL.md`;
+const getSkillUri = (skill: SkillDefinition) => `skill://${skill.key}/SKILL.md`;
 
-/** Renders the Agent Skills `SKILL.md`. JSON strings are valid YAML scalars. */
+/** Renders the Agent Skills `SKILL.md`, where the key is the skill's `name`. JSON strings are valid YAML scalars. */
 const renderSkill = (skill: SkillDefinition) =>
-	`---\nname: ${skill.name}\ndescription: ${JSON.stringify(skill.description)}\n---\n\n${skill.instructions}\n`;
+	`---\nname: ${skill.key}\ndescription: ${JSON.stringify(skill.description)}\n---\n\n${skill.instructions}\n`;
 
 /** Builds the listing entry clients use to verify `SKILL.md` before loading it. */
 const createSkillEntry = (skill: SkillDefinition) => {
@@ -27,7 +26,7 @@ const createSkillEntry = (skill: SkillDefinition) => {
 
 	return {
 		uri,
-		frontmatter: { name: skill.name, description: skill.description },
+		frontmatter: { name: skill.key, description: skill.description },
 		resources: [
 			{
 				uri,
@@ -50,7 +49,7 @@ export const registerSkills = (
 	);
 	for (const [uri, skill] of skillsByUri) {
 		server.registerResource(
-			skill.name,
+			skill.key,
 			uri,
 			{ description: skill.description, mimeType: "text/markdown" },
 			async () => ({

@@ -9,10 +9,8 @@ import resolve from "./resolve.js";
 /** A resolver answering from a fixed path map. */
 const resolverFrom =
 	(redirects: Record<string, ResolvedRedirect>): RedirectResolver =>
-	async (_context, lookup) => ({
-		error: undefined,
-		data: redirects[lookup.path] ?? null,
-	});
+	async (_context, lookup) =>
+		redirects[lookup.path] ?? null;
 
 const contextWith = (redirects: RedirectResolver[]) =>
 	({ config: { redirects } }) as unknown as ServiceContext;
@@ -25,7 +23,7 @@ describe("redirect resolution", () => {
 				resolverFrom({ "/old": { location: "/new", status: 301 } }),
 				resolverFrom({ "/old": { location: "/other", status: 302 } }),
 			]),
-			{ path: "/old", environment: "latest" },
+			{ path: "/old", version: "latest" },
 		);
 
 		expect(result.data).toEqual({ location: "/new", status: 301 });
@@ -39,7 +37,7 @@ describe("redirect resolution", () => {
 					"/b": { location: "/c", status: 301 },
 				}),
 			]),
-			{ path: "/a", environment: "latest" },
+			{ path: "/a", version: "latest" },
 		);
 
 		expect(result.data).toEqual({ location: "/c", status: 302 });
@@ -53,7 +51,7 @@ describe("redirect resolution", () => {
 					"/b": { location: "/c", status: 301 },
 				}),
 			]),
-			{ path: "/a", environment: "latest" },
+			{ path: "/a", version: "latest" },
 		);
 
 		expect(result.data).toEqual({ location: "/b?ref=old", status: 301 });
@@ -64,7 +62,7 @@ describe("redirect resolution", () => {
 			contextWith([
 				resolverFrom({ "/a": { location: "/a?ref=1", status: 301 } }),
 			]),
-			{ path: "/a", environment: "latest" },
+			{ path: "/a", version: "latest" },
 		);
 
 		expect(result).toEqual({ error: undefined, data: null });
@@ -77,7 +75,7 @@ describe("redirect resolution", () => {
 					"/a": { location: "/x/../a?ref=1", status: 301 },
 				}),
 			]),
-			{ path: "/a", environment: "latest" },
+			{ path: "/a", version: "latest" },
 		);
 
 		expect(result).toEqual({ error: undefined, data: null });
@@ -91,7 +89,7 @@ describe("redirect resolution", () => {
 					"/b": { location: "/a", status: 301 },
 				}),
 			]),
-			{ path: "/a", environment: "latest" },
+			{ path: "/a", version: "latest" },
 		);
 
 		expect(result).toEqual({ error: undefined, data: null });

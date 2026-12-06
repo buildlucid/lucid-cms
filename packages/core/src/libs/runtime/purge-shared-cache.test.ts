@@ -51,7 +51,9 @@ test("purges a transaction's tags together once it commits, and none when it rol
 		};
 	});
 
-	expect(purge).toHaveBeenCalledExactlyOnceWith(["content-media", "pages"]);
+	expect(purge).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+		tags: ["content-media", "pages"],
+	});
 });
 
 test("logs a purge the cache refuses without failing the change", async () => {
@@ -86,5 +88,8 @@ test("purges the broader tag instead once a transaction passes the limit, or pur
 		return { error: undefined, data: undefined };
 	});
 
-	expect(purge.mock.calls).toEqual([[["media"]], [["media"]]]);
+	expect(purge.mock.calls.map(([, params]) => params.tags)).toEqual([
+		["media"],
+		["media"],
+	]);
 });

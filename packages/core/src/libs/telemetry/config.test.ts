@@ -15,7 +15,7 @@ describe("telemetry configuration", () => {
 		expect(isTelemetryEnabled(config(true))).toBe(true);
 	});
 
-	test("honours config and environment opt-outs", () => {
+	test("honors config and environment opt-outs", () => {
 		expect(isTelemetryEnabled(config(false))).toBe(false);
 		expect(
 			isTelemetryEnabled(config(true), {

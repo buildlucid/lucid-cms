@@ -45,7 +45,7 @@ const restrictValidationData: ServiceFn<
 		hasAccess({ user: data.authUser, requiredPermissions: [permission] });
 	const canReadMedia =
 		can(Permissions.MediaRead) || can(Permissions.MediaReadAll);
-	const canReadEmails = can(Permissions.EmailRead);
+	const canReadEmails = can(Permissions.EmailsRead);
 	const readableDocumentTables = new Set(
 		context.config.collections.flatMap((collection) => {
 			if (!can(getCollectionPermission(collection.key, "read"))) return [];

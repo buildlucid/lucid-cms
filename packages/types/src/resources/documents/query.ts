@@ -110,7 +110,7 @@ export type DocumentListOptions<
 	sort?: CollectionDocumentSorts<TCollectionKey>;
 	/** One-based page number. */
 	page?: number;
-	/** Maximum documents per page. Use -1 for all matches. */
+	/** Documents per page, up to 100 through the content API and client. The server toolkit also takes -1 for all matches. */
 	perPage?: number;
 };
 

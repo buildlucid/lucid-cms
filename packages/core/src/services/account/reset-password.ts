@@ -90,7 +90,7 @@ const resetPassword: ServiceFn<
 			consumed_at: now,
 			revoked_at: now,
 			revoke_reason: constants.userTokenRevokeReasons.passwordResetUsed,
-			expiry_date: now,
+			expires_at: now,
 		},
 		where: [
 			{
@@ -104,7 +104,7 @@ const resetPassword: ServiceFn<
 				value: constants.userTokens.passwordReset,
 			},
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: ">",
 				value: now,
 			},
@@ -138,7 +138,7 @@ const resetPassword: ServiceFn<
 		data: {
 			revoked_at: now,
 			revoke_reason: constants.userTokenRevokeReasons.passwordResetSuperseded,
-			expiry_date: now,
+			expires_at: now,
 		},
 		where: [
 			{

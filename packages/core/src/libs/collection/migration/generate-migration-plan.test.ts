@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, describe, expect, test, vi } from "vitest";
 import type { InferredTable } from "../../../exports/types.js";
 import type { CollectionSchema } from "../../../libs/collection/schema/types.js";
@@ -6,7 +6,7 @@ import assessMigrationPlans from "./assess-migration-plan.js";
 import generateMigrationPlan from "./generate-migration-plan.js";
 
 describe("Generate migration plan", async () => {
-	const db = new SQLiteAdapter({
+	const db = new SqliteAdapter({
 		database: ":memory:",
 	});
 	const connection = await db.connect();
@@ -142,7 +142,7 @@ describe("Generate migration plan", async () => {
 					],
 					indexes: [
 						{
-							name: "lucid_idx__lucid_document__pages__fld___title",
+							name: "idx_lucid_document__pages__fld___title",
 							columns: ["_title"],
 							source: "field",
 						},
@@ -173,7 +173,7 @@ describe("Generate migration plan", async () => {
 				],
 				indexes: [
 					{
-						name: "lucid_idx__lucid_document__pages__fld___title",
+						name: "idx_lucid_document__pages__fld___title",
 						columns: ["_title"],
 						unique: true,
 					},
@@ -206,7 +206,7 @@ describe("Generate migration plan", async () => {
 		expect(res.data?.tables[0]?.indexOperations).toContainEqual({
 			type: "remove",
 			index: {
-				name: "lucid_idx__lucid_document__pages__fld___title",
+				name: "idx_lucid_document__pages__fld___title",
 				columns: ["_title"],
 				unique: true,
 			},

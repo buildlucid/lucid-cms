@@ -1,8 +1,8 @@
 import collections from "../../../libs/collection/collections.js";
 import { copy } from "../../../libs/i18n/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { getCollectionPermission } from "../../../libs/permission/collection-permissions.js";
 import hasAccess from "../../../libs/permission/has-access.js";
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
 import type { LucidUser } from "../../../types/hono.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
@@ -11,7 +11,7 @@ import resolveActorUser from "../../users/helpers/resolve-actor-user.js";
 const resolveDocumentActor: ServiceFn<
 	[
 		{
-			actor: ToolkitActor;
+			actor: Actor;
 			collectionKey: string;
 			action: "read" | "create" | "update" | "delete";
 		},

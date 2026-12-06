@@ -3,7 +3,7 @@ import type { AgentRunStatus } from "../../types/response.js";
 
 const { runStatuses } = constants.agent;
 
-/** Whether a run has stopped for good: completed, failed or cancelled. */
+/** Whether a run has stopped for good: completed, failed or canceled. */
 export const isTerminalRunStatus = (
 	status: AgentRunStatus,
 ): status is (typeof runStatuses.terminal)[number] =>

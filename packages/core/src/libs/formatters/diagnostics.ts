@@ -84,7 +84,7 @@ const formatSingle = (props: {
 			).size,
 			locales: localization.locales.map((locale) => ({
 				code: locale.code,
-				default: locale.code === localization.defaultLocale,
+				isDefault: locale.code === localization.defaultLocale,
 			})),
 		},
 		packages: props.diagnostics.packages.map((item) => ({

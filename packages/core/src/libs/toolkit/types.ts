@@ -21,8 +21,6 @@ import type { ToolkitRequests } from "./requests/index.js";
 import type { ToolkitTransfer } from "./transfer/index.js";
 import type { ToolkitUsers } from "./users/index.js";
 
-export type { ToolkitActor } from "../permission/toolkit-actor.js";
-
 type ToolkitListFilters<TFilters> = {
 	[TKey in keyof TFilters]?: FilterCondition<
 		Extract<TFilters[TKey], FilterObject>["value"]
@@ -63,7 +61,7 @@ export type CoreToolkit = {
 	documents: ToolkitDocuments;
 	/** Send external emails and read sent emails. */
 	email: ToolkitEmail;
-	/** Helpers for enqueueing and cancelling durable jobs. */
+	/** Helpers for enqueueing and canceling durable jobs. */
 	jobs: ToolkitJobs;
 	/** Helpers for reading enabled locales. */
 	locales: ToolkitLocales;
@@ -120,13 +118,13 @@ export type ToolkitDefinition<
 export type * from "./agent/index.js";
 export type * from "./agent/references/link/index.js";
 export type * from "./agent/references/unlink/index.js";
-export type * from "./ai/availability/index.js";
 export type * from "./ai/generate-object/index.js";
 export type * from "./ai/generate-text/index.js";
+export type * from "./ai/get-availability/index.js";
 export type * from "./ai/get-models/index.js";
 export type * from "./ai/index.js";
+export type * from "./auth/get-status/index.js";
 export type * from "./auth/index.js";
-export type * from "./auth/status/index.js";
 export type * from "./captcha/index.js";
 export type * from "./captcha/verify/index.js";
 export type * from "./collections/get-schema/index.js";
@@ -151,6 +149,10 @@ export type * from "./email/get-multiple/index.js";
 export type * from "./email/get-single/index.js";
 export type * from "./email/index.js";
 export type * from "./email/send/index.js";
+export type * from "./jobs/cancel-multiple/index.js";
+export type * from "./jobs/cancel-single/index.js";
+export type * from "./jobs/enqueue-multiple/index.js";
+export type * from "./jobs/enqueue-single/index.js";
 export type * from "./jobs/index.js";
 export type * from "./locales/get-all/index.js";
 export type * from "./locales/index.js";
@@ -171,18 +173,18 @@ export type * from "./media/stream/index.js";
 export type * from "./media/update-single/index.js";
 export type * from "./media/upload-file/index.js";
 export type * from "./notifications/index.js";
+export type * from "./previews/get-state/index.js";
 export type * from "./previews/index.js";
 export type * from "./previews/resolve/index.js";
-export type * from "./previews/state/index.js";
 export type * from "./redirects/index.js";
 export type * from "./redirects/resolve/index.js";
 export type * from "./requests/acknowledge/index.js";
 export type * from "./requests/approve/index.js";
 export type * from "./requests/close/index.js";
-export type * from "./requests/comments/create/index.js";
-export type * from "./requests/comments/delete/index.js";
+export type * from "./requests/comments/create-single/index.js";
+export type * from "./requests/comments/delete-single/index.js";
 export type * from "./requests/comments/resolve/index.js";
-export type * from "./requests/comments/update/index.js";
+export type * from "./requests/comments/update-single/index.js";
 export type * from "./requests/complete/index.js";
 export type * from "./requests/create-single/index.js";
 export type * from "./requests/documents/add/index.js";

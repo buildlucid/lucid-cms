@@ -6,7 +6,7 @@ export default class LocalesRepository extends StaticRepository<"lucid_locales">
 	constructor(db: LucidDatabase) {
 		super(db, localesTable);
 	}
-	/** Locks a locale against concurrent restore and purge. SQLite serialises writes without row locks. */
+	/** Locks a locale against concurrent restore and purge. SQLite serializes writes without row locks. */
 	async lockForUpdate(props: { code: string }) {
 		if (!this.dbAdapter.supports("sharedRowLocks")) {
 			return { error: undefined, data: undefined };

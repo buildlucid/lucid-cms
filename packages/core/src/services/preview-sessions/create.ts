@@ -3,7 +3,7 @@ import constants from "../../constants/constants.js";
 import type {
 	LucidAuth,
 	PreviewMode,
-	PreviewSessionURLResponse,
+	PreviewSessionUrlResponse,
 } from "../../exports/types.js";
 import collections from "../../libs/collection/collections.js";
 import resolveCollectionLocalization from "../../libs/collection/helpers/resolve-collection-localization.js";
@@ -36,7 +36,7 @@ const create: ServiceFn<
 			creator: LucidAuth;
 		},
 	],
-	PreviewSessionURLResponse
+	PreviewSessionUrlResponse
 > = async (context, data) => {
 	const versionTargetRes = await validateContentVersionTarget({
 		versionType: data.versionType,
@@ -92,6 +92,7 @@ const create: ServiceFn<
 			filter: { id: { value: data.documentId } },
 			include: ["bricks", "refs", "meta"],
 		},
+		actor: { type: "user", userId: data.creator.id },
 	});
 	if (documentRes.error) return documentRes;
 

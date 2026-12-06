@@ -6,26 +6,26 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const restoreMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Restore multiple documents for a given collection.",
 		tags: ["documents"],
 		summary: "Restore Multiple Documents",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.restoreMultiple.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.restoreMultiple.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.restoreMultiple.params,
 			headers: { csrf: true },
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.restoreMultiple.params),
 	validate("json", controllerSchemas.restoreMultiple.body),
@@ -45,6 +45,7 @@ const restoreMultipleController = factory.createHandlers(
 		})(context, {
 			ids,
 			collectionKey,
+			userId: c.get("auth").id,
 		});
 		if (restoreRes.error) throw new LucidError(restoreRes.error);
 

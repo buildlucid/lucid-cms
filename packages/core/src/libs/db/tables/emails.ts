@@ -8,6 +8,7 @@ import {
 } from "../../../schemas/email.js";
 import type { EmailStorageConfig } from "../../email/storage/types.js";
 import type {
+	EmailAddress,
 	EmailDeliveryStatus,
 	EmailHeaders,
 	EmailPriority,
@@ -65,6 +66,12 @@ export const emailsTable = defineTable("lucid_emails", (adapter) => ({
 		},
 		headers: {
 			schema: z.record(z.string(), z.string()).nullable(),
+			type: "json",
+		},
+		reply_to: {
+			schema: z
+				.array(z.object({ email: z.string(), name: z.string().optional() }))
+				.nullable(),
 			type: "json",
 		},
 		data: {
@@ -139,7 +146,7 @@ export const emailsTable = defineTable("lucid_emails", (adapter) => ({
 				)
 				.optional(),
 		},
-		strategy_data: {},
+		adapter_data: {},
 	},
 	query: {
 		filters: {
@@ -179,6 +186,11 @@ export interface LucidEmails {
 		EmailHeaders,
 		EmailHeaders | null,
 		EmailHeaders | null
+	>;
+	reply_to: JSONColumnType<
+		EmailAddress[],
+		EmailAddress[] | null,
+		EmailAddress[] | null
 	>;
 	data: JSONColumnType<
 		Record<string, unknown>,

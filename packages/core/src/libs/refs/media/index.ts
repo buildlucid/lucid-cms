@@ -15,7 +15,7 @@ const mediaRefResource = {
 		return {
 			error: undefined,
 			data: {
-				media: formatMediaRefs(refsRes.data, data.format),
+				media: formatMediaRefs(context, refsRes.data, data.format),
 			},
 		};
 	},

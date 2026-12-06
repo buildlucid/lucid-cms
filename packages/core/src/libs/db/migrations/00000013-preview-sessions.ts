@@ -67,13 +67,13 @@ const Migration00000013: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_preview_sessions_entry_document")
+				.createIndex("idx_lucid_preview_sessions_entry_document")
 				.on("lucid_preview_sessions")
 				.columns(["entry_collection_key", "entry_document_id"])
 				.execute();
 
 			await db.schema
-				.createIndex("idx_preview_sessions_expires_at")
+				.createIndex("idx_lucid_preview_sessions_expires_at")
 				.on("lucid_preview_sessions")
 				.column("expires_at")
 				.execute();

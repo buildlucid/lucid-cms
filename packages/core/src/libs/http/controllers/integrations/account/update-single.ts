@@ -5,28 +5,28 @@ import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Updates an API key integration owned by the current user.",
 		tags: ["integrations"],
 		summary: "Update Account Integration",
-		responses: openAPI.responses(),
-		requestBody: openAPI.requestBody(controllerSchemas.updateSingle.body),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		requestBody: openApi.requestBody(controllerSchemas.updateSingle.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: controllerSchemas.updateSingle.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.updateSingle.body),
 	validate("param", controllerSchemas.updateSingle.params),

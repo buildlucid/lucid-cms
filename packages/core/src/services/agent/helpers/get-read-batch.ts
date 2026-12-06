@@ -23,7 +23,7 @@ const getReadBatch = (props: {
 	for (const call of checkpoint.calls.slice(checkpoint.cursor)) {
 		if (isToolCallComplete(checkpoint, call.id)) continue;
 
-		const tool = setup.tools.find((tool) => tool.name === call.name);
+		const tool = setup.tools.find((tool) => tool.key === call.name);
 		if (!tool?.readOnly || !tool.parallelSafe || tool.interaction) break;
 
 		const confirmed = confirmations?.some(

@@ -1,10 +1,10 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { describe, expect, test } from "vitest";
 import type { CustomFieldResponseFormatContext } from "../../../types.js";
 import hydrateRichTextValue from "./hydrate-value.js";
 import normalizeRichTextValue from "./normalize-value.js";
 
-const value: RichTextJSON = {
+const value: RichTextJson = {
 	type: "doc",
 	content: [
 		{

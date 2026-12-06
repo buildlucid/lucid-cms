@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { LucidHonoGeneric } from "../../../../../types/hono.js";
-import getCSRFController from "../../../controllers/auth/get-csrf.js";
+import getCsrfController from "../../../controllers/auth/get-csrf.js";
 import getStatusController from "../../../controllers/auth/get-status.js";
 import acceptInvitationController from "../../../controllers/auth/invitation/accept-invitation.js";
 import acceptInvitationPasskeyController from "../../../controllers/auth/invitation/accept-passkey.js";
@@ -29,7 +29,7 @@ import setupTwoFactorChallengeController from "../../../controllers/auth/two-fac
 import verifyTwoFactorChallengeController from "../../../controllers/auth/two-factor/verify.js";
 
 const authRoutes = new Hono<LucidHonoGeneric>()
-	.get("/csrf", ...getCSRFController)
+	.get("/csrf", ...getCsrfController)
 	.get("/status", ...getStatusController)
 	.get("/setup-required", ...setupRequiredController)
 	.get("/providers", ...getProvidersController)

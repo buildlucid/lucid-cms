@@ -4,7 +4,7 @@ import type { Checkpoint } from "../../../../libs/agent/types.js";
 import { agentFormatter } from "../../../../libs/formatters/index.js";
 import { AgentConversationsRepository } from "../../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
-import { subagentWaitToolName } from "../../tools/subagent-wait/constants.js";
+import { subagentWaitToolKey } from "../../tools/subagent-wait/constants.js";
 import type { RunSetup } from "../resolve-run-setup.js";
 import type { RunSession, SessionRun } from "../run-session.js";
 import toolCallPart from "../tool-call-part.js";
@@ -25,7 +25,7 @@ const addSubagentWait: ServiceFn<
 	],
 	boolean
 > = async (context, { run, checkpoint, session, setup }) => {
-	if (!setup.presentation.has(subagentWaitToolName)) {
+	if (!setup.presentation.has(subagentWaitToolKey)) {
 		return { error: undefined, data: false };
 	}
 
@@ -38,7 +38,7 @@ const addSubagentWait: ServiceFn<
 	}
 
 	//* the wait tool picks every sub-agent the parent hasn't heard from when none are named
-	const call = { id: randomUUID(), name: subagentWaitToolName, input: {} };
+	const call = { id: randomUUID(), name: subagentWaitToolKey, input: {} };
 	const part = toolCallPart(call, setup);
 	checkpoint.calls.push(call);
 	checkpoint.parts.push(part);

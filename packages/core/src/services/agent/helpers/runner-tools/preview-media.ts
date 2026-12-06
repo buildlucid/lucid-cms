@@ -47,8 +47,8 @@ const previewMedia: RunnerToolInputHandler<
 		output: { mediaIds },
 		summary: copy(
 			mediaIds.length === 1
-				? "admin:core.tools.lucid_preview_media.summary.one"
-				: "admin:core.tools.lucid_preview_media.summary",
+				? "admin:core.tools.lucid_media_preview.summary.one"
+				: "admin:core.tools.lucid_media_preview.summary",
 			{
 				data: { count: mediaIds.length },
 			},

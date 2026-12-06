@@ -6,7 +6,7 @@ import { receivesWorkflows, workflowData, workflowHref } from "./shared.js";
 export const assignedNotification = defineNotification({
 	key: "workflows:assigned",
 	category: notificationCategories.workflows,
-	name: copy("admin:core.notifications.workflows.assigned.name", {
+	label: copy("admin:core.notifications.workflows.assigned.label", {
 		defaultMessage: "Assigned to you",
 	}),
 	description: copy("admin:core.notifications.workflows.assigned.description", {

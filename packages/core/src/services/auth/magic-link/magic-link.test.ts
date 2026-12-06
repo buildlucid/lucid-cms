@@ -199,7 +199,7 @@ test("without password login, invitations are accepted without a password", asyn
 	const invitation = await createUserToken(context, {
 		userId: user.id,
 		tokenType: constants.userTokens.invitation,
-		expiryDate: new Date(Date.now() + 60_000).toISOString(),
+		expiresAt: new Date(Date.now() + 60_000).toISOString(),
 	});
 	if (invitation.error) throw new Error("invitation token not created");
 
@@ -225,17 +225,17 @@ test("changing the account's email address revokes unused links", async () => {
 	const user = await createUser("ml-email-change");
 	const { token } = await sendAndRead(user.email);
 
-	const expiryDate = new Date(Date.now() + 60_000).toISOString();
+	const expiresAt = new Date(Date.now() + 60_000).toISOString();
 	const [confirm, revert] = await Promise.all([
 		createUserToken(context, {
 			userId: user.id,
 			tokenType: constants.userTokens.emailChangeConfirm,
-			expiryDate,
+			expiresAt,
 		}),
 		createUserToken(context, {
 			userId: user.id,
 			tokenType: constants.userTokens.emailChangeRevert,
-			expiryDate,
+			expiresAt,
 		}),
 	]);
 	if (confirm.error || revert.error) throw new Error("tokens not created");
@@ -248,7 +248,7 @@ test("changing the account's email address revokes unused links", async () => {
 			confirm_token_id: confirm.data.tokenId,
 			revert_token_id: revert.data.tokenId,
 			status: constants.emailChangeRequestStatuses.pending,
-			expires_at: expiryDate,
+			expires_at: expiresAt,
 		})
 		.execute();
 

@@ -13,7 +13,11 @@ import type {
 	LucidExecutionContext,
 	LucidHonoGeneric,
 } from "../../types/hono.js";
-import { LucidError, translateErrorData } from "../../utils/errors/index.js";
+import {
+	codeForStatus,
+	LucidError,
+	translateErrorData,
+} from "../../utils/errors/index.js";
 import type LucidDatabase from "../db/client/lucid-database.js";
 import { createTranslator, resolveInterfaceLocale } from "../i18n/index.js";
 import type { TranslationStore } from "../i18n/types.js";
@@ -185,7 +189,7 @@ const createApp = async (props: {
 					message: error.message,
 					status,
 					errors: error.errors,
-					code: error.code,
+					code: error.code ?? codeForStatus(status),
 					key: error.key,
 				} satisfies PublicErrorData);
 			}
@@ -264,13 +268,13 @@ const createApp = async (props: {
 			],
 		});
 
-		if (props.config.http.openAPI?.enabled) {
+		if (props.config.http.docs?.enabled) {
 			app.get(
 				`${constants.paths.api}/openapi`,
 				createDocumentHandler(app, props.config),
 			);
 			app.get(
-				constants.openAPIDocsRoute,
+				constants.openApiDocsRoute,
 				Scalar({
 					url: `${constants.paths.api}/openapi`,
 					pageTitle: "Lucid CMS API",

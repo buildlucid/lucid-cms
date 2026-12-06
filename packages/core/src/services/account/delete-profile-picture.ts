@@ -92,6 +92,7 @@ const deleteProfilePicture: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: [data.targetUserId],
+		actor: { type: "user", userId: data.actorUserId },
 	});
 	if (references.error) return references;
 

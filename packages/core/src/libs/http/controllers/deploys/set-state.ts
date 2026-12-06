@@ -9,27 +9,27 @@ import { getDeployPermission } from "../../../permission/deploy-permissions.js";
 import authenticate from "../../middleware/authenticate.js";
 import { permissionCheck } from "../../middleware/permissions.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const setStateController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Turns a deploy on or off. Turning it off drops its waiting triggers and queued run.",
 		tags: ["deploys"],
 		summary: "Set Deploy State",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.setState.params,
 			headers: { csrf: true },
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.setState.body),
+		requestBody: openApi.requestBody(controllerSchemas.setState.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	rateLimiter({
 		mode: "user",

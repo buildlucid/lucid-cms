@@ -30,7 +30,7 @@ export const inputSchema = z.object({
 		.extend({
 			filter: filterConditionsInput(z.string().min(1)),
 			...paginationInput,
-			//* bricks are read with documents_get, in the shape the write tools accept
+			//* bricks are read with lucid_documents_get, in the shape the write tools accept
 			include: z
 				.array(z.enum(["refs", "refs.documents", "refs.media", "refs.users"]))
 				.optional(),
@@ -50,7 +50,9 @@ export const outputSchema = z.object({
 	data: z
 		.array(
 			z.object({
-				id: z.number().meta({ description: "Document ID for documents_get." }),
+				id: z
+					.number()
+					.meta({ description: "Document ID for lucid_documents_get." }),
 				collectionKey: z
 					.string()
 					.meta({ description: "Owning collection key." }),

@@ -59,10 +59,10 @@ export const aiModelCatalogSchema = z.object({
 }) satisfies z.ZodType<AiModelCatalog>;
 
 /**
- * Resolves the hosted model and reasoning effort for a run.
- * @remarks Tries the chat, routine, agent default, hosted default, then first available model. Retired
- * IDs resolve to their replacements. If configuration matches no models, use the full catalogue.
- * Unsupported effort falls back to the model default, then its first supported effort.
+ * Resolves the hosted model and reasoning effort.
+ * @remarks Tries chat, routine, agent default, hosted default, then the first offered model.
+ * Resolves retired IDs to replacements and uses the full catalog if config matches none.
+ * Unsupported effort uses the model default, then its first supported effort.
  */
 export const resolveModelSelection = (props: {
 	catalog: AiModelCatalog;

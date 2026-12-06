@@ -53,7 +53,7 @@ const formatSingle = (props: {
 			enabled: props.config.ai.enabled,
 			agents: getAgents(props.config).map((agent) => ({
 				key: agent.key,
-				name: props.translate(agent.name),
+				label: props.translate(agent.label),
 				sidebar: agent.sidebar,
 			})),
 			features: aiFeatureFlags(props.config.ai),
@@ -111,9 +111,9 @@ const formatSingle = (props: {
 
 	if (includeSet.has("mcp") && canReadSystem) {
 		response.mcp = {
-			enabled: isAiFeatureEnabled(props.config, "mcp"),
+			enabled: props.config.mcp.enabled,
 			tools: Array.from(getMcpToolRegistry(props.config).values(), (tool) => ({
-				name: tool.name,
+				key: tool.key,
 				description: tool.description,
 			})),
 		};
@@ -124,16 +124,16 @@ const formatSingle = (props: {
 			enabled: isAiFeatureEnabled(props.config, "agents"),
 			agents: getAgents(props.config).map((agent) => ({
 				key: agent.key,
-				name: props.translate(agent.name),
+				label: props.translate(agent.label),
 				description: props.translate(agent.description),
 				sidebar: agent.sidebar,
 				tools: agent.tools.map((tool) => ({
-					name: tool.name,
-					title: props.translate(tool.title),
+					key: tool.key,
+					label: props.translate(tool.label),
 				})),
 				routines: agent.routines.map((routine) => ({
 					key: routine.key,
-					name: props.translate(routine.name),
+					label: props.translate(routine.label),
 				})),
 			})),
 		};

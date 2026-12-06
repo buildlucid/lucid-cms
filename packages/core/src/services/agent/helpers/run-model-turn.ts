@@ -51,7 +51,7 @@ const runModelTurn: ServiceFn<
 
 	const stop = new AbortController();
 	let tooLarge = false;
-	//* approximate serialised size, tracked incrementally rather than re-stringifying every delta
+	//* approximate serialized size, tracked incrementally rather than re-stringifying every delta
 	let partsSize = 0;
 	let saveError: Awaited<ReturnType<RunSession["save"]>>["error"];
 	let savedAt = Date.now();
@@ -59,11 +59,11 @@ const runModelTurn: ServiceFn<
 	const onEvent = async (event: ModelEvent) => {
 		if (event.type === "start") {
 			checkpoint.model = reportedModel(event);
-			//* The organisation may select a replacement model.
+			//* The organization may select a replacement model.
 			const asked = checkpoint.selection?.modelId;
 			if (asked && event.model !== asked) {
 				logger.warn({
-					message: `Lucid AI ran the model "${event.model}" instead of "${asked}", which is retired or not available to this organisation.`,
+					message: `Lucid AI ran the model "${event.model}" instead of "${asked}", which is retired or not available to this organization.`,
 					scope: constants.logScopes.ai,
 					dedupeKey: `agent-model:${asked}:${event.model}`,
 				});
@@ -130,7 +130,7 @@ const runModelTurn: ServiceFn<
 
 	if (response.error) {
 		if (session.signal.aborted) {
-			//* The remote request was cancelled with this worker, so the next worker asks again.
+			//* The next worker retries a request canceled with this worker.
 			checkpoint.requestId = randomUUID();
 
 			return { error: undefined, data: { kind: "aborted" } };

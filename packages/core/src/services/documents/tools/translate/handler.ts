@@ -61,7 +61,7 @@ const translateDocumentsTool: ServiceFn<
 		documentIds: input.documentIds,
 		targetLocales: input.locales,
 		overwrite: input.overwrite,
-		note: input.note,
+		instructions: input.instructions,
 		user: userRes.data,
 		agentRunId: props.actor.agentRunId,
 		editorHolds,
@@ -76,7 +76,7 @@ const translateDocumentsTool: ServiceFn<
 		for (const documentId of translatedRes.data.documents) {
 			const linked = await linkReferences(context, {
 				conversationId: props.conversationId,
-				toolName: props.toolName,
+				toolKey: props.toolKey,
 				reference: {
 					type: "document",
 					collectionKey: collection.key,
@@ -114,7 +114,7 @@ const translateDocumentsTool: ServiceFn<
 	)) {
 		const linked = await linkReferences(context, {
 			conversationId: props.conversationId,
-			toolName: props.toolName,
+			toolKey: props.toolKey,
 			reference: { type: "request", requestId },
 		});
 		if (linked.error) return linked;

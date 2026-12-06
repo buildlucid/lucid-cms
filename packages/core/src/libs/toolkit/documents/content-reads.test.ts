@@ -531,6 +531,7 @@ describe("content document reads", () => {
 			versionType: "revision",
 			versionId: revision.id,
 			query: { filter: { id: { value: article.data.id } } },
+			actor: { type: "system" },
 		});
 		assert(res.data, JSON.stringify(res.error));
 		expect(res.data).toMatchObject({

@@ -5,16 +5,16 @@ import collectResourceModules from "../resources/collect-resource-modules.js";
 import type { ExternalMigration, MigrationDefinition } from "./types.js";
 
 //* a fixed width timestamp keeps lexicographic order in line with creation order
-const validateMigrationName = (name: string, origin: string) => {
-	if (!constants.db.externalMigrationNameRegex.test(name)) {
+const validateMigrationKey = (key: string, origin: string) => {
+	if (!constants.db.externalMigrationKeyRegex.test(key)) {
 		throw new LucidError({
-			message: `Invalid migration name "${name}". Migration names must start with a 13 digit timestamp followed by lowercase letters, numbers, hyphens and underscores, eg. "1751400000000-example". Use the "migrate:new" command to create one.`,
+			message: `Invalid migration key "${key}". Migration keys must start with a 13 digit timestamp followed by lowercase letters, numbers, hyphens and underscores, eg. "1751400000000-example". Use the "migrate:new" command to create one.`,
 			data: { origin },
 		});
 	}
 };
 
-/** Validates imported migration files and inline definitions into migrations keyed by name. */
+/** Validates imported migration files and inline definitions, returning the migrations by key. */
 const collectExternalMigrations = (props: {
 	definitions: MigrationDefinition[];
 	modules: Array<{ path: string; module: { default?: unknown } }>;
@@ -23,10 +23,10 @@ const collectExternalMigrations = (props: {
 		label: "migration",
 		helper: "defineMigration",
 		schema: migrationSchema,
-		validateName: validateMigrationName,
+		validateKey: validateMigrationKey,
 		modules: props.modules,
-		definitions: props.definitions.map(({ name, migration }) => ({
-			name,
+		definitions: props.definitions.map(({ key, migration }) => ({
+			key,
 			value: migration,
 		})),
 	});

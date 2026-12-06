@@ -3,7 +3,7 @@ import type {
 	TransferImportMode,
 	TransferItemResult,
 } from "@lucidcms/types";
-import type { ToolkitActor } from "../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import getOrCreateConnectionInstanceId from "../connection/helpers/get-or-create-instance-id.js";
@@ -15,7 +15,7 @@ import importEntry from "./import-entry.js";
  * @remarks Assumes bundled files exist; browsers retain them until import.
  */
 const checkImport: ServiceFn<
-	[{ actor: ToolkitActor; file: unknown; mode: TransferImportMode }],
+	[{ actor: Actor; file: unknown; mode: TransferImportMode }],
 	TransferImportCheck
 > = async (context, data) => {
 	const preparedRes = await prepareTransferImport(context, data);
@@ -50,13 +50,13 @@ const checkImport: ServiceFn<
 			sameSite: file.source.instanceId === instanceIdRes.data,
 			resources: Object.keys(file.resources).map((key) => {
 				const definition = definitions.get(key);
-				const label = definition?.label;
+				const labels = definition?.labels;
 				return {
 					key,
 					reuse: definition?.reuse === true,
-					label: {
-						singular: label ? context.translate(label.singular) : key,
-						plural: label ? context.translate(label.plural) : key,
+					labels: {
+						singular: labels ? context.translate(labels.singular) : key,
+						plural: labels ? context.translate(labels.plural) : key,
 					},
 				};
 			}),

@@ -25,7 +25,7 @@ const getAccessibleRoutine: ServiceFn<
 			"agent_key",
 			"key",
 			"source",
-			"name",
+			"label",
 			"instructions",
 			"model_selection",
 			"conversation_mode",
@@ -79,7 +79,7 @@ const getAccessibleRoutine: ServiceFn<
 	//* global oversight also covers owners without current per-agent access
 	const user = await resolveUserAccess(context, { userId: input.userId });
 	if (user.error) return user;
-	if (!hasPermission(user.data, Permissions.AiRoutinesManageAll)) {
+	if (!hasPermission(user.data, Permissions.AiManageAllRoutines)) {
 		if (owned) return owned;
 		return {
 			data: undefined,

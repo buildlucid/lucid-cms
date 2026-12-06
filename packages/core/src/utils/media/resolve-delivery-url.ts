@@ -1,14 +1,16 @@
 import type {
 	MediaDeliveryFile,
 	MediaTransformationOptions,
-	ResolvedMediaDelivery,
 } from "../../libs/media-delivery/types.js";
+import type { ServiceContext } from "../services/types.js";
 import createMediaUrl from "./create-media-url.js";
 
 type ResolveDeliveryUrlProps = {
-	delivery: ResolvedMediaDelivery;
+	/** Resolves the URL through `context.mediaDelivery`. */
+	context: ServiceContext;
 	file: MediaDeliveryFile;
-	host: string;
+	/** Lucid's base URL, used for private files and when no CDN sits in front of Lucid. */
+	url: string;
 	preset?: string;
 	query?: Record<string, string | undefined>;
 };
@@ -27,14 +29,15 @@ function resolveDeliveryUrl(
 		transformation?: MediaTransformationOptions;
 	},
 ): string | null {
+	const delivery = props.context.mediaDelivery;
 	// Private files always stay behind Lucid authentication. Local delivery
 	// adapters can still transform them through the Lucid CDN route.
 	if (!props.file.public) {
-		return props.transformation && !props.delivery.processImage
+		return props.transformation && !delivery.processImage
 			? null
 			: createMediaUrl({
 					uid: props.file.uid,
-					host: props.host,
+					url: props.url,
 					fileName: props.file.fileName,
 					extension: props.transformation?.format ?? props.file.extension,
 					query:
@@ -43,14 +46,14 @@ function resolveDeliveryUrl(
 				});
 	}
 
-	const resolution = props.delivery.resolveFile({
-		host: props.host,
+	const resolution = delivery.resolveFile(props.context, {
+		url: props.url,
 		file: props.file,
 		preset: props.preset,
 		transformation: props.transformation,
 	});
 	//* public files Lucid serves go through the CDN in front of it, when there is one
-	const publicHost = props.delivery.publicHost ?? props.host;
+	const publicUrl = delivery.publicUrl ?? props.url;
 
 	if (resolution.type === "external") return resolution.url;
 	if (resolution.type === "unsupported") {
@@ -58,7 +61,7 @@ function resolveDeliveryUrl(
 			? null
 			: createMediaUrl({
 					uid: props.file.uid,
-					host: publicHost,
+					url: publicUrl,
 					fileName: props.file.fileName,
 					extension: props.file.extension,
 					query:
@@ -66,11 +69,11 @@ function resolveDeliveryUrl(
 						(props.preset ? { preset: props.preset } : undefined),
 				});
 	}
-	if (props.transformation && !props.delivery.processImage) return null;
+	if (props.transformation && !delivery.processImage) return null;
 
 	return createMediaUrl({
 		uid: props.file.uid,
-		host: publicHost,
+		url: publicUrl,
 		fileName: props.file.fileName,
 		extension: props.transformation?.format ?? props.file.extension,
 		query: props.query ?? (props.preset ? { preset: props.preset } : undefined),

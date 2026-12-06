@@ -59,7 +59,7 @@ const getMultiple: ServiceFn<[{ actor: LucidActor }], Deploy[]> = async (
 		}),
 		DeployRuns.selectRecent({
 			deployKeys,
-			statuses: ["succeeded", "failed", "triggered", "timed-out", "cancelled"],
+			statuses: ["succeeded", "failed", "triggered", "timed-out", "canceled"],
 			limit: constants.deploys.recentRuns,
 		}),
 	]);

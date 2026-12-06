@@ -102,9 +102,9 @@ export const createHandler = (args: {
 			if (!canUse(tool)) continue;
 
 			server.registerTool(
-				tool.name,
+				tool.key,
 				{
-					title: context.translate(tool.title),
+					title: context.translate(tool.label),
 					description: tool.description,
 					inputSchema: advertiseSchema(tool.input),
 					outputSchema: advertiseSchema(tool.output),
@@ -113,7 +113,7 @@ export const createHandler = (args: {
 				async (input, request) => {
 					const result = await executeMcpTool({
 						context,
-						name: tool.name,
+						key: tool.key,
 						input,
 						execution: { authority, signal: request.mcpReq.signal },
 					});
@@ -139,7 +139,7 @@ export const createHandler = (args: {
 			);
 		}
 
-		registerSkills(server, context.config.ai.mcp.skills.filter(canUse));
+		registerSkills(server, context.config.mcp.skills.filter(canUse));
 
 		return server;
 	});

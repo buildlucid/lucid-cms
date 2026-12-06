@@ -13,7 +13,7 @@ export type DeployRunStatus =
 	| "failed"
 	| "triggered"
 	| "timed-out"
-	| "cancelled";
+	| "canceled";
 
 export type DeployRunSource =
 	| "trigger"
@@ -49,14 +49,14 @@ export interface DeployLink {
 /** A configured deploy with its current state. */
 export interface Deploy {
 	key: string;
-	name: string;
+	label: string;
 	/** What the deploy does, written by the developer for the people who run it. */
 	description: string | null;
 	links: DeployLink[];
 	/** The provider's key, such as `webhook` or `github-actions`. */
 	provider: string;
-	/** Whether the provider can stop a run on the host. Otherwise cancelling only stops Lucid waiting for it. */
-	cancellable: boolean;
+	/** Whether the provider can stop a run on the host. Otherwise canceling only stops Lucid waiting for it. */
+	cancelable: boolean;
 	enabled: boolean;
 	disabledAt: string | null;
 	disabledBy: UserDisplay | null;

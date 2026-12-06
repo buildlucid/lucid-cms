@@ -294,13 +294,12 @@ const updateSingle: ServiceFn<
 			meta: {
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
-				userId: data.user.id,
+				actor: { type: "user", userId: data.user.id },
 				collectionTableNames: tableNamesRes.data,
 			},
 			data: {
 				collectionKey: data.collectionKey,
 				documentId: data.documentId,
-				userId: data.user.id,
 				versionId,
 				previousStage: currentStage.key,
 				nextStage: nextStage.key,

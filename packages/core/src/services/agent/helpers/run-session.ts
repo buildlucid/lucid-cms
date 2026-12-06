@@ -69,10 +69,7 @@ export type RunSession = NonNullable<
 const leaseExpiry = () =>
 	new Date(Date.now() + constants.agent.leaseMs).toISOString();
 
-/**
- * Claims a run for this worker and owns it until it stops. Every write is fenced
- * by the execution token, so a stale or cancelled worker cannot overwrite newer state.
- */
+/** Claims a run until the worker stops. Writes require its current execution token. */
 const openRunSession = async (
 	context: ServiceContext,
 	props: {
@@ -350,7 +347,7 @@ const openRunSession = async (
 			},
 			/** Stops execution in a final or paused state, with cancellation handled by `cancelRun`. */
 			finish: async (
-				status: Exclude<AgentRunStatus, "queued" | "running" | "cancelled">,
+				status: Exclude<AgentRunStatus, "queued" | "running" | "canceled">,
 				errorMessage?: string,
 			): ServiceResponse<{ status: AgentRunStatus }> => {
 				//* a failed run pauses its queue for the person to decide, but a sub-agent's queue only holds its parent's messages, which carry on

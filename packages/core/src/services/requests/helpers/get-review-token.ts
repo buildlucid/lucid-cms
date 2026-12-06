@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { RequestRecord, RequestState } from "../types.js";
 
-/** Fingerprints the request revision, captured content and target versions to detect stale acknowledgements. */
+/** Fingerprints the request revision, captured content and target versions to detect stale acknowledgments. */
 const getReviewToken = (data: {
 	request: Pick<RequestRecord, "id" | "revision" | "documents">;
 	state: RequestState;

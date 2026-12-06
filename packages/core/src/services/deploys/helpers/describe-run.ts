@@ -117,7 +117,7 @@ const describeRun: ServiceFn<
 								user.username
 							: null,
 						agent: run.data.agent_run_id
-							? agents.data.get(run.data.agent_run_id)?.name
+							? agents.data.get(run.data.agent_run_id)?.label
 							: undefined,
 					}),
 				),

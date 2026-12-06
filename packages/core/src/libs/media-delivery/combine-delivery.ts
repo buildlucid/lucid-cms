@@ -1,3 +1,4 @@
+import type { ServiceContext } from "../../utils/services/types.js";
 import type { ResolvedMediaStorageAdapter } from "../media-storage/types.js";
 import type {
 	MediaDeliveryAdapterInstance,
@@ -13,35 +14,37 @@ import type {
 const combineMediaDelivery = (
 	delivery: MediaDeliveryAdapterInstance,
 	storageAdapters: ResolvedMediaStorageAdapter[],
-	publicHost?: string,
+	publicUrl?: string,
 ): ResolvedMediaDelivery => {
 	const own = (file: MediaDeliveryFile) =>
 		storageAdapters.find((adapter) => adapter.key === file.storage.adapterKey)
 			?.delivery;
-	const ownFile = (params: MediaDeliveryResolveFileParams) => {
-		const resolved = own(params.file)?.resolveFile?.(params);
+	const ownFile = (
+		context: ServiceContext,
+		params: MediaDeliveryResolveFileParams,
+	) => {
+		const resolved = own(params.file)?.resolveFile?.(context, params);
 		return resolved && resolved.type !== "unsupported" ? resolved : null;
 	};
 
 	return {
 		type: delivery.type,
 		key: delivery.key,
-		publicHost,
-		resolveAdapterKey: (params) =>
-			ownFile(params) ? params.file.storage.adapterKey : delivery.key,
+		publicUrl,
 		processImage: delivery.processImage?.bind(delivery),
-		resolveFile: (params) => ownFile(params) ?? delivery.resolveFile(params),
-		resolveVideo: (params) =>
-			own(params.file)?.resolveVideo?.(params) ??
-			delivery.resolveVideo?.(params) ??
+		resolveFile: (context, params) =>
+			ownFile(context, params) ?? delivery.resolveFile(context, params),
+		resolveVideo: (context, params) =>
+			own(params.file)?.resolveVideo?.(context, params) ??
+			delivery.resolveVideo?.(context, params) ??
 			null,
-		resolveResponseData: (params) =>
-			own(params.file)?.resolveResponseData?.(params) ??
-			delivery.resolveResponseData?.(params) ??
+		resolveResponseData: (context, params) =>
+			own(params.file)?.resolveResponseData?.(context, params) ??
+			delivery.resolveResponseData?.(context, params) ??
 			null,
-		redirect: async (params) =>
-			(await own(params.file)?.redirect?.(params)) ??
-			(await delivery.redirect?.(params)) ??
+		redirect: async (context, params) =>
+			(await own(params.file)?.redirect?.(context, params)) ??
+			(await delivery.redirect?.(context, params)) ??
 			null,
 	};
 };

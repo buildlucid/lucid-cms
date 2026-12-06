@@ -10,10 +10,10 @@ export const cancelJob: ServiceFn<
 	const now = new Date().toISOString();
 	const Jobs = new JobsRepository(context.db);
 
-	const cancelled = await Jobs.cancelQueued({ jobId: data.id, now });
-	if (cancelled.error) return cancelled;
-	if (cancelled.data) {
-		return { error: undefined, data: { type: "cancelled" } };
+	const canceled = await Jobs.cancelQueued({ jobId: data.id, now });
+	if (canceled.error) return canceled;
+	if (canceled.data) {
+		return { error: undefined, data: { type: "canceled" } };
 	}
 
 	const requested = await Jobs.requestCancellation({ jobId: data.id, now });

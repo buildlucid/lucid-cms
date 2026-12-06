@@ -18,8 +18,8 @@ import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import buildErrorURL from "../../../utils/build-error-url.js";
+import openApi from "../../../openapi/index.js";
+import buildErrorUrl from "../../../utils/build-error-url.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 import getClientAddress from "../../../utils/get-client-address.js";
 import getRequestBaseUrl from "../../../utils/get-request-base-url.js";
@@ -27,13 +27,13 @@ import getRequestBaseUrl from "../../../utils/get-request-base-url.js";
 const factory = createFactory();
 
 const providerCallbackController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Where the auth provider sends the user back to. It finishes logging in or linking the account, then redirects to the admin.",
 		tags: ["auth"],
 		summary: "Provider Authentication Callback",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.providerCallback.params,
 			query: controllerSchemas.providerCallback.query.string,
 		}),
@@ -68,10 +68,10 @@ const providerCallbackController = factory.createHandlers(
 				constants.authState.defaultErrorRedirectPath,
 			);
 			return c.redirect(
-				buildErrorURL(
+				buildErrorUrl(
 					baseRedirectUrl,
 					{
-						type: "authorisation",
+						type: "authorization",
 						status: 400,
 						name: copy("server:core.routes.callback.auth.error.name"),
 						message: copy("server:core.invalid.or.expired.state.message"),
@@ -83,7 +83,7 @@ const providerCallbackController = factory.createHandlers(
 
 		const AuthStates = new AuthStatesRepository(context.db);
 
-		const errorRedirectURLRes = await serviceWrapper(
+		const errorRedirectUrlRes = await serviceWrapper(
 			authServices.providers.errorRedirectUrl,
 			{
 				transaction: false,
@@ -97,16 +97,16 @@ const providerCallbackController = factory.createHandlers(
 			providerKey,
 			state,
 		});
-		if (errorRedirectURLRes.error) {
+		if (errorRedirectUrlRes.error) {
 			const baseRedirectUrl = urlAddPath(
 				getRequestBaseUrl(c),
 				constants.authState.defaultRedirectPath,
 			);
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
-				buildErrorURL(
+				buildErrorUrl(
 					baseRedirectUrl,
-					errorRedirectURLRes.error,
+					errorRedirectUrlRes.error,
 					context.translate,
 				),
 			);
@@ -126,8 +126,8 @@ const providerCallbackController = factory.createHandlers(
 		if (authStateRes.error) {
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
-				buildErrorURL(
-					errorRedirectURLRes.data.redirectUrl,
+				buildErrorUrl(
+					errorRedirectUrlRes.data.redirectUrl,
 					authStateRes.error,
 					context.translate,
 				),
@@ -137,10 +137,10 @@ const providerCallbackController = factory.createHandlers(
 		if ("error" in query) {
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
-				buildErrorURL(
-					errorRedirectURLRes.data.redirectUrl,
+				buildErrorUrl(
+					errorRedirectUrlRes.data.redirectUrl,
 					{
-						type: "authorisation",
+						type: "authorization",
 						status: query.error === "access_denied" ? 403 : 400,
 						name: copy("server:core.routes.callback.auth.error.name"),
 						message: copy("server:core.routes.callback.auth.error.message"),
@@ -168,8 +168,8 @@ const providerCallbackController = factory.createHandlers(
 		if (callbackAuthRes.error) {
 			await AuthStates.scrubInvitationToken({ state, providerKey });
 			return c.redirect(
-				buildErrorURL(
-					errorRedirectURLRes.data.redirectUrl,
+				buildErrorUrl(
+					errorRedirectUrlRes.data.redirectUrl,
 					callbackAuthRes.error,
 					context.translate,
 				),
@@ -185,8 +185,8 @@ const providerCallbackController = factory.createHandlers(
 				if (challengeRes.error) {
 					await AuthStates.scrubInvitationToken({ state, providerKey });
 					return c.redirect(
-						buildErrorURL(
-							errorRedirectURLRes.data.redirectUrl,
+						buildErrorUrl(
+							errorRedirectUrlRes.data.redirectUrl,
 							challengeRes.error,
 							context.translate,
 						),
@@ -223,8 +223,8 @@ const providerCallbackController = factory.createHandlers(
 			if (refreshRes.error) {
 				await AuthStates.scrubInvitationToken({ state, providerKey });
 				return c.redirect(
-					buildErrorURL(
-						errorRedirectURLRes.data.redirectUrl,
+					buildErrorUrl(
+						errorRedirectUrlRes.data.redirectUrl,
 						refreshRes.error,
 						context.translate,
 					),
@@ -233,8 +233,8 @@ const providerCallbackController = factory.createHandlers(
 			if (accessRes.error) {
 				await AuthStates.scrubInvitationToken({ state, providerKey });
 				return c.redirect(
-					buildErrorURL(
-						errorRedirectURLRes.data.redirectUrl,
+					buildErrorUrl(
+						errorRedirectUrlRes.data.redirectUrl,
 						accessRes.error,
 						context.translate,
 					),
@@ -263,8 +263,8 @@ const providerCallbackController = factory.createHandlers(
 			if (userLoginTrackRes.error) {
 				await AuthStates.scrubInvitationToken({ state, providerKey });
 				return c.redirect(
-					buildErrorURL(
-						errorRedirectURLRes.data.redirectUrl,
+					buildErrorUrl(
+						errorRedirectUrlRes.data.redirectUrl,
 						userLoginTrackRes.error,
 						context.translate,
 					),

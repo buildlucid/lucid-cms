@@ -1,5 +1,5 @@
 import type { ZodObject } from "zod";
-import type { LucidDB, LucidErrorData } from "../../exports/types.js";
+import type { LucidDb, LucidErrorData } from "../../exports/types.js";
 
 export type QueryErrorResult = {
 	error: LucidErrorData;
@@ -47,7 +47,7 @@ export type ExecuteMeta = {
 	tableName: string;
 };
 
-export type DynamicConfig<Pattern extends keyof LucidDB> = {
+export type DynamicConfig<Pattern extends keyof LucidDb> = {
 	tableName: Pattern;
 	schema?: ZodObject;
 };

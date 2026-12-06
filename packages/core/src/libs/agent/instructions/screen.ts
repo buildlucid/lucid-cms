@@ -1,6 +1,6 @@
-import { builderFocusToolName } from "../../../services/agent/tools/builder-focus/constants.js";
-import { builderReadToolName } from "../../../services/agent/tools/builder-read/constants.js";
-import { builderUpdateToolName } from "../../../services/agent/tools/builder-update/constants.js";
+import { builderFocusToolKey } from "../../../services/agent/tools/builder-focus/constants.js";
+import { builderReadToolKey } from "../../../services/agent/tools/builder-read/constants.js";
+import { builderUpdateToolKey } from "../../../services/agent/tools/builder-update/constants.js";
 import type { AgentScreen } from "../../../types/response.js";
 import dedent from "../../../utils/helpers/dedent.js";
 import type { AgentFeatures } from "../types.js";
@@ -20,13 +20,13 @@ export const screenInstructions = (screen: ScreenContext) => {
 	if (screen.type !== "document" || !screen.builder.read) return intro;
 
 	const builder = dedent(`
-		A document_builder screen is a document open in the document builder, which may have changes the person hasn't saved. Read it with ${builderReadToolName}, not documents_get, to see what they see.
+		A document_builder screen is a document open in the document builder, which may have changes the person hasn't saved. Read it with ${builderReadToolKey}, not lucid_documents_get, to see what they see.
 		${
 			screen.builder.edit
-				? `To change that document, use ${builderUpdateToolName} rather than the documents tools. Your changes appear in the builder as unsaved edits for them to review and save. The chat lists every field you changed, with links to it, so sum up your changes rather than list them. Fix any validation errors it reports before you finish. Never write to the document they have open through other tools, as that would replace their unsaved changes.`
+				? `To change that document, use ${builderUpdateToolKey} rather than the documents tools. Your changes appear in the builder as unsaved edits for them to review and save. The chat lists every field you changed, with links to it, so sum up your changes rather than list them. Fix any validation errors it reports before you finish. Never write to the document they have open through other tools, as that would replace their unsaved changes.`
 				: "You can't change the document they have open, so suggest changes for them to make."
 		}
-		Use ${builderFocusToolName} to show them a field or brick you're asking about.
+		Use ${builderFocusToolKey} to show them a field or brick you're asking about.
 	`);
 	return `${intro}\n${builder}`;
 };

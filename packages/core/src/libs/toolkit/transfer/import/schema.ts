@@ -1,11 +1,11 @@
 import z from "zod";
 import { transferImportModeSchema } from "../../../../schemas/transfer.js";
-import { toolkitActorSchema } from "../../../permission/toolkit-actor.js";
+import { actorSchema } from "../../../permission/actor.js";
 import type { TransferFileReader } from "../../../transfer/types.js";
 
 export const inputSchema = z.strictObject({
 	/** Use a system actor for scripts, or a user actor to import only what that user can create and change. */
-	actor: toolkitActorSchema,
+	actor: actorSchema,
 	/** A parsed export file. */
 	file: z.unknown(),
 	/** Update what's already on this site (default), skip it, or import everything as copies. */

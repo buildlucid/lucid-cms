@@ -2,7 +2,7 @@ import { toWebReadable } from "./normalize-body.js";
 import type { MediaStorageAdapterStreamBody } from "./types.js";
 
 /**
- * Reads stored bytes into memory, cancelling the stream as soon as it exceeds
+ * Reads stored bytes into memory, canceling the stream as soon as it exceeds
  * `maxBytes` or `signal` aborts. Callers map each outcome to their own error.
  */
 const readBoundedBody = async (
@@ -34,7 +34,7 @@ const readBoundedBody = async (
 			chunks.push(chunk.value);
 		}
 
-		//* a cancelled read finishes as done, so check the signal before trusting the bytes
+		//* a canceled read finishes as done, so check the signal before trusting the bytes
 		if (props.signal.aborted) {
 			cancel();
 			return { type: "aborted" };

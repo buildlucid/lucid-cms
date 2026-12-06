@@ -19,7 +19,7 @@ const migrateFreshCommand = (options?: { yes?: boolean } & TaskServerOptions) =>
 				yes: options?.yes,
 			});
 			if (!proceed) {
-				cliLogger.info("Fresh migration cancelled");
+				cliLogger.info("Fresh migration canceled");
 				return 0;
 			}
 

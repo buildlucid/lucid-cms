@@ -1,13 +1,13 @@
 import type { ServiceResponse } from "../../../exports/types.js";
 import { copy } from "../../i18n/index.js";
-import type { OIDCUserInfo } from "../types.js";
+import type { OidcUserInfo } from "../types.js";
 
 /**
  * Maps a standard user info response to data we expect
  */
 const mapStandardUserInfo = (
 	rawUserInfo: Record<string, unknown>,
-): Awaited<ServiceResponse<OIDCUserInfo>> => {
+): Awaited<ServiceResponse<OidcUserInfo>> => {
 	const userId = (rawUserInfo?.sub || rawUserInfo?.id) as string;
 	const firstName = (rawUserInfo?.given_name || rawUserInfo?.first_name) as
 		| string

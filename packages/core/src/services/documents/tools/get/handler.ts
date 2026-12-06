@@ -3,7 +3,7 @@ import filterReadableData from "../../../../libs/collection/field-access/filter-
 import getContentAccess from "../../../../libs/collection/field-access/get-content-access.js";
 import type { FieldAccessActor } from "../../../../libs/collection/field-access/types.js";
 import { copy } from "../../../../libs/i18n/index.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getRequestLink from "../../../requests/helpers/get-request-link.js";
 import getSingleWithRefs from "../../content/get-single-with-refs.js";
@@ -23,8 +23,10 @@ const getDocument: ServiceFn<
 		{
 			input: z.output<typeof agentInputSchema>;
 			allowedCollectionKeys: string[];
-			/** The reader for pinned versions, available only to agent tools. */
-			actor?: ToolkitActor;
+			/** Who is reading, for `afterFetch` hooks and pinned version access. */
+			actor: Actor;
+			/** Reads `request:ID` and `version:ID` versions, available only to agent tools. */
+			pinnedVersions?: boolean;
 			/** Whose field permissions hide unreadable content, with external integrations reading every field their scopes allow. */
 			reader?: FieldAccessActor;
 		},
@@ -56,7 +58,7 @@ const getDocument: ServiceFn<
 	if (localeRes.error) return localeRes;
 	const contentLocale = localeRes.data;
 
-	const versionRes = props.actor
+	const versionRes = props.pinnedVersions
 		? await resolveVersion(context, {
 				collectionKey: input.collectionKey,
 				collectionLabel:
@@ -83,6 +85,7 @@ const getDocument: ServiceFn<
 		},
 		allowedCollectionKeys: props.allowedCollectionKeys,
 		reader: props.reader,
+		actor: props.actor,
 	});
 	if (documentRes.error) return documentRes;
 

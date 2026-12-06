@@ -1,8 +1,8 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import { requestCommentResolutionSchema } from "../../../schemas/requests.js";
-import { richTextJSONSchema } from "../../../schemas/shared/rich-text.js";
+import { richTextJsonSchema } from "../../../schemas/shared/rich-text.js";
 import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
 
@@ -77,7 +77,7 @@ export const requestEventsTable = defineTable("lucid_request_events", () => ({
 			type: "text",
 		},
 		body: {
-			schema: richTextJSONSchema.nullable(),
+			schema: richTextJsonSchema.nullable(),
 			type: "json",
 		},
 		metadata: {
@@ -163,7 +163,7 @@ export type RequestEventInsert = {
 		user_id: number | null;
 		agent_run_id?: string | null;
 		type: Type;
-		body?: RichTextJSON | null;
+		body?: RichTextJson | null;
 		parent_id?: Type extends "comment" ? number | null : never;
 	} & (RequestEventMetadataByType[Type] extends null
 		? { metadata?: never }
@@ -180,9 +180,9 @@ export interface LucidRequestEvents {
 	parent_id: number | null;
 	type: RequestEventType;
 	body: JSONColumnType<
-		RichTextJSON | null,
-		RichTextJSON | null,
-		RichTextJSON | null
+		RichTextJson | null,
+		RichTextJson | null,
+		RichTextJson | null
 	>;
 	metadata: JSONColumnType<
 		RequestEventMetadata | null,

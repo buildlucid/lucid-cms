@@ -15,7 +15,7 @@ const clearExpiredLocales: ServiceFn<[], undefined> = async (context) => {
 		select: ["code"],
 		where: [
 			{
-				key: "is_deleted_at",
+				key: "deleted_at",
 				operator: "<",
 				value: compDate,
 			},

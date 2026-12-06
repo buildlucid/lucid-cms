@@ -75,12 +75,12 @@ const requestEmailChange: ServiceFn<
 		createUserToken(context, {
 			userId: data.auth.id,
 			tokenType: constants.userTokens.emailChangeConfirm,
-			expiryDate: expiresAt,
+			expiresAt,
 		}),
 		createUserToken(context, {
 			userId: data.auth.id,
 			tokenType: constants.userTokens.emailChangeRevert,
-			expiryDate: expiresAt,
+			expiresAt,
 		}),
 	]);
 	if (confirmTokenRes.error) return confirmTokenRes;

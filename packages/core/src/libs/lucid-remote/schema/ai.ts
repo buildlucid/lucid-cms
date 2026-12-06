@@ -109,7 +109,7 @@ export const cmsAiMediaOutputSchemas = {
 		.strict(),
 } satisfies Record<MediaGenerationType, z.ZodType>;
 
-/** Fields shared by all hosted model catalogues. */
+/** Fields shared by all hosted model catalogs. */
 const generationModelSchema = z.object({
 	id: z.string().min(1),
 	name: z.string().min(1),
@@ -149,7 +149,7 @@ export const mediaGenerationModelSchemas = {
 	[Type in MediaGenerationType]: z.ZodType<MediaGenerationModels[Type]>;
 };
 
-/** Catalogue schemas keyed by media type. */
+/** Catalog schemas keyed by media type. */
 export const mediaGenerationModelCatalogSchemas: {
 	[Type in MediaGenerationType]: z.ZodType<MediaGenerationModelCatalog<Type>>;
 } = {

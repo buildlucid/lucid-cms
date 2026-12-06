@@ -7,17 +7,17 @@ import defineRuntimeTask from "./define-runtime-task.js";
 /** Runs one of a plugin's `tasks` for its CLI commands, with a service context and toolkit. */
 const pluginTask = defineRuntimeTask({
 	input: z.object({
-		key: z.string(),
-		name: z.string(),
+		pluginKey: z.string(),
+		taskKey: z.string(),
 		input: z.unknown(),
 	}),
 	run: async (context, input) => {
 		const task = context.host.config.plugins.find(
-			(plugin) => plugin.key === input.key,
-		)?.tasks?.[input.name];
+			(plugin) => plugin.key === input.pluginKey,
+		)?.tasks?.[input.taskKey];
 		if (!task) {
 			throw new LucidError({
-				message: `The "${input.key}" plugin has no "${input.name}" task.`,
+				message: `The "${input.pluginKey}" plugin has no "${input.taskKey}" task.`,
 			});
 		}
 

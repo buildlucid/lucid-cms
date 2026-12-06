@@ -36,7 +36,7 @@ const getExecution: ServiceFn<
 	//* a worker can stop after marking its job failed but before the failure hook runs
 	if (
 		execution.job_id &&
-		(execution.status === "failed" || execution.status === "cancelled") &&
+		(execution.status === "failed" || execution.status === "canceled") &&
 		execution.failure === null
 	) {
 		const failureRes = await serviceWrapper(recordFailure, {

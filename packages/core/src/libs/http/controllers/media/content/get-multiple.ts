@@ -10,25 +10,25 @@ import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
+import openApi from "../../../openapi/index.js";
 import buildFormattedQuery from "../../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Get multiple media items by filters via an external credential. Supports pagination and translated metadata.",
 		tags: ["content-media"],
 		summary: "Get Multiple Media",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.getMultiple.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.content.getMultiple.query.string,
 		}),
 	})),
@@ -64,12 +64,13 @@ const getMultipleController = factory.createHandlers(
 			actor: { type: "content" },
 			locale,
 			fallbackLocale,
+			public: true,
 		});
 		if (media.error) throw new LucidError(media.error);
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: media.data.data,
 				pagination: {
 					count: media.data.count,

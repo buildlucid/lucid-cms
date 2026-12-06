@@ -44,7 +44,7 @@ describe("queue adapter resolution", () => {
 				},
 				destroy,
 			},
-			publish: async () => ({ error: undefined, data: undefined }),
+			publish: async () => undefined,
 		} satisfies QueueAdapterInstance;
 
 		await expect(
@@ -63,7 +63,7 @@ describe("queue adapter resolution", () => {
 					throw new Error("Unavailable");
 				},
 			},
-			publish: async () => ({ error: undefined, data: undefined }),
+			publish: async () => undefined,
 		} satisfies QueueAdapterInstance;
 
 		await expect(

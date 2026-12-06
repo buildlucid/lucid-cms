@@ -45,7 +45,7 @@ const loadHistory: ServiceFn<
 		//* a saved message loads whole, so a call is never separated from its result
 		const { messages, truncated } = historyMessage(saved);
 		const size = estimateTokens(messages);
-		//* the first message always loads, so compaction has something to summarise
+		//* the first message always loads, so compaction has something to summarize
 		if (tokens + size > budget && checkpoint.messages.length > 1) {
 			return { error: undefined, data: true };
 		}

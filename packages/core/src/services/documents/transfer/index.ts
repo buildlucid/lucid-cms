@@ -10,7 +10,7 @@ import { documentEntrySchema, documentSelectionSchema } from "./schema.js";
 /** Exports documents' latest content and imports it as latest or create requests, matching documents by uid. */
 const documentsTransfer = defineTransfer({
 	key: "documents",
-	label: {
+	labels: {
 		singular: copy("server:core.transfer.documents.singular"),
 		plural: copy("server:core.transfer.documents.plural"),
 	},

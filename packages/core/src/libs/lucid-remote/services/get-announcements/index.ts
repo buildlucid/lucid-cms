@@ -23,7 +23,7 @@ const responseSchema = z.object({ data: z.array(z.unknown()) });
 const TIMEOUT_MS = 10_000;
 
 /**
- * Fetches public announcements, adding organisation and connection announcements when
+ * Fetches public announcements, adding organization and connection announcements when
  * authenticated. Public requests omit the CMS origin. Skips unsupported items.
  */
 const getAnnouncements: ServiceFn<

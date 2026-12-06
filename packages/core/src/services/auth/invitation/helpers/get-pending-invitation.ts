@@ -41,7 +41,7 @@ const getPendingInvitation: ServiceFn<
 				value: constants.userTokens.invitation,
 			},
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: ">",
 				value: new Date().toISOString(),
 			},
@@ -102,7 +102,7 @@ const getPendingInvitation: ServiceFn<
 	if (formatter.formatBoolean(userRes.data.is_deleted)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.suspended.error.message"),
 			},
@@ -113,7 +113,7 @@ const getPendingInvitation: ServiceFn<
 	if (formatter.formatBoolean(userRes.data.is_locked)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.locked.error.message"),
 			},

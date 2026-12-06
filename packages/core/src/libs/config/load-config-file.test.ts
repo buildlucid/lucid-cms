@@ -81,7 +81,7 @@ test("CLI config loading parses raw env once before config and database factorie
 	});
 });
 
-test("validated build loading supplies parsed env to factories and honours schema overrides", async () => {
+test("validated build loading supplies parsed env to factories and honors schema overrides", async () => {
 	await withEnvironmentConfig("6543", async (configPath) => {
 		const result = await loadConfigFile({
 			path: configPath,

@@ -3,8 +3,8 @@ import { resolvedAdminCopySchema } from "../libs/i18n/index.js";
 import type { ControllerSchema } from "../types/schema.js";
 
 const permissionDetailsResponseSchema = z.object({
-	name: resolvedAdminCopySchema.meta({
-		description: "The display name for the permission or group",
+	label: resolvedAdminCopySchema.meta({
+		description: "The label for the permission or group",
 		example: "User Permissions",
 	}),
 	description: resolvedAdminCopySchema.nullable().optional().meta({
@@ -37,7 +37,7 @@ const permissionSubgroupResponseSchema = z.object({
 const permissionResponseSchema = z.object({
 	key: z.string().meta({
 		description: "The permission's group key",
-		example: "users_permissions",
+		example: "users",
 	}),
 	details: permissionDetailsResponseSchema,
 	core: z.boolean().meta({
@@ -49,7 +49,7 @@ const permissionResponseSchema = z.object({
 	}),
 	subgroups: z.array(permissionSubgroupResponseSchema).optional().meta({
 		description:
-			"Labelled sets of permissions shown below the group's own, such as a collection's field permissions.",
+			"Labeled sets of permissions shown below the group's own, such as a collection's field permissions.",
 	}),
 });
 

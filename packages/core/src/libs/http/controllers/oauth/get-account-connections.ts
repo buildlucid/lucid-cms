@@ -5,18 +5,18 @@ import { oauthServices } from "../../../../services/index.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAccountConnectionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns OAuth connections owned by the authenticated user.",
 		tags: ["oauth-connections"],
 		summary: "Get Account OAuth Connections",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: z.array(oauthConnectionResponseSchema),
 		}),
 	})),
@@ -32,7 +32,7 @@ const getAccountConnectionsController = factory.createHandlers(
 		});
 		if (result.error) throw new LucidError(result.error);
 
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

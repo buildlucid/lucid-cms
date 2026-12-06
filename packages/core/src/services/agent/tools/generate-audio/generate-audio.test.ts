@@ -67,7 +67,7 @@ const fixture = getTestConfig();
 const tool = generateAudioAgentTool();
 const agent = defineAgent({
 	key: "narrator",
-	name: "Narrator",
+	label: "Narrator",
 	description: "Tests audio generation.",
 });
 const mp3 = new Uint8Array([73, 68, 51, 4]);
@@ -202,7 +202,7 @@ const executionFor = async (): Promise<AgentToolExecution> => {
 		authority: {
 			principal: { type: "user", userId: 1 },
 			superAdmin: false,
-			permissions: [Permissions.AiAudioGenerate],
+			permissions: [Permissions.AiGenerateAudio],
 		},
 		actor: { type: "user", userId: 1 },
 		signal: new AbortController().signal,
@@ -216,7 +216,7 @@ const executionFor = async (): Promise<AgentToolExecution> => {
 };
 const input = {
 	script: "Welcome to the article.",
-	instruction: "Read it warmly.",
+	instructions: "Read it warmly.",
 	title: "Article narration",
 };
 
@@ -280,7 +280,7 @@ test("chats check the settings first, then speak with the person's model, voice 
 	expect(prepared.data.interaction.data).toEqual({
 		script: input.script,
 		title: input.title,
-		instruction: input.instruction,
+		instructions: input.instructions,
 		model: null,
 		voice: null,
 	});
@@ -305,7 +305,7 @@ test("chats check the settings first, then speak with the person's model, voice 
 	expect(vi.mocked(runCmsAiRequest).mock.calls[0]?.[1]?.request).toMatchObject({
 		input: [
 			{ type: "text", role: "script", value: input.script },
-			{ type: "text", role: "user-instruction", value: input.instruction },
+			{ type: "text", role: "user-instruction", value: input.instructions },
 		],
 		generation: { model: "speech/directed", voice: "sarah" },
 	});

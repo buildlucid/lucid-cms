@@ -1,7 +1,8 @@
 import constants from "../../../../constants/constants.js";
 import logger from "../../../../libs/logger/index.js";
+import { LucidError } from "../../../../utils/errors/index.js";
 import { copy } from "../../../i18n/index.js";
-import type { OIDCAdapter, OIDCAuthConfig } from "../../types.js";
+import type { OidcAdapter, OidcAuthConfig } from "../../types.js";
 import {
 	buildAuthorizationUrl,
 	exchangeAuthorizationCode,
@@ -10,10 +11,11 @@ import {
 } from "../oauth2/helpers.js";
 import { resolveEndpoints, verifyIdToken } from "./helpers.js";
 
-const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
+/** Creates the adapter used by an OpenID Connect auth provider. */
+const createOidcAdapter = (config: OidcAuthConfig): OidcAdapter => {
 	return {
 		config,
-		getAuthUrl: async (params) => {
+		getAuthUrl: async (_context, params) => {
 			const scopes = config.scopes
 				? [...new Set(["openid", ...config.scopes])]
 				: ["openid", "profile", "email"];
@@ -30,34 +32,26 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 					message: `Failed to generate OIDC auth URL for ${config.clientId}`,
 				});
 
-				return {
-					error: {
-						type: "basic",
-						status: authorizationUrl.error.status,
-						name: copy(
-							"server:core.auth.oidc.failed.to.generate.auth.url.name",
-						),
-						message: copy(
-							"server:core.auth.oidc.failed.to.generate.auth.url.message",
-						),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: authorizationUrl.error.status,
+					name: copy("server:core.auth.oidc.failed.to.generate.auth.url.name"),
+					message: copy(
+						"server:core.auth.oidc.failed.to.generate.auth.url.message",
+					),
+				});
 			}
 
-			return authorizationUrl;
+			return authorizationUrl.data;
 		},
-		handleCallback: async (params) => {
+		handleCallback: async (_context, params) => {
 			if (!params.nonce) {
-				return {
-					error: {
-						type: "basic",
-						status: 400,
-						name: copy("server:core.auth.oidc.callback.failed.name"),
-						message: copy("server:core.auth.oidc.callback.failed.message"),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: 400,
+					name: copy("server:core.auth.oidc.callback.failed.name"),
+					message: copy("server:core.auth.oidc.callback.failed.message"),
+				});
 			}
 
 			const endpoints = await resolveEndpoints(config);
@@ -68,15 +62,12 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 					scope: constants.logScopes.authProvider,
 					message: `OIDC discovery failed for ${config.clientId}`,
 				});
-				return {
-					error: {
-						type: "basic",
-						status: endpoints.error.status,
-						name: copy("server:core.auth.oidc.callback.failed.name"),
-						message: copy("server:core.auth.oidc.callback.failed.message"),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: endpoints.error.status,
+					name: copy("server:core.auth.oidc.callback.failed.name"),
+					message: copy("server:core.auth.oidc.callback.failed.message"),
+				});
 			}
 
 			const tokenResponse = await exchangeAuthorizationCode(
@@ -84,37 +75,28 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 				params,
 			);
 			if (tokenResponse.error) {
-				return {
-					error: {
-						type: "basic",
-						status: tokenResponse.error.status,
-						name: copy("server:core.auth.oidc.token.exchange.failed.name"),
-						message: copy(
-							"server:core.auth.oidc.token.exchange.failed.message",
-							{
-								data: {
-									message:
-										typeof tokenResponse.error.cause === "string"
-											? tokenResponse.error.cause
-											: `HTTP ${tokenResponse.error.status}`,
-								},
-							},
-						),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: tokenResponse.error.status,
+					name: copy("server:core.auth.oidc.token.exchange.failed.name"),
+					message: copy("server:core.auth.oidc.token.exchange.failed.message", {
+						data: {
+							message:
+								typeof tokenResponse.error.cause === "string"
+									? tokenResponse.error.cause
+									: `HTTP ${tokenResponse.error.status}`,
+						},
+					}),
+				});
 			}
 
 			if (!tokenResponse.data.id_token) {
-				return {
-					error: {
-						type: "basic",
-						status: 502,
-						name: copy("server:core.auth.oidc.id.token.missing.name"),
-						message: copy("server:core.auth.oidc.id.token.missing.message"),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: 502,
+					name: copy("server:core.auth.oidc.id.token.missing.name"),
+					message: copy("server:core.auth.oidc.id.token.missing.message"),
+				});
 			}
 
 			const verified = await verifyIdToken(
@@ -130,30 +112,24 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 					scope: constants.logScopes.authProvider,
 					message: `OIDC ID token validation failed for ${config.clientId}`,
 				});
-				return {
-					error: {
-						type: "basic",
-						status: verified.error.status,
-						name: copy("server:core.auth.oidc.callback.failed.name"),
-						message: copy("server:core.auth.oidc.callback.failed.message"),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					type: "basic",
+					status: verified.error.status,
+					name: copy("server:core.auth.oidc.callback.failed.name"),
+					message: copy("server:core.auth.oidc.callback.failed.message"),
+				});
 			}
 
 			const claims = verified.data.claims;
 			let rawUserInfo = claims;
 			if (endpoints.data.userinfoEndpoint) {
 				if (!tokenResponse.data.access_token) {
-					return {
-						error: {
-							type: "basic",
-							status: 502,
-							name: copy("server:core.auth.oidc.callback.failed.name"),
-							message: copy("server:core.auth.oidc.callback.failed.message"),
-						},
-						data: undefined,
-					};
+					throw new LucidError({
+						type: "basic",
+						status: 502,
+						name: copy("server:core.auth.oidc.callback.failed.name"),
+						message: copy("server:core.auth.oidc.callback.failed.message"),
+					});
 				}
 
 				const userInfo = await fetchProviderUserInfo(
@@ -161,28 +137,22 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 					tokenResponse.data.access_token,
 				);
 				if (userInfo.error) {
-					return {
-						error: {
-							type: "basic",
-							status: userInfo.error.status,
-							name: copy("server:core.auth.oidc.user.info.fetch.failed.name"),
-							message: copy(
-								"server:core.auth.oidc.user.info.fetch.failed.message",
-							),
-						},
-						data: undefined,
-					};
+					throw new LucidError({
+						type: "basic",
+						status: userInfo.error.status,
+						name: copy("server:core.auth.oidc.user.info.fetch.failed.name"),
+						message: copy(
+							"server:core.auth.oidc.user.info.fetch.failed.message",
+						),
+					});
 				}
 				if (userInfo.data.sub !== claims.sub) {
-					return {
-						error: {
-							type: "basic",
-							status: 401,
-							name: copy("server:core.auth.oidc.callback.failed.name"),
-							message: copy("server:core.auth.oidc.callback.failed.message"),
-						},
-						data: undefined,
-					};
+					throw new LucidError({
+						type: "basic",
+						status: 401,
+						name: copy("server:core.auth.oidc.callback.failed.name"),
+						message: copy("server:core.auth.oidc.callback.failed.message"),
+					});
 				}
 				rawUserInfo = userInfo.data;
 			}
@@ -191,18 +161,15 @@ const createOIDCAdapter = (config: OIDCAuthConfig): OIDCAdapter => {
 				rawUserInfo,
 				config.mappers?.userInfo,
 			);
-			if (mapped.error) return mapped;
+			if (mapped.error) throw new LucidError(mapped.error);
 
 			return {
-				error: undefined,
-				data: {
-					userId: `${claims.iss}|${String(mapped.data.userId)}`,
-					firstName: mapped.data.firstName,
-					lastName: mapped.data.lastName,
-				},
+				userId: `${claims.iss}|${String(mapped.data.userId)}`,
+				firstName: mapped.data.firstName,
+				lastName: mapped.data.lastName,
 			};
 		},
 	};
 };
 
-export default createOIDCAdapter;
+export default createOidcAdapter;

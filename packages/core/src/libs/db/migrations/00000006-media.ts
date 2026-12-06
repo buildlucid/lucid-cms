@@ -136,7 +136,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 						),
 					),
 				)
-				.addColumn("is_deleted_at", adapter.getDataType("timestamp"))
+				.addColumn("deleted_at", adapter.getDataType("timestamp"))
 				.addColumn("deleted_by", adapter.getDataType("integer"), (col) =>
 					col.references("lucid_users.id").onDelete("set null"),
 				)
@@ -176,10 +176,10 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				)
 				// Last processing status check.
 				.addColumn("status_checked_at", adapter.getDataType("timestamp"))
-				.addUniqueConstraint(
-					"lucid_media_parent_media_id_relation_type_unique",
-					["parent_media_id", "relation_type"],
-				)
+				.addUniqueConstraint("uniq_lucid_media_parent_media_id_relation_type", [
+					"parent_media_id",
+					"relation_type",
+				])
 				.addCheckConstraint(
 					"lucid_media_status_valid",
 					sql`status IN ('processing', 'ready', 'failed')`,
@@ -296,19 +296,19 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.addColumn("summary", adapter.getDataType("text"))
 				.addColumn("transcript", adapter.getDataType("text"))
 				.addUniqueConstraint(
-					"lucid_media_translations_media_id_locale_code_unique",
+					"uniq_lucid_media_translations_media_id_locale_code",
 					["media_id", "locale_code"],
 				)
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_translations_media_id")
+				.createIndex("idx_lucid_media_translations_media_id")
 				.on("lucid_media_translations")
 				.column("media_id")
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_translations_unassigned")
+				.createIndex("uniq_lucid_media_translations_unassigned")
 				.on("lucid_media_translations")
 				.column("media_id")
 				.unique()
@@ -316,7 +316,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_translations_locale")
+				.createIndex("uniq_lucid_media_translations_locale")
 				.on("lucid_media_translations")
 				.columns(["media_id", "locale_code"])
 				.unique()
@@ -393,13 +393,13 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_upload_sessions_key")
+				.createIndex("idx_lucid_media_upload_sessions_key")
 				.on("lucid_media_upload_sessions")
 				.column("key")
 				.execute();
 
 			await db.schema
-				.createIndex("idx_media_upload_sessions_expires_at")
+				.createIndex("idx_lucid_media_upload_sessions_expires_at")
 				.on("lucid_media_upload_sessions")
 				.column("expires_at")
 				.execute();
@@ -432,7 +432,7 @@ const Migration00000006: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_processed_images_media_key")
+				.createIndex("idx_lucid_processed_images_media_key")
 				.on("lucid_processed_images")
 				.column("media_key")
 				.execute();

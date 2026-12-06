@@ -1,4 +1,4 @@
-import { toNodeReadable } from "../../../libs/media-storage/normalize-body.js";
+import { toWebReadable } from "../../../libs/media-storage/normalize-body.js";
 import readBoundedBody from "../../../libs/media-storage/read-bounded-body.js";
 import { MediaRepository } from "../../../libs/repositories/index.js";
 import type { MediaHdr } from "../../../types/response.js";
@@ -65,7 +65,7 @@ const readInlineImage: ServiceFn<
 			const body = streamed.data.body;
 			const processed = await runHandler(() =>
 				processor(context, {
-					stream: toNodeReadable(body),
+					stream: toWebReadable(body),
 					options: {
 						width: MAX_DIMENSION,
 						height: MAX_DIMENSION,
@@ -83,7 +83,7 @@ const readInlineImage: ServiceFn<
 					error: undefined,
 					data: {
 						type: "image",
-						buffer: processed.data.buffer,
+						buffer: Buffer.from(processed.data.buffer),
 						mimeType: processed.data.mimeType,
 					},
 				};

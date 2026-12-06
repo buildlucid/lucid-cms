@@ -107,7 +107,7 @@ const formatTypes = (props: {
 		});
 		return {
 			type: definition.key,
-			name: props.translate(definition.name),
+			label: props.translate(definition.label),
 			description: props.translate(definition.description) ?? null,
 			category: formatCategory({
 				definition,
@@ -165,7 +165,7 @@ const formatPreferences = (props: {
 		return [
 			{
 				type: definition.key,
-				name: props.translate(definition.name),
+				label: props.translate(definition.label),
 				description: props.translate(definition.description) ?? null,
 				category: formatCategory({
 					definition,

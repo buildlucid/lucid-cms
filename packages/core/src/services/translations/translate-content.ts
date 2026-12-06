@@ -57,7 +57,7 @@ const translateContent: ServiceFn<
 			documents: Array<{ id: number; content: ContentInput }>;
 			locales: string[];
 			overwrite: boolean;
-			note?: string;
+			instructions?: string;
 			settings: TranslationSettings;
 			/** What the person or agent may change. Fields they can't are skipped. */
 			access: ContentAccess;
@@ -200,8 +200,14 @@ const translateContent: ServiceFn<
 		const request: ContentTranslateV1Request = {
 			feature: { key: "content.translate", version: "v1" },
 			sessionId: data.sessionId,
-			input: data.note
-				? [{ type: "text", role: "user-instruction", value: data.note }]
+			input: data.instructions
+				? [
+						{
+							type: "text",
+							role: "user-instruction",
+							value: data.instructions,
+						},
+					]
 				: [],
 			context: {
 				locale: {

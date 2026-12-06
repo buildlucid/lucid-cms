@@ -25,7 +25,7 @@ afterAll(fixture.destroy);
 test("HTTP preflight challenges missing input-dependent scopes before running the tool", async () => {
 	const handler = vi.fn(async () => ({ output: { ok: true } }));
 	const tool = defineMcpTool({
-		name: "test_dynamic",
+		key: "test_dynamic",
 		description: "Checks input-dependent scope authorization",
 		input: z.object({ resource: z.string().trim() }),
 		output: z.object({ ok: z.boolean() }),
@@ -43,10 +43,7 @@ test("HTTP preflight challenges missing input-dependent scopes before running th
 	const context = createServiceContext({
 		config: {
 			...base,
-			ai: {
-				...base.ai,
-				mcp: { enabled: true, tools: [tool], skills: [] },
-			},
+			mcp: { enabled: true, tools: [tool], skills: [] },
 		},
 		database: await fixture.getDatabase(),
 		translationStore,
@@ -89,14 +86,14 @@ test("HTTP preflight challenges missing input-dependent scopes before running th
 				accept: "application/json, text/event-stream",
 				"mcp-protocol-version": "2026-07-28",
 				"mcp-method": "tools/call",
-				"mcp-name": tool.name,
+				"mcp-name": tool.key,
 			},
 			body: JSON.stringify({
 				jsonrpc: "2.0",
 				id: 1,
 				method: "tools/call",
 				params: {
-					name: tool.name,
+					name: tool.key,
 					arguments: { resource: " media " },
 					_meta: {
 						[PROTOCOL_VERSION_META_KEY]: "2026-07-28",

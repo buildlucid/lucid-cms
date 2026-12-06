@@ -157,7 +157,7 @@ const confirmEmailChange: ServiceFn<
 				consumed_at: now,
 				revoked_at: now,
 				revoke_reason: constants.userTokenRevokeReasons.emailChangeConfirmed,
-				expiry_date: now,
+				expires_at: now,
 			},
 			where: [
 				{ key: "id", operator: "=", value: tokenRes.data.id },
@@ -198,6 +198,7 @@ const confirmEmailChange: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: [requestRes.data.user_id],
+		actor: { type: "user", userId: requestRes.data.user_id },
 	});
 	if (references.error) return references;
 

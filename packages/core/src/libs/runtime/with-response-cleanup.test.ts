@@ -23,14 +23,14 @@ test("cleans up once the body has been read, and hands the cleanup to waitUntil"
 
 test("cancels the body and cleans up when the request's signal aborts before the body is read", async () => {
 	const request = new AbortController();
-	let cancelled = false;
+	let canceled = false;
 	let cleaned = 0;
 
 	await withResponseCleanup(
 		new Response(
 			new ReadableStream({
 				cancel: () => {
-					cancelled = true;
+					canceled = true;
 				},
 			}),
 		),
@@ -42,7 +42,7 @@ test("cancels the body and cleans up when the request's signal aborts before the
 	request.abort();
 	await new Promise((resolve) => setTimeout(resolve));
 
-	expect(cancelled).toBe(true);
+	expect(canceled).toBe(true);
 	expect(cleaned).toBe(1);
 });
 

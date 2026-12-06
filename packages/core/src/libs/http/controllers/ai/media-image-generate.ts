@@ -11,35 +11,35 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const mediaImageGenerateController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Generate or edit an image with Lucid AI. Poll the generation with the returned requestId until the image is ready.",
 		tags: ["ai"],
 		summary: "Generate Media Image",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 202,
 			dataSchema: controllerSchemas.mediaImageGenerate.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.mediaImageGenerate.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.mediaImageGenerate.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 				idempotencyKey: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.AiImageGenerate]),
+	permissions([Permissions.AiGenerateImages]),
 	validate("json", controllerSchemas.mediaImageGenerate.body),
 	async (c) => {
 		const body = c.req.valid("json") as MediaImageGenerateBody;
@@ -54,9 +54,9 @@ const mediaImageGenerateController = factory.createHandlers(
 			},
 		})(context, {
 			sessionId: body.sessionId,
-			instruction: body.instruction,
+			prompt: body.prompt,
 			guidance: body.guidance,
-			previousInstructions: body.previousInstructions,
+			previousPrompts: body.previousPrompts,
 			image: body.image,
 			generation: body.generation,
 			idempotencyKey: c.req.header(constants.headers.idempotencyKey),
@@ -66,7 +66,7 @@ const mediaImageGenerateController = factory.createHandlers(
 
 		c.status(202);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: generateRes.data,
 			}),
 		);

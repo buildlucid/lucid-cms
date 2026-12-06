@@ -2,6 +2,7 @@ import collections from "../../libs/collection/collections.js";
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentVersionsRepository } from "../../libs/repositories/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import withTransaction from "../../utils/services/with-transaction.js";
@@ -118,7 +119,7 @@ const unpublishVersion: ServiceFn<
 					meta: {
 						collection: collectionRes.data,
 						collectionKey: data.collectionKey,
-						userId: data.userId,
+						actor: getActor(data),
 						collectionTableNames: tablesRes.data,
 					},
 					data: {
@@ -168,6 +169,7 @@ const unpublishVersion: ServiceFn<
 					change: { type: "unpublished", version: data.target },
 					collectionKey: data.collectionKey,
 					ids: data.documentIds,
+					actor: getActor(data),
 				});
 				if (changed.error) return changed;
 			}

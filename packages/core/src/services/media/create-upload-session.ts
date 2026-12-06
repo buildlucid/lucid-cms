@@ -46,8 +46,8 @@ const createUploadSession: ServiceFn<
 
 	const sessionRes = await storage.createUploadSession(context, {
 		key: keyRes.data,
-		host: getBaseUrl(context),
-		secretKey: context.config.secrets.cookie,
+		url: getBaseUrl(context),
+		signingKey: context.config.secrets.signing,
 		fileName: data.fileName,
 		mimeType,
 		extension,

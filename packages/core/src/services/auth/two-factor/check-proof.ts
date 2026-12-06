@@ -61,7 +61,7 @@ const checkProof: ServiceFn<
 		if (!useRes.data) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					status: 401,
 					message: copy(
 						"server:core.auth.two.factor.invalid.recovery.code.message",
@@ -92,7 +92,7 @@ const checkProof: ServiceFn<
 	if (step === null) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.two.factor.invalid.code.message"),
 			},
@@ -109,7 +109,7 @@ const checkProof: ServiceFn<
 	if (!stepRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.two.factor.invalid.code.message"),
 			},

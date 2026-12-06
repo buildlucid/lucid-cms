@@ -39,7 +39,7 @@ const pluginCommand =
 			Parameters<LucidPluginCommand["run"]>[0]["options"],
 	) =>
 		runTaskCommand(
-			`"${command.name}" failed`,
+			`"${command.key}" failed`,
 			async (run, elapsed) => {
 				const { remote: _remote, ...commandOptions } = options;
 				await command.run({
@@ -62,12 +62,12 @@ const pluginCommand =
 					},
 					// Run matching plugin task versions to keep command results compatible.
 					runTask: async <Task extends LucidPluginTask>(
-						name: string,
+						taskKey: string,
 						input: z.input<Task["input"]>,
 					) =>
 						(await run("plugin", {
-							key,
-							name,
+							pluginKey: key,
+							taskKey,
 							input,
 						})) as LucidPluginTaskResult<Task>,
 					logger,
@@ -75,7 +75,7 @@ const pluginCommand =
 
 				cliLogger.log(
 					cliLogger.createBadge("LUCID CMS"),
-					`"${command.name}" completed`,
+					`"${command.key}" completed`,
 					cliLogger.color.green("successfully"),
 					"in",
 					cliLogger.color.green(cliLogger.formatMilliseconds(elapsed())),
@@ -87,8 +87,8 @@ const pluginCommand =
 		);
 
 /**
- * Loads project plugin commands, including for `--help`. The CLI only calls it when the requested
- * command isn't built in, so built-in commands skip loading the project.
+ * Loads plugin commands for dispatch and help. Built-in commands skip project loading. Keys use the
+ * unscoped plugin name, such as `site:build`.
  */
 export const registerPluginCommands = async (program: Command) => {
 	const requested = process.argv[2];
@@ -109,16 +109,22 @@ export const registerPluginCommands = async (program: Command) => {
 		loaded.config,
 		loaded.projectRoot,
 	)) {
+		const prefix = `${key.replace(/^@[^/]+\//, "")}:`;
 		for (const command of cli.commands ?? []) {
-			if (known.has(command.name)) {
+			if (!command.key.startsWith(prefix) || command.key === prefix) {
 				throw new LucidError({
-					message: `The "${key}" plugin's "${command.name}" command has the same name as a built-in or another plugin's command.`,
+					message: `The "${key}" plugin's "${command.key}" command must start with the plugin's short name and a colon, eg. "${prefix}build".`,
+				});
+			}
+			if (known.has(command.key)) {
+				throw new LucidError({
+					message: `The "${key}" plugin's "${command.key}" command has the same key as a built-in or another plugin's command.`,
 				});
 			}
 
-			known.add(command.name);
+			known.add(command.key);
 			const registered = program
-				.command(command.name)
+				.command(command.key)
 				.description(command.description);
 			for (const option of command.options ?? []) {
 				registered.option(option.flags, option.description);

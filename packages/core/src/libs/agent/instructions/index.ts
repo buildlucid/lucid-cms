@@ -30,7 +30,7 @@ const buildInstructions = (props: {
 	mode: RunMode;
 	/** Whether a person can answer the run's questions. */
 	attended: boolean;
-	skills: readonly Pick<SkillDefinition, "name" | "description">[];
+	skills: readonly Pick<SkillDefinition, "key" | "description">[];
 	capabilities: ReturnType<typeof getCapabilityProviders>;
 	hasHistory: boolean;
 	screen?: ScreenContext;

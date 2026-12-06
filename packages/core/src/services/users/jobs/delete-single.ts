@@ -35,7 +35,7 @@ const deleteUser: JobService<z.infer<typeof input>> = async ({
 				value: context.config.db.getDefault("boolean", "true"),
 			},
 			{
-				key: "is_deleted_at",
+				key: "deleted_at",
 				operator: "<",
 				value: new Date(
 					Date.now() -
@@ -74,6 +74,7 @@ const deleteUser: JobService<z.infer<typeof input>> = async ({
 		resource: "users",
 		table: "lucid_users",
 		ids: [input.id],
+		actor: { type: "system" },
 	});
 	if (removedReferences.error) return removedReferences;
 

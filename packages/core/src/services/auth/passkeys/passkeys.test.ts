@@ -443,7 +443,7 @@ const startTwoFactorStep = async (userId: number) => {
 	const res = await createUserToken(context, {
 		userId,
 		tokenType: constants.userTokens.twoFactorChallenge,
-		expiryDate: new Date(Date.now() + 600_000).toISOString(),
+		expiresAt: new Date(Date.now() + 600_000).toISOString(),
 		authMethod: "password",
 	});
 	if (res.error) throw new Error("No two-factor challenge");
@@ -557,7 +557,7 @@ test("an invitation can be accepted with a passkey instead of a password", async
 	const tokenRes = await createUserToken(context, {
 		userId,
 		tokenType: constants.userTokens.invitation,
-		expiryDate: new Date(Date.now() + 600_000).toISOString(),
+		expiresAt: new Date(Date.now() + 600_000).toISOString(),
 	});
 	if (tokenRes.error) throw new Error("No invitation");
 	const token = tokenRes.data.token;

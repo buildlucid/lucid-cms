@@ -11,7 +11,7 @@ export const inputSchema = z.object({
 	requestId: requestIdInput,
 	reviewToken: z.string().min(1).meta({
 		description:
-			"From requests_get. Rejected if the request changed since, so read it again.",
+			"From lucid_requests_get. Rejected if the request changed since, so read it again.",
 	}),
 	targets: z.array(targetSchema).optional().meta({
 		description:

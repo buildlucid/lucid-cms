@@ -74,7 +74,7 @@ export const applyRangeHeaders = (
 
 /**
  * Streams media and cancels it on disconnect. Closes HEAD bodies explicitly because Hono drops
- * them without cancelling.
+ * them without canceling.
  */
 export const streamBody = (
 	c: LucidHonoContext,

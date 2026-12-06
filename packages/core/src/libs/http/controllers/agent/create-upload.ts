@@ -6,28 +6,28 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createUploadController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Registers an uploaded chat attachment as your personal media. It stays private and out of the media library until you move it there.",
 		tags: ["agent"],
 		summary: "Create Agent Upload",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 201,
 			dataSchema: controllerSchemas.createUpload.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createUpload.body),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
+		requestBody: openApi.requestBody(controllerSchemas.createUpload.body),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	agentAccess(),
 	validate("json", controllerSchemas.createUpload.body),
@@ -57,7 +57,7 @@ const createUploadController = factory.createHandlers(
 
 		c.status(201);
 
-		return c.json(formatAPIResponse(c, { data: media.data }));
+		return c.json(formatApiResponse(c, { data: media.data }));
 	},
 );
 

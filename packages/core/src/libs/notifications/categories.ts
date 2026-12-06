@@ -27,10 +27,10 @@ export const notificationCategories = {
 			defaultMessage: "Deploys",
 		}),
 	},
-	agent: {
-		key: "agent",
-		label: copy("admin:core.notifications.category.agent", {
-			defaultMessage: "Agent",
+	agents: {
+		key: "agents",
+		label: copy("admin:core.notifications.category.agents", {
+			defaultMessage: "Agents",
 		}),
 	},
 	lucid: {

@@ -81,7 +81,7 @@ export type GeneratedFieldPermissions = {
 export type PermissionGroupKey = keyof typeof PermissionGroups;
 
 export type PermissionDetails = {
-	name: ResolvedAdminCopy;
+	label: ResolvedAdminCopy;
 	description?: ResolvedAdminCopy | null;
 };
 
@@ -96,7 +96,7 @@ export type PermissionGroup = {
 	details: PermissionDetails;
 	core: boolean;
 	permissions: PermissionDefinition[];
-	/** Labelled sets of permissions shown below the group's own, such as a collection's generated field permissions. */
+	/** Labeled sets of permissions shown below the group's own, such as a collection's generated field permissions. */
 	subgroups?: PermissionSubgroup[];
 };
 

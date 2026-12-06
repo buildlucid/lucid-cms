@@ -10,7 +10,7 @@ import { isContentRouteDefinition } from "../define-content-api-route.js";
 import externalAuthentication from "../middleware/external-authenticate.js";
 import externalScopes from "../middleware/external-scopes.js";
 import validate from "../middleware/validate.js";
-import openAPI from "../openapi/index.js";
+import openApi from "../openapi/index.js";
 import type {
 	LucidContentRouteDefinition,
 	LucidCustomRouteDefinition,
@@ -32,30 +32,30 @@ const getValidatedValue = <T>(
  * Builds route docs from schema defaults while letting explicit OpenAPI fields
  * win, so custom routes stay documented without hiding escape hatches.
  */
-const buildOpenAPIOptions = (
+const buildOpenApiOptions = (
 	route: LucidCustomRouteDefinition,
 ): DescribeRouteOptions => {
 	const schema = route.schema;
-	const openAPIOptions = route.openAPI ?? {};
-	const parameters = openAPI.parameters({
+	const openApiOptions = route.docs ?? {};
+	const parameters = openApi.parameters({
 		params: schema?.params,
 		query: schema?.query,
 	});
 
 	return {
 		...(isContentRouteDefinition(route) && route.access.type !== "public"
-			? { security: openAPI.security() }
+			? { security: openApi.security() }
 			: {}),
-		...openAPIOptions,
-		...(openAPIOptions.parameters === undefined && parameters.length > 0
+		...openApiOptions,
+		...(openApiOptions.parameters === undefined && parameters.length > 0
 			? { parameters }
 			: {}),
-		...(openAPIOptions.requestBody === undefined && schema?.body
-			? { requestBody: openAPI.requestBody(schema.body) }
+		...(openApiOptions.requestBody === undefined && schema?.body
+			? { requestBody: openApi.requestBody(schema.body) }
 			: {}),
-		...(openAPIOptions.responses === undefined
+		...(openApiOptions.responses === undefined
 			? {
-					responses: openAPI.responses(
+					responses: openApi.responses(
 						schema?.response ? { dataSchema: schema.response } : undefined,
 					),
 				}
@@ -116,7 +116,7 @@ const buildContentAccessHandlers = (
 const buildRouteHandlers = (
 	route: LucidCustomRouteDefinition,
 ): Handler<LucidHonoGeneric>[] => [
-	openAPI.describeRoute(() => buildOpenAPIOptions(route)),
+	openApi.describeRoute(() => buildOpenApiOptions(route)),
 	...(isContentRouteDefinition(route) ? buildContentAccessHandlers(route) : []),
 	...(route.middleware ?? []),
 	...(route.schema?.params ? [validate("param", route.schema.params)] : []),

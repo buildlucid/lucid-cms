@@ -334,7 +334,7 @@ test("rejects notification audiences with an unknown permission", async () => {
 	const notification = defineNotification({
 		key: "test:unknown-permission",
 		category: { key: "test", label: "Test" },
-		name: "Unknown permission",
+		label: "Unknown permission",
 		audience: { permission: "test:missing" as Permission },
 		data: z.object({}),
 		render: () => ({ title: "Unknown permission" }),
@@ -438,26 +438,39 @@ test("rejects schedules with an invalid timezone", async () => {
 	).rejects.toThrow("invalid cron expression or timezone");
 });
 
-test("plugin defaults preserve project values and arrays replace defaults", async () => {
-	const processed = await processConfig(
+test("plugin default arrays combine with each other, and project values replace them", async () => {
+	const plugins = [
 		{
-			...config,
-			brand: { name: "Project" },
-			build: { watch: { ignore: [] } },
-			plugins: [
-				{
-					key: "defaults",
-					defaults: {
-						brand: { name: "Plugin" },
-						build: { watch: { ignore: ["plugin/**"] } },
-					},
-				},
-			],
+			key: "first",
+			defaults: {
+				brand: { name: "First" },
+				build: { clientTypes: ["first.d.ts"] },
+			},
 		},
-		{ resolvedDb: createAdapter("test"), skipValidation: true },
-	);
-	expect(processed.brand.name).toBe("Project");
-	expect(processed.build.watch.ignore).toEqual([]);
+		{
+			key: "second",
+			defaults: {
+				brand: { name: "Second" },
+				build: { clientTypes: ["second.d.ts"] },
+			},
+		},
+	];
+	const process = (project: Partial<LucidConfig>) =>
+		processConfig(
+			{ ...config, ...project, plugins },
+			{ resolvedDb: createAdapter("test"), skipValidation: true },
+		);
+
+	const fromPlugins = await process({});
+	expect(fromPlugins.brand.name).toBe("Second");
+	expect(fromPlugins.build.clientTypes).toEqual(["first.d.ts", "second.d.ts"]);
+
+	const fromProject = await process({
+		brand: { name: "Project" },
+		build: { clientTypes: [] },
+	});
+	expect(fromProject.brand.name).toBe("Project");
+	expect(fromProject.build.clientTypes).toEqual([]);
 });
 
 test("site URLs must be http(s) URLs or root paths", async () => {
@@ -634,6 +647,57 @@ test("rejects plugin keys that aren't package names or simple keys", async () =>
 			{ resolvedDb: createAdapter("request") },
 		),
 	).rejects.toThrow("Use the package name");
+});
+
+test("checks field key formats and rejects keys that only differ by case", async () => {
+	const withFields = (fields: string[]) =>
+		processConfig(
+			{
+				...config,
+				collections: [
+					defineCollection({
+						key: "pages",
+						mode: "multiple",
+						details: { labels: { singular: "Page", plural: "Pages" } },
+						fields: fields.map((key) => field.text(key)),
+					}),
+				],
+			},
+			{ resolvedDb: createAdapter("test") },
+		);
+
+	await expect(withFields(["heroTitle", "hero_title"])).resolves.toBeDefined();
+	await expect(withFields(["hero__title"])).rejects.toMatchObject({
+		issues: [
+			expect.objectContaining({
+				message: expect.stringContaining('Invalid field key "hero__title".'),
+			}),
+		],
+	});
+	await expect(withFields(["heroTitle", "herotitle"])).rejects.toThrow(
+		"Duplicate field keys found (heroTitle, herotitle) in collection: pages.",
+	);
+});
+
+test("locale codes must be language tags", async () => {
+	const withLocale = (code: string) =>
+		processConfig(
+			{
+				...config,
+				localization: {
+					locales: [{ label: "Locale", code }],
+					defaultLocale: code,
+				},
+			},
+			{ resolvedDb: createAdapter("test") },
+		);
+
+	for (const code of ["en", "pt-BR", "zh-Hant"]) {
+		await expect(withLocale(code)).resolves.toBeDefined();
+	}
+	for (const code of ["EN", "en_GB", "english"]) {
+		await expect(withLocale(code)).rejects.toThrow("Use a language tag");
+	}
 });
 
 test("auth methods accept boolean shorthands", async () => {

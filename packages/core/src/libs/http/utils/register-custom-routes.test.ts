@@ -70,7 +70,7 @@ describe("registerCustomRoutes", () => {
 		});
 		app.onError((error, hono) => {
 			caughtError = error;
-			return hono.text("unauthorised", 401);
+			return hono.text("unauthorized", 401);
 		});
 		registerCustomRoutes(app, [
 			defineContentApiRoute({
@@ -129,7 +129,7 @@ describe("registerCustomRoutes", () => {
 		["/documents/:collectionKey", "/documents/:slug"],
 		["/documents/:collectionKey{[a-z]+}", "/documents/:slug{[a-z]+}"],
 	] as const)(
-		"rejects equivalent parameterised routes: %s",
+		"rejects equivalent parameterized routes: %s",
 		(existing, custom) => {
 			const app = new Hono<LucidHonoGeneric>();
 			app.get(`/api/v1/content/e${existing}`, (hono) => hono.text("core"));

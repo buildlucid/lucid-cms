@@ -6,7 +6,7 @@ const coreNotificationDefinitions = [
 	...Object.values(notifications.system),
 	...Object.values(notifications.requests),
 	...Object.values(notifications.workflows),
-	...Object.values(notifications.agent),
+	...Object.values(notifications.agents),
 	...Object.values(notifications.lucid),
 ] as const satisfies readonly AnyNotificationDefinition[];
 

@@ -7,23 +7,23 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getScopesController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns all available integration scopes grouped by key.",
 		tags: ["integrations"],
 		summary: "Get Integration Scopes",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getScopes.response,
 		}),
 	})),
 	authenticate(),
-	permissions([Permissions.IntegrationRead]),
+	permissions([Permissions.IntegrationsRead]),
 	async (c) => {
 		const context = createServiceContext(c);
 		const getScopesRes = await serviceWrapper(integrationServices.getScopes, {
@@ -38,7 +38,7 @@ const getScopesController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: getScopesRes.data,
 			}),
 		);

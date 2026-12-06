@@ -1,9 +1,9 @@
 import type { SelectQueryBuilder } from "kysely";
-import type { LucidDB } from "../types.js";
+import type { LucidDb } from "../types.js";
 import type { QueryBuilderWhere } from "./index.js";
 
-const selectQueryBuilder = <Table extends keyof LucidDB, O>(
-	query: SelectQueryBuilder<LucidDB, Table, O>,
+const selectQueryBuilder = <Table extends keyof LucidDb, O>(
+	query: SelectQueryBuilder<LucidDb, Table, O>,
 	where: QueryBuilderWhere<Table>,
 ) => {
 	let kyselyQuery = query;

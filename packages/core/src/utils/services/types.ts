@@ -5,7 +5,7 @@ import type LucidDatabase from "../../libs/db/client/lucid-database.js";
 import type { DatabaseConnection } from "../../libs/db/types.js";
 import type { EmailAdapterInstance } from "../../libs/email/types.js";
 import type { TranslationStore, Translator } from "../../libs/i18n/types.js";
-import type { KVAdapterInstance } from "../../libs/kv/types.js";
+import type { KvAdapterInstance } from "../../libs/kv/types.js";
 import type { ResolvedMediaDelivery } from "../../libs/media-delivery/types.js";
 import type { ResolvedMediaStorageAdapter } from "../../libs/media-storage/types.js";
 import type { QueueAdapterInstance } from "../../libs/queue/types.js";
@@ -33,7 +33,7 @@ export type CreateServiceContextOptions = {
 	/** Optional job delivery adapter instance available to services. */
 	queue?: QueueAdapterInstance;
 	/** Optional KV adapter instance available to services. */
-	kv?: KVAdapterInstance;
+	kv?: KvAdapterInstance;
 	/** Optional initialized media storage adapters available to services. */
 	mediaStorage?: ResolvedMediaStorageAdapter[];
 	/** Optional initialized media delivery, combined with storage adapters' own delivery and the same `cdn`. */
@@ -60,7 +60,7 @@ export type ServiceContext = {
 	env: EnvironmentVariables | null;
 	runtimeContext?: AdapterRuntimeContext;
 	queue: QueueAdapterInstance;
-	kv: KVAdapterInstance;
+	kv: KvAdapterInstance;
 	/** Every configured storage adapter, empty when media storage is off. Each file is read through the adapter that stored it. */
 	mediaStorage: ResolvedMediaStorageAdapter[];
 	/** The delivery adapter, combined with the delivery storage adapters give for their own files. */

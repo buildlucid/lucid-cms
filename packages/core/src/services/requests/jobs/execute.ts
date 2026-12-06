@@ -1,6 +1,6 @@
 import z from "zod";
 import defineJob from "../../../libs/jobs/define-job.js";
-import { toolkitActorSchema } from "../../../libs/permission/toolkit-actor.js";
+import { actorSchema } from "../../../libs/permission/actor.js";
 import LucidError from "../../../utils/errors/lucid-error.js";
 import serviceWrapper from "../../../utils/services/service-wrapper.js";
 import execute from "../execute.js";
@@ -15,7 +15,7 @@ export const executeRequestJob = defineJob({
 		requestId: z.number().int().positive(),
 		revision: z.number().int().positive(),
 		/** Null when the person who scheduled it was deleted, so it fails rather than running as someone else. */
-		actor: toolkitActorSchema.nullable(),
+		actor: actorSchema.nullable(),
 	}),
 	retry: { type: "none" },
 	transaction: true,

@@ -2,7 +2,7 @@ import z from "zod";
 import defineTool from "./define-tool.js";
 
 const base = {
-	name: "test",
+	key: "test",
 	description: "Test",
 	input: z.object({ count: z.number() }),
 	output: z.object({ ok: z.boolean() }),

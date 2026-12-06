@@ -1,6 +1,6 @@
 import type { MediaGenerationType } from "../../../types/response.js";
-import { addMediaToLibraryToolName } from "../../media/tools/add-to-library/constants.js";
-import { builderUpdateToolName } from "../tools/builder-update/constants.js";
+import { addMediaToLibraryToolKey } from "../../media/tools/add-to-library/constants.js";
+import { builderUpdateToolKey } from "../tools/builder-update/constants.js";
 
 const shownNote =
 	"It is already shown in this chat and linked to it, so don't preview or link it again.";
@@ -18,7 +18,7 @@ const generatedMediaNote = (props: {
 		return [
 			`The ${props.noun} is saved in the media library, where it is public and ready to use in documents.`,
 			props.onDocument
-				? `To put it in the open document, set it with ${builderUpdateToolName} now.`
+				? `To put it in the open document, set it with ${builderUpdateToolKey} now.`
 				: "",
 			shownNote,
 		]
@@ -29,7 +29,7 @@ const generatedMediaNote = (props: {
 	return [
 		`The ${props.noun} is saved as the person's personal media, so only they can see it until it is added to the library.`,
 		props.canAddToLibrary
-			? `Add it to the library with ${addMediaToLibraryToolName} before using it in documents.`
+			? `Add it to the library with ${addMediaToLibraryToolKey} before using it in documents.`
 			: "",
 		shownNote,
 	]

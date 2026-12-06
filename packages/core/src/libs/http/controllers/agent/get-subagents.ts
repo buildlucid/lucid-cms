@@ -7,22 +7,22 @@ import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getSubagentsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns a conversation's parent and sub-agents with their latest runs and any confirmation a sub-agent waits on. For a sub-agent conversation, returns its parent and siblings.",
 		tags: ["agent"],
 		summary: "Get Agent Sub-agents",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getSubagents.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getSubagents.params,
 		}),
 	})),
@@ -48,7 +48,7 @@ const getSubagentsController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: subagents.data }));
+		return c.json(formatApiResponse(c, { data: subagents.data }));
 	},
 );
 

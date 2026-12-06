@@ -9,18 +9,18 @@ const toolkitFeatures = [
 	"altGeneration",
 	"imageGeneration",
 	"audioGeneration",
-	"translation",
+	"contentTranslation",
 ] as const satisfies readonly AiFeature[];
 
 type ToolkitFeature = (typeof toolkitFeatures)[number];
 
 /**
- * Unavailable features report whether config, the account connection or organisation access blocks
+ * Unavailable features report whether config, the account connection or organization access blocks
  * them.
  */
 export type AiFeatureAvailability =
 	| { available: true; reason: null }
-	| { available: false; reason: "config" | "connection" | "organisation" };
+	| { available: false; reason: "config" | "connection" | "organization" };
 
 /** Checks feature availability from config and the last verified connection. */
 const getAvailability: ServiceFn<
@@ -44,7 +44,7 @@ const getAvailability: ServiceFn<
 			return { available: false, reason: "connection" };
 		}
 		if (!isAiFeatureEnabled(context.config, feature, access)) {
-			return { available: false, reason: "organisation" };
+			return { available: false, reason: "organization" };
 		}
 		return { available: true, reason: null };
 	};
@@ -56,7 +56,7 @@ const getAvailability: ServiceFn<
 			altGeneration: availability("altGeneration"),
 			imageGeneration: availability("imageGeneration"),
 			audioGeneration: availability("audioGeneration"),
-			translation: availability("translation"),
+			contentTranslation: availability("contentTranslation"),
 		},
 	};
 };

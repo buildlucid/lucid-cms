@@ -23,10 +23,7 @@ export type ResolvedCollectionLocalization = CollectionStorage &
 		| { enabled: true; defaultLocale: string }
 	);
 
-/**
- * Resolves a collection's localization shorthand against the validated project
- * locale catalogue.
- */
+/** Resolves collection localization against the project locale catalog. */
 const resolveCollectionLocalization = (props: {
 	localization: CollectionLocalizationSource;
 	collection: CollectionDefinition;

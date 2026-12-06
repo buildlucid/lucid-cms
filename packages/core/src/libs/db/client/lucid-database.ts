@@ -1,6 +1,6 @@
 import type { KyselyPlugin } from "kysely";
 import type DatabaseAdapter from "../adapter-base.js";
-import type { KyselyDB } from "../types.js";
+import type { KyselyDb } from "../types.js";
 import { codecs } from "./codecs/index.js";
 import {
 	executeManagedQuery,
@@ -18,7 +18,7 @@ import type {
 import TableRegistry from "./table/registry.js";
 
 export type LucidDatabaseOptions = {
-	client: KyselyDB;
+	client: KyselyDb;
 	adapter: DatabaseAdapter;
 } & (
 	| { tables?: readonly TableDefinition[]; registry?: never }
@@ -52,7 +52,7 @@ const runQueued = async (callbacks: Array<() => Promise<unknown>>) => {
 export default class LucidDatabase {
 	readonly adapter: DatabaseAdapter;
 	readonly fn: LucidDatabaseFunctions;
-	readonly kysely: KyselyDB;
+	readonly kysely: KyselyDb;
 	readonly tables: TableRegistry;
 	/** Work queued with `afterCommit` until this client's transaction commits. */
 	private readonly commitCallbacks: Array<() => Promise<unknown>> = [];
@@ -134,7 +134,7 @@ export default class LucidDatabase {
 		return decodedRows.map((row) => this.decodeTableRow(tableName, row));
 	}
 	/** Rebinds a raw Kysely client and installs Lucid's query plugin. */
-	withKysely(client: KyselyDB): LucidDatabase {
+	withKysely(client: KyselyDb): LucidDatabase {
 		return new LucidDatabase({
 			client,
 			adapter: this.adapter,
@@ -156,7 +156,7 @@ export default class LucidDatabase {
 		);
 	}
 	/** Rebinds a transaction created by this database's codec-aware client. */
-	withTransaction(client: KyselyDB): LucidDatabase {
+	withTransaction(client: KyselyDb): LucidDatabase {
 		return new LucidDatabase(
 			{ client, adapter: this.adapter, registry: this.tables },
 			{ pluginsApplied: true, opener: this },

@@ -9,18 +9,18 @@ import {
 import resolveMediaModel from "../helpers/resolve-media-model.js";
 import startMediaGeneration from "../helpers/start-media-generation.js";
 
-/** Generates or edits an image for the admin from an instruction, with an optional style preset and source image. */
+/** Generates or edits an image for the admin from a prompt, with an optional style preset and source image. */
 const mediaImageGenerate: ServiceFn<
 	[
 		{
 			sessionId?: string;
-			instruction: string;
+			prompt: string;
 			guidance?: string;
 			image?: Extract<
 				MediaImageGenerateV1Request["input"][number],
 				{ type: "image" }
 			>["image"];
-			previousInstructions?: string[];
+			previousPrompts?: string[];
 			generation: MediaImageGenerateV1Request["generation"];
 			idempotencyKey?: string;
 			userId: number;
@@ -34,7 +34,7 @@ const mediaImageGenerate: ServiceFn<
 	});
 	if (model.error) return model;
 
-	const instruction = props.instruction.trim();
+	const prompt = props.prompt.trim();
 	const guidanceKey = imageGuidanceSchema.safeParse(props.guidance);
 	const guidance = guidanceKey.success
 		? imageGuidanceInstructions[guidanceKey.data]
@@ -51,21 +51,19 @@ const mediaImageGenerate: ServiceFn<
 		};
 	}
 
-	if (!instruction) {
+	if (!prompt) {
 		return {
 			error: {
 				type: "basic",
 				status: 400,
-				message: copy(
-					"server:core.ai.media.image.generate.instruction.required",
-				),
+				message: copy("server:core.ai.media.image.generate.prompt.required"),
 			},
 			data: undefined,
 		};
 	}
 
 	const input: MediaImageGenerateV1Request["input"] = [
-		{ type: "text", role: "user-instruction", value: instruction },
+		{ type: "text", role: "user-instruction", value: prompt },
 	];
 	if (guidance) {
 		input.push({
@@ -90,8 +88,8 @@ const mediaImageGenerate: ServiceFn<
 			input,
 			context: {
 				previousInstructions:
-					props.previousInstructions && props.previousInstructions.length > 0
-						? props.previousInstructions
+					props.previousPrompts && props.previousPrompts.length > 0
+						? props.previousPrompts
 						: undefined,
 			},
 			generation,

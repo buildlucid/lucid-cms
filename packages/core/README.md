@@ -87,9 +87,13 @@ Or deploy our Cloudflare template by clicking the button below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/buildlucid/lucid-cms/tree/master/templates/cloudflare-deploy)
 
+## 🌐 Public API
+
+These endpoints are public and follow semantic versioning: the content API under `/api/v1/content`, including plugin routes under `/api/v1/content/e`, media files under `/cdn`, OAuth under `/api/oauth`, and MCP at `/mcp`. Every other `/api/v1` endpoint is the admin's internal API and can change in any release. Turn on `http.docs` to serve the OpenAPI document at `/api/openapi`.
+
 ## 📊 Anonymous Telemetry
 
-Telemetry is **enabled by default** and sends anonymised technical data about the Lucid version, setup, enabled features, coarse project size, and whether `dev`, `serve`, or `build` succeeds. Events use a random project identifier and never include content, names, paths, environment values, user data, secrets, error messages, or stack traces.
+Telemetry is **enabled by default** and sends anonymized technical data about the Lucid version, setup, enabled features, coarse project size, and whether `dev`, `preview`, or `build` succeeds. Events use a random project identifier and never include content, names, paths, environment values, user data, secrets, error messages, or stack traces.
 
 Disable it with `telemetry: false` in your Lucid config, or set `LUCID_TELEMETRY_DISABLED=1` or `DO_NOT_TRACK=1`.
 

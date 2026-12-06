@@ -1,6 +1,6 @@
 import type { MediaType } from "../../../../../types/response.js";
 import type { AdminCopyInput } from "../../../../i18n/types.js";
-import type { FieldUIConfig, SharedFieldConfig } from "../../types.js";
+import type { FieldUiConfig, SharedFieldConfig } from "../../types.js";
 
 export interface MediaFieldConfig extends SharedFieldConfig {
 	type: "media";
@@ -21,7 +21,7 @@ export interface MediaFieldConfig extends SharedFieldConfig {
 	/** Allow more than one selection. The stored value remains an array. */
 	multiple?: boolean;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: {
 		/** Require a value when validating the document. */

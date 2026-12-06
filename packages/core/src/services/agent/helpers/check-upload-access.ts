@@ -20,7 +20,7 @@ const checkUploadAccess: ServiceFn<
 		return {
 			data: undefined,
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 403,
 				message: copy("server:agent.references.denied"),
 			},

@@ -62,7 +62,7 @@ const generateToken = async (
 	} catch (_err) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 			},
 			data: undefined,
 		};

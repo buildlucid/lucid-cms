@@ -1,8 +1,8 @@
 import type { ExternalScope } from "../permission/external-scopes.js";
 
-export type DefineSkillOptions<Name extends string> = {
-	/** Stable, unique skill name using lowercase letters, numbers and single hyphens. */
-	name: Name;
+export type DefineSkillOptions<Key extends string> = {
+	/** Stable, unique skill key using lowercase letters, numbers and single hyphens, starting with a letter. MCP clients see it as the skill's name. */
+	key: Key;
 	/** What the skill does and when to use it. Clients show this before loading the instructions. */
 	description: string;
 	/** Markdown instructions. Common indentation is removed, so template literals can be indented. */
@@ -11,10 +11,10 @@ export type DefineSkillOptions<Name extends string> = {
 	scopes: readonly ExternalScope[];
 };
 
-/** A skill definition created with `defineSkill`. Register it with `ai.mcp.skills` or an agent's `skills`. */
-export type SkillDefinition<Name extends string = string> = {
+/** A skill definition created with `defineSkill`. Register it with `mcp.skills` or an agent's `skills`. */
+export type SkillDefinition<Key extends string = string> = {
 	readonly type: "skill-definition";
-	readonly name: Name;
+	readonly key: Key;
 	readonly description: string;
 	readonly instructions: string;
 	readonly scopes: readonly ExternalScope[];

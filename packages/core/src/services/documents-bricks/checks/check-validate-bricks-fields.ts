@@ -17,7 +17,7 @@ import type {
 	FieldConditionConfig,
 	FieldConditionTranslationScope,
 	FieldTypes,
-	FieldUIConfig,
+	FieldUiConfig,
 } from "../../../libs/collection/custom-fields/types.js";
 import type BrickDefinition from "../../../libs/collection/definitions/brick/index.js";
 import type CollectionDefinition from "../../../libs/collection/definitions/collection/index.js";
@@ -76,7 +76,7 @@ type ValidationMeta = {
 const getFieldCondition = (
 	instance: CustomField<FieldTypes>,
 ): FieldConditionConfig | undefined => {
-	return (instance.config as { ui?: FieldUIConfig }).ui?.condition;
+	return (instance.config as { ui?: FieldUiConfig }).ui?.condition;
 };
 
 /**

@@ -5,6 +5,8 @@ import formatter from "../../../libs/formatters/index.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
 import type { DeployRunFinishedHookData } from "../../../libs/hooks/types.js";
 import logger from "../../../libs/logger/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /** The run columns the deploy run hooks read. Return them from the update that stores the status. */
@@ -29,12 +31,19 @@ export type RunHookRow = Pick<
 
 /**
  * Runs finish hooks in the transaction storing the final status, using its returned row. Isolates
- * and logs hook failures without preventing completion.
+ * and logs hook failures without preventing completion. Pass `actor` when someone canceled the run;
+ * otherwise hooks get whoever started it.
  */
 const executeRunFinishedHooks: ServiceFn<
-	[{ run: RunHookRow; status: DeployRunFinishedHookData["status"] }],
+	[
+		{
+			run: RunHookRow;
+			status: DeployRunFinishedHookData["status"];
+			actor?: Actor;
+		},
+	],
 	undefined
-> = async (context, { run, status }) => {
+> = async (context, { run, status, actor }) => {
 	if (!context.config.hooks.some((hook) => hook.service === "deploys")) {
 		return { error: undefined, data: undefined };
 	}
@@ -56,14 +65,19 @@ const executeRunFinishedHooks: ServiceFn<
 				},
 			},
 			{
-				meta: {},
+				meta: {
+					actor:
+						actor ??
+						getActor({
+							userId: run.started_by_user_id,
+							agentRunId: run.agent_run_id,
+						}),
+				},
 				data: {
 					deployKey: run.deploy_key,
 					runId: run.id,
 					status,
 					source: run.source,
-					startedByUserId: run.started_by_user_id,
-					agentRunId: run.agent_run_id,
 					url: run.url,
 					message: run.message,
 					startedAt: formatter.formatDate(run.started_at),

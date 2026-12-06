@@ -1,13 +1,13 @@
 import type { UpdateQueryBuilder } from "kysely";
-import type { LucidDB } from "../types.js";
+import type { LucidDb } from "../types.js";
 import type { QueryBuilderWhere } from "./index.js";
 
 const updateQueryBuilder = <
-	UT extends keyof LucidDB,
-	Table extends keyof LucidDB,
+	UT extends keyof LucidDb,
+	Table extends keyof LucidDb,
 	O,
 >(
-	query: UpdateQueryBuilder<LucidDB, UT, Table, O>,
+	query: UpdateQueryBuilder<LucidDb, UT, Table, O>,
 	where: QueryBuilderWhere<Table>,
 ) => {
 	let kyselyQuery = query;

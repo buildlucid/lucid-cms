@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import createLucidDatabase from "../../../create-lucid-database.js";
@@ -9,12 +9,12 @@ import { queryNodeTableName } from "../metadata.js";
 import { createResultPlan, decodeResultRow } from "./plan.js";
 
 describe("result plans", () => {
-	let adapter: SQLiteAdapter;
+	let adapter: SqliteAdapter;
 	let connection: DatabaseConnection;
 	let database: LucidDatabase;
 
 	beforeAll(async () => {
-		adapter = new SQLiteAdapter({ database: ":memory:" });
+		adapter = new SqliteAdapter({ database: ":memory:" });
 		connection = await adapter.connect();
 		database = createLucidDatabase({ client: connection.client, adapter });
 	});

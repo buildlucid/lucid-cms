@@ -7,7 +7,7 @@ import type { LucidHonoContext } from "../../../types/hono.js";
 /** Browser origins permitted by both CORS and the MCP endpoint. */
 export const getAllowedCorsOrigins = (config: ResolvedLucidConfig) => [
 	new URL(config.url).origin,
-	...(config.http.security.cors?.origin ?? []),
+	...(config.http.security.cors?.origins ?? []),
 ];
 
 /** Applies the shared CORS policy, including MCP transport parameter headers. */
@@ -37,6 +37,11 @@ const createCorsMiddleware = (config: ResolvedLucidConfig) => {
 			allowHeaders: headers,
 			exposeHeaders: [
 				constants.headers.requestId,
+				constants.headers.agentRunId,
+				"Retry-After",
+				"RateLimit-Limit",
+				"RateLimit-Remaining",
+				"RateLimit-Reset",
 				"WWW-Authenticate",
 				"Mcp-Protocol-Version",
 				"Mcp-Session-Id",

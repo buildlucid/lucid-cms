@@ -71,7 +71,7 @@ const formatDeploy = (props: {
 	agents: Map<string, AgentActor>;
 }): Deploy => ({
 	key: props.deploy.key,
-	name: props.translate(props.deploy.name),
+	label: props.translate(props.deploy.label),
 	description: props.deploy.description
 		? props.translate(props.deploy.description)
 		: null,
@@ -80,7 +80,7 @@ const formatDeploy = (props: {
 		url: link.url,
 	})),
 	provider: props.deploy.provider.key,
-	cancellable: props.deploy.provider.cancel !== undefined,
+	cancelable: props.deploy.provider.cancel !== undefined,
 	enabled: props.override === null,
 	disabledAt: formatter.formatDate(props.override?.disabled_at),
 	disabledBy:

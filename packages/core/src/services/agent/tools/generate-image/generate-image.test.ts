@@ -75,12 +75,12 @@ const generateImageTool = generateImageAgentTool();
 const editImageTool = editImageAgentTool();
 const agent = defineAgent({
 	key: "illustrator",
-	name: "Illustrator",
+	label: "Illustrator",
 	description: "Tests image generation.",
 });
 const withoutLibrary = defineAgent({
 	key: "no-library",
-	name: "No library",
+	label: "No library",
 	description: "Cannot move media into the library.",
 	features: { media: { addToLibrary: false } },
 });
@@ -215,7 +215,7 @@ const executionFor = async (
 		userId: 1,
 	},
 	agentKey = agent.key,
-	permissions: string[] = [Permissions.AiImageGenerate, Permissions.MediaRead],
+	permissions: string[] = [Permissions.AiGenerateImages, Permissions.MediaRead],
 ): Promise<AgentToolExecution> => {
 	const chat = await insertConversation(context, { agentKey, userId: null });
 	assert(chat.data, JSON.stringify(chat.error));
@@ -261,7 +261,7 @@ const createMedia = async (mimeType = "image/webp") => {
 };
 const locale = () => context.config.localization.defaultLocale;
 let messagePosition = 0;
-const markAnalysed = (execution: AgentToolExecution, mediaId: number) =>
+const markAnalyzed = (execution: AgentToolExecution, mediaId: number) =>
 	context.db.kysely
 		.insertInto("lucid_agent_messages")
 		.values({
@@ -274,8 +274,8 @@ const markAnalysed = (execution: AgentToolExecution, mediaId: number) =>
 				{
 					type: "tool",
 					id: randomUUID(),
-					name: "media_analyze",
-					summary: copy.literal("Analysed the image"),
+					key: "lucid_media_analyze",
+					summary: copy.literal("Analyzed the image"),
 					input: { mediaId, question: "What does it show?" },
 					status: "complete",
 				},
@@ -298,13 +298,13 @@ const generate = (
 
 test("generates an image for the person and saves it as their personal media, shown in the chat", async () => {
 	const execution = await executionFor(undefined, agent.key, [
-		Permissions.AiImageGenerate,
+		Permissions.AiGenerateImages,
 		Permissions.MediaRead,
 		Permissions.MediaCreate,
 	]);
 	generated();
 	const result = await generate(execution, {
-		instruction: "A sunrise over rolling hills",
+		prompt: "A sunrise over rolling hills",
 		guidance: "natural",
 		aspectRatio: "3:2",
 		resolution: "2K",
@@ -358,7 +358,7 @@ test("generates an image for the person and saves it as their personal media, sh
 	expect(result.data.output).toMatchObject({
 		media: { fileName: "img_1.webp", personal: true },
 		requestId,
-		note: expect.stringContaining("media_add_to_library"),
+		note: expect.stringContaining("lucid_media_add_to_library"),
 	});
 	expect(result.data.widgets).toEqual([
 		{ key: "lucid-media-preview", version: 1, data: { mediaIds: [mediaId] } },
@@ -374,7 +374,7 @@ test("generates an image for the person and saves it as their personal media, sh
 test("edits a Lucid image the person asked to change, and marks the result as modified", async () => {
 	const execution = await executionFor();
 	const editId = await createMedia("image/png");
-	await markAnalysed(execution, editId);
+	await markAnalyzed(execution, editId);
 	vi.mocked(streamMedia).mockResolvedValue({
 		error: undefined,
 		data: {
@@ -392,7 +392,7 @@ test("edits a Lucid image the person asked to change, and marks the result as mo
 	generated();
 	const result = await generate(
 		execution,
-		{ instruction: "Make it dusk", mediaId: editId, alt: "Hills at dusk" },
+		{ prompt: "Make it dusk", mediaId: editId, alt: "Hills at dusk" },
 		editImageTool,
 	);
 	assert(result.type === "success", JSON.stringify(result));
@@ -420,7 +420,7 @@ test("edits a Lucid image the person asked to change, and marks the result as mo
 test("edits without a chosen model use the first model that takes a source image", async () => {
 	const execution = await executionFor();
 	const editId = await createMedia("image/png");
-	await markAnalysed(execution, editId);
+	await markAnalyzed(execution, editId);
 	vi.mocked(streamMedia).mockResolvedValue({
 		error: undefined,
 		data: {
@@ -440,7 +440,7 @@ test("edits without a chosen model use the first model that takes a source image
 	generated();
 	const result = await generate(
 		execution,
-		{ instruction: "Make it dusk", mediaId: editId, skipReview: true },
+		{ prompt: "Make it dusk", mediaId: editId, skipReview: true },
 		editImageTool,
 	);
 	assert(result.type === "success", JSON.stringify(result));
@@ -452,7 +452,7 @@ test("edits without a chosen model use the first model that takes a source image
 test("editing fails before generating when no model takes a source image", async () => {
 	const execution = await executionFor();
 	const editId = await createMedia("image/png");
-	await markAnalysed(execution, editId);
+	await markAnalyzed(execution, editId);
 	vi.mocked(getMediaModelOptions).mockResolvedValueOnce({
 		error: undefined,
 		data: {
@@ -462,7 +462,7 @@ test("editing fails before generating when no model takes a source image", async
 	});
 	const result = await generate(
 		execution,
-		{ instruction: "Make it dusk", mediaId: editId, skipReview: true },
+		{ prompt: "Make it dusk", mediaId: editId, skipReview: true },
 		editImageTool,
 	);
 	expect(result).toMatchObject({
@@ -478,7 +478,7 @@ test("system runs save straight to the library, and agents or people that cannot
 	generated();
 	const system = await generate(
 		await executionFor({ type: "system" }, withoutLibrary.key),
-		{ instruction: "A library image" },
+		{ prompt: "A library image" },
 	);
 	assert(system.type === "success", JSON.stringify(system));
 	assert("output" in system.data);
@@ -488,31 +488,33 @@ test("system runs save straight to the library, and agents or people that cannot
 		public: true,
 	});
 	expect(system.data.output.media.personal).toBe(false);
-	expect(system.data.output.note).not.toContain("media_add_to_library");
+	expect(system.data.output.note).not.toContain("lucid_media_add_to_library");
 
 	generated();
 	const personal = await generate(
 		await executionFor({ type: "user", userId: 1 }, withoutLibrary.key),
-		{ instruction: "A personal image" },
+		{ prompt: "A personal image" },
 	);
 	assert(personal.type === "success", JSON.stringify(personal));
 	assert("output" in personal.data);
 	expect(personal.data.output.media.personal).toBe(true);
-	expect(personal.data.output.note).not.toContain("media_add_to_library");
+	expect(personal.data.output.note).not.toContain("lucid_media_add_to_library");
 
 	generated();
 	const withoutCreate = await generate(await executionFor(), {
-		instruction: "Another personal image",
+		prompt: "Another personal image",
 	});
 	assert(withoutCreate.type === "success", JSON.stringify(withoutCreate));
 	assert("output" in withoutCreate.data);
-	expect(withoutCreate.data.output.note).not.toContain("media_add_to_library");
+	expect(withoutCreate.data.output.note).not.toContain(
+		"lucid_media_add_to_library",
+	);
 });
 
 test("library saves media ready for documents, and needs permission to add to the library", async () => {
 	generated();
 	const execution = await executionFor({ type: "user", userId: 1 }, agent.key, [
-		Permissions.AiImageGenerate,
+		Permissions.AiGenerateImages,
 		Permissions.MediaCreate,
 	]);
 	const saved = await generate(
@@ -527,7 +529,7 @@ test("library saves media ready for documents, and needs permission to add to th
 				requestId: null,
 			},
 		},
-		{ instruction: "A hero image", library: true },
+		{ prompt: "A hero image", library: true },
 	);
 	assert(saved.type === "success", JSON.stringify(saved));
 	assert("output" in saved.data);
@@ -542,7 +544,7 @@ test("library saves media ready for documents, and needs permission to add to th
 
 	vi.mocked(uploadSingle).mockClear();
 	const denied = await generate(await executionFor(), {
-		instruction: "A hero image",
+		prompt: "A hero image",
 		library: true,
 	});
 	expect(denied).toMatchObject({
@@ -556,7 +558,7 @@ test("chats check the settings first unless told to skip, then generate with the
 	const execution = await executionFor();
 	const input = {
 		title: "Sunrise over hills",
-		instruction: "A sunrise",
+		prompt: "A sunrise",
 		aspectRatio: "16:9",
 	};
 	expect(
@@ -581,7 +583,7 @@ test("chats check the settings first unless told to skip, then generate with the
 	expect(prepared.data.interaction).toMatchObject({
 		placement: "composer",
 		data: {
-			instruction: "A sunrise",
+			prompt: "A sunrise",
 			title: "Sunrise over hills",
 			alt: null,
 			guidance: null,
@@ -604,7 +606,7 @@ test("chats check the settings first unless told to skip, then generate with the
 			answer: {
 				data: prepared.data.interaction.data,
 				response: {
-					instruction: "A sunset",
+					prompt: "A sunset",
 					title: "Sunset over hills",
 					alt: null,
 					guidance: "cinematic",
@@ -638,20 +640,20 @@ test("chats check the settings first unless told to skip, then generate with the
 test("editing an image the agent hasn't seen asks it to look first, unless it can't", async () => {
 	const execution = await executionFor();
 	const unseen = await createMedia("image/png");
-	const input = { title: "Edited", instruction: "Add a fez", mediaId: unseen };
+	const input = { title: "Edited", prompt: "Add a fez", mediaId: unseen };
 	const prepare = () =>
 		prepareAgentTool({ context, tool: editImageTool, input, execution });
 
 	expect(await prepare()).toMatchObject({
 		type: "failed",
-		message: expect.stringContaining("media_analyze"),
+		message: expect.stringContaining("lucid_media_analyze"),
 	});
 	expect(
 		await executeAgentTool({ context, tool: editImageTool, input, execution }),
 	).toMatchObject({ type: "failed" });
 	expect(runCmsAiRequest).not.toHaveBeenCalled();
 
-	await markAnalysed(execution, unseen);
+	await markAnalyzed(execution, unseen);
 	expect(await prepare()).toMatchObject({ type: "success" });
 	//* reattaching must preserve evidence of prior analysis
 	await register(context, {
@@ -663,7 +665,7 @@ test("editing an image the agent hasn't seen asks it to look first, unless it ca
 
 	const withoutAnalysis = defineAgent({
 		key: "no-analysis",
-		name: "No analysis",
+		label: "No analysis",
 		description: "Can't look at images.",
 		features: { media: { analyze: false } },
 	});
@@ -711,7 +713,7 @@ test("editing checks the image before asking about settings", async () => {
 		prepareAgentTool({
 			context,
 			tool: editImageTool,
-			input: { title: "Edited", instruction: "Make it dusk", mediaId },
+			input: { title: "Edited", prompt: "Make it dusk", mediaId },
 			execution,
 		});
 
@@ -719,7 +721,7 @@ test("editing checks the image before asking about settings", async () => {
 	expect(await asked(999_999)).toMatchObject({ type: "failed" });
 
 	const library = await createMedia("image/png");
-	await markAnalysed(execution, library);
+	await markAnalyzed(execution, library);
 	const prepared = await asked(library);
 	assert(prepared.type === "success", JSON.stringify(prepared));
 	expect(prepared.data).toMatchObject({
@@ -731,10 +733,10 @@ test("a failed download fails the call without saving media", async () => {
 	generated();
 	vi.mocked(getGeneratedMedia).mockResolvedValue({
 		data: undefined,
-		error: { type: "basic", status: 401, message: "Unauthorised" },
+		error: { type: "basic", status: 401, message: "Unauthorized" },
 	});
 	const result = await generate(await executionFor(), {
-		instruction: "Anything",
+		prompt: "Anything",
 	});
 	expect(result).toMatchObject({
 		type: "failed",
@@ -773,23 +775,28 @@ test("the tool needs its permission and the CMS feature, and is off when the age
 				mode: "chat",
 				hasHistory: false,
 			},
-		).tools.map((tool) => tool.name);
+		).tools.map((tool) => tool.key);
 
-	expect(setup([Permissions.AiImageGenerate])).toEqual(
-		expect.arrayContaining(["media_generate_image", "media_edit_image"]),
+	expect(setup([Permissions.AiGenerateImages])).toEqual(
+		expect.arrayContaining([
+			"lucid_media_generate_image",
+			"lucid_media_edit_image",
+		]),
 	);
-	expect(setup([])).not.toContain("media_generate_image");
-	expect(setup([Permissions.AiImageGenerate], false)).not.toContain(
-		"media_generate_image",
+	expect(setup([])).not.toContain("lucid_media_generate_image");
+	expect(setup([Permissions.AiGenerateImages], false)).not.toContain(
+		"lucid_media_generate_image",
 	);
 	expect(
 		defineAgent({
 			key: "plain",
-			name: "Plain",
+			label: "Plain",
 			description: "No image generation.",
 			features: { media: { generate: { image: false } } },
 		})
-			.tools.map((tool) => tool.name)
-			.filter((name) => name.startsWith("media_") && name.endsWith("_image")),
+			.tools.map((tool) => tool.key)
+			.filter(
+				(key) => key.startsWith("lucid_media_") && key.endsWith("_image"),
+			),
 	).toEqual([]);
 });

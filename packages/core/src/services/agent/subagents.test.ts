@@ -80,7 +80,7 @@ const features = {
 	memory: { read: false },
 } as const;
 const confirmedWrite = defineAgentTool({
-	name: "test_write",
+	key: "test_write",
 	description: "Writes something that needs confirming",
 	input: z.object({}),
 	output: z.object({ done: z.boolean() }),
@@ -90,13 +90,13 @@ const confirmedWrite = defineAgentTool({
 });
 const lead = defineAgent({
 	key: "lead",
-	name: "Lead",
+	label: "Lead",
 	description: "Delegates work.",
 	features,
 });
 const helper = defineAgent({
 	key: "helper",
-	name: "Helper",
+	label: "Helper",
 	description: "Does the work.",
 	features: { ...features, subagents: false },
 	tools: [confirmedWrite],
@@ -155,7 +155,7 @@ const callTools = (
 	});
 const startSubagent = {
 	id: "start",
-	name: "lucid_subagent_start",
+	name: "lucid_subagents_start",
 	input: { agentKey: helper.key, task: "Find the pages that need work." },
 };
 
@@ -235,7 +235,7 @@ const callAsParent = async (
 	};
 	return executeAgentTool({ context, tool, input, execution });
 };
-const setRunStatus = (runId: string, status: "running" | "cancelled") =>
+const setRunStatus = (runId: string, status: "running" | "canceled") =>
 	context.db.kysely
 		.updateTable("lucid_agent_runs")
 		.set({ status })
@@ -302,7 +302,7 @@ test("a parent waits for its sub-agent and carries on with the sub-agent's reply
 	const parent = await startParent();
 	callTools(startSubagent, {
 		id: "wait",
-		name: "lucid_subagent_wait",
+		name: "lucid_subagents_wait",
 		input: {},
 	});
 	expect(await executeRun(context, { runId: parent.runId })).toMatchObject({
@@ -340,7 +340,7 @@ test("a parent waits for its sub-agent and carries on with the sub-agent's reply
 	expect(await partsOf(parent.conversationId)).toContainEqual(
 		expect.objectContaining({
 			type: "tool",
-			name: "lucid_subagent_wait",
+			key: "lucid_subagents_wait",
 			status: "complete",
 			output: {
 				results: [
@@ -381,7 +381,7 @@ test("a parent that ends its reply while its sub-agent works waits for it in the
 	expect(await partsOf(parent.conversationId)).toContainEqual(
 		expect.objectContaining({
 			type: "tool",
-			name: "lucid_subagent_wait",
+			key: "lucid_subagents_wait",
 			status: "complete",
 			output: {
 				results: [
@@ -436,7 +436,7 @@ test("a parent run that fails stops the sub-agents it started", async () => {
 	});
 
 	const subagent = await firstSubagent(parent.conversationId);
-	expect(await runOf(subagent.runId)).toMatchObject({ status: "cancelled" });
+	expect(await runOf(subagent.runId)).toMatchObject({ status: "canceled" });
 });
 
 test("people can only steer a sub-agent while it works", async () => {
@@ -513,7 +513,7 @@ test("a sub-agent asks the person to confirm, and the parent chat can show it", 
 	const parent = await startParent();
 	callTools(startSubagent, {
 		id: "wait",
-		name: "lucid_subagent_wait",
+		name: "lucid_subagents_wait",
 		input: {},
 	});
 	await executeRun(context, { runId: parent.runId });
@@ -561,9 +561,9 @@ test("sub-agents never ask questions, get a screen or start sub-agents of their 
 	});
 	const names = setup.definitions.map((tool) => tool.name);
 
-	expect(names).not.toContain("lucid_ask_user");
+	expect(names).not.toContain("lucid_user_ask");
 	expect(names.filter((name) => name.startsWith("lucid_builder_"))).toEqual([]);
-	expect(names.filter((name) => name.startsWith("lucid_subagent_"))).toEqual(
+	expect(names.filter((name) => name.startsWith("lucid_subagents_"))).toEqual(
 		[],
 	);
 });
@@ -587,7 +587,7 @@ test("stopping the parent stops its sub-agents without reporting them back", asy
 	const parent = await startParent();
 	callTools(startSubagent, {
 		id: "wait",
-		name: "lucid_subagent_wait",
+		name: "lucid_subagents_wait",
 		input: {},
 	});
 	await executeRun(context, { runId: parent.runId });
@@ -597,7 +597,7 @@ test("stopping the parent stops its sub-agents without reporting them back", asy
 		(await cancelRun(context, { runId: parent.runId, userId })).error,
 	).toBeUndefined();
 	expect(await runOf(subagent.runId)).toMatchObject({
-		status: "cancelled",
+		status: "canceled",
 		parent_notified_at: expect.anything(),
 	});
 	expect(await activeRunOf(parent.conversationId)).toBeNull();
@@ -618,7 +618,7 @@ test("a retried start call returns the sub-agent it already started", async () =
 
 test("a sub-agent is never started for a run that has been stopped", async () => {
 	const parent = await startParent();
-	await setRunStatus(parent.runId, "cancelled");
+	await setRunStatus(parent.runId, "canceled");
 
 	expect(
 		await callAsParent(parent, subagentStartAgentTool({}), startSubagent.input),
@@ -672,7 +672,7 @@ test("a parent recovered mid-wait still waits on its sub-agents", async () => {
 	const parent = await startParent();
 	callTools(startSubagent, {
 		id: "wait",
-		name: "lucid_subagent_wait",
+		name: "lucid_subagents_wait",
 		input: {},
 	});
 	await executeRun(context, { runId: parent.runId });

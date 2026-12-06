@@ -3,20 +3,20 @@ import {
 	type CollectionToolOptions,
 	getPermittedCollectionKeys,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import updateRequest from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const name = "requests_update";
+const key = "lucid_requests_update";
 
 export const updateRequestAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.requests_update.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_requests_update.label"),
 		description:
-			"Change a request: its title, description or reviewers, its documents and their targets, or close or reopen it. List only the changes to make. Read it with requests_get first. To change a proposal's content, use documents_update with requestId.",
+			"Change a request: its title, description or reviewers, its documents and their targets, or close or reopen it. List only the changes to make. Read it with lucid_requests_get first. To change a proposal's content, use lucid_documents_update with requestId.",
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
@@ -35,14 +35,14 @@ export const updateRequestAgentTool = (options: CollectionToolOptions = {}) =>
 					options.collections,
 				),
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 			});
 			if (result.error) throw new LucidError(result.error);
 
 			return {
 				output: result.data.output,
 				changes: [{ type: "request", requestId: input.requestId }],
-				summary: copy("admin:core.tools.requests_update.summary", {
+				summary: copy("admin:core.tools.lucid_requests_update.summary", {
 					data: { id: input.requestId },
 				}),
 			};

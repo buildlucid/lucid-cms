@@ -97,7 +97,7 @@ describe("streamBody", () => {
 		expect(await response.text()).toBe("file");
 	});
 
-	it("closes the body unread for HEAD requests, as Hono drops it without cancelling it", async () => {
+	it("closes the body unread for HEAD requests, as Hono drops it without canceling it", async () => {
 		const file = fileStream();
 		const app = new Hono().get("/", (c) => streamBody(c as never, file));
 

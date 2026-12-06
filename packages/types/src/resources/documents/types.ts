@@ -39,10 +39,10 @@ export type CodeValue = {
 	value: string;
 } | null;
 
-export interface RichTextJSON {
+export interface RichTextJson {
 	type?: string;
 	attrs?: Record<string, unknown>;
-	content?: RichTextJSON[];
+	content?: RichTextJson[];
 	marks?: Array<{
 		type: string;
 		attrs?: Record<string, unknown>;
@@ -75,7 +75,7 @@ export type UserFieldValue = number[] & {
 };
 
 /** The editor JSON in a rich text field. */
-export type RichTextFieldValue = RichTextJSON & {
+export type RichTextFieldValue = RichTextJson & {
 	readonly [fieldValueKind]?: "rich-text";
 };
 
@@ -330,7 +330,7 @@ export interface CollectionDocument<
 	>;
 }
 
-export type PreviewSessionURLResponse = {
+export type PreviewSessionUrlResponse = {
 	url: string | null;
 	expiresAt: string | null;
 };
@@ -421,8 +421,8 @@ export type PreviewDocument = Pick<
 
 /** What a site's `setupPreview` hands the toolbar script the CMS serves. */
 export type PreviewToolbarOptions = {
-	/** The CMS's origin. */
-	host: string;
+	/** The CMS's origin, from `setupPreview`'s `baseUrl`. */
+	baseUrl: string;
 	document: PreviewDocument | null;
 	/** Whether to draw the toolbar. Without it, previews still follow links and can be exited. */
 	visible: boolean;
@@ -462,7 +462,7 @@ export type MigrationStatus = {
 };
 
 export type WorkflowStageColor =
-	| "grey"
+	| "gray"
 	| "red"
 	| "yellow"
 	| "green"
@@ -533,7 +533,7 @@ export type FieldWidth = 12 | 8 | 6 | 4 | 3;
 
 export type StructuralFieldOutput = "nested" | "inline";
 
-type FieldUIConfig = {
+type FieldUiConfig = {
 	hidden?: boolean;
 	disabled?: boolean;
 	condition?: FieldConditionConfig;
@@ -544,7 +544,7 @@ type FieldConfigOptions<TDefault = unknown> = {
 	localized?: boolean;
 	index?: boolean;
 	default?: TDefault;
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 };
 
 type RequiredValidation = {
@@ -670,7 +670,7 @@ export interface RangeFieldConfig
 
 export interface RepeaterFieldConfig extends SharedCollectionFieldConfig<"repeater"> {
 	fields: CollectionNonTabFieldConfig[];
-	ui?: Pick<FieldUIConfig, "disabled" | "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "disabled" | "condition" | "width">;
 	validation?: {
 		maxGroups?: number;
 		minGroups?: number;
@@ -679,14 +679,14 @@ export interface RepeaterFieldConfig extends SharedCollectionFieldConfig<"repeat
 
 export interface SectionFieldConfig extends SharedCollectionFieldConfig<"section"> {
 	output: StructuralFieldOutput;
-	ui?: Pick<FieldUIConfig, "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "condition" | "width">;
 	fields: CollectionNonTabFieldConfig[];
 }
 
 export interface CollapsibleFieldConfig extends SharedCollectionFieldConfig<"collapsible"> {
 	output: StructuralFieldOutput;
 	defaultOpen: boolean;
-	ui?: Pick<FieldUIConfig, "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "condition" | "width">;
 	fields: CollectionNonTabFieldConfig[];
 }
 
@@ -721,7 +721,7 @@ export interface SelectFieldConfig
 }
 
 export interface TabFieldConfig extends SharedCollectionFieldConfig<"tab"> {
-	ui?: Pick<FieldUIConfig, "condition">;
+	ui?: Pick<FieldUiConfig, "condition">;
 	fields: CollectionNonTabFieldConfig[];
 }
 
@@ -794,7 +794,7 @@ export type CollectionPermissionAction =
 	| "update-request"
 	| "delete"
 	| "delete-request"
-	| "restore"
+	| "restore-revisions"
 	| "publish"
 	| "publish-request"
 	| "review";
@@ -892,7 +892,7 @@ export interface Collection {
 		updateRequest: CollectionPermission<"update-request">;
 		delete: CollectionPermission<"delete">;
 		deleteRequest: CollectionPermission<"delete-request">;
-		restore: CollectionPermission<"restore">;
+		restoreRevisions: CollectionPermission<"restore-revisions">;
 		publish: CollectionPermission<"publish">;
 		publishRequest: CollectionPermission<"publish-request">;
 		review: CollectionPermission<"review">;

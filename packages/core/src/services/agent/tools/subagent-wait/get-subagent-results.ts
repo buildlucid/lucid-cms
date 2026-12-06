@@ -7,7 +7,7 @@ import {
 	AgentMessagesRepository,
 } from "../../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
-import { subagentReadToolName } from "../subagent-read/constants.js";
+import { subagentReadToolKey } from "../subagent-read/constants.js";
 import type { outputSchema } from "./schema.js";
 
 /**
@@ -74,7 +74,7 @@ const getSubagentResults: ServiceFn<
 					status: subagent.latest_run_status,
 					reply:
 						reply && reply.length > replyChars
-							? `${reply.slice(0, replyChars)}\n\n[Reply shortened. Read the rest with ${subagentReadToolName}.]`
+							? `${reply.slice(0, replyChars)}\n\n[Reply shortened. Read the rest with ${subagentReadToolKey}.]`
 							: reply,
 					errorMessage: subagent.latest_run_error ?? null,
 				},

@@ -1,6 +1,6 @@
 const emailConstants = Object.freeze({
 	assets: {
-		/** The light logo's built-in white padding keeps it readable when clients invert colours. */
+		/** The light logo's built-in white padding keeps it readable when clients invert colors. */
 		logo: "/admin/_assets/email-logo-light.png",
 		/** Keeps the original logo URL working for previously sent emails. */
 		logoDark: "/admin/_assets/email-logo.png",
@@ -12,10 +12,6 @@ const emailConstants = Object.freeze({
 		emailChangeRevert: "/admin/email-change/revert",
 		magicLink: "/admin/magic-link/verify",
 		account: "/admin/account",
-	},
-	headers: {
-		/** Where an email's reply address is kept among its stored headers. */
-		replyTo: "Reply-To",
 	},
 	storage: {
 		defaultPreviewFallback: "[REDACTED]",

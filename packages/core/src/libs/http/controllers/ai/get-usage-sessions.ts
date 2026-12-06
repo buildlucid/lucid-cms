@@ -8,24 +8,24 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getUsageSessionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns AI usage grouped into sessions, such as one agent chat or one generation modal.",
 		tags: ["ai"],
 		summary: "Get AI Usage Sessions",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getUsageSessions.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getUsageSessions.query.string,
 		}),
 	})),
@@ -54,7 +54,7 @@ const getUsageSessionsController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: sessions.data.data,
 				pagination: {
 					count: sessions.data.count,

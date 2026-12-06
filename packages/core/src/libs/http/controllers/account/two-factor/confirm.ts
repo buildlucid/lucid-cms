@@ -7,31 +7,31 @@ import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const confirmTwoFactorController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Turns on the authenticated user's new authenticator app once its first code checks out, replacing any app set up before. Returns new recovery codes, which are only shown once.",
 		tags: ["account"],
 		summary: "Confirm Two-Factor Setup",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.confirmTwoFactor.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.confirmTwoFactor.body),
+		requestBody: openApi.requestBody(controllerSchemas.confirmTwoFactor.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	rateLimiter({
 		mode: "user",
@@ -64,7 +64,7 @@ const confirmTwoFactorController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: confirmRes.data,
 			}),
 		);

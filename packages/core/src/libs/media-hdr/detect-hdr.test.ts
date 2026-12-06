@@ -132,7 +132,7 @@ const appleGainMap = fullBox(
 	ascii("urn:com:apple:photo:2020:aux:hdrgainmap\0"),
 );
 
-test("reads PQ and HLG from the primary image's colour box", async () => {
+test("reads PQ and HLG from the primary image's color box", async () => {
 	expect(await detect("image/avif", heif(properties([nclx(16)], [1])))).toBe(
 		"pq",
 	);

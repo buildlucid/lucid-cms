@@ -8,21 +8,21 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getUsageSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns one AI usage session with its totals.",
 		tags: ["ai"],
 		summary: "Get AI Usage Session",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getUsageSession.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getUsageSession.params,
 		}),
 	})),
@@ -48,7 +48,7 @@ const getUsageSessionController = factory.createHandlers(
 		if (session.error) throw new LucidError(session.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: session.data }));
+		return c.json(formatApiResponse(c, { data: session.data }));
 	},
 );
 

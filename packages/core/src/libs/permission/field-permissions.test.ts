@@ -21,8 +21,8 @@ const accessConfig = (collection: CollectionDefinition): AccessConfig => ({
 		},
 		customGeneration: false,
 		agents: [],
-		mcp: { enabled: false, tools: [], skills: [] },
 	},
+	mcp: { enabled: false, tools: [], skills: [] },
 	deploys: [],
 });
 

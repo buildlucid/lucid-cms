@@ -33,7 +33,7 @@ const fieldEntrySchema = z.object({
 		.meta({ description: "Owning brick key, or null for document fields." }),
 	path: z.array(z.string()).meta({
 		description:
-			"Field keys from the document or brick root to this field, as documents_get returns them. Tabs and inline groups add no key.",
+			"Field keys from the document or brick root to this field, as lucid_documents_get returns them. Tabs and inline groups add no key.",
 	}),
 	type: z.string().meta({ description: "Lucid custom-field type." }),
 	label: z

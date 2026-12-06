@@ -35,7 +35,7 @@ const secretKey = (secret: string) =>
  * @example
  * defineDeploy({
  * 	key: "production",
- * 	name: "Production",
+ * 	label: "Production",
  * 	provider: deployWebhook({ url: env.BUILD_HOOK_URL }),
  * });
  */

@@ -92,7 +92,7 @@ const emailNotification: ServiceFn<
 				.join(" ") || actorRes.data.username
 		: null;
 	const agent = notification.actor_run_id
-		? agentsRes.data.get(notification.actor_run_id)?.name
+		? agentsRes.data.get(notification.actor_run_id)?.label
 		: undefined;
 	const actor = agent
 		? person

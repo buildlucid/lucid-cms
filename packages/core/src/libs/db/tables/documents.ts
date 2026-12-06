@@ -37,7 +37,7 @@ export const documentsTable = defineTable(
 				]),
 				type: "boolean",
 			},
-			is_deleted_at: {
+			deleted_at: {
 				schema: z.union([z.string(), z.date()]).optional(),
 				type: "timestamp",
 			},
@@ -98,7 +98,7 @@ export const documentsTable = defineTable(
 		},
 	}),
 	{
-		priority: 100,
+		order: 300,
 		matches: isDocumentTableName,
 	},
 );
@@ -110,7 +110,7 @@ export interface LucidDocumentTable {
 	order: string | null;
 	write_lock: string | null;
 	is_deleted: BooleanInt;
-	is_deleted_at: TimestampMutable;
+	deleted_at: TimestampMutable;
 	deleted_by: number | null;
 	/** The agent run that moved it to the bin, for `deleted_by` or the system. */
 	deleted_by_run_id: string | null;

@@ -5,18 +5,18 @@ import collections from "../../../collection/collections.js";
 import { permissionsFormatter } from "../../../formatters/index.js";
 import { getGrantablePermissionRegistry } from "../../../permission/registry.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAllController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns a list of all permissions available for users.",
 		tags: ["permissions"],
 		summary: "Get All Permissions",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getAll.response,
 		}),
 	})),
@@ -30,7 +30,7 @@ const getAllController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: permissionsFormatter.formatMultiple({
 					permissions: getGrantablePermissionRegistry(context.config),
 				}),

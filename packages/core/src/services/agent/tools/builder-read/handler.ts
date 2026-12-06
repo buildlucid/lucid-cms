@@ -17,7 +17,7 @@ import screenContentLocale from "../../helpers/builder/screen-content-locale.js"
 import screenUnavailableMessage from "../../helpers/builder/screen-unavailable-message.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
-/** Converts the screen's answer into the shape documents_get returns, with the builder's own validation errors. */
+/** Converts the screen's answer into the shape lucid_documents_get returns, with the builder's own validation errors. */
 const handler: ServiceFn<
 	[
 		{

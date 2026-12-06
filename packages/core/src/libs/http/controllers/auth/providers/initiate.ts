@@ -14,32 +14,32 @@ import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import softAuthenticate from "../../../middleware/soft-authenticate.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const providerInitiateController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Starts logging in, or linking an account, with an auth provider. Returns the provider's login page to send the user to.",
 		tags: ["auth"],
 		summary: "Initiate Provider Authentication",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.providerInitiate.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.providerInitiate.params,
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.providerInitiate.body),
+		requestBody: openApi.requestBody(controllerSchemas.providerInitiate.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	softAuthenticate,
 	rateLimiter({
 		mode: "ip",
@@ -106,7 +106,7 @@ const providerInitiateController = factory.createHandlers(
 		c.header("Pragma", "no-cache");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: initiateAuthRes.data,
 			}),
 		);

@@ -7,6 +7,7 @@ import type CollectionDefinition from "../../../libs/collection/definitions/coll
 import { getTableNames } from "../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import formatter from "../../../libs/formatters/index.js";
 import { copy } from "../../../libs/i18n/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { DocumentsRepository } from "../../../libs/repositories/index.js";
 import checkDocumentAccess from "../checks/check-document-access.js";
 import executeDeleteHook from "./execute-delete-hook.js";
@@ -17,7 +18,7 @@ const beginSingleDeletion: ServiceFn<
 		{
 			id: number;
 			collectionKey: string;
-			userId: number | null;
+			actor: Actor;
 			hardDelete: boolean;
 			activeOnly?: boolean;
 			rejectLocked?: boolean;
@@ -117,7 +118,7 @@ const beginSingleDeletion: ServiceFn<
 		collection: collectionRes.data,
 		collectionKey: data.collectionKey,
 		tableNames: tableNamesRes.data,
-		userId: data.userId,
+		actor: data.actor,
 		ids: [data.id],
 		hardDelete: data.hardDelete,
 	});

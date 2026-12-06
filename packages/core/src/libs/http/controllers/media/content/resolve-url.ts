@@ -4,55 +4,67 @@ import { mediaServices } from "../../../../../services/index.js";
 import { LucidError } from "../../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../../i18n/index.js";
+import cacheKeys from "../../../../kv/cache-keys.js";
 import { ExternalScopes } from "../../../../permission/external-scopes.js";
+import cache from "../../../middleware/cache.js";
 import externalAuthentication from "../../../middleware/external-authenticate.js";
 import externalScopes from "../../../middleware/external-scopes.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const resolveUrlController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
-			"Get a single media item by key and return the public CDN URL. This supports image presets and formats.",
+			"Get the URL a media item is shown at, by its ID. Images can take a preset and a format.",
 		tags: ["content-media"],
 		summary: "Get Media URL",
-		security: openAPI.security(),
-		responses: openAPI.responses({
+		security: openApi.security(),
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.content.resolveUrl.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.content.resolveUrl.params,
+			query: controllerSchemas.content.resolveUrl.query.string,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.content.resolveUrl.body),
 	})),
 	externalAuthentication(),
 	externalScopes([ExternalScopes.MediaResolveUrl]),
 	validate("param", controllerSchemas.content.resolveUrl.params),
-	validate("json", controllerSchemas.content.resolveUrl.body),
+	validate("query", controllerSchemas.content.resolveUrl.query.string),
+	cache({
+		ttlSeconds: 5 * 60,
+		mode: "include-query",
+		tags: (c) => [
+			cacheKeys.http.tags.contentMedia,
+			cacheKeys.http.tags.contentMediaSingle(c.req.param("id") ?? ""),
+		],
+	}),
 	async (c) => {
+		const { id } = c.req.valid("param");
+		const { preset, format } = c.req.valid("query");
 		const context = createServiceContext(c);
 
 		const media = await serviceWrapper(mediaServices.resolveUrl, {
-			transaction: true,
+			transaction: false,
 			defaultError: {
 				type: "basic",
 				name: copy("server:core.routes.media.fetch.error.name"),
 				message: copy("server:core.routes.media.fetch.error.message"),
 			},
 		})(context, {
-			key: c.req.valid("param").key,
-			options: c.req.valid("json"),
+			id: Number.parseInt(id, 10),
+			options: { preset, format },
 			actor: { type: "content" },
 		});
 		if (media.error) throw new LucidError(media.error);
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: media.data,
 			}),
 		);

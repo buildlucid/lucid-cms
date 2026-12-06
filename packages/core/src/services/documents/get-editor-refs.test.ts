@@ -91,10 +91,10 @@ describe("editor refs", () => {
 		});
 	});
 
-	it("includes emails with email:read", async () => {
+	it("includes emails with emails:read", async () => {
 		await getEditorRefs(context, {
 			...request,
-			user: user([Permissions.EmailRead]),
+			user: user([Permissions.EmailsRead]),
 		});
 
 		expect(asked("documents")).toEqual([]);

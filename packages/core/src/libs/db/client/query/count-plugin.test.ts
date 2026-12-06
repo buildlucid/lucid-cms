@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import createLucidDatabase from "../../create-lucid-database.js";
@@ -10,7 +10,7 @@ let connection: DatabaseConnection;
 let database: LucidDatabase;
 
 beforeAll(async () => {
-	const adapter = new SQLiteAdapter({ database: ":memory:" });
+	const adapter = new SqliteAdapter({ database: ":memory:" });
 	connection = await adapter.connect();
 	database = createLucidDatabase({ client: connection.client, adapter });
 	await sql`create table counted (id integer primary key)`.execute(

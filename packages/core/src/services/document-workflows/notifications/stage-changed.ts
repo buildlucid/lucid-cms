@@ -7,7 +7,7 @@ import { receivesWorkflows, workflowData, workflowHref } from "./shared.js";
 export const stageChangedNotification = defineNotification({
 	key: "workflows:stage-changed",
 	category: notificationCategories.workflows,
-	name: copy("admin:core.notifications.workflows.stage-changed.name", {
+	label: copy("admin:core.notifications.workflows.stage-changed.label", {
 		defaultMessage: "Stage changed",
 	}),
 	description: copy(

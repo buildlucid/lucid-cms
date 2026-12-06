@@ -162,7 +162,7 @@ export type CustomGenerateV1Request = {
 	sessionId?: string;
 	input: CmsAiGenerateRequestInputText<"instructions" | "prompt">[];
 	generation: {
-		/** Preferred model. Lucid can select another based on organisation access. */
+		/** Preferred model. Lucid can select another based on organization access. */
 		model?: string;
 		maxOutputTokens?: number;
 	};

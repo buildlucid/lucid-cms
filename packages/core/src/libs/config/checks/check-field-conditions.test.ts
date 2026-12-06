@@ -153,7 +153,7 @@ describe("checkFieldConditions", () => {
 
 	test("brick trees are checked independently", () => {
 		const brick = defineBrick({
-			key: "navItem",
+			key: "nav-item",
 			fields: [
 				field.select("linkType"),
 				field.repeater("items", {

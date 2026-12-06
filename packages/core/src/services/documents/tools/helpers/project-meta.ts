@@ -36,7 +36,7 @@ const projectMeta: ServiceFn<
 		return user ? formatPerson(user) : null;
 	};
 	const agent = (runId: string | null) =>
-		(runId && agentsRes.data.get(runId)?.name) ?? null;
+		(runId && agentsRes.data.get(runId)?.label) ?? null;
 
 	return {
 		error: undefined,

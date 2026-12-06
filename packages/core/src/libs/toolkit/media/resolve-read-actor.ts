@@ -4,14 +4,14 @@ import type {
 	ServiceResponse,
 } from "../../../utils/services/types.js";
 import { copy } from "../../i18n/index.js";
+import type { Actor } from "../../permission/actor.js";
 import { Permissions } from "../../permission/definitions.js";
 import hasAccess from "../../permission/has-access.js";
-import type { ToolkitActor } from "../../permission/toolkit-actor.js";
 
 /** The media a toolkit read reaches: library media with `libraryOnly`, what a user actor with `media:read` sees in the admin, or all media for the system. */
 const resolveReadActor = async (
 	context: ServiceContext,
-	data: { actor: ToolkitActor; libraryOnly: boolean },
+	data: { actor: Actor; libraryOnly: boolean },
 ): ServiceResponse<MediaActor> => {
 	if (data.libraryOnly) return { error: undefined, data: { type: "content" } };
 

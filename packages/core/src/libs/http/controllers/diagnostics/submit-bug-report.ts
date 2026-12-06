@@ -10,9 +10,9 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 //* base64 grows images by a third, plus room for the message and diagnostics
@@ -26,20 +26,20 @@ const MAX_BODY_BYTES =
 const factory = createFactory();
 
 const submitBugReportController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
-			"Sends a bug report to Lucid through the CMS's Lucid connection, with optional diagnostics and images. Lucid replies to the connected organisation's account email.",
+			"Sends a bug report to Lucid through the CMS's Lucid connection, with optional diagnostics and images. Lucid replies to the connected organization's account email.",
 		tags: ["diagnostics"],
 		summary: "Submit Bug Report",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.submitBugReport.body),
+		requestBody: openApi.requestBody(controllerSchemas.submitBugReport.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	rateLimiter({
 		mode: "user",

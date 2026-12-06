@@ -67,7 +67,7 @@ const Migration00000011: MigrationFn = (adapter: DatabaseAdapter) => {
 				.execute();
 
 			await db.schema
-				.createIndex("idx_lucid_remote_connections_pending_expiry")
+				.createIndex("idx_lucid_remote_connections_pending_expires_at")
 				.on("lucid_remote_connections")
 				.column("pending_expires_at")
 				.execute();

@@ -14,7 +14,7 @@ export type ToolkitRedirects = {
 	 * ```ts
 	 * const redirect = await toolkit.redirects.resolve({
 	 *   path: "/old-page",
-	 *   environment: "production",
+	 *   version: "production",
 	 * });
 	 * if (redirect.data) return hono.redirect(redirect.data.location, redirect.data.status);
 	 * ```

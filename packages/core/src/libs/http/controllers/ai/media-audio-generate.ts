@@ -11,35 +11,35 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const mediaAudioGenerateController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Speak a script with Lucid AI text to speech. Poll the generation with the returned requestId until the audio is ready.",
 		tags: ["ai"],
 		summary: "Generate Media Audio",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 202,
 			dataSchema: controllerSchemas.mediaAudioGenerate.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.mediaAudioGenerate.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.mediaAudioGenerate.body),
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 				idempotencyKey: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.AiAudioGenerate]),
+	permissions([Permissions.AiGenerateAudio]),
 	validate("json", controllerSchemas.mediaAudioGenerate.body),
 	async (c) => {
 		const body = c.req.valid("json") as MediaAudioGenerateBody;
@@ -55,7 +55,7 @@ const mediaAudioGenerateController = factory.createHandlers(
 		})(context, {
 			sessionId: body.sessionId,
 			script: body.script,
-			instruction: body.instruction,
+			instructions: body.instructions,
 			generation: body.generation,
 			idempotencyKey: c.req.header(constants.headers.idempotencyKey),
 			userId: c.get("auth").id,
@@ -64,7 +64,7 @@ const mediaAudioGenerateController = factory.createHandlers(
 
 		c.status(202);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: generateRes.data,
 			}),
 		);

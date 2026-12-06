@@ -1,11 +1,11 @@
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 
 /** Builds the job's JSON actor, returning null for deleted users so completion fails instead of running as the system. */
 const getExecutionActor = (data: {
 	userId: number | null;
 	system: boolean;
 	agentRunId?: string | null;
-}): ToolkitActor | null => {
+}): Actor | null => {
 	const agent = data.agentRunId ? { agentRunId: data.agentRunId } : {};
 	if (data.system) return { type: "system", ...agent };
 	if (data.userId !== null) {

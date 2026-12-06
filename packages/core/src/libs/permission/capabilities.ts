@@ -5,7 +5,6 @@ import keyToTitle from "../collection/custom-fields/utils/key-to-title.js";
 import type CollectionDefinition from "../collection/definitions/collection/index.js";
 import type FieldSet from "../collection/definitions/fields/index.js";
 import { getFieldSetState } from "../collection/definitions/fields/index.js";
-import { isAiFeatureEnabled } from "../config/ai-features.js";
 import type { DeployDefinition } from "../deploys/types.js";
 import { copy, normalizeCopy, translate } from "../i18n/index.js";
 import type { AdminCopyInput, ResolvedAdminCopy } from "../i18n/types.js";
@@ -58,7 +57,7 @@ export type CapabilityDefinition = {
 	permission?: string;
 	external?: ExternalCapability;
 	availableToIntegrations?: boolean;
-	/** Lists the permission under a labelled subgroup of its group, such as a collection's generated field permissions. */
+	/** Lists the permission under a labeled subgroup of its group, such as a collection's generated field permissions. */
 	subgroup?: { key: string; details: PermissionDetails };
 };
 
@@ -66,7 +65,7 @@ export type CapabilityGroup = {
 	key: string;
 	details: PermissionDetails;
 	externalDetails?: {
-		name: ResolvedAdminCopy;
+		label: ResolvedAdminCopy;
 		description?: ResolvedAdminCopy | null;
 	};
 	core: boolean;
@@ -77,19 +76,19 @@ const externalPermissionDetails: Partial<
 	Record<StaticPermission, PermissionDetails>
 > = {
 	[Permissions.MediaRead]: {
-		name: copy("admin:integrations.scopes.media.read"),
+		label: copy("admin:integrations.scopes.media.read"),
 	},
 	[Permissions.MediaCreate]: {
-		name: copy("admin:integrations.scopes.media.create"),
+		label: copy("admin:integrations.scopes.media.create"),
 	},
 	[Permissions.MediaUpdate]: {
-		name: copy("admin:integrations.scopes.media.update"),
+		label: copy("admin:integrations.scopes.media.update"),
 	},
 	[Permissions.MediaDelete]: {
-		name: copy("admin:integrations.scopes.media.delete"),
+		label: copy("admin:integrations.scopes.media.delete"),
 	},
 	[Permissions.RequestsRead]: {
-		name: copy("admin:integrations.scopes.requests.read"),
+		label: copy("admin:integrations.scopes.requests.read"),
 	},
 };
 
@@ -109,49 +108,51 @@ const byRequest = copy("admin:permissions.documents.by.request");
 /** Each collection permission's checkbox, named within its action's subgroup, eg. Update › Directly. */
 const collectionPermissionDetails = {
 	read: {
-		name: copy("admin:permissions.documents.read"),
+		label: copy("admin:permissions.documents.read"),
 		description: copy("admin:permissions.documents.read.description"),
 	},
 	create: {
-		name: directly,
+		label: directly,
 		description: copy("admin:permissions.documents.create.direct.description"),
 	},
 	"create-request": {
-		name: byRequest,
+		label: byRequest,
 		description: copy("admin:permissions.documents.create.request.description"),
 	},
 	update: {
-		name: directly,
+		label: directly,
 		description: copy("admin:permissions.documents.update.direct.description"),
 	},
 	"update-request": {
-		name: byRequest,
+		label: byRequest,
 		description: copy("admin:permissions.documents.update.request.description"),
 	},
-	restore: {
-		name: copy("admin:permissions.documents.restore"),
-		description: copy("admin:permissions.documents.restore.description"),
+	"restore-revisions": {
+		label: copy("admin:permissions.documents.restore.revisions"),
+		description: copy(
+			"admin:permissions.documents.restore.revisions.description",
+		),
 	},
 	publish: {
-		name: directly,
+		label: directly,
 		description: copy("admin:permissions.documents.publish.direct.description"),
 	},
 	"publish-request": {
-		name: byRequest,
+		label: byRequest,
 		description: copy(
 			"admin:permissions.documents.publish.request.description",
 		),
 	},
 	delete: {
-		name: directly,
+		label: directly,
 		description: copy("admin:permissions.documents.delete.direct.description"),
 	},
 	"delete-request": {
-		name: byRequest,
+		label: byRequest,
 		description: copy("admin:permissions.documents.delete.request.description"),
 	},
 	review: {
-		name: copy("admin:permissions.documents.review"),
+		label: copy("admin:permissions.documents.review"),
 		description: copy("admin:permissions.documents.review.description"),
 	},
 } satisfies Record<CollectionPermissionAction, PermissionDetails>;
@@ -161,27 +162,27 @@ type CapabilitySubgroup = NonNullable<CapabilityDefinition["subgroup"]>;
 const collectionActionSubgroups = {
 	read: {
 		key: "read",
-		details: { name: copy("admin:permissions.documents.read.subgroup") },
+		details: { label: copy("admin:permissions.documents.read.subgroup") },
 	},
 	create: {
 		key: "create",
-		details: { name: copy("admin:permissions.documents.create.subgroup") },
+		details: { label: copy("admin:permissions.documents.create.subgroup") },
 	},
 	update: {
 		key: "update",
-		details: { name: copy("admin:permissions.documents.update.subgroup") },
+		details: { label: copy("admin:permissions.documents.update.subgroup") },
 	},
 	publish: {
 		key: "publish",
-		details: { name: copy("admin:permissions.documents.publish.subgroup") },
+		details: { label: copy("admin:permissions.documents.publish.subgroup") },
 	},
 	delete: {
 		key: "delete",
-		details: { name: copy("admin:permissions.documents.delete.subgroup") },
+		details: { label: copy("admin:permissions.documents.delete.subgroup") },
 	},
 	review: {
 		key: "review",
-		details: { name: copy("admin:permissions.documents.review.subgroup") },
+		details: { label: copy("admin:permissions.documents.review.subgroup") },
 	},
 } satisfies Record<string, CapabilitySubgroup>;
 
@@ -192,7 +193,7 @@ const collectionPermissionSubgroups = {
 	"create-request": collectionActionSubgroups.create,
 	update: collectionActionSubgroups.update,
 	"update-request": collectionActionSubgroups.update,
-	restore: collectionActionSubgroups.update,
+	"restore-revisions": collectionActionSubgroups.update,
 	publish: collectionActionSubgroups.publish,
 	"publish-request": collectionActionSubgroups.publish,
 	delete: collectionActionSubgroups.delete,
@@ -226,11 +227,11 @@ const getStaticCapabilityGroups = (): CapabilityGroup[] => {
 		);
 
 		//* matches the admin, where any signed-in person can list users to fill user fields
-		if (group.key === "users_permissions") {
+		if (group.key === PermissionGroups.users.key) {
 			capabilities.push({
 				key: ExternalScopes.UsersList,
 				details: {
-					name: copy("admin:integrations.scopes.users.list"),
+					label: copy("admin:integrations.scopes.users.list"),
 					description: copy("admin:integrations.scopes.users.list.description"),
 				},
 				core: true,
@@ -242,11 +243,11 @@ const getStaticCapabilityGroups = (): CapabilityGroup[] => {
 			});
 		}
 
-		if (group.key === "media_permissions") {
+		if (group.key === PermissionGroups.media.key) {
 			capabilities.push({
 				key: ExternalScopes.MediaResolveUrl,
 				details: {
-					name: copy("admin:integrations.scopes.media.resolve_url"),
+					label: copy("admin:integrations.scopes.media.resolve_url"),
 				},
 				core: true,
 				external: {
@@ -261,9 +262,9 @@ const getStaticCapabilityGroups = (): CapabilityGroup[] => {
 			key: group.key,
 			details: group.details,
 			externalDetails:
-				group.key === "media_permissions"
+				group.key === PermissionGroups.media.key
 					? {
-							name: copy("admin:integrations.scopes.media.label"),
+							label: copy("admin:integrations.scopes.media.label"),
 						}
 					: undefined,
 			core: group.core,
@@ -272,7 +273,7 @@ const getStaticCapabilityGroups = (): CapabilityGroup[] => {
 	});
 };
 
-const fieldPermissionNames = {
+const fieldPermissionLabels = {
 	field: {
 		read: (field: string) =>
 			copy("admin:permissions.documents.fields.read", { data: { field } }),
@@ -290,7 +291,7 @@ const fieldPermissionDescriptions = {
 	update: copy("admin:permissions.documents.fields.update.description"),
 } satisfies Record<FieldPermissionAction, ResolvedAdminCopy>;
 
-/** Resolves labels for generated permission names as literal copy, default messages or keys converted to titles, providing plain strings for interpolation. */
+/** Resolves a field's label as plain text for generated permission labels: literal copy, its default message or the key converted to a title. */
 const labelText = (label: AdminCopyInput | undefined, key: string): string => {
 	const normalized = normalizeCopy(label);
 	if (normalized?.type === "lucid.literal") return normalized.value;
@@ -299,7 +300,7 @@ const labelText = (label: AdminCopyInput | undefined, key: string): string => {
 
 const fieldsSubgroup: CapabilitySubgroup = {
 	key: "fields",
-	details: { name: copy("admin:permissions.documents.fields.subgroup") },
+	details: { label: copy("admin:permissions.documents.fields.subgroup") },
 };
 
 /** Builds a collection's generated permissions for the fields and bricks that opt in, in a Fields subgroup and one subgroup per brick, in declaration order. */
@@ -311,7 +312,7 @@ const getFieldCapabilities = (
 		target: FieldPermissionTarget,
 		permissions: FieldPermissions | undefined,
 		subgroup: CapabilitySubgroup,
-		name: (action: FieldPermissionAction) => ResolvedAdminCopy,
+		label: (action: FieldPermissionAction) => ResolvedAdminCopy,
 	) => {
 		for (const action of fieldPermissionActions) {
 			if (permissions?.[action] !== true) continue;
@@ -320,7 +321,7 @@ const getFieldCapabilities = (
 			capabilities.push({
 				key: permission,
 				details: {
-					name: name(action),
+					label: label(action),
 					description: fieldPermissionDescriptions[action],
 				},
 				core: true,
@@ -340,7 +341,7 @@ const getFieldCapabilities = (
 				{ ...owner, field: key },
 				field.config.permissions,
 				subgroup,
-				(action) => fieldPermissionNames.field[action](label),
+				(action) => fieldPermissionLabels.field[action](label),
 			);
 		}
 	};
@@ -350,13 +351,13 @@ const getFieldCapabilities = (
 		const owner = { collection: collection.key, brick: brick.key };
 		const subgroup = {
 			key: `bricks:${brick.key}`,
-			details: { name: brick.config.details.label },
+			details: { label: brick.config.details.label },
 		};
 		add(
 			owner,
 			brick.config.permissions,
 			subgroup,
-			(action) => fieldPermissionNames.brick[action],
+			(action) => fieldPermissionLabels.brick[action],
 		);
 		addFields(brick, owner, subgroup);
 	}
@@ -369,7 +370,7 @@ const getCollectionCapabilityGroups = (
 	return collections.map((collection) => ({
 		key: `documents:${collection.key}`,
 		details: {
-			name: collection.getData.details.labels.plural,
+			label: collection.getData.details.labels.plural,
 		},
 		core: true,
 		capabilities: [
@@ -392,7 +393,7 @@ const getCollectionCapabilityGroups = (
 							scope: getCollectionExternalScope(collection.key, action),
 							userPermission: permission,
 							details: {
-								name: copy(`admin:integrations.scopes.documents.${action}`),
+								label: copy(`admin:integrations.scopes.documents.${action}`),
 							},
 						},
 						availableToIntegrations: action === "read",
@@ -405,17 +406,17 @@ const getCollectionCapabilityGroups = (
 
 const agentPermissionDetails = {
 	chat: {
-		name: copy("admin:permissions.agents.chat"),
+		label: copy("admin:permissions.agents.chat"),
 		description: copy("admin:permissions.agents.chat.description"),
 	},
 	"manage-own-routines": {
-		name: copy("admin:permissions.agents.manage.own.routines"),
+		label: copy("admin:permissions.agents.manage.own.routines"),
 		description: copy(
 			"admin:permissions.agents.manage.own.routines.description",
 		),
 	},
 	"manage-code-routines": {
-		name: copy("admin:permissions.agents.manage.code.routines"),
+		label: copy("admin:permissions.agents.manage.code.routines"),
 		description: copy(
 			"admin:permissions.agents.manage.code.routines.description",
 		),
@@ -427,7 +428,7 @@ const getAgentCapabilityGroups = (
 ): CapabilityGroup[] =>
 	agents.map((agent) => ({
 		key: `agents:${agent.key}`,
-		details: { name: agent.name },
+		details: { label: agent.label },
 		core: true,
 		capabilities: agentPermissionActions.map((action): CapabilityDefinition => {
 			const permission = getAgentPermission(agent.key, action);
@@ -444,14 +445,14 @@ const getAgentCapabilityGroups = (
 const localesCapabilityGroup: CapabilityGroup = {
 	key: "locales",
 	details: {
-		name: copy("admin:integrations.scopes.locales.label"),
+		label: copy("admin:integrations.scopes.locales.label"),
 	},
 	core: true,
 	capabilities: [
 		{
 			key: ExternalScopes.LocalesRead,
 			details: {
-				name: copy("admin:integrations.scopes.locales.read"),
+				label: copy("admin:integrations.scopes.locales.read"),
 			},
 			core: true,
 			external: {
@@ -466,14 +467,14 @@ const localesCapabilityGroup: CapabilityGroup = {
 const redirectsCapabilityGroup: CapabilityGroup = {
 	key: "redirects",
 	details: {
-		name: copy("admin:integrations.scopes.redirects.label"),
+		label: copy("admin:integrations.scopes.redirects.label"),
 	},
 	core: true,
 	capabilities: [
 		{
 			key: ExternalScopes.RedirectsRead,
 			details: {
-				name: copy("admin:integrations.scopes.redirects.read"),
+				label: copy("admin:integrations.scopes.redirects.read"),
 			},
 			core: true,
 			external: {
@@ -488,14 +489,14 @@ const redirectsCapabilityGroup: CapabilityGroup = {
 const mcpCapabilityGroup: CapabilityGroup = {
 	key: "mcp",
 	details: {
-		name: copy("admin:integrations.scopes.mcp.label"),
+		label: copy("admin:integrations.scopes.mcp.label"),
 	},
 	core: true,
 	capabilities: [
 		{
 			key: ExternalScopes.McpAccess,
 			details: {
-				name: copy("admin:integrations.scopes.mcp.access"),
+				label: copy("admin:integrations.scopes.mcp.access"),
 			},
 			core: true,
 			external: {
@@ -509,7 +510,7 @@ const mcpCapabilityGroup: CapabilityGroup = {
 
 const deployPermissionDetails = {
 	read: {
-		name: copy("admin:core.permissions.deploys.read", {
+		label: copy("admin:core.permissions.deploys.read", {
 			defaultMessage: "View",
 		}),
 		description: copy("admin:core.permissions.deploys.read.description", {
@@ -517,7 +518,7 @@ const deployPermissionDetails = {
 		}),
 	},
 	run: {
-		name: copy("admin:core.permissions.deploys.run", {
+		label: copy("admin:core.permissions.deploys.run", {
 			defaultMessage: "Run",
 		}),
 		description: copy("admin:core.permissions.deploys.run.description", {
@@ -525,7 +526,7 @@ const deployPermissionDetails = {
 		}),
 	},
 	manage: {
-		name: copy("admin:core.permissions.deploys.manage", {
+		label: copy("admin:core.permissions.deploys.manage", {
 			defaultMessage: "Manage",
 		}),
 		description: copy("admin:core.permissions.deploys.manage.description", {
@@ -540,7 +541,7 @@ const getDeployCapabilityGroups = (
 ): CapabilityGroup[] =>
 	deploys.map((deploy) => ({
 		key: `deploys:${deploy.key}`,
-		details: { name: deploy.name },
+		details: { label: deploy.label },
 		core: true,
 		capabilities: deployPermissionActions.map(
 			(action): CapabilityDefinition => {
@@ -559,7 +560,7 @@ const getDeployCapabilityGroups = (
 const accountCapabilityGroup: CapabilityGroup = {
 	key: "account",
 	details: {
-		name: copy("admin:integrations.scopes.account.label", {
+		label: copy("admin:integrations.scopes.account.label", {
 			defaultMessage: "Account",
 		}),
 	},
@@ -568,7 +569,7 @@ const accountCapabilityGroup: CapabilityGroup = {
 		{
 			key: ExternalScopes.AccountRead,
 			details: {
-				name: copy("admin:integrations.scopes.account.read", {
+				label: copy("admin:integrations.scopes.account.read", {
 					defaultMessage: "Read",
 				}),
 				description: copy(
@@ -592,17 +593,17 @@ const accountCapabilityGroup: CapabilityGroup = {
 
 export type AccessConfig = Pick<
 	ResolvedLucidConfig,
-	"collections" | "access" | "ai" | "deploys"
+	"collections" | "access" | "ai" | "mcp" | "deploys"
 >;
 
 const resolveDetails = (details: AccessPermission): PermissionDetails => ({
-	name: normalizeCopy(details.name),
+	label: normalizeCopy(details.label),
 	description: normalizeCopy(details.description),
 });
 
 const registries = new WeakMap<AccessConfig, CapabilityGroup[]>();
 
-/** Builds and validates the catalogue once for each resolved config. */
+/** Builds and validates the catalog once for each resolved config. */
 export const getCapabilityRegistry = (
 	config: AccessConfig,
 ): CapabilityGroup[] => {
@@ -617,7 +618,7 @@ export const getCapabilityRegistry = (
 		...getAgentCapabilityGroups(config.ai.agents),
 		localesCapabilityGroup,
 		redirectsCapabilityGroup,
-		...(isAiFeatureEnabled(config, "mcp") ? [mcpCapabilityGroup] : []),
+		...(config.mcp.enabled ? [mcpCapabilityGroup] : []),
 		...getDeployCapabilityGroups(config.deploys),
 	];
 	const groupKeys = new Set(groups.map((group) => group.key));
@@ -637,18 +638,13 @@ export const getCapabilityRegistry = (
 			),
 		),
 	);
-	const reservedNamespaces = new Set(
-		[...permissions.keys(), ...scopes].map((key) => key.split(":")[0]),
-	);
-	reservedNamespaces.add("documents");
-	reservedNamespaces.add("agents");
-	reservedNamespaces.add("lucid");
+	//* keys in Lucid's own areas are refused at startup by checkReservedKeys, so this only catches repeats
 	const checkKey = (
 		key: string,
 		registered: { has(key: string): boolean },
 		group: string,
 	) => {
-		if (reservedNamespaces.has(key.split(":")[0]) || registered.has(key))
+		if (registered.has(key))
 			throw new LucidError({
 				message: translate("server:core.config.access.key.conflict", {
 					data: { group, key },
@@ -693,10 +689,10 @@ export const getCapabilityRegistry = (
 						},
 					),
 				});
-			const name = normalizeCopy(scope.name) ?? permission?.name;
-			if (name === undefined)
+			const label = normalizeCopy(scope.label) ?? permission?.label;
+			if (label === undefined)
 				throw new LucidError({
-					message: translate("server:core.config.access.scope.name.required", {
+					message: translate("server:core.config.access.scope.label.required", {
 						data: { scope: key },
 					}),
 				});
@@ -704,7 +700,7 @@ export const getCapabilityRegistry = (
 				key,
 				core: false,
 				details: {
-					name,
+					label,
 					description:
 						normalizeCopy(scope.description) ?? permission?.description,
 				},

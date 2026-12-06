@@ -16,22 +16,22 @@ import runSyncTasks from "./run-sync-tasks.js";
  * run cleanup callbacks, including stored-file deletion.
  */
 const seedTask = defineRuntimeTask({
-	input: z.object({ names: z.array(z.string()).min(1) }),
+	input: z.object({ keys: z.array(z.string()).min(1) }),
 	run: async (context, input) => {
 		const { config } = context.host;
 		const seeds = collectSeeds({
 			definitions: config.seeds,
 			modules: await loadDevModules(context.dev.seeds),
 		});
-		const selected = input.names.map((name) => {
-			const seed = seeds[name];
+		const selected = input.keys.map((key) => {
+			const seed = seeds[key];
 			if (!seed) {
 				throw new LucidError({
-					message: `Unknown seed "${name}". Run "lucidcms seed:list" to see registered seeds.`,
+					message: `Unknown seed "${key}". Run "lucidcms seed:list" to see registered seeds.`,
 				});
 			}
 
-			return { name, seed };
+			return { key, seed };
 		});
 
 		const database = await context.connect();
@@ -83,8 +83,8 @@ const seedTask = defineRuntimeTask({
 		}
 
 		try {
-			for (const { name, seed } of selected) {
-				cliLogger.info(`Running seed "${name}"...`);
+			for (const { key, seed } of selected) {
+				cliLogger.info(`Running seed "${key}"...`);
 				await withTransaction(serviceContext, async (transactionContext) => {
 					await seed.run({
 						context: transactionContext,
@@ -94,7 +94,7 @@ const seedTask = defineRuntimeTask({
 				});
 
 				cliLogger.success(
-					`Seed "${name}" completed`,
+					`Seed "${key}" completed`,
 					cliLogger.color.green("successfully"),
 				);
 			}

@@ -48,7 +48,7 @@ const generateImage = (
 				!hasAccess({
 					user: userRes.data,
 					requiredPermissions: [
-						Permissions.AiImageGenerate,
+						Permissions.AiGenerateImages,
 						Permissions.MediaCreate,
 					],
 				})

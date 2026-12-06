@@ -29,7 +29,7 @@ const updateRoutine: ServiceFn<
 		{
 			id: string;
 			userId: number;
-			name?: string;
+			label?: string;
 			toolSettings?: RoutineToolSettings;
 			modelSelection?: AiModelSelection | null;
 			conversationMode?: AgentRoutineConversationMode;
@@ -48,7 +48,7 @@ const updateRoutine: ServiceFn<
 	if (
 		routine.data.access !== "owner" &&
 		[
-			input.name,
+			input.label,
 			input.instructions,
 			input.schedule,
 			input.events,
@@ -127,7 +127,7 @@ const updateRoutine: ServiceFn<
 		data: {
 			conversation_mode: input.conversationMode,
 			conversation_id: conversation.data,
-			name: input.name,
+			label: input.label,
 			instructions: input.instructions,
 			model_selection: input.modelSelection,
 			cron: schedule?.cron ?? null,
@@ -166,7 +166,10 @@ const updateRoutine: ServiceFn<
 			definition: routineManagedNotification,
 			recipients: [routine.data.user_id],
 			actorUserId: input.userId,
-			data: { name: routine.data.name, action: enabled ? "resumed" : "paused" },
+			data: {
+				label: routine.data.label,
+				action: enabled ? "resumed" : "paused",
+			},
 		});
 		if (notified.error) return notified;
 	}

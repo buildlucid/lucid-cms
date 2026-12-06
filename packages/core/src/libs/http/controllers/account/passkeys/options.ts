@@ -8,29 +8,29 @@ import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import recentAuthentication from "../../../middleware/recent-authentication.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createPasskeyOptionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Creates the options for adding a passkey to the authenticated user's account, with a challenge that works once for a few minutes. Pass them to the browser, then send its response to the add passkey endpoint.",
 		tags: ["account"],
 		summary: "Passkey Setup Options",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.createPasskeyOptions.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	recentAuthentication(),
 	rateLimiter({
@@ -61,7 +61,7 @@ const createPasskeyOptionsController = factory.createHandlers(
 		c.header("Cache-Control", "private, no-store");
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: optionsRes.data,
 			}),
 		);

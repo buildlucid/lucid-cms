@@ -14,7 +14,7 @@ import advanceInputs from "./helpers/advance-inputs.js";
 import getAccessibleConversation from "./helpers/get-accessible-conversation.js";
 import runActsFor from "./helpers/run-acts-for.js";
 import { agentNotificationKeys } from "./notifications/keys.js";
-import { routineNeedsReviewNotification } from "./notifications/routine-needs-review.js";
+import { routineReviewNeededNotification } from "./notifications/routine-review-needed.js";
 import checkReferenceInput from "./references/check-input.js";
 
 /**
@@ -150,7 +150,7 @@ const submitInput: ServiceFn<
 	}
 
 	const reviewed = await resolveNotification(context, {
-		definition: routineNeedsReviewNotification,
+		definition: routineReviewNeededNotification,
 		key: agentNotificationKeys.review(input.conversationId),
 	});
 	if (reviewed.error) return reviewed;

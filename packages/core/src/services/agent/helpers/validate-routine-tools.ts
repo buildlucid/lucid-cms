@@ -10,8 +10,8 @@ const validateRoutineTools: ServiceFn<
 	[{ agentKey: string; userId: number; tools: Readonly<RoutineToolSettings> }],
 	undefined
 > = async (context, input) => {
-	const names = Object.keys(input.tools);
-	if (!names.length) return { error: undefined, data: undefined };
+	const keys = Object.keys(input.tools);
+	if (!keys.length) return { error: undefined, data: undefined };
 
 	const access = await checkAgentAccess(context, {
 		agentKey: input.agentKey,
@@ -27,7 +27,7 @@ const validateRoutineTools: ServiceFn<
 		aiAccess: aiAccess.data,
 		mode: "routine",
 	});
-	if (names.some((name) => !tools.some((tool) => tool.name === name))) {
+	if (keys.some((key) => !tools.some((tool) => tool.key === key))) {
 		return {
 			data: undefined,
 			error: {

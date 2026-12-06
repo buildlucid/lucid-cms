@@ -1,6 +1,7 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	RequestApprovalsRepository,
 	RequestDocumentsRepository,
@@ -43,7 +44,7 @@ const approve: ServiceFn<
 			id: number;
 			user: LucidUser;
 			agentRunId?: string;
-			body?: RichTextJSON;
+			body?: RichTextJson;
 			ifUnchanged: string;
 		},
 	],
@@ -116,7 +117,11 @@ const approve: ServiceFn<
 		};
 	}
 
-	const blockersRes = await getBlockers(context, { request, state: states });
+	const blockersRes = await getBlockers(context, {
+		request,
+		state: states,
+		actor: getActor({ userId: data.user.id, agentRunId: data.agentRunId }),
+	});
 	if (blockersRes.error) return blockersRes;
 	if (blockersRes.data.length > 0) {
 		return {

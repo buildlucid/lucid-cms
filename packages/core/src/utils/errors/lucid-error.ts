@@ -47,7 +47,7 @@ const lucidErrorBrand = Symbol.for("@lucidcms/core:LucidError");
  */
 class LucidError extends Error {
 	/**
-	 * Recognises errors from any copy of this class. A project can load core twice, such as a
+	 * Recognizes errors from any copy of this class. A project can load core twice, such as a
 	 * config loaded apart from the runtime or a plugin with its own install, and an error thrown
 	 * by one copy must still be handled as a LucidError by the other.
 	 */
@@ -78,6 +78,7 @@ class LucidError extends Error {
 		error.status = defaults.status;
 		error.name = defaults.name;
 		error.message = defaults.message;
+		error.code = defaults.code;
 
 		super(translate(error.message) ?? constants.errors.message, {
 			cause: error.cause,

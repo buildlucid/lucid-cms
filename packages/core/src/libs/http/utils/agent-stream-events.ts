@@ -1,6 +1,7 @@
 import type { AgentStreamEvent } from "@lucidcms/types";
 import type { Context } from "hono";
 import { streamSSE } from "hono/streaming";
+import constants from "../../../constants/constants.js";
 import resolveSliceStart from "../../../services/agent/helpers/resolve-slice-start.js";
 import { agentServices } from "../../../services/index.js";
 import type { LucidHonoGeneric } from "../../../types/hono.js";
@@ -79,7 +80,7 @@ export const streamRun = async (
 	if (runner) {
 		const started = await runner.start(context, input);
 		if (started.error) throw new LucidError(started.error);
-		c.header("X-Lucid-Agent-Run-ID", input.runId);
+		c.header(constants.headers.agentRunId, input.runId);
 
 		return streamEvents(c, (viewer) =>
 			serviceWrapper(runner.watch, {
@@ -100,7 +101,7 @@ export const streamRun = async (
 	})(context, { ...input, start: checked?.data, stream });
 
 	c.get("ctx")?.waitUntil(execution);
-	c.header("X-Lucid-Agent-Run-ID", input.runId);
+	c.header(constants.headers.agentRunId, input.runId);
 
 	return streamEvents(c, (viewer) =>
 		serviceWrapper(agentServices.watchRun, {

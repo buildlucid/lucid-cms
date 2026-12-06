@@ -89,6 +89,7 @@ const deleteSinglePermanently: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: [data.userId],
+		actor: { type: "user", userId: data.auth.id },
 	});
 	if (references.error) return references;
 

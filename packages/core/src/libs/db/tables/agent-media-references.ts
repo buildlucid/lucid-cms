@@ -12,7 +12,7 @@ export const agentMediaReferencesTable = defineTable(
 			conversation_id: { schema: z.uuid(), type: "text" },
 			media_id: { schema: z.number().int(), type: "integer" },
 			source: { schema: agentReferenceSourceTypeSchema, type: "text" },
-			tool_name: { schema: z.string().nullable(), type: "text" },
+			tool_key: { schema: z.string().nullable(), type: "text" },
 			managed: {
 				schema: z.union([
 					z.literal(adapter.config.defaults.boolean.true),
@@ -35,8 +35,8 @@ export interface LucidAgentMediaReferences {
 	media_id: number;
 	/** Whether a person attached it to a message or a tool linked it. */
 	source: z.infer<typeof agentReferenceSourceTypeSchema>;
-	/** The tool that linked it, when `source` is "tool". */
-	tool_name: string | null;
+	/** Key of the tool that linked it, when `source` is "tool". */
+	tool_key: string | null;
 	/** Linked through the toolkit by a tool that manages it. Only the toolkit can unlink it. */
 	managed: Generated<BooleanInt>;
 	created_at: TimestampImmutable;

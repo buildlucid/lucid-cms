@@ -8,7 +8,7 @@ import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 import checkFeatureEnabled from "../checks/check-feature-enabled.js";
 
-/** Returns allowed text models in organisation order, with their default. Cached briefly for pickers. */
+/** Returns allowed text models in organization order, with their default. Cached briefly for pickers. */
 const getTextModelOptions: ServiceFn<[], TextGenerationModelCatalog> = async (
 	context,
 ) => {

@@ -9,29 +9,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { Permissions } from "../../../permission/definitions.js";
 import { canManageOAuthConnection } from "../../../permission/oauth-connections.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateConnectionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Updates the private name of an OAuth connection.",
 		tags: ["oauth-connections"],
 		summary: "Update OAuth Connection",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthConnectionResponseSchema,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: { csrf: true },
 			params: oauthSchemas.updateConnection.params,
 		}),
-		requestBody: openAPI.requestBody(oauthSchemas.updateConnection.body),
+		requestBody: openApi.requestBody(oauthSchemas.updateConnection.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", oauthSchemas.updateConnection.params),
 	validate("json", oauthSchemas.updateConnection.body),
@@ -56,10 +56,10 @@ const updateConnectionController = factory.createHandlers(
 			!canManageOAuthConnection({
 				connection: current.data,
 				auth: c.get("auth"),
-				systemPermission: Permissions.IntegrationUpdate,
+				systemPermission: Permissions.IntegrationsUpdate,
 			})
 		) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		if (current.data.principalType === "user" && current.data.userId !== null) {
 			const userAccessRes = await userServices.checks.checkUserAccess(context, {
@@ -75,7 +75,7 @@ const updateConnectionController = factory.createHandlers(
 		})(context, { id, name });
 		if (result.error) throw new LucidError(result.error);
 
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

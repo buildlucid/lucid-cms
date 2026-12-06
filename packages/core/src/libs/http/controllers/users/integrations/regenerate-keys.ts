@@ -11,31 +11,31 @@ import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import recentAuthentication from "../../../middleware/recent-authentication.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const regenerateKeysController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Regenerates the API key for an integration owned by the selected user.",
 		tags: ["integrations"],
 		summary: "Regenerate User Integration Key",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.regenerateKeys.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: userIntegrationItemParamsSchema,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	recentAuthentication(),
 	rateLimiter({
@@ -50,7 +50,7 @@ const regenerateKeysController = factory.createHandlers(
 		const auth = c.get("auth");
 		//* a new key acts as its owner, so only super admins can get one for someone else
 		if (userId !== auth.id && !auth.superAdmin) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		const context = createServiceContext(c);
 
@@ -72,7 +72,7 @@ const regenerateKeysController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: regenerateKeysRes.data,
 			}),
 		);

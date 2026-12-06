@@ -30,7 +30,7 @@ const hardDeleteSingleMedia: JobService<z.infer<typeof input>> = async ({
 				value: context.config.db.getDefault("boolean", "true"),
 			},
 			{
-				key: "is_deleted_at",
+				key: "deleted_at",
 				operator: "<",
 				value: new Date(
 					Date.now() -
@@ -42,7 +42,10 @@ const hardDeleteSingleMedia: JobService<z.infer<typeof input>> = async ({
 	if (expiredRes.error) return expiredRes;
 	if (!expiredRes.data) return { error: undefined, data: undefined };
 
-	return permanentlyDeleteMedia(context, { id: input.mediaId });
+	return permanentlyDeleteMedia(context, {
+		id: input.mediaId,
+		actor: { type: "system" },
+	});
 };
 
 export const hardDeleteSingleMediaJob = defineJob({

@@ -112,7 +112,7 @@ export const usersTable = defineTable("lucid_users", (adapter) => ({
 			]),
 			type: "boolean",
 		},
-		is_deleted_at: {
+		deleted_at: {
 			schema: z.union([z.string(), z.date()]).nullable(),
 			type: "timestamp",
 		},
@@ -215,7 +215,7 @@ export const usersTable = defineTable("lucid_users", (adapter) => ({
 							z.literal(adapter.config.defaults.boolean.true),
 							z.literal(adapter.config.defaults.boolean.false),
 						]),
-						is_deleted_at: z.union([z.string(), z.date()]).nullable(),
+						deleted_at: z.union([z.string(), z.date()]).nullable(),
 						deleted_by: z.number().nullable(),
 						public: z.union([
 							z.literal(adapter.config.defaults.boolean.true),
@@ -352,7 +352,7 @@ export interface LucidUsers {
 	>;
 	is_locked: ColumnType<BooleanInt, BooleanInt | undefined, BooleanInt>;
 	is_deleted: BooleanInt | null;
-	is_deleted_at: TimestampMutable;
+	deleted_at: TimestampMutable;
 	deleted_by: number | null;
 	profile_picture_media_id: number | null;
 	created_at: TimestampImmutable;

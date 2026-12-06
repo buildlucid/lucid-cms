@@ -1,6 +1,6 @@
 import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
-	FieldUIConfig,
+	FieldUiConfig,
 	FieldValidation,
 	SharedFieldConfig,
 } from "../../types.js";
@@ -29,7 +29,7 @@ export interface RangeFieldConfig extends SharedFieldConfig {
 	/** Number of slider thumbs and stored values. Defaults to one. */
 	thumbs?: 1 | 2;
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: FieldValidation<number[]>;
 }

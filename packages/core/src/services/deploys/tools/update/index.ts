@@ -1,13 +1,13 @@
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import updateDeploy from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const updateDeployAgentTool = () =>
-	defineTool({
-		name: "deploys_update",
-		title: copy("admin:core.tools.deploys_update.title"),
+	defineCoreTool({
+		key: "lucid_deploys_update",
+		label: copy("admin:core.tools.lucid_deploys_update.label"),
 		description:
 			"Cancel a deploy's run in progress, or the run queued behind it, eg. when the person spots a mistake before it goes live. Only cancel runs the person asked you to.",
 		input: inputSchema,
@@ -19,12 +19,12 @@ export const updateDeployAgentTool = () =>
 			describe: ({ input }) =>
 				copy(
 					input.action === "cancel-queued"
-						? "admin:core.tools.deploys_update.describe.queued"
-						: "admin:core.tools.deploys_update.describe",
+						? "admin:core.tools.lucid_deploys_update.describe.queued"
+						: "admin:core.tools.lucid_deploys_update.describe",
 					{ data: { deploy: input.key } },
 				),
 		},
-		//* cancelling calls the host first, then saves the result in its own transaction
+		//* canceling calls the host first, then saves the result in its own transaction
 		handler: async ({ context, input, execution }) => {
 			const result = await updateDeploy(context, {
 				input,
@@ -36,8 +36,8 @@ export const updateDeployAgentTool = () =>
 				output: result.data.output,
 				summary: copy(
 					input.action === "cancel-queued"
-						? "admin:core.tools.deploys_update.summary.queued"
-						: "admin:core.tools.deploys_update.summary",
+						? "admin:core.tools.lucid_deploys_update.summary.queued"
+						: "admin:core.tools.lucid_deploys_update.summary",
 					{ data: { deploy: input.key } },
 				),
 			};

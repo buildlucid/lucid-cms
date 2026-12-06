@@ -9,10 +9,10 @@ import type { AgentToolExecution } from "../../../../libs/tools/types.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import getAiAccess from "../../../connection/get-ai-access.js";
 import scanMessages from "../../helpers/scan-messages.js";
-import { analyzeMediaToolName } from "../analyze-media/constants.js";
+import { analyzeMediaToolKey } from "../analyze-media/constants.js";
 import { inputSchema as analyzeInputSchema } from "../analyze-media/schema.js";
-import { generateImageToolName } from "../generate-image/constants.js";
-import { editImageToolName } from "./constants.js";
+import { generateImageToolKey } from "../generate-image/constants.js";
+import { editImageToolKey } from "./constants.js";
 
 /** Requires alt text or prior chat analysis, generation or editing when an image analyzer is available. */
 const checkSourceKnown: ServiceFn<
@@ -60,9 +60,9 @@ const checkSourceKnown: ServiceFn<
 				},
 				{ key: "media_id", operator: "=", value: mediaId },
 				{
-					key: "tool_name",
+					key: "tool_key",
 					operator: "in",
-					value: [generateImageToolName, editImageToolName],
+					value: [generateImageToolKey, editImageToolKey],
 				},
 			],
 		}),
@@ -81,7 +81,7 @@ const checkSourceKnown: ServiceFn<
 				(part) =>
 					part.type === "tool" &&
 					part.status === "complete" &&
-					part.name === analyzeMediaToolName &&
+					part.key === analyzeMediaToolKey &&
 					analyzeInputSchema.safeParse(part.input).data?.mediaId === mediaId,
 			),
 	});
@@ -94,7 +94,7 @@ const checkSourceKnown: ServiceFn<
 			type: "basic",
 			status: 409,
 			message: copy("server:agent.image.edit.source.unknown", {
-				data: { id: mediaId, tool: analyzer.name },
+				data: { id: mediaId, tool: analyzer.key },
 			}),
 		},
 	};

@@ -2,16 +2,18 @@ import { describe, expect, test } from "vitest";
 import { ExternalScopes } from "./external-scopes.js";
 import { getInvalidExternalScopes, getValidExternalScopes } from "./scopes.js";
 
-const aiConfig = (mcp: boolean) => ({
-	enabled: true,
-	chatTitles: true,
-	altGeneration: true,
-	mediaGeneration: {
-		image: { enabled: true, models: {} },
-		audio: { enabled: true, models: {} },
+const featureConfig = (mcp: boolean) => ({
+	ai: {
+		enabled: true,
+		chatTitles: true,
+		altGeneration: true,
+		mediaGeneration: {
+			image: { enabled: true, models: {} },
+			audio: { enabled: true, models: {} },
+		},
+		customGeneration: true,
+		agents: [],
 	},
-	customGeneration: true,
-	agents: [],
 	mcp: { enabled: mcp, tools: [], skills: [] },
 });
 
@@ -22,7 +24,7 @@ describe("external scopes", () => {
 				{
 					collections: [],
 					access: [],
-					ai: aiConfig(false),
+					...featureConfig(false),
 					deploys: [],
 				},
 				{ principalType: "user" },
@@ -33,7 +35,7 @@ describe("external scopes", () => {
 				{
 					collections: [],
 					access: [],
-					ai: aiConfig(false),
+					...featureConfig(false),
 					deploys: [],
 				},
 				{ principalType: "system" },
@@ -43,7 +45,7 @@ describe("external scopes", () => {
 			getValidExternalScopes({
 				collections: [],
 				access: [],
-				ai: aiConfig(false),
+				...featureConfig(false),
 				deploys: [],
 			}),
 		).toContain(ExternalScopes.AccountRead);
@@ -55,7 +57,7 @@ describe("external scopes", () => {
 				{
 					collections: [],
 					access: [],
-					ai: aiConfig(false),
+					...featureConfig(false),
 					deploys: [],
 				},
 				[ExternalScopes.AccountRead],
@@ -69,7 +71,7 @@ describe("external scopes", () => {
 				{
 					collections: [],
 					access: [],
-					ai: aiConfig(false),
+					...featureConfig(false),
 					deploys: [],
 				},
 				[ExternalScopes.AccountRead],
@@ -85,7 +87,7 @@ describe("external scopes", () => {
 			getValidExternalScopes({
 				collections: [],
 				access: [],
-				ai: aiConfig(true),
+				...featureConfig(true),
 				deploys: [],
 			}),
 		).toContain(ExternalScopes.McpAccess);
@@ -93,7 +95,7 @@ describe("external scopes", () => {
 			getValidExternalScopes({
 				collections: [],
 				access: [],
-				ai: aiConfig(false),
+				...featureConfig(false),
 				deploys: [],
 			}),
 		).not.toContain(ExternalScopes.McpAccess);

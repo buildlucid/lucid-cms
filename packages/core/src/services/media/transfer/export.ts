@@ -115,7 +115,7 @@ const exportMedia: ServiceFn<[TransferExportProps], MediaEntry[]> = async (
 			text,
 			url: createMediaUrl({
 				uid: media.uid,
-				host: getBaseUrl(context),
+				url: getBaseUrl(context),
 				fileName: media.file_name,
 				extension: media.file_extension,
 			}),

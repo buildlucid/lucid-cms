@@ -29,7 +29,7 @@ test("normalizeCopy passes nullish values through", () => {
 	expect(normalizeCopy(null)).toBeNull();
 });
 
-test("adminCopyInputSchema accepts and normalises a plain string", () => {
+test("adminCopyInputSchema accepts and normalizes a plain string", () => {
 	expect(adminCopyInputSchema.parse("Posts")).toEqual({
 		type: "lucid.literal",
 		value: "Posts",
@@ -44,7 +44,7 @@ test("adminCopyInputSchema leaves descriptors and literals intact", () => {
 	expect(adminCopyInputSchema.parse(literal)).toEqual(literal);
 });
 
-test("translator resolves normalised literal copy without treating it as a key", () => {
+test("translator resolves normalized literal copy without treating it as a key", () => {
 	const store = createTranslationStore({
 		defaultLocale: "en",
 		bundles: {

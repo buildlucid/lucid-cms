@@ -12,15 +12,15 @@ interface BuildResponseParams<Data = unknown, Refs = unknown> {
 	};
 }
 
-type FormattedAPIResponse<Data, Refs> = Omit<ResponseBody<Data>, "refs"> & {
+type FormattedApiResponse<Data, Refs> = Omit<ResponseBody<Data>, "refs"> & {
 	refs?: Refs;
 };
 
 /** Builds the data, refs and optional pagination envelope for `hono.json()`. */
-const formatAPIResponse = <Data, Refs = never>(
+const formatApiResponse = <Data, Refs = never>(
 	_c: Context,
 	params: BuildResponseParams<Data, Refs>,
-): FormattedAPIResponse<Data, Refs> => ({
+): FormattedApiResponse<Data, Refs> => ({
 	data: params.data,
 	...(params.refs === undefined ? {} : { refs: params.refs }),
 	...(params.pagination === undefined
@@ -38,4 +38,4 @@ const formatAPIResponse = <Data, Refs = never>(
 			}),
 });
 
-export default formatAPIResponse;
+export default formatApiResponse;

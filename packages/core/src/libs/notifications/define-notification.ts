@@ -13,13 +13,13 @@ import type {
  * are refused. People manage it in the notification settings and their own
  * email preferences. Emails wait `email.delayMinutes` and are skipped for
  * anyone who reads the notification first. A project template at
- * `emails/notifications/<namespace>/<name>.kiln` replaces its email.
+ * `emails/notifications/<area>/<event>.kiln` replaces its email.
  *
  * @example
  * const orderFailed = defineNotification({
  * 	key: "shop:order-failed",
  * 	category: { key: "shop", label: "Shop" },
- * 	name: "Order failed",
+ * 	label: "Order failed",
  * 	description: "An order could not be processed.",
  * 	level: "error",
  * 	actionRequired: true,
@@ -46,7 +46,7 @@ const defineNotification = <
 		key: options.category.key,
 		label: normalizeCopy(options.category.label),
 	},
-	name: normalizeCopy(options.name),
+	label: normalizeCopy(options.label),
 	description: normalizeCopy(options.description),
 	level: options.level ?? "info",
 	actionRequired: options.actionRequired ?? false,

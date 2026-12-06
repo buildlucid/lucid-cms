@@ -22,7 +22,7 @@ declare module "../email/types.js" {
 const base = {
 	key: "shop:order-failed",
 	category: { key: "shop", label: "Shop" },
-	name: "Order failed",
+	label: "Order failed",
 	audience: "recipients",
 	data: z.object({ orderId: z.number() }),
 	render: () => ({ title: "Order failed" }),

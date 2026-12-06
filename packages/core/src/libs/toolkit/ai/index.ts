@@ -3,9 +3,6 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../utils/services/types.js";
-import availability, {
-	type ToolkitAiAvailabilityResult,
-} from "./availability/index.js";
 import generateObject, {
 	type ToolkitAiGenerateObjectInput,
 	type ToolkitAiGenerateObjectResult,
@@ -14,6 +11,9 @@ import generateText, {
 	type ToolkitAiGenerateTextInput,
 	type ToolkitAiGenerateTextResult,
 } from "./generate-text/index.js";
+import getAvailability, {
+	type ToolkitAiGetAvailabilityResult,
+} from "./get-availability/index.js";
 import getModels, {
 	type ToolkitAiModelCatalogs,
 	type ToolkitAiModelType,
@@ -21,7 +21,7 @@ import getModels, {
 
 export type * from "./types.js";
 
-/** Lucid AI for plugins and your own code, run on the connected Lucid AI account and billed to its organisation. */
+/** Lucid AI for plugins and your own code, run on the connected Lucid AI account and billed to its organization. */
 export type ToolkitAi = {
 	/**
 	 * Generates text from your instructions and prompt. Needs `ai.customGeneration` on, which it is
@@ -57,19 +57,19 @@ export type ToolkitAi = {
 	generateObject: <Schema extends z.ZodType>(
 		input: ToolkitAiGenerateObjectInput<Schema>,
 	) => ServiceResponse<ToolkitAiGenerateObjectResult<Schema>>;
-	/** Lists the text, image or audio models the organisation allows, in its order, with its default. */
+	/** Lists the text, image or audio models the organization allows, in its order, with its default. */
 	getModels: <Type extends ToolkitAiModelType>(input: {
 		type: Type;
 	}) => ServiceResponse<ToolkitAiModelCatalogs[Type]>;
 	/** Reports which AI features can be used and what stops the rest, without calling Lucid. */
-	availability: () => ServiceResponse<ToolkitAiAvailabilityResult>;
+	getAvailability: () => ServiceResponse<ToolkitAiGetAvailabilityResult>;
 };
 
 export const createAiToolkit = (context: ServiceContext): ToolkitAi => ({
 	generateText: (input) => generateText(context, input),
 	generateObject: (input) => generateObject(context, input),
 	getModels: (input) => getModels(context, input),
-	availability: () => availability(context),
+	getAvailability: () => getAvailability(context),
 });
 
 export default createAiToolkit;

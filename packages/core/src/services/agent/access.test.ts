@@ -30,13 +30,13 @@ afterAll(testConfig.destroy);
 const agent = (key: string) =>
 	defineAgent({
 		key,
-		name: key,
+		label: key,
 		description: key,
 		tools: [],
 		routines: [
 			defineRoutine({
 				key: "audit",
-				name: "Weekly audit",
+				label: "Weekly audit",
 				instructions: "Audit the site.",
 				schedule: { cron: "0 9 * * 1" },
 			}),
@@ -150,7 +150,7 @@ test.each([
 	const result = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name,
+		label: name,
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -176,7 +176,7 @@ test("personal routines work independently of chats and code routines", async ()
 	const created = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "My audit",
+		label: "My audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -201,9 +201,9 @@ test("personal routines work independently of chats and code routines", async ()
 		await updateRoutine(context, {
 			id: created.data.id,
 			userId,
-			name: "Updated audit",
+			label: "Updated audit",
 		}),
-	).toMatchObject({ data: { name: copy.literal("Updated audit") } });
+	).toMatchObject({ data: { label: copy.literal("Updated audit") } });
 	const run = await runRoutine(context, { id: created.data.id, userId });
 	expect(run.error).toBeUndefined();
 	if (run.error) throw new Error(JSON.stringify(run.error));
@@ -264,7 +264,7 @@ test("revoking personal routine access blocks scheduled and queued runs while pr
 	const routine = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "Scheduled audit",
+		label: "Scheduled audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -319,7 +319,7 @@ test("deleting a personal routine keeps its chat behind the routine permission",
 	const routine = await createRoutine(context, {
 		userId,
 		agentKey: "seo",
-		name: "History audit",
+		label: "History audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -362,7 +362,7 @@ test("people who manage all routines can see, pause and delete others' routines,
 	]);
 	const overseer = await createUser("routine-overseer", [
 		"agents:seo:chat",
-		Permissions.AiRoutinesManageAll,
+		Permissions.AiManageAllRoutines,
 	]);
 	const colleague = await createUser("routine-colleague", [
 		"agents:seo:chat",
@@ -371,7 +371,7 @@ test("people who manage all routines can see, pause and delete others' routines,
 	const routine = await createRoutine(context, {
 		userId: owner,
 		agentKey: "seo",
-		name: "Owner's audit",
+		label: "Owner's audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -427,7 +427,7 @@ test("people who manage all routines can see, pause and delete others' routines,
 	).toBe(404);
 
 	expect(
-		(await updateRoutine(context, { id, userId: overseer, name: "Renamed" }))
+		(await updateRoutine(context, { id, userId: overseer, label: "Renamed" }))
 			.error?.status,
 	).toBe(400);
 	expect(
@@ -446,7 +446,7 @@ test("people who manage all routines can see, pause and delete others' routines,
 				"lucid_notifications.id",
 			)
 			.select(["lucid_notification_recipients.user_id"])
-			.where("lucid_notifications.type", "=", "agent:routine-managed")
+			.where("lucid_notifications.type", "=", "agents:routine-managed")
 			.execute(),
 	).toEqual([{ user_id: owner }]);
 
@@ -455,12 +455,12 @@ test("people who manage all routines can see, pause and delete others' routines,
 	).toBeUndefined();
 
 	const globalOnly = await createUser("routine-global", [
-		Permissions.AiRoutinesManageAll,
+		Permissions.AiManageAllRoutines,
 	]);
 	const kept = await createRoutine(context, {
 		userId: colleague,
 		agentKey: "seo",
-		name: "Colleague's audit",
+		label: "Colleague's audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -489,12 +489,12 @@ test("people who manage all routines can see, pause and delete others' routines,
 test("people who manage all routines can still pause and delete their own after losing their agent permission", async () => {
 	const owner = await createUser("lapsed-owner", [
 		"agents:seo:manage-own-routines",
-		Permissions.AiRoutinesManageAll,
+		Permissions.AiManageAllRoutines,
 	]);
 	const routine = await createRoutine(context, {
 		userId: owner,
 		agentKey: "seo",
-		name: "Lapsed audit",
+		label: "Lapsed audit",
 		instructions: "Review the site.",
 		schedule: { cron: "0 9 * * *", timezone: "UTC" },
 		events: [],
@@ -516,8 +516,8 @@ test("people who manage all routines can still pause and delete their own after 
 		).data?.data.find((item) => item.id === id),
 	).toMatchObject({ access: "oversight" });
 	expect(
-		(await updateRoutine(context, { id, userId: owner, name: "Renamed" })).error
-			?.status,
+		(await updateRoutine(context, { id, userId: owner, label: "Renamed" }))
+			.error?.status,
 	).toBe(400);
 	expect(
 		(await updateRoutine(context, { id, userId: owner, enabled: false })).data,

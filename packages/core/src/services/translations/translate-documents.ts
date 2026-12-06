@@ -34,7 +34,8 @@ type TranslateDocumentsInput = {
 	targetLocales?: string[];
 	/** Replaces people's translations too. */
 	overwrite?: boolean;
-	note?: string;
+	/** Instructions for this translation, eg. tone or terms. */
+	instructions?: string;
 	/** Into requests for review, straight into latest without review, or returned for the open editor. */
 	delivery: TranslateDocumentsResponse["delivery"];
 	/** An open request whose proposals are translated, for request delivery. The documents must already be in it. Opens a request per locale when left out. */
@@ -179,7 +180,7 @@ async function translateDocuments(
 
 	//* checked before queueing, so a background run can't be accepted and then fail
 	const featureRes = await checkFeatureEnabled(context, {
-		feature: "translation",
+		feature: "contentTranslation",
 	});
 	if (featureRes.error) return featureRes;
 
@@ -198,7 +199,7 @@ async function translateDocuments(
 					documentIds,
 					locale,
 					overwrite: data.overwrite ?? false,
-					note: data.note,
+					instructions: data.instructions,
 					actor:
 						data.user.id === null
 							? { type: "system", ...agent }
@@ -241,7 +242,7 @@ async function translateDocuments(
 		documents,
 		locales: targetLocales,
 		overwrite: data.overwrite ?? false,
-		note: data.note,
+		instructions: data.instructions,
 		settings: settingsRes.data,
 		access: getContentAccess(collection, data.user),
 		userId: data.user.id,

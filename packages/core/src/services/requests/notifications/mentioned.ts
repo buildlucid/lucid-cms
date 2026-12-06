@@ -8,7 +8,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const mentionedNotification = defineNotification({
 	key: "requests:mentioned",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.mentioned.name", {
+	label: copy("admin:core.notifications.requests.mentioned.label", {
 		defaultMessage: "Mentioned",
 	}),
 	description: copy("admin:core.notifications.requests.mentioned.description", {

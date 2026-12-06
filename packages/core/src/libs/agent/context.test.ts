@@ -24,7 +24,7 @@ test("orders completed calls within their turn without moving earlier tool histo
 			{
 				type: "tool",
 				id: "second",
-				name: "read",
+				key: "read",
 				input: {},
 				status: "complete",
 				summary: copy.literal("Read the earlier source."),
@@ -47,13 +47,17 @@ test("orders completed calls within their turn without moving earlier tool histo
 		parts: [
 			{
 				type: "tool",
-				...first,
+				id: first.id,
+				key: first.name,
+				input: first.input,
 				status: "running",
 				summary: copy.literal("Reading the first source."),
 			},
 			{
 				type: "tool",
-				...second,
+				id: second.id,
+				key: second.name,
+				input: second.input,
 				status: "running",
 				summary: copy.literal("Reading the second source."),
 			},
@@ -114,7 +118,9 @@ test("a call settled without a summary keeps the one it had while running", () =
 		parts: [
 			{
 				type: "tool",
-				...call,
+				id: call.id,
+				key: call.name,
+				input: call.input,
 				status: "running",
 				summary: copy.literal("Update the home page"),
 			},
@@ -159,10 +165,10 @@ test("retains complete tool exchanges when selecting a compaction boundary", () 
 		{ role: "user", sourceId: randomUUID(), content: "Continue" },
 	];
 	expect(compactionCut(messages, { retain: 100, max: 10_000 })).toBe(3);
-	//* a call without its result is never summarised
+	//* a call without its result is never summarized
 	expect(compactionCut(messages.slice(0, 2), unlimited)).toBe(1);
 	expect(compactionCut(messages.slice(1, 2), unlimited)).toBe(0);
-	//* the summarised prefix must fit in one request
+	//* the summarized prefix must fit in one request
 	expect(compactionCut(messages, { retain: 0, max: 100 })).toBe(1);
 });
 
@@ -237,7 +243,7 @@ test("replays saved tool calls as calls and results, never as text the assistant
 			{
 				type: "tool",
 				id: "publish",
-				name: "publish",
+				key: "publish",
 				input: { id: 7 },
 				status: "failed",
 				summary: copy.literal("The person denied publishing."),
@@ -246,8 +252,8 @@ test("replays saved tool calls as calls and results, never as text the assistant
 			{
 				type: "tool",
 				id: "ask",
-				name: "lucid_ask_user",
-				input: { question: "Which colour?" },
+				key: "lucid_user_ask",
+				input: { question: "Which color?" },
 				status: "complete",
 				summary: copy.literal("The user chose {{answer}}.", {
 					answer: "Blue",
@@ -258,11 +264,11 @@ test("replays saved tool calls as calls and results, never as text the assistant
 				type: "widget",
 				key: "lucid-question",
 				version: 1,
-				data: { question: "Which colour?" },
+				data: { question: "Which color?" },
 				interaction: {
 					id: "question",
 					toolCallId: "ask",
-					title: { type: "lucid.literal", value: "Which colour?" },
+					title: { type: "lucid.literal", value: "Which color?" },
 					placement: "composer",
 					status: "answered",
 					response: { answer: "Blue" },
@@ -280,8 +286,8 @@ test("replays saved tool calls as calls and results, never as text the assistant
 				{ id: "publish", name: "publish", input: { id: 7 } },
 				{
 					id: "ask",
-					name: "lucid_ask_user",
-					input: { question: "Which colour?" },
+					name: "lucid_user_ask",
+					input: { question: "Which color?" },
 				},
 			],
 		},
@@ -294,7 +300,7 @@ test("replays saved tool calls as calls and results, never as text the assistant
 		{
 			role: "tool",
 			toolCallId: "ask",
-			name: "lucid_ask_user",
+			name: "lucid_user_ask",
 			output: { answer: "Blue" },
 		},
 	]);
@@ -313,7 +319,7 @@ test("an unfinished call still gets a result, and long values become history pre
 			{
 				type: "tool",
 				id: "large",
-				name: "read",
+				key: "read",
 				input: { body: "x".repeat(30_000) },
 				status: "complete",
 				summary: copy.literal("Read the large source."),
@@ -322,7 +328,7 @@ test("an unfinished call still gets a result, and long values become history pre
 			{
 				type: "tool",
 				id: "interrupted",
-				name: "write",
+				key: "write",
 				input: {},
 				status: "running",
 				summary: copy.literal("Writing the document."),
@@ -395,7 +401,7 @@ test("a routine request reads as the routine's standing task, not a request to s
 			?.content;
 	const routine = {
 		type: "routine",
-		name: "Fact check",
+		label: "Fact check",
 		instructions: "Every morning, check each blog.",
 		trigger: "schedule",
 	} as const;

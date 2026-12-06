@@ -2,6 +2,7 @@ import type {
 	RedirectLookup,
 	ResolvedRedirect,
 } from "../../libs/redirects/types.js";
+import runHandler from "../../utils/services/run-handler.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
 /** Redirects to other paths on the site are followed this many times before the last one is sent. */
@@ -38,7 +39,9 @@ const resolve: ServiceFn<[RedirectLookup], ResolvedRedirect | null> = async (
 	for (let hop = 0; hop < MAX_REDIRECT_HOPS; hop++) {
 		let next: ResolvedRedirect | null = null;
 		for (const resolver of context.config.redirects) {
-			const result = await resolver(context, { ...data, path });
+			const result = await runHandler(() =>
+				resolver(context, { ...data, path }),
+			);
 			if (result.error) return result;
 			if (result.data) {
 				next = result.data;

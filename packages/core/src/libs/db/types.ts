@@ -116,11 +116,11 @@ export type TimestampDefaulted = ColumnType<
 
 export type BooleanInt = 0 | 1 | boolean;
 
-export type KyselyDB = Kysely<LucidDB> | Transaction<LucidDB>;
+export type KyselyDb = Kysely<LucidDb> | Transaction<LucidDb>;
 
 export type DatabaseConnection = {
 	/** Live Kysely client owned by one runtime or invocation scope. */
-	client: Kysely<LucidDB>;
+	client: Kysely<LucidDb>;
 	/** Optional driver-native resource used by adapter-specific maintenance tasks. */
 	native?: unknown;
 	/** Releases every resource owned by this connection. */
@@ -137,9 +137,9 @@ export type ExternalMigration = {
 	down?: (args: { context: ServiceContext; toolkit: Toolkit }) => Promise<void>;
 };
 
-/** A migration with a unique name beginning with a 13-digit timestamp. */
+/** A migration with a unique key beginning with a 13-digit timestamp. */
 export type MigrationDefinition = {
-	name: string;
+	key: string;
 	migration: ExternalMigration;
 };
 
@@ -311,7 +311,7 @@ type DynamicCollectionTables = {
 			: LucidDocumentTable;
 };
 
-export interface LucidDB extends DynamicCollectionTables {
+export interface LucidDb extends DynamicCollectionTables {
 	lucid_requests: LucidRequests;
 	lucid_request_documents: LucidRequestDocuments;
 	lucid_request_targets: LucidRequestTargets;

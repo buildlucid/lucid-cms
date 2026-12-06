@@ -7,23 +7,23 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const callbackController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Takes a run's status from its CI. The URL is signed for one run and handed to the provider as `callbackUrl`.",
 		tags: ["deploys"],
 		summary: "Report Deploy Run Status",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.callback.params,
 			query: controllerSchemas.callback.query.string,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.callback.body),
+		requestBody: openApi.requestBody(controllerSchemas.callback.body),
 	})),
 	rateLimiter({
 		mode: "ip",

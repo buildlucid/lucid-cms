@@ -14,7 +14,7 @@ const resolveSession: ServiceFn<
 	if (!previewTokenPattern.test(data.token)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_invalid",
 				message: copy("server:core.documents.preview.invalid.message"),
 				status: 401,
@@ -48,7 +48,7 @@ const resolveSession: ServiceFn<
 	if (!sessionRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_invalid",
 				message: copy("server:core.documents.preview.invalid.message"),
 				status: 401,
@@ -68,7 +68,7 @@ const resolveSession: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_invalid",
 				message: copy("server:core.documents.preview.invalid.message"),
 				status: 401,
@@ -79,7 +79,7 @@ const resolveSession: ServiceFn<
 	if (new Date(session.expires_at).getTime() <= Date.now()) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_expired",
 				message: copy("server:core.documents.preview.expired.message"),
 				status: 401,

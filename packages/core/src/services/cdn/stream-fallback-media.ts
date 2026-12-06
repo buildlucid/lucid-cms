@@ -26,6 +26,7 @@ const streamFallbackMedia: ServiceFn<
 			error: {
 				type: "basic",
 				name: copy("server:core.media.not.found.name"),
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},
@@ -59,6 +60,7 @@ const streamFallbackMedia: ServiceFn<
 		error: {
 			type: "basic",
 			name: copy("server:core.media.not.found.name"),
+			code: "media_not_found",
 			message: copy("server:core.media.not.found.message"),
 			status: 404,
 		},

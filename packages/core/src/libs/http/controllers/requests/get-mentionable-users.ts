@@ -6,22 +6,22 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMentionableUsersController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Search the people who can see a request, and so can be mentioned in its comments, by name or ID. Returns up to limit people.",
 		tags: ["requests"],
 		summary: "Get Request Mentionable Users",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMentionableUsers.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.getMentionableUsers.params,
 			query: controllerSchemas.getMentionableUsers.query.string,
 		}),
@@ -51,7 +51,7 @@ const getMentionableUsersController = factory.createHandlers(
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

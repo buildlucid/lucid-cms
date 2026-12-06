@@ -91,7 +91,7 @@ const readWeb: ServiceFn<
 		error: undefined,
 		data: {
 			output,
-			summary: copy("admin:core.tools.web_read.summary", {
+			summary: copy("admin:core.tools.lucid_web_read.summary", {
 				data: { site: new URL(output.url).hostname.replace(/^www\./, "") },
 			}),
 		},

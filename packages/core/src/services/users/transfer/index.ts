@@ -7,7 +7,7 @@ import matchUsers from "./match.js";
 /** Keeps links to users when importing on the site they belong to. Users are never exported or created. */
 const usersTransfer = defineTransfer({
 	key: "users",
-	label: {
+	labels: {
 		singular: copy("server:core.transfer.users.singular"),
 		plural: copy("server:core.transfer.users.plural"),
 	},

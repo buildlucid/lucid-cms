@@ -5,16 +5,16 @@ import {
 	getPermittedCollectionKeys,
 	getScopedCollectionKeys,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import getMcpActor from "../../../../libs/tools/get-mcp-actor.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import findUsers from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const findUsersMcpTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "users_find",
-		title: copy("admin:core.tools.users_find.title"),
+	defineCoreTool({
+		key: "lucid_users_find",
+		label: copy("admin:core.tools.lucid_users_find.label"),
 		description:
 			"Find people who use the CMS, eg. to see who a user field or request names. Call it without a query to list everyone, and search by name to narrow that down. Find who can approve a request with canReview.",
 		input: inputSchema,
@@ -43,9 +43,9 @@ export const findUsersMcpTool = (options: CollectionToolOptions = {}) =>
 	}).mcp;
 
 export const findUsersAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "users_find",
-		title: copy("admin:core.tools.users_find.title"),
+	defineCoreTool({
+		key: "lucid_users_find",
+		label: copy("admin:core.tools.lucid_users_find.label"),
 		description:
 			"Find people who use the CMS, eg. to fill a user field, mention someone in a comment or choose who reviews a request. Call it without a query to list everyone, and search by name to narrow that down. Before changing a request's reviewers, find who can approve it with canReview.",
 		input: inputSchema,
@@ -73,8 +73,8 @@ export const findUsersAgentTool = (options: CollectionToolOptions = {}) =>
 				output: result.data.output,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.users_find.summary.one"
-						: "admin:core.tools.users_find.summary",
+						? "admin:core.tools.lucid_users_find.summary.one"
+						: "admin:core.tools.lucid_users_find.summary",
 					{ data: { count } },
 				),
 			};

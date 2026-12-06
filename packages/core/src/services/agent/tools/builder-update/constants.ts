@@ -1,10 +1,10 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 import { copy } from "../../../../libs/i18n/index.js";
 
-/** Avoids import cycles when instructions reference the tool name. */
-export const builderUpdateToolName =
-	"lucid_builder_update" satisfies AgentLucidToolName;
+/** Avoids import cycles when instructions reference the tool key. */
+export const builderUpdateToolKey =
+	"lucid_builder_update" satisfies AgentLucidToolKey;
 
-export const builderUpdateTitle = copy(
-	"admin:core.tools.lucid_builder_update.title",
+export const builderUpdateLabel = copy(
+	"admin:core.tools.lucid_builder_update.label",
 );

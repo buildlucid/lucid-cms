@@ -26,7 +26,7 @@ export default class AuthStatesRepository extends StaticRepository<"lucid_auth_s
 			.set({ consumed_at: props.consumedAt })
 			.where("state", "=", props.state)
 			.where("provider_key", "=", props.providerKey)
-			.where("expiry_date", ">", props.consumedAt)
+			.where("expires_at", ">", props.consumedAt)
 			.where("consumed_at", "is", null)
 			.returning([
 				"id",
@@ -82,7 +82,7 @@ export default class AuthStatesRepository extends StaticRepository<"lucid_auth_s
 			])
 			.where("lucid_auth_states.state", "=", props.state)
 			.where("lucid_auth_states.provider_key", "=", props.providerKey)
-			.where("lucid_auth_states.expiry_date", ">", props.now)
+			.where("lucid_auth_states.expires_at", ">", props.now)
 			.where("lucid_auth_states.consumed_at", "is", null);
 
 		const exec = await this.executeQuery(() => query.executeTakeFirst(), {

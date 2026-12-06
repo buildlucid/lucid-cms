@@ -37,7 +37,7 @@ const buildProject = async (props: {
 	configPath: string;
 	silent: boolean;
 	step?: boolean;
-	/** Builds only for `lucidcms serve` to preview locally. */
+	/** Builds only for `lucidcms preview` to preview locally. */
 	preview?: boolean;
 	onProject?: (project: LucidViteProject) => void;
 }) => {

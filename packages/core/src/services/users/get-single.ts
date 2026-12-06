@@ -54,7 +54,7 @@ const getSingle: ServiceFn<
 			authUser: data.authUser,
 			mediaOptions: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},

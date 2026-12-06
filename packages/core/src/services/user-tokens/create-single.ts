@@ -9,7 +9,7 @@ const createSingle: ServiceFn<
 		{
 			userId: number;
 			tokenType: UserTokenType;
-			expiryDate: string;
+			expiresAt: string;
 			/** Hashed short code that can be entered instead of the token. */
 			code?: string;
 			/** The address the token is emailed to, for tokens that stop working when the account's email changes. */
@@ -32,7 +32,7 @@ const createSingle: ServiceFn<
 		data: {
 			user_id: data.userId,
 			token_type: data.tokenType,
-			expiry_date: data.expiryDate,
+			expires_at: data.expiresAt,
 			token: hashedToken,
 			code: data.code,
 			email: data.email,

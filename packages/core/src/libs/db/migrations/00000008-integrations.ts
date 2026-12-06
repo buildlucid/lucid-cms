@@ -190,10 +190,10 @@ const Migration00000008: MigrationFn = (adapter: DatabaseAdapter) => {
 						)
 						.notNull(),
 				)
-				.addUniqueConstraint("lucid_oauth_client_redirect_uris_unique", [
-					"oauth_client_id",
-					"redirect_uri",
-				])
+				.addUniqueConstraint(
+					"uniq_lucid_oauth_client_redirect_uris_client_uri",
+					["oauth_client_id", "redirect_uri"],
+				)
 				.execute();
 
 			await db.schema
@@ -338,7 +338,7 @@ const Migration00000008: MigrationFn = (adapter: DatabaseAdapter) => {
 						)
 						.notNull(),
 				)
-				.addUniqueConstraint("lucid_oauth_grant_scopes_grant_scope_unique", [
+				.addUniqueConstraint("uniq_lucid_oauth_grant_scopes_grant_scope", [
 					"grant_id",
 					"scope",
 				])

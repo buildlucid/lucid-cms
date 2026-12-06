@@ -1,13 +1,13 @@
 import queryBuilder, {
 	type QueryBuilderWhere,
 } from "../../db/query-builder/index.js";
-import type { Insert, LucidDB, Select, Update } from "../../db/types.js";
+import type { Insert, LucidDb, Select, Update } from "../../db/types.js";
 import type { DynamicConfig, QueryProps } from "../types.js";
 import BaseRepository from "./base-repository.js";
 
 abstract class DynamicRepository<
-	Table extends keyof LucidDB,
-	T extends LucidDB[Table] = LucidDB[Table],
+	Table extends keyof LucidDb,
+	T extends LucidDb[Table] = LucidDb[Table],
 > extends BaseRepository<Table, T> {
 	// ----------------------------------------
 	// Queries

@@ -14,10 +14,11 @@ import {
 } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 
+/** Resolves the URL a media item, poster or crop is shown at, with an optional image preset or format. */
 const resolveUrl: ServiceFn<
 	[
 		{
-			key: string;
+			id: number;
 			options: MediaResolveUrlOptions;
 			actor: MediaActor;
 		},
@@ -28,8 +29,8 @@ const resolveUrl: ServiceFn<
 
 	const Media = new MediaRepository(context.db);
 
-	const mediaRes = await Media.selectSingleActivePresentationByKey({
-		key: data.key,
+	const mediaRes = await Media.selectSingleActivePresentationById({
+		id: data.id,
 	});
 	if (mediaRes.error) return mediaRes;
 
@@ -47,6 +48,7 @@ const resolveUrl: ServiceFn<
 			error: {
 				type: "basic",
 				status: 404,
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 			},
 			data: undefined,
@@ -60,9 +62,9 @@ const resolveUrl: ServiceFn<
 			error: undefined,
 			data: {
 				url: resolveDeliveryUrl({
-					delivery: context.mediaDelivery,
+					context,
 					file,
-					host: baseUrl,
+					url: baseUrl,
 				}),
 			},
 		};
@@ -79,9 +81,9 @@ const resolveUrl: ServiceFn<
 			error: undefined,
 			data: {
 				url: resolveDeliveryUrl({
-					delivery: context.mediaDelivery,
+					context,
 					file,
-					host: baseUrl,
+					url: baseUrl,
 				}),
 			},
 		};
@@ -102,17 +104,17 @@ const resolveUrl: ServiceFn<
 		data: {
 			url:
 				resolveDeliveryUrl({
-					delivery: context.mediaDelivery,
+					context,
 					file,
-					host: baseUrl,
+					url: baseUrl,
 					preset: processingRequest.preset,
 					transformation,
 					query: processingRequest.publicQuery,
 				}) ??
 				resolveDeliveryUrl({
-					delivery: context.mediaDelivery,
+					context,
 					file,
-					host: baseUrl,
+					url: baseUrl,
 				}),
 		},
 	};

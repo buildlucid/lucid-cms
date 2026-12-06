@@ -13,7 +13,7 @@ import type {
 import handleRemoteError from "../../connection/helpers/handle-remote-error.js";
 import getAccessToken from "../../connection/token-manager.js";
 
-/** Reads a media type's hosted catalogue, cached briefly so the modal rarely waits on it. */
+/** Reads a media type's hosted catalog, cached briefly so the modal rarely waits on it. */
 const getMediaModelCatalog = async <Type extends MediaGenerationType>(
 	context: ServiceContext,
 	props: { type: Type },

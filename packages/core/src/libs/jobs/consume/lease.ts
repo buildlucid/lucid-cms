@@ -53,7 +53,7 @@ export const resolveUnclaimedDelivery = async (
 
 	if (
 		!existing.data ||
-		["completed", "failed", "cancelled"].includes(existing.data.status)
+		["completed", "failed", "canceled"].includes(existing.data.status)
 	) {
 		return { type: "ignored" };
 	}

@@ -37,7 +37,7 @@ const getDocumentLabels = async <
 			params.collection.key;
 		return `${name} #${documentId}`;
 	};
-	const labelled = () =>
+	const labeled = () =>
 		//* mapping a tuple keeps its length, which TypeScript can't follow through map
 		params.versions.map(
 			(version) =>
@@ -46,7 +46,7 @@ const getDocumentLabels = async <
 
 	const labelField = getDocumentLabelField(params.collection);
 	if (!labelField || params.versions.length === 0) {
-		return { error: undefined, data: labelled() };
+		return { error: undefined, data: labeled() };
 	}
 
 	const schemaRes = await getDocumentFieldsTableSchema(
@@ -57,7 +57,7 @@ const getDocumentLabels = async <
 
 	const column = prefixGeneratedColName(labelField.key);
 	if (!schemaRes.data?.columns.some((schema) => schema.name === column)) {
-		return { error: undefined, data: labelled() };
+		return { error: undefined, data: labeled() };
 	}
 
 	const valuesRes = await params.bricks.selectColumnByVersionIds(
@@ -79,7 +79,7 @@ const getDocumentLabels = async <
 		if (value !== null) values.set(row.document_version_id, value);
 	}
 
-	return { error: undefined, data: labelled() };
+	return { error: undefined, data: labeled() };
 };
 
 export default getDocumentLabels;

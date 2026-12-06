@@ -2,6 +2,7 @@ import { getDeployCallbackUrl } from "../../libs/deploys/callback.js";
 import { getDeploy } from "../../libs/deploys/registry.js";
 import { copy } from "../../libs/i18n/index.js";
 import { getDeployPermission } from "../../libs/permission/deploy-permissions.js";
+import getActor from "../../libs/permission/get-actor.js";
 import hasAccess from "../../libs/permission/has-access.js";
 import { DeployRunsRepository } from "../../libs/repositories/index.js";
 import type { LucidActor } from "../../types/hono.js";
@@ -15,7 +16,14 @@ import applyRunUpdate from "./helpers/apply-run-update.js";
  * @remarks Run outside a transaction to avoid holding it open during host calls.
  */
 const cancelRun: ServiceFn<
-	[{ id: number; actor: LucidActor }],
+	[
+		{
+			id: number;
+			actor: LucidActor;
+			/** The agent run canceling it, for `actor`. */
+			agentRunId?: string;
+		},
+	],
 	undefined
 > = async (context, data) => {
 	const DeployRuns = new DeployRunsRepository(context.db);
@@ -54,7 +62,7 @@ const cancelRun: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 403,
 				message: copy("server:core.deploys.run.cancel.forbidden"),
 			},
@@ -101,14 +109,15 @@ const cancelRun: ServiceFn<
 		applyRunUpdate(context, {
 			deploy,
 			runId,
+			actor: getActor({ userId: data.actor.id, agentRunId: data.agentRunId }),
 			update: {
-				status: "cancelled",
+				status: "canceled",
 				message: context.translate(
 					status === "queued"
-						? copy("server:core.deploys.run.cancelled.queued")
+						? copy("server:core.deploys.run.canceled.queued")
 						: cancel && externalId !== null
-							? copy("server:core.deploys.run.cancelled.host")
-							: copy("server:core.deploys.run.cancelled.waiting"),
+							? copy("server:core.deploys.run.canceled.host")
+							: copy("server:core.deploys.run.canceled.waiting"),
 				),
 			},
 		}),

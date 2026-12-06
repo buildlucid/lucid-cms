@@ -6,32 +6,32 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const duplicateSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Create a new document from the persisted latest version of a source document, or open a create request with the copy. Creating needs create, and requesting needs create or create-request.",
 		tags: ["documents"],
 		summary: "Duplicate Document",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.duplicateSingle.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.duplicateSingle.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.duplicateSingle.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.duplicateSingle.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.duplicateSingle.body),
 	validate("param", controllerSchemas.duplicateSingle.params),
@@ -57,7 +57,7 @@ const duplicateSingleController = factory.createHandlers(
 		if (duplicated.error) throw new LucidError(duplicated.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: duplicated.data }));
+		return c.json(formatApiResponse(c, { data: duplicated.data }));
 	},
 );
 

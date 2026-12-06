@@ -56,7 +56,7 @@ export type CollectionLocalizationConfig =
 			defaultLocale: string;
 	  };
 
-export type CollectionPreviewURLResolverProps<
+export type CollectionPreviewUrlResolverProps<
 	TCollectionKey extends string = CollectionDocumentKey,
 > = {
 	/** The document being previewed. */
@@ -70,10 +70,10 @@ export type CollectionPreviewURLResolverProps<
 };
 
 /** Build a preview URL from the document and requested locale. Return null when no preview is available. */
-export type CollectionPreviewURLResolver<
+export type CollectionPreviewUrlResolver<
 	TCollectionKey extends string = CollectionDocumentKey,
 > = (
-	props: CollectionPreviewURLResolverProps<TCollectionKey>,
+	props: CollectionPreviewUrlResolverProps<TCollectionKey>,
 ) => string | URL | null | Promise<string | URL | null>;
 
 export type CollectionPreviewBreakpointConfig = {
@@ -112,7 +112,7 @@ export type CollectionPreviewOptions<
 	 * previewed.
 	 */
 	url?(
-		props: CollectionPreviewURLResolverProps<TCollectionKey>,
+		props: CollectionPreviewUrlResolverProps<TCollectionKey>,
 	): string | URL | null | Promise<string | URL | null>;
 	/** How long generated preview links remain valid, in seconds. Defaults to one hour; the maximum is seven days. */
 	expiresInSeconds?: number;
@@ -134,7 +134,7 @@ export type PublishingReviewConfig = {
 	approvals: number;
 };
 export type PublishingWorkflowStageColor =
-	| "grey"
+	| "gray"
 	| "red"
 	| "yellow"
 	| "green"
@@ -192,7 +192,7 @@ export type CollectionPublishingOptions = {
 			/** Stable key used to identify this item. */
 			key: string;
 			label: AdminCopyInput;
-			/** Stage badge color. Defaults to grey. */
+			/** Stage badge color. Defaults to gray. */
 			color?: PublishingWorkflowStageColor;
 			/**
 			 * Publishing targets allowed by this stage.

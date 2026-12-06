@@ -1,8 +1,8 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { getDeployPermission } from "../../../../libs/permission/deploy-permissions.js";
 import hasAccess from "../../../../libs/permission/has-access.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
 import { DeployRunsRepository } from "../../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import register from "../../../agent/references/register.js";
@@ -15,7 +15,7 @@ const runDeployTool: ServiceFn<
 	[
 		{
 			input: z.output<typeof inputSchema>;
-			actor: ToolkitActor;
+			actor: Actor;
 			agentRunId: string;
 			conversationId: string;
 		},
@@ -32,7 +32,7 @@ const runDeployTool: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 403,
 				message: copy("server:core.deploys.run.forbidden"),
 			},
@@ -58,7 +58,7 @@ const runDeployTool: ServiceFn<
 	const linked = await register(context, {
 		conversationId: props.conversationId,
 		references: [{ type: "deploy", deployKey: props.input.key }],
-		source: { type: "tool", toolName: "deploys_run" },
+		source: { type: "tool", toolKey: "lucid_deploys_run" },
 		managed: true,
 	});
 	if (linked.error) return linked;

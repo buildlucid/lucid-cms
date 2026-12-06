@@ -9,6 +9,7 @@ import type {
 	DeployRunStartedHookData,
 } from "../../libs/hooks/types.js";
 import { createTranslationStore } from "../../libs/i18n/index.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import systemActor from "../../libs/permission/system-actor.js";
 import type { LucidUser } from "../../types/hono.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
@@ -32,7 +33,8 @@ let context: ServiceContext;
 afterAll(testConfig.destroy);
 
 const trigger = vi.fn<DeployProviderInstance["trigger"]>();
-const finished = vi.fn<(data: DeployRunFinishedHookData) => void>();
+const finished =
+	vi.fn<(data: DeployRunFinishedHookData, actor: Actor) => void>();
 //* when on, writes a row that the failing hook after it must not roll back
 let recordFinishes = false;
 const recordingHook = defineHook({
@@ -51,18 +53,18 @@ const recordingHook = defineHook({
 const finishedHook = defineHook({
 	service: "deploys",
 	event: "afterRunFinish",
-	handler: ({ data }) => {
-		finished(data);
+	handler: ({ meta, data }) => {
+		finished(data, meta.actor);
 		if (data.status === "failed") throw new Error("Hook failed");
 	},
 });
-const started = vi.fn<(data: DeployRunStartedHookData) => void>();
+const started = vi.fn<(data: DeployRunStartedHookData, actor: Actor) => void>();
 //* always fails, which must never stop the run
 const startedHook = defineHook({
 	service: "deploys",
 	event: "afterRunStart",
-	handler: ({ data }) => {
-		started(data);
+	handler: ({ meta, data }) => {
+		started(data, meta.actor);
 		throw new Error("Hook failed");
 	},
 });
@@ -75,7 +77,7 @@ const provider: DeployProviderInstance = {
 };
 const production = defineDeploy({
 	key: "production",
-	name: "Production",
+	label: "Production",
 	provider,
 	debounceSeconds: 60,
 	maxWaitSeconds: 300,
@@ -276,10 +278,10 @@ test("turning a deploy off drops its waiting triggers and queued run", async () 
 
 	expect(await runs()).toMatchObject([
 		{ status: "running" },
-		{ status: "cancelled" },
+		{ status: "canceled" },
 	]);
 	expect(finished.mock.calls.map(([data]) => data)).toMatchObject([
-		{ status: "cancelled", startedAt: null },
+		{ status: "canceled", startedAt: null },
 	]);
 	expect(
 		await context.db.kysely
@@ -329,14 +331,21 @@ test("timed out runs free the deploy, and a late result still replaces the timeo
 
 test("finished runs fire deploys.afterRunFinish, and a hook that throws leaves the run and other hooks' work in place", async () => {
 	recordFinishes = true;
+	const manager: LucidUser = {
+		id: 7,
+		username: "manager",
+		email: "manager@test.local",
+		superAdmin: false,
+		permissions: ["deploys:production:manage"],
+	};
 	const first = await run();
 	await report(first.data?.id ?? 0, "failed");
 	const second = await run();
-	await cancelRun(context, { actor: systemActor, id: second.data?.id ?? 0 });
+	await cancelRun(context, { actor: manager, id: second.data?.id ?? 0 });
 
 	expect(await runs()).toMatchObject([
 		{ status: "failed" },
-		{ status: "cancelled" },
+		{ status: "canceled" },
 	]);
 	expect(finished.mock.calls.map(([data]) => data)).toEqual([
 		{
@@ -344,8 +353,6 @@ test("finished runs fire deploys.afterRunFinish, and a hook that throws leaves t
 			runId: first.data?.id,
 			status: "failed",
 			source: "manual",
-			startedByUserId: null,
-			agentRunId: null,
 			url: null,
 			message: null,
 			startedAt: expect.any(String),
@@ -354,15 +361,18 @@ test("finished runs fire deploys.afterRunFinish, and a hook that throws leaves t
 		{
 			deployKey: "production",
 			runId: second.data?.id,
-			status: "cancelled",
+			status: "canceled",
 			source: "manual",
-			startedByUserId: null,
-			agentRunId: null,
 			url: null,
-			message: "Cancelled on the host.",
+			message: "Canceled on the host.",
 			startedAt: expect.any(String),
 			finishedAt: expect.any(String),
 		},
+	]);
+	//* a run the host reports on finishes as its starter, a canceled one as whoever canceled it
+	expect(finished.mock.calls.map(([, actor]) => actor)).toEqual([
+		{ type: "system" },
+		{ type: "user", userId: manager.id },
 	]);
 	expect(
 		await context.db.kysely
@@ -407,11 +417,12 @@ test("running runs fire deploys.afterRunStart once, and a hook that throws leave
 			deployKey: "production",
 			runId: id,
 			source: "manual",
-			startedByUserId: null,
-			agentRunId: null,
 			url: "https://host.test/runs/1",
 			startedAt: expect.any(String),
 		},
+	]);
+	expect(started.mock.calls.map(([, actor]) => actor)).toEqual([
+		{ type: "system" },
 	]);
 });
 
@@ -525,7 +536,7 @@ test("successful runs refresh one notice per deploy saying it's live and who sta
 	);
 });
 
-test("cancelling drops a queued run, or stops a running one on the host and starts the next", async () => {
+test("canceling drops a queued run, or stops a running one on the host and starts the next", async () => {
 	const first = await run();
 	await queue();
 	const second = await run();
@@ -535,7 +546,7 @@ test("cancelling drops a queued run, or stops a running one on the host and star
 	expect(cancel).not.toHaveBeenCalled();
 	expect(await runs()).toMatchObject([
 		{ status: "running" },
-		{ status: "cancelled" },
+		{ status: "canceled" },
 	]);
 
 	await run();
@@ -552,8 +563,8 @@ test("cancelling drops a queued run, or stops a running one on the host and star
 		expect.objectContaining({ id: firstId, externalId: `external-${firstId}` }),
 	);
 	expect(await runs()).toMatchObject([
-		{ status: "cancelled" },
-		{ status: "cancelled" },
+		{ status: "canceled" },
+		{ status: "canceled" },
 		{ status: "running" },
 	]);
 });

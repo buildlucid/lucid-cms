@@ -320,6 +320,7 @@ const resolveRelationDocumentFilters: ServiceFn<
 			return {
 				error: {
 					type: "forbidden",
+					code: "insufficient_scope",
 					name: copy("server:core.integrations.scopes.error.name"),
 					message: copy("server:core.integrations.scopes.missing.message", {
 						data: {

@@ -9,7 +9,7 @@ import createAuthCookieName from "../../../../utils/share-link/auth-cookie.js";
 import { copy } from "../../../i18n/index.js";
 import rateLimiter from "../../middleware/rate-limiter.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 import {
 	applyRangeHeaders,
@@ -24,11 +24,11 @@ const factory = createFactory();
  * Stream shared media content by token for previewable media types.
  */
 const streamMediaController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Streams shared media content by token.",
 		tags: ["share"],
 		summary: "Stream Shared Media",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.streamShareMedia.params,
 		}),
 	})),
@@ -67,7 +67,7 @@ const streamMediaController = factory.createHandlers(
 
 		if (shareAccessRes.data.passwordRequired) {
 			throw new LucidError({
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				name: copy("server:core.share.stream.password.required.title"),
 				message: copy("server:core.share.stream.password.required.message"),

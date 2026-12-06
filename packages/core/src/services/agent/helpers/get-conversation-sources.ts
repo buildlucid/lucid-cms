@@ -2,8 +2,8 @@ import z from "zod";
 import { webSourceKey } from "../../../libs/agent/url-keys.js";
 import type { AgentConversationSource } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
-import { webReadToolName } from "../../web/tools/read/index.js";
-import { webSearchToolName } from "../../web/tools/search/index.js";
+import { webReadToolKey } from "../../web/tools/read/index.js";
+import { webSearchToolKey } from "../../web/tools/search/index.js";
 import scanMessages from "./scan-messages.js";
 
 const sourceSchema = z.object({ url: z.string(), title: z.string().catch("") });
@@ -38,10 +38,10 @@ const getConversationSources: ServiceFn<
 		visit: (message) => {
 			for (const part of message.parts) {
 				if (part.type !== "tool" || part.status !== "complete") continue;
-				if (part.name === webSearchToolName) {
+				if (part.key === webSearchToolKey) {
 					const output = searchOutputSchema.safeParse(part.output);
 					for (const result of output.data?.results ?? []) add(result, false);
-				} else if (part.name === webReadToolName) {
+				} else if (part.key === webReadToolKey) {
 					const output = sourceSchema.safeParse(part.output);
 					if (output.success) add(output.data, true);
 				}

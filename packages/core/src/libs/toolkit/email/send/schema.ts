@@ -1,6 +1,7 @@
 import z from "zod";
 import { emailRecipientsSchema } from "../../../email/recipients.js";
 import type { EmailSubject } from "../../../email/types.js";
+import { actorSchema } from "../../../permission/actor.js";
 
 const attachment = z.object({
 	type: z.literal("url"),
@@ -42,7 +43,7 @@ export const inputSchema = z.object({
 	template: z.string().trim().min(1),
 	cc: emailRecipientsSchema.optional(),
 	bcc: emailRecipientsSchema.optional(),
-	replyTo: z.string().trim().pipe(z.email()).optional(),
+	replyTo: emailRecipientsSchema.optional(),
 	priority: z.enum(["low", "normal", "high"]).optional(),
 	attachments: z
 		.array(
@@ -66,4 +67,6 @@ export const inputSchema = z.object({
 			name: z.string().optional(),
 		})
 		.optional(),
+	/** Who is sending, such as `execution.actor`, or `{ type: "system" }`. */
+	actor: actorSchema,
 });

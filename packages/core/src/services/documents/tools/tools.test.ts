@@ -13,9 +13,9 @@ import planCollectionMigrations from "../../../libs/collection/plan-collection-m
 import { getTableNames } from "../../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import { copy, createTranslationStore } from "../../../libs/i18n/index.js";
 import { aiAccessFeatureSchema } from "../../../libs/lucid-remote/schema/connection.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import { getCollectionPermission } from "../../../libs/permission/collection-permissions.js";
 import systemActor from "../../../libs/permission/system-actor.js";
-import type { ToolkitActor } from "../../../libs/permission/toolkit-actor.js";
 import createToolkit from "../../../libs/toolkit/create-toolkit.js";
 import type { DocumentPatch } from "../../../libs/toolkit/documents/types.js";
 import {
@@ -38,9 +38,9 @@ import resolveRunSetup from "../../agent/helpers/resolve-run-setup.js";
 import { runnerToolHandlers } from "../../agent/helpers/runner-tools/index.js";
 import list from "../../agent/references/list.js";
 import register from "../../agent/references/register.js";
-import { builderFocusToolName } from "../../agent/tools/builder-focus/constants.js";
-import { builderReadToolName } from "../../agent/tools/builder-read/constants.js";
-import { builderUpdateToolName } from "../../agent/tools/builder-update/constants.js";
+import { builderFocusToolKey } from "../../agent/tools/builder-focus/constants.js";
+import { builderReadToolKey } from "../../agent/tools/builder-read/constants.js";
+import { builderUpdateToolKey } from "../../agent/tools/builder-update/constants.js";
 import builderUpdate from "../../agent/tools/builder-update/handler.js";
 import { outputSchema as describeOutputSchema } from "../../collections/tools/describe/schema.js";
 import checkSaveHold from "../../document-editors/check-save-hold.js";
@@ -60,7 +60,7 @@ import { writeOutputSchema } from "./schema.js";
 
 const fixture = getTestConfig();
 const pages = defineCollection({
-	key: "agent_pages",
+	key: "agent-pages",
 	mode: "multiple",
 	localized: true,
 	revisions: true,
@@ -89,14 +89,14 @@ const pages = defineCollection({
 	],
 });
 const reviewed = defineCollection({
-	key: "agent_reviewed_pages",
+	key: "agent-reviewed-pages",
 	mode: "multiple",
 	details: { labels: { singular: "Reviewed page", plural: "Reviewed pages" } },
 	publishing: { review: { create: true, delete: true } },
 	fields: [field.text("title", { useAsLabel: true })],
 });
 const required = defineCollection({
-	key: "agent_required_pages",
+	key: "agent-required-pages",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Required page", plural: "Required pages" } },
@@ -130,7 +130,7 @@ const required = defineCollection({
 	],
 });
 const secrets = defineCollection({
-	key: "agent_secret_pages",
+	key: "agent-secret-pages",
 	mode: "multiple",
 	details: { labels: { singular: "Secret page", plural: "Secret pages" } },
 	bricks: {
@@ -139,8 +139,8 @@ const secrets = defineCollection({
 				key: "note",
 				fields: [
 					field.text("caption"),
-					field.relation("doc", { collection: "agent_secret_pages" }),
-					field.relation("page", { collection: "agent_pages" }),
+					field.relation("doc", { collection: "agent-secret-pages" }),
+					field.relation("page", { collection: "agent-pages" }),
 				],
 			}),
 		],
@@ -167,12 +167,12 @@ const secrets = defineCollection({
 				}),
 			],
 		}),
-		field.relation("related", { collection: "agent_secret_pages" }),
+		field.relation("related", { collection: "agent-secret-pages" }),
 	],
 });
 const agent = defineAgent({
 	key: "editor",
-	name: "Editor",
+	label: "Editor",
 	description: "Edits pages.",
 });
 
@@ -253,7 +253,7 @@ const startRun = async (principal: "user" | "system" = "user") => {
 		})
 		.execute();
 
-	const actor: ToolkitActor =
+	const actor: Actor =
 		runUserId === null
 			? { type: "system", agentRunId: runId }
 			: { type: "user", userId: runUserId, agentRunId: runId };
@@ -407,7 +407,7 @@ test("creates documents as create requests attributed to the run, then edits the
 		references: [
 			{ type: "document", collectionKey: pages.key, documentId: documentId },
 		],
-		source: { type: "tool", toolName: "lucid_register_references" },
+		source: { type: "tool", toolKey: "lucid_references_register" },
 	});
 	expect(registered.data).toEqual([
 		expect.objectContaining({ type: "request", requestId }),
@@ -426,7 +426,7 @@ test("creates documents as create requests attributed to the run, then edits the
 	).toContain(`Request ${requestId} has no proposal`);
 	expect(proposal.meta).toMatchObject({
 		createdBy: { id: userId },
-		createdByAgent: context.translate(agent.name),
+		createdByAgent: context.translate(agent.label),
 	});
 	expect(proposal.fields).toMatchObject({
 		title: "Spring launch",
@@ -517,7 +517,7 @@ test("proposes updates in one request per chat and leaves latest unchanged", asy
 				versionId: proposalVersion.source_version_id,
 			},
 		],
-		source: { type: "tool", toolName: "lucid_register_references" },
+		source: { type: "tool", toolKey: "lucid_references_register" },
 	});
 	expect(registered.data).toEqual([
 		expect.objectContaining({ type: "request", requestId }),
@@ -595,7 +595,7 @@ test("direct updates write one locale and merge bricks and items by ref", async 
 	});
 	expect(updated).toMatchObject({ outcome: "applied", request: null });
 
-	//* what documents_get returns can be sent straight back, and a ref's key must match
+	//* what lucid_documents_get returns can be sent straight back, and a ref's key must match
 	const reread = await run.read({
 		documentId: documentId,
 		contentLocale: "fr",
@@ -654,6 +654,7 @@ test("direct updates write one locale and merge bricks and items by ref", async 
 			filter: { id: { value: documentId } },
 			include: ["meta", "refs.agents"],
 		},
+		actor: { type: "system" },
 	});
 	assert(attributed.data, JSON.stringify(attributed.error));
 	expect(attributed.data.document.meta).toMatchObject({
@@ -663,7 +664,7 @@ test("direct updates write one locale and merge bricks and items by ref", async 
 	expect(attributed.data.refs?.agents).toContainEqual({
 		id: run.runId,
 		key: agent.key,
-		name: "Editor",
+		label: "Editor",
 		system: false,
 		conversationId: run.conversationId,
 	});
@@ -933,7 +934,7 @@ test("registering a requested document needs access to its request", async () =>
 	});
 	assert(conversation.data, JSON.stringify(conversation.error));
 
-	const handler = runnerToolHandlers.get(runnerTools.registerReferences.name);
+	const handler = runnerToolHandlers.get(runnerTools.registerReferences.key);
 	assert(handler);
 	const authority = {
 		principal: { type: "user" as const, userId: reader.id },
@@ -943,7 +944,7 @@ test("registering a requested document needs access to its request", async () =>
 	const result = await handler(context, {
 		call: {
 			id: randomUUID(),
-			name: runnerTools.registerReferences.name,
+			name: runnerTools.registerReferences.key,
 			input: {
 				references: [
 					{
@@ -1283,15 +1284,15 @@ test("builder tools read unsaved content from the builder and hand changes back 
 	});
 	/** Prepares or resumes builder tools using the runner's interaction flow. */
 	const callBuilderTool = async (
-		name: string,
+		key: string,
 		input: Record<string, unknown>,
 		answer?: {
 			data: Record<string, unknown>;
 			response: Record<string, unknown>;
 		},
 	) => {
-		const tool = setup.tools.find((tool) => tool.name === name);
-		assert(tool, `${name} is not offered on a document screen`);
+		const tool = setup.tools.find((tool) => tool.key === key);
+		assert(tool, `${key} is not offered on a document screen`);
 		const args = {
 			context,
 			tool,
@@ -1333,17 +1334,17 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		},
 	};
 
-	expect(setup.tools.map((tool) => tool.name)).toEqual(
+	expect(setup.tools.map((tool) => tool.key)).toEqual(
 		expect.arrayContaining([
-			builderReadToolName,
-			builderUpdateToolName,
-			builderFocusToolName,
+			builderReadToolKey,
+			builderUpdateToolKey,
+			builderFocusToolKey,
 		]),
 	);
-	const readCall = waitOn(await callBuilderTool(builderReadToolName, {}));
+	const readCall = waitOn(await callBuilderTool(builderReadToolKey, {}));
 	expect(readCall).toMatchObject({ action: "read", screen: { tabId: "tab" } });
 	const read = await callBuilderTool(
-		builderReadToolName,
+		builderReadToolKey,
 		{},
 		{ data: readCall, response: readAnswer },
 	);
@@ -1366,11 +1367,11 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		],
 	};
 	const updateRead = waitOn(
-		await callBuilderTool(builderUpdateToolName, change),
+		await callBuilderTool(builderUpdateToolKey, change),
 	);
 	expect(updateRead).toMatchObject({ action: "read" });
 	const apply = waitOn(
-		await callBuilderTool(builderUpdateToolName, change, {
+		await callBuilderTool(builderUpdateToolKey, change, {
 			data: updateRead,
 			response: readAnswer,
 		}),
@@ -1413,7 +1414,7 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		],
 	});
 
-	const changed = await callBuilderTool(builderUpdateToolName, change, {
+	const changed = await callBuilderTool(builderUpdateToolKey, change, {
 		data: apply,
 		response: { status: "unavailable", reason: "changed" },
 	});
@@ -1422,7 +1423,7 @@ test("builder tools read unsaved content from the builder and hand changes back 
 		message: context.translate("server:agent.screen.unavailable.changed"),
 	});
 
-	const applied = await callBuilderTool(builderUpdateToolName, change, {
+	const applied = await callBuilderTool(builderUpdateToolKey, change, {
 		data: apply,
 		response: { status: "done" },
 	});
@@ -1462,7 +1463,7 @@ test("builder tools read unsaved content from the builder and hand changes back 
 			mode: "chat",
 			hasHistory: false,
 			authority,
-		}).tools.some((tool) => tool.name.startsWith("lucid_builder_")),
+		}).tools.some((tool) => tool.key.startsWith("lucid_builder_")),
 	).toBe(false);
 });
 

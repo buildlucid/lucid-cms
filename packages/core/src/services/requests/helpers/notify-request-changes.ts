@@ -1,5 +1,6 @@
 import type { RequestType } from "../../../libs/db/tables/requests.js";
 import type { DocumentChangeMetadata } from "../../../libs/hooks/types.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import type { ContentEventName } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import recordRoutineEvent from "../../agent/helpers/record-routine-event.js";
@@ -30,8 +31,8 @@ const notifyRequestChanges: ServiceFn<
 			promoted: Array<{ document: ChangedDocument; target: string }>;
 			unpublished: Array<{ document: ChangedDocument; target: string }>;
 			deleted: ChangedDocument[];
-			/** The agent run that completed the request, if any. */
-			agentRunId?: string;
+			/** Who completed the request, with the agent run that did, if any. */
+			actor: Actor;
 		},
 	],
 	undefined
@@ -73,6 +74,7 @@ const notifyRequestChanges: ServiceFn<
 			change: first.change,
 			collectionKey: first.document.collection_key,
 			ids,
+			actor: data.actor,
 		});
 		if (changed.error) return changed;
 
@@ -87,7 +89,7 @@ const notifyRequestChanges: ServiceFn<
 				documentId,
 			})),
 			facts: { collections: [first.document.collection_key] },
-			agentRunId: data.agentRunId,
+			agentRunId: data.actor.agentRunId,
 		});
 		if (recorded.error) return recorded;
 	}

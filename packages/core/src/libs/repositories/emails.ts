@@ -9,7 +9,7 @@ import queryBuilder from "../db/query-builder/index.js";
 import compileFilterExpression from "../db/query-builder/utils/compile-filter-expression.js";
 import { emailsTable } from "../db/tables/emails.js";
 import type { LucidEmailRecipients, LucidEmails } from "../db/tables/index.js";
-import type { LucidDB, Select } from "../db/types.js";
+import type { LucidDb, Select } from "../db/types.js";
 import StaticRepository from "./parents/static-repository.js";
 import type { QueryProps } from "./types.js";
 
@@ -40,6 +40,7 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 				"template",
 				"priority",
 				"headers",
+				"reply_to",
 				"data",
 				"storage_strategy",
 				this.database.fn
@@ -114,6 +115,7 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 				"template",
 				"priority",
 				"headers",
+				"reply_to",
 				"data",
 				"storage_strategy",
 				"recipients",
@@ -297,7 +299,7 @@ export default class EmailsRepository extends StaticRepository<"lucid_emails"> {
 	}
 	/** Includes emails with any matching recipient and excludes them on any exclusion match. */
 	private recipientCondition(
-		eb: ExpressionBuilder<LucidDB, "lucid_emails">,
+		eb: ExpressionBuilder<LucidDb, "lucid_emails">,
 		filter: QueryParamFilterCondition,
 	): OperandExpression<SqlBool> {
 		const exclusions: Partial<Record<FilterOperator, FilterOperator>> = {

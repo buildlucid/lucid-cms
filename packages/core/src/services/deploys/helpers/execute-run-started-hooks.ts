@@ -2,6 +2,7 @@ import constants from "../../../constants/constants.js";
 import formatter from "../../../libs/formatters/index.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
 import logger from "../../../libs/logger/index.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import type { RunHookRow } from "./execute-run-finished-hooks.js";
 
@@ -34,13 +35,16 @@ const executeRunStartedHooks: ServiceFn<
 				},
 			},
 			{
-				meta: {},
+				meta: {
+					actor: getActor({
+						userId: run.started_by_user_id,
+						agentRunId: run.agent_run_id,
+					}),
+				},
 				data: {
 					deployKey: run.deploy_key,
 					runId: run.id,
 					source: run.source,
-					startedByUserId: run.started_by_user_id,
-					agentRunId: run.agent_run_id,
 					url: run.url,
 					//* starting runs always have started_at, so the fallback only narrows the type
 					startedAt: formatter.formatDate(run.started_at ?? run.created_at),

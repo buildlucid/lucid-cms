@@ -1,6 +1,7 @@
 import collections from "../../libs/collection/collections.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import emitDocumentChange from "../documents/helpers/emit-change.js";
 import invalidateContentDocumentCache from "../documents/helpers/invalidate-content-cache.js";
@@ -15,11 +16,12 @@ type ChangeGroup = {
 };
 
 /** Follows stored references without loading content. Each document/version is
- * visited once, so changes propagate along chains and stop at cycles. */
-const notifyDependants: ServiceFn<[ChangedTarget], undefined> = async (
-	context,
-	data,
-) => {
+ * visited once, so changes propagate along chains and stop at cycles. Dependants'
+ * `afterChange` hooks get the actor whose change reached them. */
+const notifyDependants: ServiceFn<
+	[ChangedTarget & { actor: Actor }],
+	undefined
+> = async (context, data) => {
 	if (data.ids.length === 0) return { error: undefined, data: undefined };
 
 	//* document meta shows its authors without storing them as references
@@ -104,6 +106,7 @@ const notifyDependants: ServiceFn<[ChangedTarget], undefined> = async (
 				collectionKey: group.collectionKey,
 				ids: group.ids.slice(offset, offset + batchSize),
 				change: { type: "referencesUpdated", version: group.version },
+				actor: data.actor,
 			});
 			if (result.error) return result;
 		}

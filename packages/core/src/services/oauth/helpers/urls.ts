@@ -1,5 +1,4 @@
 import constants from "../../../constants/constants.js";
-import { isAiFeatureEnabled } from "../../../libs/config/ai-features.js";
 import { getBaseUrl } from "../../../utils/helpers/index.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 
@@ -59,7 +58,6 @@ export const isSupportedOAuthResource = (
 
 	return (
 		resource === resources.content.resource ||
-		(isAiFeatureEnabled(context.config, "mcp") &&
-			resource === resources.mcp.resource)
+		(context.config.mcp.enabled && resource === resources.mcp.resource)
 	);
 };

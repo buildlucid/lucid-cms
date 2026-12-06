@@ -34,8 +34,8 @@ export interface EmailTransaction {
 	emailId: number;
 	deliveryStatus: EmailDeliveryStatus;
 	message: string | null;
-	strategyIdentifier: string;
-	strategyData: Record<string, unknown> | null;
+	adapterKey: string;
+	adapterData: Record<string, unknown> | null;
 	simulate: boolean;
 	externalMessageId: string | null;
 	createdAt: string | null;

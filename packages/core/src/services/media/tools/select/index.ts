@@ -1,7 +1,7 @@
 import constants from "../../../../constants/constants.js";
 import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import selectMedia from "./handler.js";
 import prepareSelectMedia from "./prepare.js";
@@ -12,12 +12,12 @@ import {
 	responseSchema,
 } from "./schema.js";
 
-const name = "media_select";
+const key = "lucid_media_select";
 
 export const selectMediaAgentTool = () =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.media_select.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_media_select.label"),
 		description:
 			"Ask the person to pick media from the library or upload new files, and pause until they choose. Use it when the person should decide which media to use, eg. a hero image. The picked media is linked to this chat.",
 		input: inputSchema,
@@ -47,7 +47,7 @@ export const selectMediaAgentTool = () =>
 				response,
 				authority: execution.authority,
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 			});
 			if (result.error) throw new LucidError(result.error);
 
@@ -56,8 +56,8 @@ export const selectMediaAgentTool = () =>
 				...result.data,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.media_select.summary.one"
-						: "admin:core.tools.media_select.summary",
+						? "admin:core.tools.lucid_media_select.summary.one"
+						: "admin:core.tools.lucid_media_select.summary",
 					{ data: { count } },
 				),
 			};

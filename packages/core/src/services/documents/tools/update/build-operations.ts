@@ -81,7 +81,7 @@ const buildOperations = (props: {
 				};
 			}
 
-			//* a key alongside the ref, eg. from documents_get, must match the brick
+			//* a key alongside the ref, eg. from lucid_documents_get, must match the brick
 			const path = [
 				"bricks",
 				family,

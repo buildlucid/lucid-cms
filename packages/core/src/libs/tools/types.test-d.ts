@@ -6,7 +6,7 @@ import defineMcpTool from "./define-mcp-tool.js";
 
 const input = z.object({ count: z.number() });
 const output = z.object({ ok: z.boolean() });
-const base = { name: "test", description: "Test", input, output };
+const base = { key: "test", description: "Test", input, output };
 const handler = async () => ({ output: { ok: true } });
 
 defineAgentTool({
@@ -74,7 +74,7 @@ defineMcpTool({
 const mcpTool = defineMcpTool({ ...base, scopes: [], handler });
 defineAgent({
 	key: "test",
-	name: "Test",
+	label: "Test",
 	description: "Test",
 	// @ts-expect-error Agents only accept agent tools.
 	tools: [mcpTool],

@@ -11,7 +11,7 @@ import { runToolkitService } from "../../utils.js";
 import { inputSchema } from "./schema.js";
 
 export type ToolkitMediaGenerateAltTextInput = z.input<typeof inputSchema>;
-/** Localised alt text and generation usage. */
+/** Localized alt text and generation usage. */
 export type ToolkitMediaGenerateAltTextResult = NonNullable<
 	Awaited<ReturnType<typeof generateMediaAlt>>["data"]
 >;
@@ -37,7 +37,7 @@ const generateAltText = (
 				!hasAccess({
 					user: userRes.data,
 					requiredPermissions: [
-						Permissions.AiAltGenerate,
+						Permissions.AiGenerateAltText,
 						Permissions.MediaRead,
 					],
 				})

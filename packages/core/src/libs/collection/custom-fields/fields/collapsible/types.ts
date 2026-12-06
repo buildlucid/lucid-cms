@@ -2,7 +2,7 @@ import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type {
 	FieldConfig,
 	FieldTypes,
-	FieldUIConfig,
+	FieldUiConfig,
 	SharedFieldConfig,
 	StructuralFieldOutput,
 	TabFieldConfig,
@@ -22,7 +22,7 @@ export interface CollapsibleFieldConfig extends SharedFieldConfig {
 	/** Whether the collapsible starts expanded. Defaults to false. */
 	defaultOpen: boolean;
 	/** Editor visibility and layout. */
-	ui?: Pick<FieldUIConfig, "condition" | "width">;
+	ui?: Pick<FieldUiConfig, "condition" | "width">;
 	fields: Exclude<FieldConfig<FieldTypes>, TabFieldConfig>[];
 }
 

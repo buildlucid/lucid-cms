@@ -190,7 +190,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 			"invitation_accepted",
 			"is_locked",
 			"is_deleted",
-			"is_deleted_at",
+			"deleted_at",
 			"password",
 			"two_factor_enabled_at",
 			this.database.fn
@@ -284,7 +284,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 							"lucid_media.is_light",
 							"lucid_media.hdr",
 							"lucid_media.is_deleted",
-							"lucid_media.is_deleted_at",
+							"lucid_media.deleted_at",
 							"lucid_media.deleted_by",
 							this.database.fn
 								.jsonArrayFrom(
@@ -421,7 +421,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 				"super_admin",
 				"is_locked",
 				"is_deleted",
-				"is_deleted_at",
+				"deleted_at",
 				"invitation_accepted",
 				this.database.fn
 					.jsonArrayFrom(
@@ -457,7 +457,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 								"lucid_media.is_light",
 								"lucid_media.hdr",
 								"lucid_media.is_deleted",
-								"lucid_media.is_deleted_at",
+								"lucid_media.deleted_at",
 								"lucid_media.deleted_by",
 								this.database.fn
 									.jsonArrayFrom(
@@ -637,7 +637,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 						"lucid_users.triggered_password_reset",
 						"lucid_users.is_locked",
 						"lucid_users.is_deleted",
-						"lucid_users.is_deleted_at",
+						"lucid_users.deleted_at",
 						"lucid_users.invitation_accepted",
 						this.database.fn
 							.jsonArrayFrom(
@@ -705,7 +705,7 @@ export default class UsersRepository extends StaticRepository<"lucid_users"> {
 										"lucid_media.is_light",
 										"lucid_media.hdr",
 										"lucid_media.is_deleted",
-										"lucid_media.is_deleted_at",
+										"lucid_media.deleted_at",
 										"lucid_media.deleted_by",
 										this.database.fn
 											.jsonArrayFrom(

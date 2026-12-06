@@ -10,5 +10,5 @@ export type Seed = {
 	}) => void | Promise<void>;
 };
 
-/** Seed name and definition. Use a plugin namespace such as catalog:example to avoid collisions. */
-export type SeedDefinition = { name: string; seed: Seed };
+/** Seed key and definition. Use a plugin namespace such as catalog:example to avoid collisions. */
+export type SeedDefinition = { key: string; seed: Seed };

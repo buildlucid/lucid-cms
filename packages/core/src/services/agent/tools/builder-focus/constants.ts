@@ -1,5 +1,5 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 
-/** Avoids import cycles when instructions reference the tool name. */
-export const builderFocusToolName =
-	"lucid_builder_focus" satisfies AgentLucidToolName;
+/** Avoids import cycles when instructions reference the tool key. */
+export const builderFocusToolKey =
+	"lucid_builder_focus" satisfies AgentLucidToolKey;

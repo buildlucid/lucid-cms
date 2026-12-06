@@ -1,4 +1,4 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import { codecs } from "../codecs/index.js";
@@ -11,7 +11,7 @@ type CustomTable = {
 };
 
 declare module "../../types.js" {
-	interface LucidDB {
+	interface LucidDb {
 		lucid_table_definition_type_test: {
 			value: string;
 		};
@@ -29,7 +29,7 @@ defineTable("lucid_table_definition_type_test", {
 });
 
 describe("table definitions", () => {
-	const adapter = new SQLiteAdapter({ database: ":memory:" });
+	const adapter = new SqliteAdapter({ database: ":memory:" });
 
 	test("resolves portable types and their default codecs", () => {
 		const definition = defineTable<CustomTable>("custom_table", {

@@ -36,7 +36,7 @@ const deleteCollection: JobService<z.infer<typeof input>> = async ({
 				value: context.config.db.getDefault("boolean", "true"),
 			},
 			{
-				key: "is_deleted_at",
+				key: "deleted_at",
 				operator: "<",
 				value: new Date(
 					Date.now() -
@@ -48,10 +48,10 @@ const deleteCollection: JobService<z.infer<typeof input>> = async ({
 	if (expiredRes.error) return expiredRes;
 	if (!expiredRes.data) return { error: undefined, data: undefined };
 
-	const nullified = await registeredFields.relation.nullifyReferences(
-		context,
-		input,
-	);
+	const nullified = await registeredFields.relation.nullifyReferences(context, {
+		...input,
+		actor: { type: "system" },
+	});
 	if (nullified.error) return nullified;
 	const detached = await detachDocuments(context, {
 		collectionKey: input.collectionKey,

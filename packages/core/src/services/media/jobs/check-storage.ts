@@ -7,7 +7,7 @@ import resolve from "../../notifications/resolve.js";
 import upsert from "../../notifications/upsert.js";
 import getStorageUsage from "../get-storage-usage.js";
 import { mediaNotificationKeys } from "../notifications/keys.js";
-import { storageNotification } from "../notifications/storage.js";
+import { storageThresholdReachedNotification } from "../notifications/storage-threshold-reached.js";
 
 /**
  * Compares media storage with its limit. Crossing a threshold notifies the
@@ -30,13 +30,13 @@ const checkStorage: JobService = async ({ context }) => {
 
 	if (threshold === undefined) {
 		return resolve(context, {
-			definition: storageNotification,
+			definition: storageThresholdReachedNotification,
 			key: mediaNotificationKeys.storage,
 		});
 	}
 
 	const upsertRes = await upsert(context, {
-		definition: storageNotification,
+		definition: storageThresholdReachedNotification,
 		key: mediaNotificationKeys.storage,
 		fingerprint: String(threshold),
 		data: {

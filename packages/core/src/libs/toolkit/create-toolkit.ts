@@ -29,9 +29,7 @@ import createUsersToolkit from "./users/index.js";
  * await toolkit.documents.getMultiple({
  *   collectionKey: "page",
  *   version: "published",
- *   query: {
- *     perPage: 20,
- *   },
+ *   perPage: 20,
  * });
  * ```
  */

@@ -1,6 +1,7 @@
 import constants from "../../constants/constants.js";
 import type { LucidMedia } from "../../libs/db/tables/index.js";
 import type { Update } from "../../libs/db/types.js";
+import type { Actor } from "../../libs/permission/actor.js";
 import { MediaRepository } from "../../libs/repositories/index.js";
 import type { MediaStatus } from "../../types/response.js";
 import mediaAdapterDataSchema from "../../utils/media/adapter-data.js";
@@ -16,7 +17,7 @@ import notifyChange from "./notify-change.js";
  * Returns null if the storage key is no longer associated with media.
  */
 const refreshFile: ServiceFn<
-	[{ adapterKey: string; key: string }],
+	[{ adapterKey: string; key: string; actor: Actor }],
 	{ id: number; status: MediaStatus } | null
 > = async (context, data) => {
 	const Media = new MediaRepository(context.db);
@@ -120,6 +121,7 @@ const refreshFile: ServiceFn<
 				? [media.id]
 				: [media.id, media.parent_media_id],
 		change: { type: "updated" },
+		actor: data.actor,
 	});
 	if (changed.error) return changed;
 

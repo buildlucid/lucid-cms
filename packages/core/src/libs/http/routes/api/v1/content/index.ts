@@ -12,7 +12,7 @@ const contentRoutes = new Hono<LucidHonoGeneric>()
 	.route("/", contentDocumentsRoutes)
 	.route("/media", contentMediaRoutes)
 	.route("/locales", contentLocalesRoutes)
-	.route("/preview", contentPreviewsRoutes)
+	.route("/previews", contentPreviewsRoutes)
 	.route("/redirects", contentRedirectsRoutes);
 
 export default contentRoutes;

@@ -175,7 +175,7 @@ const updateDocument: ServiceFn<
 
 	const linked = await linkReferences(context, {
 		conversationId: props.conversationId,
-		toolName: props.toolName,
+		toolKey: props.toolKey,
 		reference: request
 			? { type: "request", requestId: request.id }
 			: {

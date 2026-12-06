@@ -1,7 +1,7 @@
 import createLucidDatabase from "../../libs/db/create-lucid-database.js";
 import { passthroughEmailAdapterInstance } from "../../libs/email/adapters/passthrough.js";
 import { createTranslator } from "../../libs/i18n/index.js";
-import passthroughKVAdapter from "../../libs/kv/adapters/passthrough.js";
+import passthroughKvAdapter from "../../libs/kv/adapters/passthrough.js";
 import passthroughMediaDeliveryAdapter from "../../libs/media-delivery/adapters/passthrough.js";
 import combineMediaDelivery from "../../libs/media-delivery/combine-delivery.js";
 import inlineQueueAdapter from "../../libs/queue/adapters/inline.js";
@@ -29,7 +29,7 @@ const createServiceContext = (
 		env: options.env ?? null,
 		runtimeContext: options.runtimeContext,
 		queue: options.queue ?? inlineQueueAdapter(),
-		kv: options.kv ?? passthroughKVAdapter(),
+		kv: options.kv ?? passthroughKvAdapter(),
 		mediaStorage: options.mediaStorage ?? [],
 		mediaDelivery:
 			options.mediaDelivery ??

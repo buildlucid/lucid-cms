@@ -44,11 +44,10 @@ type CompactionResult =
 	  };
 
 /**
- * Summarises older context into one message and keeps recent messages verbatim.
- * The request id is saved first, so an interrupted compaction resumes without
- * paying twice. Returns false when there is nothing to summarise.
+ * Summarizes older messages while keeping recent ones verbatim. Saves the request ID first so
+ * retries reuse the generation.
  */
-const summariseContext: ServiceFn<[CompactionProps], boolean> = async (
+const summarizeContext: ServiceFn<[CompactionProps], boolean> = async (
 	context,
 	{ run, checkpoint, session, setup },
 ) => {
@@ -200,7 +199,7 @@ const compactContext = async (
 		return { kind: "ready" };
 	}
 
-	const compacted = await summariseContext(context, props);
+	const compacted = await summarizeContext(context, props);
 	if (compacted.error) {
 		if (session.signal.aborted) return { kind: "aborted" };
 

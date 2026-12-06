@@ -10,10 +10,10 @@ import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveMediaSource from "../../helpers/resolve-media-source.js";
 import runPaidToolRequest from "../../helpers/run-paid-tool-request.js";
 import register from "../../references/register.js";
-import { analyzeMediaToolName } from "./constants.js";
+import { analyzeMediaToolKey } from "./constants.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
-/** Sends authorised media to Lucid's analysis model with the agent's question, and links the media to the chat. */
+/** Sends authorized media to Lucid's analysis model with the agent's question, and links the media to the chat. */
 const analyze: ServiceFn<
 	[{ input: z.output<typeof inputSchema>; execution: AgentToolExecution }],
 	AgentToolResult<z.output<typeof outputSchema>>
@@ -28,7 +28,7 @@ const analyze: ServiceFn<
 	const linked = await register(context, {
 		conversationId: execution.run.conversationId,
 		references: [{ type: "media", mediaId: input.mediaId }],
-		source: { type: "tool", toolName: analyzeMediaToolName },
+		source: { type: "tool", toolKey: analyzeMediaToolKey },
 	});
 	if (linked.error) return linked;
 
@@ -53,7 +53,7 @@ const analyze: ServiceFn<
 		error: undefined,
 		data: {
 			output: result.data.output,
-			summary: copy("admin:core.tools.media_analyze.summary", {
+			summary: copy("admin:core.tools.lucid_media_analyze.summary", {
 				data: { id: input.mediaId },
 			}),
 		},

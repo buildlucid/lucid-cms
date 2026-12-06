@@ -20,7 +20,7 @@ export type LucidViteOptions = {
 	workerEntry?: string;
 	/** Connects the runtime's bindings to their deployed resources, where the runtime supports it, for `--remote`. */
 	remote?: boolean;
-	/** Builds only for previewing locally, as `lucidcms serve` does, so runtimes may add settings deploys must not have. */
+	/** Builds only for previewing locally, as `lucidcms preview` does, so runtimes may add settings deploys must not have. */
 	preview?: boolean;
 	/** Vite mode for project env loading, such as `production` builds, defaulting to `production` when `NODE_ENV` is `production`, otherwise `development`. */
 	mode?: string;

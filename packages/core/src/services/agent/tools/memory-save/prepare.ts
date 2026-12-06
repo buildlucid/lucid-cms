@@ -33,7 +33,7 @@ const prepareMemoryReview: ServiceFn<
 	const { userId } = authority.principal;
 	const canManageShared = hasPermission(
 		authority,
-		Permissions.AiMemoriesManage,
+		Permissions.AiManageSharedMemories,
 	);
 
 	const scope = await checkMemoryScope(context, {
@@ -60,7 +60,7 @@ const prepareMemoryReview: ServiceFn<
 		error: undefined,
 		data: {
 			interaction: {
-				title: copy("admin:core.tools.lucid_memory_save.review.title"),
+				title: copy("admin:core.tools.lucid_memories_save.review.title"),
 				placement: "composer",
 				data: {
 					action: "save",

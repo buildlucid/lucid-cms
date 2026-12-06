@@ -42,6 +42,7 @@ import checkLocales from "./checks/check-locales.js";
 import checkMagicLink from "./checks/check-magic-link.js";
 import checkNotificationDefinitions from "./checks/check-notification-definitions.js";
 import checkRepeaterDepth from "./checks/check-repeater-depth.js";
+import checkReservedKeys from "./checks/check-reserved-keys.js";
 import checkSiteUrl from "./checks/check-site-url.js";
 import checkSkillDefinitions from "./checks/check-skill-definitions.js";
 import checkToolDefinitions from "./checks/check-tool-definitions.js";
@@ -83,6 +84,12 @@ const processConfig = async (
 		...options,
 		resolvedDb: options.resolvedDb,
 	});
+	//* the config's and plugins' own definitions, before Lucid adds its core ones in reserved areas
+	const customDefinitions = {
+		access: configRes.access,
+		jobs: configRes.jobs,
+		notifications: configRes.notifications,
+	};
 
 	const hasDeploys = configRes.deploys.length > 0;
 	const hasAgents = getAgents(configRes).length > 0;
@@ -153,6 +160,9 @@ const processConfig = async (
 		checkHooks(configRes);
 		checkMagicLink(configRes);
 		checkTwoFactor(configRes);
+
+		// project and plugin keys outside Lucid's areas
+		checkReservedKeys(customDefinitions);
 
 		// job definitions
 		await checkJobDefinitions(configRes.jobs);

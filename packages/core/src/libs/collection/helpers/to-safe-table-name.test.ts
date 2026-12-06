@@ -45,20 +45,33 @@ describe("toSafeTableName", () => {
 		);
 	});
 
-	test("does not alter first three sections even if over limit without relation tail", () => {
-		const raw = `lucid_document__${"a".repeat(60)}__ver`;
+	test("keeps brick tables with the longest keys to three sections within the limit", () => {
+		const raw = `lucid_document__${"a".repeat(32)}__${"b".repeat(32)}`;
 		const res = toSafeTableName(raw, 63);
 
-		expect(res.name).toBe(raw);
+		expect(res.name).toMatch(
+			new RegExp(`^lucid_document__${"a".repeat(32)}__bbbb_[0-9a-f]{8}$`),
+		);
+		expect(res.name.split("__")).toHaveLength(3);
 		expect(res.rawName).toBe(raw);
 	});
 
+	test("truncates custom field tables when the stable sections exceed the limit", () => {
+		const raw = `lucid_document__${"a".repeat(32)}__fld__rep__items`;
+		const res = toSafeTableName(raw, 63);
+
+		expect(res.name).toMatch(
+			new RegExp(`^lucid_document__${"a".repeat(32)}__fld_[0-9a-f]{8}$`),
+		);
+		expect(Buffer.byteLength(res.name, "utf8")).toBeLessThanOrEqual(63);
+	});
+
 	test("truncates generated index names when stable sections exceed the limit", () => {
-		const raw = `lucid_idx__lucid_document__${"a".repeat(60)}__fld___title`;
+		const raw = `idx_lucid_document__${"a".repeat(60)}__fld___title`;
 		const res = toSafeTableName(raw, 63);
 
 		expect(res.name).not.toBe(raw);
-		expect(res.name).toMatch(/^lucid_idx__lucid_document__a+_[0-9a-f]{8}$/);
+		expect(res.name).toMatch(/^idx_lucid_document__a+_[0-9a-f]{8}$/);
 		expect(Buffer.byteLength(res.name, "utf8")).toBeLessThanOrEqual(63);
 		expect(res.rawName).toBe(raw);
 	});

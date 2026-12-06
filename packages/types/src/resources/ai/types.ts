@@ -63,12 +63,11 @@ export type AiFeature =
 	| "chatTitles"
 	| "altGeneration"
 	| `${MediaGenerationType}Generation`
-	| "translation"
+	| "contentTranslation"
 	| "customGeneration"
-	| "agents"
-	| "mcp";
+	| "agents";
 
-/** Lucid AI features an organisation can allow its connected CMSs to use. */
+/** Lucid AI features an organization can allow its connected CMSs to use. */
 export type AiAccessFeature =
 	| "agent"
 	| "chat_titles"
@@ -210,7 +209,7 @@ export type TextGenerationModel = {
 	replaces?: string[];
 };
 
-/** Text model catalogue and default model. */
+/** Text model catalog and default model. */
 export type TextGenerationModelCatalog = {
 	default: string;
 	models: TextGenerationModel[];
@@ -345,7 +344,7 @@ export type AiCredits = {
 		remaining: number;
 		resetsAt: string;
 	} | null;
-	/** The organisation owes Lucid for past usage, so nothing can be spent until it's settled. */
+	/** The organization owes Lucid for past usage, so nothing can be spent until it's settled. */
 	hasDebt: boolean;
 };
 

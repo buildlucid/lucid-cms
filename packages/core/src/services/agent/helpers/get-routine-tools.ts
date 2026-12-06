@@ -12,7 +12,7 @@ const getRoutineTools: ServiceFn<
 
 	const rows = await RoutineToolSettings.selectMultiple({
 		validation: { enabled: true },
-		select: ["routine_id", "tool_name", "requires_confirmation"],
+		select: ["routine_id", "tool_key", "requires_confirmation"],
 		where: [{ key: "routine_id", operator: "in", value: routineIds }],
 	});
 	if (rows.error) return rows;
@@ -23,7 +23,7 @@ const getRoutineTools: ServiceFn<
 	for (const row of rows.data) {
 		const tools = data[row.routine_id];
 		if (!tools) continue;
-		tools[row.tool_name] =
+		tools[row.tool_key] =
 			row.requires_confirmation === null
 				? {}
 				: { requiresConfirmation: Boolean(row.requires_confirmation) };

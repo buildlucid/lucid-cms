@@ -8,31 +8,31 @@ import { copy } from "../../../../i18n/index.js";
 import authenticate from "../../../middleware/authenticate.js";
 import rateLimiter from "../../../middleware/rate-limiter.js";
 import recentAuthentication from "../../../middleware/recent-authentication.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createPasskeyController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Adds a passkey to the authenticated user's account from the browser's response to the passkey setup options. It's named after its provider, such as Apple Passwords.",
 		tags: ["account"],
 		summary: "Add Passkey",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.createPasskey.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.createPasskey.body),
+		requestBody: openApi.requestBody(controllerSchemas.createPasskey.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	recentAuthentication(),
 	rateLimiter({
@@ -62,7 +62,7 @@ const createPasskeyController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: passkeyRes.data,
 			}),
 		);

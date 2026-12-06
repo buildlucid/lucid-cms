@@ -107,7 +107,7 @@ export const controllerSchemas = {
 					description:
 						"Replaces every translation, including people's. By default only missing and out-of-date machine translations are made",
 				}),
-				note: z.string().trim().min(1).max(2_000).optional().meta({
+				instructions: z.string().trim().min(1).max(2_000).optional().meta({
 					description: "Instructions for this translation",
 				}),
 				delivery: z.enum(["request", "editor"]).default("request").meta({

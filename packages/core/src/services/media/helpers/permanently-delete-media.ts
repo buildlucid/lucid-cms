@@ -1,6 +1,7 @@
 import { copy } from "../../../libs/i18n/index.js";
 import cacheKeys from "../../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../../libs/kv/http-cache.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import {
 	MediaRepository,
 	ProcessedImagesRepository,
@@ -23,6 +24,8 @@ const permanentlyDeleteMedia: ServiceFn<
 		{
 			id: number;
 			invalidateCache?: boolean;
+			/** Who deleted it, passed to change hooks. */
+			actor: Actor;
 		},
 	],
 	undefined
@@ -39,6 +42,7 @@ const permanentlyDeleteMedia: ServiceFn<
 		validation: {
 			enabled: true,
 			defaultError: {
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},
@@ -60,6 +64,7 @@ const permanentlyDeleteMedia: ServiceFn<
 			permanentlyDeleteMedia(context, {
 				id: child.id,
 				invalidateCache: false,
+				actor: data.actor,
 			}),
 		),
 	);
@@ -103,6 +108,7 @@ const permanentlyDeleteMedia: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: users.data,
+		actor: data.actor,
 	});
 	if (changedUsers.error) return changedUsers;
 
@@ -110,6 +116,7 @@ const permanentlyDeleteMedia: ServiceFn<
 		resource: "media",
 		table: "lucid_media",
 		ids: [data.id],
+		actor: data.actor,
 	});
 	if (removedReferences.error) return removedReferences;
 
@@ -126,6 +133,7 @@ const permanentlyDeleteMedia: ServiceFn<
 	const changed = await notifyChange(context, {
 		change: { type: "deleted", permanent: true },
 		ids: childrenRes.data.map((child) => child.id),
+		actor: data.actor,
 	});
 	if (changed.error) return changed;
 

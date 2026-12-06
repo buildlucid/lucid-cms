@@ -10,7 +10,7 @@ export const chatHref = (conversationId: string) =>
 export const routineData = z.object({
 	routineId: z.string(),
 	conversationId: z.string(),
-	name: z.string(),
+	label: z.string(),
 	excerpt: z.string(),
 });
 

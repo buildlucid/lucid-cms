@@ -92,12 +92,12 @@ test("a later email change can't take the undo link from the old address", async
 		createUserToken(context, {
 			userId,
 			tokenType: constants.userTokens.emailChangeConfirm,
-			expiryDate: expiresAt(),
+			expiresAt: expiresAt(),
 		}),
 		createUserToken(context, {
 			userId,
 			tokenType: constants.userTokens.emailChangeRevert,
-			expiryDate: expiresAt(),
+			expiresAt: expiresAt(),
 		}),
 	]);
 	if (confirmRes.error || revertRes.error) throw new Error("No tokens");
@@ -163,7 +163,7 @@ test("reset links stop working once one is used, or when the email changes", asy
 		const linkRes = await createUserToken(context, {
 			userId,
 			tokenType: constants.userTokens.passwordReset,
-			expiryDate: expiresAt(),
+			expiresAt: expiresAt(),
 			email: "reset-links@test.local",
 		});
 		if (linkRes.error) throw new Error("No reset link");

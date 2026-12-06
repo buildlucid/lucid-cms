@@ -97,7 +97,7 @@ beforeAll(async () => {
 			ai: {
 				...config.ai,
 				agents: [
-					defineAgent({ key: "test", name: "Test", description: "Tests." }),
+					defineAgent({ key: "test", label: "Test", description: "Tests." }),
 				],
 			},
 		},

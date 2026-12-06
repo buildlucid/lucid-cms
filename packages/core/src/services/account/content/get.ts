@@ -27,7 +27,7 @@ const get: ServiceFn<[{ userId: number }], Account> = async (context, data) => {
 			user: userRes.data,
 			mediaOptions: {
 				host: getBaseUrl(context),
-				delivery: context.mediaDelivery,
+				context,
 				defaultLocale: context.config.localization.defaultLocale,
 				locales: context.config.localization.locales,
 			},

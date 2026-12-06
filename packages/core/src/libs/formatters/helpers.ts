@@ -26,7 +26,7 @@ function formatDate(date: Date | string | null | undefined): string | null {
 	return date ? date.toISOString() : null;
 }
 
-const parseJSON = <T>(json: string | null | undefined): T | null => {
+const parseJson = <T>(json: string | null | undefined): T | null => {
 	if (typeof json === "object") return json;
 	if (!json) return null;
 	try {
@@ -36,7 +36,7 @@ const parseJSON = <T>(json: string | null | undefined): T | null => {
 	}
 };
 
-const stringifyJSON = (json: Record<string, unknown> | null): string | null => {
+const stringifyJson = (json: Record<string, unknown> | null): string | null => {
 	try {
 		if (!json) return null;
 		return JSON.stringify(json);
@@ -94,8 +94,8 @@ const pickTranslation = (
 
 export default {
 	formatDate,
-	parseJSON,
-	stringifyJSON,
+	parseJson,
+	stringifyJson,
 	parseCount,
 	normalizeDate,
 	formatBoolean,

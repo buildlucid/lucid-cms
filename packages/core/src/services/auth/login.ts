@@ -61,7 +61,7 @@ const login: ServiceFn<
 	if (!user || !passwordRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				message: copy("server:core.auth.login.error.message"),
 				status: 401,
 			},
@@ -73,7 +73,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(user.is_deleted)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				message: copy("server:core.auth.login.suspended.error.message"),
 				status: 401,
 			},
@@ -84,7 +84,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(user.is_locked)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				message: copy("server:core.auth.login.locked.error.message"),
 				status: 401,
 			},

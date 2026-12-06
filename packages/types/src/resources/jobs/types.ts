@@ -4,7 +4,7 @@ export type JobStatus =
 	| "running"
 	| "completed"
 	| "failed"
-	| "cancelled";
+	| "canceled";
 
 /** Whether a queued job has been sent to its configured adapter. */
 export type JobDispatchStatus = "pending" | "dispatched";
@@ -35,7 +35,7 @@ export interface Job {
 	startedAt: string | null;
 	completedAt: string | null;
 	failedAt: string | null;
-	cancelledAt: string | null;
+	canceledAt: string | null;
 	dispatchedAt: string | null;
 	leaseExpiresAt: string | null;
 	createdByUserId: number | null;

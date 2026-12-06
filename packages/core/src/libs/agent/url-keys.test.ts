@@ -9,10 +9,10 @@ import {
 	webUrlKey,
 } from "./url-keys.js";
 
-const tool = (name: string, output: unknown): StoredAgentMessagePart => ({
+const tool = (key: string, output: unknown): StoredAgentMessagePart => ({
 	type: "tool",
 	id: "call",
-	name,
+	key,
 	status: "complete",
 	summary: copy.literal("Read the source."),
 	input: { url: "https://invented.example.com/input" },
@@ -58,17 +58,19 @@ test("only user text and trusted tool outputs establish URL provenance", () => {
 	expect([
 		...messageUrlKeys({
 			role: "assistant",
-			parts: [tool("documents_get", { content: ["https://example.com/file"] })],
+			parts: [
+				tool("lucid_documents_get", { content: ["https://example.com/file"] }),
+			],
 		}),
 	]).toEqual(["example.com/file"]);
 });
 
 test.each([
-	runnerTools.history.name,
-	runnerTools.progress.name,
-	runnerTools.skill.name,
-	runnerTools.finish.name,
-	"media_analyze",
+	runnerTools.history.key,
+	runnerTools.progress.key,
+	runnerTools.skill.key,
+	runnerTools.finish.key,
+	"lucid_media_analyze",
 ])("%s cannot establish URL provenance by echoing an input", (name) => {
 	expect([
 		...messageUrlKeys({

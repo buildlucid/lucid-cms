@@ -7,24 +7,24 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createGlossaryTermController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Add a glossary term that translations keep as written or always translate the same way.",
 		tags: ["translations"],
 		summary: "Create Glossary Term",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
-		requestBody: openAPI.requestBody(controllerSchemas.createGlossaryTerm.body),
+		responses: openApi.responses(),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
+		requestBody: openApi.requestBody(controllerSchemas.createGlossaryTerm.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.SettingsUpdate]),
 	validate("json", controllerSchemas.createGlossaryTerm.body),

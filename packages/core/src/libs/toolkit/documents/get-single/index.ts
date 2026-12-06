@@ -46,6 +46,7 @@ const createGetSingle =
 					fallbackLocale: data.fallbackLocale,
 					depth: data.depth,
 					query: data.query,
+					actor: { type: "system" },
 				});
 				//* a read that matches nothing is null rather than an error
 				if (result.error?.code === "document_not_found") {

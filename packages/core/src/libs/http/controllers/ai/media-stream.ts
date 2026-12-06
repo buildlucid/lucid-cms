@@ -9,18 +9,18 @@ import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 /** Streams generated media using the connection's access token. */
 const mediaStreamController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Stream a file generated with Lucid AI, for previews.",
 		tags: ["ai"],
 		summary: "Stream Generated Media",
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.mediaStream.params,
 		}),
 	})),

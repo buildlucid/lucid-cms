@@ -13,13 +13,13 @@ import ConfigSchema from "./config-schema.js";
 
 const routine = defineRoutine({
 	key: "weekly-audit",
-	name: "Weekly audit",
+	label: "Weekly audit",
 	instructions: "Audit the site.",
 	schedule: { cron: "0  9 * * 1" },
 });
 const agent = defineAgent({
 	key: "seo",
-	name: "SEO Agent",
+	label: "SEO Agent",
 	description: "Reviews metadata.",
 	tools: [agentTools.read()],
 	routines: [routine],
@@ -32,16 +32,19 @@ const check = (agents: AgentDefinition[]) => () =>
 	);
 
 test("MCP stays off until it is configured, and agents default to Lucid's", () => {
-	const config = ConfigSchema.pick({ ai: true });
-	expect(config.parse({}).ai).toMatchObject({
+	const config = ConfigSchema.pick({ ai: true, mcp: true });
+	expect(config.parse({})).toMatchObject({
+		ai: { agents: [lucidAgent] },
 		mcp: { enabled: false, tools: [], skills: [] },
-		agents: [lucidAgent],
 	});
 	expect(config.parse({ ai: { agents: [] } }).ai.agents).toEqual([]);
 	expect(config.parse({ ai: { agents: false } }).ai.agents).toEqual([]);
-	expect(config.parse({ ai: { mcp: {} } }).ai.mcp.enabled).toBe(true);
-	expect(config.parse({ ai: { mcp: false } }).ai.mcp.enabled).toBe(false);
-	expect(config.parse({ ai: false }).ai.enabled).toBe(false);
+	expect(config.parse({ mcp: {} }).mcp.enabled).toBe(true);
+	expect(config.parse({ mcp: false }).mcp.enabled).toBe(false);
+	expect(config.parse({ ai: false, mcp: true })).toMatchObject({
+		ai: { enabled: false },
+		mcp: { enabled: true },
+	});
 });
 
 test("media generation takes a boolean for every type, or settings per type", () => {
@@ -67,7 +70,7 @@ test("media generation takes a boolean for every type, or settings per type", ()
 test("only enabled agents are used, and only while their feature is on", () => {
 	const off = defineAgent({
 		key: "off",
-		name: "Off",
+		label: "Off",
 		description: "Switched off.",
 		enabled: false,
 	});
@@ -85,7 +88,7 @@ test("only enabled agents are used, and only while their feature is on", () => {
 	expect(resolve(true, false)).toEqual([]);
 });
 
-test("routines normalise their schedule and default to UTC", () => {
+test("routines normalize their schedule and default to UTC", () => {
 	expect(routine.conversationMode).toBe("new");
 	expect(routine.schedule).toEqual({ cron: "0 9 * * 1", timezone: "UTC" });
 });
@@ -93,7 +96,7 @@ test("routines normalise their schedule and default to UTC", () => {
 test("routines can opt into reusing their chat", () => {
 	const reusable = defineRoutine({
 		key: "reuse",
-		name: "Reuse",
+		label: "Reuse",
 		instructions: "Check things.",
 		conversationMode: "reuse",
 		schedule: { cron: "0 9 * * 1" },
@@ -103,7 +106,7 @@ test("routines can opt into reusing their chat", () => {
 		check([
 			defineAgent({
 				key: "test",
-				name: "Test",
+				label: "Test",
 				description: "Test",
 				routines: [reusable],
 			}),
@@ -111,14 +114,14 @@ test("routines can opt into reusing their chat", () => {
 	).not.toThrow();
 });
 
-test("suggestions normalise admin copy and reject empty messages", () => {
+test("suggestions normalize admin copy and reject empty messages", () => {
 	const suggested = defineAgent({
 		key: "suggested",
-		name: "Suggested",
+		label: "Suggested",
 		description: "Helps editors.",
 		suggestions: [
 			{
-				title: copy("admin:agent.suggestion.title"),
+				label: copy("admin:agent.suggestion.label"),
 				description: "Find content to improve",
 				message: "\n    Review the latest pages.\n    Suggest improvements.\n",
 			},
@@ -127,7 +130,7 @@ test("suggestions normalise admin copy and reject empty messages", () => {
 
 	expect(check([suggested])).not.toThrow();
 	expect(suggested.suggestions[0]).toMatchObject({
-		title: { type: "lucid.copy", scope: "admin" },
+		label: { type: "lucid.copy", scope: "admin" },
 		description: { type: "lucid.literal", value: "Find content to improve" },
 		message: {
 			type: "lucid.literal",
@@ -155,6 +158,12 @@ test("agent and routine keys are unique and schedules must be valid", () => {
 		'Agent "seo" is registered more than once.',
 	);
 	expect(check([{ ...agent, key: "SEO" }])).toThrow('Invalid agent key "SEO".');
+	expect(check([{ ...agent, key: "2seo" }])).toThrow(
+		'Invalid agent key "2seo". Use lowercase letters, numbers and single hyphens, starting with a letter',
+	);
+	expect(
+		check([{ ...agent, routines: [{ ...routine, key: "weekly_audit" }] }]),
+	).toThrow('Invalid routine key "seo:weekly_audit".');
 	expect(check([{ ...agent, routines: [routine, routine] }])).toThrow(
 		'Routine "seo:weekly-audit" is registered more than once.',
 	);
@@ -168,19 +177,19 @@ test("agent and routine keys are unique and schedules must be valid", () => {
 	).toThrow('Routine "seo:weekly-audit" has an invalid schedule.');
 });
 
-test("routine names can be translated, and the text written in config is checked", () => {
-	const named = (name: ResolvedAdminCopy) =>
-		check([{ ...agent, routines: [{ ...routine, name }] }]);
-	expect(named(copy("admin:routines.audit.name"))).not.toThrow();
-	expect(named(copy.literal(" "))).toThrow(
-		'Routine "seo:weekly-audit" needs a name',
+test("routine labels can be translated, and the text written in config is checked", () => {
+	const labeled = (label: ResolvedAdminCopy) =>
+		check([{ ...agent, routines: [{ ...routine, label }] }]);
+	expect(labeled(copy("admin:routines.audit.label"))).not.toThrow();
+	expect(labeled(copy.literal(" "))).toThrow(
+		'Routine "seo:weekly-audit" needs a label',
 	);
 });
 
 test("routines can run on events alone, but need a schedule or an event", () => {
 	const onEvents = defineRoutine({
 		key: "alt-text",
-		name: "Alt text",
+		label: "Alt text",
 		instructions: "Write alt text.",
 		events: [{ event: "media:created", filter: { mediaTypes: ["image"] } }],
 	});
@@ -191,7 +200,7 @@ test("routines can run on events alone, but need a schedule or an event", () => 
 	).toThrow('Routine "seo:alt-text" needs a schedule or at least one event.');
 });
 
-test("routine tool settings accept the agent's tools and reject unknown names", () => {
+test("routine tool settings accept the agent's tools and reject unknown keys", () => {
 	expect(
 		check([
 			{
@@ -199,7 +208,9 @@ test("routine tool settings accept the agent's tools and reject unknown names", 
 				routines: [
 					{
 						...routine,
-						toolSettings: { collections_list: { requiresConfirmation: true } },
+						toolSettings: {
+							lucid_collections_list: { requiresConfirmation: true },
+						},
 					},
 				],
 			},
@@ -220,21 +231,23 @@ test("routine tool settings accept the agent's tools and reject unknown names", 
 	).toThrow("must name tools");
 });
 
-test("the ready-made translations routine can save directly without asking", () => {
-	const translations = agentRoutines.translations({
-		toolSettings: { documents_translate: { requiresConfirmation: false } },
+test("the ready-made content translation routine can save directly without asking", () => {
+	const contentTranslation = agentRoutines.contentTranslation({
+		toolSettings: {
+			lucid_documents_translate: { requiresConfirmation: false },
+		},
 	});
-	expect(translations.toolSettings).toEqual({
-		documents_translate: { requiresConfirmation: false },
+	expect(contentTranslation.toolSettings).toEqual({
+		lucid_documents_translate: { requiresConfirmation: false },
 	});
 	expect(
 		check([
 			defineAgent({
 				key: "translator",
-				name: "Translator",
+				label: "Translator",
 				description: "Keeps translations up to date.",
 				tools: [agentTools.documents.translate({ direct: true })],
-				routines: [translations],
+				routines: [contentTranslation],
 			}),
 		]),
 	).not.toThrow();
@@ -245,7 +258,7 @@ test("builder editing needs builder reading", () => {
 		check([
 			defineAgent({
 				key: "builder",
-				name: "Builder",
+				label: "Builder",
 				description: "Edits pages.",
 				features: { builder: features },
 			}),
@@ -260,13 +273,13 @@ test("builder editing needs builder reading", () => {
 test("sub-agent lists only name registered agents, including ones registered later", () => {
 	const writer = defineAgent({
 		key: "writer",
-		name: "Writer",
+		label: "Writer",
 		description: "Writes copy.",
 	});
 	const lead = (subagents: readonly string[]) =>
 		defineAgent({
 			key: "lead",
-			name: "Lead",
+			label: "Lead",
 			description: "Delegates.",
 			features: { subagents },
 		});

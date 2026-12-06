@@ -1,9 +1,9 @@
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { afterAll, describe, expect, test } from "vitest";
 import queryBuilder from "./query-builder.js";
 
 describe("queryBuilder semantic filters", async () => {
-	const db = new SQLiteAdapter({ database: ":memory:" });
+	const db = new SqliteAdapter({ database: ":memory:" });
 	const connection = await db.connect();
 
 	afterAll(() => connection.destroy());

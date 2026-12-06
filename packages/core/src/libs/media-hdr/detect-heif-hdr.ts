@@ -134,8 +134,8 @@ const readItemProperties = (
 	return [];
 };
 
-/** The HDR kind of an `nclx` colour box's transfer characteristic. Null for other properties. */
-const readColourHdr = (meta: Uint8Array, property: Box): MediaHdr | null => {
+/** The HDR kind of an `nclx` color box's transfer characteristic. Null for other properties. */
+const readColorHdr = (meta: Uint8Array, property: Box): MediaHdr | null => {
 	if (property.type !== "colr" || property.start + 10 > property.end) {
 		return null;
 	}
@@ -145,7 +145,7 @@ const readColourHdr = (meta: Uint8Array, property: Box): MediaHdr | null => {
 		return null;
 	}
 
-	//* colour primaries, then the transfer characteristic
+	//* color primaries, then the transfer characteristic
 	return hdrFromTransfer(toView(meta).getUint16(property.start + 6));
 };
 
@@ -188,7 +188,7 @@ const detectHeifHdr = async (read: ReadBytes): Promise<MediaHdr | null> => {
 	const ipco = iprpBoxes.find((box) => box.type === "ipco");
 	const properties = ipco ? readBoxes(meta, ipco.start, ipco.end) : [];
 
-	//* only the primary image's colour box counts, as a gain map's alternate image has its own
+	//* only the primary image's color box counts, as a gain map's alternate image has its own
 	const pitm = boxes.find((box) => box.type === "pitm");
 	const primaryId = pitm ? readPrimaryItemId(meta, pitm) : null;
 	const primaryHdr =
@@ -198,7 +198,7 @@ const detectHeifHdr = async (read: ReadBytes): Promise<MediaHdr | null> => {
 					.filter((box) => box.type === "ipma")
 					.flatMap((ipma) => readItemProperties(meta, ipma, primaryId))
 					.map((index) => properties[index - 1])
-					.map((property) => (property ? readColourHdr(meta, property) : null))
+					.map((property) => (property ? readColorHdr(meta, property) : null))
 					.find((hdr) => hdr !== null) ?? null);
 	//* an HDR primary image needs tone-mapping to SDR, even when a gain map goes with it
 	if (primaryHdr) return primaryHdr;

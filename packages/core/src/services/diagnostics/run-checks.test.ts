@@ -26,7 +26,7 @@ describe("diagnostics run checks", () => {
 		mocks.kv.mockResolvedValue({
 			error: undefined,
 			data: {
-				adapter: "sqlite",
+				adapter: "sqlite-kv",
 				steps: [
 					{ name: "write", error: null },
 					{ name: "read", error: "Value mismatch" },
@@ -75,7 +75,7 @@ describe("diagnostics run checks", () => {
 		mocks.kv.mockResolvedValue({
 			error: undefined,
 			data: {
-				adapter: "sqlite",
+				adapter: "sqlite-kv",
 				steps: [{ name: "write", error: null }],
 			},
 		});

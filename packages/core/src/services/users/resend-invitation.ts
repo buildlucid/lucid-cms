@@ -62,7 +62,7 @@ const resendInvitation: ServiceFn<
 		data: {
 			revoked_at: now,
 			revoke_reason: constants.userTokenRevokeReasons.invitationResent,
-			expiry_date: now,
+			expires_at: now,
 		},
 		where: [
 			{
@@ -84,14 +84,14 @@ const resendInvitation: ServiceFn<
 	});
 	if (revokeExistingRes.error) return revokeExistingRes;
 
-	const expiryDate = new Date(
+	const expiresAt = new Date(
 		Date.now() + constants.userInviteTokenExpirationMinutes * 60_000,
 	).toISOString();
 
 	const userTokenRes = await createUserToken(context, {
 		userId: userRes.data.id,
 		tokenType: constants.userTokens.invitation,
-		expiryDate: expiryDate,
+		expiresAt,
 	});
 	if (userTokenRes.error) return userTokenRes;
 

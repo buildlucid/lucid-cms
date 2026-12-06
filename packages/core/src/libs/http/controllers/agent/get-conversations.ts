@@ -7,24 +7,24 @@ import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getConversationsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the user's own conversations, and conversations started by code routines on agents they manage.",
 		tags: ["agent"],
 		summary: "Get Agent Conversations",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMultipleConversations.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getMultipleConversations.query.string,
 		}),
 	})),
@@ -51,7 +51,7 @@ const getConversationsController = factory.createHandlers(
 		c.status(200);
 
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: conversations.data.data,
 				pagination: {
 					count: conversations.data.count,

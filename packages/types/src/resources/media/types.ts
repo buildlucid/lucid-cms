@@ -58,8 +58,7 @@ export type MediaAdapterDataValue =
 export type MediaAdapterData = Record<string, MediaAdapterDataValue>;
 
 export interface MediaDeliveryDetails {
-	/** The key of the adapter that delivers the file: the storage adapter holding it when that resolves its own files, or else the media delivery adapter. */
-	adapter: string;
+	/** JSON-safe data the delivering adapter chose to expose. */
 	data: MediaAdapterData | null;
 	/** Whether `url` accepts Lucid image preset queries. */
 	supportsPresetQuery: boolean;
@@ -139,7 +138,7 @@ interface MediaBase<Type extends MediaType> {
 	public: boolean;
 	ownership: MediaOwnership;
 	isDeleted: boolean | null;
-	isDeletedAt: string | null;
+	deletedAt: string | null;
 	deletedBy: number | null;
 	createdAt: string | null;
 	updatedAt: string | null;
@@ -196,6 +195,24 @@ export type Media =
 export type MediaListItem =
 	| Exclude<Media, MediaAudio>
 	| (Omit<MediaAudio, "transcript"> & Partial<Pick<MediaAudio, "transcript">>);
+
+/** Media details only the admin uses, which the content API leaves out. */
+export type MediaAdminKey =
+	| "folderId"
+	| "ownership"
+	| "isDeleted"
+	| "deletedAt"
+	| "deletedBy";
+
+type WithoutAdminDetails<TMedia> = TMedia extends unknown
+	? Omit<TMedia, MediaAdminKey>
+	: never;
+
+/** Media as the content API returns it, without the details only the admin uses. */
+export type PublicMedia = WithoutAdminDetails<Media>;
+
+/** List media as the content API returns it, without the details only the admin uses. */
+export type PublicMediaListItem = WithoutAdminDetails<MediaListItem>;
 
 export interface MediaTranslation {
 	localeCode: string | null;

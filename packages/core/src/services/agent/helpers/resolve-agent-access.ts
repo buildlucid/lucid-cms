@@ -46,7 +46,7 @@ const resolveAgentAccess: ServiceFn<
 	};
 	if (
 		Object.values(access).every((keys) => keys.length === 0) &&
-		!hasPermission(grant, Permissions.AiRoutinesManageAll)
+		!hasPermission(grant, Permissions.AiManageAllRoutines)
 	) {
 		return {
 			data: undefined,

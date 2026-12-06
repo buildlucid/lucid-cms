@@ -35,7 +35,7 @@ export const logServerReady = (props: {
 	url: string;
 	/** The config's `siteUrl` and locales, whose default locale's website is listed. */
 	config: Pick<ResolvedLucidConfig, "siteUrl" | "localization">;
-	/** Whether the server serves the OpenAPI documentation, from `http.openAPI.enabled`. */
+	/** Whether the server serves the OpenAPI documentation, from `http.docs.enabled`. */
 	apiDocs: boolean;
 	heading: string;
 	/** Milliseconds the server took to become ready. */
@@ -77,7 +77,7 @@ const logServerUrls = (props: {
 		{ label: "🔐 Admin", href: `${url}/admin` },
 		props.apiDocs && {
 			label: "📚 API Docs",
-			href: `${url}${constants.openAPIDocsRoute}`,
+			href: `${url}${constants.openApiDocsRoute}`,
 		},
 		{ label: "📖 Lucid Docs", href: constants.documentation },
 	];

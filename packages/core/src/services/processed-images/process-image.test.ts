@@ -133,6 +133,62 @@ describe("processImage", () => {
 		).toBe("fallback-image");
 	});
 
+	test("sends the web stream original when processing cancels it partway", async () => {
+		const sourceBody = new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.enqueue(new TextEncoder().encode("fallback-"));
+				controller.enqueue(new TextEncoder().encode("image"));
+				controller.close();
+			},
+		});
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				stream: vi.fn().mockResolvedValue({
+					error: undefined,
+					data: {
+						contentLength: 14,
+						contentType: "image/jpeg",
+						body: sourceBody,
+					},
+				}),
+				upload: vi.fn(),
+			},
+		});
+		//* like an adapter that stops reading once the input is over its size limit
+		mocks.optimizeImage.mockImplementationOnce(async (_context, { stream }) => {
+			const reader = stream.getReader();
+			await reader.read();
+			await reader.cancel();
+			return { error: undefined, data: { processed: false } };
+		});
+		mocks.getSingleCount.mockResolvedValueOnce({ error: undefined, data: 0 });
+
+		const response = await processImage(
+			{
+				db: {},
+				config: {
+					db: {},
+					media: {
+						limits: {},
+						images: { cache: { enabled: false, maxVariantsPerFile: 10 } },
+					},
+				},
+			} as never,
+			{
+				key: "media/original.jpg",
+				processKey: "media/processed.webp",
+				focalPoint: null,
+				sourceEtag: null,
+				options: { format: "webp" },
+			},
+		);
+
+		expect(
+			await readStream(response.data?.body as ReadableStream<Uint8Array>),
+		).toBe("fallback-image");
+	});
+
 	test("reads a Node stream original again when processing fails", async () => {
 		const original = () => Readable.from([Buffer.from("fallback-image")]);
 		const stream = vi
@@ -233,6 +289,59 @@ describe("processImage", () => {
 
 		expect(stream).toHaveBeenCalledTimes(1);
 		expect(response.data?.body).toBe(original);
+	});
+
+	test("closes a Node stream original that processing returned a variant without reading", async () => {
+		const original = Readable.from([Buffer.from("original-image")]);
+		mocks.checkHasMediaStorage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				stream: vi.fn().mockResolvedValueOnce({
+					error: undefined,
+					data: {
+						contentLength: 14,
+						contentType: "image/jpeg",
+						body: original,
+					},
+				}),
+				upload: vi.fn(),
+			},
+		});
+		const processed = Buffer.from("processed-image");
+		mocks.optimizeImage.mockResolvedValueOnce({
+			error: undefined,
+			data: {
+				processed: true,
+				buffer: processed,
+				mimeType: "image/webp",
+				size: processed.length,
+				extension: "webp",
+				shouldStore: false,
+			},
+		});
+		mocks.getSingleCount.mockResolvedValueOnce({ error: undefined, data: 0 });
+
+		await processImage(
+			{
+				db: {},
+				config: {
+					db: {},
+					media: {
+						limits: {},
+						images: { cache: { enabled: false, maxVariantsPerFile: 10 } },
+					},
+				},
+			} as never,
+			{
+				key: "media/original.jpg",
+				processKey: "media/processed.webp",
+				focalPoint: null,
+				sourceEtag: null,
+				options: { format: "webp" },
+			},
+		);
+
+		await vi.waitFor(() => expect(original.destroyed).toBe(true));
 	});
 
 	test.each([

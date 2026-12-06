@@ -20,7 +20,7 @@ const sendExternal: ServiceFn<
 			template: string;
 			cc?: EmailRecipient | EmailRecipient[];
 			bcc?: EmailRecipient | EmailRecipient[];
-			replyTo?: string;
+			replyTo?: EmailRecipient | EmailRecipient[];
 			priority?: EmailPriority;
 			attachments?: EmailAttachment[];
 			data: {

@@ -1,5 +1,5 @@
 import collections from "../../libs/collection/collections.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../libs/hooks/types.js";
+import type { DocumentUpsertHookOrigin } from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import { RequestsRepository } from "../../libs/repositories/index.js";
 import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
@@ -33,7 +33,7 @@ const proposeSingle: ServiceFn<
 			/** Latest's content ID when the changes were made. */
 			baseContentId?: string;
 			/** Why the document is saved, passed to `beforeUpsert` hooks. */
-			origin?: DocumentBeforeUpsertHookOrigin;
+			origin?: DocumentUpsertHookOrigin;
 			/** Callers that already hold the document's write claim. Only new requests can be opened under it. */
 			skipDocumentWriteClaims?: boolean;
 		},

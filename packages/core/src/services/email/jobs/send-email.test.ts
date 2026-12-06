@@ -113,8 +113,8 @@ const createSend = (
 		.values({
 			email_id: emailId,
 			message: null,
-			strategy_identifier: context.email.key,
-			strategy_data: null,
+			adapter_key: context.email.key,
+			adapter_data: null,
 			simulate: 1,
 			...outcome,
 		})
@@ -143,9 +143,10 @@ test("delivers system emails, which are hidden from people but not from the work
 	const transaction = await createSend(email.id);
 
 	//* the inline queue runs the job before enqueueing returns
-	const enqueued = await createToolkit(context).jobs.enqueueJob({
+	const enqueued = await createToolkit(context).jobs.enqueueSingle({
 		job: sendEmailJob,
 		payload: { emailId: email.id, transactionId: transaction.id },
+		actor: { type: "system" },
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 
@@ -167,8 +168,8 @@ test("leaves a newer send's status when an older send finishes late", async () =
 				email_id: email.id,
 				delivery_status: status,
 				message: null,
-				strategy_identifier: context.email.key,
-				strategy_data: null,
+				adapter_key: context.email.key,
+				adapter_data: null,
 				external_message_id: null,
 				simulate: 1,
 			})),
@@ -177,9 +178,10 @@ test("leaves a newer send's status when an older send finishes late", async () =
 		.execute();
 	assert(older);
 
-	const enqueued = await createToolkit(context).jobs.enqueueJob({
+	const enqueued = await createToolkit(context).jobs.enqueueSingle({
 		job: sendEmailJob,
 		payload: { emailId: email.id, transactionId: older.id },
+		actor: { type: "system" },
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 
@@ -203,9 +205,10 @@ test("doesn't send again when a job is redelivered after the provider accepted i
 		external_message_id: "message-accepted",
 	});
 
-	const enqueued = await createToolkit(context).jobs.enqueueJob({
+	const enqueued = await createToolkit(context).jobs.enqueueSingle({
 		job: sendEmailJob,
 		payload: { emailId: email.id, transactionId: accepted.id },
+		actor: { type: "system" },
 	});
 	assert(enqueued.data, JSON.stringify(enqueued.error));
 
@@ -242,9 +245,10 @@ test("fails the recipients a provider refuses, and the email when one is on the 
 
 	for (const email of [ccRefused, toRefused]) {
 		const transaction = await createSend(email.id);
-		const enqueued = await createToolkit(refusingContext).jobs.enqueueJob({
+		const enqueued = await createToolkit(refusingContext).jobs.enqueueSingle({
 			job: sendEmailJob,
 			payload: { emailId: email.id, transactionId: transaction.id },
+			actor: { type: "system" },
 		});
 		assert(enqueued.data, JSON.stringify(enqueued.error));
 	}

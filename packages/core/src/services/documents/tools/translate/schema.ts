@@ -4,14 +4,12 @@ export const inputSchema = z.object({
 	collectionKey: z.string().meta({
 		description: "The collection the documents belong to.",
 	}),
-	documentIds: z
-		.array(z.number().int().positive())
-		.min(1)
-		.max(20)
-		.meta({ description: "Documents to translate, eg. from documents_find." }),
+	documentIds: z.array(z.number().int().positive()).min(1).max(20).meta({
+		description: "Documents to translate, eg. from lucid_documents_find.",
+	}),
 	locales: z.array(z.string().min(1)).min(1).optional().meta({
 		description:
-			"Locales to translate into, from locales_list. Defaults to the request's locales, or every locale but the collection's default.",
+			"Locales to translate into, from lucid_locales_list. Defaults to the request's locales, or every locale but the collection's default.",
 	}),
 	requestId: z.number().int().positive().optional().meta({
 		description:
@@ -21,7 +19,7 @@ export const inputSchema = z.object({
 		description:
 			"Replaces every translation, including ones people wrote or edited. Only when the person asks for it.",
 	}),
-	note: z.string().trim().min(1).max(2_000).optional().meta({
+	instructions: z.string().trim().min(1).max(2_000).optional().meta({
 		description:
 			"Instructions for this translation, eg. tone or terms the person asked for.",
 	}),

@@ -7,13 +7,14 @@ import formatMediaPath from "./format-media-path.js";
  */
 const createMediaUrl = (props: {
 	uid: string;
-	host: string;
+	/** Base URL the CDN path is added to, such as Lucid's or the CDN's in front of it. */
+	url: string;
 	fileName?: string | null;
 	extension?: string | null;
 	query?: Record<string, string | undefined>;
 }) => {
 	const url = new URL(
-		`${props.host}${constants.paths.cdn}/${formatMediaPath({
+		`${props.url}${constants.paths.cdn}/${formatMediaPath({
 			uid: props.uid,
 			fileName: props.fileName,
 			extension: props.extension,

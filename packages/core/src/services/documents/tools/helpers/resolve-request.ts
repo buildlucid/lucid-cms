@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { RequestType } from "../../../../libs/db/tables/requests.js";
 import { copy } from "../../../../libs/i18n/index.js";
 import { AgentRequestReferencesRepository } from "../../../../libs/repositories/index.js";
@@ -40,7 +40,7 @@ const resolveRequest: ServiceFn<
 			user: LucidActor;
 			agentRunId?: string;
 			/** Used when a new request is opened. */
-			details: { title: string; description: RichTextJSON | null };
+			details: { title: string; description: RichTextJson | null };
 		},
 	],
 	{

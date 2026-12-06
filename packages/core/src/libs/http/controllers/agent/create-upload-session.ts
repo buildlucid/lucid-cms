@@ -6,29 +6,29 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import agentAccess from "../../middleware/agent-access.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const createUploadSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Starts a private upload for a file attached to an agent chat. Continue it with the media upload session routes, then register it with the chat upload route.",
 		tags: ["agent"],
 		summary: "Create Agent Upload Session",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.createUploadSession.response,
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			controllerSchemas.createUploadSession.body,
 		),
-		parameters: openAPI.parameters({ headers: { csrf: true } }),
+		parameters: openApi.parameters({ headers: { csrf: true } }),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	agentAccess(),
 	validate("json", controllerSchemas.createUploadSession.body),
@@ -54,7 +54,7 @@ const createUploadSessionController = factory.createHandlers(
 
 		c.status(200);
 
-		return c.json(formatAPIResponse(c, { data: session.data }));
+		return c.json(formatApiResponse(c, { data: session.data }));
 	},
 );
 

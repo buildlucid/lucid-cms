@@ -1,6 +1,7 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	MediaFoldersRepository,
 	MediaRepository,
@@ -86,7 +87,7 @@ const deleteBatch: ServiceFn<
 						where: [{ key: "id", operator: "in", value: data.mediaIds }],
 						data: {
 							is_deleted: true,
-							is_deleted_at: new Date().toISOString(),
+							deleted_at: new Date().toISOString(),
 							deleted_by: data.userId,
 						},
 						returning: ["id"],
@@ -105,7 +106,7 @@ const deleteBatch: ServiceFn<
 						],
 						data: {
 							is_deleted: true,
-							is_deleted_at: new Date().toISOString(),
+							deleted_at: new Date().toISOString(),
 							deleted_by: data.userId,
 						},
 						returning: ["id"],
@@ -151,6 +152,7 @@ const deleteBatch: ServiceFn<
 	]);
 
 	if (deletedMediaIds.size > 0) {
+		const actor = getActor(data);
 		const hookRes = await executeHooks(
 			context,
 			{
@@ -159,10 +161,9 @@ const deleteBatch: ServiceFn<
 				config: context.config,
 			},
 			{
-				meta: {},
+				meta: { actor },
 				data: {
 					ids: Array.from(deletedMediaIds),
-					userId: data.userId,
 					hardDelete: false,
 				},
 			},
@@ -172,6 +173,7 @@ const deleteBatch: ServiceFn<
 		const changed = await notifyChange(context, {
 			change: { type: "deleted", permanent: false },
 			ids: [...deletedMediaIds],
+			actor,
 		});
 		if (changed.error) return changed;
 	}

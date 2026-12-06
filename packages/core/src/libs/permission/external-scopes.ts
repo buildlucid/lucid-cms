@@ -54,8 +54,8 @@ const documentScopeFactories = {
 		getCollectionExternalScope(collectionKey, "delete"),
 	DocumentDeleteRequest: (collectionKey: string) =>
 		getCollectionExternalScope(collectionKey, "delete-request"),
-	DocumentRestore: (collectionKey: string) =>
-		getCollectionExternalScope(collectionKey, "restore"),
+	DocumentRestoreRevisions: (collectionKey: string) =>
+		getCollectionExternalScope(collectionKey, "restore-revisions"),
 	DocumentPublish: (collectionKey: string) =>
 		getCollectionExternalScope(collectionKey, "publish"),
 	DocumentPublishRequest: (collectionKey: string) =>

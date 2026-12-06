@@ -122,7 +122,7 @@ export interface TransferItemResult {
 /** A resource an export file can contain. */
 export interface TransferResource {
 	key: string;
-	label: { singular: string; plural: string };
+	labels: { singular: string; plural: string };
 	/** Matching records are reused rather than updated or copied, eg. media files. */
 	reuse: boolean;
 }

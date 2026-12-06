@@ -25,7 +25,7 @@ import type {
 import {
 	getAvailableTools,
 	getCapabilityProviders,
-	summariseCapabilities,
+	summarizeCapabilities,
 } from "../agent/capabilities.js";
 import { contextLimits } from "../agent/context.js";
 import { getAgents } from "../agent/registry.js";
@@ -79,7 +79,7 @@ const formatDefinitions = (props: {
 
 				return {
 					key: agent.key,
-					name: withDefaultMessage(agent.name),
+					label: withDefaultMessage(agent.label),
 					description: withDefaultMessage(agent.description),
 					features: {
 						media: {
@@ -91,14 +91,14 @@ const formatDefinitions = (props: {
 						requests: { attach: agent.features.requests.attach },
 						builder: agent.features.builder,
 					},
-					capabilities: summariseCapabilities(
+					capabilities: summarizeCapabilities(
 						getCapabilityProviders({
 							tools: getAvailableTools(agent, grant, availability),
 						}),
 					),
 					suggestions: canChat
 						? agent.suggestions.map((suggestion) => ({
-								title: withDefaultMessage(suggestion.title),
+								label: withDefaultMessage(suggestion.label),
 								description: withDefaultMessage(suggestion.description),
 								message: withDefaultMessage(suggestion.message),
 							}))
@@ -106,8 +106,8 @@ const formatDefinitions = (props: {
 					tools: agent.tools
 						.filter((tool) => tool.available?.(availability) ?? true)
 						.map((tool) => ({
-							name: tool.name,
-							title: withDefaultMessage(tool.title),
+							key: tool.key,
+							label: withDefaultMessage(tool.label),
 							requiresConfirmation: tool.requiresConfirmation,
 							interactive: Boolean(tool.interaction),
 							permissions: [...tool.permissions],
@@ -305,12 +305,12 @@ const formatRun = (props: { run: RunPropT; usage?: AgentUsage }): AgentRun => ({
 });
 
 /**
- * Resolves code routine names from their definition and wraps user-defined names as literal copy.
+ * Resolves code routine labels from their definition and wraps user-defined labels as literal copy.
  */
 const formatRoutine = (props: {
 	routine: Select<LucidAgentRoutines>;
 	definition: RoutineDefinition | undefined;
-	/** Fills in fallback text for a code routine's translated name. */
+	/** Fills in fallback text for a code routine's translated label. */
 	adminTranslations?: Record<string, string>;
 	access: AgentRoutineAccess;
 	toolSettings: RoutineToolSettings;
@@ -323,9 +323,9 @@ const formatRoutine = (props: {
 	owner: props.owner ?? null,
 	key: props.routine.key,
 	source: props.routine.source,
-	name: props.definition
-		? hydrateAdminCopyDefaults(props.definition.name, props.adminTranslations)
-		: copy.literal(props.routine.name),
+	label: props.definition
+		? hydrateAdminCopyDefaults(props.definition.label, props.adminTranslations)
+		: copy.literal(props.routine.label),
 	instructions: props.routine.instructions,
 	conversationMode: props.routine.conversation_mode,
 	conversationId: props.routine.conversation_id,

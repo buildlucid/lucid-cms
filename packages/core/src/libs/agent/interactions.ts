@@ -48,7 +48,7 @@ export const needsConfirmation = (props: {
 			return true;
 		case "tool-defaults":
 			return (
-				checkpoint.routineTools?.[tool.name]?.requiresConfirmation ??
+				checkpoint.routineTools?.[tool.key]?.requiresConfirmation ??
 				tool[toolDefinitionInternal].requiresConfirmation(props)
 			);
 		case "automatic":
@@ -82,7 +82,7 @@ export const toolInteractionAnswer = (
 	const covered = confirmations.some(
 		(confirmation) =>
 			confirmation.toolCallId === call.id &&
-			confirmation.toolName === call.name &&
+			confirmation.toolKey === call.name &&
 			isDeepStrictEqual(confirmation.input, call.input),
 	);
 	if (!covered) return undefined;
@@ -141,7 +141,7 @@ export const answerInteraction = (
 	widget.interaction.answeredByUserId = userId;
 	widget.interaction =
 		answer.action === "cancel"
-			? { ...widget.interaction, status: "cancelled" }
+			? { ...widget.interaction, status: "canceled" }
 			: {
 					...widget.interaction,
 					status: "answered",

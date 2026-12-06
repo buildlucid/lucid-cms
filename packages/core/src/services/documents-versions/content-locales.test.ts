@@ -37,7 +37,7 @@ import syncLocales from "../sync/sync-locales.js";
 import updateVersion from "./update-single.js";
 
 const collection = defineCollection({
-	key: "locale_adoption",
+	key: "locale-adoption",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Article", plural: "Articles" } },
@@ -462,7 +462,7 @@ describe("unassigned content locales", () => {
 			auth: systemActor,
 			name: "Redakteur",
 			description: "Inhalte bearbeiten",
-			permissions: ["documents:locale_adoption:read"],
+			permissions: ["documents:locale-adoption:read"],
 		});
 		assert(role.data, JSON.stringify(role.error));
 		expect(
@@ -497,6 +497,6 @@ describe("unassigned content locales", () => {
 				.select("permission")
 				.where("role_id", "=", role.data)
 				.execute(),
-		).toEqual([{ permission: "documents:locale_adoption:read" }]);
+		).toEqual([{ permission: "documents:locale-adoption:read" }]);
 	});
 });

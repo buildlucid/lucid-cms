@@ -22,10 +22,10 @@ const prepareImageSettings = async (props: {
 		error: undefined,
 		data: {
 			interaction: {
-				title: copy("admin:core.tools.media_generate_image.review.title"),
+				title: copy("admin:core.tools.lucid_media_generate_image.review.title"),
 				placement: "composer",
 				data: {
-					instruction: props.input.instruction,
+					prompt: props.input.prompt,
 					title: props.input.title,
 					alt: props.input.alt ?? null,
 					guidance: props.input.guidance ?? null,

@@ -103,14 +103,14 @@ const sendResetPassword: ServiceFn<
 		};
 	}
 
-	const expiryDate = new Date(
+	const expiresAt = new Date(
 		now + constants.passwordResetTokenExpirationMinutes * 60_000,
 	).toISOString();
 
 	const userToken = await createUserToken(context, {
 		userId: userExistsRes.data.id,
 		tokenType: constants.userTokens.passwordReset,
-		expiryDate: expiryDate,
+		expiresAt,
 		email: userExistsRes.data.email,
 	});
 	if (userToken.error) return userToken;

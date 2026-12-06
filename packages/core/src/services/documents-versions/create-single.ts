@@ -5,9 +5,11 @@ import getCurrentCollectionMigrationId from "../../libs/collection/migration/get
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import type {
-	DocumentBeforeUpsertHookOrigin,
 	DocumentHookRequest,
+	DocumentUpsertHookExecution,
+	DocumentUpsertHookOrigin,
 } from "../../libs/hooks/types.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentVersionsRepository } from "../../libs/repositories/index.js";
 import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
 import type { FieldInputSchema } from "../../schemas/collection-fields.js";
@@ -26,13 +28,15 @@ const createSingle: ServiceFn<
 	[
 		{
 			documentId: number;
+			/** `create` when the document is new, `update` when an existing one is saved, passed to upsert hooks. */
+			action: DocumentUpsertHookExecution["action"];
 			collection: CollectionDefinition;
 			userId: number | null;
 			authUser?: LucidActor;
 			agentRunId?: string;
 			bricks?: Array<BrickInputSchema>;
 			fields?: Array<FieldInputSchema>;
-			origin?: DocumentBeforeUpsertHookOrigin;
+			origin?: DocumentUpsertHookOrigin;
 			/** The create request requesting a new document. */
 			createRequestId?: number;
 		},
@@ -152,6 +156,12 @@ const createSingle: ServiceFn<
 					],
 				};
 
+	const actor = getActor(data);
+	const execution: DocumentUpsertHookExecution = {
+		action: data.action,
+		origin: data.origin ?? { type: "standard" },
+	};
+
 	// ----------------------------------------------
 	// Fire beforeUpsert transform hooks
 	const hookResponse = await executeHooks(
@@ -166,15 +176,10 @@ const createSingle: ServiceFn<
 			meta: {
 				collection: data.collection,
 				collectionKey: data.collection.key,
-				userId: data.userId,
+				actor,
 				collectionTableNames: tableNamesRes.data,
 				request,
-				execution: {
-					mode: "upsert",
-					action: "create",
-					willPersist: true,
-					origin: data.origin ?? { type: "standard" },
-				},
+				execution: { ...execution, mode: "upsert", willPersist: true },
 			},
 			data: {
 				documentId: data.documentId,
@@ -217,9 +222,10 @@ const createSingle: ServiceFn<
 			meta: {
 				collection: data.collection,
 				collectionKey: data.collection.key,
-				userId: data.userId,
+				actor,
 				collectionTableNames: tableNamesRes.data,
 				request,
+				execution,
 			},
 			data: {
 				documentId: data.documentId,

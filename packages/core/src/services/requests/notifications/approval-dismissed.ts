@@ -7,7 +7,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const approvalDismissedNotification = defineNotification({
 	key: "requests:approval-dismissed",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.approval-dismissed.name", {
+	label: copy("admin:core.notifications.requests.approval-dismissed.label", {
 		defaultMessage: "Approval dismissed",
 	}),
 	description: copy(

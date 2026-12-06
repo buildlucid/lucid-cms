@@ -3,6 +3,7 @@ import collections from "../../libs/collection/collections.js";
 import { getTableNames } from "../../libs/collection/schema/runtime/runtime-schema-selectors.js";
 import formatter from "../../libs/formatters/index.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import { DocumentsRepository } from "../../libs/repositories/index.js";
 import withTransaction from "../../utils/services/with-transaction.js";
 import removeTarget from "../document-references/remove-target.js";
@@ -119,12 +120,13 @@ const deleteMultiplePermanently: ServiceFn<
 				};
 			}
 
+			const actor = getActor(data);
 			const hookBeforeRes = await executeDeleteHook(context, {
 				event: "beforeDelete",
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				tableNames: tableNamesRes.data,
-				userId: data.userId,
+				actor,
 				ids: data.ids,
 				hardDelete: true,
 			});
@@ -134,6 +136,7 @@ const deleteMultiplePermanently: ServiceFn<
 				collectionKey: data.collectionKey,
 				documentIds: data.ids,
 				tableName: tableNamesRes.data.document,
+				actor,
 			});
 			if (deleted.error) return deleted;
 
@@ -142,7 +145,7 @@ const deleteMultiplePermanently: ServiceFn<
 				collection: collectionRes.data,
 				collectionKey: data.collectionKey,
 				tableNames: tableNamesRes.data,
-				userId: data.userId,
+				actor,
 				ids: data.ids,
 				hardDelete: true,
 			});
@@ -154,6 +157,7 @@ const deleteMultiplePermanently: ServiceFn<
 				change: { type: "deleted", permanent: true },
 				collectionKey: data.collectionKey,
 				ids: data.ids,
+				actor,
 			});
 			if (changed.error) return changed;
 
@@ -162,6 +166,7 @@ const deleteMultiplePermanently: ServiceFn<
 				table: tableNamesRes.data.document,
 				collectionKey: data.collectionKey,
 				ids: data.ids,
+				actor,
 			});
 			if (removedReferences.error) return removedReferences;
 

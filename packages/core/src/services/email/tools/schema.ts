@@ -2,7 +2,7 @@ import z from "zod";
 import { controllerSchemas } from "../../../schemas/email.js";
 
 export const emailIdInput = z.number().int().positive().meta({
-	description: "Email ID, eg. from emails_find.",
+	description: "Email ID, eg. from lucid_emails_find.",
 });
 
 /** An email as listings show it: who it went to and how delivery went, without its template data, attachments or HTML. */

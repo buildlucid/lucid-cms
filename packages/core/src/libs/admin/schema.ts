@@ -7,6 +7,7 @@ import type {
 } from "@lucidcms/admin/types";
 import z from "zod";
 import { jsonValueSchema } from "../../schemas/shared/json-value.js";
+import { keySchema } from "../../schemas/shared/key.js";
 import { adminCopyInputSchema } from "../i18n/index.js";
 import type { Permission } from "../permission/types.js";
 
@@ -75,7 +76,7 @@ const routePath = z
 /** What every slot takes, whichever slot it fills. */
 const slotBase = {
 	key,
-	priority: z.number().optional(),
+	order: z.number().optional(),
 	component: componentReference,
 	options,
 };
@@ -173,12 +174,8 @@ const navigationIcon = z.enum({
 	translations: "translations",
 } satisfies { [Icon in AdminNavigationIcon]: Icon });
 
-/** Navigation and maintenance group keys. */
-const groupKey = z
-	.string()
-	.min(1)
-	.max(50)
-	.regex(/^[a-z0-9-_]+$/);
+/** Navigation and maintenance group keys use the collection group format. */
+const groupKey = keySchema("group key", 50);
 
 const routeNavigation = z.strictObject({
 	label: adminCopyInputSchema,

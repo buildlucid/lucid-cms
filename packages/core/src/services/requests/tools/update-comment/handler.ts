@@ -1,4 +1,4 @@
-import { parseSourceHTML } from "@lucidcms/richtext/server";
+import { parseSourceHtml } from "@lucidcms/richtext/server";
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
@@ -72,7 +72,7 @@ const updateRequestComment: ServiceFn<
 			: action.type === "edit"
 				? await updateComment(context, {
 						...target,
-						body: parseSourceHTML(action.body),
+						body: parseSourceHtml(action.body),
 					})
 				: await updateCommentResolution(context, {
 						...target,

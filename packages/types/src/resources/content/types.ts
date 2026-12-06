@@ -9,7 +9,11 @@ import type {
 	RelationFieldValue,
 } from "../documents/types.js";
 import type { EmailRef } from "../emails/types.js";
-import type { Media, MediaListItem } from "../media/types.js";
+import type {
+	Media,
+	PublicMedia,
+	PublicMediaListItem,
+} from "../media/types.js";
 import type { UserDisplay } from "../users/types.js";
 
 /** A route read in one locale, with every locale's path for language links. */
@@ -60,9 +64,9 @@ export type IsLocalized<TLocale extends string | null | undefined> = [
 		? false
 		: boolean;
 
-/** Media, localized when read with a `locale`. */
+/** Media, localized when read with a `locale`. Content API reads use `PublicMedia` or `PublicMediaListItem`; the toolkit passes `Media` or `MediaListItem`. */
 export type ContentMedia<
-	TMedia extends Media | MediaListItem = Media,
+	TMedia extends PublicMedia | PublicMediaListItem = PublicMedia,
 	TLocalized extends boolean = false,
 > = TLocalized extends true ? LocalizedMedia<TMedia> : TMedia;
 
@@ -86,7 +90,7 @@ export type ContentRoute<
 
 /** Values for field types whose stored JSON points at other content, keyed by the type `fieldValueKind` names. */
 type ContentKindValues<TLocalized extends boolean> = {
-	media: ContentMedia<Media, TLocalized>[];
+	media: ContentMedia<PublicMedia, TLocalized>[];
 	user: ContentUser<TLocalized>[];
 	email: ContentEmail[];
 };

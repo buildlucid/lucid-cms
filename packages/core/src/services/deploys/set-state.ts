@@ -1,5 +1,6 @@
 import { getDeploy } from "../../libs/deploys/registry.js";
 import { copy } from "../../libs/i18n/index.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	DeployOverridesRepository,
 	DeployRunsRepository,
@@ -58,19 +59,20 @@ const setState: ServiceFn<
 	if (dropped.error) return dropped;
 
 	//* starting runs are left to their start job, which cancels them unless the host already has them
-	const cancelled = await DeployRuns.updateSingle({
-		data: { status: "cancelled", finished_at: new Date().toISOString() },
+	const canceled = await DeployRuns.updateSingle({
+		data: { status: "canceled", finished_at: new Date().toISOString() },
 		where: [
 			{ key: "deploy_key", operator: "=", value: deploy.key },
 			{ key: "status", operator: "=", value: "queued" },
 		],
 		returning: runHookColumns,
 	});
-	if (cancelled.error) return cancelled;
-	if (cancelled.data) {
+	if (canceled.error) return canceled;
+	if (canceled.data) {
 		await executeRunFinishedHooks(context, {
-			run: cancelled.data,
-			status: "cancelled",
+			run: canceled.data,
+			status: "canceled",
+			actor: getActor({ userId: data.userId ?? null }),
 		});
 	}
 

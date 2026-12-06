@@ -23,10 +23,10 @@ const unlink = (
 					import("../../../../../utils/services/service-wrapper.js"),
 				]);
 
-			return serviceWrapper(unlinkReferences, { transaction: true })(
-				context,
-				data,
-			);
+			return serviceWrapper(unlinkReferences, { transaction: true })(context, {
+				conversationId: data.conversationId,
+				references: data.references,
+			});
 		},
 		name: {
 			key: "core.toolkit.agent.references.unlink.error.name",

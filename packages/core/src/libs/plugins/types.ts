@@ -87,8 +87,8 @@ export type LucidPluginTaskResult<Task extends LucidPluginTask> = Awaited<
  * resources where supported. Run migrations first when needed; throw to fail.
  */
 export type LucidPluginCommand = {
-	/** Plugin command name, such as `site:build`, which cannot replace a built-in command. */
-	name: string;
+	/** Command key, such as `site:build`, starting with the plugin's short name and a colon. It cannot replace a built-in command. */
+	key: string;
 	description: string;
 	/** Flags the command accepts, in commander syntax such as `--only <path>`. `--remote` is always available. */
 	options?: Array<{ flags: string; description: string }>;
@@ -104,7 +104,7 @@ export type LucidPluginCommand = {
 		viteConfig: () => Promise<InlineConfig>;
 		/** Runs a plugin task in the runtime and returns its result, typed with the task definition as in `runTask<typeof buildTask>("build", input)`. */
 		runTask: <Task extends LucidPluginTask = LucidPluginTask>(
-			name: string,
+			key: string,
 			input: z.input<Task["input"]>,
 		) => Promise<LucidPluginTaskResult<Task>>;
 		logger: LucidPluginCommandLogger;
@@ -157,7 +157,10 @@ export type LucidPluginCliFactory<Options = undefined> = (
 /** A callback that mutates the resolved configuration draft. */
 export type PluginConfigure = ConfigTransform;
 
-/** Fallback project settings. Explicit project values take precedence, and the CMS's own `url` is the project's to set. */
+/**
+ * Plugin default arrays append in registration order. Later plugins win for other defaults.
+ * Explicit project settings override defaults, including arrays and the CMS `url`.
+ */
 export type PluginDefaults = Omit<Partial<LucidConfig>, "plugins" | "url">;
 
 /** A plugin returned by `definePlugin` and registered in project config. */
@@ -191,7 +194,7 @@ export type LucidPluginDefinition = {
 	toolkit?: ToolkitDefinition;
 	/** Events created with `defineHookEvents` for project hooks and deploy triggers. */
 	hookEvents?: HookEventsDefinition;
-	/** Work the plugin's commands run inside the runtime, by name. */
+	/** Work the plugin's commands run inside the runtime, by key. */
 	tasks?: Record<string, LucidPluginTask>;
 	/**
 	 * Mutate the resolved config draft after plugin defaults and project settings are applied. The project configure callback runs last.

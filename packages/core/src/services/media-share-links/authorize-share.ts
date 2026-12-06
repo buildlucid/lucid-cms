@@ -100,7 +100,7 @@ const authorizeShare: ServiceFn<
 			if (data.enforcePasswordSession) {
 				return {
 					error: {
-						type: "authorisation",
+						type: "authorization",
 						name: copy("server:core.share.stream.password.required.title"),
 						status: 401,
 						message: copy("server:core.share.stream.password.required.message"),
@@ -128,7 +128,7 @@ const authorizeShare: ServiceFn<
 		if (!validRes.data) {
 			return {
 				error: {
-					type: "authorisation",
+					type: "authorization",
 					name: copy("server:core.share.links.access.denied.title"),
 					status: 401,
 					message: copy("server:core.share.links.incorrect.password.message"),

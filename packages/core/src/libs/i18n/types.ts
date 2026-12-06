@@ -21,7 +21,7 @@ declare global {
 	 * Project-specific Lucid type registries populated by generated `.lucid`
 	 * types.
 	 */
-	namespace LucidCMS {
+	namespace LucidCms {
 		/** Translation keys as `scope:key`, generated from project and plugin translation files. */
 		// oxlint-disable-next-line typescript/no-empty-object-type -- generated types merge into this interface via module augmentation.
 		interface TranslationKeys {}
@@ -32,7 +32,7 @@ declare global {
  * Generated project translation keys that can be passed to `copy`.
  */
 export type RegisteredCopyTranslationKey = Extract<
-	keyof LucidCMS.TranslationKeys,
+	keyof LucidCms.TranslationKeys,
 	`admin:${string}` | `server:${string}`
 >;
 
@@ -77,7 +77,7 @@ export type TranslatableCopy = CopyDescriptor | LiteralCopy;
 /**
  * Copy as authored in config: a plain string, a copy descriptor, or a literal.
  *
- * Strings are normalised into {@link LiteralCopy} via `normalizeCopy` before
+ * Strings are normalized into {@link LiteralCopy} via `normalizeCopy` before
  * they reach the runtime, so consumers only ever resolve descriptor/literal
  * objects.
  */
@@ -89,7 +89,7 @@ export type CopyInput = string | TranslatableCopy;
 export type AdminCopyInput = string | AdminCopyDescriptor | LiteralCopy;
 
 /**
- * Already-normalised admin copy as it appears in API responses (descriptor or
+ * Already-normalized admin copy as it appears in API responses (descriptor or
  * literal — never a bare string).
  */
 export type ResolvedAdminCopy = AdminCopyDescriptor | LiteralCopy;

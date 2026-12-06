@@ -5,19 +5,19 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getDefinitionsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Returns the agents the person may use and their available chat details.",
 		tags: ["agent"],
 		summary: "Get Agent Definitions",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getDefinitions.response,
 		}),
 	})),
@@ -36,7 +36,7 @@ const getDefinitionsController = factory.createHandlers(
 		if (definitions.error) throw new LucidError(definitions.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: definitions.data }));
+		return c.json(formatApiResponse(c, { data: definitions.data }));
 	},
 );
 

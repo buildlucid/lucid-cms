@@ -6,33 +6,33 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const proposeSingleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Propose changes to a document's latest content in a new or open update request. Latest only changes once the request is approved and completed.",
 		tags: ["documents"],
 		summary: "Propose Document Changes",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			status: 201,
 			dataSchema: controllerSchemas.proposeSingle.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.proposeSingle.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.proposeSingle.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.proposeSingle.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.proposeSingle.body),
 	validate("param", controllerSchemas.proposeSingle.params),
@@ -62,7 +62,7 @@ const proposeSingleController = factory.createHandlers(
 
 		c.status(201);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: {
 					requestId: result.data.requestId,
 					versionId: result.data.version.versionId,

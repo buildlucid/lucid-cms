@@ -6,7 +6,7 @@ import logger from "../../../libs/logger/index.js";
 import determineColumnModType from "../helpers/column-mod-type.js";
 import getTablePriority from "../helpers/get-table-priority.js";
 import indexesMatch from "../helpers/indexes-match.js";
-import normaliseColumn from "../helpers/normalise-column.js";
+import normalizeColumn from "../helpers/normalize-column.js";
 import determineColumnMods from "./determine-column-mods.js";
 import type {
 	ColumnOperation,
@@ -155,7 +155,7 @@ const generateMigrationPlan = (props: {
 					priority: tablePrioRes.data,
 					columnOperations: table.columns.map((column) => ({
 						type: "add",
-						column: normaliseColumn(column, column.source),
+						column: normalizeColumn(column, column.source),
 					})),
 					indexOperations: (table.indexes ?? []).map((index) => ({
 						type: "add",
@@ -193,7 +193,7 @@ const generateMigrationPlan = (props: {
 				key: table.key,
 				columnOperations: table.columns.map((column) => ({
 					type: "add",
-					column: normaliseColumn(column, column.source),
+					column: normalizeColumn(column, column.source),
 				})),
 				indexOperations: (table.indexes ?? []).map((index) => ({
 					type: "add",
@@ -222,8 +222,8 @@ const generateMigrationPlan = (props: {
 				});
 			} else {
 				const modifications = determineColumnMods(
-					normaliseColumn(column, column.source),
-					normaliseColumn(targetColumn, column.source),
+					normalizeColumn(column, column.source),
+					normalizeColumn(targetColumn, column.source),
 				);
 				if (modifications) {
 					const modType = determineColumnModType(modifications, props.db);

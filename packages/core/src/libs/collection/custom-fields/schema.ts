@@ -7,17 +7,23 @@ import { fieldConditionSchema } from "./conditions/schema.js";
 import { validateRangeConfig } from "./fields/range/schema.js";
 import { richTextUserVariableFields } from "./fields/rich-text/types.js";
 
-// TODO: test this through lucid.config.* - have a feeling it isnt being used properly
+//* field values are stored in `_<key>` columns, and Postgres caps identifiers at 63 bytes. The
+//* key format keeps keys ASCII, so this counts bytes too. Longer table and index names that hold a
+//* key are shortened with a hash instead
+const maxFieldKeyLength =
+	constants.db.minTableNameByteLimit -
+	constants.db.generatedColumnPrefix.length;
+
+/** Checks each collection and brick field's config when the Lucid config is processed. */
 const customFieldSchema = z.object({
 	type: z.string(),
 	resource: z.enum(["documents", "media", "users", "emails"]).optional(),
 	key: z
 		.string()
-		.refine((val) => !val.includes(constants.db.nameSeparator), {
-			message: `Field key cannot contain '${constants.db.nameSeparator}'`,
-		})
-		.refine((val) => !val.startsWith(constants.db.generatedColumnPrefix), {
-			message: `Field key cannot start with a '${constants.db.generatedColumnPrefix}' prefix`,
+		.max(maxFieldKeyLength)
+		.regex(constants.formats.fieldKey.pattern, {
+			error: (issue) =>
+				`Invalid field key "${issue.input}". ${constants.formats.fieldKey.hint}`,
 		}),
 	collection: z.union([z.string(), z.array(z.string())]).optional(),
 	allowInternal: z.boolean().optional(),

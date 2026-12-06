@@ -8,28 +8,28 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getAllController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns integrations based on the query parameters.",
 		tags: ["integrations"],
 		summary: "Get All Integrations",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getAll.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getAll.query.string,
 		}),
 	})),
 	authenticate(),
-	permissions([Permissions.IntegrationRead]),
+	permissions([Permissions.IntegrationsRead]),
 	validate("query", controllerSchemas.getAll.query.string),
 	async (c) => {
 		const formattedQuery = await buildFormattedQuery(
@@ -52,7 +52,7 @@ const getAllController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: getAllRes.data.data,
 				pagination: {
 					count: getAllRes.data.count,

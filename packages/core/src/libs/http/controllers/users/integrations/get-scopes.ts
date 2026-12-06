@@ -11,21 +11,21 @@ import { Permissions } from "../../../../permission/definitions.js";
 import hasAccess from "../../../../permission/has-access.js";
 import authenticate from "../../../middleware/authenticate.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getScopesController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns integration scopes available to the selected user.",
 		tags: ["integrations"],
 		summary: "Get User Integration Scopes",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getScopes.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: userIntegrationParamsSchema,
 		}),
 	})),
@@ -41,7 +41,7 @@ const getScopesController = factory.createHandlers(
 				requiredPermissions: [Permissions.UsersUpdate],
 			})
 		) {
-			throw new LucidError({ type: "authorisation", status: 403 });
+			throw new LucidError({ type: "authorization", status: 403 });
 		}
 		const context = createServiceContext(c);
 		const getScopesRes = await serviceWrapper(integrationServices.getScopes, {
@@ -56,7 +56,7 @@ const getScopesController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: getScopesRes.data,
 			}),
 		);

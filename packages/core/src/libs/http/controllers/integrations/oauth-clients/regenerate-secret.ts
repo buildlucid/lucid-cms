@@ -7,32 +7,32 @@ import { copy } from "../../../../i18n/index.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
 import permissions from "../../../middleware/permissions.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const regenerateSecretController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Regenerates a confidential OAuth client's secret.",
 		tags: ["integrations"],
 		summary: "Regenerate OAuth Client Secret",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthClientSchemas.regenerateSecret.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: oauthClientSchemas.regenerateSecret.params,
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.IntegrationRegenerate]),
+	permissions([Permissions.IntegrationsRegenerate]),
 	validate("param", oauthClientSchemas.regenerateSecret.params),
 	async (c) => {
 		const { id } = c.req.valid("param");
@@ -52,7 +52,7 @@ const regenerateSecretController = factory.createHandlers(
 		if (regenerateRes.error) throw new LucidError(regenerateRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: regenerateRes.data }));
+		return c.json(formatApiResponse(c, { data: regenerateRes.data }));
 	},
 );
 

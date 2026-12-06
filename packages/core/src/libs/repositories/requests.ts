@@ -12,7 +12,7 @@ import type {
 	LucidRequests,
 } from "../db/tables/index.js";
 import { type RequestType, requestsTable } from "../db/tables/requests.js";
-import type { LucidDB, Select } from "../db/types.js";
+import type { LucidDb, Select } from "../db/types.js";
 import StaticRepository from "./parents/static-repository.js";
 import type { QueryProps } from "./types.js";
 
@@ -653,7 +653,7 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 	}
 
 	private accessible(
-		eb: ExpressionBuilder<LucidDB, "lucid_requests">,
+		eb: ExpressionBuilder<LucidDb, "lucid_requests">,
 		access: RequestAccess,
 	) {
 		const readable = this.within(eb, access.collectionKeys);
@@ -692,7 +692,7 @@ export default class RequestsRepository extends StaticRepository<"lucid_requests
 	}
 	/** True when every document in the request belongs to one of the collections. Null allows any collection. */
 	private within(
-		eb: ExpressionBuilder<LucidDB, "lucid_requests">,
+		eb: ExpressionBuilder<LucidDb, "lucid_requests">,
 		collectionKeys: string[] | null,
 	) {
 		if (collectionKeys === null) return sql<boolean>`1 = 1`;

@@ -31,7 +31,7 @@ const link = (
 			return serviceWrapper(register, { transaction: true })(context, {
 				conversationId: data.conversationId,
 				references: data.references,
-				source: { type: "tool", toolName: data.toolName },
+				source: { type: "tool", toolKey: data.toolKey },
 				managed: true,
 			});
 		},

@@ -40,7 +40,7 @@ const updateDraft: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_invalid",
 				message: copy("server:core.documents.preview.invalid.message"),
 				status: 401,
@@ -85,7 +85,7 @@ const updateDraft: ServiceFn<
 	if (!editsSessionVersion) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "preview_invalid",
 				message: copy("server:core.documents.preview.invalid.message"),
 				status: 401,

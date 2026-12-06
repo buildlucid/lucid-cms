@@ -1,16 +1,16 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import listSchedules from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const listJobSchedulesAgentTool = () =>
-	defineTool({
-		name: "jobs_list_schedules",
-		title: copy("admin:core.tools.jobs_list_schedules.title"),
+	defineCoreTool({
+		key: "lucid_jobs_list_schedules",
+		label: copy("admin:core.tools.lucid_jobs_list_schedules.label"),
 		description:
-			"List the registered job schedules with their cron expression, whether they are active or paused, when they next run and how their last run went. Run one early with jobs_run_schedule.",
+			"List the registered job schedules with their cron expression, whether they are active or paused, when they next run and how their last run went. Run one early with lucid_jobs_run_schedule.",
 		input: inputSchema,
 		output: outputSchema,
 		readOnly: true,
@@ -27,8 +27,8 @@ export const listJobSchedulesAgentTool = () =>
 				output: result.data.output,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.jobs_list_schedules.summary.one"
-						: "admin:core.tools.jobs_list_schedules.summary",
+						? "admin:core.tools.lucid_jobs_list_schedules.summary.one"
+						: "admin:core.tools.lucid_jobs_list_schedules.summary",
 					{ data: { count } },
 				),
 			};

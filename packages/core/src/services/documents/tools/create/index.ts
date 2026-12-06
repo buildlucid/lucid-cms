@@ -1,7 +1,7 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { getCollectionPermission } from "../../../../libs/permission/collection-permissions.js";
 import { getPermittedCollectionKeys } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import requiresReview from "../../helpers/requires-review.js";
@@ -10,17 +10,17 @@ import type { DocumentWriteToolOptions } from "../types.js";
 import createDocument from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
-const name = "documents_create";
+const key = "lucid_documents_create";
 
 export const createDocumentAgentTool = (
 	options: DocumentWriteToolOptions = {},
 ) =>
-	defineTool({
-		name,
-		title: copy("admin:core.tools.documents_create.title"),
+	defineCoreTool({
+		key,
+		label: copy("admin:core.tools.lucid_documents_create.label"),
 		description: options.direct
-			? "Create a document in a collection. Use collections_describe first for its fields, bricks and writing instructions. It is saved straight away, unless the collection requires review, when it opens a create request for people to approve. To change a requested document before approval, call documents_update with the returned requestId."
-			: "Create a document in a collection. Use collections_describe first for its fields, bricks and writing instructions. It opens a create request, and the document stays hidden until people approve it. To change it before then, call documents_update with the returned requestId.",
+			? "Create a document in a collection. Use lucid_collections_describe first for its fields, bricks and writing instructions. It is saved straight away, unless the collection requires review, when it opens a create request for people to approve. To change a requested document before approval, call lucid_documents_update with the returned requestId."
+			: "Create a document in a collection. Use lucid_collections_describe first for its fields, bricks and writing instructions. It opens a create request, and the document stays hidden until people approve it. To change it before then, call lucid_documents_update with the returned requestId.",
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
@@ -46,7 +46,7 @@ export const createDocumentAgentTool = (
 				input,
 				actor: execution.actor,
 				conversationId: execution.run.conversationId,
-				toolName: name,
+				toolKey: key,
 				direct: options.direct ?? false,
 				allowedCollectionKeys: getPermittedCollectionKeys(
 					context.config,
@@ -66,8 +66,8 @@ export const createDocumentAgentTool = (
 				changes: writeChanges(output),
 				summary: copy(
 					output.outcome === "requested"
-						? "admin:core.tools.documents_create.summary.requested"
-						: "admin:core.tools.documents_create.summary",
+						? "admin:core.tools.lucid_documents_create.summary.requested"
+						: "admin:core.tools.lucid_documents_create.summary",
 					{
 						data: {
 							id: output.document.id,

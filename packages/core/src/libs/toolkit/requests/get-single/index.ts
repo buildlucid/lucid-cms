@@ -28,7 +28,11 @@ const getSingle = (
 			const userRes = await resolveActorUser(context, { actor: data.actor });
 			if (userRes.error) return userRes;
 
-			return getSingle(context, { id: data.id, user: userRes.data });
+			return getSingle(context, {
+				id: data.id,
+				user: userRes.data,
+				agentRunId: data.actor.agentRunId,
+			});
 		},
 		name: { key: "core.toolkit.requests.get-single.error.name" },
 		message: { key: "core.toolkit.requests.get-single.error.message" },

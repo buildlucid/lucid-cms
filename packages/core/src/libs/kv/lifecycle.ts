@@ -4,19 +4,19 @@ import type {
 	AdapterRuntimeContext,
 	EnvironmentVariables,
 } from "../runtime/types.js";
-import getKVAdapter from "./get-adapter.js";
-import type { KVAdapterInstance } from "./types.js";
+import getKvAdapter from "./get-adapter.js";
+import type { KvAdapterInstance } from "./types.js";
 
 /** Resolve or use a supplied KV adapter and run its init hook. */
-export const getInitializedKVAdapter = async (
+export const getInitializedKvAdapter = async (
 	config: ResolvedLucidConfig,
 	options: {
-		adapter?: KVAdapterInstance;
+		adapter?: KvAdapterInstance;
 		env?: EnvironmentVariables;
 		runtimeContext?: AdapterRuntimeContext;
 	} = {},
-): Promise<KVAdapterInstance> => {
-	const adapter = options.adapter ?? (await getKVAdapter(config));
+): Promise<KvAdapterInstance> => {
+	const adapter = options.adapter ?? (await getKvAdapter(config));
 	const context = createAdapterLifecycleContext({
 		config,
 		env: options.env,
@@ -34,8 +34,8 @@ export const getInitializedKVAdapter = async (
 };
 
 /** Run a KV adapter destroy lifecycle hook when one exists. */
-export const destroyKVAdapter = async (
-	adapter: KVAdapterInstance | undefined,
+export const destroyKvAdapter = async (
+	adapter: KvAdapterInstance | undefined,
 	options: {
 		config: ResolvedLucidConfig;
 		env?: EnvironmentVariables;

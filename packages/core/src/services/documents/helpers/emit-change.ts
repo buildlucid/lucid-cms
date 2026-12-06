@@ -1,11 +1,12 @@
+import type z from "zod";
 import collections from "../../../libs/collection/collections.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
-import type { ToolkitDocumentsNotifyChangeInput } from "../../../libs/toolkit/documents/notify-change/index.js";
+import type { inputSchema } from "../../../libs/toolkit/documents/notify-change/schema.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /** Runs change subscribers in the caller's context. IDs need not still exist. */
 const notifyChange: ServiceFn<
-	[ToolkitDocumentsNotifyChangeInput],
+	[z.output<typeof inputSchema>],
 	undefined
 > = async (context, data) => {
 	const ids = [...new Set(data.ids)];
@@ -25,7 +26,11 @@ const notifyChange: ServiceFn<
 			collectionInstance: collection.data,
 		},
 		{
-			meta: { collectionKey: data.collectionKey, collection: collection.data },
+			meta: {
+				collectionKey: data.collectionKey,
+				collection: collection.data,
+				actor: data.actor,
+			},
 			data: { ids, ...(data.change ? { change: data.change } : {}) },
 		},
 	);

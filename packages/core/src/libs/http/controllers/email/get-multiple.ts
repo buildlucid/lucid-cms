@@ -8,28 +8,28 @@ import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import buildFormattedQuery from "../../utils/build-formatted-query.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getMultipleController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Returns multiple emails based on the query parameters.",
 		tags: ["emails"],
 		summary: "Get Multiple Emails",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getMultiple.response,
 			paginated: true,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			query: controllerSchemas.getMultiple.query.string,
 		}),
 	})),
 	authenticate(),
-	permissions([Permissions.EmailRead]),
+	permissions([Permissions.EmailsRead]),
 	validate("query", controllerSchemas.getMultiple.query.string),
 	async (c) => {
 		const context = createServiceContext(c);
@@ -53,7 +53,7 @@ const getMultipleController = factory.createHandlers(
 
 		c.status(200);
 		return c.json(
-			formatAPIResponse(c, {
+			formatApiResponse(c, {
 				data: emails.data.data,
 				pagination: {
 					count: emails.data.count,

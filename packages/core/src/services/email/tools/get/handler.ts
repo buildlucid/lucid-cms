@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
 import resolveActorUser from "../../../users/helpers/resolve-actor-user.js";
 import getSingle from "../../get-single.js";
@@ -9,7 +9,7 @@ import type { inputSchema, outputSchema } from "./schema.js";
 
 /** Reads one email the actor can see with its latest delivery attempts, rendering its HTML only when asked. */
 const getEmail: ServiceFn<
-	[{ input: z.output<typeof inputSchema>; actor: ToolkitActor }],
+	[{ input: z.output<typeof inputSchema>; actor: Actor }],
 	{ output: z.output<typeof outputSchema> }
 > = async (context, { input, actor }) => {
 	const userRes = await resolveActorUser(context, { actor });
@@ -51,7 +51,7 @@ const getEmail: ServiceFn<
 					html: htmlTruncated ? html.slice(0, EMAIL_HTML_CHARS) : html,
 					htmlTruncated,
 					deliveries: deliveriesRes.data.data.map(
-						({ emailId: _emailId, strategyData: _strategyData, ...delivery }) =>
+						({ emailId: _emailId, adapterData: _adapterData, ...delivery }) =>
 							delivery,
 					),
 				},

@@ -5,19 +5,19 @@ import {
 	getPermittedCollectionKeys,
 	getScopedCollectionKeys,
 } from "../../../../libs/permission/readable-collections.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import getMcpActor from "../../../../libs/tools/get-mcp-actor.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import findRequests from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 const description =
-	"Find requests for creating, updating, publishing, unpublishing or deleting documents. Call it without a query to list every open request, most recently changed first, and add filters only to narrow that down. Read one with requests_get for its documents, comments and blockers.";
+	"Find requests for creating, updating, publishing, unpublishing or deleting documents. Call it without a query to list every open request, most recently changed first, and add filters only to narrow that down. Read one with lucid_requests_get for its documents, comments and blockers.";
 
 export const findRequestsMcpTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "requests_find",
-		title: copy("admin:core.tools.requests_find.title"),
+	defineCoreTool({
+		key: "lucid_requests_find",
+		label: copy("admin:core.tools.lucid_requests_find.label"),
 		description,
 		input: inputSchema,
 		output: outputSchema,
@@ -41,9 +41,9 @@ export const findRequestsMcpTool = (options: CollectionToolOptions = {}) =>
 	}).mcp;
 
 export const findRequestsAgentTool = (options: CollectionToolOptions = {}) =>
-	defineTool({
-		name: "requests_find",
-		title: copy("admin:core.tools.requests_find.title"),
+	defineCoreTool({
+		key: "lucid_requests_find",
+		label: copy("admin:core.tools.lucid_requests_find.label"),
 		description,
 		input: inputSchema,
 		output: outputSchema,
@@ -70,8 +70,8 @@ export const findRequestsAgentTool = (options: CollectionToolOptions = {}) =>
 				output: result.data.output,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.requests_find.summary.one"
-						: "admin:core.tools.requests_find.summary",
+						? "admin:core.tools.lucid_requests_find.summary.one"
+						: "admin:core.tools.lucid_requests_find.summary",
 					{ data: { count } },
 				),
 			};

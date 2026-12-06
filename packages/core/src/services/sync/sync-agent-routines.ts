@@ -14,11 +14,9 @@ import resolveRoutineConversation from "../agent/helpers/resolve-routine-convers
 import saveRoutineTools from "../agent/helpers/save-routine-tools.js";
 
 /**
- * Syncs code routines, enabling new ones and rescheduling changes. Preserves pause state and past
+ * Syncs code routines, enabling new ones and rescheduling changes while preserving pause state and
  * chats.
- *
- * @remarks Stores default-language names for search, sorting, prompts, chat titles and
- * notifications. The API translates names from their definitions.
+ * @remarks Stores default-language labels. The API translates them from the definitions.
  */
 const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 	const AgentRoutines = new AgentRoutinesRepository(context.db);
@@ -29,7 +27,7 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 			"id",
 			"agent_key",
 			"key",
-			"name",
+			"label",
 			"instructions",
 			"model_selection",
 			"conversation_mode",
@@ -62,7 +60,7 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 		const current = existing.data.find(
 			(row) => row.agent_key === agentKey && row.key === routine.key,
 		);
-		const name = translate(routine.name);
+		const label = translate(routine.label);
 		const next = routine.schedule
 			? nextRoutineOccurrence(routine.schedule)
 			: { error: undefined, data: null };
@@ -84,7 +82,7 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 					agent_key: agentKey,
 					key: routine.key,
 					source: "code",
-					name,
+					label,
 					instructions: routine.instructions,
 					conversation_mode: routine.conversationMode,
 					conversation_id: null,
@@ -131,7 +129,7 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 			!eventsChanged &&
 			!toolsChanged &&
 			current.conversation_mode === routine.conversationMode &&
-			current.name === name &&
+			current.label === label &&
 			current.instructions === routine.instructions &&
 			isDeepStrictEqual(current.model_selection, routine.model ?? null)
 		) {
@@ -150,7 +148,7 @@ const syncAgentRoutines: ServiceFn<[], undefined> = async (context) => {
 			data: {
 				conversation_mode: routine.conversationMode,
 				conversation_id: conversation.data,
-				name,
+				label,
 				instructions: routine.instructions,
 				model_selection: routine.model ?? null,
 				cron: routine.schedule?.cron ?? null,

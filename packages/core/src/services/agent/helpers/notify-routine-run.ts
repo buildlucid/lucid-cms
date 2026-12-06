@@ -14,8 +14,8 @@ import sendNotification from "../../notifications/send.js";
 import upsertNotification from "../../notifications/upsert.js";
 import { agentNotificationKeys } from "../notifications/keys.js";
 import { routineFailedNotification } from "../notifications/routine-failed.js";
-import { routineNeedsReviewNotification } from "../notifications/routine-needs-review.js";
-import { routineReportNotification } from "../notifications/routine-report.js";
+import { routineReportedNotification } from "../notifications/routine-reported.js";
+import { routineReviewNeededNotification } from "../notifications/routine-review-needed.js";
 import notificationExcerpt from "./notification-excerpt.js";
 
 /**
@@ -73,7 +73,7 @@ const notifyRoutineRun: ServiceFn<
 				}
 
 				const routineRes = await Routines.selectSingle({
-					select: ["name", "source", "user_id", "agent_key"],
+					select: ["label", "source", "user_id", "agent_key"],
 					where: [{ key: "id", operator: "=", value: data.routineId }],
 				});
 				if (routineRes.error) return routineRes;
@@ -98,7 +98,7 @@ const notifyRoutineRun: ServiceFn<
 				const notificationData = {
 					routineId: data.routineId,
 					conversationId: data.conversationId,
-					name: routine.name,
+					label: routine.label,
 					excerpt: notificationExcerpt(
 						result.status === "failed" ? result.message : result.summary,
 					),
@@ -115,7 +115,7 @@ const notifyRoutineRun: ServiceFn<
 					if (notifyRes.error) return notifyRes;
 				} else if (result.outcome === "needs_review") {
 					const notifyRes = await upsertNotification(context, {
-						definition: routineNeedsReviewNotification,
+						definition: routineReviewNeededNotification,
 						key: agentNotificationKeys.review(data.conversationId),
 						fingerprint: data.runId,
 						recipients: recipientsRes.data,
@@ -124,7 +124,7 @@ const notifyRoutineRun: ServiceFn<
 					if (notifyRes.error) return notifyRes;
 				} else {
 					const notifyRes = await sendNotification(context, {
-						definition: routineReportNotification,
+						definition: routineReportedNotification,
 						recipients: recipientsRes.data,
 						data: notificationData,
 					});

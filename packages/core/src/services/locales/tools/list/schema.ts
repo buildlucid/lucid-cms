@@ -11,7 +11,7 @@ export const localeSchema = z.object({
 		.enum(["content", "interface"])
 		.meta({ description: "Content or CMS interface language." }),
 	code: z.string().meta({ description: "Language code." }),
-	name: z.string().meta({ description: "Human-readable language name." }),
+	label: z.string().meta({ description: "Human-readable language label." }),
 	direction: z.enum(["ltr", "rtl"]).meta({ description: "Text direction." }),
 	isDefault: z.boolean().meta({
 		description: "Whether this language is the default for its purpose.",

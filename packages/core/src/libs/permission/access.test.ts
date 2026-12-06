@@ -21,10 +21,10 @@ import {
 
 const group: AccessGroup = {
 	key: "reports",
-	name: "Reports",
+	label: "Reports",
 	permissions: {
 		"reports:read": {
-			name: "Read reports",
+			label: "Read reports",
 			description: "View reporting data.",
 		},
 	},
@@ -32,12 +32,12 @@ const group: AccessGroup = {
 		"reports:read": { userPermission: "reports:read" },
 		"reports:user": {
 			userPermission: null,
-			name: "Read your reports",
+			label: "Read your reports",
 			principalTypes: ["user"],
 		},
 		"reports:system": {
 			userPermission: null,
-			name: "Rebuild reports",
+			label: "Rebuild reports",
 			principalTypes: ["system"],
 		},
 	},
@@ -49,15 +49,15 @@ const config = (groups: AccessGroup[] = [group]): AccessConfig => ({
 		enabled: true,
 		chatTitles: true,
 		altGeneration: true,
-		translation: true,
+		contentTranslation: true,
 		mediaGeneration: {
 			image: { enabled: true, models: {} },
 			audio: { enabled: true, models: {} },
 		},
 		customGeneration: true,
 		agents: [],
-		mcp: { enabled: false, tools: [], skills: [] },
 	},
+	mcp: { enabled: false, tools: [], skills: [] },
 	deploys: [],
 });
 
@@ -71,21 +71,21 @@ test("role grants put content and agents before administration and destructive a
 		}),
 	];
 	resolved.ai.agents = [
-		defineAgent({ key: "seo", name: "SEO", description: "SEO", tools: [] }),
+		defineAgent({ key: "seo", label: "SEO", description: "SEO", tools: [] }),
 	];
 	const groups = getGrantablePermissionRegistry(resolved);
 	expect(groups.map((value) => value.key)).toEqual([
 		"documents:pages",
-		"media_permissions",
-		"request_permissions",
+		"media",
+		"requests",
 		"agents:seo",
-		"ai_permissions",
-		"users_permissions",
-		"roles_permissions",
-		"integrations_permissions",
-		"emails_permissions",
-		"jobs_permissions",
-		"settings_permissions",
+		"ai",
+		"users",
+		"roles",
+		"integrations",
+		"emails",
+		"jobs",
+		"settings",
 		"reports",
 	]);
 	//* collection permissions sit in one subgroup per action, each pairing it with its request permission
@@ -103,7 +103,7 @@ test("role grants put content and agents before administration and destructive a
 			[
 				"documents:pages:update",
 				"documents:pages:update-request",
-				"documents:pages:restore",
+				"documents:pages:restore-revisions",
 			],
 		],
 		["publish", ["documents:pages:publish", "documents:pages:publish-request"]],
@@ -131,16 +131,14 @@ test("roles are only offered AI permissions for the AI features switched on, whi
 	resolved.ai.agents = [];
 	expect(
 		getGrantablePermissionRegistry(resolved)
-			.find((value) => value.key === "ai_permissions")
+			.find((value) => value.key === "ai")
 			?.permissions.map((value) => value.key),
-	).toEqual(["ai:image-generate", "ai:alt-generate", "ai:translate"]);
+	).toEqual(["ai:generate-images", "ai:generate-alt-text", "ai:translate"]);
 
 	const off = config();
 	off.ai.enabled = false;
 	expect(
-		getGrantablePermissionRegistry(off).some(
-			(value) => value.key === "ai_permissions",
-		),
+		getGrantablePermissionRegistry(off).some((value) => value.key === "ai"),
 	).toBe(false);
 	expect(getValidPermissions(off)).toContain("ai:translate");
 });
@@ -150,7 +148,7 @@ test("switched-off agents keep their permissions valid, but roles aren't offered
 	resolved.ai.agents = [
 		defineAgent({
 			key: "seo",
-			name: "SEO",
+			label: "SEO",
 			description: "SEO",
 			tools: [],
 			enabled: false,
@@ -172,7 +170,7 @@ describe("custom access", () => {
 				...group,
 				permissions: {
 					...group.permissions,
-					"reports:manage": { name: "Manage reports" },
+					"reports:manage": { label: "Manage reports" },
 				},
 			},
 		]);
@@ -184,7 +182,7 @@ describe("custom access", () => {
 		expect(
 			scopes?.scopes.find((value) => value.key === "reports:read")?.details,
 		).toEqual({
-			name: { type: "lucid.literal", value: "Read reports" },
+			label: { type: "lucid.literal", value: "Read reports" },
 			description: { type: "lucid.literal", value: "View reporting data." },
 		});
 		expect(isCoreExternalScope(resolved, "reports:read")).toBe(false);
@@ -214,11 +212,11 @@ describe("custom access", () => {
 		const resolved = config([
 			{
 				key: "exports",
-				name: "Exports",
+				label: "Exports",
 				scopes: {
 					"exports:read": {
 						userPermission: "reports:read",
-						name: "Read exports",
+						label: "Read exports",
 					},
 				},
 			},
@@ -229,7 +227,7 @@ describe("custom access", () => {
 		).toBe("reports:read");
 		expect(
 			getExternalScopeGroups(resolved).find((value) => value.key === "exports")
-				?.scopes[0]?.details.name,
+				?.scopes[0]?.details.label,
 		).toEqual({ type: "lucid.literal", value: "Read exports" });
 	});
 
@@ -240,21 +238,21 @@ describe("custom access", () => {
 		[
 			{
 				key: "bad",
-				name: "Bad",
-				permissions: { "documents:pages:read": { name: "Read" } },
+				label: "Bad",
+				permissions: { "media:read": { label: "Read" } },
 			},
 		],
 		[
 			{
 				key: "bad",
-				name: "Bad",
+				label: "Bad",
 				scopes: { "reports:read": { userPermission: "missing:read" } },
 			},
 		],
 		[
 			{
 				key: "bad",
-				name: "Bad",
+				label: "Bad",
 				scopes: { "reports:read": { userPermission: null } },
 			},
 		],
@@ -271,7 +269,7 @@ describe("custom access", () => {
 				config([
 					{
 						key: "reports",
-						name: "Reports",
+						label: "Reports",
 						scopes: { "reports:read": { userPermission: "missing:read" } },
 					},
 				]),
@@ -281,15 +279,38 @@ describe("custom access", () => {
 		);
 	});
 
+	test("takes permission and scope keys as kebab-case segments joined by colons", () => {
+		const parses = (key: string) =>
+			accessGroupSchema.safeParse({
+				key: "reports",
+				label: "Reports",
+				permissions: { [key]: { label: "Read" } },
+				scopes: { [key]: { userPermission: null, label: "Read" } },
+			}).success;
+		expect(parses("reports:read-all")).toBe(true);
+		for (const key of ["reports", "reports:read_all", "Reports:read"]) {
+			expect(parses(key), key).toBe(false);
+		}
+	});
+
+	test("takes kebab-case group keys", () => {
+		const parses = (key: string) =>
+			accessGroupSchema.safeParse({ key, label: "Reports" }).success;
+		expect(parses("sales-reports")).toBe(true);
+		for (const key of ["sales_reports", "sales:reports", "Reports"]) {
+			expect(parses(key), key).toBe(false);
+		}
+	});
+
 	test("requires an explicit user permission policy and non-empty principal types", () => {
 		for (const scope of [
-			{ name: "Read" },
-			{ name: "Read", userPermission: null, principalTypes: [] },
+			{ label: "Read" },
+			{ label: "Read", userPermission: null, principalTypes: [] },
 		]) {
 			expect(
 				accessGroupSchema.safeParse({
 					key: "reports",
-					name: "Reports",
+					label: "Reports",
 					scopes: { "reports:read": scope },
 				}).success,
 			).toBe(false);

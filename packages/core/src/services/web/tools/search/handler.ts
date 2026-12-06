@@ -56,8 +56,8 @@ const searchWeb: ServiceFn<
 			output: { results },
 			summary: copy(
 				results.length === 1
-					? "admin:core.tools.web_search.summary.one"
-					: "admin:core.tools.web_search.summary",
+					? "admin:core.tools.lucid_web_search.summary.one"
+					: "admin:core.tools.lucid_web_search.summary",
 				{
 					data: { count: results.length, query: input.query.slice(0, 500) },
 				},

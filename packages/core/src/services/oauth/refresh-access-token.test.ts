@@ -59,7 +59,7 @@ const issueFirstTokens = async () => {
 const refresh = (refreshToken: string) =>
 	serviceWrapper(refreshAccessToken, {
 		transaction: false,
-		defaultError: { type: "authorisation" },
+		defaultError: { type: "authorization" },
 	})(context, { refreshToken, clientId, resource });
 
 test("reusing a rotated refresh token stops the token that replaced it", async () => {

@@ -1,8 +1,9 @@
+import type z from "zod";
 import executeHooks from "../../libs/hooks/execute-hooks.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
 import { UsersRepository } from "../../libs/repositories/index.js";
-import type { ToolkitMediaNotifyChangeInput } from "../../libs/toolkit/media/notify-change/index.js";
+import type { inputSchema } from "../../libs/toolkit/media/notify-change/schema.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import notifyDependants from "../document-references/notify-dependants.js";
 import clearContentMediaSingleCache from "./helpers/clear-content-media-cache.js";
@@ -13,7 +14,7 @@ import purgeSharedMediaCache from "./helpers/purge-shared-media-cache.js";
  * runs change subscribers even for media that has been deleted.
  */
 const notifyChange: ServiceFn<
-	[ToolkitMediaNotifyChangeInput],
+	[z.output<typeof inputSchema>],
 	undefined
 > = async (context, data) => {
 	const ids = [...new Set(data.ids)];
@@ -33,7 +34,7 @@ const notifyChange: ServiceFn<
 			config: context.config,
 		},
 		{
-			meta: {},
+			meta: { actor: data.actor },
 			data: { ids, ...(data.change ? { change: data.change } : {}) },
 		},
 	);
@@ -43,6 +44,7 @@ const notifyChange: ServiceFn<
 		resource: "media",
 		table: "lucid_media",
 		ids,
+		actor: data.actor,
 	});
 	if (related.error) return related;
 
@@ -55,6 +57,7 @@ const notifyChange: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: users.data,
+		actor: data.actor,
 	});
 };
 

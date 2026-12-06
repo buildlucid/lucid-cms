@@ -7,30 +7,30 @@ import { copy } from "../../../i18n/index.js";
 import { Permissions } from "../../../permission/definitions.js";
 import authenticate from "../../middleware/authenticate.js";
 import permissions from "../../middleware/permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const translateDocumentsController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Translate documents from their default locale with Lucid AI. Opens a request per target locale, or returns the values for the open editor. Several documents are translated in the background.",
 		tags: ["documents"],
 		summary: "Translate Documents",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.translateDocuments.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			params: controllerSchemas.translateDocuments.params,
 			headers: { csrf: true },
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.translateDocuments.body),
+		requestBody: openApi.requestBody(controllerSchemas.translateDocuments.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	permissions([Permissions.AiTranslate]),
 	validate("param", controllerSchemas.translateDocuments.params),
@@ -55,7 +55,7 @@ const translateDocumentsController = factory.createHandlers(
 			documentIds: body.documentIds,
 			targetLocales: body.targetLocales,
 			overwrite: body.overwrite,
-			note: body.note,
+			instructions: body.instructions,
 			delivery: body.delivery,
 			content: body.content,
 			queue: true,
@@ -64,7 +64,7 @@ const translateDocumentsController = factory.createHandlers(
 		if (result.error) throw new LucidError(result.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: result.data }));
+		return c.json(formatApiResponse(c, { data: result.data }));
 	},
 );
 

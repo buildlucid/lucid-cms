@@ -149,6 +149,7 @@ describe("preview drafts", () => {
 			preview,
 			locale: "en",
 			query: { filter: { id: { value: pageId } }, include: ["bricks"] },
+			actor: { type: "system" },
 		});
 	const insertUser = async (
 		superAdmin: boolean,

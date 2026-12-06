@@ -18,7 +18,7 @@ export default class AgentMediaReferencesRepository extends StaticRepository<"lu
 		conversationId: string;
 		mediaIds: number[];
 		source: LucidAgentMediaReferences["source"];
-		toolName?: string;
+		toolKey?: string;
 		managed?: boolean;
 	}) {
 		const now = new Date().toISOString();
@@ -30,7 +30,7 @@ export default class AgentMediaReferencesRepository extends StaticRepository<"lu
 					conversation_id: props.conversationId,
 					media_id: mediaId,
 					source: props.source,
-					tool_name: props.toolName ?? null,
+					tool_key: props.toolKey ?? null,
 					managed: props.managed ?? false,
 					created_at: now,
 				})),
@@ -41,14 +41,14 @@ export default class AgentMediaReferencesRepository extends StaticRepository<"lu
 				if (props.managed) {
 					return target.doUpdateSet({
 						source: props.source,
-						tool_name: props.toolName ?? null,
+						tool_key: props.toolKey ?? null,
 						managed: true,
 					});
 				}
 
 				if (props.source !== "message") return conflict.doNothing();
 				return target
-					.doUpdateSet({ source: "message", tool_name: null })
+					.doUpdateSet({ source: "message", tool_key: null })
 					.where(
 						"lucid_agent_media_references.managed",
 						"=",

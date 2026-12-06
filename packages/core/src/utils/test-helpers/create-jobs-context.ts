@@ -31,10 +31,7 @@ export const createJobsContext = async (
 
 /** Builds a queue adapter that records deliveries instead of sending them. */
 export const createTestQueueAdapter = (
-	publish: QueueAdapterInstance["publish"] = async () => ({
-		error: undefined,
-		data: undefined,
-	}),
+	publish: QueueAdapterInstance["publish"] = async () => undefined,
 	key = "test-pull",
 ): QueueAdapterInstance => ({
 	type: "queue-adapter",

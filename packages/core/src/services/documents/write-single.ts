@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import collections from "../../libs/collection/collections.js";
 import filterReadableData from "../../libs/collection/field-access/filter-readable-data.js";
 import getContentAccess from "../../libs/collection/field-access/get-content-access.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../libs/hooks/types.js";
+import type { DocumentUpsertHookOrigin } from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import systemActor from "../../libs/permission/system-actor.js";
 import type {
@@ -51,7 +51,7 @@ const writeSingle: ServiceFn<
 			authUser?: LucidActor;
 			agentRunId?: string;
 			/** Why the document is saved, passed to `beforeUpsert` hooks. Defaults to a standard save. */
-			origin?: DocumentBeforeUpsertHookOrigin;
+			origin?: DocumentUpsertHookOrigin;
 		} & (
 			| {
 					kind: "create";

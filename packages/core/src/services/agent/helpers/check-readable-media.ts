@@ -88,7 +88,7 @@ const checkReadableMedia = async <MimeType extends string>(
 				type: "basic",
 				status: 413,
 				message: copy("server:agent.media.too.large", {
-					data: { maxMB: maxBytes / 1_000_000 },
+					data: { maxMb: maxBytes / 1_000_000 },
 				}),
 			},
 		};

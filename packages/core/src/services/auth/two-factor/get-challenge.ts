@@ -30,7 +30,7 @@ const getChallenge = async (
 	if (!token) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "two_factor_expired",
 				status: 401,
 				message: copy("server:core.auth.two.factor.challenge.expired.message"),
@@ -51,7 +51,7 @@ const getChallenge = async (
 	if (!challenge || formatter.formatBoolean(challenge.user_is_deleted)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "two_factor_expired",
 				status: 401,
 				message: copy("server:core.auth.two.factor.challenge.expired.message"),
@@ -63,7 +63,7 @@ const getChallenge = async (
 	if (formatter.formatBoolean(challenge.user_is_locked)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.locked.error.message"),
 			},

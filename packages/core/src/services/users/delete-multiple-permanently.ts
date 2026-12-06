@@ -132,6 +132,7 @@ const deleteMultiplePermanently: ServiceFn<
 		resource: "users",
 		table: "lucid_users",
 		ids: data.ids,
+		actor: { type: "user", userId: data.auth.id },
 	});
 	if (references.error) return references;
 

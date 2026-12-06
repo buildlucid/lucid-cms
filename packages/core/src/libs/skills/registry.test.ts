@@ -10,15 +10,15 @@ const adapter = {
 	dropAllTables: vi.fn(),
 } as unknown as DatabaseAdapter;
 
-const skill = (name: string) =>
+const skill = (key: string) =>
 	defineSkill({
-		name,
+		key,
 		description: "Use when testing.",
 		instructions: "Follow the test.",
 		scopes: [],
 	});
 const agent = (key: string, skills: ReturnType<typeof skill>[]) =>
-	defineAgent({ key, name: "Test", description: "Test", tools: [], skills });
+	defineAgent({ key, label: "Test", description: "Test", tools: [], skills });
 
 test("a skill can be shared by MCP and several agents", async () => {
 	const shared = skill("test-shared");
@@ -26,32 +26,32 @@ test("a skill can be shared by MCP and several agents", async () => {
 		{
 			url: "http://localhost:6543",
 			secrets: "a".repeat(64),
+			mcp: { skills: [shared] },
 			ai: {
-				mcp: { skills: [shared] },
 				agents: [agent("one", [shared]), agent("two", [shared])],
 			},
 		},
 		{ resolvedDb: adapter },
 	);
-	expect(config.ai.mcp.skills).toEqual([shared]);
+	expect(config.mcp.skills).toEqual([shared]);
 	expect(config.ai.agents.map((agent) => agent.skills)).toEqual([
 		[shared],
 		[shared],
 	]);
 });
 
-test("rejects names clients cannot verify and duplicates within a placement", async () => {
+test("rejects keys clients cannot verify and duplicates within a placement", async () => {
 	const options = { resolvedDb: adapter };
 	await expect(
 		processConfig(
 			{
 				url: "http://localhost:6543",
 				secrets: "a".repeat(64),
-				ai: { mcp: { skills: [skill("test_seo")] } },
+				mcp: { skills: [skill("test_seo")] },
 			},
 			options,
 		),
-	).rejects.toThrow('Invalid skill name "test_seo".');
+	).rejects.toThrow('Invalid skill key "test_seo".');
 	await expect(
 		processConfig(
 			{

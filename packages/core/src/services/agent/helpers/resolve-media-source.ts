@@ -12,7 +12,7 @@ import type {
 import hasFileSignature from "./file-signature.js";
 import readMedia from "./read-media.js";
 
-/** Reads authorised media as inline base64 for a remote model, checking the bytes match the stored MIME type. */
+/** Reads authorized media as inline base64 for a remote model, checking the bytes match the stored MIME type. */
 const resolveMediaSource = async <MimeType extends MediaMimeType>(
 	context: ServiceContext,
 	props: {

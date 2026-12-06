@@ -15,19 +15,19 @@ import type {
  * ```ts
  * const hookEvents = defineHookEvents({
  *   key: "pages",
- *   events: { afterRebuildPaths: "effect" },
+ *   events: { afterPathsRebuild: "effect" },
  * });
  *
  * declare module "@lucidcms/core/types" {
  *   interface PluginHookEvents {
  *     pages: {
- *       afterRebuildPaths: EffectHookEvent<Record<string, never>, { collectionKeys: string[] }>;
+ *       afterPathsRebuild: EffectHookEvent<{ actor: Actor }, { collectionKeys: string[] }>;
  *     };
  *   }
  * }
  *
- * await hookEvents.execute(context, "afterRebuildPaths", {
- *   meta: {},
+ * await hookEvents.execute(context, "afterPathsRebuild", {
+ *   meta: { actor: { type: "system" } },
  *   data: { collectionKeys: ["page"] },
  * });
  * ```

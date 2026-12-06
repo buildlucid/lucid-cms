@@ -521,7 +521,7 @@ export default class AgentConversationsRepository extends StaticRepository<"luci
 								"=",
 								"lucid_agent_conversations.active_run_id",
 							)
-							.where("status", "in", ["failed", "cancelled"]),
+							.where("status", "in", ["failed", "canceled"]),
 					),
 				]),
 			}))

@@ -25,7 +25,7 @@ export const defaultConfig: Partial<ResolvedLucidConfig> = {
 				referrerPolicy: "strict-origin-when-cross-origin",
 			},
 		},
-		openAPI: {
+		docs: {
 			enabled: false,
 		},
 		serverTiming: false,
@@ -116,9 +116,6 @@ export const defaultConfig: Partial<ResolvedLucidConfig> = {
 	build: {
 		outDir: "dist",
 		clientTypes: [],
-		watch: {
-			ignore: [],
-		},
 	},
 	brand: {
 		name: "Lucid CMS",

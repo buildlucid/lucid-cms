@@ -26,6 +26,7 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 					col.notNull().defaultTo("normal"),
 				)
 				.addColumn("headers", adapter.getDataType("json"))
+				.addColumn("reply_to", adapter.getDataType("json"))
 				.addColumn("data", adapter.getDataType("json"))
 				.addColumn("storage_strategy", adapter.getDataType("json"))
 				.addColumn("type", adapter.getDataType("text"), (col) => col.notNull()) // 'internal' or 'external'
@@ -170,10 +171,10 @@ const Migration00000005: MigrationFn = (adapter: DatabaseAdapter) => {
 				) // 'pending', 'delivered', 'failed'
 				.addColumn("message", adapter.getDataType("text"))
 				.addColumn("external_message_id", adapter.getDataType("text"))
-				.addColumn("strategy_identifier", adapter.getDataType("text"), (col) =>
+				.addColumn("adapter_key", adapter.getDataType("text"), (col) =>
 					col.notNull(),
 				)
-				.addColumn("strategy_data", adapter.getDataType("json"))
+				.addColumn("adapter_data", adapter.getDataType("json"))
 				.addColumn("simulate", adapter.getDataType("boolean"), (col) =>
 					col
 						.notNull()

@@ -5,7 +5,7 @@ import type {
 import type { AdminCopyInput } from "../../../../i18n/types.js";
 import type { RefTargets } from "../../../../refs/types.js";
 import type {
-	FieldUIConfig,
+	FieldUiConfig,
 	FieldValidation,
 	SharedFieldConfig,
 } from "../../types.js";
@@ -66,7 +66,7 @@ export interface RichTextFieldConfig extends SharedFieldConfig {
 		fullscreen?: boolean;
 	};
 	/** Editor visibility and layout. */
-	ui?: FieldUIConfig;
+	ui?: FieldUiConfig;
 	/** Checks applied when saving field values. */
 	validation?: FieldValidation<Record<string, unknown>>;
 }

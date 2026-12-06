@@ -5,6 +5,7 @@ import executeHooks from "../../libs/hooks/execute-hooks.js";
 import { copy } from "../../libs/i18n/index.js";
 import cacheKeys from "../../libs/kv/cache-keys.js";
 import { invalidateHttpCacheTags } from "../../libs/kv/http-cache.js";
+import getActor from "../../libs/permission/get-actor.js";
 import {
 	MediaRepository,
 	MediaTranslationsRepository,
@@ -96,6 +97,7 @@ const updateSingle: ServiceFn<
 		validation: {
 			enabled: true,
 			defaultError: {
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 				status: 404,
 			},
@@ -108,6 +110,7 @@ const updateSingle: ServiceFn<
 			error: {
 				type: "basic",
 				status: 404,
+				code: "media_not_found",
 				message: copy("server:core.media.not.found.message"),
 			},
 			data: undefined,
@@ -367,7 +370,7 @@ const updateSingle: ServiceFn<
 		public: data.public,
 		owner_user_id: data.addToLibrary ? null : undefined,
 		is_deleted: data.isDeleted,
-		is_deleted_at: data.isDeleted
+		deleted_at: data.isDeleted
 			? new Date().toISOString()
 			: data.isDeleted === false
 				? null
@@ -449,6 +452,7 @@ const updateSingle: ServiceFn<
 	if (failedTranslation?.error) return failedTranslation;
 	if (cropFocalRes.error) return cropFocalRes;
 
+	const actor = getActor(data);
 	const currentPosterId = mediaRes.data.poster?.[0]?.id ?? null;
 	const posterWasRemoved =
 		data.posterId !== undefined &&
@@ -459,6 +463,7 @@ const updateSingle: ServiceFn<
 		const deletePosterRes = await permanentlyDeleteMedia(context, {
 			id: currentPosterId,
 			invalidateCache: false,
+			actor,
 		});
 		if (deletePosterRes.error) return deletePosterRes;
 	}
@@ -515,6 +520,7 @@ const updateSingle: ServiceFn<
 		ownerUserId: ownership.type === "user" ? ownership.userId : null,
 		isSystem: ownership.type === "system",
 		userId: data.userId,
+		agentRunId: data.agentRunId,
 	});
 	if (visibilityRes.error) return visibilityRes;
 
@@ -541,10 +547,9 @@ const updateSingle: ServiceFn<
 			config: context.config,
 		},
 		{
-			meta: {},
+			meta: { actor },
 			data: {
 				id: mediaUpdateRes.data.id,
-				userId: data.userId,
 			},
 		},
 	);
@@ -554,6 +559,7 @@ const updateSingle: ServiceFn<
 		const changedPoster = await notifyChange(context, {
 			ids: [data.posterId],
 			change: { type: "updated" },
+			actor,
 		});
 		if (changedPoster.error) return changedPoster;
 	}
@@ -567,6 +573,7 @@ const updateSingle: ServiceFn<
 				: data.isDeleted
 					? { type: "deleted", permanent: false }
 					: { type: "restored" },
+		actor,
 	});
 	if (changed.error) return changed;
 
@@ -575,6 +582,7 @@ const updateSingle: ServiceFn<
 		const changedParent = await notifyChange(context, {
 			ids: [mediaRes.data.parent_media_id],
 			change: { type: "updated" },
+			actor,
 		});
 		if (changedParent.error) return changedParent;
 	}

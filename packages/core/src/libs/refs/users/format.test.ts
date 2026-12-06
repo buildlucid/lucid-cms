@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { ResolvedMediaDelivery } from "../../media-delivery/types.js";
+import type { ServiceContext } from "../../../utils/services/types.js";
 import formatUserRefs from "./format.js";
 import type { UserRefData } from "./types.js";
 
@@ -16,16 +16,15 @@ const users = [
 		invitation_accepted: 1,
 		is_locked: 0,
 		is_deleted: 0,
-		is_deleted_at: null,
+		deleted_at: null,
 	},
 ] satisfies UserRefData;
 
 const format = (email: boolean) =>
-	formatUserRefs(users, {
+	formatUserRefs({} as ServiceContext, users, {
 		host: "https://cms.example.com",
 		defaultLocale: "en",
 		locales: [{ code: "en" }],
-		mediaDelivery: {} as ResolvedMediaDelivery,
 		email,
 	});
 

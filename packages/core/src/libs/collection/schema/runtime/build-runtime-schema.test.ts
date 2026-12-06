@@ -34,12 +34,12 @@ describe("buildRuntimeSchema", () => {
 					],
 					indexes: [
 						{
-							name: "lucid_idx__lucid_document__pages__fld___title",
+							name: "idx_lucid_document__pages__fld___title",
 							columns: ["_title"],
 							source: "field",
 						},
 						{
-							name: "lucid_idx__lucid_document__pages__fld___summary",
+							name: "idx_lucid_document__pages__fld___summary",
 							columns: ["_summary"],
 							source: "field",
 						},
@@ -70,7 +70,7 @@ describe("buildRuntimeSchema", () => {
 			missingIndexesByTable: new Map([
 				[
 					"lucid_document__pages__fld",
-					new Set(["lucid_idx__lucid_document__pages__fld___summary"]),
+					new Set(["idx_lucid_document__pages__fld___summary"]),
 				],
 			]),
 			modifiedColumnsByTable: new Map(),
@@ -84,7 +84,7 @@ describe("buildRuntimeSchema", () => {
 			"_title",
 		]);
 		expect(filtered.tables[0]?.indexes?.map((index) => index.name)).toEqual([
-			"lucid_idx__lucid_document__pages__fld___title",
+			"idx_lucid_document__pages__fld___title",
 		]);
 	});
 });

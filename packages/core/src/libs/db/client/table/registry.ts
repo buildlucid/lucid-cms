@@ -1,6 +1,6 @@
 import { LucidError } from "../../../../utils/errors/index.js";
 import type DatabaseAdapter from "../../adapter-base.js";
-import type { LucidDB } from "../../types.js";
+import type { LucidDb } from "../../types.js";
 import type { ResolvedTableDefinition, TableDefinition } from "./definition.js";
 
 /** Resolves exact and generated table names to their query metadata. */
@@ -35,7 +35,7 @@ export default class TableRegistry {
 				});
 			}
 			this.#patterns.push(definition);
-			this.#patterns.sort((a, b) => b.priority - a.priority);
+			this.#patterns.sort((a, b) => a.order - b.order);
 			return;
 		}
 
@@ -47,7 +47,7 @@ export default class TableRegistry {
 		this.#exact.set(definition.name, definition);
 	}
 
-	resolve<Name extends keyof LucidDB>(
+	resolve<Name extends keyof LucidDb>(
 		tableName: Name,
 	): ResolvedTableDefinition<Name> | undefined;
 	resolve(tableName: string): ResolvedTableDefinition | undefined;
@@ -58,7 +58,7 @@ export default class TableRegistry {
 		);
 	}
 
-	resolveDefinition<Name extends keyof LucidDB>(
+	resolveDefinition<Name extends keyof LucidDb>(
 		definition: TableDefinition<Name>,
 	): ResolvedTableDefinition<Name> | undefined {
 		return this.#resolved.get(definition) as

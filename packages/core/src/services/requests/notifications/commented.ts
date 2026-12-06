@@ -8,7 +8,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const commentedNotification = defineNotification({
 	key: "requests:commented",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.commented.name", {
+	label: copy("admin:core.notifications.requests.commented.label", {
 		defaultMessage: "New comment",
 	}),
 	description: copy("admin:core.notifications.requests.commented.description", {

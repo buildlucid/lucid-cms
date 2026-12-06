@@ -23,7 +23,7 @@ const runUserCommand = (props: {
 				yes: props.options?.yes,
 			});
 			if (!proceed) {
-				cliLogger.info("Cancelled");
+				cliLogger.info("Canceled");
 				return 0;
 			}
 

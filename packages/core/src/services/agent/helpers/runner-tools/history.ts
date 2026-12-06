@@ -3,7 +3,7 @@ import readHistory from "../read-history.js";
 import { toolFailure, toolResult } from "../tool-outcome.js";
 import type { RunnerToolInputHandler } from "./types.js";
 
-/** Reads back saved history, including messages summarised or cut from context. */
+/** Reads back saved history, including messages summarized or cut from context. */
 const history: RunnerToolInputHandler<typeof runnerTools.history> = async (
 	context,
 	{ input, run },

@@ -11,7 +11,7 @@ import resolveDocumentRefs from "./resolve-document-refs.js";
 
 const fixture = getTestConfig();
 const pages = defineCollection({
-	key: "ref_detail_pages",
+	key: "ref-detail-pages",
 	mode: "multiple",
 	details: { labels: { singular: "Page", plural: "Pages" } },
 	fields: [field.text("title")],
@@ -100,7 +100,10 @@ test("admin refs show user emails and email delivery details only with the match
 	expect(restricted.data.refs?.emails?.[0]?.to).toBeUndefined();
 	expect(restricted.data.refs?.emails?.[0]?.currentStatus).toBeUndefined();
 
-	const allowed = await resolve([Permissions.UsersRead, Permissions.EmailRead]);
+	const allowed = await resolve([
+		Permissions.UsersRead,
+		Permissions.EmailsRead,
+	]);
 	assert(allowed.data, JSON.stringify(allowed.error));
 	expect(allowed.data.refs?.users?.[0]?.email).toEqual(expect.any(String));
 	expect(allowed.data.refs?.emails?.[0]).toMatchObject({

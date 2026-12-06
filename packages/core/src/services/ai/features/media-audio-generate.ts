@@ -10,7 +10,7 @@ const mediaAudioGenerate: ServiceFn<
 		{
 			sessionId?: string;
 			script: string;
-			instruction?: string;
+			instructions?: string;
 			generation: MediaAudioGenerateV1Request["generation"];
 			idempotencyKey?: string;
 			userId: number;
@@ -24,15 +24,15 @@ const mediaAudioGenerate: ServiceFn<
 	});
 	if (model.error) return model;
 
-	const instruction = props.instruction?.trim();
+	const instructions = props.instructions?.trim();
 	const input: MediaAudioGenerateV1Request["input"] = [
 		{ type: "text", role: "script", value: props.script },
 	];
-	if (instruction) {
+	if (instructions) {
 		input.push({
 			type: "text",
 			role: "user-instruction",
-			value: instruction,
+			value: instructions,
 		});
 	}
 

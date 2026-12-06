@@ -43,7 +43,7 @@ const completeAuthorization: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "access_denied",
 				status: 403,
 			},
@@ -112,7 +112,7 @@ const completeAuthorization: ServiceFn<
 	if (scopes.length === 0) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "access_denied",
 				status: 403,
 			},

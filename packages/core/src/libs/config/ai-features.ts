@@ -19,11 +19,11 @@ export const mediaGenerationTypes = [
 export const mediaGenerationFeatures = {
 	image: {
 		feature: { key: "media.image.generate", version: "v1" },
-		permission: Permissions.AiImageGenerate,
+		permission: Permissions.AiGenerateImages,
 	},
 	audio: {
 		feature: { key: "media.audio.generate", version: "v1" },
-		permission: Permissions.AiAudioGenerate,
+		permission: Permissions.AiGenerateAudio,
 	},
 } as const satisfies {
 	[Type in MediaGenerationType]: {
@@ -56,12 +56,12 @@ export const mediaGenerations: {
 
 /** The AI feature each AI permission belongs to, so roles only offer the ones switched on. */
 export const aiPermissionFeatures = new Map<string, AiFeature>([
-	[Permissions.AiImageGenerate, "imageGeneration"],
-	[Permissions.AiAudioGenerate, "audioGeneration"],
-	[Permissions.AiAltGenerate, "altGeneration"],
-	[Permissions.AiTranslate, "translation"],
-	[Permissions.AiRoutinesManageAll, "agents"],
-	[Permissions.AiMemoriesManage, "agents"],
+	[Permissions.AiGenerateImages, "imageGeneration"],
+	[Permissions.AiGenerateAudio, "audioGeneration"],
+	[Permissions.AiGenerateAltText, "altGeneration"],
+	[Permissions.AiTranslate, "contentTranslation"],
+	[Permissions.AiManageAllRoutines, "agents"],
+	[Permissions.AiManageSharedMemories, "agents"],
 ]);
 
 /** The media type and Lucid feature behind a feature key, if it generates media. */
@@ -78,14 +78,13 @@ export const aiFeatureFlags = (
 	altGeneration: ai.altGeneration,
 	imageGeneration: ai.mediaGeneration.image.enabled,
 	audioGeneration: ai.mediaGeneration.audio.enabled,
-	translation: ai.translation,
+	contentTranslation: ai.contentTranslation,
 	customGeneration: ai.customGeneration,
 	agents: ai.agents.length > 0,
-	mcp: ai.mcp.enabled,
 });
 
 /**
- * Checks AI configuration and, when provided, organisation feature access.
+ * Checks AI configuration and, when provided, organization feature access.
  * @remarks Omitting `access` checks configuration alone.
  */
 export const isAiFeatureEnabled = (
@@ -93,13 +92,9 @@ export const isAiFeatureEnabled = (
 	feature: AiFeature,
 	access?: readonly AiAccessFeature[],
 ) => {
-	const accessFeature = aiFeatureAccess[feature];
-
 	return (
 		config.ai.enabled &&
 		aiFeatureFlags(config.ai)[feature] &&
-		(access === undefined ||
-			accessFeature === null ||
-			access.includes(accessFeature))
+		(access === undefined || access.includes(aiFeatureAccess[feature]))
 	);
 };

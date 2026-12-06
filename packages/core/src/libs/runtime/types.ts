@@ -1,7 +1,8 @@
 import type z from "zod";
 import type { LucidHonoContext } from "../../exports/types.js";
 import type { LucidConfig, ResolvedLucidConfig } from "../../types/config.js";
-import type { CLILogger } from "../cli/logger.js";
+import type { ServiceContext } from "../../utils/services/types.js";
+import type { CliLogger } from "../cli/logger.js";
 import type DatabaseAdapter from "../db/adapter-base.js";
 import type { DatabaseAdapterFactory } from "../db/adapter-factory.js";
 import type { RenderedTemplates } from "../email/types.js";
@@ -131,9 +132,19 @@ export type SharedCachePolicy = {
  */
 export type SharedCache = {
 	/** The headers that let the cache keep a response under the policy. */
-	headers: (policy: SharedCachePolicy) => Record<string, string>;
+	headers: (
+		context: ServiceContext,
+		policy: SharedCachePolicy,
+	) => Record<string, string>;
 	/** Removes cached responses carrying any of the tags, wherever they are cached. Throws when the cache refuses. */
-	purge: (tags: string[]) => Promise<void>;
+	purge: (
+		context: ServiceContext,
+		params: SharedCachePurgeParams,
+	) => Promise<void>;
+};
+
+export type SharedCachePurgeParams = {
+	tags: string[];
 };
 
 export type AdapterRuntimeContext = {
@@ -179,7 +190,7 @@ export type AdapterLifecycleContext = {
 };
 
 export type GetEnvVarsLogger = {
-	instance: CLILogger;
+	instance: CliLogger;
 	silent: boolean;
 };
 
@@ -202,7 +213,7 @@ export type LucidConfigDefinitionMeta = {
 	emailTemplates?: RenderedTemplates;
 	/** The key of the framework serving Lucid, when it isn't Lucid's own server. */
 	host?: string;
-	/** The names of the project's migration files. Builds leave the files out, as only commands run them. */
+	/** The keys of the project's migration files, their file stems. Builds leave the files out, as only commands run them. */
 	migrationFiles?: string[];
 };
 

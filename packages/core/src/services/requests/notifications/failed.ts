@@ -8,7 +8,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const failedNotification = defineNotification({
 	key: "requests:failed",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.failed.name", {
+	label: copy("admin:core.notifications.requests.failed.label", {
 		defaultMessage: "Request failed",
 	}),
 	description: copy("admin:core.notifications.requests.failed.description", {

@@ -6,35 +6,35 @@ import serviceWrapper from "../../../../../utils/services/service-wrapper.js";
 import { Permissions } from "../../../../permission/definitions.js";
 import authenticate from "../../../middleware/authenticate.js";
 import permissions from "../../../middleware/permissions.js";
-import validateCSRF from "../../../middleware/validate-csrf.js";
+import validateCsrf from "../../../middleware/validate-csrf.js";
 import validate from "../../../middleware/validate.js";
-import openAPI from "../../../openapi/index.js";
-import formatAPIResponse from "../../../utils/build-response.js";
+import openApi from "../../../openapi/index.js";
+import formatApiResponse from "../../../utils/build-response.js";
 import createServiceContext from "../../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const updateLogoUploadSessionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description: "Creates an upload session for an existing OAuth client logo.",
 		tags: ["integrations"],
 		summary: "Create OAuth Client Logo Update Session",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: oauthClientSchemas.createLogoUploadSession.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 			params: oauthClientSchemas.getSingle.params,
 		}),
-		requestBody: openAPI.requestBody(
+		requestBody: openApi.requestBody(
 			oauthClientSchemas.createLogoUploadSession.body,
 		),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
-	permissions([Permissions.IntegrationUpdate]),
+	permissions([Permissions.IntegrationsUpdate]),
 	validate("param", oauthClientSchemas.getSingle.params),
 	validate("json", oauthClientSchemas.createLogoUploadSession.body),
 	async (c) => {
@@ -58,7 +58,7 @@ const updateLogoUploadSessionController = factory.createHandlers(
 		if (uploadRes.error) throw new LucidError(uploadRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: uploadRes.data }));
+		return c.json(formatApiResponse(c, { data: uploadRes.data }));
 	},
 );
 

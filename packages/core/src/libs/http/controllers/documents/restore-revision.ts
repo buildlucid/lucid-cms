@@ -6,36 +6,36 @@ import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
 import collectionPermissions from "../../middleware/collection-permissions.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const restoreRevisionController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Restore a single document revision to latest, or propose it in a new update request.",
 		tags: ["documents"],
 		summary: "Restore Document Revision",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.restoreRevision.response,
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.restoreRevision.body),
-		parameters: openAPI.parameters({
+		requestBody: openApi.requestBody(controllerSchemas.restoreRevision.body),
+		parameters: openApi.parameters({
 			params: controllerSchemas.restoreRevision.params,
 			headers: {
 				csrf: true,
 			},
 		}),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.restoreRevision.body),
 	validate("param", controllerSchemas.restoreRevision.params),
-	collectionPermissions("restore"),
+	collectionPermissions("restore-revisions"),
 	async (c) => {
 		const body = c.req.valid("json");
 		const { collectionKey, id, versionId } = c.req.valid("param");
@@ -65,7 +65,7 @@ const restoreRevisionController = factory.createHandlers(
 			throw new LucidError(restoreRevisionRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: restoreRevisionRes.data }));
+		return c.json(formatApiResponse(c, { data: restoreRevisionRes.data }));
 	},
 );
 

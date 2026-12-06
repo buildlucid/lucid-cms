@@ -75,7 +75,7 @@ const startRun: ServiceFn<
 					source?: never;
 					routine: {
 						id: string;
-						name: string;
+						label: string;
 						instructions: string;
 						trigger: AgentRoutineTrigger;
 						/** Content changes the run should handle, linked to the chat with its request. */

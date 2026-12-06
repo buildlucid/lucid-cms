@@ -55,7 +55,7 @@ const modelMessageSchema = z.discriminatedUnion("role", [
 ]);
 
 export const modelEventSchema = z.discriminatedUnion("type", [
-	/** The turn's model family ID, matching the catalogue, and its input limit. */
+	/** The turn's model family ID, matching the catalog, and its input limit. */
 	z.object({
 		type: z.literal("start"),
 		model: z.string(),
@@ -85,7 +85,7 @@ export const checkpointSchema = z.object({
 	confirmationMode: agentConfirmationModeSchema,
 	/** Routine tool settings captured when this run starts. */
 	routineTools: routineToolSettingsSchema.optional(),
-	/** Input receipts survive compaction and a crash before acknowledgement. */
+	/** Input receipts survive compaction and a crash before acknowledgment. */
 	inputIds: z.array(z.uuid()).optional(),
 	/** The admin screen the person's latest message came from, which answers builder tools. */
 	screen: agentScreenSchema.optional(),
@@ -113,7 +113,7 @@ export const checkpointSchema = z.object({
 			messages: z.number().int().nonnegative(),
 		})
 		.optional(),
-	/** Some context was summarised or truncated, so the history tool is offered. */
+	/** Some context was summarized or truncated, so the history tool is offered. */
 	trimmed: z.boolean().optional(),
 	/** Automatic compaction failed, so this run continues without retrying it. */
 	compactionFailed: z.boolean().optional(),
@@ -215,10 +215,10 @@ export type AgentRunnerInstance = {
 };
 
 export type DefineRoutineOptions<Key extends string> = {
-	/** Stable key, unique within the agent, using lowercase letters, numbers and single hyphens. */
+	/** Stable key, unique within the agent, using lowercase letters, numbers and single hyphens, starting with a letter. */
 	key: Key;
-	/** Routine name translated for each viewer, using the default language in prompts, chat titles and notifications. */
-	name: AdminCopyInput;
+	/** Routine label translated for each viewer, using the default language in prompts, chat titles and notifications. */
+	label: AdminCopyInput;
 	/** What each run should do. Common indentation is removed, so template literals can be indented. */
 	instructions: string;
 	/** New chats by default. Reuse continues the routine's saved chat, including human follow-ups. */
@@ -226,15 +226,16 @@ export type DefineRoutineOptions<Key extends string> = {
 	/** Routine model selection, such as `{ modelId: "openai/gpt-luna", reasoningEffort: "low" }`, defaulting to the agent's model. */
 	model?: AiModelSelection;
 	/**
-	 * Per-tool confirmation overrides keyed by tool name, such as `{ save_note: { requiresConfirmation: false } }`.
-	 * @remarks Omitted settings keep tool defaults; system runs refuse confirmation unless overridden with `requiresConfirmation: false`.
+	 * Confirmation overrides by tool key.
+	 * @remarks Omitted settings use tool defaults. System runs require `requiresConfirmation:
+	 * false` for tools that normally ask.
 	 */
 	toolSettings?: Readonly<Record<string, AgentRoutineToolSettings>>;
 	/**
-	 * AI features the routine needs, such as `["translation"]`. It doesn't start while any is off,
-	 * in the config or the organisation's AI access, and changes waiting for it are dropped.
+	 * AI features the routine needs, such as `["contentTranslation"]`. It doesn't start while any is
+	 * off, in the config or the organization's AI access, and changes waiting for it are dropped.
 	 */
-	features?: readonly AiFeature[];
+	requires?: readonly AiFeature[];
 } & (
 	| {
 			schedule: ScheduleTiming;
@@ -257,26 +258,26 @@ export type DefineRoutineOptions<Key extends string> = {
 export type RoutineDefinition<Key extends string = string> = {
 	readonly type: "routine-definition";
 	readonly key: Key;
-	readonly name: ResolvedAdminCopy;
+	readonly label: ResolvedAdminCopy;
 	readonly instructions: string;
 	readonly conversationMode: AgentRoutineConversationMode;
 	readonly model?: AiModelSelection;
 	readonly toolSettings: Readonly<Record<string, AgentRoutineToolSettings>>;
-	readonly features: readonly AiFeature[];
+	readonly requires: readonly AiFeature[];
 	/** Null when the routine only runs on events. */
 	readonly schedule: Readonly<AgentRoutineSchedule> | null;
 	readonly events: readonly ContentEvent[];
 };
 
 export type DefineAgentOptions<Key extends string> = {
-	/** Stable, unique key using lowercase letters, numbers and single hyphens. Changing it detaches saved chats and routines. */
+	/** Stable, unique key using lowercase letters, numbers and single hyphens, starting with a letter. Changing it detaches saved chats and routines. */
 	key: Key;
 	/** Set to false to turn the agent off without removing it. Its chats and routines are kept. Defaults to true. */
 	enabled?: boolean;
 	/** Shows the agent in the admin sidebar by default, with `false` hiding it there while keeping its chats available on agent pages. */
 	sidebar?: boolean;
-	/** Agent name translated for each viewer, using the default language in prompts. */
-	name: AdminCopyInput;
+	/** Agent label translated for each viewer, using the default language in prompts. */
+	label: AdminCopyInput;
 	/** Description translated for each viewer to help them choose an agent. */
 	description: AdminCopyInput;
 	/** Added to the agent's system prompt. Common indentation is removed. */
@@ -290,7 +291,7 @@ export type DefineAgentOptions<Key extends string> = {
 	models?: AiModelConfig<AiModelSelection>;
 	/** Messages people can select to start a chat. Plain message strings have their common indentation removed. */
 	suggestions?: readonly {
-		title: AdminCopyInput;
+		label: AdminCopyInput;
 		description: AdminCopyInput;
 		message: AdminCopyInput;
 	}[];
@@ -338,7 +339,7 @@ export type AgentFeatures = {
 	memory: {
 		/** Adds enabled shared memories and the acting user's personal memories to instructions. */
 		read: boolean;
-		/** Registers reviewed `lucid_memory_save` and `lucid_memory_delete` tools for chats, requiring `read` and inheriting its default. */
+		/** Registers reviewed `lucid_memories_save` and `lucid_memories_delete` tools for chats, requiring `read` and inheriting its default. */
 		save: boolean;
 	};
 	web: {
@@ -388,7 +389,7 @@ export type AgentDefinition<Key extends string = string> = {
 	readonly key: Key;
 	readonly enabled: boolean;
 	readonly sidebar: boolean;
-	readonly name: ResolvedAdminCopy;
+	readonly label: ResolvedAdminCopy;
 	readonly description: ResolvedAdminCopy;
 	readonly instructions: string;
 	readonly tools: readonly AgentToolDefinition[];
@@ -397,7 +398,7 @@ export type AgentDefinition<Key extends string = string> = {
 	readonly features: AgentFeatures;
 	readonly models?: AiModelConfig<AiModelSelection>;
 	readonly suggestions: readonly {
-		readonly title: ResolvedAdminCopy;
+		readonly label: ResolvedAdminCopy;
 		readonly description: ResolvedAdminCopy;
 		readonly message: ResolvedAdminCopy;
 	}[];

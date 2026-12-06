@@ -9,7 +9,7 @@ import type {
 import type { ControllerSchema } from "../types/schema.js";
 import { queryFormatted, queryString } from "./helpers/querystring.js";
 import { agentActorSchema } from "./shared/agent-actor.js";
-import { richTextJSONSchema } from "./shared/rich-text.js";
+import { richTextJsonSchema } from "./shared/rich-text.js";
 import { userDisplaySchema } from "./shared/user-display.js";
 
 export const requestStatusSchema = z.enum([
@@ -55,18 +55,18 @@ const requestEventSchema: z.ZodType<RequestEvent> = z.discriminatedUnion(
 		z.object({
 			...requestEventBaseShape,
 			type: z.literal("comment"),
-			body: richTextJSONSchema,
+			body: richTextJsonSchema,
 			resolution: requestCommentResolutionSchema.nullable(),
 			resolvedBy: userDisplaySchema.nullable(),
 			resolvedByAgent: agentActorSchema.nullable(),
 			replies: z.array(
-				z.object({ ...requestEventBaseShape, body: richTextJSONSchema }),
+				z.object({ ...requestEventBaseShape, body: richTextJsonSchema }),
 			),
 		}),
 		z.object({
 			...requestEventBaseShape,
 			type: z.literal("approved"),
-			body: richTextJSONSchema.nullable(),
+			body: richTextJsonSchema.nullable(),
 		}),
 		z.object({
 			...requestEventBaseShape,
@@ -216,7 +216,7 @@ const requestResponseSchema = z.object({
 			"Create requests request one new document, created once completed. Update requests propose changes to latest, publish requests move documents to environments, unpublish requests remove them from environments and delete requests move them to the bin",
 	}),
 	title: z.string(),
-	description: richTextJSONSchema.nullable(),
+	description: richTextJsonSchema.nullable(),
 	status: requestStatusSchema,
 	locales: z
 		.array(z.string())
@@ -556,7 +556,7 @@ export const controllerSchemas = {
 				example: "publish",
 			}),
 			title: z.string().trim().min(1).max(200),
-			description: richTextJSONSchema.nullable().optional(),
+			description: richTextJsonSchema.nullable().optional(),
 			documents: z.array(requestDocumentInputSchema).min(1),
 			reviewerIds: z.array(z.number().int().positive()).optional(),
 			locales: z
@@ -581,7 +581,7 @@ export const controllerSchemas = {
 	updateSingle: {
 		body: z.object({
 			title: z.string().trim().min(1).max(200).optional(),
-			description: richTextJSONSchema.nullable().optional(),
+			description: richTextJsonSchema.nullable().optional(),
 			reviewerIds: z.array(z.number().int().positive()).optional(),
 			...scheduleShape,
 		}),
@@ -619,7 +619,7 @@ export const controllerSchemas = {
 		body: z.object({
 			target: z.string().min(1),
 			acknowledged: z.boolean().meta({
-				description: "False withdraws an acknowledgement",
+				description: "False withdraws an acknowledgment",
 			}),
 			ifUnchanged: z.string().min(1).meta({
 				description:
@@ -632,7 +632,7 @@ export const controllerSchemas = {
 	} satisfies ControllerSchema,
 	approve: {
 		body: z.object({
-			body: richTextJSONSchema.optional(),
+			body: richTextJsonSchema.optional(),
 			ifUnchanged: z.string().min(1).meta({
 				description:
 					"The request's reviewToken when you read it. Refused if the revision, content or targets have changed since.",
@@ -668,7 +668,7 @@ export const controllerSchemas = {
 	} satisfies ControllerSchema,
 	createComment: {
 		body: z.object({
-			body: richTextJSONSchema,
+			body: richTextJsonSchema,
 			parentId: z.number().optional().meta({
 				description: "The comment to reply to. Replies go one level deep",
 				example: 1,
@@ -679,7 +679,7 @@ export const controllerSchemas = {
 		response: undefined,
 	} satisfies ControllerSchema,
 	updateComment: {
-		body: z.object({ body: richTextJSONSchema }),
+		body: z.object({ body: richTextJsonSchema }),
 		query: noQuery,
 		params: commentParams,
 		response: undefined,

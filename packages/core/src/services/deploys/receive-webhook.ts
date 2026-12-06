@@ -44,7 +44,7 @@ const receiveWebhook: ServiceFn<
 		});
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.deploys.webhook.rejected"),
 			},

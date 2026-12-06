@@ -3,7 +3,7 @@ import constants from "../../constants/constants.js";
 import type { QueryBuilderWhere } from "../../libs/db/query-builder/index.js";
 import {
 	splitBodyForProcessing,
-	toNodeReadable,
+	toWebReadable,
 } from "../../libs/media-storage/normalize-body.js";
 import type { ResolvedMediaStorageAdapter } from "../../libs/media-storage/types.js";
 import { ProcessedImagesRepository } from "../../libs/repositories/index.js";
@@ -83,7 +83,26 @@ const processVariant: ServiceFn<
 		const { processingBody, fallbackBody } = splitBodyForProcessing(
 			mediaRes.data.body,
 		);
-		const processingStream = toNodeReadable(processingBody);
+		//* the body is only opened once processing reads it, so an unread Node stream can still
+		//* be sent, and Lucid keeps the reader to close it whatever processing does
+		const opened: { reader?: ReadableStreamDefaultReader<Uint8Array> } = {};
+		const processingStream = new ReadableStream<Uint8Array>(
+			{
+				async pull(controller) {
+					opened.reader ??= toWebReadable(processingBody).getReader();
+					const result = await opened.reader.read();
+					if (result.done) controller.close();
+					else controller.enqueue(result.value);
+				},
+				//* opens the body if processing hadn't, so it's closed and not sent later; not awaited,
+				//* as canceling a tee branch waits for the fallback branch, used or closed after processing
+				cancel: (reason) => {
+					opened.reader ??= toWebReadable(processingBody).getReader();
+					opened.reader.cancel(reason).catch(() => {});
+				},
+			},
+			{ highWaterMark: 0 },
+		);
 		const imageRes = await optimizeImage(context, {
 			stream: processingStream,
 			options: { ...data.options, focalPoint: data.focalPoint ?? undefined },
@@ -92,7 +111,13 @@ const processVariant: ServiceFn<
 
 		return {
 			mediaRes,
-			resized: { processingStream, fallbackBody, imageRes, counting },
+			resized: {
+				processingBody,
+				opened,
+				fallbackBody,
+				imageRes,
+				counting,
+			},
 		};
 	});
 	if (mediaRes.error) return mediaRes;
@@ -109,17 +134,16 @@ const processVariant: ServiceFn<
 			},
 		};
 	}
-	const { processingStream, fallbackBody, imageRes, counting } = resized;
+	const { processingBody, opened, fallbackBody, imageRes, counting } = resized;
 
 	if (imageRes.error || !imageRes.data || !imageRes.data.processed) {
-		//* Reuse an unread Node stream. Otherwise close the processing stream and use the copy or reread.
-		const unread =
-			!fallbackBody &&
-			!processingStream.readableDidRead &&
-			!processingStream.destroyed;
-		if (!unread) processingStream.destroy();
+		//* Reuse an unread Node stream. Otherwise close the processing body and use the copy or reread.
+		const unread = !fallbackBody && opened.reader === undefined;
+		if (!unread) {
+			(opened.reader ?? toWebReadable(processingBody)).cancel().catch(() => {});
+		}
 
-		const body = fallbackBody ?? (unread ? processingStream : null);
+		const body = fallbackBody ?? (unread ? processingBody : null);
 		const originalRes = body
 			? { error: undefined, data: { ...mediaRes.data, body } }
 			: await data.storage.stream(context, { key: data.key });
@@ -138,7 +162,8 @@ const processVariant: ServiceFn<
 	}
 
 	data.publish(imageRes.data);
-	//* Close the unused fallback stream.
+	//* Close the original, which processing may not have read to the end, and its unused copy.
+	(opened.reader ?? toWebReadable(processingBody)).cancel().catch(() => {});
 	if (fallbackBody instanceof ReadableStream) {
 		fallbackBody.cancel().catch(() => {});
 	}

@@ -59,7 +59,7 @@ const login: ServiceFn<
 	} catch {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.passkeys.login.error.message"),
 			},
@@ -79,7 +79,7 @@ const login: ServiceFn<
 	if (!consumeRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "passkey_expired",
 				status: 401,
 				message: copy("server:core.auth.passkeys.expired.message"),
@@ -98,7 +98,7 @@ const login: ServiceFn<
 	if (!passkey) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "passkey_unknown",
 				status: 401,
 				message: copy("server:core.auth.passkeys.unknown.message"),
@@ -122,7 +122,7 @@ const login: ServiceFn<
 	) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.passkeys.login.error.message"),
 			},
@@ -133,7 +133,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(passkey.user_is_deleted)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.suspended.error.message"),
 			},
@@ -144,7 +144,7 @@ const login: ServiceFn<
 	if (formatter.formatBoolean(passkey.user_is_locked)) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.login.locked.error.message"),
 			},
@@ -175,7 +175,7 @@ const login: ServiceFn<
 	if (!verification?.verified) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:core.auth.passkeys.login.error.message"),
 			},
@@ -193,7 +193,7 @@ const login: ServiceFn<
 	if (!recordRes.data) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				code: "passkey_unknown",
 				status: 401,
 				message: copy("server:core.auth.passkeys.unknown.message"),

@@ -1,8 +1,8 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { generateText } from "@lucidcms/richtext/server";
 import z from "zod";
 
-export const richTextJSONSchema = z
+export const richTextJsonSchema = z
 	.looseObject({
 		type: z.literal("doc"),
 		content: z.array(z.record(z.string(), z.unknown())).optional(),
@@ -10,7 +10,7 @@ export const richTextJSONSchema = z
 	.refine(
 		(value) => {
 			try {
-				generateText(value as RichTextJSON);
+				generateText(value as RichTextJson);
 				return true;
 			} catch {
 				return false;

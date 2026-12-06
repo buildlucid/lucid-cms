@@ -259,18 +259,18 @@ export type DefineJobOptions<
 	notifyOnFailure?: boolean;
 };
 
-/** Optional scheduling and audit values used when a job is enqueued. */
+/** Optional scheduling values used when a job is enqueued. */
 export type JobEnqueueOptions = {
 	/** Earliest time the job can be handled. */
 	runAt?: Date;
-	/** User recorded as the creator of the job. */
-	createdByUserId?: number;
 	/** Prevents the same logical job from being stored more than once. */
 	idempotencyKey?: string;
 };
 
 /** Scheduling and audit values used by Lucid when it enqueues a job. */
 export type InternalJobEnqueueOptions = JobEnqueueOptions & {
+	/** User recorded as the creator of the job. */
+	createdByUserId?: number;
 	/** Internal trigger metadata retained with the durable job. */
 	trigger?: JobTrigger;
 };
@@ -284,7 +284,7 @@ export type JobReceipt = {
 
 /** The outcome of a job cancellation request. */
 export type JobCancelResult =
-	| { type: "cancelled" }
+	| { type: "canceled" }
 	| { type: "cancellation-requested" }
 	| {
 			type: "already-finished";

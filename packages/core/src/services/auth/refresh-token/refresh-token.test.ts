@@ -88,7 +88,7 @@ const login = async (userId: number, provider?: string) =>
 
 const provider = (key: string, bypassTwoFactor: boolean) => ({
 	key,
-	name: key,
+	label: key,
 	enabled: true,
 	bypassTwoFactor,
 	type: "oauth2" as const,

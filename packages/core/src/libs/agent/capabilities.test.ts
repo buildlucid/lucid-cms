@@ -10,7 +10,7 @@ import { agentTools } from "../tools/lucid-tools.js";
 import {
 	getAvailableTools,
 	getCapabilityProviders,
-	summariseCapabilities,
+	summarizeCapabilities,
 } from "./capabilities.js";
 import defineAgent from "./define-agent.js";
 
@@ -18,7 +18,7 @@ const noPermissions = { superAdmin: false, permissions: [] };
 const aiAccess = aiAccessFeatureSchema.options;
 const tools = defineAgent({
 	key: "test",
-	name: "Test",
+	label: "Test",
 	description: "Test",
 	tools: [agentTools.read()],
 }).tools;
@@ -30,7 +30,7 @@ beforeAll(async () => {
 
 test("combines tool capabilities into what an agent can do", () => {
 	expect(
-		summariseCapabilities(
+		summarizeCapabilities(
 			getCapabilityProviders({
 				tools,
 			}),
@@ -55,7 +55,7 @@ test("combines tool capabilities into what an agent can do", () => {
 
 test("analysis needs an analysis tool but no library permissions", () => {
 	expect(
-		summariseCapabilities(
+		summarizeCapabilities(
 			getCapabilityProviders({
 				tools: agentTools.read(),
 			}),
@@ -78,7 +78,7 @@ test("analysis needs an analysis tool but no library permissions", () => {
 test("media generation needs its permission and the CMS feature, and is hidden without them", () => {
 	const generate = {
 		superAdmin: false,
-		permissions: [Permissions.AiImageGenerate, Permissions.AiAudioGenerate],
+		permissions: [Permissions.AiGenerateImages, Permissions.AiGenerateAudio],
 	};
 	const providers = (grant: typeof generate, enabled = true) =>
 		getCapabilityProviders({
@@ -98,8 +98,8 @@ test("media generation needs its permission and the CMS feature, and is hidden w
 		});
 
 	expect(providers(generate).media.generate).toEqual({
-		image: ["media_generate_image", "media_edit_image"],
-		audio: ["media_generate_audio"],
+		image: ["lucid_media_generate_image", "lucid_media_edit_image"],
+		audio: ["lucid_media_generate_audio"],
 	});
 	expect(providers(noPermissions).media.generate).toEqual({
 		image: [],
@@ -109,16 +109,16 @@ test("media generation needs its permission and the CMS feature, and is hidden w
 		image: [],
 		audio: [],
 	});
-	expect(summariseCapabilities(providers(generate)).media.generate).toEqual({
+	expect(summarizeCapabilities(providers(generate)).media.generate).toEqual({
 		image: true,
 		audio: true,
 	});
 });
 
-test("tools for features the organisation turns off are not offered", () => {
+test("tools for features the organization turns off are not offered", () => {
 	const grant = {
 		superAdmin: false,
-		permissions: [Permissions.AiImageGenerate, Permissions.AiAudioGenerate],
+		permissions: [Permissions.AiGenerateImages, Permissions.AiGenerateAudio],
 	};
 	const enabled = {
 		...config,
@@ -131,7 +131,7 @@ test("tools for features the organisation turns off are not offered", () => {
 		},
 	};
 	const capabilities = (access: readonly AiAccessFeature[]) =>
-		summariseCapabilities(
+		summarizeCapabilities(
 			getCapabilityProviders({
 				tools: getAvailableTools({ tools }, grant, {
 					config: enabled,
@@ -147,7 +147,7 @@ test("tools for features the organisation turns off are not offered", () => {
 		},
 		web: { search: true, read: true },
 	});
-	//* reading text files runs in the CMS, so the organisation can't turn it off
+	//* reading text files runs in the CMS, so the organization can't turn it off
 	expect(capabilities(["agent"])).toEqual({
 		media: {
 			analyze: null,
@@ -160,8 +160,8 @@ test("tools for features the organisation turns off are not offered", () => {
 
 test("custom providers report support with Lucid's corresponding tools disabled", () => {
 	const provider = defineAgentTool({
-		name: "custom_analyze",
-		description: "Analyses images and searches the web.",
+		key: "custom_analyze",
+		description: "Analyzes images and searches the web.",
 		input: z.object({}),
 		output: z.object({}),
 		permissions: [],
@@ -180,7 +180,7 @@ test("custom providers report support with Lucid's corresponding tools disabled"
 	});
 	const agent = defineAgent({
 		key: "custom",
-		name: "Custom",
+		label: "Custom",
 		description: "Custom providers",
 		features: {
 			media: { analyze: false, readFile: false },
@@ -189,7 +189,7 @@ test("custom providers report support with Lucid's corresponding tools disabled"
 		tools: [provider],
 	});
 	expect(
-		summariseCapabilities(
+		summarizeCapabilities(
 			getCapabilityProviders({
 				tools: getAvailableTools(agent, noPermissions, { config, aiAccess }),
 			}),

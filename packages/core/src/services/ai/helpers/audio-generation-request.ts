@@ -9,18 +9,18 @@ const audioGenerationRequest = (
 	model: MediaGenerationModels["audio"],
 	preferred: {
 		script: string;
-		instruction?: string | null;
+		instructions?: string | null;
 		voice?: string | null;
 	},
 ): Pick<MediaAudioGenerateV1Request, "input" | "generation"> => ({
 	input: [
 		{ type: "text", role: "script", value: preferred.script },
-		...(model.instructions && preferred.instruction
+		...(model.instructions && preferred.instructions
 			? [
 					{
 						type: "text" as const,
 						role: "user-instruction" as const,
-						value: preferred.instruction,
+						value: preferred.instructions,
 					},
 				]
 			: []),

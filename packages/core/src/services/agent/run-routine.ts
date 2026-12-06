@@ -1,6 +1,6 @@
 import { copy } from "../../libs/i18n/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
-import checkRoutineFeatures from "./helpers/check-routine-features.js";
+import checkRoutineRequirements from "./helpers/check-routine-requirements.js";
 import getAccessibleRoutine from "./helpers/get-accessible-routine.js";
 import startRoutineRun from "./helpers/start-routine-run.js";
 
@@ -23,7 +23,7 @@ const runRoutine: ServiceFn<
 		};
 	}
 
-	const available = await checkRoutineFeatures(context, {
+	const available = await checkRoutineRequirements(context, {
 		agentKey: routine.data.agent_key,
 		key: routine.data.key,
 		source: routine.data.source,
@@ -35,7 +35,7 @@ const runRoutine: ServiceFn<
 			error: {
 				type: "basic",
 				status: 409,
-				message: copy("server:agent.routine.features.off"),
+				message: copy("server:agent.routine.requirements.off"),
 			},
 		};
 	}

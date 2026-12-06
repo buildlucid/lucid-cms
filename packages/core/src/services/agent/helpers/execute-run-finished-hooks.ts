@@ -2,6 +2,7 @@ import constants from "../../../constants/constants.js";
 import { isTerminalRunStatus } from "../../../libs/agent/run-status.js";
 import executeHooks from "../../../libs/hooks/execute-hooks.js";
 import logger from "../../../libs/logger/index.js";
+import getActor from "../../../libs/permission/get-actor.js";
 import { AgentRunsRepository } from "../../../libs/repositories/index.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import withTransaction from "../../../utils/services/with-transaction.js";
@@ -14,7 +15,7 @@ const executeRunFinishedHooks: ServiceFn<
 	[{ runId: string }],
 	undefined
 > = async (context, data) => {
-	if (!context.config.hooks.some((hook) => hook.service === "agent")) {
+	if (!context.config.hooks.some((hook) => hook.service === "agents")) {
 		return { error: undefined, data: undefined };
 	}
 
@@ -35,7 +36,7 @@ const executeRunFinishedHooks: ServiceFn<
 				return executeHooks(
 					context,
 					{
-						service: "agent",
+						service: "agents",
 						event: "afterRunFinish",
 						config: context.config,
 						onError: (error) => {
@@ -48,7 +49,9 @@ const executeRunFinishedHooks: ServiceFn<
 						},
 					},
 					{
-						meta: { userId: run.user_id },
+						meta: {
+							actor: getActor({ userId: run.user_id, agentRunId: run.id }),
+						},
 						data: {
 							runId: run.id,
 							conversationId: run.conversation_id,

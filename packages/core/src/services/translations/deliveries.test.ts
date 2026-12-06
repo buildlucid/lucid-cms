@@ -25,7 +25,7 @@ import translateDocuments from "./translate-documents.js";
 
 const fixture = getTestConfig();
 const collection = defineCollection({
-	key: "translated_pages",
+	key: "translated-pages",
 	mode: "multiple",
 	localized: true,
 	details: { labels: { singular: "Page", plural: "Pages" } },
@@ -50,10 +50,7 @@ beforeAll(async () => {
 			},
 		},
 		database: await fixture.getDatabase(),
-		queue: createTestQueueAdapter(async () => ({
-			error: undefined,
-			data: undefined,
-		})),
+		queue: createTestQueueAdapter(),
 		translationStore: createTranslationStore({
 			defaultLocale: "en",
 			bundles: { en: { admin: {}, server: {} } },

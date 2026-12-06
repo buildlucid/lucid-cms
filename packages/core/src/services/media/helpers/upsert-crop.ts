@@ -141,7 +141,7 @@ const upsertCrop: ServiceFn<
 		owner_user_id: data.parent.owner_user_id,
 		is_system: data.parent.is_system,
 		is_deleted: false,
-		is_deleted_at: null,
+		deleted_at: null,
 		deleted_by: null,
 		folder_id: null,
 		parent_media_id: data.parent.id,
@@ -163,7 +163,7 @@ const upsertCrop: ServiceFn<
 				data: {
 					...cropData,
 					uid: randomUUID(),
-					is_deleted_at: undefined,
+					deleted_at: undefined,
 					deleted_by: undefined,
 					created_at: now,
 					created_by: data.userId,

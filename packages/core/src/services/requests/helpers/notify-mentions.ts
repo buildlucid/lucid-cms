@@ -1,13 +1,13 @@
 import {
 	extractRichTextReferences,
-	type RichTextJSON,
+	type RichTextJson,
 } from "@lucidcms/richtext";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import sendNotification from "../../notifications/send.js";
 import { mentionedNotification } from "../notifications/mentioned.js";
 import commentExcerpt from "./comment-excerpt.js";
 
-const mentionedUserIds = (body: RichTextJSON) =>
+const mentionedUserIds = (body: RichTextJson) =>
 	extractRichTextReferences(body).flatMap((reference) =>
 		reference.type === "rich-text-mention" &&
 		typeof reference.userId === "number"
@@ -24,8 +24,8 @@ const notifyMentions: ServiceFn<
 	[
 		{
 			request: { id: number; title: string };
-			body: RichTextJSON;
-			previous?: RichTextJSON | null;
+			body: RichTextJson;
+			previous?: RichTextJson | null;
 			actorUserId: number | null;
 			actorRunId?: string;
 		},

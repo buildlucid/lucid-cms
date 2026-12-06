@@ -1,7 +1,7 @@
 import type { FilterValue } from "../../types/query-params.js";
 
-//* collection keys are restricted to ^[a-z0-9-_]+$ so ":" is unambiguous
-const DOCUMENT_REF_VALUE_REGEX = /^([a-z0-9-_]+):(\d+)$/;
+//* collection keys are kebab-case (constants.formats.key) so ":" is unambiguous
+const DOCUMENT_REF_VALUE_REGEX = /^([a-z0-9-]+):(\d+)$/;
 
 /** Parses `collectionKey:id` document filters, returning null for invalid values. */
 const parseDocumentRefValue = (

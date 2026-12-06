@@ -1,5 +1,4 @@
 import z from "zod";
-import constants from "../../../constants/constants.js";
 import { normalizeEmailAttachments } from "../../../libs/email/attachments.js";
 import isEmailSimulated from "../../../libs/email/is-simulated.js";
 import {
@@ -11,8 +10,8 @@ import {
 import summarizeDeliveryStatus from "../../../libs/email/summarize-delivery-status.js";
 import renderEmailTemplate from "../../../libs/email/templates/render-email-template.js";
 import type {
+	EmailAdapterResponse,
 	EmailRecipientKind,
-	EmailStrategyResponse,
 } from "../../../libs/email/types.js";
 import { copy } from "../../../libs/i18n/index.js";
 import defineJob from "../../../libs/jobs/define-job.js";
@@ -175,7 +174,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 		};
 	}
 
-	let result: EmailStrategyResponse;
+	let result: EmailAdapterResponse;
 	if (isEmailSimulated(context)) {
 		result = {
 			success: true,
@@ -184,8 +183,6 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 			data: null,
 		};
 	} else {
-		const { [constants.email.headers.replyTo]: replyTo, ...headers } =
-			emailRes.data.headers ?? {};
 		const recipientsOf = (kind: EmailRecipientKind) =>
 			emailRes.data.recipients
 				.filter((recipient) => recipient.kind === kind)
@@ -211,9 +208,9 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 				text: htmlToText(htmlData ?? ""),
 				...(cc.length > 0 && { cc }),
 				...(bcc.length > 0 && { bcc }),
-				replyTo,
+				...(emailRes.data.reply_to && { replyTo: emailRes.data.reply_to }),
 				priority: emailRes.data.priority,
-				headers,
+				headers: emailRes.data.headers,
 				attachments: attachmentsRes.data,
 				data: sendData ?? {},
 				template: emailRes.data.template,
@@ -343,7 +340,7 @@ const sendEmail: JobService<z.infer<typeof input>> = async ({
 					message: result.success
 						? null
 						: (context.translate.english(result.message) ?? null),
-					strategy_data: result.data,
+					adapter_data: result.data,
 					external_message_id: result.externalMessageId ?? null,
 					updated_at: new Date().toISOString(),
 				},

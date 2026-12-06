@@ -8,7 +8,7 @@ import type {
 export type ExternalScopeDefinition = {
 	key: string;
 	details: {
-		name: ResolvedAdminCopy;
+		label: ResolvedAdminCopy;
 		description?: ResolvedAdminCopy | null;
 	};
 };
@@ -16,13 +16,13 @@ export type ExternalScopeDefinition = {
 export type ExternalScopeGroup = {
 	key: string;
 	details: {
-		name: ResolvedAdminCopy;
+		label: ResolvedAdminCopy;
 		description?: ResolvedAdminCopy | null;
 	};
 	scopes: ExternalScopeDefinition[];
 };
 
-/** Builds the external scope view of the canonical capability catalogue. */
+/** Builds the external scope view of the canonical capability catalog. */
 export const getExternalScopeGroups = (
 	config: AccessConfig,
 	options: {

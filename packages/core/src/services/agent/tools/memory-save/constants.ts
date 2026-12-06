@@ -1,5 +1,5 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 
-/** Avoids import cycles when instructions reference the tool name. */
-export const saveMemoryToolName =
-	"lucid_memory_save" satisfies AgentLucidToolName;
+/** Avoids import cycles when instructions reference the tool key. */
+export const saveMemoryToolKey =
+	"lucid_memories_save" satisfies AgentLucidToolKey;

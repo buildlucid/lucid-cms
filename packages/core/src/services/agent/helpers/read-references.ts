@@ -31,7 +31,7 @@ const readReferences: ServiceFn<
 						...reference,
 						name: detail.label,
 						...(detail.mimeType ? { mimeType: detail.mimeType } : {}),
-						linkedBy: source.type === "tool" ? source.toolName : "person",
+						linkedBy: source.type === "tool" ? source.toolKey : "person",
 					},
 				]
 			: [];
@@ -46,8 +46,8 @@ const readReferences: ServiceFn<
 			},
 			summary: copy(
 				references.length === 1
-					? "admin:core.tools.lucid_list_references.summary.one"
-					: "admin:core.tools.lucid_list_references.summary",
+					? "admin:core.tools.lucid_references_list.summary.one"
+					: "admin:core.tools.lucid_references_list.summary",
 				{ data: { count: references.length } },
 			),
 		},

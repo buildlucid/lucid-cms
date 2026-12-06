@@ -32,7 +32,7 @@ const formatSingle = (props: {
 }): Locale => {
 	return {
 		code: props.locale.code,
-		name: props.configLocale.label,
+		label: props.configLocale.label,
 		direction: props.configLocale.direction ?? "ltr",
 		isDefault: props.locale.code === props.defaultLocale,
 		createdAt: formatter.formatDate(props.locale.created_at),

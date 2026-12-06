@@ -146,7 +146,7 @@ const streamModelTurn: ServiceFn<
 				if (chunk.done) break;
 
 				const parsed = modelEventSchema.safeParse(
-					formatter.parseJSON(chunk.value.data),
+					formatter.parseJson(chunk.value.data),
 				);
 
 				if (!parsed.success) {

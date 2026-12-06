@@ -1,22 +1,22 @@
 import {
 	extractRichTextReferences,
-	type RichTextJSON,
+	type RichTextJson,
 } from "@lucidcms/richtext";
 import type { RefTarget } from "../../../../../refs/types.js";
 import buildTableName from "../../../../helpers/build-table-name.js";
 
-const asRichTextJSON = (value: unknown): RichTextJSON | null => {
+const asRichTextJson = (value: unknown): RichTextJson | null => {
 	if (typeof value === "string") {
 		try {
 			const parsed = JSON.parse(value) as unknown;
 			return parsed && typeof parsed === "object"
-				? (parsed as RichTextJSON)
+				? (parsed as RichTextJson)
 				: null;
 		} catch {
 			return null;
 		}
 	}
-	return value && typeof value === "object" ? (value as RichTextJSON) : null;
+	return value && typeof value === "object" ? (value as RichTextJson) : null;
 };
 
 const addDocumentTarget = (
@@ -85,7 +85,7 @@ const addUserTarget = (
 
 /** Extracts resource targets embedded in rich-text JSON. */
 const extractRichTextRefTargets = (value: unknown): RefTarget[] => {
-	const json = asRichTextJSON(value);
+	const json = asRichTextJson(value);
 	if (!json) return [];
 
 	const mediaTargets = new Map<number, RefTarget>();

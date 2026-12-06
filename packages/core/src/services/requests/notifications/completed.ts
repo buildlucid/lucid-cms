@@ -7,7 +7,7 @@ import { receivesRequests, requestData } from "./shared.js";
 export const completedNotification = defineNotification({
 	key: "requests:completed",
 	category: notificationCategories.requests,
-	name: copy("admin:core.notifications.requests.completed.name", {
+	label: copy("admin:core.notifications.requests.completed.label", {
 		defaultMessage: "Request completed",
 	}),
 	description: copy("admin:core.notifications.requests.completed.description", {

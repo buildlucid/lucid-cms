@@ -259,7 +259,7 @@ const formatField = (
 	const nestedFields =
 		"fields" in field && Array.isArray(field.fields) ? field.fields : undefined;
 
-	//* agent guidance stays out of the admin; collections_describe reads it from the builders
+	//* agent guidance stays out of the admin; lucid_collections_describe reads it from the builders
 	const {
 		ai: _ai,
 		permissions: _permissions,

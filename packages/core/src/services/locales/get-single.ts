@@ -30,7 +30,7 @@ const getSingle: ServiceFn<
 	}
 
 	const localeRes = await Locales.selectSingle({
-		select: ["code", "created_at", "updated_at", "is_deleted", "is_deleted_at"],
+		select: ["code", "created_at", "updated_at", "is_deleted", "deleted_at"],
 		where: [
 			{
 				key: "code",

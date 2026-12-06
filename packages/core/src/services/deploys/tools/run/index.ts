@@ -1,16 +1,16 @@
 import { copy } from "../../../../libs/i18n/index.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import runDeployTool from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const runDeployAgentTool = () =>
-	defineTool({
-		name: "deploys_run",
-		title: copy("admin:core.tools.deploys_run.title"),
+	defineCoreTool({
+		key: "lucid_deploys_run",
+		label: copy("admin:core.tools.lucid_deploys_run.label"),
 		description:
-			"Run a deploy now, such as publishing the site, taking any changes waiting to go out with it. While another run is in progress it waits and starts as soon as that finishes. Only run deploys the person asked you to, and check deploys_get afterwards for how it went.",
+			"Run a deploy now, such as publishing the site, taking any changes waiting to go out with it. While another run is in progress it waits and starts as soon as that finishes. Only run deploys the person asked you to, and check lucid_deploys_get afterwards for how it went.",
 		input: inputSchema,
 		output: outputSchema,
 		agent: {
@@ -18,7 +18,7 @@ export const runDeployAgentTool = () =>
 			requiresConfirmation: true,
 			available: ({ config }) => config.deploys.length > 0,
 			describe: ({ input }) =>
-				copy("admin:core.tools.deploys_run.describe", {
+				copy("admin:core.tools.lucid_deploys_run.describe", {
 					data: { deploy: input.key },
 				}),
 		},
@@ -37,8 +37,8 @@ export const runDeployAgentTool = () =>
 				output: result.data.output,
 				summary: copy(
 					result.data.output.queued
-						? "admin:core.tools.deploys_run.summary.queued"
-						: "admin:core.tools.deploys_run.summary",
+						? "admin:core.tools.lucid_deploys_run.summary.queued"
+						: "admin:core.tools.lucid_deploys_run.summary",
 					{ data: { deploy: input.key } },
 				),
 			};

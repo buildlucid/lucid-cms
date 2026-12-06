@@ -1,7 +1,7 @@
 import type resolveDocumentActor from "../../../../services/documents/helpers/resolve-document-actor.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
+import type { Actor } from "../../../permission/actor.js";
 import systemActor from "../../../permission/system-actor.js";
-import type { ToolkitActor } from "../../../permission/toolkit-actor.js";
 
 /**
  * Resolves actor access and the proposal selected by `requestId`, falling back to latest.
@@ -10,7 +10,7 @@ import type { ToolkitActor } from "../../../permission/toolkit-actor.js";
 const resolveDocumentVersion: ServiceFn<
 	[
 		{
-			actor: ToolkitActor;
+			actor: Actor;
 			collectionKey: string;
 			id: number;
 			requestId?: number;

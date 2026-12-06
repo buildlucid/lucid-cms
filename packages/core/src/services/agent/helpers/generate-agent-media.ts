@@ -1,4 +1,4 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 import type z from "zod";
 import constants from "../../../constants/constants.js";
 import { getAgent } from "../../../libs/agent/registry.js";
@@ -29,7 +29,7 @@ import runPaidToolRequest from "./run-paid-tool-request.js";
 const generateAgentMedia: ServiceFn<
 	[
 		{
-			toolName: AgentLucidToolName;
+			toolKey: AgentLucidToolKey;
 			request: MediaImageGenerateV1Request | MediaAudioGenerateV1Request;
 			timeoutMs: number;
 			execution: AgentToolExecution;
@@ -102,7 +102,7 @@ const generateAgentMedia: ServiceFn<
 	const linked = await register(context, {
 		conversationId: execution.run.conversationId,
 		references: [{ type: "media", mediaId }],
-		source: { type: "tool", toolName: props.toolName },
+		source: { type: "tool", toolKey: props.toolKey },
 	});
 	if (linked.error) return linked;
 

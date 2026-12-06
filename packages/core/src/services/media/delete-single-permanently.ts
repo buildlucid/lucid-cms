@@ -1,4 +1,5 @@
 import executeHooks from "../../libs/hooks/execute-hooks.js";
+import getActor from "../../libs/permission/get-actor.js";
 import type { MediaActor } from "../../utils/media/index.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import checkMediaAccess from "./checks/check-media-access.js";
@@ -11,6 +12,7 @@ const deleteSinglePermanently: ServiceFn<
 			id: number;
 			actor: MediaActor;
 			userId: number | null;
+			agentRunId?: string;
 		},
 	],
 	undefined
@@ -22,8 +24,10 @@ const deleteSinglePermanently: ServiceFn<
 	});
 	if (accessRes.error) return accessRes;
 
+	const actor = getActor(data);
 	const deleteRes = await permanentlyDeleteMedia(context, {
 		id: data.id,
+		actor,
 	});
 	if (deleteRes.error) return deleteRes;
 
@@ -35,10 +39,9 @@ const deleteSinglePermanently: ServiceFn<
 			config: context.config,
 		},
 		{
-			meta: {},
+			meta: { actor },
 			data: {
 				ids: [data.id],
-				userId: data.userId,
 				hardDelete: true,
 			},
 		},
@@ -48,6 +51,7 @@ const deleteSinglePermanently: ServiceFn<
 	const changed = await notifyChange(context, {
 		change: { type: "deleted", permanent: true },
 		ids: [data.id],
+		actor,
 	});
 	if (changed.error) return changed;
 

@@ -1,6 +1,6 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { RequestType } from "../../libs/db/tables/requests.js";
-import type { DocumentBeforeUpsertHookOrigin } from "../../libs/hooks/types.js";
+import type { DocumentUpsertHookOrigin } from "../../libs/hooks/types.js";
 import { copy } from "../../libs/i18n/index.js";
 import { RequestsRepository } from "../../libs/repositories/index.js";
 import type { BrickInputSchema } from "../../schemas/collection-bricks.js";
@@ -22,7 +22,7 @@ import setReviewers from "./helpers/set-reviewers.js";
 /** A new request's details, which services that can open a request instead of changing content take as `request`. */
 export type RequestDetailsInput = {
 	title: string;
-	description?: RichTextJSON | null;
+	description?: RichTextJson | null;
 	reviewerIds?: number[];
 };
 type CreateRequestInput = RequestDetailsInput & {
@@ -37,7 +37,7 @@ type CreateDocumentRequestInput = CreateRequestInput & {
 		/** Portable identity for the new document, eg. from an import. */
 		uid?: string;
 		/** Why the document is saved, passed to `beforeUpsert` hooks. */
-		origin?: DocumentBeforeUpsertHookOrigin;
+		origin?: DocumentUpsertHookOrigin;
 		bricks?: Array<BrickInputSchema>;
 		fields?: Array<FieldInputSchema>;
 	};

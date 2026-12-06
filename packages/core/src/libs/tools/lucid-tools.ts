@@ -71,7 +71,7 @@ import type { CollectionToolOptions } from "../permission/readable-collections.j
  * Lucid's agent tools and composable bundles, using the run's permissions.
  *
  * @remarks
- * Tools are grouped by resource, e.g. `agentTools.documents.find()` creates `documents_find`.
+ * Tools are grouped by resource, e.g. `agentTools.documents.find()` creates `lucid_documents_find`.
  * Bundles contain distinct tools and can be combined.
  * `defineAgent.features` configures the built-in web search and reading, media analysis,
  * file reading, image generation and editing, audio generation, add to library and builder tools.
@@ -83,7 +83,7 @@ import type { CollectionToolOptions } from "../permission/readable-collections.j
  * ```ts
  * defineAgent({
  * 	key: "seo",
- * 	name: "SEO Agent",
+ * 	label: "SEO Agent",
  * 	tools: [
  * 		agentTools.read({ collections: ["pages"] }),
  * 		agentTools.edit({ collections: ["pages"] }),
@@ -239,12 +239,12 @@ export const agentTools = {
 
 /**
  * Lucid's tools for MCP clients, grouped and named like `agentTools`. Add them
- * to `ai.mcp.tools`, or use `all()`. MCP only serves the tools it lists. Every
+ * to `mcp.tools`, or use `all()`. MCP only serves the tools it lists. Every
  * tool only reads, using the connection's granted scopes.
  *
  * @example
  * ```ts
- * ai: { mcp: { tools: [mcpTools.all()] } }
+ * mcp: { tools: [mcpTools.all()] }
  * ```
  */
 export const mcpTools = {

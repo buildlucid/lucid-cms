@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { CompiledQuery } from "kysely";
 import { describe, expect, test, vi } from "vitest";
 import z from "zod";
@@ -57,7 +57,7 @@ const createFixture = () => {
 		connections.push(connection);
 		return connection;
 	});
-	const adapter = new SQLiteAdapter({ database: ":memory:" });
+	const adapter = new SqliteAdapter({ database: ":memory:" });
 	adapter.adapter = "test";
 	adapter.connect = connect as DatabaseAdapter["connect"];
 	adapter.dropAllTables = vi.fn();
@@ -323,7 +323,7 @@ describe("createLucidHost database ownership", () => {
 			http: {
 				extensions: [
 					{
-						name: "request-bindings-test",
+						key: "request-bindings-test",
 						phase: "afterSetup",
 						register: (app) => {
 							app.get("/request-bindings", (context) =>
@@ -363,14 +363,14 @@ describe("createLucidHost database ownership", () => {
 			http: {
 				extensions: [
 					{
-						name: "fallback-test",
+						key: "fallback-test",
 						phase: "fallback",
 						register: (app) => {
 							app.get("/*", (context) => context.text("fallback"));
 						},
 					},
 					{
-						name: "after-setup-test",
+						key: "after-setup-test",
 						phase: "afterSetup",
 						register: (app) => {
 							app.use("/*", async (context, next) => {
@@ -531,13 +531,13 @@ describe("createLucidHost content role", () => {
 			plugins: [],
 		});
 
-		const setup = new SQLiteAdapter({ database });
+		const setup = new SqliteAdapter({ database });
 		const connection = await setup.connect();
 		await setup.migrateCoreToLatest(connection);
 		await connection.destroy();
 
 		const primary = await createLucidHost({
-			definition: { runtime, db: new SQLiteAdapter({ database }), config },
+			definition: { runtime, db: new SqliteAdapter({ database }), config },
 			runtimeContext,
 			databaseScope: "runtime",
 		});
@@ -557,7 +557,7 @@ describe("createLucidHost content role", () => {
 			definition: {
 				runtime,
 				// SQLite's equivalent of read-only database credentials.
-				db: new SQLiteAdapter({
+				db: new SqliteAdapter({
 					database,
 					onCreateConnection: async (connection) => {
 						await connection.executeQuery(
@@ -592,7 +592,7 @@ describe("createLucidHost content role", () => {
 describe("createLucidHost background work", () => {
 	test("keeps SQLite and toolkit access alive after body cancellation until all background work settles", async () => {
 		const fixture = createFixture();
-		const adapter = new SQLiteAdapter({ database: ":memory:" });
+		const adapter = new SqliteAdapter({ database: ":memory:" });
 		const connect = adapter.connect.bind(adapter);
 		let connection: DatabaseConnection | undefined;
 		vi.spyOn(adapter, "connect").mockImplementation(async (env) => {
@@ -603,7 +603,7 @@ describe("createLucidHost background work", () => {
 		const resumeFirst = Promise.withResolvers<void>();
 		const resumeSecond = Promise.withResolvers<void>();
 		const firstFinished = Promise.withResolvers<void>();
-		const bodyCancelled = Promise.withResolvers<void>();
+		const bodyCanceled = Promise.withResolvers<void>();
 		const cleanupStarted = Promise.withResolvers<void>();
 		const queryResults: number[] = [];
 		let toolkitAvailable = false;
@@ -614,7 +614,7 @@ describe("createLucidHost background work", () => {
 			http: {
 				extensions: [
 					{
-						name: "background-lifecycle-test",
+						key: "background-lifecycle-test",
 						phase: "afterSetup",
 						register: (app) => {
 							app.get("/background", (context) => {
@@ -649,7 +649,7 @@ describe("createLucidHost background work", () => {
 											controller.enqueue(
 												new TextEncoder().encode("data: open\n\n"),
 											),
-										cancel: () => bodyCancelled.resolve(),
+										cancel: () => bodyCanceled.resolve(),
 									}),
 									{ headers: { "Content-Type": "text/event-stream" } },
 								);
@@ -672,7 +672,7 @@ describe("createLucidHost background work", () => {
 				},
 			);
 			const cancellation = response.body?.cancel();
-			await bodyCancelled.promise;
+			await bodyCanceled.promise;
 			await cleanupStarted.promise;
 			expect(connection?.destroy).not.toHaveBeenCalled();
 			await expect(
@@ -720,7 +720,7 @@ describe("createLucidHost background work", () => {
 			http: {
 				extensions: [
 					{
-						name: "platform-context-test",
+						key: "platform-context-test",
 						phase: "afterSetup",
 						register: (app) => {
 							app.get("/background", (context) => {
@@ -782,7 +782,7 @@ describe("createLucidHost background work", () => {
 			http: {
 				extensions: [
 					{
-						name: "background-error-test",
+						key: "background-error-test",
 						phase: "afterSetup",
 						register: (app) => {
 							app.get("/background", (context) => {

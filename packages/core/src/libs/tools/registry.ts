@@ -3,7 +3,7 @@ import type { ResolvedLucidConfig } from "../../types/config.js";
 import { toolDefinitionInternal } from "./tool-definition-internal.js";
 import type { McpToolDefinition, ToolDefinition } from "./types.js";
 
-/** The reserved widgets each core tool may show, by tool name. */
+/** Reserved widgets keyed by the core tool that can show them. */
 export const coreToolWidgets: ReadonlyMap<string, readonly string[]> = new Map(
 	Object.entries(constants.agent.widgets.tools),
 );
@@ -20,7 +20,7 @@ const registries = new WeakMap<
 	ReadonlyMap<string, McpToolDefinition>
 >();
 
-/** Returns the MCP tools, in name order. */
+/** Returns the MCP tools, in key order. */
 export const getMcpToolRegistry = (
 	config: ResolvedLucidConfig,
 ): ReadonlyMap<string, McpToolDefinition> => {
@@ -28,9 +28,9 @@ export const getMcpToolRegistry = (
 	if (existing) return existing;
 
 	const registry = new Map(
-		config.ai.mcp.tools
-			.toSorted((a, b) => a.name.localeCompare(b.name))
-			.map((definition) => [definition.name, definition]),
+		config.mcp.tools
+			.toSorted((a, b) => a.key.localeCompare(b.key))
+			.map((definition) => [definition.key, definition]),
 	);
 	registries.set(config, registry);
 

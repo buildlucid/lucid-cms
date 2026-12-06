@@ -5,29 +5,29 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
+import openApi from "../../openapi/index.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const acknowledgeTargetController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
-			"Acknowledge that someone else published to a request target since the request was created, or withdraw the acknowledgement. Pass the reviewToken you read as ifUnchanged.",
+			"Acknowledge that someone else published to a request target since the request was created, or withdraw the acknowledgment. Pass the reviewToken you read as ifUnchanged.",
 		tags: ["requests"],
 		summary: "Acknowledge Request Target",
-		responses: openAPI.responses(),
-		parameters: openAPI.parameters({
+		responses: openApi.responses(),
+		parameters: openApi.parameters({
 			params: controllerSchemas.acknowledgeTarget.params,
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.acknowledgeTarget.body),
+		requestBody: openApi.requestBody(controllerSchemas.acknowledgeTarget.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("param", controllerSchemas.acknowledgeTarget.params),
 	validate("json", controllerSchemas.acknowledgeTarget.body),

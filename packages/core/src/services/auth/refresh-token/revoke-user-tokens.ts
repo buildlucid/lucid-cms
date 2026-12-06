@@ -62,7 +62,7 @@ const revokeUserTokens: ServiceFn<
 				value: null,
 			},
 			{
-				key: "expiry_date",
+				key: "expires_at",
 				operator: ">",
 				value: now,
 			},
@@ -89,7 +89,7 @@ const revokeUserTokens: ServiceFn<
 			revoked_at: now,
 			revoke_reason:
 				data.revokeReason ?? constants.refreshTokenRevokeReasons.revokeAll,
-			expiry_date: now,
+			expires_at: now,
 		},
 		where: [
 			{

@@ -26,7 +26,7 @@ const resolveGrantAuthority: ServiceFn<
 
 	if (grant.principal_type === "system") {
 		if (grant.user_id !== null) {
-			return { error: { type: "authorisation", status: 401 }, data: undefined };
+			return { error: { type: "authorization", status: 401 }, data: undefined };
 		}
 
 		return {
@@ -44,7 +44,7 @@ const resolveGrantAuthority: ServiceFn<
 	}
 
 	if (grant.user_id === null) {
-		return { error: { type: "authorisation", status: 401 }, data: undefined };
+		return { error: { type: "authorization", status: 401 }, data: undefined };
 	}
 
 	const authority = await resolveUserAuthority(context, {

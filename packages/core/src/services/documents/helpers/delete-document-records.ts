@@ -1,4 +1,5 @@
 import type { LucidDocumentTableName } from "../../../libs/db/tables/index.js";
+import type { Actor } from "../../../libs/permission/actor.js";
 import {
 	DocumentIdentitiesRepository,
 	DocumentsRepository,
@@ -14,14 +15,17 @@ const deleteDocumentRecords: ServiceFn<
 			collectionKey: string;
 			documentIds: number[];
 			tableName: LucidDocumentTableName;
+			/** Who deleted the documents. */
+			actor: Actor;
 		},
 	],
 	undefined
-> = async (context, { collectionKey, documentIds, tableName }) => {
+> = async (context, { collectionKey, documentIds, tableName, actor }) => {
 	if (!documentIds.length) return { error: undefined, data: undefined };
 	const nullified = await nullifyDocumentReferences(context, {
 		collectionKey,
 		documentIds,
+		actor,
 	});
 	if (nullified.error) return nullified;
 	const detached = await detachDocuments(context, {

@@ -16,7 +16,7 @@ import { checkContentLocale } from "../locales/checks/index.js";
 /**
  * Lists media by ownership and access, with optional locale and fallback. Transcripts require
  * explicit inclusion. Content actors exclude deleted media regardless of filters. Callers supply
- * the localized result type.
+ * the result type.
  */
 const getMultiple = async <TMedia = MediaListItem>(
 	context: ServiceContext,
@@ -25,6 +25,8 @@ const getMultiple = async <TMedia = MediaListItem>(
 		actor: MediaActor;
 		locale?: string;
 		fallbackLocale?: string;
+		/** Leaves out the details only the admin uses, for the content API. */
+		public?: boolean;
 	},
 ): ServiceResponse<{
 	data: TMedia[];
@@ -60,7 +62,7 @@ const getMultiple = async <TMedia = MediaListItem>(
 				media: mediaRes.data[0],
 				options: {
 					host: getBaseUrl(context),
-					delivery: context.mediaDelivery,
+					context,
 					defaultLocale: context.config.localization.defaultLocale,
 					locales: context.config.localization.locales,
 				},
@@ -70,6 +72,7 @@ const getMultiple = async <TMedia = MediaListItem>(
 				read: data.locale
 					? { locale: data.locale, fallbackLocale: data.fallbackLocale ?? null }
 					: null,
+				public: data.public,
 			}) as TMedia[],
 			count: formatter.parseCount(mediaRes.data[1]?.count),
 		},

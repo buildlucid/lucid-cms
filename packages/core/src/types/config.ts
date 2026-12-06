@@ -23,7 +23,7 @@ import type {
 	LocaleDirection,
 } from "../libs/i18n/types.js";
 import type { AnyJobDefinition } from "../libs/jobs/types.js";
-import type { KVAdapter, KVAdapterInstance } from "../libs/kv/types.js";
+import type { KvAdapter, KvAdapterInstance } from "../libs/kv/types.js";
 import type { LogLevel, LogTransport } from "../libs/logger/types.js";
 import type {
 	MediaDeliveryAdapter,
@@ -67,7 +67,7 @@ export type LocalizationConfig = {
 		 */
 		label: string;
 		/**
-		 * The code of the locale. Eg. `en`, `fr`, `de` etc.
+		 * The locale's language tag. Eg. `en`, `en-GB`, `pt-BR` etc.
 		 */
 		code: string;
 		/**
@@ -92,7 +92,7 @@ export type TranslationsConfig = {
 		 */
 		label: string;
 		/**
-		 * The code of the locale. Eg. `en`, `fr`, `de` etc.
+		 * The locale's language tag. Eg. `en`, `en-GB`, `pt-BR` etc.
 		 */
 		code: string;
 		/**
@@ -182,9 +182,9 @@ export type HttpSecurityConfig = {
 	 */
 	cors?: {
 		/**
-		 * Allowed origins.
+		 * Extra browser origins allowed besides the CMS's own, such as `https://example.com`.
 		 */
-		origin?: string[];
+		origins?: string[];
 		/**
 		 * Allowed headers.
 		 */
@@ -222,7 +222,7 @@ export type HttpConfig = {
 	/**
 	 * OpenAPI documentation settings.
 	 */
-	openAPI?: {
+	docs?: {
 		/**
 		 * Serve the OpenAPI documentation site. Defaults to false.
 		 */
@@ -256,7 +256,7 @@ export type AiModelConfig<
 	 */
 	default?: Default;
 	/**
-	 * Allowed model families, such as `openai/gpt-image`, defaulting to the full catalogue when
+	 * Allowed model families, such as `openai/gpt-image`, defaulting to the full catalog when
 	 * omitted or none remain available.
 	 */
 	available?: readonly string[];
@@ -325,9 +325,10 @@ export type SecretConfig = {
 	 */
 	encryption: string;
 	/**
-	 * Used to sign cookies. Must be `64 characters` long.
+	 * Signs media upload and download URLs, passed to storage adapters as `signingKey`. Must be
+	 * `64 characters` long.
 	 */
-	cookie: string;
+	signing: string;
 	/**
 	 * Used to sign the access token JWT. Must be `64 characters` long.
 	 */
@@ -373,7 +374,7 @@ export interface LucidConfig {
 		/**
 		 * The KV adapter to use. If not provided, Lucid will use the passthrough KV adapter.
 		 */
-		adapter?: KVAdapter | KVAdapterInstance | Promise<KVAdapterInstance>;
+		adapter?: KvAdapter | KvAdapterInstance | Promise<KvAdapterInstance>;
 	};
 	/**
 	 * HTTP transport configuration.
@@ -411,7 +412,7 @@ export interface LucidConfig {
 	announcements?: boolean;
 	/**
 	 * Whether Lucid compares core, the runtime, the database adapter and plugins with their latest
-	 * versions on npm, for the diagnostics page and the `dev` and `serve` startup message.
+	 * versions on npm, for the diagnostics page and the `dev` and `preview` startup message.
 	 * Defaults to true. Requests only ask npm for each package's latest version.
 	 */
 	updateChecks?: boolean;
@@ -488,7 +489,6 @@ export interface LucidConfig {
 	 * 		audio: false,
 	 * 	},
 	 * 	agents: [seoAgent],
-	 * 	mcp: { tools: [mcpTools.all()] },
 	 * }
 	 * ```
 	 */
@@ -496,7 +496,7 @@ export interface LucidConfig {
 		| boolean
 		| {
 				/**
-				 * Allow AI features, including agents and MCP, in the admin and API. Defaults to true.
+				 * Allow AI features, including agents, in the admin and API. Defaults to true.
 				 */
 				enabled?: boolean;
 				/** AI-generated chat titles, including manual renames, enabled by default. */
@@ -504,7 +504,7 @@ export interface LucidConfig {
 				/** Media alt text generation, enabled by default. */
 				altGeneration?: boolean;
 				/** Translating documents' localized fields into other locales, enabled by default. */
-				translation?: boolean;
+				contentTranslation?: boolean;
 				/** Text and data generation for plugins and your own code through `toolkit.ai`, enabled by default. */
 				customGeneration?: boolean;
 				/** Image generation and text to speech for the admin, agents and `toolkit.media`, with all media types enabled by default. */
@@ -532,22 +532,28 @@ export interface LucidConfig {
 				 * `enabled: false` on the agent. Plugins can add theirs from `configure`.
 				 */
 				agents?: AgentDefinition[] | false;
+		  };
+	/**
+	 * Serves tools and skills at `/mcp`, disabled unless configured. It doesn't need a Lucid AI
+	 * account, so `ai.enabled` doesn't switch it off.
+	 * @remarks Booleans mean `{ enabled }`.
+	 *
+	 * @example
+	 * ```ts
+	 * mcp: { tools: [mcpTools.all()] }
+	 * ```
+	 */
+	mcp?:
+		| boolean
+		| {
+				/** Defaults to true once `mcp` is set. */
+				enabled?: boolean;
 				/**
-				 * Serves tools and skills at `/mcp`, disabled unless configured.
-				 * @remarks Booleans mean `{ enabled }`.
+				 * Tools MCP clients can call, including flattened bundles such as
+				 * `mcpTools.all()` and your own `defineTool` tools with an `mcp` block.
 				 */
-				mcp?:
-					| boolean
-					| {
-							/** Defaults to true once `mcp` is set. */
-							enabled?: boolean;
-							/**
-							 * Tools MCP clients can call, including flattened bundles such as
-							 * `mcpTools.all()` and your own `defineTool` tools with an `mcp` block.
-							 */
-							tools?: (McpToolListItem | readonly McpToolListItem[])[];
-							skills?: SkillDefinition[];
-					  };
+				tools?: (McpToolListItem | readonly McpToolListItem[])[];
+				skills?: SkillDefinition[];
 		  };
 	/**
 	 * Content localization settings.
@@ -558,12 +564,12 @@ export interface LucidConfig {
 	 */
 	translations?: TranslationsConfig;
 	/**
-	 * Named `defineMigration` migrations run after core migrations, generated collection migrations and collection sync.
-	 * @remarks Names must start with a 13-digit timestamp, such as `1751400000000-example`.
+	 * Keyed `defineMigration` migrations run after core migrations, generated collection migrations and collection sync.
+	 * @remarks Keys must start with a 13-digit timestamp, such as `1751400000000-example`.
 	 */
 	migrations?: MigrationDefinition[];
 	/**
-	 * Named, repeatable `defineSeed` seeds, with namespaced plugin names such as `pages:example`
+	 * Keyed, repeatable `defineSeed` seeds, with namespaced plugin keys such as `pages:example`
 	 * recommended to avoid collisions.
 	 */
 	seeds?: SeedDefinition[];
@@ -732,7 +738,7 @@ export interface LucidConfig {
 		removedLocales?: number;
 		/** Completed jobs and their schedule history. Defaults to 7. */
 		completedJobs?: number;
-		/** Failed and cancelled jobs. Defaults to 30. */
+		/** Failed and canceled jobs. Defaults to 30. */
 		failedJobs?: number;
 		/** Notification retention after the last change, defaulting to 90 days and preserving unresolved to-dos. */
 		notifications?: number;
@@ -766,21 +772,14 @@ export interface LucidConfig {
 		 * `["../web/src/lucid.d.ts"]`. Type generation rewrites them whenever collections change.
 		 */
 		clientTypes?: string[];
-		/** Files excluded from development rebuilds. */
-		watch?: {
-			/**
-			 * The files to ignore.
-			 */
-			ignore?: string[];
-		};
 	};
 	/**
-	 * Brand configuration for white-labelling your Lucid CMS instance.
+	 * Brand configuration for white-labeling your Lucid CMS instance.
 	 * The name is used in outgoing emails.
 	 */
 	brand?: {
 		/**
-		 * The name of your application or organisation.
+		 * The name of your application or organization.
 		 */
 		name?: string;
 	};
@@ -808,7 +807,7 @@ export interface ResolvedLucidConfig {
 	announcements: boolean;
 	updateChecks: boolean;
 	kv?: {
-		adapter?: KVAdapter | KVAdapterInstance | Promise<KVAdapterInstance>;
+		adapter?: KvAdapter | KvAdapterInstance | Promise<KvAdapterInstance>;
 	};
 	auth: {
 		password: {
@@ -844,7 +843,7 @@ export interface ResolvedLucidConfig {
 	cdn?: CdnConfig;
 	http: {
 		security: HttpSecurityConfig;
-		openAPI: {
+		docs: {
 			enabled: boolean;
 		};
 		serverTiming: boolean;
@@ -855,7 +854,7 @@ export interface ResolvedLucidConfig {
 		enabled: boolean;
 		chatTitles: boolean;
 		altGeneration: boolean;
-		translation: boolean;
+		contentTranslation: boolean;
 		customGeneration: boolean;
 		mediaGeneration: Record<
 			MediaGenerationType,
@@ -865,11 +864,11 @@ export interface ResolvedLucidConfig {
 		memory: Record<AgentMemoryScope, { enabled: boolean; limit: number }>;
 		/** Empty when agents are turned off. */
 		agents: AgentDefinition[];
-		mcp: {
-			enabled: boolean;
-			tools: McpToolDefinition[];
-			skills: SkillDefinition[];
-		};
+	};
+	mcp: {
+		enabled: boolean;
+		tools: McpToolDefinition[];
+		skills: SkillDefinition[];
 	};
 	localization: LocalizationConfig;
 	translations: Required<TranslationsConfig>;
@@ -929,8 +928,5 @@ export interface ResolvedLucidConfig {
 	build: {
 		outDir: string;
 		clientTypes: string[];
-		watch: {
-			ignore: string[];
-		};
 	};
 }

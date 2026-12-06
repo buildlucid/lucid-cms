@@ -88,7 +88,7 @@ const referenceDetails = {
 	previewUrl: z.string().optional(),
 	source: z.discriminatedUnion("type", [
 		z.object({ type: z.literal("message") }),
-		z.object({ type: z.literal("tool"), toolName: z.string() }),
+		z.object({ type: z.literal("tool"), toolKey: z.string() }),
 	]),
 	managed: z.boolean(),
 };

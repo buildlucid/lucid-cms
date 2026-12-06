@@ -8,7 +8,7 @@ const document = {
 	collection_migration_id: 1,
 	order: null,
 	is_deleted: false,
-	is_deleted_at: null,
+	deleted_at: null,
 	deleted_by: 1,
 	created_by: 10,
 	created_by_run_id: "run-created",

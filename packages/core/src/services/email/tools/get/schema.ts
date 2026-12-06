@@ -19,7 +19,7 @@ export const outputSchema = z.object({
 			z.object({ filename: z.string(), contentType: z.string().nullable() }),
 		),
 		resendable: z.boolean().meta({
-			description: "Whether emails_resend can send it again.",
+			description: "Whether lucid_emails_resend can send it again.",
 		}),
 		html: z.string().nullable().meta({
 			description: "Rendered HTML when includeHtml is true.",
@@ -29,7 +29,7 @@ export const outputSchema = z.object({
 			.array(
 				controllerSchemas.getTransactions.response.element.omit({
 					emailId: true,
-					strategyData: true,
+					adapterData: true,
 				}),
 			)
 			.meta({ description: "Latest delivery attempts, newest first." }),

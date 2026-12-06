@@ -3,7 +3,7 @@ import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { AnyNotificationDefinition } from "./types.js";
 
 /**
- * Resolves templates in order: `notifications/<namespace>/<name>`, the type's `email.template`,
+ * Resolves templates in order: `notifications/<area>/<event>`, the type's `email.template`,
  * then Lucid's default.
  */
 const getEmailTemplate = (

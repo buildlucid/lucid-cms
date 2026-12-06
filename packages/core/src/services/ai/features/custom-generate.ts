@@ -140,7 +140,7 @@ const customGenerate = async <Output extends { model: string }>(
 
 	if (props.model && parsed.data.model !== props.model) {
 		logger.warn({
-			message: `"${props.source}" asked Lucid AI for the model "${props.model}", which is retired or not available to this organisation. "${parsed.data.model}" ran instead.`,
+			message: `"${props.source}" asked Lucid AI for the model "${props.model}", which is retired or not available to this organization. "${parsed.data.model}" ran instead.`,
 			scope: constants.logScopes.ai,
 			dedupeKey: `custom-generation-model:${props.source}:${props.model}:${parsed.data.model}`,
 		});

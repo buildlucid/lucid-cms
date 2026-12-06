@@ -13,7 +13,7 @@ export const deployRunStatusSchema = z.enum([
 	"failed",
 	"triggered",
 	"timed-out",
-	"cancelled",
+	"canceled",
 ]) satisfies z.ZodType<DeployRunStatus>;
 
 export const deployRunSourceSchema = z.enum([
@@ -66,11 +66,11 @@ export const controllerSchemas = {
 		response: z.array(
 			z.object({
 				key: z.string(),
-				name: z.string(),
+				label: z.string(),
 				description: z.string().nullable(),
 				links: z.array(z.object({ label: z.string(), url: z.string() })),
 				provider: z.string(),
-				cancellable: z.boolean(),
+				cancelable: z.boolean(),
 				enabled: z.boolean(),
 				disabledAt: z.string().nullable(),
 				disabledBy: userDisplaySchema.nullable(),

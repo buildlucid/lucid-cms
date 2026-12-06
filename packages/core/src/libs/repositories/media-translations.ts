@@ -76,7 +76,7 @@ export default class MediaTranslationsRepository extends StaticRepository<"lucid
 			selectAll: props.returnAll,
 		});
 	}
-	/** Assigns unlabelled text once; an existing default translation takes precedence. */
+	/** Assigns unlabeled text once; an existing default translation takes precedence. */
 	async adoptUnassigned(props: { localeCode: string | null; mediaId: number }) {
 		if (props.localeCode === null) return { error: undefined, data: undefined };
 

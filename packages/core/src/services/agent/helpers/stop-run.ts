@@ -31,13 +31,13 @@ const stopRun: ServiceFn<
 	});
 	if (paused.error) return paused;
 
-	const cancelled = await AgentRuns.transition({
+	const canceled = await AgentRuns.transition({
 		runId: input.runId,
 		from: constants.agent.runStatuses.active,
-		status: "cancelled",
+		status: "canceled",
 		now,
 	});
-	if (cancelled.error) return cancelled;
+	if (canceled.error) return canceled;
 
 	const released = await AgentConversations.releaseRun({
 		conversationId: input.conversationId,
@@ -47,7 +47,7 @@ const stopRun: ServiceFn<
 	if (released.error) return released;
 
 	//* a run that had already stopped was told about then
-	if (cancelled.data) {
+	if (canceled.data) {
 		//* a parent's message still on its way would otherwise start a stopped sub-agent again
 		const discarded = await AgentInputs.discardFromParent(input.conversationId);
 		if (discarded.error) return discarded;
@@ -71,7 +71,7 @@ const stopRun: ServiceFn<
 	});
 	if (resolved.error) return resolved;
 
-	return { error: undefined, data: cancelled.data };
+	return { error: undefined, data: canceled.data };
 };
 
 export default stopRun;

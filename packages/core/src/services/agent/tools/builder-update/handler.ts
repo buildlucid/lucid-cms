@@ -29,7 +29,7 @@ import type {
 import screenCall from "../../helpers/builder/screen-call.js";
 import screenContentLocale from "../../helpers/builder/screen-content-locale.js";
 import screenUnavailableMessage from "../../helpers/builder/screen-unavailable-message.js";
-import { builderUpdateTitle } from "./constants.js";
+import { builderUpdateLabel } from "./constants.js";
 import type { inputSchema, outputSchema } from "./schema.js";
 
 /** Converts a builder read into a request for only changed content, then reports the unsaved update. */
@@ -295,7 +295,7 @@ const handler: ServiceFn<
 	return {
 		error: undefined,
 		data: screenCall({
-			title: builderUpdateTitle,
+			title: builderUpdateLabel,
 			call: {
 				action: "update",
 				screen,

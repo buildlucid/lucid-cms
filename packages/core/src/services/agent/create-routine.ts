@@ -22,7 +22,7 @@ const createRoutine: ServiceFn<
 		{
 			agentKey: string;
 			userId: number;
-			name: string;
+			label: string;
 			toolSettings?: RoutineToolSettings;
 			modelSelection?: AiModelSelection | null;
 			conversationMode?: AgentRoutineConversationMode;
@@ -75,7 +75,7 @@ const createRoutine: ServiceFn<
 			agent_key: input.agentKey,
 			key: null,
 			source: "own",
-			name: input.name,
+			label: input.label,
 			instructions: input.instructions,
 			conversation_mode: input.conversationMode ?? "new",
 			conversation_id: null,

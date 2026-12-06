@@ -13,7 +13,7 @@ import generateAgentMedia from "../../helpers/generate-agent-media.js";
 import paidToolError from "../../helpers/paid-tool-error.js";
 import {
 	GENERATE_AUDIO_TIMEOUT_MS,
-	generateAudioToolName,
+	generateAudioToolKey,
 } from "./constants.js";
 import type { inputSchema, outputSchema, settingsSchema } from "./schema.js";
 
@@ -43,7 +43,7 @@ const generateAudio: ServiceFn<
 
 	const settings = props.settings ?? {
 		...input,
-		instruction: input.instruction ?? null,
+		instructions: input.instructions ?? null,
 		model: null,
 		voice: null,
 	};
@@ -78,7 +78,7 @@ const generateAudio: ServiceFn<
 	}
 
 	const saved = await generateAgentMedia(context, {
-		toolName: generateAudioToolName,
+		toolKey: generateAudioToolKey,
 		request: {
 			feature: { key: "media.audio.generate", version: "v1" },
 			sessionId: execution.run.conversationId,
@@ -96,7 +96,7 @@ const generateAudio: ServiceFn<
 		error: undefined,
 		data: {
 			...saved.data,
-			summary: copy("admin:core.tools.media_generate_audio.summary"),
+			summary: copy("admin:core.tools.lucid_media_generate_audio.summary"),
 		},
 	};
 };

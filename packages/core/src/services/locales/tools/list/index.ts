@@ -1,14 +1,14 @@
 import { copy } from "../../../../libs/i18n/index.js";
 import { ExternalScopes } from "../../../../libs/permission/external-scopes.js";
-import defineTool from "../../../../libs/tools/define-tool.js";
+import { defineCoreTool } from "../../../../libs/tools/define-tool.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import listLocales from "./handler.js";
 import { inputSchema, outputSchema } from "./schema.js";
 
 export const listLocalesTool = () =>
-	defineTool({
-		name: "locales_list",
-		title: copy("admin:core.tools.locales_list.title"),
+	defineCoreTool({
+		key: "lucid_locales_list",
+		label: copy("admin:core.tools.lucid_locales_list.label"),
 		description:
 			"List available content and CMS interface languages, including their defaults. Returns paginated results.",
 		input: inputSchema,
@@ -25,8 +25,8 @@ export const listLocalesTool = () =>
 				...result.data,
 				summary: copy(
 					count === 1
-						? "admin:core.tools.locales_list.summary.one"
-						: "admin:core.tools.locales_list.summary",
+						? "admin:core.tools.lucid_locales_list.summary.one"
+						: "admin:core.tools.lucid_locales_list.summary",
 					{ data: { count } },
 				),
 			};

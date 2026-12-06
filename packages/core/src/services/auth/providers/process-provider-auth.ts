@@ -141,7 +141,7 @@ const processProviderAuth: ServiceFn<
 				consumed_at: now,
 				revoked_at: now,
 				revoke_reason: constants.userTokenRevokeReasons.invitationAccepted,
-				expiry_date: now,
+				expires_at: now,
 			},
 			where: [
 				{
@@ -155,7 +155,7 @@ const processProviderAuth: ServiceFn<
 					value: constants.userTokens.invitation,
 				},
 				{
-					key: "expiry_date",
+					key: "expires_at",
 					operator: ">",
 					value: now,
 				},
@@ -219,6 +219,7 @@ const processProviderAuth: ServiceFn<
 			resource: "users",
 			table: "lucid_users",
 			ids: [invitationTokenRes.data.user_id],
+			actor: { type: "user", userId: invitationTokenRes.data.user_id },
 		});
 		if (references.error) return references;
 

@@ -139,22 +139,22 @@ export type ToolkitDocuments = {
 		input: Parameters<typeof unpublish>[1],
 	) => ReturnType<typeof unpublish>;
 	/**
-	 * Returns document `items` with `pagination`, resolving media, users and relations through `depth`, selecting `locale` when supplied and treating `query.filter` arrays as OR branches.
+	 * Returns document `items` with `pagination`, resolving media, users and relations through `depth`, selecting `locale` when supplied and treating `filter` arrays as OR branches.
 	 *
 	 * @example
 	 * ```ts
 	 * await toolkit.documents.getMultiple({
 	 *   collectionKey: "page",
 	 *   version: "published",
-	 *   query: {
-	 *     perPage: 50,
-	 *   },
+	 *   filter: { fields: { featured: true } },
+	 *   page: 1,
+	 *   perPage: 50,
 	 * });
 	 * ```
 	 */
 	getMultiple: ReturnType<typeof createGetMultiple>;
 	/**
-	 * Returns one document with hydrated media and users, relations through `depth`, ordered builder bricks, keyed fixed bricks, optional `locale` selection and OR branches from `query.filter` arrays.
+	 * Returns one document with hydrated media and users, relations through `depth`, ordered builder bricks, keyed fixed bricks, optional `locale` selection and OR branches from `filter` arrays.
 	 *
 	 * @example
 	 * ```ts
@@ -162,14 +162,8 @@ export type ToolkitDocuments = {
 	 *   collectionKey: "page",
 	 *   version: "published",
 	 *   locale: "en",
-	 *   query: {
-	 *     filter: {
-	 *       _path: {
-	 *         value: "/about",
-	 *       },
-	 *     },
-	 *     include: ["bricks"],
-	 *   },
+	 *   filter: { fields: { path: "/about" } },
+	 *   include: ["bricks"],
 	 * });
 	 * ```
 	 */
@@ -181,8 +175,9 @@ export type ToolkitDocuments = {
 	 * ```ts
 	 * await toolkit.documents.translate({
 	 *   collectionKey: "page",
-	 *   documentIds: [1, 2],
+	 *   ids: [1, 2],
 	 *   locales: ["fr"],
+	 *   instructions: "Keep product names in English.",
 	 *   actor: { type: "system" },
 	 * });
 	 * ```
@@ -190,7 +185,19 @@ export type ToolkitDocuments = {
 	translate: (
 		input: Parameters<typeof translate>[1],
 	) => ReturnType<typeof translate>;
-	/** Reports changed IDs after direct writes, such as to `collections.getSchema` tables, so caches, change subscribers and referencing documents update. Does not save content or run authoring hooks. */
+	/**
+	 * Reports changed IDs after direct writes, such as to `collections.getSchema` tables, so caches, change subscribers and referencing documents update. Does not save content or run authoring hooks.
+	 *
+	 * @example
+	 * ```ts
+	 * await toolkit.documents.notifyChange({
+	 *   collectionKey: "page",
+	 *   ids: [1],
+	 *   change: { type: "updated" },
+	 *   actor: { type: "system" },
+	 * });
+	 * ```
+	 */
 	notifyChange: (
 		input: Parameters<typeof notifyChange>[1],
 	) => ReturnType<typeof notifyChange>;

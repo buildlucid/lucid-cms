@@ -48,7 +48,7 @@ const getEnvironment = (
 		: "other";
 };
 
-const getIsCI = (env?: EnvironmentVariables) =>
+const getIsCi = (env?: EnvironmentVariables) =>
 	["CI", "CONTINUOUS_INTEGRATION", "GITHUB_ACTIONS", "BUILDKITE"].some((key) =>
 		isTelemetryEnvFlagEnabled(getTelemetryEnvValue(env, key)),
 	);
@@ -159,12 +159,12 @@ export const getTelemetryContext = (props: {
 				: "other",
 		package_manager: getPackageManager(props.env),
 		environment: getEnvironment(props.env),
-		is_ci: getIsCI(props.env),
+		is_ci: getIsCi(props.env),
 		adapters: getAdapters(props.config, props.adapterKeys),
 		features: {
 			localization: props.config.localization.locales.length > 1,
 			ai: props.config.ai.enabled,
-			open_api: props.config.http.openAPI.enabled,
+			open_api: props.config.http.docs.enabled,
 			password_auth: props.config.auth.password.enabled,
 		},
 		counts: {

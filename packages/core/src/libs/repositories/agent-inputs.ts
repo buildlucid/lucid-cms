@@ -115,7 +115,7 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 	async cancel(props: { conversationId: string; id?: string }) {
 		const query = this.db
 			.updateTable("lucid_agent_inputs")
-			.set({ status: "cancelled" })
+			.set({ status: "canceled" })
 			.where("conversation_id", "=", props.conversationId)
 			.where("status", "=", "pending")
 			.$if(props.id !== undefined, (query) =>
@@ -280,7 +280,7 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 	async discardFromParent(conversationId: string) {
 		const query = this.db
 			.updateTable("lucid_agent_inputs")
-			.set({ status: "cancelled" })
+			.set({ status: "canceled" })
 			.where("conversation_id", "=", conversationId)
 			.where("source", "=", "parent")
 			.where("status", "in", deliverableInputStatuses);
@@ -295,7 +295,7 @@ export default class AgentInputsRepository extends StaticRepository<"lucid_agent
 	async discard(id: string) {
 		const query = this.db
 			.updateTable("lucid_agent_inputs")
-			.set({ status: "cancelled" })
+			.set({ status: "canceled" })
 			.where("id", "=", id)
 			.where("status", "in", deliverableInputStatuses);
 

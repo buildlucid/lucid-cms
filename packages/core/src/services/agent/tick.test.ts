@@ -32,7 +32,7 @@ vi.mock("../connection/token-manager.js", () => ({
 const testConfig = getTestConfig();
 const testAgent = defineAgent({
 	key: "tick-test",
-	name: "Tick Agent",
+	label: "Tick Agent",
 	description: "Waits for work.",
 	tools: [],
 });
@@ -89,7 +89,7 @@ describe("the agent tick's check", () => {
 			conversationMode: "new",
 			agentKey: testAgent.key,
 			userId,
-			name: "Daily review",
+			label: "Daily review",
 			instructions: "Review today's changes.",
 			schedule: { cron: "0 9 * * *", timezone: "UTC" },
 			events: [],

@@ -22,7 +22,7 @@ export const createRunScheduledDeployJob = (
 	deploys: readonly DeployDefinition[],
 ) =>
 	defineJob({
-		key: "core:deploy-schedule",
+		key: "core:run-scheduled-deploy",
 		version: 1,
 		input: z.object({ deploy: z.string() }),
 		transaction: true,
@@ -62,7 +62,7 @@ export const createRunScheduledDeployJob = (
 					})
 				) {
 					throw new LucidError({
-						type: "authorisation",
+						type: "authorization",
 						status: 403,
 						message: copy("server:core.deploys.run.forbidden"),
 					});

@@ -24,7 +24,7 @@ const stateNames = {
 
 /**
  * Where each readable localized field's translation stands in every other
- * locale, naming bricks the way documents_get does. Undefined when the
+ * locale, naming bricks the way lucid_documents_get does. Undefined when the
  * collection isn't localized.
  */
 const projectTranslations = (props: {

@@ -10,7 +10,7 @@ import type { DefineDeployOptions, DeployDefinition } from "./types.js";
  * @example
  * const production = defineDeploy({
  * 	key: "production",
- * 	name: "Production",
+ * 	label: "Production",
  * 	description: "Rebuilds the public site. Changes go live in about two minutes.",
  * 	links: [{ label: "Live site", url: "https://example.com" }],
  * 	provider: deployWebhook({ url: env.BUILD_HOOK_URL }),
@@ -28,7 +28,7 @@ import type { DefineDeployOptions, DeployDefinition } from "./types.js";
 const defineDeploy = (options: DefineDeployOptions): DeployDefinition => ({
 	type: "deploy-definition",
 	key: options.key,
-	name: normalizeCopy(options.name),
+	label: normalizeCopy(options.label),
 	description: normalizeCopy(options.description) ?? null,
 	links: (options.links ?? []).map((link) => ({
 		label: normalizeCopy(link.label),

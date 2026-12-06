@@ -173,7 +173,7 @@ const formatEvent = (props: {
 	}
 };
 
-/** Formats request documents and activity with service-provided access, acknowledgements and review tokens. */
+/** Formats request documents and activity with service-provided access, acknowledgments and review tokens. */
 const formatSingle = (props: {
 	request: RequestRecord;
 	state: RequestState;
@@ -182,8 +182,8 @@ const formatSingle = (props: {
 	requiredApprovals: number;
 	/** Request documents the viewer can edit. */
 	editableDocumentIds: Set<number>;
-	/** Each target's acknowledgement, by request target ID. */
-	acknowledgements: Map<
+	/** Each target's acknowledgment, by request target ID. */
+	acknowledgments: Map<
 		number,
 		{ changedSinceCreation: boolean; acknowledged: boolean }
 	>;
@@ -251,16 +251,15 @@ const formatSingle = (props: {
 				workflowStage: state?.workflowStage ?? null,
 				targets: document.targets.map((target) => {
 					const current = state?.versions.get(target.target);
-					const acknowledgement = props.acknowledgements.get(target.id);
+					const acknowledgment = props.acknowledgments.get(target.id);
 					return {
 						target: target.target,
 						versionId: current?.id ?? null,
 						changed:
 							props.request.status === "open" &&
 							state?.content?.contentId !== current?.contentId,
-						changedSinceCreation:
-							acknowledgement?.changedSinceCreation ?? false,
-						acknowledged: acknowledgement?.acknowledged ?? false,
+						changedSinceCreation: acknowledgment?.changedSinceCreation ?? false,
+						acknowledged: acknowledgment?.acknowledged ?? false,
 						acknowledgedBy: userOrNull(target.acknowledged_by),
 						acknowledgedByAgent: agentOrNull(target.acknowledged_by_run_id),
 						acknowledgedAt: formatter.formatDate(target.acknowledged_at),

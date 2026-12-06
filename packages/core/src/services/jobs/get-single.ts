@@ -35,7 +35,7 @@ const getSingle: ServiceFn<
 			"started_at",
 			"completed_at",
 			"failed_at",
-			"cancelled_at",
+			"canceled_at",
 			"dispatched_at",
 			"lease_expires_at",
 			"created_by_user_id",

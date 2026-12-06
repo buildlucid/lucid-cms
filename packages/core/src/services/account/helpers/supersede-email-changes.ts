@@ -61,7 +61,7 @@ const supersedeEmailChanges: ServiceFn<
 			data: {
 				revoked_at: now,
 				revoke_reason: constants.userTokenRevokeReasons.emailChangeSuperseded,
-				expiry_date: now,
+				expires_at: now,
 			},
 			where: [
 				{

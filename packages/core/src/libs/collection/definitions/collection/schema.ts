@@ -1,52 +1,23 @@
 import z from "zod";
 import constants from "../../../../constants/constants.js";
+import { keySchema } from "../../../../schemas/shared/key.js";
 import { hookSchema } from "../../../config/definition-schemas.js";
 import { adminCopyInputSchema } from "../../../i18n/index.js";
 import { aiInstructionsSchema } from "../../ai-instructions.js";
 
-const environmentKeySchema = z
-	.string()
-	.min(1)
-	.max(50)
-	.regex(/^[a-z0-9-_]+$/, {
-		message:
-			"Environment key must contain only lowercase letters, numbers, hyphens and underscores",
-	});
+const collectionKeySchema = keySchema(
+	"collection key",
+	constants.db.maxBuilderKeyLength,
+);
+const environmentKeySchema = keySchema("environment key", 50);
+const groupKeySchema = keySchema("collection group key", 50);
+const previewBreakpointKeySchema = keySchema("preview breakpoint key", 50);
+const stageKeySchema = keySchema("workflow stage key", 50);
 
 const reviewEnvironmentsSchema = z.union([
 	z.array(environmentKeySchema),
 	z.literal(true),
 ]);
-
-const groupKeySchema = z
-	.string()
-	.min(1)
-	.max(50)
-	.regex(/^[a-z0-9-_]+$/, {
-		message:
-			"Collection group key must contain only lowercase letters, numbers, hyphens and underscores",
-	});
-
-const previewBreakpointKeySchema = z
-	.string()
-	.min(1)
-	.max(50)
-	.regex(/^[a-z0-9-_]+$/, {
-		message:
-			"Preview breakpoint key must contain only lowercase letters, numbers, hyphens and underscores",
-	});
-
-const versionMapCollectionKeySchema = z
-	.string()
-	.min(1)
-	.max(constants.db.maxBuilderKeyLength)
-	.regex(/^[a-z0-9-_]+$/, {
-		message:
-			"Collection key must contain only lowercase letters, numbers, hyphens and underscores",
-	})
-	.refine((val) => !val.includes(constants.db.nameSeparator), {
-		message: `Collection key cannot contain '${constants.db.nameSeparator}'`,
-	});
 
 const collectionLocalizationSchema = z.union([
 	z.boolean(),
@@ -62,17 +33,7 @@ const collectionLocalizationSchema = z.union([
 
 const CollectionConfigSchema = z
 	.strictObject({
-		key: z
-			.string()
-			.min(1)
-			.max(constants.db.maxBuilderKeyLength)
-			.regex(/^[a-z0-9-_]+$/, {
-				message:
-					"Collection key must contain only lowercase letters, numbers, hyphens and underscores",
-			})
-			.refine((val) => !val.includes(constants.db.nameSeparator), {
-				message: `Collection key cannot contain '${constants.db.nameSeparator}'`,
-			}),
+		key: collectionKeySchema,
 		mode: z.enum(["single", "multiple"]),
 		group: z
 			.union([
@@ -177,7 +138,7 @@ const CollectionConfigSchema = z
 							label: adminCopyInputSchema,
 							requires: z.array(environmentKeySchema).optional(),
 							collectionVersions: z
-								.record(versionMapCollectionKeySchema, environmentKeySchema)
+								.record(collectionKeySchema, environmentKeySchema)
 								.optional(),
 						}),
 					)
@@ -203,20 +164,11 @@ const CollectionConfigSchema = z
 					.optional(),
 				workflow: z
 					.strictObject({
-						initial: z
-							.string()
-							.min(1)
-							.max(50)
-							.regex(/^[a-z0-9-_]+$/)
-							.optional(),
+						initial: stageKeySchema.optional(),
 						stages: z
 							.array(
 								z.strictObject({
-									key: z
-										.string()
-										.min(1)
-										.max(50)
-										.regex(/^[a-z0-9-_]+$/),
+									key: stageKeySchema,
 									label: adminCopyInputSchema,
 									color: z
 										.enum(
@@ -224,21 +176,9 @@ const CollectionConfigSchema = z
 												.stageColors,
 										)
 										.optional(),
-									targets: z
-										.array(
-											z
-												.string()
-												.min(1)
-												.max(50)
-												.regex(/^[a-z0-9-_]+$/),
-										)
-										.optional(),
-									resetTo: z
-										.string()
-										.min(1)
-										.max(50)
-										.regex(/^[a-z0-9-_]+$/)
-										.optional(),
+									//* latest or an environment key
+									targets: z.array(environmentKeySchema).optional(),
+									resetTo: stageKeySchema.optional(),
 								}),
 							)
 							.min(1),

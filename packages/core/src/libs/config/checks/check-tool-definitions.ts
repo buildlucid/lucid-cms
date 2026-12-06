@@ -1,21 +1,11 @@
 import { z } from "zod";
 import constants from "../../../constants/constants.js";
-import { builderFocusToolName } from "../../../services/agent/tools/builder-focus/constants.js";
-import { builderReadToolName } from "../../../services/agent/tools/builder-read/constants.js";
-import { builderUpdateToolName } from "../../../services/agent/tools/builder-update/constants.js";
-import { deleteMemoryToolName } from "../../../services/agent/tools/memory-delete/constants.js";
-import { saveMemoryToolName } from "../../../services/agent/tools/memory-save/constants.js";
-import { subagentAgentsToolName } from "../../../services/agent/tools/subagent-agents/constants.js";
-import { subagentMessageToolName } from "../../../services/agent/tools/subagent-message/constants.js";
-import { subagentReadToolName } from "../../../services/agent/tools/subagent-read/constants.js";
-import { subagentStartToolName } from "../../../services/agent/tools/subagent-start/constants.js";
-import { subagentStopToolName } from "../../../services/agent/tools/subagent-stop/constants.js";
-import { subagentWaitToolName } from "../../../services/agent/tools/subagent-wait/constants.js";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
-import { runnerToolNames } from "../../agent/runner-tools.js";
+import { runnerToolKeys } from "../../agent/runner-tools.js";
 import { getExternalCapability } from "../../permission/capabilities.js";
 import { getValidPermissions } from "../../permission/registry.js";
 import { coreToolWidgets, isToolDefinition } from "../../tools/registry.js";
+import { toolDefinitionInternal } from "../../tools/tool-definition-internal.js";
 import type {
 	AgentToolCapabilities,
 	ToolDefinition,
@@ -50,28 +40,21 @@ const agentToolCapabilitiesSchema = z
 	.strict()
 	.optional() satisfies z.ZodType<AgentToolCapabilities | undefined>;
 
-const reservedToolNames: ReadonlySet<string> = new Set([
-	builderReadToolName,
-	builderFocusToolName,
-	builderUpdateToolName,
-	saveMemoryToolName,
-	deleteMemoryToolName,
-	subagentAgentsToolName,
-	subagentStartToolName,
-	subagentMessageToolName,
-	subagentWaitToolName,
-	subagentReadToolName,
-	subagentStopToolName,
-]);
-
-/** Checks a tool's name, schemas and access requirements. */
+/** Checks a tool's key, schemas and access requirements. */
 const checkTool = (
 	config: ResolvedLucidConfig,
 	tool: ToolDefinition,
 	permissions: ReadonlySet<string>,
 ) => {
-	if (tool.name.length > 128 || !/^[a-z][a-z0-9._-]*$/.test(tool.name)) {
-		throw new Error(`Invalid tool name "${tool.name}".`);
+	if (tool.key.length > 128 || !/^[a-z][a-z0-9._-]*$/.test(tool.key)) {
+		throw new Error(`Invalid tool key "${tool.key}".`);
+	}
+	//* core tools are known by how core defined them, so sharing a core tool's key isn't enough
+	const core = tool[toolDefinitionInternal].core;
+	if (!core && tool.key.startsWith(constants.agent.reservedToolPrefix)) {
+		throw new Error(
+			`Tool key "${tool.key}" is reserved. Keys starting with "${constants.agent.reservedToolPrefix}" are for Lucid's own tools.`,
+		);
 	}
 	const descriptions =
 		typeof tool.description === "function"
@@ -85,7 +68,7 @@ const checkTool = (
 			(description) => typeof description !== "string" || !description.trim(),
 		)
 	) {
-		throw new Error(`Tool "${tool.name}" needs a description.`);
+		throw new Error(`Tool "${tool.key}" needs a description.`);
 	}
 
 	if (tool.kind === "mcp") {
@@ -94,27 +77,23 @@ const checkTool = (
 			...(tool.possibleScopes?.({ config }) ?? []),
 		]) {
 			if (!getExternalCapability(config, scope)) {
-				throw new Error(`Tool "${tool.name}" uses unknown scope "${scope}".`);
+				throw new Error(`Tool "${tool.key}" uses unknown scope "${scope}".`);
 			}
 		}
 	} else {
 		if (
-			tool.name.length > 64 ||
-			!/^[a-z][a-z0-9_-]*$/.test(tool.name) ||
+			tool.key.length > 64 ||
+			!/^[a-z][a-z0-9_-]*$/.test(tool.key) ||
 			descriptions.some((description) => description.length > 2000)
 		) {
 			throw new Error(
-				`Agent tool "${tool.name}" needs a provider-compatible name (up to 64 characters) and description (up to 2000 characters).`,
+				`Agent tool "${tool.key}" needs a provider-compatible key (up to 64 characters) and description (up to 2000 characters).`,
 			);
 		}
 
-		if (
-			runnerToolNames.has(tool.name) ||
-			(tool.name.startsWith(constants.agent.reservedToolPrefix) &&
-				!reservedToolNames.has(tool.name))
-		) {
+		if (runnerToolKeys.has(tool.key)) {
 			throw new Error(
-				`Agent tool name "${tool.name}" is reserved. Names starting with "${constants.agent.reservedToolPrefix}" are for Lucid's own tools.`,
+				`Agent tool key "${tool.key}" is reserved for a tool the agent runner handles itself.`,
 			);
 		}
 
@@ -124,12 +103,15 @@ const checkTool = (
 				(tool.interaction.key.startsWith(
 					constants.agent.widgets.reservedPrefix,
 				) &&
-					!coreToolWidgets.get(tool.name)?.includes(tool.interaction.key)) ||
+					!(
+						core &&
+						coreToolWidgets.get(tool.key)?.includes(tool.interaction.key)
+					)) ||
 				!Number.isInteger(tool.interaction.version) ||
 				tool.interaction.version < 1)
 		) {
 			throw new Error(
-				`Agent tool "${tool.name}" needs an interaction key that does not start with "${constants.agent.widgets.reservedPrefix}" and a positive whole-number version.`,
+				`Agent tool "${tool.key}" needs an interaction key that does not start with "${constants.agent.widgets.reservedPrefix}" and a positive whole-number version.`,
 			);
 		}
 
@@ -138,14 +120,14 @@ const checkTool = (
 		);
 		if (!capabilities.success) {
 			throw new Error(
-				`Agent tool "${tool.name}" has invalid capabilities: ${z.prettifyError(capabilities.error)}`,
+				`Agent tool "${tool.key}" has invalid capabilities: ${z.prettifyError(capabilities.error)}`,
 			);
 		}
 
 		for (const permission of tool.permissions) {
 			if (!permissions.has(permission)) {
 				throw new Error(
-					`Tool "${tool.name}" uses unknown permission "${permission}".`,
+					`Tool "${tool.key}" uses unknown permission "${permission}".`,
 				);
 			}
 		}
@@ -155,19 +137,19 @@ const checkTool = (
 		z.toJSONSchema(tool.input, { io: "input" });
 		z.toJSONSchema(tool.output, { io: "output" });
 	} catch (error) {
-		throw new Error(`Tool "${tool.name}" has an unsupported schema.`, {
+		throw new Error(`Tool "${tool.key}" has an unsupported schema.`, {
 			cause: error,
 		});
 	}
 };
 
-/** Checks that a placement only holds tools of its kind, with unique names. */
+/** Checks that a placement only holds tools of its kind, with unique keys. */
 const checkPlacement = (
 	label: string,
 	kind: ToolDefinition["kind"],
 	tools: readonly unknown[],
 ) => {
-	const names = new Set<string>();
+	const keys = new Set<string>();
 
 	for (const tool of tools) {
 		if (!isToolDefinition(tool) || tool.kind !== kind) {
@@ -176,11 +158,11 @@ const checkPlacement = (
 			);
 		}
 
-		if (names.has(tool.name)) {
-			throw new Error(`${label} registers tool "${tool.name}" more than once.`);
+		if (keys.has(tool.key)) {
+			throw new Error(`${label} registers tool "${tool.key}" more than once.`);
 		}
 
-		names.add(tool.name);
+		keys.add(tool.key);
 	}
 };
 
@@ -189,7 +171,7 @@ const checkToolDefinitions = (config: ResolvedLucidConfig) => {
 	const permissions = new Set(getValidPermissions(config));
 	const checked = new Set<ToolDefinition>();
 
-	const mcpTools = config.ai.mcp.tools;
+	const mcpTools = config.mcp.tools;
 	checkPlacement("MCP", "mcp", mcpTools);
 	for (const tool of mcpTools) checked.add(tool);
 

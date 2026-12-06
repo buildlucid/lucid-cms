@@ -26,7 +26,7 @@ export const documentRouteSchema = z
 	.nullable()
 	.meta({ description: "Resolved public path and label, when routed." });
 
-/** Version and audit metadata, returned when documents_get includes meta. */
+/** Version and audit metadata, returned when lucid_documents_get includes meta. */
 export const documentMetaSchema = z.object({
 	versionId: z.number().nullable(),
 	versions: z
@@ -64,7 +64,7 @@ export const documentRefsSchema = z.object({
 	users: z.array(userSchema).optional(),
 });
 
-/** Keeps referenced users to what tools need, as users_find returns them, and leaves out emails, which emails_get reads with its own scope. */
+/** Keeps referenced users to what tools need, as lucid_users_find returns them, and leaves out emails, which lucid_emails_get reads with its own scope. */
 export const projectRefs = ({ users, emails: _emails, ...refs }: Refs) => ({
 	...refs,
 	...(users && { users: users.map(formatUser) }),

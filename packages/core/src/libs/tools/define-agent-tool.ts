@@ -34,12 +34,12 @@ const copyTextSchema = z.string().trim().min(1).max(2000);
 const changesSchema = z.array(agentResourceSchema).optional();
 
 /**
- * Defines an agent tool executed with the run's authority.
- * @remarks Register through an agent's `tools`; interactions pause user runs for a structured response.
- * System runs omit tools with required interactions.
+ * Defines a tool that uses the agent run's authority.
+ * @remarks Register it in `tools`. Interactions pause user runs. System runs omit tools that
+ * require interaction. Only core tools may use the `lucid_` prefix or core widgets.
  */
 function defineAgentTool<
-	const Name extends string,
+	const Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 	Data extends z.ZodType<Record<string, unknown>>,
@@ -47,53 +47,56 @@ function defineAgentTool<
 	Skippable extends boolean = false,
 >(
 	options: DefineInteractiveAgentToolOptions<
-		Name,
+		Key,
 		Input,
 		Output,
 		Data,
 		Response,
 		Skippable
 	>,
-): AgentToolDefinition<Name>;
+	core?: boolean,
+): AgentToolDefinition<Key>;
 function defineAgentTool<
-	const Name extends string,
+	const Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 >(
-	options: DefineAgentToolOptions<Name, Input, Output>,
-): AgentToolDefinition<Name>;
+	options: DefineAgentToolOptions<Key, Input, Output>,
+	core?: boolean,
+): AgentToolDefinition<Key>;
 function defineAgentTool<
-	const Name extends string,
+	const Key extends string,
 	Input extends z.ZodObject,
 	Output extends z.ZodObject,
 	Data extends z.ZodType<Record<string, unknown>>,
 	Response extends z.ZodType<Record<string, unknown>>,
 >(
 	options:
-		| DefineAgentToolOptions<Name, Input, Output>
+		| DefineAgentToolOptions<Key, Input, Output>
 		| DefineInteractiveAgentToolOptions<
-				Name,
+				Key,
 				Input,
 				Output,
 				Data,
 				Response,
 				boolean
 		  >,
-): AgentToolDefinition<Name> {
-	//* the transcript always shows a name, so an untitled tool uses its name with spaces
-	const title = normalizeCopy(
-		options.title ?? options.name.replaceAll("_", " "),
+	core = false,
+): AgentToolDefinition<Key> {
+	//* the transcript always shows a label, so an unlabeled tool uses its key with spaces
+	const label = normalizeCopy(
+		options.label ?? options.key.replaceAll("_", " "),
 	);
 	const { describe, requiresConfirmation = false } = options;
 	const definition = {
 		...toolDefinitionBase(options),
-		title,
+		label,
 		describe: (input: Record<string, unknown>) => {
-			if (!describe) return title;
+			if (!describe) return label;
 			const parsed = options.input.safeParse(input);
 			return parsed.success
 				? normalizeCopy(describe({ input: parsed.data }))
-				: title;
+				: label;
 		},
 		kind: "agent" as const,
 		permissions: options.permissions,
@@ -115,7 +118,7 @@ function defineAgentTool<
 			requiresConfirmation({ input: parsed.data, config: props.config })
 		);
 	};
-	const checkOutput = checkToolResult(options);
+	const checkOutput = checkToolResult({ ...options, core });
 	const checkInteraction = async (
 		result: AgentToolInteraction<unknown>,
 		context: ServiceContext,
@@ -123,7 +126,7 @@ function defineAgentTool<
 		if (!("interaction" in options)) {
 			logger.error({
 				event: "tools.interaction.invalid",
-				message: `Tool ${options.name} asked for input without defining an interaction`,
+				message: `Tool ${options.key} asked for input without defining an interaction`,
 			});
 			return {
 				type: "failed",
@@ -155,7 +158,7 @@ function defineAgentTool<
 		) {
 			logger.error({
 				event: "tools.interaction.invalid",
-				message: `Tool ${options.name} asked for input with an invalid interaction`,
+				message: `Tool ${options.key} asked for input with an invalid interaction`,
 				error:
 					parsedPlacement.error ??
 					parsedTitle.error ??
@@ -207,7 +210,7 @@ function defineAgentTool<
 		if (!changes.success) {
 			logger.error({
 				event: "tools.changes.invalid",
-				message: `Tool ${options.name} returned invalid changes`,
+				message: `Tool ${options.key} returned invalid changes`,
 				error: changes.error,
 			});
 		}
@@ -229,15 +232,16 @@ function defineAgentTool<
 
 		logger.error({
 			event: "tools.summary.invalid",
-			message: `Tool ${options.name} returned an invalid summary`,
+			message: `Tool ${options.key} returned an invalid summary`,
 		});
-		return checkOutput({ ...checked, summary: title }, context);
+		return checkOutput({ ...checked, summary: label }, context);
 	};
 
 	if (!("interaction" in options)) {
 		return {
 			...definition,
 			[toolDefinitionInternal]: {
+				core,
 				requiresConfirmation: confirms,
 				prepareInput: (input) =>
 					prepareToolInput(
@@ -302,6 +306,7 @@ function defineAgentTool<
 			skippable: interaction.skippable ?? false,
 		},
 		[toolDefinitionInternal]: {
+			core,
 			requiresConfirmation: confirms,
 			prepareInput: (input) =>
 				prepareToolInput(

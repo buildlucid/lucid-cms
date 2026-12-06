@@ -1,8 +1,8 @@
 import type z from "zod";
 import { copy } from "../../../../libs/i18n/index.js";
+import type { Actor } from "../../../../libs/permission/actor.js";
 import { Permissions } from "../../../../libs/permission/definitions.js";
 import hasPermission from "../../../../libs/permission/has-permission.js";
-import type { ToolkitActor } from "../../../../libs/permission/toolkit-actor.js";
 import type { AgentToolAuthority } from "../../../../libs/tools/types.js";
 import type { MediaActor } from "../../../../utils/media/index.js";
 import type { ServiceFn } from "../../../../utils/services/types.js";
@@ -23,10 +23,10 @@ const updateMedia: ServiceFn<
 	[
 		{
 			input: z.output<typeof inputSchema>;
-			actor: ToolkitActor;
+			actor: Actor;
 			authority: AgentToolAuthority;
 			conversationId: string;
-			toolName: string;
+			toolKey: string;
 		},
 	],
 	{ output: z.output<typeof outputSchema> }
@@ -107,7 +107,7 @@ const updateMedia: ServiceFn<
 	const linked = await register(context, {
 		conversationId: props.conversationId,
 		references: [{ type: "media", mediaId: input.mediaId }],
-		source: { type: "tool", toolName: props.toolName },
+		source: { type: "tool", toolKey: props.toolKey },
 		managed: true,
 	});
 	if (linked.error) return linked;

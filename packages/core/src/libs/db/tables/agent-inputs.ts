@@ -16,7 +16,7 @@ const agentInputStatusSchema = z.enum([
 	"pending",
 	"claimed",
 	"consumed",
-	"cancelled",
+	"canceled",
 ]);
 
 export const agentInputsTable = defineTable("lucid_agent_inputs", () => ({

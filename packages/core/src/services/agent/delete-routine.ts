@@ -42,7 +42,7 @@ const deleteRoutine: ServiceFn<
 			definition: routineManagedNotification,
 			recipients: [routine.data.user_id],
 			actorUserId: input.userId,
-			data: { name: routine.data.name, action: "deleted" },
+			data: { label: routine.data.label, action: "deleted" },
 		});
 		if (notified.error) return notified;
 	}

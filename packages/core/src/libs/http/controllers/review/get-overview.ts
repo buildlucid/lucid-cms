@@ -5,19 +5,19 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const getOverviewController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Get open request counts, and how each readable collection's documents in every environment compare to latest.",
 		tags: ["review"],
 		summary: "Get Review Overview",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.getOverview.response,
 		}),
 	})),
@@ -37,7 +37,7 @@ const getOverviewController = factory.createHandlers(
 		if (overview.error) throw new LucidError(overview.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: overview.data }));
+		return c.json(formatApiResponse(c, { data: overview.data }));
 	},
 );
 

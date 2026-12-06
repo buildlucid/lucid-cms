@@ -100,7 +100,7 @@ export type DeployProviderInstance = {
 	) => Promise<DeployProviderUpdate | null>;
 	/**
 	 * Stops a running run on the host. Throw when the host can't stop it, and the run carries on.
-	 * @remarks Without it, cancelling a run only stops Lucid waiting for it, and the host may still finish it.
+	 * @remarks Without it, canceling a run only stops Lucid waiting for it, and the host may still finish it.
 	 */
 	cancel?: (
 		context: ServiceContext,
@@ -117,10 +117,10 @@ export type DeployProviderInstance = {
 };
 
 export type DefineDeployOptions = {
-	/** Stable, unique key using lowercase letters, numbers and single hyphens. Runs are stored against it. */
+	/** Stable, unique key using lowercase letters, numbers and single hyphens, starting with a letter. Runs are stored against it. */
 	key: string;
 	/** Shown in the admin. */
-	name: AdminCopyInput;
+	label: AdminCopyInput;
 	/** Explains what the deploy does, for the people who run it from the admin. */
 	description?: AdminCopyInput;
 	/** Shown with the deploy, such as the live site or the host's dashboard. Use http or https URLs. */
@@ -143,7 +143,7 @@ export type DefineDeployOptions = {
 export type DeployDefinition = {
 	readonly type: "deploy-definition";
 	readonly key: string;
-	readonly name: ResolvedAdminCopy;
+	readonly label: ResolvedAdminCopy;
 	readonly description: ResolvedAdminCopy | null;
 	readonly links: readonly { label: ResolvedAdminCopy; url: string }[];
 	readonly provider: DeployProviderInstance;

@@ -35,7 +35,9 @@ const invokeAgentTool = async (
 		...agentFormatter.formatTool({
 			part: {
 				type: "tool",
-				...props.call,
+				id: props.call.id,
+				key: props.call.name,
+				input: props.call.input,
 				summary: props.tool.describe(props.call.input),
 				status: "running",
 			},

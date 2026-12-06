@@ -311,7 +311,7 @@ export const controllerSchemas = {
 			string: z
 				.object({
 					"filter[deliveryStatus]": queryString.schema.filter(true),
-					"filter[strategyIdentifier]": queryString.schema.filter(false),
+					"filter[adapterKey]": queryString.schema.filter(false),
 					"filter[message]": queryString.schema.filter(false, {
 						nullable: true,
 					}),
@@ -330,7 +330,7 @@ export const controllerSchemas = {
 				filter: z
 					.strictObject({
 						deliveryStatus: queryFormatted.schema.filters.union.optional(),
-						strategyIdentifier: queryFormatted.schema.filters.single.optional(),
+						adapterKey: queryFormatted.schema.filters.single.optional(),
 						message: queryFormatted.schema.filters.single.optional(),
 						externalMessageId: queryFormatted.schema.filters.single.optional(),
 						simulate: queryFormatted.schema.filters.single.optional(),
@@ -363,8 +363,8 @@ export const controllerSchemas = {
 				emailId: z.number(),
 				deliveryStatus: emailDeliveryStatusSchema,
 				message: z.string().nullable(),
-				strategyIdentifier: z.string(),
-				strategyData: z.record(z.string(), z.unknown()).nullable(),
+				adapterKey: z.string(),
+				adapterData: z.record(z.string(), z.unknown()).nullable(),
 				externalMessageId: z.string().nullable(),
 				simulate: z.boolean(),
 				createdAt: z.string().nullable(),

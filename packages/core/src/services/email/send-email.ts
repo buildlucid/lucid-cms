@@ -42,7 +42,7 @@ const sendEmail: ServiceFn<
 			template: string;
 			cc?: EmailRecipient | EmailRecipient[];
 			bcc?: EmailRecipient | EmailRecipient[];
-			replyTo?: string;
+			replyTo?: EmailRecipient | EmailRecipient[];
 			priority?: EmailPriority;
 			headers?: EmailHeaders;
 			attachments?: EmailAttachment[];
@@ -95,6 +95,10 @@ const sendEmail: ServiceFn<
 	if (ccRes.error) return ccRes;
 	const bccRes = normalizeEmailRecipients(data.bcc, { optional: true });
 	if (bccRes.error) return bccRes;
+	const replyToRes = normalizeEmailRecipients(data.replyTo, {
+		optional: true,
+	});
+	if (replyToRes.error) return replyToRes;
 
 	const storageStrategyRes = normalizeEmailStorageConfig(data.storage);
 	if (storageStrategyRes.error) return storageStrategyRes;
@@ -113,10 +117,8 @@ const sendEmail: ServiceFn<
 			subject,
 			template: data.template,
 			priority: data.priority ?? "normal",
-			//* the reply address is a header like any other, kept here for the worker to hand to the adapter
-			headers: data.replyTo
-				? { ...data.headers, [constants.email.headers.replyTo]: data.replyTo }
-				: (data.headers ?? null),
+			headers: data.headers ?? null,
+			reply_to: replyToRes.data.length > 0 ? replyToRes.data : null,
 			data: storedDataRes.data,
 			storage_strategy: storageStrategyRes.data,
 			type: data.type,
@@ -189,8 +191,8 @@ const sendEmail: ServiceFn<
 			email_id: newEmailRes.data.id,
 			delivery_status: "scheduled",
 			message: null,
-			strategy_identifier: context.email.key,
-			strategy_data: null,
+			adapter_key: context.email.key,
+			adapter_data: null,
 			simulate: isEmailSimulated(context),
 			external_message_id: null,
 		},

@@ -1,6 +1,7 @@
 import constants from "../../constants/constants.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import logger from "../logger/index.js";
+import checkAdapterKey from "../runtime/check-adapter-key.js";
 import passthroughMediaDeliveryAdapter from "./adapters/passthrough.js";
 import type { MediaDeliveryAdapterInstance } from "./types.js";
 
@@ -9,9 +10,12 @@ const getMediaDeliveryAdapter = async (
 	config: ResolvedLucidConfig,
 ): Promise<MediaDeliveryAdapterInstance> => {
 	if (config.media.deliveryAdapter) {
-		return typeof config.media.deliveryAdapter === "function"
-			? await config.media.deliveryAdapter()
-			: await config.media.deliveryAdapter;
+		const adapter =
+			typeof config.media.deliveryAdapter === "function"
+				? await config.media.deliveryAdapter()
+				: await config.media.deliveryAdapter;
+		checkAdapterKey("media delivery", adapter.key);
+		return adapter;
 	}
 
 	logger.debug({

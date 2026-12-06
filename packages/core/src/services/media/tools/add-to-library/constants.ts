@@ -1,4 +1,4 @@
-import type { AgentLucidToolName } from "@lucidcms/types";
+import type { AgentLucidToolKey } from "@lucidcms/types";
 
-export const addMediaToLibraryToolName =
-	"media_add_to_library" satisfies AgentLucidToolName;
+export const addMediaToLibraryToolKey =
+	"lucid_media_add_to_library" satisfies AgentLucidToolKey;

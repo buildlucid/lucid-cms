@@ -12,7 +12,7 @@ import { getLucidRemoteClient } from "../../client.js";
 import { lucidRemotePaths } from "../../constants.js";
 import { mediaGenerationModelCatalogSchemas } from "../../schema/ai.js";
 
-/** Reads a media type's model catalogue from the connected Lucid service. */
+/** Reads a media type's model catalog from the connected Lucid service. */
 const getMediaModels = async <Type extends MediaGenerationType>(
 	context: ServiceContext,
 	input: { accessToken: string; type: Type },

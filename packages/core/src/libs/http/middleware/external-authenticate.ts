@@ -79,7 +79,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 		if ((!authorization && !apiKeyHeader) || (authorization && apiKeyHeader)) {
 			setOAuthBearerChallenge(c, context, undefined, resource);
 			throw new LucidError({
-				type: "authorisation",
+				type: "authorization",
+				code: "authorization",
 				message: copy("server:core.integrations.api.key.missing"),
 				status: 401,
 			});
@@ -96,7 +97,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			if (parts.length !== 2 || !scheme || !credential) {
 				setOAuthBearerChallenge(c, context, undefined, resource);
 				throw new LucidError({
-					type: "authorisation",
+					type: "authorization",
+					code: "invalid_token",
 					message: copy("server:core.integrations.api.key.invalid"),
 					status: 401,
 				});
@@ -115,7 +117,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 
 		if (oauthCredential && context.config.role === "content") {
 			throw new LucidError({
-				type: "authorisation",
+				type: "authorization",
+				code: "invalid_token",
 				message: copy("server:core.integrations.oauth.content.role"),
 				status: 401,
 			});
@@ -129,7 +132,7 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 				{
 					transaction: false,
 					defaultError: {
-						type: "authorisation",
+						type: "authorization",
 						message: copy("server:core.integrations.error"),
 						status: 401,
 					},
@@ -139,7 +142,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 			});
 			if (verifyApiKey.error) {
 				throw new LucidError({
-					type: "authorisation",
+					type: "authorization",
+					code: "invalid_token",
 					message: copy("server:core.integrations.api.key.invalid"),
 					status: 401,
 				});
@@ -151,7 +155,7 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 				{
 					transaction: false,
 					defaultError: {
-						type: "authorisation",
+						type: "authorization",
 						code: "invalid_token",
 						status: 401,
 					},
@@ -165,7 +169,8 @@ const externalAuthentication = (options?: ExternalAuthenticationOptions) =>
 		} else {
 			setOAuthBearerChallenge(c, context, undefined, resource);
 			throw new LucidError({
-				type: "authorisation",
+				type: "authorization",
+				code: "invalid_token",
 				message: copy("server:core.integrations.api.key.invalid"),
 				status: 401,
 			});

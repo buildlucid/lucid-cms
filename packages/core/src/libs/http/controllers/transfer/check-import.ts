@@ -5,31 +5,31 @@ import { LucidError } from "../../../../utils/errors/index.js";
 import serviceWrapper from "../../../../utils/services/service-wrapper.js";
 import { copy } from "../../../i18n/index.js";
 import authenticate from "../../middleware/authenticate.js";
-import validateCSRF from "../../middleware/validate-csrf.js";
+import validateCsrf from "../../middleware/validate-csrf.js";
 import validate from "../../middleware/validate.js";
-import openAPI from "../../openapi/index.js";
-import formatAPIResponse from "../../utils/build-response.js";
+import openApi from "../../openapi/index.js";
+import formatApiResponse from "../../utils/build-response.js";
 import createServiceContext from "../../utils/create-service-context.js";
 
 const factory = createFactory();
 
 const checkImportController = factory.createHandlers(
-	openAPI.describeRoute(() => ({
+	openApi.describeRoute(() => ({
 		description:
 			"Checks an export file without saving anything, returning each entry's planned outcome in the order to import them.",
 		tags: ["transfer"],
 		summary: "Check Import",
-		responses: openAPI.responses({
+		responses: openApi.responses({
 			dataSchema: controllerSchemas.checkImport.response,
 		}),
-		parameters: openAPI.parameters({
+		parameters: openApi.parameters({
 			headers: {
 				csrf: true,
 			},
 		}),
-		requestBody: openAPI.requestBody(controllerSchemas.checkImport.body),
+		requestBody: openApi.requestBody(controllerSchemas.checkImport.body),
 	})),
-	validateCSRF(),
+	validateCsrf(),
 	authenticate(),
 	validate("json", controllerSchemas.checkImport.body),
 	async (c) => {
@@ -51,7 +51,7 @@ const checkImportController = factory.createHandlers(
 		if (checkRes.error) throw new LucidError(checkRes.error);
 
 		c.status(200);
-		return c.json(formatAPIResponse(c, { data: checkRes.data }));
+		return c.json(formatApiResponse(c, { data: checkRes.data }));
 	},
 );
 

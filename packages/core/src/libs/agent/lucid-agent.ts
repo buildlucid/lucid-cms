@@ -9,7 +9,7 @@ import defineAgent from "./define-agent.js";
  */
 const lucidAgent = defineAgent({
 	key: "lucid-agent",
-	name: copy("admin:core.agents.lucid-agent.name", {
+	label: copy("admin:core.agents.lucid-agent.label", {
 		defaultMessage: "Lucid Agent",
 	}),
 	description: copy("admin:core.agents.lucid-agent.description", {
@@ -33,7 +33,7 @@ const lucidAgent = defineAgent({
 	],
 	suggestions: [
 		{
-			title: copy("admin:core.agents.lucid-agent.suggestions.attention.title", {
+			label: copy("admin:core.agents.lucid-agent.suggestions.attention.label", {
 				defaultMessage: "What needs my attention?",
 			}),
 			description: copy(
@@ -49,7 +49,7 @@ const lucidAgent = defineAgent({
 			),
 		},
 		{
-			title: copy("admin:core.agents.lucid-agent.suggestions.requests.title", {
+			label: copy("admin:core.agents.lucid-agent.suggestions.requests.label", {
 				defaultMessage: "Review open requests",
 			}),
 			description: copy(
@@ -60,12 +60,12 @@ const lucidAgent = defineAgent({
 				"admin:core.agents.lucid-agent.suggestions.requests.message",
 				{
 					defaultMessage:
-						"Summarise the open requests, what each one changes and what is blocking it. Do not comment or make changes.",
+						"Summarize the open requests, what each one changes and what is blocking it. Do not comment or make changes.",
 				},
 			),
 		},
 		{
-			title: copy("admin:core.agents.lucid-agent.suggestions.alt-text.title", {
+			label: copy("admin:core.agents.lucid-agent.suggestions.alt-text.label", {
 				defaultMessage: "Fill in missing alt text",
 			}),
 			description: copy(
@@ -81,7 +81,7 @@ const lucidAgent = defineAgent({
 			),
 		},
 		{
-			title: copy("admin:core.agents.lucid-agent.suggestions.draft.title", {
+			label: copy("admin:core.agents.lucid-agent.suggestions.draft.label", {
 				defaultMessage: "Draft a new page",
 			}),
 			description: copy(

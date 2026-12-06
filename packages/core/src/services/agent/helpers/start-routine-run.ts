@@ -8,7 +8,7 @@ import {
 import type { AgentRoutineTrigger } from "../../../types/response.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import withTransaction from "../../../utils/services/with-transaction.js";
-import checkRoutineFeatures from "./check-routine-features.js";
+import checkRoutineRequirements from "./check-routine-requirements.js";
 import claimRoutineEvents from "./claim-routine-events.js";
 import enqueueRun from "./enqueue-run.js";
 import insertConversation from "./insert-conversation.js";
@@ -33,7 +33,7 @@ const startRoutineRun: ServiceFn<
 				"agent_key",
 				"key",
 				"source",
-				"name",
+				"label",
 				"instructions",
 				"user_id",
 				"conversation_mode",
@@ -67,7 +67,7 @@ const startRoutineRun: ServiceFn<
 			return { error: undefined, data: null };
 		}
 		//* the claimed changes are dropped with the run, like changes for a routine its user can't run
-		const available = await checkRoutineFeatures(context, {
+		const available = await checkRoutineRequirements(context, {
 			agentKey: routine.data.agent_key,
 			key: routine.data.key,
 			source: routine.data.source,
@@ -91,7 +91,7 @@ const startRoutineRun: ServiceFn<
 			const conversation = await insertConversation(context, {
 				agentKey: routine.data.agent_key,
 				userId: routine.data.user_id,
-				title: routine.data.name,
+				title: routine.data.label,
 				routineId: routine.data.id,
 			});
 			if (conversation.error) return conversation;
@@ -112,7 +112,7 @@ const startRoutineRun: ServiceFn<
 			runId: randomUUID(),
 			routine: {
 				id: routine.data.id,
-				name: routine.data.name,
+				label: routine.data.label,
 				instructions: routine.data.instructions,
 				trigger: input.trigger,
 				events: events.data,
