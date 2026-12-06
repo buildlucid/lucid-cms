@@ -28,7 +28,7 @@ interface RelationFieldProps {
 		fieldError: FieldError | undefined;
 		fieldErrors: FieldError[];
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -159,7 +159,7 @@ export const RelationField: Component<RelationFieldProps> = (props) => {
 			}}
 			errors={isMultiple() ? props.state.fieldErrors : props.state.fieldError}
 			altLocaleError={props.state.altLocaleError}
-			localised={props.state.localised}
+			localized={props.state.localized}
 			disabled={disabled()}
 			required={props.state.fieldConfig.validation?.required || false}
 			fieldColumnIsMissing={props.state.fieldColumnIsMissing}

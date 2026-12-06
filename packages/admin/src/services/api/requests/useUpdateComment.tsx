@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { ErrorResponse, ResponseBody } from "@types";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
@@ -7,7 +7,7 @@ import { requestChangeKeys } from "./change-keys";
 export interface Params {
 	id: number;
 	commentId: number;
-	body: { body: RichTextJSON };
+	body: { body: RichTextJson };
 }
 
 export const updateCommentReq = (params: Params) => {

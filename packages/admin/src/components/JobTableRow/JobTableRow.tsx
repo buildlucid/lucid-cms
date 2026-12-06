@@ -62,7 +62,7 @@ const JobTableRow: Component<JobRowProps> = (props) => {
 			<Table.Date
 				column="finishedAt"
 				date={
-					props.job.completedAt ?? props.job.failedAt ?? props.job.cancelledAt
+					props.job.completedAt ?? props.job.failedAt ?? props.job.canceledAt
 				}
 			/>
 		</Table.Row>

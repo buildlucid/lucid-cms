@@ -86,7 +86,7 @@ describe("createQueryState - memory mode", () => {
 		);
 	});
 
-	it("serialises dotted environment status filter keys", () => {
+	it("serializes dotted environment status filter keys", () => {
 		const query = createQuery({
 			schema: {
 				filters: { "envStatus.production": textFilter() },
@@ -423,7 +423,7 @@ describe("createQueryState - storage sync", () => {
 			adapter,
 		});
 
-		//* the write the hook makes should be recognised as its own
+		//* the write the hook makes should be recognized as its own
 		query.setFilter("title", "hello");
 		flush();
 		expect(query.filters().get("title")).toBe("hello");

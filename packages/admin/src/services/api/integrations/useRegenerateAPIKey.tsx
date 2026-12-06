@@ -19,12 +19,12 @@ export const regenerateKeyReq = (params: Params) => {
 	});
 };
 
-interface UseGenerateAPIKeyProps {
+interface UseGenerateApiKeyProps {
 	onSuccess?: (data: ResponseBody<ResponseBodyVal>) => void;
 	onError?: () => void;
 }
 
-const useRegenerateAPIKey = (props: UseGenerateAPIKeyProps) => {
+const useRegenerateApiKey = (props: UseGenerateApiKeyProps) => {
 	// -----------------------------
 	// Mutation
 	return serviceHelpers.useMutationWrapper<
@@ -42,4 +42,4 @@ const useRegenerateAPIKey = (props: UseGenerateAPIKeyProps) => {
 	});
 };
 
-export default useRegenerateAPIKey;
+export default useRegenerateApiKey;

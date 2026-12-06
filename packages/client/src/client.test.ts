@@ -89,7 +89,7 @@ describe("@lucidcms/client", () => {
 
 		const [url, init] = fetchMock.mock.calls[0] ?? [];
 		expect(String(url)).toContain(
-			"/document/page?filter%5Bid%3Ain%5D=1&filter%5Bid%3Ain%5D=2&filter%5Bfields.path%3Astarts-with%5D=%2Fabout&filter%5Bfields.section_title%5D=Hero%2C+intro&filter%5Bfields.parent%3Ais%5D=&filter%5Bfields.author.people.fields.surname%3Astarts-with%5D=Yal&filter%5Bbricks.banner.title%5D=About+us&include=bricks%2Cmeta",
+			"/documents/page/single?filter%5Bid%3Ain%5D=1&filter%5Bid%3Ain%5D=2&filter%5Bfields.path%3Astarts-with%5D=%2Fabout&filter%5Bfields.section_title%5D=Hero%2C+intro&filter%5Bfields.parent%3Ais%5D=&filter%5Bfields.author.people.fields.surname%3Astarts-with%5D=Yal&filter%5Bbricks.banner.title%5D=About+us&include=bricks%2Cmeta",
 		);
 		expect(new URL(String(url)).searchParams.get("preview")).toBe(
 			"a".repeat(43),
@@ -135,12 +135,43 @@ describe("@lucidcms/client", () => {
 			expiresAt: "2099-01-01T00:00:00.000Z",
 		});
 		const [url, init] = fetchMock.mock.calls[0] ?? [];
-		expect(String(url)).toBe("https://example.com/api/v1/content/preview");
+		expect(String(url)).toBe(
+			"https://example.com/api/v1/content/previews/resolve",
+		);
 		expect(init?.method).toBe("POST");
 		expect(init?.body).toBe(JSON.stringify({ token }));
 		expect(new Headers(init?.headers).get("authorization")).toBe(
 			"Bearer access-token",
 		);
+	});
+
+	test("gets a media URL by ID with the preset and format in the query", async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(
+				new Response(
+					JSON.stringify({ data: { url: "https://example.com/cdn/uid" } }),
+					{ status: 200, headers: { "content-type": "application/json" } },
+				),
+			);
+		const client = createClient({
+			baseUrl: "https://example.com",
+			auth: { type: "apiKey", apiKey: "client-key" },
+			fetch: fetchMock,
+		});
+
+		const response = await client.media.resolveUrl({
+			id: 12,
+			preset: "thumbnail",
+			format: "webp",
+		});
+
+		expect(response.data?.url).toBe("https://example.com/cdn/uid");
+		const [url, init] = fetchMock.mock.calls[0] ?? [];
+		expect(String(url)).toBe(
+			"https://example.com/api/v1/content/media/12/url?preset=thumbnail&format=webp",
+		);
+		expect(init?.method).toBe("GET");
 	});
 
 	test("retries idempotent GET requests and returns paginated response bodies", async () => {
@@ -368,9 +399,7 @@ describe("@lucidcms/client", () => {
 			},
 		});
 
-		const response = await client.media.resolveUrl({
-			key: "public/example.png",
-		});
+		const response = await client.previews.resolve({ token: "a".repeat(43) });
 
 		expect(response.error?.kind).toBe("http");
 		expect(fetchMock).toHaveBeenCalledTimes(1);

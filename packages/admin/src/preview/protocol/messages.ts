@@ -111,9 +111,9 @@ const pageMessageChecks = {
 		isPreviewFieldTarget(message.target) &&
 		isPreviewText(message.value),
 	inlineEnd: (message) =>
-		hasKeys(message, "target", "cancelled") &&
+		hasKeys(message, "target", "canceled") &&
 		isPreviewFieldTarget(message.target) &&
-		typeof message.cancelled === "boolean",
+		typeof message.canceled === "boolean",
 } satisfies MessageChecks<PreviewPageMessages>;
 
 const builderMessageChecks = {

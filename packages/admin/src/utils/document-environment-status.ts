@@ -5,7 +5,7 @@ import type {
 import type { StatusIndicatorVariant } from "@/components/StatusIndicator/StatusIndicator";
 import T from "@/translations";
 
-/** How each environment status is coloured as a status dot. */
+/** How each environment status is colored as a status dot. */
 export const documentEnvironmentStatusVariants: Record<
 	DocumentEnvironmentStatus,
 	StatusIndicatorVariant

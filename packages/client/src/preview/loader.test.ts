@@ -55,7 +55,7 @@ describe("setupPreview", () => {
 		await preview.ready;
 
 		expect(setup).toHaveBeenCalledWith({
-			host: window.location.origin,
+			baseUrl: window.location.origin,
 			document: null,
 			visible: false,
 			navigate,

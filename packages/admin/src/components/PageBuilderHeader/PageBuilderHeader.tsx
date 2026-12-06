@@ -38,7 +38,7 @@ import type { UseBuilderEdits } from "@/hooks/useBuilderEdits/useBuilderEdits";
 import type { UseDocumentAutoSave } from "@/hooks/useDocumentAutoSave/useDocumentAutoSave";
 import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import type { UseDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
-import type { UseDocumentUIState } from "@/hooks/useDocumentUIState/useDocumentUIState";
+import type { UseDocumentUiState } from "@/hooks/useDocumentUiState/useDocumentUiState";
 import { useScrollProgress } from "@/hooks/useScrollProgress/useScrollProgress";
 import api from "@/services/api";
 import siteStore from "@/store/siteStore/siteStore";
@@ -54,7 +54,7 @@ import { getDocumentEnvironmentStatus } from "@/utils/document-environment-statu
 import { formatRelationFilterValue } from "@/utils/document-filter-fields";
 import helpers from "@/utils/helpers";
 import { getLiveDocumentUrl } from "@/utils/live-document-url";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import { getDocumentProposals } from "@/utils/requests";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 import { shortcuts } from "@/utils/shortcuts";
@@ -114,10 +114,10 @@ export const PageBuilderHeader: Component<{
 		collectionKey: Accessor<string>;
 		collectionName: Accessor<string>;
 		collectionSingularName: Accessor<string>;
-		documentID: Accessor<number | undefined>;
+		documentId: Accessor<number | undefined>;
 		document: Accessor<InternalCollectionDocument | undefined>;
 		autoSaveMetadata?: Accessor<DocumentVersionUpdateResponse | null>;
-		ui: UseDocumentUIState;
+		ui: UseDocumentUiState;
 		autoSave?: UseDocumentAutoSave;
 		autoSaveUserEnabled?: Accessor<boolean>;
 		showRevisionNavigation: Accessor<boolean>;
@@ -153,7 +153,7 @@ export const PageBuilderHeader: Component<{
 			filters: {
 				status: () => "open",
 				document: () => {
-					const id = props.state.documentID();
+					const id = props.state.documentId();
 					if (id === undefined) return undefined;
 					return formatRelationFilterValue({
 						collectionKey: props.state.collectionKey(),
@@ -164,7 +164,7 @@ export const PageBuilderHeader: Component<{
 			perPage: 100,
 		},
 		enabled: () =>
-			props.mode === "edit" && props.state.documentID() !== undefined,
+			props.mode === "edit" && props.state.documentId() !== undefined,
 	});
 
 	// ----------------------------------
@@ -189,7 +189,7 @@ export const PageBuilderHeader: Component<{
 				.map((locale) => [
 					locale.code,
 					T()("requests.locales.locked", {
-						locale: getLocaleName(locale.code),
+						locale: getLocaleLabel(locale.code),
 					}),
 				]),
 		);
@@ -259,14 +259,14 @@ export const PageBuilderHeader: Component<{
 				compareKey: "latest",
 				location: getDocumentRoute("edit", {
 					collectionKey: props.state.collectionKey(),
-					documentId: props.state.documentID(),
+					documentId: props.state.documentId(),
 				}),
 			},
 		];
 
 		if (
 			props.version?.() === "revision" &&
-			props.state.documentID() !== undefined
+			props.state.documentId() !== undefined
 		) {
 			options.push({
 				label: `${T()("common.revision")} #${props.versionId?.()}`,
@@ -275,7 +275,7 @@ export const PageBuilderHeader: Component<{
 				hideInDropdown: true,
 				location: getDocumentRoute("edit", {
 					collectionKey: props.state.collectionKey(),
-					documentId: props.state.documentID(),
+					documentId: props.state.documentId(),
 					version: "revision",
 					versionId: props.versionId?.(),
 				}),
@@ -284,7 +284,7 @@ export const PageBuilderHeader: Component<{
 
 		if (
 			props.version?.() === "snapshot" &&
-			props.state.documentID() !== undefined &&
+			props.state.documentId() !== undefined &&
 			props.versionId?.() !== undefined
 		) {
 			options.push({
@@ -294,7 +294,7 @@ export const PageBuilderHeader: Component<{
 				hideInDropdown: true,
 				location: getDocumentRoute("edit", {
 					collectionKey: props.state.collectionKey(),
-					documentId: props.state.documentID(),
+					documentId: props.state.documentId(),
 					version: "snapshot",
 					versionId: props.versionId?.(),
 				}),
@@ -317,7 +317,7 @@ export const PageBuilderHeader: Component<{
 				compareKey: environment.key,
 				location: getDocumentRoute("edit", {
 					collectionKey: props.state.collectionKey(),
-					documentId: props.state.documentID(),
+					documentId: props.state.documentId(),
 					version: environment.key,
 				}),
 				status: {
@@ -331,7 +331,7 @@ export const PageBuilderHeader: Component<{
 			proposals.data?.data ?? [],
 			{
 				collectionKey: props.state.collectionKey(),
-				documentId: props.state.documentID(),
+				documentId: props.state.documentId(),
 			},
 		)) {
 			options.push({
@@ -346,12 +346,12 @@ export const PageBuilderHeader: Component<{
 		if (props.state.showRevisionNavigation()) {
 			options.push({
 				label: T()("common.revision.history"),
-				disabled: props.state.documentID() === undefined,
+				disabled: props.state.documentId() === undefined,
 				type: "link",
 				icon: "history",
 				location:
-					props.state.documentID() !== undefined
-						? `/admin/collections/${props.state.collectionKey()}/${props.state.documentID()}/history`
+					props.state.documentId() !== undefined
+						? `/admin/collections/${props.state.collectionKey()}/${props.state.documentId()}/history`
 						: "#",
 			});
 		}
@@ -491,7 +491,7 @@ export const PageBuilderHeader: Component<{
 				action,
 				route: getDocumentRoute("edit", {
 					collectionKey: props.state.collectionKey(),
-					documentId: props.state.documentID(),
+					documentId: props.state.documentId(),
 					version: environment.key,
 				}),
 				disabled: disabledToast !== undefined,
@@ -586,7 +586,7 @@ export const PageBuilderHeader: Component<{
 
 		return (
 			props.mode === "edit" &&
-			props.state.documentID() !== undefined &&
+			props.state.documentId() !== undefined &&
 			(!requiresVersionId || props.versionId?.() !== undefined) &&
 			props.state.document()?.isDeleted !== true &&
 			props.state.collection()?.preview?.mode === "site"
@@ -753,7 +753,7 @@ export const PageBuilderHeader: Component<{
 		);
 	};
 	const copyPreviewUrl = async (mode: PreviewMode) => {
-		const documentId = props.state.documentID();
+		const documentId = props.state.documentId();
 		if (documentId === undefined) return;
 
 		if (props.state.isDocumentMutated?.()) {
@@ -949,7 +949,7 @@ export const PageBuilderHeader: Component<{
 								as="span"
 								tabindex={0}
 								content={T()("builder.locale.label", {
-									locale: `${locale().name} (${locale().code})`,
+									locale: `${locale().label} (${locale().code})`,
 								})}
 								class="flex size-7 shrink-0 items-center justify-center rounded-md text-icon focus-ring"
 							>
@@ -1248,7 +1248,7 @@ export const PageBuilderHeader: Component<{
 			</header>
 			<RevokePreviewLinksModal
 				collectionKey={props.state.collectionKey()}
-				documentId={props.state.documentID()}
+				documentId={props.state.documentId()}
 				open={revokeOpen()}
 				onOpenChange={setRevokeOpen}
 				onRevoked={props.onPreviewLinksRevoked}

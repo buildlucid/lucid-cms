@@ -24,6 +24,8 @@
 - Added `variant="underline"` and an item `invalid` option to `Tabs.Root`, which now types `onChange` with its tab values, and arrow keys now move between its tabs.
 - `Alert` blocks are now tinted callouts with a plain icon, and its `pill` appearance is now `floating`.
 - Table rows are now 48px tall, so cells with two lines of text fit without growing the row.
+- Renamed the `Permissions` constants `EmailRead`, `EmailSend` and `EmailDelete` to `EmailsRead`, `EmailsSend` and `EmailsDelete`, `AiImageGenerate` to `AiGenerateImages` and `AiAltGenerate` to `AiGenerateAltText`.
+- Renamed the `common.average.colour`, `common.status.cancelled` and `common.cancelled.at` translation keys to `common.average.color`, `common.status.canceled` and `common.canceled.at`.
 
 ## v0.19.0-alpha.0
 

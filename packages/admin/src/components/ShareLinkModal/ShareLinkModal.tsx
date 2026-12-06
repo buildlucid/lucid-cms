@@ -9,10 +9,10 @@ import Button from "@/components/Button/Button";
 import Copy from "@/components/Copy/Copy";
 import { createCopy } from "@/components/Copy/copyValue";
 import Modal from "@/components/Modal/Modal";
-import QRCode from "@/components/QRCode/QRCode";
+import QrCode from "@/components/QrCode/QrCode";
 import T from "@/translations";
 import downloadFile from "@/utils/download-file";
-import { createQRCodePNG } from "@/utils/qr-code";
+import { createQrCodePng } from "@/utils/qr-code";
 import spawnToast from "@/utils/spawn-toast";
 
 const canCopyImage = typeof ClipboardItem !== "undefined";
@@ -42,7 +42,7 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 	// ------------------------------
 	// State & Hooks
 	const [imageCopied, copyImage] = createCopy(() =>
-		createQRCodePNG(props.url ?? ""),
+		createQrCodePng(props.url ?? ""),
 	);
 
 	// ------------------------------
@@ -52,7 +52,7 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 
 		try {
 			downloadFile(
-				await createQRCodePNG(props.url),
+				await createQrCodePng(props.url),
 				`share-link-${props.token}.png`,
 			);
 		} catch {
@@ -101,7 +101,7 @@ const ShareLinkModal: Component<ShareLinkModalProps> = (props) => {
 							fallback={<span class="skeleton block size-full rounded-md" />}
 						>
 							{(url) => (
-								<QRCode
+								<QrCode
 									value={url()}
 									label={T()("modals.common.copy.share.link.url.qr.label")}
 								/>

@@ -23,7 +23,7 @@ interface LinkSelectProps {
 	disabled?: boolean;
 	required?: boolean;
 	errors?: ErrorResult | FieldError;
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 }
@@ -65,7 +65,7 @@ export const LinkSelect: Component<LinkSelectProps> = (props) => {
 				required={props.required}
 				theme={"basic"}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				fieldColumnIsMissing={props.fieldColumnIsMissing}
 			/>
 			<div id={props.id} class="w-full">

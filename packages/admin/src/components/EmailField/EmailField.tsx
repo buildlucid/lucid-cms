@@ -24,7 +24,7 @@ interface EmailFieldProps {
 		fieldError: FieldError | undefined;
 		fieldErrors: FieldError[];
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -82,7 +82,7 @@ export const EmailField: Component<EmailFieldProps> = (props) => {
 	// Render
 	return (
 		<EmailSelect
-			canBrowse={userStore.get.hasPermission([Permissions.EmailRead]).all}
+			canBrowse={userStore.get.hasPermission([Permissions.EmailsRead]).all}
 			id={brickHelpers.customFieldId({
 				scope: brickStore.idPrefix,
 				key: props.state.fieldConfig.key,
@@ -144,7 +144,7 @@ export const EmailField: Component<EmailFieldProps> = (props) => {
 			}}
 			errors={isMultiple() ? props.state.fieldErrors : props.state.fieldError}
 			altLocaleError={props.state.altLocaleError}
-			localised={props.state.localised}
+			localized={props.state.localized}
 			fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 			disabled={disabled()}
 			required={props.state.fieldConfig.validation?.required || false}

@@ -1,7 +1,7 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { generateText } from "@lucidcms/richtext/browser";
 
-export const getRichTextPlainText = (value?: RichTextJSON | null): string => {
+export const getRichTextPlainText = (value?: RichTextJson | null): string => {
 	if (!value) return "";
 
 	try {
@@ -11,5 +11,5 @@ export const getRichTextPlainText = (value?: RichTextJSON | null): string => {
 	}
 };
 
-export const getRichTextSummary = (value?: RichTextJSON | null): string =>
+export const getRichTextSummary = (value?: RichTextJson | null): string =>
 	getRichTextPlainText(value).replace(/\s+/g, " ");

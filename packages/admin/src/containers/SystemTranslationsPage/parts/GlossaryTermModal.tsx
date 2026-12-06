@@ -15,7 +15,7 @@ import api from "@/services/api";
 import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 
 /** The language option meaning a term applies to every language. */
 const allLocales = "*";
@@ -49,7 +49,7 @@ const GlossaryTermModal: Component<{
 		{ value: allLocales, label: T()("translations.glossary.locale.all") },
 		...contentLocaleStore.get.locales.map((item) => ({
 			value: item.code,
-			label: getLocaleName(item.code, { withCode: true }),
+			label: getLocaleLabel(item.code, { withCode: true }),
 		})),
 	]);
 

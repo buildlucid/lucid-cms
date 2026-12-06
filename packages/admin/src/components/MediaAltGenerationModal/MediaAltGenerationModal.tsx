@@ -38,13 +38,13 @@ import { getDefaultTranslationLocale } from "@/utils/translation-helpers";
 const CURRENT_ALT_ID = "current-alt";
 
 type GenerateValues = {
-	instruction?: string;
+	instructions?: string;
 	localeCodes?: Array<string | null>;
 };
 
 export type MediaAltGenerationCandidate = {
 	id: string;
-	instruction?: string;
+	instructions?: string;
 	output: Map<string | null, string>;
 	originalOutput: Map<string | null, string>;
 };
@@ -79,7 +79,7 @@ const MediaAltGenerationModalContent: Component<{
 }> = (props) => {
 	// -----------------------------
 	// State
-	const [instruction, setInstruction] = createSignal("");
+	const [instructions, setInstructions] = createSignal("");
 
 	// -----------------------------
 	// Memos
@@ -111,7 +111,7 @@ const MediaAltGenerationModalContent: Component<{
 		return activeGeneration()?.id;
 	});
 	const outputLocales = createMemo(() =>
-		props.locales.length ? props.locales : [{ code: null, name: null }],
+		props.locales.length ? props.locales : [{ code: null, label: null }],
 	);
 	const visibleLocales = createMemo(() =>
 		outputLocales().filter((locale) =>
@@ -133,10 +133,10 @@ const MediaAltGenerationModalContent: Component<{
 	};
 	const localeLabel = (locale: {
 		code: string | null;
-		name: string | null;
+		label: string | null;
 	}) => {
 		if (props.locales.length === 0) return T()("common.alt");
-		return `${locale.name ?? locale.code} · ${locale.code}`;
+		return `${locale.label ?? locale.code} · ${locale.code}`;
 	};
 	const historyItems = createMemo<AiGenerationHistoryItem[]>(() => [
 		{
@@ -166,9 +166,9 @@ const MediaAltGenerationModalContent: Component<{
 		event?.preventDefault();
 		if (props.selectedLocales.length === 0) return;
 
-		const trimmedInstruction = instruction().trim();
+		const trimmedInstructions = instructions().trim();
 		void props.callbacks.onGenerate({
-			instruction: trimmedInstruction || undefined,
+			instructions: trimmedInstructions || undefined,
 			localeCodes: props.selectedLocales,
 		});
 	};
@@ -178,7 +178,7 @@ const MediaAltGenerationModalContent: Component<{
 	createEffect(
 		() => props.state.open,
 		(open) => {
-			if (open) setInstruction("");
+			if (open) setInstructions("");
 		},
 	);
 
@@ -243,7 +243,7 @@ const MediaAltGenerationModalContent: Component<{
 													props.callbacks.onToggleLocale(locale.code)
 												}
 											>
-												{locale.name ?? locale.code}
+												{locale.label ?? locale.code}
 											</Pill>
 										);
 									}}
@@ -253,17 +253,19 @@ const MediaAltGenerationModalContent: Component<{
 					</Show>
 					<div>
 						<Textarea
-							id="ai-media-alt-generation-instruction"
-							name="ai-media-alt-generation-instruction"
-							value={instruction()}
-							onChange={setInstruction}
+							id="ai-media-alt-generation-instructions"
+							name="ai-media-alt-generation-instructions"
+							value={instructions()}
+							onChange={setInstructions}
 							onKeyUp={(event) => {
 								if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
 									generate();
 								}
 							}}
 							label={T()("ai.media.alt.generate.direction.label")}
-							placeholder={T()("ai.media.alt.generate.instruction.placeholder")}
+							placeholder={T()(
+								"ai.media.alt.generate.instructions.placeholder",
+							)}
 							rows={5}
 						/>
 						<Show when={props.error}>
@@ -595,9 +597,9 @@ const MediaAltGenerationModal: Component = () => {
 				shouldToast: () => aiModalsStore.isOpen("mediaAltGeneration"),
 				body: {
 					sessionId,
-					instruction: values.instruction,
+					instructions: values.instructions,
 					previousResponses: generations().map((generation) => ({
-						instruction: generation.instruction,
+						instructions: generation.instructions,
 						output: draftOutput(generation.output),
 					})),
 					image: {
@@ -634,7 +636,7 @@ const MediaAltGenerationModal: Component = () => {
 				...previous,
 				{
 					id,
-					instruction: values.instruction,
+					instructions: values.instructions,
 					output: new Map(generatedContentEntries(response.data.output)),
 					originalOutput: new Map(
 						generatedContentEntries(response.data.output),

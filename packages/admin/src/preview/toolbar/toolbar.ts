@@ -70,7 +70,7 @@ const fetchResolution = async (
 	signal: AbortSignal,
 ): Promise<PreviewResolution | null> => {
 	const response = await targetWindow.fetch(
-		new URL(`${apiMountPath}/v1/content/preview`, host),
+		new URL(`${apiMountPath}/v1/content/previews/resolve`, host),
 		{
 			method: "POST",
 			credentials: "omit",
@@ -160,7 +160,7 @@ export const setupToolbar = (
 	options: PreviewToolbarOptions,
 ): PreviewToolbarRuntime => {
 	const targetWindow = window;
-	const host = new URL(options.host);
+	const host = new URL(options.baseUrl);
 	let document = options.document;
 	let preview: ActivePreview | null = null;
 	let signedIn = false;

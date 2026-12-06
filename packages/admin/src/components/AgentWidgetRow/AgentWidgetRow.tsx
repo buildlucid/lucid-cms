@@ -34,11 +34,11 @@ const interactionStatus = (interaction: AgentInteraction, key: string) => {
 					? "agent.interaction.answered"
 					: "agent.interaction.submitted",
 			);
-		case "cancelled":
+		case "canceled":
 			return T()(
 				interaction.confirmation || interaction.confirmations
 					? "agent.confirmation.denied"
-					: "agent.interaction.cancelled",
+					: "agent.interaction.canceled",
 			);
 	}
 };
@@ -177,7 +177,7 @@ const AgentWidgetRow: Component<{ widget: AgentWidgetPart }> = (props) => {
 																variant={
 																	interaction().status === "answered"
 																		? "success-subtle"
-																		: interaction().status === "cancelled"
+																		: interaction().status === "canceled"
 																			? "danger-subtle"
 																			: "neutral"
 																}
@@ -185,7 +185,7 @@ const AgentWidgetRow: Component<{ widget: AgentWidgetPart }> = (props) => {
 																{status()}
 															</Pill>
 															<code class="rounded-sm bg-input px-1.5 py-0.5 text-2xs text-body">
-																{confirmation().toolName}
+																{confirmation().toolKey}
 															</code>
 														</div>
 														<AgentToolDetails

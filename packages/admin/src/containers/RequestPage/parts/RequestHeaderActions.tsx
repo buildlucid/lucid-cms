@@ -114,9 +114,9 @@ export const RequestHeaderActions: Component<{
 							disabled={blocked()}
 							class={classNames({
 								"rounded-r-none":
-									related().length > 0 && interfaceDirection.isLTR(),
+									related().length > 0 && interfaceDirection.isLtr(),
 								"rounded-l-none":
-									related().length > 0 && interfaceDirection.isRTL(),
+									related().length > 0 && interfaceDirection.isRtl(),
 							})}
 							onClick={() => action().onClick()}
 						>
@@ -129,9 +129,9 @@ export const RequestHeaderActions: Component<{
 										"flex size-8 items-center justify-center bg-secondary text-secondary-foreground focus-ring transition-colors hover:bg-secondary-hover",
 										{
 											"rounded-r-md border-l border-black/10":
-												interfaceDirection.isLTR(),
+												interfaceDirection.isLtr(),
 											"rounded-l-md border-r border-black/10":
-												interfaceDirection.isRTL(),
+												interfaceDirection.isRtl(),
 										},
 									)}
 									aria-label={T()("requests.actions.more")}

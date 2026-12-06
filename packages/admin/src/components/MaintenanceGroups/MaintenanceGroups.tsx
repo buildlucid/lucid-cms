@@ -19,7 +19,7 @@ export interface MaintenanceTileEntry {
 	render: () => JSX.Element;
 }
 
-/** The admin's maintenance tiles and plugins' `maintenance.action` slots, in labelled groups. */
+/** Groups built-in maintenance tiles and `maintenance.action` slots. */
 const MaintenanceGroups: Component<{ tiles: MaintenanceTileEntry[] }> = (
 	props,
 ) => {

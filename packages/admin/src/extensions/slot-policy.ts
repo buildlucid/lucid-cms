@@ -39,7 +39,7 @@ type Match = {
 type Entry = {
 	key: string;
 	slot: keyof typeof slotDefinitions;
-	priority?: number;
+	order?: number;
 	permission?: PermissionRequirement;
 	match?: Match;
 };
@@ -59,8 +59,8 @@ const specificity = (entry: Entry) =>
 	matchKeys.filter((key) => entry.match?.[key] !== undefined).length;
 
 /**
- * Higher priorities render first. For single winners at equal priority the more specific
- * match wins, then the later registration.
+ * Lower orders render first, and an exclusive slot goes to the lowest. At equal order the more
+ * specific match wins, then the later registration.
  */
 export const resolveSlots = <T extends Entry>(
 	entries: readonly T[],
@@ -73,7 +73,7 @@ export const resolveSlots = <T extends Entry>(
 					entry.match?.[key] === undefined || entry.match[key] === target[key],
 			),
 		)
-		.toSorted((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+		.toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 	const winners = new Map<string, T>();
 
@@ -83,7 +83,7 @@ export const resolveSlots = <T extends Entry>(
 		const previous = winners.get(policy.group);
 		if (
 			!previous ||
-			((previous.priority ?? 0) === (entry.priority ?? 0) &&
+			((previous.order ?? 0) === (entry.order ?? 0) &&
 				specificity(entry) >= specificity(previous))
 		) {
 			winners.set(policy.group, entry);
@@ -97,7 +97,7 @@ export const resolveSlots = <T extends Entry>(
 	);
 };
 
-/** Overlaps at equal priority and specificity are ambiguous; explicit priorities express intentional overrides. */
+/** Overlaps at equal order and specificity are ambiguous; explicit orders express intentional overrides. */
 export const findSlotConflicts = (entries: readonly Entry[]) =>
 	entries.flatMap((entry, index) => {
 		const policy = slotDefinitions[entry.slot];
@@ -108,7 +108,7 @@ export const findSlotConflicts = (entries: readonly Entry[]) =>
 			.filter(
 				(previous) =>
 					slotDefinitions[previous.slot].group === policy.group &&
-					(previous.priority ?? 0) === (entry.priority ?? 0) &&
+					(previous.order ?? 0) === (entry.order ?? 0) &&
 					specificity(previous) === specificity(entry) &&
 					matchKeys.every(
 						(key) =>

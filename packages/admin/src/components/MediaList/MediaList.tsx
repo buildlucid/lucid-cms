@@ -14,7 +14,7 @@ import {
 import AddMediaToLibraryModal from "@/components/AddMediaToLibraryModal/AddMediaToLibraryModal";
 import Button from "@/components/Button/Button";
 import ClearProcessedMedia from "@/components/ClearProcessedImagesModal/ClearProcessedImagesModal";
-import CopyShareLinkURLModal from "@/components/CopyShareLinkURLModal/CopyShareLinkURLModal";
+import CopyShareLinkUrlModal from "@/components/CopyShareLinkUrlModal/CopyShareLinkUrlModal";
 import CreateUpdateMediaDrawer from "@/components/CreateUpdateMediaDrawer/CreateUpdateMediaDrawer";
 import DeleteAllShareLinksModal from "@/components/DeleteAllShareLinksModal/DeleteAllShareLinksModal";
 import DeleteMediaBatchModal from "@/components/DeleteMediaBatchModal/DeleteMediaBatchModal";
@@ -104,7 +104,7 @@ export const MediaList: Component<{
 			deleteFolder: false,
 			createShareLink: false,
 			viewShareLinks: false,
-			copyShareLinkURL: false,
+			copyShareLinkUrl: false,
 			deleteAllShareLinks: false,
 			quickCrop: false,
 			download: false,
@@ -666,7 +666,7 @@ export const MediaList: Component<{
 				callbacks={{
 					onCreateSuccess: (mediaId: number, shareLinkId: number) => {
 						setCreatedShareLinkIds([mediaId, shareLinkId]);
-						rowTarget.setTrigger("copyShareLinkURL", true);
+						rowTarget.setTrigger("copyShareLinkUrl", true);
 					},
 				}}
 			/>
@@ -785,12 +785,12 @@ export const MediaList: Component<{
 					},
 				}}
 			/>
-			<CopyShareLinkURLModal
+			<CopyShareLinkUrlModal
 				ids={getCreatedShareLinkIds}
 				state={{
-					open: rowTarget.getTriggers().copyShareLinkURL,
+					open: rowTarget.getTriggers().copyShareLinkUrl,
 					setOpen: (state: boolean) => {
-						rowTarget.setTrigger("copyShareLinkURL", state);
+						rowTarget.setTrigger("copyShareLinkUrl", state);
 					},
 				}}
 			/>

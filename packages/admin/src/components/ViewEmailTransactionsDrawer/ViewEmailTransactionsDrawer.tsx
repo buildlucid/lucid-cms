@@ -86,7 +86,7 @@ const ViewEmailTransactionsPanelContent: Component<
 		schema: {
 			filters: {
 				deliveryStatus: textFilter(),
-				strategyIdentifier: textFilter(),
+				adapterKey: textFilter(),
 				message: textFilter(),
 				createdAt: textFilter(),
 			},
@@ -156,8 +156,8 @@ const ViewEmailTransactionsPanelContent: Component<
 							],
 						},
 						{
-							label: T()("common.identifier"),
-							key: "strategyIdentifier",
+							label: T()("common.adapter"),
+							key: "adapterKey",
 							type: "text",
 						},
 						{
@@ -199,8 +199,8 @@ const ViewEmailTransactionsPanelContent: Component<
 								icon: <TbOutlineMail />,
 							},
 							{
-								label: T()("common.identifier"),
-								key: "identifier",
+								label: T()("common.adapter"),
+								key: "adapterKey",
 								icon: <TbOutlineTag />,
 							},
 							{

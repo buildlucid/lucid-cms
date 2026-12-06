@@ -20,7 +20,9 @@ import { BrickBody } from "@/components/BrickBody/BrickBody";
 import BrickSlots from "@/components/BrickSlots/BrickSlots";
 import Button from "@/components/Button/Button";
 import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
-import DragDrop, { type DragDropCBT } from "@/components/DragDrop/DragDrop";
+import DragDrop, {
+	type DragDropControls,
+} from "@/components/DragDrop/DragDrop";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import { useBrickStore } from "@/hooks/useBrickStore/useBrickStore";
@@ -168,7 +170,7 @@ interface BuilderBrickRowProps {
 	configByKey: Accessor<Map<string, CollectionBrickConfig>>;
 	brickIndexByRef: Accessor<Map<string, number>>;
 	collectionMigrationStatus: Collection["migrationStatus"];
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	collectionKey?: string;
 	documentId?: number;
 }

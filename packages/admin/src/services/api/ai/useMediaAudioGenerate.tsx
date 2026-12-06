@@ -8,7 +8,7 @@ export type MediaAudioGenerateBody = {
 	/** Groups this attempt with others made in the same modal. */
 	sessionId?: string;
 	script: string;
-	instruction?: string;
+	instructions?: string;
 	generation: {
 		model?: string;
 		voice?: string;
@@ -30,7 +30,7 @@ export const mediaAudioGenerateReq = (params: Params) => {
 		body: params.body,
 		signal: params.signal,
 		headers: {
-			"idempotency-key": params.idempotencyKey,
+			"Idempotency-Key": params.idempotencyKey,
 		},
 	});
 };

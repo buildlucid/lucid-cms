@@ -51,7 +51,7 @@ import {
 import { useDocumentEditors } from "@/hooks/useDocumentEditors/useDocumentEditors";
 import { useDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
 import { useDocumentState } from "@/hooks/useDocumentState/useDocumentState";
-import { useDocumentUIState } from "@/hooks/useDocumentUIState/useDocumentUIState";
+import { useDocumentUiState } from "@/hooks/useDocumentUiState/useDocumentUiState";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard/useNavigationGuard";
 import { PageBuilderStateProvider } from "@/hooks/usePageBuilderState/usePageBuilderState";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
@@ -166,7 +166,7 @@ const DocumentEditorPage: Component<{
 		return `${docState.collectionKey()}:${routeDocumentId}:${routeVersionKey}`;
 	};
 
-	const uiState = useDocumentUIState({
+	const uiState = useDocumentUiState({
 		collectionQuery: docState.collectionQuery,
 		collection: docState.collection,
 		collectionKey: docState.collectionKey,
@@ -879,7 +879,7 @@ const DocumentEditorPage: Component<{
 								collectionKey: docState.collectionKey,
 								collectionName: docState.collectionName,
 								collectionSingularName: docState.collectionSingularName,
-								documentID: docState.documentId,
+								documentId: docState.documentId,
 								document: docState.document,
 								autoSaveMetadata: mutations.autoSaveMetadata,
 								ui: uiState,

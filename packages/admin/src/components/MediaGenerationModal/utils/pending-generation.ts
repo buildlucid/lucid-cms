@@ -31,9 +31,9 @@ function isStoredPendingGeneration(
 	const { settings } = value;
 	const settingsValid =
 		settings.type === "image"
-			? typeof settings.instruction === "string" &&
+			? typeof settings.prompt === "string" &&
 				typeof settings.sourceLabel === "string" &&
-				Array.isArray(settings.previousInstructions) &&
+				Array.isArray(settings.previousPrompts) &&
 				typeof settings.aspectRatio === "string"
 			: settings.type === "audio" &&
 				typeof settings.script === "string" &&

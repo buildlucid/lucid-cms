@@ -103,8 +103,8 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 	const hasDeletePermission = createMemo(() => {
 		return userStore.get.hasPermission([Permissions.MediaDelete]).all;
 	});
-	const hasAiAltGeneratePermission = createMemo(() => {
-		return userStore.get.hasPermission([Permissions.AiAltGenerate]).all;
+	const hasGenerateAltTextPermission = createMemo(() => {
+		return userStore.get.hasPermission([Permissions.AiGenerateAltText]).all;
 	});
 	const ownership = createMemo(() => props.media.ownership);
 	const isLibrary = createMemo(() => ownership().type === "library");
@@ -224,7 +224,7 @@ const MediaCard: Component<MediaCardProps> = (props) => {
 					onClick: () => {
 						props.onGenerateAlt?.(props.media);
 					},
-					permission: hasAiAltGeneratePermission(),
+					permission: hasGenerateAltTextPermission(),
 					disabled:
 						props.aiAltAccessState?.disabled === true &&
 						props.aiAltAccessState.reason !== "no-permission",

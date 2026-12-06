@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { ErrorResult, FieldError } from "@types";
 import classnames from "classnames";
 import {
@@ -23,8 +23,8 @@ export type { RichTextOptions } from "./types";
 
 export interface DocumentRichTextProps {
 	id: string;
-	value: RichTextJSON | null | undefined;
-	onChange: (_value: RichTextJSON) => void;
+	value: RichTextJson | null | undefined;
+	onChange: (_value: RichTextJson) => void;
 	copy?: {
 		label?: string;
 		placeholder?: string;
@@ -33,13 +33,13 @@ export interface DocumentRichTextProps {
 	required?: boolean;
 	disabled?: boolean;
 	errors?: ErrorResult | FieldError | FieldError[];
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 	options?: RichTextOptions;
 	translations?: {
-		value: (locale: string) => RichTextJSON | null | undefined;
-		onChange: (value: RichTextJSON, locale: string) => void;
+		value: (locale: string) => RichTextJson | null | undefined;
+		onChange: (value: RichTextJson, locale: string) => void;
 	};
 	onFullscreenChange?: (fullscreen: boolean) => void;
 }
@@ -95,7 +95,7 @@ const EditorField: Component<EditorFieldProps> = (props) => {
 						required={props.required}
 						theme="basic"
 						altLocaleError={props.altLocaleError}
-						localised={props.localised}
+						localized={props.localized}
 						fieldColumnIsMissing={props.fieldColumnIsMissing}
 					/>
 				</div>

@@ -1,6 +1,6 @@
 import { type Accessor, createMemo, untrack } from "solid-js";
 
-/** Exposes the initial source fields as memoised getters and preserves fields supplied by `own`. */
+/** Exposes source fields as memoized getters and keeps fields supplied by `own`. */
 export const memoFields = <T extends object>(
 	source: Accessor<T>,
 	own: Partial<T> = {},

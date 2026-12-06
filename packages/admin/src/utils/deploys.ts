@@ -25,8 +25,8 @@ export const isDeployBusy = (deploy: Deploy) =>
 	deploy.queuedRun !== null ||
 	deploy.runningRun !== null;
 
-/** Whether a run hasn't finished yet, so it can be cancelled. */
-export const isDeployRunCancellable = (run: Pick<DeployRun, "status">) =>
+/** Whether a run hasn't finished yet, so it can be canceled. */
+export const isDeployRunCancelable = (run: Pick<DeployRun, "status">) =>
 	run.status === "queued" ||
 	run.status === "starting" ||
 	run.status === "running";
@@ -38,16 +38,16 @@ export const isDeployRunCancellable = (run: Pick<DeployRun, "status">) =>
 export type DeployRunCancellation = "queued" | "host" | "waiting";
 
 export const getDeployRunCancellation = (
-	deploy: Pick<Deploy, "cancellable">,
+	deploy: Pick<Deploy, "cancelable">,
 	run: Pick<DeployRun, "status">,
 ): DeployRunCancellation => {
 	if (run.status === "queued") return "queued";
-	return run.status === "running" && deploy.cancellable ? "host" : "waiting";
+	return run.status === "running" && deploy.cancelable ? "host" : "waiting";
 };
 
 /** The action's label, such as "Cancel Run" or "Stop Waiting". */
 export const getDeployRunCancelLabel = (
-	deploy: Pick<Deploy, "cancellable">,
+	deploy: Pick<Deploy, "cancelable">,
 	run: Pick<DeployRun, "status">,
 ) => {
 	switch (getDeployRunCancellation(deploy, run)) {
@@ -60,7 +60,7 @@ export const getDeployRunCancelLabel = (
 	}
 };
 
-/** The colour family a deploy or run shows in, shared by pills, marks and the run history. */
+/** The color family a deploy or run shows in, shared by pills, marks and the run history. */
 export type DeployTone =
 	| "active"
 	| "queued"
@@ -77,7 +77,7 @@ export const deployRunTones: Record<DeployRunStatus, DeployTone> = {
 	triggered: "success",
 	failed: "danger",
 	"timed-out": "warning",
-	cancelled: "muted",
+	canceled: "muted",
 };
 
 export const deployTonePills: Record<DeployTone, PillVariant> = {
@@ -98,7 +98,7 @@ export const deployToneText: Record<DeployTone, string> = {
 	muted: "text-subtitle",
 };
 
-/** Colours a status line only when it needs a look, so live and idle deploys stay quiet. */
+/** Highlights statuses that need attention. */
 export const getDeployDetailClass = (tone: DeployTone) =>
 	tone === "active" || tone === "danger" || tone === "warning"
 		? deployToneText[tone]
@@ -120,8 +120,8 @@ export const getDeployRunStatusLabel = (status: DeployRunStatus) => {
 			return T()("deploys.status.triggered");
 		case "timed-out":
 			return T()("deploys.status.timed.out");
-		case "cancelled":
-			return T()("deploys.status.cancelled");
+		case "canceled":
+			return T()("deploys.status.canceled");
 	}
 };
 
@@ -136,7 +136,7 @@ export const getDeployRunSourceLabel = (run: DeployRun) => {
 			return T()("deploys.source.toolkit");
 		case "agent":
 			return T()("deploys.source.agent", {
-				name: run.agent?.name ?? T()("deploys.source.agent.label"),
+				name: run.agent?.label ?? T()("deploys.source.agent.label"),
 			});
 		case "manual":
 			return run.startedBy
@@ -188,7 +188,7 @@ export type DeployState =
 	| "timed-out"
 	| "succeeded"
 	| "triggered"
-	| "cancelled"
+	| "canceled"
 	| "ready";
 
 export type DeploySummary = {
@@ -319,10 +319,10 @@ export const getDeploySummary = (
 			};
 		default:
 			return {
-				state: "cancelled",
+				state: "canceled",
 				tone: "muted",
-				label: T()("deploys.status.cancelled"),
-				detail: T()("deploys.summary.cancelled", { time }),
+				label: T()("deploys.status.canceled"),
+				detail: T()("deploys.summary.canceled", { time }),
 				at,
 				progress: null,
 			};
@@ -340,7 +340,7 @@ const stateRanks: Record<DeployState, number> = {
 	"timed-out": 2,
 	succeeded: 2,
 	triggered: 2,
-	cancelled: 2,
+	canceled: 2,
 	ready: 2,
 	off: 3,
 };
@@ -359,8 +359,8 @@ export const getLeadingDeploy = (deploys: Deploy[], now: number) =>
 export const getDeployRunLabel = (deploy: Deploy) => {
 	if (!deploy.enabled) return T()("deploys.off.hint");
 	return deploy.runningRun
-		? T()("deploys.run.queue.label", { name: deploy.name })
-		: T()("deploys.run.label", { name: deploy.name });
+		? T()("deploys.run.queue.label", { name: deploy.label })
+		: T()("deploys.run.label", { name: deploy.label });
 };
 
 /** Where the deploys page shows a deploy, so other screens can link straight to it. */

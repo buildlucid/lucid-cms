@@ -5,13 +5,13 @@ import type coreCopy from "@/translations/en";
 type StripScope<Key> = Key extends `admin:${infer Name}` ? Name : never;
 export type TranslationKey =
 	| keyof typeof coreCopy
-	| StripScope<keyof LucidCMS.TranslationKeys>;
+	| StripScope<keyof LucidCms.TranslationKeys>;
 /** Lucid's own keys that extensions may rely on. Its other keys can change between releases. */
 type SharedTranslationKey = Extract<keyof typeof coreCopy, `common.${string}`>;
 /** The keys an extension can translate: its own, and Lucid's shared `common.*` keys. */
 export type ExtensionTranslationKey =
 	| SharedTranslationKey
-	| StripScope<keyof LucidCMS.TranslationKeys>;
+	| StripScope<keyof LucidCms.TranslationKeys>;
 export type TranslationValues = Record<string, string | number | undefined>;
 
 /**

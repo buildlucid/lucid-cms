@@ -68,12 +68,12 @@ const AgentChatReferences: Component<{
 			Math.max(0, media().length - shownMedia) +
 			Math.max(0, rows().length - shownRows),
 	);
-	const toolTitles = createMemo(
+	const toolLabels = createMemo(
 		() =>
 			new Map(
 				definitions.data?.data.agents
 					.find((agent) => agent.key === props.agentKey)
-					?.tools.map((tool) => [tool.name, translateAdminCopy(tool.title)]) ??
+					?.tools.map((tool) => [tool.key, translateAdminCopy(tool.label)]) ??
 					[],
 			),
 	);
@@ -97,7 +97,7 @@ const AgentChatReferences: Component<{
 			return T()("agent.references.source.message");
 		}
 		const tool =
-			toolTitles().get(reference.source.toolName) ?? reference.source.toolName;
+			toolLabels().get(reference.source.toolKey) ?? reference.source.toolKey;
 		return reference.managed
 			? T()("agent.references.source.managed", { tool })
 			: T()("agent.references.source.tool", { tool });

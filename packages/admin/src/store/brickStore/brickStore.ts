@@ -1185,7 +1185,7 @@ export const createBrickStore = (idPrefix = "") => {
 
 	type BricksCapture = {
 		layout: BrickLayoutItem[];
-		/** The fields a step may change, serialised to tell afterwards whether it did. */
+		/** Serializes fields to detect changes made by the undo step. */
 		fields: Map<string, string>;
 	};
 

@@ -2,7 +2,7 @@ import { TbOutlineArrowsMinimize } from "solid-icons/tb";
 import type { Component } from "solid-js";
 import T from "@/translations";
 
-/** Marks where older context was summarised. The messages above it stay in the chat. */
+/** Marks where older chat context was summarized. */
 const AgentCompactionDivider: Component = () => {
 	// ----------------------------------------
 	// Render

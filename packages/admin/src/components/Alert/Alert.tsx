@@ -12,7 +12,7 @@ import type { Component } from "solid-js";
 export type AlertVariant = "info" | "success" | "warning" | "danger";
 
 /**
- * `block` is a tinted callout, `bar` spans the full width in the solid colour,
+ * `block` is a tinted callout, `bar` spans the full width in the solid color,
  * and `floating` is a callout that sits over the content, such as at the foot
  * of a column.
  */
@@ -86,7 +86,7 @@ const Alert: Component<AlertProps> = (props) => {
 				props.class,
 			)}
 		>
-			{/* the icon sits on the first line, so it stays centred on one-line messages */}
+			{/* the icon sits on the first line, so it stays centered on one-line messages */}
 			<span
 				class={classnames("flex h-[1lh] shrink-0 items-center", {
 					"text-info-low-foreground": !filled() && variant() === "info",

@@ -27,11 +27,10 @@ const defaultAiSettings = (): AiSettings => ({
 		imageGeneration: true,
 		audioGeneration: true,
 		altGeneration: true,
-		translation: true,
+		contentTranslation: true,
 		customGeneration: true,
 		chatTitles: true,
 		agents: true,
-		mcp: false,
 	},
 	memory: { personal: true, shared: true },
 	agents: [],
@@ -53,7 +52,7 @@ const [get, set] = createStore<SiteStoreT>({
 	getSiteUrl(locale) {
 		return (locale ? this.siteUrls[locale] : undefined) ?? this.siteUrl;
 	},
-	//* When organisation access is unknown, use configuration alone; Lucid still checks remote requests.
+	//* Use config when organization access is unknown. Lucid still checks remote requests.
 	isAiFeatureEnabled(feature) {
 		const accessFeature = aiFeatureAccess[feature];
 		const access = this.connection?.ai?.features;
@@ -61,10 +60,9 @@ const [get, set] = createStore<SiteStoreT>({
 			this.ai.enabled &&
 			this.ai.features[feature] &&
 			!userPreferencesStore.getAiHidden() &&
-			(accessFeature === null || !access || access.includes(accessFeature))
+			(!access || access.includes(accessFeature))
 		);
 	},
-	//* only features billed through Lucid count, so MCP alone does not show AI usage
 	//* site-wide AI usage remains visible when features are hidden
 	hasAnyAiFeatureEnabled() {
 		const { features } = this.ai;
@@ -74,7 +72,7 @@ const [get, set] = createStore<SiteStoreT>({
 				features.imageGeneration ||
 				features.audioGeneration ||
 				features.altGeneration ||
-				features.translation ||
+				features.contentTranslation ||
 				features.customGeneration)
 		);
 	},

@@ -48,7 +48,7 @@ const AgentRoutineCard: Component<{
 	return (
 		<AgentSidebarCard
 			label={T()("agent.routine.label")}
-			title={translateAdminCopy(props.routine.name)}
+			title={translateAdminCopy(props.routine.label)}
 			onClose={props.onClose}
 		>
 			<div class="grid grid-cols-2 gap-2">

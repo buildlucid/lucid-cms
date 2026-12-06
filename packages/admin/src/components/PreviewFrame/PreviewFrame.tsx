@@ -93,9 +93,9 @@ const PreviewFrame: Component<PreviewFrameProps> = (props) => {
 		onNavigationLocked: (href) => void focus.explainLink(href),
 		onEdit: (target, text) => editField(target, text),
 		onInlineInput: fieldEdit.input,
-		onInlineEnd: (target, cancelled) => {
+		onInlineEnd: (target, canceled) => {
 			setTyping(false);
-			fieldEdit.end(target, cancelled);
+			fieldEdit.end(target, canceled);
 		},
 		onPageChange: () => setRevision((count) => count + 1),
 	});

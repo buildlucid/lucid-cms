@@ -574,7 +574,7 @@ export const AccountContent: Component = () => {
 									aria-label={T()("settings.interface.cms.locale.title")}
 									value={getLocale()}
 									options={localesConfig.map((locale) => ({
-										label: locale.name || locale.code,
+										label: locale.label || locale.code,
 										value: locale.code,
 									}))}
 									onChange={(value) => {

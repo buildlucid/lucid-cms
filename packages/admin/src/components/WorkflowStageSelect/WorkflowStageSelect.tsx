@@ -24,7 +24,7 @@ const WorkflowStageSelect: Component<{
 			label:
 				helpers.getLocaleValue({ value: stage.label, fallback: stage.key }) ||
 				stage.key,
-			indicator: workflowStageIndicators[stage.color ?? "grey"],
+			indicator: workflowStageIndicators[stage.color ?? "gray"],
 		})),
 	);
 

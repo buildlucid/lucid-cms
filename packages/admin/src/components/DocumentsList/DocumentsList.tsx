@@ -204,7 +204,7 @@ export const DocumentsList: Component<{
 			!props.state.showingDeleted(),
 	);
 	const canRestoreDocuments = createMemo(() => {
-		const permission = collectionPermissions()?.restore;
+		const permission = collectionPermissions()?.update;
 		if (!permission) return false;
 
 		return userStore.get.hasPermission([permission]).some;
@@ -257,7 +257,7 @@ export const DocumentsList: Component<{
 			localization.locales.length > 1 &&
 			!props.state.showingDeleted() &&
 			!props.state.showingRequests() &&
-			siteStore.get.isAiFeatureEnabled("translation") &&
+			siteStore.get.isAiFeatureEnabled("contentTranslation") &&
 			permissions !== undefined &&
 			canChangeLatest() &&
 			userStore.get.hasPermission([Permissions.AiTranslate, permissions.read])
@@ -460,7 +460,7 @@ export const DocumentsList: Component<{
 		const dragged = rows[dragIndex];
 		if (!dragged) return;
 
-		//* use visible neighbours as order bounds
+		//* use visible neighbors as order bounds
 		const reordered = [...rows];
 		reordered.splice(dragIndex, 1);
 		reordered.splice(targetIndex, 0, dragged);
@@ -779,9 +779,9 @@ export const DocumentsList: Component<{
 											rowTarget.setTargetId(doc().id);
 											rowTarget.setTrigger("restore", true);
 										},
-										permission: collectionPermissions()?.restore
+										permission: collectionPermissions()?.update
 											? userStore.get.hasPermission([
-													collectionPermissions()?.restore,
+													collectionPermissions()?.update,
 												]).all
 											: false,
 										show: props.state.showingDeleted() !== false,

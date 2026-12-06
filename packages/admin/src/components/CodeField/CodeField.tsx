@@ -26,7 +26,7 @@ interface CodeFieldProps {
 		repeaterKey?: string;
 		fieldError: FieldError | undefined;
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -156,7 +156,7 @@ export const CodeField: Component<CodeFieldProps> = (props) => {
 				labelStart={
 					<FieldLabelMarkers
 						altLocaleError={props.state.altLocaleError}
-						localised={props.state.localised}
+						localized={props.state.localized}
 						fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 					/>
 				}

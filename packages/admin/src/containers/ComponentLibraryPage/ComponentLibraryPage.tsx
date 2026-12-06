@@ -1,5 +1,5 @@
 import textLogo from "@assets/svgs/text-logo-light.svg?url";
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { JSX } from "@solidjs/web";
 import {
 	TbOutlineAlertTriangle,
@@ -387,7 +387,7 @@ const ComponentLibraryPage: Component = () => {
 	const [jsonValue, setJsonValue] = createSignal('{\n\t"featured": true\n}');
 	const [codeValue, setCodeValue] = createSignal("<h1>Hello</h1>");
 	const [codeLanguage, setCodeLanguage] = createSignal("html");
-	const [richTextValue, setRichTextValue] = createSignal<RichTextJSON>({
+	const [richTextValue, setRichTextValue] = createSignal<RichTextJson>({
 		type: "doc",
 		content: [{ type: "paragraph" }],
 	});
@@ -651,7 +651,7 @@ const ComponentLibraryPage: Component = () => {
 							<ColorPicker
 								id="color-default"
 								name="color-default"
-								label="Brand colour"
+								label="Brand color"
 								value={colorValue()}
 								onChange={setColorValue}
 							/>
@@ -660,8 +660,8 @@ const ComponentLibraryPage: Component = () => {
 							<ColorPicker
 								id="color-presets"
 								name="color-presets"
-								label="Brand colour"
-								description="The swatch opens your browser's colour picker."
+								label="Brand color"
+								description="The swatch opens your browser's color picker."
 								presets={[
 									"#0f172a",
 									"#2563eb",
@@ -924,10 +924,10 @@ const ComponentLibraryPage: Component = () => {
 						}
 					>
 						<InfoRow.Content title={"Wrapping your own control"}>
-							<Field.Root id="field-colour" required={true}>
-								<Field.Label>Brand colour</Field.Label>
+							<Field.Root id="field-color" required={true}>
+								<Field.Label>Brand color</Field.Label>
 								<input
-									id="field-colour"
+									id="field-color"
 									type="color"
 									value={fieldValue()}
 									onInput={(event) => setFieldValue(event.currentTarget.value)}

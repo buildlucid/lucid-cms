@@ -21,9 +21,7 @@ export type InterfaceDirection = "ltr" | "rtl";
 export type InterfaceLocaleConfig = {
 	code: string;
 	label: string;
-	name: string;
 	direction: InterfaceDirection;
-	default?: boolean;
 	isDefault: boolean;
 };
 
@@ -31,12 +29,7 @@ type AdminTranslationsPayload = {
 	locale: string;
 	defaultLocale: string;
 	direction: InterfaceDirection;
-	locales: Array<{
-		code: string;
-		label: string;
-		direction: InterfaceDirection;
-		isDefault: boolean;
-	}>;
+	locales: InterfaceLocaleConfig[];
 	translations: Record<string, string>;
 };
 
@@ -47,9 +40,7 @@ type AdminTranslationsResponse = {
 const fallbackLocaleConfig: InterfaceLocaleConfig = {
 	code: FALLBACK_LOCALE,
 	label: "English",
-	name: "English",
 	direction: "ltr",
-	default: true,
 	isDefault: true,
 };
 
@@ -150,19 +141,7 @@ const syncTranslations = (
 		true,
 	);
 
-	setLocalesConfig(
-		reconcile(
-			payload.locales.map((locale) => ({
-				code: locale.code,
-				label: locale.label,
-				name: locale.label,
-				direction: locale.direction,
-				default: locale.isDefault,
-				isDefault: locale.isDefault,
-			})),
-			"code",
-		),
-	);
+	setLocalesConfig(reconcile(payload.locales, "code"));
 	setLocaleSignal(payload.locale);
 	setHasResolvedLocale(true);
 	syncDocumentLocale(payload.locale, payload.direction);

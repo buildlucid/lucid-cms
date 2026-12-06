@@ -5,7 +5,7 @@ const pill = { width: 200, height: 36 };
 const viewport = { width: 1000, height: 800 };
 
 describe("getPillPosition", () => {
-	it("centres the pill above the selection", () => {
+	it("centers the pill above the selection", () => {
 		expect(
 			getPillPosition(
 				{ top: 300, left: 400, bottom: 320, width: 100 },

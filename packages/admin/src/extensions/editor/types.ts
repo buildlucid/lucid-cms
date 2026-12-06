@@ -153,7 +153,7 @@ export type DocumentEditor = {
 		| undefined;
 	/** The document can't be edited, eg. another tab holds it or it's an older version. */
 	readonly readOnly: boolean;
-	/** The collection's environments, labelled in the admin's language. */
+	/** The collection's environments, labeled in the admin's language. */
 	readonly environments: ReadonlyArray<{
 		readonly key: string;
 		readonly label: string;

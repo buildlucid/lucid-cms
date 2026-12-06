@@ -21,13 +21,13 @@ export const regenerateKeyReq = (userId: number, params: Params) => {
 	});
 };
 
-interface UseGenerateAPIKeyProps {
+interface UseGenerateApiKeyProps {
 	onSuccess?: (data: ResponseBody<ResponseBodyVal>) => void;
 	onError?: () => void;
 }
 
-const bindUseRegenerateAPIKey =
-	(userId: Accessor<number>) => (props: UseGenerateAPIKeyProps) => {
+const bindUseRegenerateApiKey =
+	(userId: Accessor<number>) => (props: UseGenerateApiKeyProps) => {
 		// -----------------------------
 		// Mutation
 		return serviceHelpers.useMutationWrapper<
@@ -45,4 +45,4 @@ const bindUseRegenerateAPIKey =
 		});
 	};
 
-export default bindUseRegenerateAPIKey;
+export default bindUseRegenerateApiKey;

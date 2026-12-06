@@ -101,7 +101,7 @@ export const createDocumentsClient = (
 		> | null>({
 			operation: "documents.getSingle",
 			method: "GET",
-			path: `/document/${encodePathSegment(input.collectionKey)}`,
+			path: `/documents/${encodePathSegment(input.collectionKey)}/single`,
 			query: {
 				filter: input.filter,
 				include: input.include,

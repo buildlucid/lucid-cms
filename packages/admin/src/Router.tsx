@@ -384,7 +384,7 @@ const AppRouter = createRouter({
 							path: "/emails",
 							preload: preloadRoutes(EmailListRoute),
 							component: () => (
-								<PermissionGuard permission={Permissions.EmailRead}>
+								<PermissionGuard permission={Permissions.EmailsRead}>
 									<EmailListRoute />
 								</PermissionGuard>
 							),

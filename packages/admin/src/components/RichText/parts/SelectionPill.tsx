@@ -132,7 +132,7 @@ const SelectionPill: Component<{
 			dom.addEventListener("keyup", scheduleUpdate);
 			dom.addEventListener("focusin", scheduleUpdate);
 			dom.addEventListener("focusout", scheduleUpdate);
-			//* formatting changes the pill's width, so it is centred again
+			//* formatting changes the pill's width, so it is centered again
 			editor.on("transaction", scheduleUpdate);
 			scheduleUpdate();
 

@@ -23,18 +23,18 @@ const useCancelRun = () =>
 			switch (params.cancellation) {
 				case "queued":
 					return {
-						title: T()("toasts.deploys.run.cancelled.queued.title"),
-						message: T()("toasts.deploys.run.cancelled.queued.message"),
+						title: T()("toasts.deploys.run.canceled.queued.title"),
+						message: T()("toasts.deploys.run.canceled.queued.message"),
 					};
 				case "host":
 					return {
-						title: T()("toasts.deploys.run.cancelled.host.title"),
-						message: T()("toasts.deploys.run.cancelled.host.message"),
+						title: T()("toasts.deploys.run.canceled.host.title"),
+						message: T()("toasts.deploys.run.canceled.host.message"),
 					};
 				case "waiting":
 					return {
-						title: T()("toasts.deploys.run.cancelled.waiting.title"),
-						message: T()("toasts.deploys.run.cancelled.waiting.message"),
+						title: T()("toasts.deploys.run.canceled.waiting.title"),
+						message: T()("toasts.deploys.run.canceled.waiting.message"),
 					};
 			}
 		},

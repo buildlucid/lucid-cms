@@ -146,7 +146,7 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 			return `rotate(${stackLevel() % 2 === 0 ? -0.1 : 0.1}deg)`;
 		}
 		if (!isCovered()) return "translateX(0)";
-		return `translateX(${interfaceDirection.isLTR() ? "-24px" : "24px"})`;
+		return `translateX(${interfaceDirection.isLtr() ? "-24px" : "24px"})`;
 	});
 
 	const nestingState: DrawerNestingState = {
@@ -239,9 +239,9 @@ export const DrawerRoot: Component<DrawerRootProps> = (props) => {
 								"h-full rounded-t-xl animate-slide-from-bottom-out data-expanded:animate-slide-from-bottom-in":
 									side() === "bottom",
 								"animate-slide-from-right-out data-expanded:animate-slide-from-right-in":
-									side() === "right" && interfaceDirection.isLTR(),
+									side() === "right" && interfaceDirection.isLtr(),
 								"animate-slide-from-left-out data-expanded:animate-slide-from-left-in":
-									side() === "right" && interfaceDirection.isRTL(),
+									side() === "right" && interfaceDirection.isRtl(),
 							},
 							props.class,
 						)}

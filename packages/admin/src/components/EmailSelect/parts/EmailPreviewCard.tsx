@@ -46,7 +46,7 @@ export const EmailPreviewCard: Component<{
 	// ----------------------------------------
 	// Memos
 	const canReadEmails = createMemo(
-		() => userStore.get.hasPermission([Permissions.EmailRead]).all,
+		() => userStore.get.hasPermission([Permissions.EmailsRead]).all,
 	);
 	const emailId = createMemo(() => props.email.id);
 	const scale = createMemo(() =>

@@ -56,7 +56,7 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 		routines.data?.data.find((routine) => routine.id === selectedId()),
 	);
 	const canManageAll = createMemo(
-		() => userStore.get.hasPermission([Permissions.AiRoutinesManageAll]).all,
+		() => userStore.get.hasPermission([Permissions.AiManageAllRoutines]).all,
 	);
 
 	// ----------------------------------------
@@ -91,7 +91,7 @@ const AgentRoutineList: Component<{ searchParams: QueryStateResponse }> = (
 					columns={[
 						{
 							label: T()("common.name"),
-							key: "name",
+							key: "label",
 							icon: <TbOutlineLetterT />,
 							sortable: true,
 							minWidth: 260,

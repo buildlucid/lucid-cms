@@ -47,7 +47,7 @@ describe("richTextHasContent", () => {
 		).toBe(false);
 	});
 
-	test("recognises text and reference nodes as content", () => {
+	test("recognizes text and reference nodes as content", () => {
 		expect(
 			richTextHasContent({
 				type: "doc",

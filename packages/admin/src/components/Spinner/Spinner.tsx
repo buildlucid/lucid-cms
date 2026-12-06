@@ -11,7 +11,7 @@ export interface SpinnerProps {
 	 */
 	size?: SpinnerSize;
 	/**
-	 * `secondary` sits on secondary surfaces, such as a secondary button, with a rail tinted from its text colour.
+	 * `secondary` sits on secondary surfaces, such as a secondary button, with a rail tinted from its text color.
 	 * @default "primary"
 	 */
 	variant?: "primary" | "subtle" | "secondary";

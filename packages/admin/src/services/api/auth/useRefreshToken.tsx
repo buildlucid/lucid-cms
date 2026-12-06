@@ -16,7 +16,7 @@ export const refreshTokenReq = (): Promise<boolean> => {
 			method: "POST",
 			credentials: "include",
 			headers: {
-				"X-CSRF-Token": csrfToken ?? "",
+				"Lucid-CSRF-Token": csrfToken ?? "",
 				...(locale ? { [interfaceLocaleHeader]: locale } : {}),
 			},
 		});

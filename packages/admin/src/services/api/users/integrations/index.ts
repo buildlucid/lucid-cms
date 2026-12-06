@@ -5,7 +5,7 @@ import bindUseDeleteSingle from "./useDeleteSingle";
 import bindUseGetAll from "./useGetAll";
 import bindUseGetScopes from "./useGetScopes";
 import bindUseGetSingle from "./useGetSingle";
-import bindUseRegenerateAPIKey from "./useRegenerateAPIKey";
+import bindUseRegenerateApiKey from "./useRegenerateApiKey";
 import bindUseUpdateSingle from "./useUpdateSingle";
 
 const createIntegrationServices = (userId: Accessor<number>) =>
@@ -14,7 +14,7 @@ const createIntegrationServices = (userId: Accessor<number>) =>
 		useGetScopes: bindUseGetScopes(userId),
 		useCreateSingle: bindUseCreateSingle(userId),
 		useDeleteSingle: bindUseDeleteSingle(userId),
-		useRegenerateAPIKey: bindUseRegenerateAPIKey(userId),
+		useRegenerateApiKey: bindUseRegenerateApiKey(userId),
 		useGetSingle: bindUseGetSingle(userId),
 		useUpdateSingle: bindUseUpdateSingle(userId),
 	}) satisfies IntegrationServices;

@@ -129,14 +129,14 @@ const MediaGenerationModal: Component = () => {
 			image,
 		};
 	}
-	function buildPreviousInstructions() {
+	function buildPreviousPrompts() {
 		return session
 			.generations()
 			.flatMap((generation) =>
 				generation.settings.type === "image" &&
-				generation.settings.includeInPreviousInstructions &&
-				generation.settings.instruction.trim().length > 0
-					? [generation.settings.instruction]
+				generation.settings.includeInPreviousPrompts &&
+				generation.settings.prompt.trim().length > 0
+					? [generation.settings.prompt]
 					: [],
 			)
 			.slice(-10);
@@ -187,8 +187,8 @@ const MediaGenerationModal: Component = () => {
 			sourceLabel:
 				currentSource?.label ?? T()("ai.media.image.generate.source.none"),
 			source: currentSource,
-			previousInstructions: buildPreviousInstructions(),
-			includeInPreviousInstructions: true,
+			previousPrompts: buildPreviousPrompts(),
+			includeInPreviousPrompts: true,
 		});
 	};
 	const generateAudioFrom = (values: AudioGenerationValues) => {
@@ -200,7 +200,7 @@ const MediaGenerationModal: Component = () => {
 			model: selected.id,
 			modelName: selected.name,
 			script: values.script,
-			instruction: values.instruction ?? "",
+			instructions: values.instructions ?? "",
 			voice: values.voice,
 			voiceName:
 				selected.voices.find((voice) => voice.id === values.voice)?.name ??
@@ -210,7 +210,7 @@ const MediaGenerationModal: Component = () => {
 	const retryGeneration = (generation: MediaGenerationCandidate) => {
 		void session.generate(
 			generation.settings.type === "image"
-				? { ...generation.settings, includeInPreviousInstructions: false }
+				? { ...generation.settings, includeInPreviousPrompts: false }
 				: generation.settings,
 		);
 	};
@@ -339,10 +339,7 @@ const MediaGenerationModal: Component = () => {
 									fieldError={(key) =>
 										getErrorObject(imageGenerationErrors()?.[key])
 									}
-									instructionError={getBodyError(
-										"instruction",
-										session.imageErrors,
-									)}
+									promptError={getBodyError("prompt", session.imageErrors)}
 									modelPicker={
 										<GenerationModelPicker
 											name="ai-media-image-generation-model"

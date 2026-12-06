@@ -5,7 +5,7 @@ export type AdminDocumentIcons = {
 	appleTouch: string;
 };
 
-/** The theme runs before the app so the first paint already uses the reader's colour scheme. */
+/** Set the color scheme before the first paint. */
 const themeScript = `<script>
       (() => {
         const storageKey = "lucid_theme_preference";

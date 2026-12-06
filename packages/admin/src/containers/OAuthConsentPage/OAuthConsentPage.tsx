@@ -428,7 +428,7 @@ const OAuthConsentPage: Component = () => {
 										{(group) => (
 											<div class="border-b border-border p-3 last:border-b-0">
 												<h3 class="mb-1.5 text-2xs font-semibold text-title">
-													{translateAdminCopy(group.details.name)}
+													{translateAdminCopy(group.details.label)}
 												</h3>
 												<ul class="space-y-1.5">
 													<For each={group.scopes}>
@@ -439,7 +439,7 @@ const OAuthConsentPage: Component = () => {
 																</span>
 																<span class="min-w-0">
 																	<strong class="block text-2xs font-medium leading-4 text-subtitle">
-																		{translateAdminCopy(scope.details.name)}
+																		{translateAdminCopy(scope.details.label)}
 																	</strong>
 																	<Show when={scope.details.description}>
 																		{(description) => (

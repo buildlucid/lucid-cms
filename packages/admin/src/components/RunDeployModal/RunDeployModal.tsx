@@ -40,7 +40,7 @@ const RunDeployModal: Component<{
 		<Modal.Confirm
 			open={props.open}
 			onOpenChange={props.onOpenChange}
-			title={T()("modals.deploys.run.title", { name: props.deploy?.name })}
+			title={T()("modals.deploys.run.title", { name: props.deploy?.label })}
 			description={
 				props.deploy?.description ?? T()("modals.deploys.run.description")
 			}

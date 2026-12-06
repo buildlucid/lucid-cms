@@ -157,7 +157,6 @@ const AgentModelPicker: Component<{
 								{/* the track is inset by the thumb's radius, so the thumb stays inside the rail at each end */}
 								<div class="relative h-6 rounded-full border border-border bg-input">
 									<KobalteSlider.Track class="absolute inset-y-0 inset-x-3 cursor-pointer">
-										{/* extends past the thumb's centre, so its rounded end stays hidden behind the thumb */}
 										<KobalteSlider.Fill class="absolute inset-y-0 -mr-1.5 -ml-3 rounded-full bg-primary-medium transition-[right] duration-200 ease-out" />
 										<For each={efforts()}>
 											{(_, index) => (

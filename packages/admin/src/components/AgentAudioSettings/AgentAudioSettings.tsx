@@ -71,10 +71,10 @@ const AgentAudioSettings: Component<
 					? {
 							script,
 							title,
-							instruction:
+							instructions:
 								model?.instructions === false
 									? null
-									: current.instruction?.trim() || null,
+									: current.instructions?.trim() || null,
 							model: model?.id ?? current.model,
 							voice: voice ?? current.voice,
 						}
@@ -122,14 +122,14 @@ const AgentAudioSettings: Component<
 					/>
 					<Show when={model()?.instructions}>
 						<Textarea
-							id="agent-audio-settings-instruction"
-							name="agent-audio-settings-instruction"
-							label={T()("ai.generation.instruction.label")}
+							id="agent-audio-settings-instructions"
+							name="agent-audio-settings-instructions"
+							label={T()("ai.generation.direction.label")}
 							placeholder={T()(
-								"ai.media.audio.generate.instruction.placeholder",
+								"ai.media.audio.generate.instructions.placeholder",
 							)}
-							value={current().instruction ?? ""}
-							onChange={(instruction) => update({ instruction })}
+							value={current().instructions ?? ""}
+							onChange={(instructions) => update({ instructions })}
 							disabled={disabled()}
 							rows={2}
 							resize

@@ -115,7 +115,7 @@ export interface SingleFileUploadProps {
 		value: number;
 	};
 	errors?: ErrorResult;
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	mediaGeneration?: SingleFileUploadMediaGeneration;
 	imageCrop?: SingleFileUploadImageCrop;
@@ -223,7 +223,7 @@ export const SingleFileUpload: Component<SingleFileUploadProps> = (props) => {
 				description={props.copy?.describedBy}
 				required={props.required}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				theme="basic"
 			/>
 			<input

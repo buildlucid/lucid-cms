@@ -68,7 +68,7 @@ const AgentToolPanel: Component<{
 	const unavailable = createMemo(
 		() =>
 			props.part.status === "complete" &&
-			outputViewTools.has(props.part.name) &&
+			outputViewTools.has(props.part.key) &&
 			!v1(),
 	);
 	const error = createMemo(() =>
@@ -77,28 +77,28 @@ const AgentToolPanel: Component<{
 			: undefined,
 	);
 	const analysis = createMemo(() =>
-		props.part.name === analyzeMediaTool && v1()
+		props.part.key === analyzeMediaTool && v1()
 			? toolOutputText(output(), "analysis")
 			: undefined,
 	);
 	const isWeb = createMemo(
-		() => props.part.name === webSearchTool || props.part.name === webReadTool,
+		() => props.part.key === webSearchTool || props.part.key === webReadTool,
 	);
 	const searchOutput = createMemo(() => {
 		const value = output();
-		return props.part.name === webSearchTool && v1() && isWebSearchOutput(value)
+		return props.part.key === webSearchTool && v1() && isWebSearchOutput(value)
 			? value
 			: undefined;
 	});
 	const readOutput = createMemo(() => {
 		const value = output();
-		return props.part.name === webReadTool && v1() && isWebReadOutput(value)
+		return props.part.key === webReadTool && v1() && isWebReadOutput(value)
 			? value
 			: undefined;
 	});
 	const fileOutput = createMemo(() => {
 		const value = output();
-		return props.part.name === readFileTool && v1() && isFileReadOutput(value)
+		return props.part.key === readFileTool && v1() && isFileReadOutput(value)
 			? value
 			: undefined;
 	});
@@ -118,7 +118,7 @@ const AgentToolPanel: Component<{
 						{T()(`agent.tool.status.${status()}`)}
 					</Pill>
 					<code class="rounded-sm bg-input px-1.5 py-0.5 text-2xs text-body">
-						{props.part.name}
+						{props.part.key}
 					</code>
 				</div>
 			</Show>

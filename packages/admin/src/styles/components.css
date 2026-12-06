@@ -8,7 +8,7 @@
 		scrollbar-width: thin;
 	}
 
-	/* while rows scroll under it, the actions cell takes the row's colour and fades in over 2rem */
+	/* Fade the sticky actions cell into the row color over 2rem. */
 	[data-overflowing="true"] .row-actions-td {
 		background-color: var(--table-row-bg);
 		transition: background-color 200ms;
@@ -72,7 +72,7 @@
 		@apply animate-pop-out;
 	}
 
-	/* a short hint, in the inverse colours so it stands apart from the surfaces beneath it */
+	/* Use inverse colors to distinguish tooltips from the surface below. */
 	.tooltip-panel {
 		@apply pointer-events-none z-1000 flex max-w-64 items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground shadow-floating animate-pop-in;
 		transform-origin: var(--kb-tooltip-content-transform-origin, center);
@@ -114,7 +114,7 @@
 		@apply bg-input rounded-md animate-pulse;
 	}
 
-	/* pulses over a busy control, tinted from its text colour so it suits any variant. The parent needs `relative` */
+	/* Pulse in the control's text color. Requires a positioned parent. */
 	.loading-overlay {
 		@apply pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-current/15 animate-pulse;
 	}
@@ -240,7 +240,7 @@
 		}
 	}
 
-	/* dotted pattern that fades out from the centre, used behind HaloIcon */
+	/* dotted pattern that fades out from the center, used behind HaloIcon */
 	.dotted-halo {
 		position: relative;
 		&::before {
@@ -592,7 +592,7 @@
 		@apply wrap-break-word text-[0.9375rem] leading-7 text-body;
 	}
 
-	/* base styles size and colour these elements directly, so they take the message's instead */
+	/* base styles size and color these elements directly, so they take the message's instead */
 	.agent-markdown :where(p, li, a) {
 		font-size: inherit;
 		font-weight: inherit;
@@ -699,12 +699,12 @@
 		@apply bg-card font-medium;
 	}
 
-	/* inside a user message bubble, which is already the input colour */
+	/* inside a user message bubble, which is already the input color */
 	.agent-markdown.agent-markdown-bubble :is(code, pre) {
 		@apply bg-card;
 	}
 
-	/* the chat box, routine instructions and user messages organise a message rather than present it, so everything sits closer. Agent replies keep the reading scale */
+	/* Use tighter spacing for editors and user messages. Agent replies keep the reading scale. */
 	.agent-markdown.agent-markdown-compact {
 		@apply leading-6;
 	}

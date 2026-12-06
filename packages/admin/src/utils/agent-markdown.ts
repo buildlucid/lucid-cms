@@ -43,7 +43,7 @@ purify.addHook("afterSanitizeAttributes", (node) => {
 	node.setAttribute("rel", "noopener noreferrer");
 });
 
-/** Renders sanitised agent markdown, with links that leave the admin opening in a new tab. */
+/** Renders sanitized agent markdown, with links that leave the admin opening in a new tab. */
 export const renderAgentMarkdown = (text: string) =>
 	purify.sanitize(markdown.parse(text, { async: false }), {
 		ALLOWED_TAGS: allowedTags,

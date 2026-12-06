@@ -67,7 +67,7 @@ const AgentImageSettings: Component<
 		const id = settings()?.model ?? catalog()?.default;
 		return options.find((option) => option.id === id) ?? options[0];
 	});
-	//* Keep settings unchanged until the model catalogue loads.
+	//* Keep settings unchanged until the model catalog loads.
 	const fitted = createMemo(() => {
 		const current = settings();
 		const selected = model();
@@ -105,13 +105,13 @@ const AgentImageSettings: Component<
 		([interaction, current]) => {
 			if (interaction?.status !== "active") return;
 
-			const instruction = current?.instruction.trim();
+			const prompt = current?.prompt.trim();
 			const title = current?.title.trim();
 			interaction.setResponse(
-				current && instruction && title
+				current && prompt && title
 					? {
 							...current,
-							instruction,
+							prompt,
 							title,
 							alt: current.alt?.trim() || null,
 						}
@@ -160,11 +160,11 @@ const AgentImageSettings: Component<
 						)}
 					</Show>
 					<Textarea
-						id="agent-image-settings-instruction"
-						name="agent-image-settings-instruction"
-						label={T()("ai.generation.instruction.label")}
-						value={current().instruction}
-						onChange={(instruction) => update({ instruction })}
+						id="agent-image-settings-prompt"
+						name="agent-image-settings-prompt"
+						label={T()("ai.generation.direction.label")}
+						value={current().prompt}
+						onChange={(prompt) => update({ prompt })}
 						disabled={disabled()}
 						rows={4}
 						resize

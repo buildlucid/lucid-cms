@@ -17,16 +17,16 @@ export type MediaImageGenerationSource = {
 	image: AiImageSource;
 };
 
-/** Image form input, supplemented by the modal with the model, source and previous instructions. */
+/** Image form fields. The modal supplies the model, source and previous prompts. */
 export type ImageGenerationValues = ImageOptions & {
-	instruction: string;
+	prompt: string;
 	guidance?: MediaImageGenerationGuidanceKey;
 };
 
 /** Audio form input, supplemented by the modal with the model. */
 export type AudioGenerationValues = {
 	script: string;
-	instruction?: string;
+	instructions?: string;
 	voice: string;
 };
 
@@ -38,15 +38,15 @@ export type MediaGenerationSettings =
 			modelName: string;
 			sourceLabel: string;
 			source?: MediaImageGenerationSource;
-			previousInstructions: string[];
-			includeInPreviousInstructions: boolean;
+			previousPrompts: string[];
+			includeInPreviousPrompts: boolean;
 	  })
 	| {
 			type: "audio";
 			model: string;
 			modelName: string;
 			script: string;
-			instruction: string;
+			instructions: string;
 			voice: string;
 			voiceName: string;
 	  };

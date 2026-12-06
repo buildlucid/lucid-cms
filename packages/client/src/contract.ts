@@ -100,16 +100,16 @@ export type StoredPreview = Pick<PreviewSession, "entry" | "expiresAt"> & {
 	token: string;
 };
 
-const storedPreviewKey = (host: string) => `lucid.preview:${host}`;
+const storedPreviewKey = (baseUrl: string) => `lucid.preview:${baseUrl}`;
 
 /** Reads the navigable preview kept for a CMS origin, or null when there's none or it has expired. */
 export const readStoredPreview = (
 	targetWindow: Window,
-	host: string,
+	baseUrl: string,
 ): StoredPreview | null => {
 	try {
 		const value: unknown = JSON.parse(
-			targetWindow.sessionStorage.getItem(storedPreviewKey(host)) ?? "null",
+			targetWindow.sessionStorage.getItem(storedPreviewKey(baseUrl)) ?? "null",
 		);
 		if (
 			typeof value === "object" &&
@@ -129,18 +129,18 @@ export const readStoredPreview = (
 	} catch {
 		return null;
 	}
-	clearStoredPreview(targetWindow, host);
+	clearStoredPreview(targetWindow, baseUrl);
 	return null;
 };
 
 export const storePreview = (
 	targetWindow: Window,
-	host: string,
+	baseUrl: string,
 	preview: StoredPreview,
 ) => {
 	try {
 		targetWindow.sessionStorage.setItem(
-			storedPreviewKey(host),
+			storedPreviewKey(baseUrl),
 			JSON.stringify(preview),
 		);
 	} catch {
@@ -148,9 +148,9 @@ export const storePreview = (
 	}
 };
 
-export const clearStoredPreview = (targetWindow: Window, host: string) => {
+export const clearStoredPreview = (targetWindow: Window, baseUrl: string) => {
 	try {
-		targetWindow.sessionStorage.removeItem(storedPreviewKey(host));
+		targetWindow.sessionStorage.removeItem(storedPreviewKey(baseUrl));
 	} catch {
 		return;
 	}

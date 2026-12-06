@@ -21,7 +21,7 @@ export interface FieldDescriptionProps {
 export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { id, field, setDescription, labelled } = useContext(FieldContext);
+	const { id, field, setDescription, labeled } = useContext(FieldContext);
 
 	// ----------------------------------------
 	// Derived State
@@ -43,7 +43,7 @@ export const FieldDescription: Component<FieldDescriptionProps> = (props) => {
 		<Show when={text()}>
 			{(text) => (
 				<Show
-					when={labelled()}
+					when={labeled()}
 					fallback={
 						<FieldDescriptionText
 							id={id()}

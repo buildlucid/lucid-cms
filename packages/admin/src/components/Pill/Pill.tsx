@@ -3,7 +3,7 @@ import classnames from "classnames";
 import { type Component, createMemo, omit, untrack } from "solid-js";
 import Tooltip from "@/components/Tooltip/Tooltip";
 
-/** The `yellow`, `green`, `blue` and `purple` variants match the workflow stage colours. */
+/** The `yellow`, `green`, `blue` and `purple` variants match the workflow stage colors. */
 export type PillVariant =
 	| "primary"
 	| "primary-subtle"
@@ -31,7 +31,7 @@ export type PillSize = "xs" | "sm";
 
 interface PillBaseProps {
 	/**
-	 * Colour variants use the solid colour. `-subtle` variants use a light tint
+	 * Color variants use the solid color. `-subtle` variants use a light tint
 	 * with a matching border and text.
 	 * @default "neutral"
 	 */

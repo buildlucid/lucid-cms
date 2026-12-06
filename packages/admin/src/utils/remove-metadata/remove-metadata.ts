@@ -8,7 +8,7 @@ import findWebpMetadata from "./find-webp-metadata";
 import removedKinds from "./removed-kinds";
 import type { MetadataSettings, Patch, ReadBytes } from "./types";
 
-/** Recognised first box types, including QuickTime files without `ftyp`. */
+/** Recognized first box types, including QuickTime files without `ftyp`. */
 const FIRST_BOX_TYPES = new Set([
 	"ftyp",
 	"wide",

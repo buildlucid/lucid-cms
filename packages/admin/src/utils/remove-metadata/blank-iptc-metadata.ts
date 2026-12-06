@@ -7,7 +7,7 @@ const RESOURCE_SIGNATURES = ["8BIM", "PHUT", "AgHg", "DCSR", "MeSa"];
 const IPTC_RESOURCE = 0x0404;
 /** IPTC-IIM datasets for where a photo was taken. */
 const LOCATION_DATASETS = [26, 27, 90, 92, 95, 100, 101];
-/** IPTC-IIM creation and digitisation date datasets. */
+/** IPTC-IIM creation and digitization date datasets. */
 const DATE_DATASETS = [55, 60, 62, 63];
 /** The IPTC-IIM application record dataset holding one keyword. */
 const KEYWORD_DATASET = 25;

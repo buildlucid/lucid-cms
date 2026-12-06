@@ -3,7 +3,7 @@ import T from "@/translations";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
-export const clearKVReq = () => {
+export const clearKvReq = () => {
 	return request<ResponseBody<null>>({
 		url: "/api/v1/settings/kv",
 		csrf: true,
@@ -11,14 +11,14 @@ export const clearKVReq = () => {
 	});
 };
 
-interface UseClearKVProps {
+interface UseClearKvProps {
 	onSuccess?: () => void;
 	onError?: () => void;
 }
 
-const useClearKV = (props: UseClearKVProps) => {
+const useClearKv = (props: UseClearKvProps) => {
 	return serviceHelpers.useMutationWrapper<unknown, ResponseBody<null>>({
-		mutationFn: clearKVReq,
+		mutationFn: clearKvReq,
 		getSuccessToast: () => ({
 			title: T()("toasts.system.cache.title"),
 			message: T()("toasts.system.cache.message"),
@@ -29,4 +29,4 @@ const useClearKV = (props: UseClearKVProps) => {
 	});
 };
 
-export default useClearKV;
+export default useClearKv;

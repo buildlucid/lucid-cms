@@ -49,7 +49,7 @@ const ContentLocaleSelect: Component<ContentLocaleSelectProps> = (props) => {
 		return (
 			locales().map((l) => ({
 				value: l.code,
-				label: `${l.name ? `${l.name} (${l.code})` : l.code}`,
+				label: `${l.label ? `${l.label} (${l.code})` : l.code}`,
 			})) || []
 		);
 	});

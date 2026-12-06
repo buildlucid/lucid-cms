@@ -134,7 +134,7 @@ const ViewUserPanelContent: Component<{
 		return linkedProviders().map(({ provider, linked }) => {
 			const formattedDate = dateHelpers.formatFullDate(linked.linkedAt);
 			return {
-				label: provider.name,
+				label: provider.label,
 				value: formattedDate
 					? T()("common.linked.on", { date: formattedDate })
 					: T()("common.status.linked"),

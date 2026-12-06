@@ -11,9 +11,9 @@ interface Params {
 	body: {
 		/** Groups this attempt with others made in the same modal. */
 		sessionId?: string;
-		instruction?: string;
+		instructions?: string;
 		previousResponses?: {
-			instruction?: string;
+			instructions?: string;
 			output: AiGeneratedContent<string>;
 		}[];
 		image: {

@@ -75,7 +75,7 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 					>
 						<AgentAvatar variant={variant()} size={size()} />
 						<Show when={variant() === "horizontal"}>
-							<span class="text-sm">{agent().name}</span>
+							<span class="text-sm">{agent().label}</span>
 						</Show>
 					</HoverCard.Trigger>
 					<HoverCard.Portal>
@@ -84,7 +84,7 @@ const ActorDisplay: Component<ActorDisplayProps> = (props) => {
 								<AgentAvatar variant="icon" size="sm" />
 								<div class="min-w-0">
 									<p class="truncate text-sm leading-5 font-medium text-title">
-										{agent().name}
+										{agent().label}
 									</p>
 									<p class="truncate text-xs leading-4 text-body">
 										{props.user

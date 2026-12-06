@@ -48,7 +48,7 @@ describe("setupToolbar", () => {
 		window.history.replaceState({}, "", `/about?preview=${token}`);
 
 		const toolbar = setupToolbar({
-			host: window.location.origin,
+			baseUrl: window.location.origin,
 			document: null,
 			visible: true,
 			navigate,
@@ -63,7 +63,7 @@ describe("setupToolbar", () => {
 			"Navigable preview",
 		);
 		expect(fetch).toHaveBeenCalledWith(
-			new URL("/api/v1/content/preview", window.location.origin),
+			new URL("/api/v1/content/previews/resolve", window.location.origin),
 			expect.objectContaining({ credentials: "omit" }),
 		);
 
@@ -79,7 +79,7 @@ describe("setupToolbar", () => {
 	it("links signed-in editors to the page's document, following later changes", async () => {
 		vi.spyOn(window, "fetch").mockResolvedValue(respond(204));
 		const toolbar = setupToolbar({
-			host: "https://cms.example.com",
+			baseUrl: "https://cms.example.com",
 			document: { collectionKey: "page", id: 1, version: "latest" },
 			visible: true,
 		});
@@ -101,7 +101,7 @@ describe("setupToolbar", () => {
 		window.history.replaceState({}, "", `/?preview=${token}`);
 
 		const toolbar = setupToolbar({
-			host: window.location.origin,
+			baseUrl: window.location.origin,
 			document: null,
 			visible: true,
 		});

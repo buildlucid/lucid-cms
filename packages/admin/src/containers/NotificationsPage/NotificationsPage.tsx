@@ -115,7 +115,7 @@ const NotificationsPage: Component = () => {
 	const typeOptions = createMemo(() =>
 		(preferences.data?.data ?? []).map((preference) => ({
 			value: preference.type,
-			label: `${preference.category.label} · ${preference.name}`,
+			label: `${preference.category.label} · ${preference.label}`,
 		})),
 	);
 	const showingArchived = createMemo(

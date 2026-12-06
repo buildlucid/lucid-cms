@@ -49,7 +49,7 @@ import T from "@/translations";
 import helpers from "@/utils/helpers";
 import { getDocumentRoute } from "@/utils/route-helpers";
 
-const JSONPreview = lazy(() => import("@/components/JSONPreview/JSONPreview"));
+const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
 
 const getRetentionVariant = (
 	state: RetentionInfo["state"],
@@ -362,7 +362,7 @@ const TimelineDetails: Component<{
 							<Loading
 								fallback={<span class="block h-56 rounded-md skeleton" />}
 							>
-								<JSONPreview
+								<JsonPreview
 									json={document() as unknown as Record<string, unknown>}
 								/>
 							</Loading>

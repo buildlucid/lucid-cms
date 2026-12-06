@@ -34,7 +34,7 @@ export const InsetLabelInput: Component<{
 	required?: boolean;
 	disabled?: boolean;
 	errors?: ErrorResult | FieldError;
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 }> = (props) => {
@@ -78,7 +78,7 @@ export const InsetLabelInput: Component<{
 					required={props.required}
 					theme={"full"}
 					altLocaleError={props.altLocaleError}
-					localised={props.localised}
+					localized={props.localized}
 					fieldColumnIsMissing={props.fieldColumnIsMissing}
 				/>
 				<input

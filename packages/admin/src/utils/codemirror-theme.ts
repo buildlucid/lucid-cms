@@ -6,7 +6,7 @@ import type { ResolvedTheme } from "@/store/themeStore/themeStore";
 
 export const EDITOR_MAX_HEIGHT = "24rem";
 
-/** Editor UI colours follow the admin theme tokens, so overrides and dark mode apply automatically. */
+/** Editor UI colors follow admin theme tokens. */
 const ui = {
 	activeLine: "color-mix(in oklab, var(--lucid-title) 4%, transparent)",
 	activeLineGutter: "color-mix(in oklab, var(--lucid-title) 6%, transparent)",
@@ -24,7 +24,7 @@ const ui = {
 	tooltip: "var(--lucid-popover)",
 };
 
-/** Syntax colours are a code colour scheme rather than theme tokens, so they stay per mode. */
+/** Syntax colors use a palette for each mode. */
 type SyntaxPalette = {
 	comment: string;
 	function: string;

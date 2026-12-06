@@ -13,7 +13,7 @@ const inLine = (rects: PreviewRect[], axis: "x" | "y") => {
 
 /**
  * Calculates element offsets for moving `from` to `to`. Rows and columns preserve gaps; wrapping
- * grids shift elements into neighbouring slots.
+ * grids shift elements into neighboring slots.
  */
 export const reorderOffsets = (
 	rects: PreviewRect[],
@@ -23,8 +23,8 @@ export const reorderOffsets = (
 	const moved = rects[from];
 	const target = rects[to];
 	const step = to > from ? 1 : -1;
-	const neighbour = rects[from + step];
-	if (!moved || !target || !neighbour || from === to) {
+	const neighbor = rects[from + step];
+	if (!moved || !target || !neighbor || from === to) {
 		return rects.map(() => ({ x: 0, y: 0 }));
 	}
 	const passed = (index: number) =>
@@ -47,7 +47,7 @@ export const reorderOffsets = (
 	const end = (rect: PreviewRect) => rect[axis] + rect[size];
 	//* moving later, it ends where the last one it passes ended; moving earlier, it starts where the first did
 	const shift =
-		step > 0 ? moved[axis] - neighbour[axis] : end(moved) - end(neighbour);
+		step > 0 ? moved[axis] - neighbor[axis] : end(moved) - end(neighbor);
 	const landing =
 		step > 0 ? end(target) - end(moved) : target[axis] - moved[axis];
 	return rects.map((_, index) => {

@@ -328,7 +328,6 @@ const AgentHome: Component<{
 						}
 					>
 						<section class="flex min-h-0 w-full grow flex-col">
-							{/* centred in the space above the chat box, scrolling when it runs out */}
 							<div class="flex min-h-0 grow flex-col overflow-y-auto scrollbar px-5 py-6">
 								<div class="my-auto flex flex-col gap-6">
 									{renderGreeting()}

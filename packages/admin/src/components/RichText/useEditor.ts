@@ -1,4 +1,4 @@
-import { mergeExtensions, type RichTextJSON } from "@lucidcms/richtext";
+import { mergeExtensions, type RichTextJson } from "@lucidcms/richtext";
 import type { Editor, Extensions } from "@tiptap/core";
 import {
 	type Accessor,
@@ -89,8 +89,8 @@ const resetHistory = (instance: Editor) => {
 
 /** Creates and synchronizes the shared rich-text editor instance. */
 const useEditor = (config: {
-	value: RichTextJSON | null;
-	onChange: (value: RichTextJSON) => void;
+	value: RichTextJson | null;
+	onChange: (value: RichTextJson) => void;
 	disabled?: boolean;
 	options?: RichTextOptions;
 	/** Extra Tiptap extensions, read once when the editor is created. */

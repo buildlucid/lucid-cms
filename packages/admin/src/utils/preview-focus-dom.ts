@@ -178,11 +178,7 @@ const highlightIndicator = (
 //* space kept between the document header and the revealed label
 const revealGap = 16;
 
-/**
- * Scrolls a target and its label into the builder viewport, centred in the
- * space below the sticky document header, or aligned just under it when the
- * target is too tall to fit.
- */
+/** Centers the target below the sticky header, or aligns its top if it is too tall. */
 const scrollPreviewFieldIntoView = (
 	element: HTMLElement,
 	indicator: HTMLElement,

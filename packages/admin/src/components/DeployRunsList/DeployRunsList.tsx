@@ -84,7 +84,7 @@ export const DeployRunsList: Component<{
 							key: "deployKey",
 							type: "select",
 							options: props.deploys.map((deploy) => ({
-								label: deploy.name,
+								label: deploy.label,
 								value: deploy.key,
 							})),
 						},
@@ -101,7 +101,7 @@ export const DeployRunsList: Component<{
 									"failed",
 									"triggered",
 									"timed-out",
-									"cancelled",
+									"canceled",
 								] as const
 							).map((status) => ({
 								label: getDeployRunStatusLabel(status),

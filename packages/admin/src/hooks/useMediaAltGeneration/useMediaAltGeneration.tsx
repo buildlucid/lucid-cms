@@ -57,7 +57,7 @@ const useMediaAltGeneration = () => {
 		siteStore.get.isAiFeatureEnabled("altGeneration"),
 	);
 	const hasPermission = createMemo(() => {
-		return userStore.get.hasPermission([Permissions.AiAltGenerate]).all;
+		return userStore.get.hasPermission([Permissions.AiGenerateAltText]).all;
 	});
 	const accessState = createAiFeatureAccessState({
 		hasPermission,

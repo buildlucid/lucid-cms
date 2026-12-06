@@ -35,12 +35,12 @@ export const clearCsrfSession = () => {
 	sessionStorage.removeItem(csrfSessionKey);
 };
 
-interface UseCSRFProps {
+interface UseCsrfProps {
 	onSuccess?: () => void;
 	onError?: () => void;
 }
 
-const useCsrf = (props: UseCSRFProps) => {
+const useCsrf = (props: UseCsrfProps) => {
 	// -----------------------------
 	// Mutation
 	return serviceHelpers.useMutationWrapper<unknown, string | null>({

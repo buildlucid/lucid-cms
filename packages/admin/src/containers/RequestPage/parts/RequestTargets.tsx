@@ -8,7 +8,7 @@ import StatusIndicator, {
 } from "@/components/StatusIndicator/StatusIndicator";
 import type { TargetUpdates } from "@/containers/RequestPage/hooks/useTargetUpdates";
 import T from "@/translations";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import {
 	getAllowedTargets,
 	getTargetLabel,
@@ -50,7 +50,7 @@ export const RequestTargets: Component<{
 				),
 	);
 	const localeNames = createMemo(() =>
-		props.request.locales?.map((code) => getLocaleName(code)),
+		props.request.locales?.map((code) => getLocaleLabel(code)),
 	);
 	//* a request always keeps at least one target
 	const removable = createMemo(

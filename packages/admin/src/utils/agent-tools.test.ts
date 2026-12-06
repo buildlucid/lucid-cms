@@ -12,13 +12,13 @@ import {
 
 const tool = (
 	id: string,
-	name: string,
+	key: string,
 	status: AgentToolPart["status"],
 ): AgentToolPart => ({
 	type: "tool",
 	id,
-	name,
-	summary: { type: "lucid.literal", value: name },
+	key,
+	summary: { type: "lucid.literal", value: key },
 	detailsAvailable: true,
 	status,
 });
@@ -40,27 +40,29 @@ it("marks failures retried only once a later call to the same tool in the run co
 	expect(
 		retriedToolIds([
 			message("m1", "run-1", [
-				tool("create-1", "documents_create", "failed"),
-				tool("search", "web_search", "failed"),
+				tool("create-1", "lucid_documents_create", "failed"),
+				tool("search", "lucid_web_search", "failed"),
 			]),
 			message("m2", "run-1", [
-				tool("create-2", "documents_create", "failed"),
-				tool("create-3", "documents_create", "complete"),
-				tool("update-1", "documents_update", "failed"),
+				tool("create-2", "lucid_documents_create", "failed"),
+				tool("create-3", "lucid_documents_create", "complete"),
+				tool("update-1", "lucid_documents_update", "failed"),
 			]),
-			message("m3", "run-2", [tool("search-2", "web_search", "complete")]),
+			message("m3", "run-2", [
+				tool("search-2", "lucid_web_search", "complete"),
+			]),
 		]),
 	).toEqual(new Set(["create-1", "create-2"]));
 });
 
 it("shows a placeholder only while a media tool runs, not while it waits on the person", () => {
-	const generating = tool("image", "media_generate_image", "running");
+	const generating = tool("image", "lucid_media_generate_image", "running");
 	expect(generatingMediaType(generating)).toBe("image");
-	expect(generatingMediaType({ ...generating, name: "media_edit_image" })).toBe(
-		"image",
-	);
 	expect(
-		generatingMediaType({ ...generating, name: "media_generate_audio" }),
+		generatingMediaType({ ...generating, key: "lucid_media_edit_image" }),
+	).toBe("image");
+	expect(
+		generatingMediaType({ ...generating, key: "lucid_media_generate_audio" }),
 	).toBe("audio");
 	expect(generatingMediaType({ ...generating, status: "pending" })).toBe(
 		undefined,
@@ -69,7 +71,7 @@ it("shows a placeholder only while a media tool runs, not while it waits on the 
 		undefined,
 	);
 	expect(
-		generatingMediaType(tool("search", "web_search", "running")),
+		generatingMediaType(tool("search", "lucid_web_search", "running")),
 	).toBeUndefined();
 	expect(isToolRow(generating)).toBe(true);
 });
@@ -83,10 +85,10 @@ it("reads the tile's shape from the requested aspect ratio", () => {
 
 it("groups consecutive matching parts from the first one only", () => {
 	const parts = [
-		tool("a", "media_update", "complete"),
-		tool("b", "media_update", "failed"),
+		tool("a", "lucid_media_update", "complete"),
+		tool("b", "lucid_media_update", "failed"),
 		{ type: "text" as const, text: "Done" },
-		tool("c", "media_update", "complete"),
+		tool("c", "lucid_media_update", "complete"),
 	];
 
 	expect(partGroupAt(parts, 0, isToolRow)).toEqual({
@@ -98,12 +100,12 @@ it("groups consecutive matching parts from the first one only", () => {
 	expect(partGroupAt(parts, 3, isToolRow)?.parts).toEqual([parts[3]]);
 });
 
-it("groups tools by resource, keeping names without an action as their own group", () => {
+it("groups tools by resource without the lucid_ prefix, keeping keys without an action as their own group", () => {
 	expect(
 		groupTools([
-			"documents_find",
-			"documents_list_versions",
-			"media_get",
+			"lucid_documents_find",
+			"lucid_documents_list_versions",
+			"lucid_media_get",
 			"search",
 		]),
 	).toEqual([

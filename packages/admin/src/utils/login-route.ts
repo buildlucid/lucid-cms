@@ -22,7 +22,7 @@ export const getLoginReturnPath = (search: string) => {
 	return redirect && isSafeReturnPath(redirect) ? redirect : "/admin";
 };
 
-const getLoginRedirectURL = (target: string) => {
+const getLoginRedirectUrl = (target: string) => {
 	const current = new URL(
 		target.startsWith("/") ? target : `/admin${target}`,
 		"https://admin.local",
@@ -41,4 +41,4 @@ const getLoginRedirectURL = (target: string) => {
 	return `/admin/login${loginParams.size > 0 ? `?${loginParams.toString()}` : ""}`;
 };
 
-export default getLoginRedirectURL;
+export default getLoginRedirectUrl;

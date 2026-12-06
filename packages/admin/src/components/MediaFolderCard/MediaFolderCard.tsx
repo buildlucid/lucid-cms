@@ -90,8 +90,8 @@ export const MediaFolderCard: Component<{
 				class={classNames(
 					"absolute top-3 z-10 opacity-0 group-hover:opacity-100",
 					{
-						"right-3": interfaceDirection.isLTR(),
-						"left-3": interfaceDirection.isRTL(),
+						"right-3": interfaceDirection.isLtr(),
+						"left-3": interfaceDirection.isRtl(),
 					},
 				)}
 			>
@@ -121,7 +121,7 @@ export const MediaFolderCard: Component<{
 							variant: "danger",
 						},
 					]}
-					placement={interfaceDirection.isRTL() ? "bottom-start" : "bottom-end"}
+					placement={interfaceDirection.isRtl() ? "bottom-start" : "bottom-end"}
 				/>
 			</div>
 			<Show when={hasDeletePermission()}>

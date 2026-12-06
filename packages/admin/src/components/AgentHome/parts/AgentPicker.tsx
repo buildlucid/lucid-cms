@@ -18,22 +18,22 @@ const AgentPicker: Component<{
 			<Menu.Trigger
 				class={composerLabelTriggerClasses}
 				aria-label={T()("agent.select.label")}
-				title={translateAdminCopy(props.selected.name)}
+				title={translateAdminCopy(props.selected.label)}
 			>
 				<ComposerTriggerLabel
 					icon={<TbOutlineRobot size={12} class="shrink-0" />}
-					label={translateAdminCopy(props.selected.name)}
+					label={translateAdminCopy(props.selected.label)}
 				/>
 			</Menu.Trigger>
 			<Menu.Content>
 				<For each={props.agents}>
 					{(agent) => (
 						<Menu.Item
-							textValue={translateAdminCopy(agent.name)}
+							textValue={translateAdminCopy(agent.label)}
 							selected={agent.key === props.selected.key}
 							onSelect={() => props.onSelect(agent)}
 						>
-							{translateAdminCopy(agent.name)}
+							{translateAdminCopy(agent.label)}
 						</Menu.Item>
 					)}
 				</For>

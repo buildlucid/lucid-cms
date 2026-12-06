@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LucidError } from "./error-handling";
 import { getFieldError } from "./get-field-error";
-import { adminRequest, getFetchURL } from "./request";
+import { adminRequest, getFetchUrl } from "./request";
 
 const csrf = vi.hoisted(() => ({
 	get: vi.fn(async () => "csrf-token"),
@@ -47,7 +47,7 @@ describe("public request", () => {
 		expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
 			body: "false",
 			credentials: "include",
-			headers: { "X-CSRF-Token": "csrf-token" },
+			headers: { "Lucid-CSRF-Token": "csrf-token" },
 		});
 	});
 	it("accepts empty success responses and rejects malformed successful JSON", async () => {
@@ -60,9 +60,9 @@ describe("public request", () => {
 	});
 	it("bounds token and CSRF retries", async () => {
 		fetchMock
-			.mockResolvedValueOnce(json({ code: "authorisation" }, 401))
+			.mockResolvedValueOnce(json({ code: "authorization" }, 401))
 			.mockResolvedValueOnce(json({ code: "csrf" }, 403))
-			.mockResolvedValueOnce(json({ code: "authorisation" }, 401));
+			.mockResolvedValueOnce(json({ code: "authorization" }, 401));
 		await expect(
 			adminRequest({ url: "/api/plugin", method: "PATCH" }),
 		).rejects.toBeInstanceOf(LucidError);
@@ -100,7 +100,7 @@ describe("public request", () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 	it("merges query parameters without losing includes, list filters or existing search", () => {
-		const url = getFetchURL("/api/plugin?active=1&page=1", {
+		const url = getFetchUrl("/api/plugin?active=1&page=1", {
 			queryString: "include=fields",
 			include: { bricks: true },
 			filters: { agentKey: ["lucid", "helper"] },

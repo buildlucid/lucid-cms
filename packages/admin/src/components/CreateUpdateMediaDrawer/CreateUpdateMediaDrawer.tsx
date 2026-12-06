@@ -1815,7 +1815,7 @@ const CreateUpdateMediaDrawer: Component<CreateUpdateMediaPanelProps> = (
 											show: mediaDuration() !== null,
 										},
 										{
-											label: T()("common.average.colour"),
+											label: T()("common.average.color"),
 											value: storedImageMeta()?.averageColor,
 											show: Boolean(storedImageMeta()?.averageColor),
 										},

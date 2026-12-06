@@ -10,11 +10,11 @@ import { type Component, createMemo } from "solid-js";
 import themeStore from "@/store/themeStore/themeStore";
 import { getCodeMirrorTheme } from "@/utils/codemirror-theme";
 
-interface JSONPreviewProps {
+interface JsonPreviewProps {
 	json: unknown;
 }
 
-const JSONPreview: Component<JSONPreviewProps> = (props) => {
+const JsonPreview: Component<JsonPreviewProps> = (props) => {
 	// ----------------------------------------
 	// CodeMirror
 	const code = createMemo(() => JSON.stringify(props.json, null, 2));
@@ -40,4 +40,4 @@ const JSONPreview: Component<JSONPreviewProps> = (props) => {
 	return <div ref={editorRef} class="overflow-hidden rounded-md" />;
 };
 
-export default JSONPreview;
+export default JsonPreview;

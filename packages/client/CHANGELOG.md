@@ -20,6 +20,9 @@
 - `documents.getSingle` now returns `null` when nothing matches, and list reads return `items` with their `pagination`. Results no longer have `meta`, `links` or `refs`.
 - Collection types now come from one `Collections` registry, which Lucid's `build.clientTypes` option writes for you.
 - Removed `createDocumentView`, `createDocumentViews` and `toolbarFromToolkit`.
-- `setupPreview` now loads the builder's preview runtime from the CMS at its `host` option, and `morph: true` replaces `morphPage`.
+- `setupPreview` now loads the builder's preview runtime from the CMS at its `baseUrl` option, and `morph: true` replaces `morphPage`.
 - The toolbar moved to `@lucidcms/admin/toolbar`, and `@lucidcms/client/bootstrap` was removed.
 - Removed the `MediaVideoThumbnail` type, as videos only have their poster.
+- `media.resolveUrl()` now takes the media `id` instead of its storage `key`.
+- Media is now typed as `PublicMedia` and `PublicMediaListItem`, without `folderId`, `isDeleted`, `isDeletedAt`, `deletedBy` or `delivery.adapter`.
+- `locales.getAll()` returns `label` instead of `name`.

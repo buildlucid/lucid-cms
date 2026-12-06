@@ -4,12 +4,12 @@ import type {
 	AgentCoreWidgetKey,
 	AgentFileReadOutput,
 	AgentImageSettingsData,
-	AgentLucidToolName,
+	AgentLucidToolKey,
 	AgentMediaSelectData,
 	AgentMemoryReviewData,
 	AgentMemoryReviewItem,
 	AgentReferencesData,
-	AgentRunnerToolName,
+	AgentRunnerToolKey,
 	AgentScreenCall,
 	AgentSubagentWidgetData,
 	AgentWebReadOutput,
@@ -21,13 +21,12 @@ import { isObjectRecord } from "@/utils/type-guards";
 
 export type AgentToolPart = Extract<AgentMessagePart, { type: "tool" }>;
 
-//* typed against the server's names, so a rename there fails to compile here
+//* typed against the server's keys, so a rename there fails to compile here
 export const previewMediaWidget =
 	"lucid-media-preview" satisfies AgentCoreWidgetKey;
-export const askTool = "lucid_ask_user" satisfies AgentRunnerToolName;
-export const finishTool = "lucid_finish_run" satisfies AgentRunnerToolName;
-export const progressTool =
-	"lucid_share_progress" satisfies AgentRunnerToolName;
+export const askTool = "lucid_user_ask" satisfies AgentRunnerToolKey;
+export const finishTool = "lucid_run_finish" satisfies AgentRunnerToolKey;
+export const progressTool = "lucid_progress_share" satisfies AgentRunnerToolKey;
 export const questionWidget = "lucid-question" satisfies AgentCoreWidgetKey;
 export const confirmationWidget =
 	"lucid-tool-confirmation" satisfies AgentCoreWidgetKey;
@@ -47,13 +46,15 @@ export const subagentWidget = "lucid-subagent" satisfies AgentCoreWidgetKey;
 /** Pauses a run until its sub-agents finish. The server answers it, so it never shows. */
 export const subagentWaitWidget =
 	"lucid-subagent-wait" satisfies AgentCoreWidgetKey;
-export const webSearchTool = "web_search" satisfies AgentLucidToolName;
-export const webReadTool = "web_read" satisfies AgentLucidToolName;
-export const analyzeMediaTool = "media_analyze" satisfies AgentLucidToolName;
-export const readFileTool = "media_read_file" satisfies AgentLucidToolName;
+export const webSearchTool = "lucid_web_search" satisfies AgentLucidToolKey;
+export const webReadTool = "lucid_web_read" satisfies AgentLucidToolKey;
+export const analyzeMediaTool =
+	"lucid_media_analyze" satisfies AgentLucidToolKey;
+export const readFileTool = "lucid_media_read_file" satisfies AgentLucidToolKey;
 export const generateImageTool =
-	"media_generate_image" satisfies AgentLucidToolName;
-export const editImageTool = "media_edit_image" satisfies AgentLucidToolName;
+	"lucid_media_generate_image" satisfies AgentLucidToolKey;
+export const editImageTool =
+	"lucid_media_edit_image" satisfies AgentLucidToolKey;
 /** Image tools shown as placeholders while running. */
 export const imageTools: ReadonlySet<string> = new Set([
 	generateImageTool,
@@ -62,7 +63,7 @@ export const imageTools: ReadonlySet<string> = new Set([
 export const imageSettingsWidget =
 	"lucid-image-settings" satisfies AgentCoreWidgetKey;
 export const generateAudioTool =
-	"media_generate_audio" satisfies AgentLucidToolName;
+	"lucid_media_generate_audio" satisfies AgentLucidToolKey;
 export const audioSettingsWidget =
 	"lucid-audio-settings" satisfies AgentCoreWidgetKey;
 /** Settings widgets that determine where a running media tool shows its placeholder. */
@@ -74,30 +75,30 @@ export const memoryReviewWidget =
 	"lucid-memory-review" satisfies AgentCoreWidgetKey;
 /** Tools whose results change the memories list. */
 export const memoryTools: ReadonlySet<string> = new Set([
-	"lucid_memory_save",
-	"lucid_memory_delete",
-] satisfies AgentLucidToolName[]);
+	"lucid_memories_save",
+	"lucid_memories_delete",
+] satisfies AgentLucidToolKey[]);
 /** Tools that start, redirect, stop or collect sub-agents, which the chat's sub-agent rows then refresh for. */
 export const subagentTools: ReadonlySet<string> = new Set([
-	"lucid_subagent_start",
-	"lucid_subagent_message",
-	"lucid_subagent_wait",
-	"lucid_subagent_stop",
-] satisfies AgentLucidToolName[]);
+	"lucid_subagents_start",
+	"lucid_subagents_message",
+	"lucid_subagents_wait",
+	"lucid_subagents_stop",
+] satisfies AgentLucidToolKey[]);
 /** Tools that trigger an immediate deploy status refresh. */
 export const deployTools: ReadonlySet<string> = new Set([
-	"deploys_run",
-	"deploys_update",
+	"lucid_deploys_run",
+	"lucid_deploys_update",
 ]);
 /** Tools that change chat references without a references widget: previews show their media in a gallery instead, and removals show nothing. */
 export const referenceTools: ReadonlySet<string> = new Set([
-	"lucid_preview_media",
-	"lucid_remove_reference",
-] satisfies AgentRunnerToolName[]);
+	"lucid_media_preview",
+	"lucid_references_remove",
+] satisfies AgentRunnerToolKey[]);
 
 /**
  * Built-in widgets render only the versions this admin knows. Other versions
- * show their saved data and can only be cancelled. Plugin widgets handle their
+ * show their saved data and can only be canceled. Plugin widgets handle their
  * own versions.
  */
 export const isWidgetSupported = (
@@ -107,16 +108,16 @@ export const isWidgetSupported = (
 /** The media type shown as a placeholder while a tool runs. */
 export const generatingMediaType = (part: AgentToolPart) => {
 	if (part.status !== "running") return undefined;
-	if (imageTools.has(part.name)) return "image";
-	return part.name === generateAudioTool ? "audio" : undefined;
+	if (imageTools.has(part.key)) return "image";
+	return part.key === generateAudioTool ? "audio" : undefined;
 };
 
 /** Tool calls shown as rows in the chat and listed in its sidebar. */
 export const isToolRow = (part: AgentMessagePart): part is AgentToolPart =>
 	part.type === "tool" &&
-	part.name !== askTool &&
-	(part.name !== finishTool || part.status !== "complete") &&
-	part.name !== progressTool;
+	part.key !== askTool &&
+	(part.key !== finishTool || part.status !== "complete") &&
+	part.key !== progressTool;
 
 /** Returns the width over height for aspect ratios such as "16:9", defaulting to 1 for `auto` or unknown ratios. */
 export const imageAspectRatio = (input: unknown) => {
@@ -160,7 +161,7 @@ export const retriedToolIds = (
 		const run = replies.get(message.id) ?? message.id;
 		for (const part of message.parts.toReversed()) {
 			if (!isToolRow(part)) continue;
-			const key = `${run}:${part.name}`;
+			const key = `${run}:${part.key}`;
 			if (part.status === "complete") completed.add(key);
 			if (part.status === "failed" && completed.has(key)) retried.add(part.id);
 		}
@@ -250,7 +251,7 @@ export const isImageSettingsData = (
 	value: unknown,
 ): value is AgentImageSettingsData =>
 	isObjectRecord(value) &&
-	typeof value.instruction === "string" &&
+	typeof value.prompt === "string" &&
 	typeof value.title === "string" &&
 	isNullableString(value.alt) &&
 	isNullableString(value.guidance) &&
@@ -267,7 +268,7 @@ export const isAudioSettingsData = (
 	isObjectRecord(value) &&
 	typeof value.script === "string" &&
 	typeof value.title === "string" &&
-	isNullableString(value.instruction) &&
+	isNullableString(value.instructions) &&
 	isNullableString(value.model) &&
 	isNullableString(value.voice);
 
@@ -373,18 +374,21 @@ export interface ToolGroup {
 	/** The resource prefix, such as `documents`. */
 	key: string;
 	label: string;
-	/** What's left of each name, such as `find` or `list versions`. */
+	/** What's left of each key, such as `find` or `list versions`. */
 	actions: string[];
 }
 
-/** Groups tools named `<resource>_<action>`, like `documents_find`, by resource, for compact listings. */
-export const groupTools = (names: string[]): ToolGroup[] => {
+/** Groups tool keys by resource, ignoring the `lucid_` prefix. */
+export const groupTools = (keys: string[]): ToolGroup[] => {
 	const groups = new Map<string, string[]>();
-	for (const name of names) {
-		const split = name.indexOf("_");
-		const key = split === -1 ? name : name.slice(0, split);
+	for (const toolKey of keys) {
+		const unprefixed = toolKey.replace(/^lucid_/, "");
+		const split = unprefixed.indexOf("_");
+		const key = split === -1 ? unprefixed : unprefixed.slice(0, split);
 		const actions = groups.get(key) ?? [];
-		if (split !== -1) actions.push(name.slice(split + 1).replaceAll("_", " "));
+		if (split !== -1) {
+			actions.push(unprefixed.slice(split + 1).replaceAll("_", " "));
+		}
 		groups.set(key, actions);
 	}
 	return Array.from(groups, ([key, actions]) => ({

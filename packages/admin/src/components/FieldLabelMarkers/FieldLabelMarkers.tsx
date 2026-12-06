@@ -12,11 +12,11 @@ import { useDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocu
 import { useFieldAccess } from "@/hooks/useFieldAccess/useFieldAccess";
 import { useFieldTranslation } from "@/hooks/useFieldTranslation/useFieldTranslation";
 import T from "@/translations";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 
 export interface FieldLabelMarkersProps {
 	/** The field stores a value per content locale. */
-	localised?: boolean;
+	localized?: boolean;
 	/** Another locale of this field has failed validation. */
 	altLocaleError?: boolean;
 	/** The field has no column in the database yet. */
@@ -36,11 +36,11 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 	const lockReason = createMemo(() => {
 		const editable = documentLocalization.editableLocales();
 		if (editable === null) return T()("fields.permission.locked");
-		if (!props.localised) return T()("fields.locale.locked");
+		if (!props.localized) return T()("fields.locale.locked");
 
 		const code = documentLocalization.contentLocale() ?? "";
 		if (editable.includes(code)) return T()("fields.permission.locked");
-		return T()("fields.locale.request", { locale: getLocaleName(code) });
+		return T()("fields.locale.request", { locale: getLocaleLabel(code) });
 	});
 
 	// ----------------------------------------
@@ -96,7 +96,7 @@ export const FieldLabelMarkers: Component<FieldLabelMarkersProps> = (props) => {
 					</Show>
 				</Match>
 			</Switch>
-			<Show when={props.localised}>
+			<Show when={props.localized}>
 				<span
 					class={classnames("inline", {
 						"text-danger": props.altLocaleError,

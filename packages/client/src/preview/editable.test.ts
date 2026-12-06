@@ -49,7 +49,7 @@ describe("editable", () => {
 		expect(targetOf(page)).toBeNull();
 	});
 
-	test("keeps working on content that was serialised or spread, eg. into an island's props", () => {
+	test("keeps working on content that was serialized or spread, eg. into an island's props", () => {
 		const item = JSON.parse(JSON.stringify(readPage())).bricks[0].fields
 			.items[0];
 

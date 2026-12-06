@@ -12,7 +12,7 @@ interface DragItemProps {
 	key: string;
 }
 
-export interface DragDropCBT {
+export interface DragDropControls {
 	getIsDragging: Accessor<boolean>;
 	getDragging: Accessor<DragItemProps | undefined>;
 	getDraggingTarget: Accessor<DragItemProps | undefined>;
@@ -28,7 +28,7 @@ interface DragDropProps {
 	/** Runs as a drag starts, moves over another item and ends: the dragged item's ref and the one it's over, then undefined. */
 	onDragChange?: (drag: { ref: string; over: string } | undefined) => void;
 	animationMode?: "auto" | "view-transition" | "web-animation";
-	children: (_props: { dragDrop: DragDropCBT }) => JSX.Element;
+	children: (_props: { dragDrop: DragDropControls }) => JSX.Element;
 }
 
 const DragDrop: Component<DragDropProps> = (props) => {

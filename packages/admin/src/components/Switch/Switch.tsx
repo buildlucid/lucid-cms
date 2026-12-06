@@ -108,7 +108,7 @@ const Switch: Component<SwitchProps> = (props) => {
 	createEffect(
 		() => {
 			props.value;
-			interfaceDirection.isRTL();
+			interfaceDirection.isRtl();
 		},
 		() => {
 			updateOverlayPosition();

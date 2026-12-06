@@ -17,7 +17,7 @@ export interface GrantGroup {
 	key: string;
 	details: PermissionDetails;
 	grants: Grant[];
-	/** Labelled sets of grants shown below the group's own, such as a collection's field permissions. */
+	/** Nested grant groups, such as collection field permissions. */
 	subgroups?: Array<{
 		key: string;
 		details: PermissionDetails;
@@ -71,7 +71,7 @@ const GrantPicker: Component<{
 
 		const matches = (details: PermissionDetails) =>
 			helpers
-				.getLocaleValue({ value: details.name })
+				.getLocaleValue({ value: details.label })
 				.toLowerCase()
 				.includes(query());
 
@@ -122,7 +122,7 @@ const GrantPicker: Component<{
 	const grantItem = (grant: Grant) => ({
 		key: grant.key,
 		label: helpers.getLocaleValue({
-			value: grant.details.name,
+			value: grant.details.label,
 			fallback: grant.key,
 		}),
 		tooltip:
@@ -173,7 +173,7 @@ const GrantPicker: Component<{
 									<CheckboxGroupRow
 										id={`${props.id}-${group.key}`}
 										name={helpers.getLocaleValue({
-											value: group.details.name,
+											value: group.details.label,
 											fallback: group.key,
 										})}
 										description={
@@ -185,7 +185,7 @@ const GrantPicker: Component<{
 										subgroups={group.subgroups?.map((subgroup) => ({
 											key: subgroup.key,
 											label: helpers.getLocaleValue({
-												value: subgroup.details.name,
+												value: subgroup.details.label,
 												fallback: subgroup.key,
 											}),
 											items: subgroup.grants.map(grantItem),

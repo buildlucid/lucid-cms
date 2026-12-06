@@ -8,7 +8,6 @@ describe("mediaUrl", () => {
 				{
 					url: "https://cdn.example.com/image.jpg",
 					delivery: {
-						adapter: "external",
 						data: null,
 						supportsPresetQuery: false,
 					},
@@ -24,7 +23,6 @@ describe("mediaUrl", () => {
 				{
 					url: "https://cms.example.com/api/v1/media/image.jpg?download=false",
 					delivery: {
-						adapter: "sharp",
 						data: null,
 						supportsPresetQuery: true,
 					},

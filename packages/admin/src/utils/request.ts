@@ -27,7 +27,7 @@ export interface RequestParams<Data = unknown> {
 	keepalive?: boolean;
 }
 
-export const getFetchURL = (url: string, query?: QueryBuilderProps): string => {
+export const getFetchUrl = (url: string, query?: QueryBuilderProps): string => {
 	const serialized = query ? queryBuilder(query) : "";
 	if (!serialized) return url;
 
@@ -56,9 +56,10 @@ const parseError = (data: unknown, response: Response): ErrorResponse => {
 			"message" in record && typeof record.message === "string"
 				? record.message
 				: response.statusText || "Request failed",
+		//* Lucid only sends codes from the ErrorCode union
 		code:
 			"code" in record && typeof record.code === "string"
-				? record.code
+				? (record.code as ErrorResponse["code"])
 				: undefined,
 		// Validation details are checked when extracted by getFieldError.
 		...("errors" in record && record.errors && typeof record.errors === "object"
@@ -95,7 +96,7 @@ export const sendRequest = async <Data = unknown>(
 
 		if (csrf) {
 			const token = await csrfReq();
-			if (token) headers["X-CSRF-Token"] = token;
+			if (token) headers["Lucid-CSRF-Token"] = token;
 		}
 
 		if (params.captchaToken)
@@ -108,7 +109,7 @@ export const sendRequest = async <Data = unknown>(
 			headers["Content-Type"] = "application/json";
 		}
 
-		const response = await fetch(getFetchURL(params.url, params.query), {
+		const response = await fetch(getFetchUrl(params.url, params.query), {
 			method,
 			credentials: "include",
 			body,
@@ -127,7 +128,7 @@ export const sendRequest = async <Data = unknown>(
 		const error = parseError(data, response);
 		if (
 			response.status === 401 &&
-			error.code === "authorisation" &&
+			error.code === "authorization" &&
 			!refreshed
 		) {
 			refreshed = true;

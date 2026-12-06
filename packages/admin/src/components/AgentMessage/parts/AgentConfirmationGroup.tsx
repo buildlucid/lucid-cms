@@ -24,7 +24,7 @@ export const isConfirmationRow = (
 
 const statusCopy = {
 	answered: "agent.confirmation.group.confirmed",
-	cancelled: "agent.confirmation.group.denied",
+	canceled: "agent.confirmation.group.denied",
 	dismissed: "agent.confirmation.group.dismissed",
 	pending: "agent.confirmation.group.pending",
 } as const satisfies Record<AgentInteraction["status"], string>;

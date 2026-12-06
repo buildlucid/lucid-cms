@@ -15,7 +15,7 @@ import {
 	Show,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import CopyAPIKeyModal from "@/components/CopyAPIKeyModal/CopyAPIKeyModal";
+import CopyApiKeyModal from "@/components/CopyApiKeyModal/CopyApiKeyModal";
 import DeleteUserModal from "@/components/DeleteUserModal/DeleteUserModal";
 import DeleteUserPermanentlyModal from "@/components/DeleteUserPermanentlyModal/DeleteUserPermanentlyModal";
 import EmptyState from "@/components/EmptyState/EmptyState";
@@ -67,8 +67,8 @@ export const UserList: Component<{
 		},
 	});
 	const selection = useTableSelection<User>();
-	const [apiKey, setAPIKey] = createSignal<string>();
-	const [copyAPIKeyOpen, setCopyAPIKeyOpen] = createSignal(false);
+	const [apiKey, setApiKey] = createSignal<string>();
+	const [copyApiKeyOpen, setCopyApiKeyOpen] = createSignal(false);
 
 	// ----------------------------------
 	// Functions
@@ -282,20 +282,20 @@ export const UserList: Component<{
 							}}
 							callbacks={{
 								onCreateSuccess: (key) => {
-									setAPIKey(key);
-									setCopyAPIKeyOpen(true);
+									setApiKey(key);
+									setCopyApiKeyOpen(true);
 								},
 							}}
 						/>
 					)}
 				</Show>
-				<CopyAPIKeyModal
+				<CopyApiKeyModal
 					apiKey={apiKey()}
 					state={{
-						open: copyAPIKeyOpen(),
+						open: copyApiKeyOpen(),
 						setOpen: (open) => {
-							setCopyAPIKeyOpen(open);
-							if (!open) setAPIKey(undefined);
+							setCopyApiKeyOpen(open);
+							if (!open) setApiKey(undefined);
 						},
 					}}
 				/>

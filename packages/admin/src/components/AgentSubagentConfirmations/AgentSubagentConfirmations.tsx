@@ -6,7 +6,7 @@ import type { AgentWidgetSubmitResult } from "@/components/AgentWidget/types";
 import api from "@/services/api";
 import { queryKeys } from "@/services/query-keys";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 
 /** Confirmations a chat's sub-agents wait on, answered from the chat that started them. */
 const AgentSubagentConfirmations: Component<{
@@ -74,7 +74,7 @@ const AgentSubagentConfirmations: Component<{
 						<section class="flex flex-col gap-1.5 motion-safe:animate-rise-in">
 							<h3 class="text-xs text-muted">
 								{T()("agent.subagent.confirmations.label", {
-									agent: getAgentName(subagent.agentKey),
+									agent: getAgentLabel(subagent.agentKey),
 								})}
 							</h3>
 							<AgentWidget

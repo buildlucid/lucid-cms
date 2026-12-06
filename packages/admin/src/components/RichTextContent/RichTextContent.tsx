@@ -1,16 +1,16 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
-import { generateHTML } from "@lucidcms/richtext/browser";
+import type { RichTextJson } from "@lucidcms/richtext";
+import { generateHtml } from "@lucidcms/richtext/browser";
 import classnames from "classnames";
 import DOMPurify from "dompurify";
 import { type Component, createMemo } from "solid-js";
 
 const RichTextContent: Component<{
-	value: RichTextJSON;
+	value: RichTextJson;
 	class?: string;
 }> = (props) => {
 	const html = createMemo(() => {
 		try {
-			return DOMPurify.sanitize(generateHTML(props.value));
+			return DOMPurify.sanitize(generateHtml(props.value));
 		} catch {
 			return "";
 		}

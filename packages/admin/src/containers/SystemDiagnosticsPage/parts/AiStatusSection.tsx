@@ -13,7 +13,6 @@ const featureLabels: Array<
 	["customGeneration", "diagnostics.ai.feature.custom.generation"],
 	["chatTitles", "diagnostics.ai.feature.chat.titles"],
 	["agents", "diagnostics.ai.feature.agents"],
-	["mcp", "diagnostics.ai.feature.mcp"],
 ];
 
 const connectionLabels = {

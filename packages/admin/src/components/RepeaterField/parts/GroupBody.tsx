@@ -13,7 +13,7 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DeleteDebounceButton from "@/components/DeleteDebounceButton/DeleteDebounceButton";
-import type { DragDropCBT } from "@/components/DragDrop/DragDrop";
+import type { DragDropControls } from "@/components/DragDrop/DragDrop";
 import { FieldErrorBadge } from "@/components/FieldErrorBadge/FieldErrorBadge";
 import Pill from "@/components/Pill/Pill";
 import Tooltip from "@/components/Tooltip/Tooltip";
@@ -44,7 +44,7 @@ interface GroupBodyProps {
 	groupPath: string;
 	pathPrefix: Array<string | number>;
 	group: Accessor<InternalDocumentFieldGroup | undefined>;
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	repeaterKey: string;
 	dragDropKey: string;
 	groupIndex: Accessor<number>;

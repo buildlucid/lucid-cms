@@ -3,7 +3,7 @@ import { type Component, Show } from "solid-js";
 import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
 import Table from "@/components/Table/Table";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import { aiUsageSessionHref, canViewAiUsage } from "@/utils/ai-usage";
 
 /** One conversation in the history table. Clicking the row opens the chat. */
@@ -76,7 +76,7 @@ const AgentConversationTableRow: Component<{
 			</Table.Cell>
 			<Table.Text
 				column="agentKey"
-				text={getAgentName(props.conversation.agentKey)}
+				text={getAgentLabel(props.conversation.agentKey)}
 				minWidth={160}
 				maxLines={1}
 			/>

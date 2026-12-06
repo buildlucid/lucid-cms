@@ -55,7 +55,7 @@ const NavigationAccountMenu: Component<{
 	);
 	const selectedLocaleLabel = createMemo(
 		() =>
-			localesConfig.find((locale) => locale.code === getLocale())?.name ??
+			localesConfig.find((locale) => locale.code === getLocale())?.label ??
 			getLocale(),
 	);
 
@@ -153,7 +153,7 @@ const NavigationAccountMenu: Component<{
 						<For each={localesConfig}>
 							{(locale) => (
 								<Menu.RadioItem value={locale.code}>
-									{locale.name || locale.code}
+									{locale.label || locale.code}
 								</Menu.RadioItem>
 							)}
 						</For>

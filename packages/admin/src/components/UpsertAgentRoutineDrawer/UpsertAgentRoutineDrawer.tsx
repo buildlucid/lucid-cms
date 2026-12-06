@@ -54,7 +54,7 @@ const UpsertAgentRoutineDrawer: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	const [agentKey, setAgentKey] = createSignal<string>();
-	const [name, setName] = createSignal("");
+	const [label, setLabel] = createSignal("");
 	const [conversationMode, setConversationMode] =
 		createSignal<AgentRoutineConversationMode>("new");
 	const [instructions, setInstructions] = createSignal("");
@@ -96,7 +96,7 @@ const UpsertAgentRoutineDrawer: Component<{
 	const errors = createMemo(() => mutation().errors());
 	const incomplete = createMemo(
 		() =>
-			!name().trim() ||
+			!label().trim() ||
 			!instructions().trim() ||
 			(!scheduled() && events().length === 0),
 	);
@@ -123,7 +123,7 @@ const UpsertAgentRoutineDrawer: Component<{
 			const routine = existing();
 			setAgentKey(routine?.agentKey ?? agents()[0]?.key);
 			setToolSettings(routine?.toolSettings ?? {});
-			setName(routine ? translateAdminCopy(routine.name) : "");
+			setLabel(routine ? translateAdminCopy(routine.label) : "");
 			setInstructions(routine?.instructions ?? "");
 			setConversationMode(routine?.conversationMode ?? "new");
 			setModelSelection(routine?.modelSelection ?? null);
@@ -174,7 +174,7 @@ const UpsertAgentRoutineDrawer: Component<{
 			<Drawer.Form
 				onSubmit={() => {
 					const body = {
-						name: name(),
+						label: label(),
 						instructions: instructions(),
 						conversationMode: conversationMode(),
 						modelSelection: modelSelection(),
@@ -205,7 +205,7 @@ const UpsertAgentRoutineDrawer: Component<{
 								label: T()(
 									locked() ? "common.details" : "agent.routine.tab.task",
 								),
-								invalid: tabInvalid(["agentKey", "name", "instructions"]),
+								invalid: tabInvalid(["agentKey", "label", "instructions"]),
 							},
 							{
 								value: "triggers",
@@ -250,7 +250,7 @@ const UpsertAgentRoutineDrawer: Component<{
 									}}
 									options={agents().map((agent) => ({
 										value: agent.key,
-										label: agent.name,
+										label: agent.label,
 									}))}
 									required={true}
 									label={T()("agent.select.label")}
@@ -258,14 +258,14 @@ const UpsertAgentRoutineDrawer: Component<{
 								/>
 							</Show>
 							<Input
-								id="agent-routine-name"
-								name="name"
+								id="agent-routine-label"
+								name="label"
 								type="text"
-								value={name()}
-								onChange={setName}
+								value={label()}
+								onChange={setLabel}
 								required={true}
 								label={T()("common.name")}
-								errors={getBodyError("name", errors)}
+								errors={getBodyError("label", errors)}
 							/>
 							<AgentRoutineInstructions
 								value={instructions()}

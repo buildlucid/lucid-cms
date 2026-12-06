@@ -11,7 +11,7 @@ import T from "@/translations";
 interface DescribedByProps {
 	id?: string;
 	describedBy?: string;
-	/** Replaces the default spacing and colour. */
+	/** Replaces the default spacing and color. */
 	class?: string;
 }
 

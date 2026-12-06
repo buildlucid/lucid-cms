@@ -17,7 +17,7 @@ export interface TabsNavProps {
 }
 
 //* hrefs include the admin's mount path, but the router's pathname does not
-const normalisePath = (path: string) => path.replace(/^\/admin(?=\/|$)/, "");
+const normalizePath = (path: string) => path.replace(/^\/admin(?=\/|$)/, "");
 
 /** Tabs that link between pages, highlighting the current one. */
 export const TabsNav: Component<TabsNavProps> = (props) => {
@@ -38,9 +38,9 @@ export const TabsNav: Component<TabsNavProps> = (props) => {
 		})),
 	);
 	const activeKey = createMemo(() => {
-		const currentPath = normalisePath(location.pathname);
+		const currentPath = normalizePath(location.pathname);
 		return items().find(
-			(item) => item.href && normalisePath(item.href) === currentPath,
+			(item) => item.href && normalizePath(item.href) === currentPath,
 		)?.value;
 	});
 

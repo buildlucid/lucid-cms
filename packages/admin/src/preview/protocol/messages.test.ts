@@ -330,7 +330,7 @@ describe("direction-specific message validation", () => {
 		);
 		expect(fromPage({ type: "inlineInput", target, value: "" })).toBe(true);
 		expect(fromPage({ type: "inlineInput", target, value: 1 })).toBe(false);
-		expect(fromPage({ type: "inlineEnd", target, cancelled: true })).toBe(true);
+		expect(fromPage({ type: "inlineEnd", target, canceled: true })).toBe(true);
 		expect(fromPage({ type: "inlineEnd", target })).toBe(false);
 		expect(
 			isPreviewBuilderMessage(

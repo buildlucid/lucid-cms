@@ -21,7 +21,7 @@ export type RoutesRequestInput<
 	path: `/${string}`;
 	/** `filter` and `sort` are left out because the client writes them in the document list syntax. */
 	query?: Record<string, RoutesQueryValue> & { filter?: never; sort?: never };
-	/** `json` reads Lucid's `{ data }` envelope, as `formatAPIResponse` builds it. `text` returns the body as a string, such as XML. Defaults to `json`. */
+	/** `json` reads Lucid's `{ data }` envelope, as `formatApiResponse` builds it. `text` returns the body as a string, such as XML. Defaults to `json`. */
 	responseType?: TResponseType;
 	request?: LucidRequestOptions;
 } & (

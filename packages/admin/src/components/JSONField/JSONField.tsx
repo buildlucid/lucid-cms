@@ -18,7 +18,7 @@ import helpers from "@/utils/helpers";
 
 const CodeEditor = lazy(() => import("@/components/CodeEditor/CodeEditor"));
 
-interface JSONFieldProps {
+interface JsonFieldProps {
 	state: {
 		fieldConfig: CollectionFieldConfigByType<"json">;
 		fieldData?: InternalDocumentField;
@@ -26,14 +26,14 @@ interface JSONFieldProps {
 		repeaterKey?: string;
 		fieldError: FieldError | undefined;
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
 
 type JsonFieldValue = Record<string, unknown> | unknown[] | null;
 
-export const JSONField: Component<JSONFieldProps> = (props) => {
+export const JsonField: Component<JsonFieldProps> = (props) => {
 	// -------------------------------
 	// State & Hooks
 	const brickStore = useBrickStore();
@@ -146,7 +146,7 @@ export const JSONField: Component<JSONFieldProps> = (props) => {
 				labelStart={
 					<FieldLabelMarkers
 						altLocaleError={props.state.altLocaleError}
-						localised={props.state.localised}
+						localized={props.state.localized}
 						fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 					/>
 				}

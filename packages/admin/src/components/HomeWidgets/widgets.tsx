@@ -27,8 +27,8 @@ export type HomeWidgetContext = {
 /** A built-in or plugin widget, ready for the Home overview. */
 export type HomeWidget = {
 	key: string;
-	/** Higher priorities come first in the default layout. */
-	priority: number;
+	/** Lower orders come first in the default layout. */
+	order: number;
 	label: () => string;
 	description: () => string | undefined;
 	size: HomeWidgetSize;
@@ -42,12 +42,13 @@ export type HomeWidget = {
 const can = (permission: Permission) =>
 	userStore.get.hasPermission([permission]).all;
 
-//* what needs the user comes first, then where they work, then usage. Priorities leave room for
-//* plugins to sit between built-ins, and the default sizes pair up to fill each row
+//* Default order puts actions first, then work and usage.
+//* Gaps allow plugins between built-ins. The default plugin order is 0.
+//* Default widget sizes fill each row.
 const builtInWidgets: HomeWidget[] = [
 	{
 		key: "lucid.review",
-		priority: 110,
+		order: -110,
 		label: () => T()("home.widget.review.label"),
 		description: () => T()("home.widget.review.description"),
 		size: "lg",
@@ -74,7 +75,7 @@ const builtInWidgets: HomeWidget[] = [
 	},
 	{
 		key: "lucid.notifications",
-		priority: 100,
+		order: -100,
 		label: () => T()("home.widget.notifications.label"),
 		description: () => T()("home.widget.notifications.description"),
 		size: "sm",
@@ -85,7 +86,7 @@ const builtInWidgets: HomeWidget[] = [
 	},
 	{
 		key: "lucid.agentActivity",
-		priority: 90,
+		order: -90,
 		label: () => T()("home.widget.agent.label"),
 		description: () => T()("home.widget.agent.description"),
 		size: "md",
@@ -96,7 +97,7 @@ const builtInWidgets: HomeWidget[] = [
 	},
 	{
 		key: "lucid.collections",
-		priority: 80,
+		order: -80,
 		label: () => T()("home.widget.collections.label"),
 		description: () => T()("home.widget.collections.description"),
 		size: "md",
@@ -108,7 +109,7 @@ const builtInWidgets: HomeWidget[] = [
 	},
 	{
 		key: "lucid.storage",
-		priority: 70,
+		order: -70,
 		label: () => T()("home.widget.storage.label"),
 		description: () => T()("home.widget.storage.description"),
 		size: "md",
@@ -119,7 +120,7 @@ const builtInWidgets: HomeWidget[] = [
 	},
 	{
 		key: "lucid.aiCredits",
-		priority: 60,
+		order: -60,
 		label: () => T()("home.widget.ai.credits.label"),
 		description: () => T()("home.widget.ai.credits.description"),
 		size: "md",
@@ -136,7 +137,7 @@ const builtInWidgets: HomeWidget[] = [
 
 const extensionWidgets = homeSlots.map((entry): HomeWidget => ({
 	key: entry.key,
-	priority: entry.priority ?? 0,
+	order: entry.order ?? 0,
 	label: () => helpers.getLocaleValue({ value: entry.card.label }),
 	description: () =>
 		entry.card.description
@@ -159,7 +160,7 @@ const extensionWidgets = homeSlots.map((entry): HomeWidget => ({
 	),
 }));
 
-/** Every widget in default order. Higher priorities come first and ties keep registration order. */
+/** Lower orders come first. Ties keep registration order. */
 export const homeWidgets = [...builtInWidgets, ...extensionWidgets].toSorted(
-	(a, b) => b.priority - a.priority,
+	(a, b) => a.order - b.order,
 );

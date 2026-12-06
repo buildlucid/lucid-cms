@@ -26,8 +26,8 @@ const SetDeployStateModal: Component<{
 			onOpenChange={props.onOpenChange}
 			title={
 				turningOff()
-					? T()("modals.deploys.disable.title", { name: props.deploy?.name })
-					: T()("modals.deploys.enable.title", { name: props.deploy?.name })
+					? T()("modals.deploys.disable.title", { name: props.deploy?.label })
+					: T()("modals.deploys.enable.title", { name: props.deploy?.label })
 			}
 			description={
 				turningOff()

@@ -112,7 +112,7 @@ export const useDragToTarget = <Item, Target>(options: {
 			options.onDrop({ item: drag.item, target });
 		}
 	};
-	/** Suppresses the click after a drag, including one cancelled before pointer release. */
+	/** Suppresses the click after a drag, even if canceled before release. */
 	const swallowClick = (pressed: boolean) => {
 		if (pressed) {
 			window.addEventListener(

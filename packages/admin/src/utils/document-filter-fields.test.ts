@@ -380,7 +380,7 @@ describe("documentFilterPanelFields", () => {
 						{
 							key: "draft",
 							label: literal("Draft"),
-							color: "grey",
+							color: "gray",
 							targets: [],
 							resetTo: null,
 						},
@@ -436,7 +436,7 @@ describe("documentFilterPanelFields", () => {
 						{
 							key: "draft",
 							label: literal("Draft"),
-							color: "grey",
+							color: "gray",
 							targets: [],
 							resetTo: null,
 						},

@@ -15,7 +15,7 @@ export const showShortcutFeedback = (text: string) => {
 	hideTimer = setTimeout(() => setVisible(false), VISIBLE_MS);
 };
 
-/** The bottom-centre pill `showShortcutFeedback` fills, mounted once in the navigation shell. */
+/** Feedback shown at the bottom center of the navigation shell. */
 const ShortcutFeedback: Component = () => {
 	// ----------------------------------------
 	// Render

@@ -83,8 +83,8 @@ export const createPreviewBridge = (options?: {
 	onEdit?: (target: PreviewTarget, text: string | null) => void;
 	/** Runs with the text typed into a field on the page so far. */
 	onInlineInput?: (target: PreviewTarget, value: string) => void;
-	/** Runs when typing on the page ends, kept or `cancelled`, including when the page goes. */
-	onInlineEnd?: (target: PreviewTarget, cancelled: boolean) => void;
+	/** Runs when inline editing ends, including on page unload. */
+	onInlineEnd?: (target: PreviewTarget, canceled: boolean) => void;
 	/** Runs when a page loads with its runtime or shows an update, so what's read from it can be read again. */
 	onPageChange?: () => void;
 }) => {
@@ -270,11 +270,11 @@ export const createPreviewBridge = (options?: {
 	};
 
 	/** Ends typing on the page, keeping what was typed or not, eg. once the page goes. */
-	const endTyping = (cancelled: boolean) => {
+	const endTyping = (canceled: boolean) => {
 		const target = typing;
 		if (!target) return;
 		typing = null;
-		options?.onInlineEnd?.(target, cancelled);
+		options?.onInlineEnd?.(target, canceled);
 	};
 
 	/** Marks the frame as loading a page, so updates wait for it. */
@@ -431,7 +431,7 @@ export const createPreviewBridge = (options?: {
 		},
 		inlineEnd: (message) => {
 			if (!typing || !isSamePreviewTarget(typing, message.target)) return;
-			endTyping(message.cancelled);
+			endTyping(message.canceled);
 			showPending();
 		},
 	};

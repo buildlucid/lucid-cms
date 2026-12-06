@@ -1,9 +1,9 @@
-import useClearKV from "./useClearKV";
+import useClearKv from "./useClearKv";
 import useGetSettings from "./useGetSettings";
 
 const exportObject = {
 	useGetSettings,
-	useClearKV,
+	useClearKv,
 };
 
 export default exportObject;

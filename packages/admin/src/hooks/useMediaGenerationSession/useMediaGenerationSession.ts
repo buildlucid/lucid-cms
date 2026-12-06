@@ -360,11 +360,11 @@ const useMediaGenerationSession = (props: {
 							...request,
 							body: {
 								sessionId,
-								instruction: settings.instruction,
+								prompt: settings.prompt,
 								guidance: settings.guidance,
-								previousInstructions:
-									settings.previousInstructions.length > 0
-										? settings.previousInstructions
+								previousPrompts:
+									settings.previousPrompts.length > 0
+										? settings.previousPrompts
 										: undefined,
 								image: await buildRequestImage(
 									settings.source,
@@ -384,7 +384,7 @@ const useMediaGenerationSession = (props: {
 							body: {
 								sessionId,
 								script: settings.script,
-								instruction: settings.instruction || undefined,
+								instructions: settings.instructions || undefined,
 								generation: {
 									model: settings.model,
 									voice: settings.voice,

@@ -160,7 +160,7 @@ export const isInView = (targetWindow: Window, element: Element) => {
 };
 
 /**
- * Scrolls the page to an element below any bar across its top, centred when it fits. Only the
+ * Scrolls the page to an element below any bar across its top, centered when it fits. Only the
  * page's window scrolls, as `scrollIntoView` would also scroll the builder around the frame.
  */
 export const scrollToElement = (targetWindow: Window, element: Element) => {

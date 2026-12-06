@@ -11,7 +11,9 @@ import {
 	Switch,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import DragDrop, { type DragDropCBT } from "@/components/DragDrop/DragDrop";
+import DragDrop, {
+	type DragDropControls,
+} from "@/components/DragDrop/DragDrop";
 import { EmailPreviewCard } from "@/components/EmailSelect/parts/EmailPreviewCard";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
@@ -41,7 +43,7 @@ interface EmailSelectProps {
 	disabled?: boolean;
 	required?: boolean;
 	errors?: ErrorResult | FieldError | FieldError[];
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 	/** Whether the user can browse sent emails, with selected emails still removable when `false`. */
@@ -129,7 +131,7 @@ export const EmailSelect: Component<EmailSelectProps> = (props) => {
 				required={props.required}
 				theme={"basic"}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				fieldColumnIsMissing={props.fieldColumnIsMissing}
 			/>
 			<div id={props.id} class="w-full">
@@ -257,7 +259,7 @@ const EmailSortableItem: Component<{
 	email: EmailRef;
 	hasError: boolean;
 	removeSelectedEmail: (emailId: number) => void;
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	disabled?: boolean;
 }> = (props) => {
 	// ----------------------------------------

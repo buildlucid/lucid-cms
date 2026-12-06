@@ -105,7 +105,7 @@ const streamRun = async (props: {
 				signal: props.signal,
 				displayErrorToast: !accepted,
 			});
-			runId = response.headers.get("X-Lucid-Agent-Run-ID") ?? runId;
+			runId = response.headers.get("Lucid-Agent-Run-Id") ?? runId;
 			if (!accepted) props.onAccepted?.();
 			accepted = true;
 

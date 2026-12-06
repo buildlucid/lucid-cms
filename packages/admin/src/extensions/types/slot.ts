@@ -49,10 +49,10 @@ import type { AdminComponentReference, AdminOptions } from "./config.js";
 type AdminSlotBase = {
 	key: string;
 	/**
-	 * Higher priorities render first or win exclusive slots. Defaults to zero.
-	 * At equal priority, an exclusive slot goes to the more specific `match`.
+	 * Lower orders render first and win exclusive slots. Defaults to zero.
+	 * At equal order, an exclusive slot goes to the more specific `match`.
 	 */
-	priority?: number;
+	order?: number;
 	/** Component module. Its directory and subdirectories are scanned for Tailwind classes. */
 	component: AdminComponentReference;
 	options?: AdminOptions;

@@ -13,7 +13,7 @@ const exportWidth = 1024;
  * Builds a black-on-white SVG QR code with the Lucid logo. High error correction accommodates the
  * logo; black on white supports readers that reject inverted codes.
  */
-export const createQRCodeSVG = (
+export const createQrCodeSvg = (
 	value: string,
 	options?: {
 		/** White margin around the code, in modules. @default 0 */
@@ -54,10 +54,10 @@ export const createQRCodeSVG = (
 };
 
 /** Renders a QR code as a PNG of about 1024px with a quiet zone, for copying or downloading. */
-export const createQRCodePNG = async (value: string) => {
+export const createQrCodePng = async (value: string) => {
 	const image = new Image();
 	image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-		createQRCodeSVG(value, { border: exportBorder, pixels: exportWidth }),
+		createQrCodeSvg(value, { border: exportBorder, pixels: exportWidth }),
 	)}`;
 	await image.decode();
 

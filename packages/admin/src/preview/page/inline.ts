@@ -26,8 +26,8 @@ type InlineEditingOptions = {
 	targetWindow: Window;
 	/** Sends the text typed so far. */
 	onInput: (value: string) => void;
-	/** Runs once typing ends, keeping the text or, when `cancelled`, going back to what was there. */
-	onEnd: (cancelled: boolean) => void;
+	/** Runs once typing ends, keeping the text or, when `canceled`, going back to what was there. */
+	onEnd: (canceled: boolean) => void;
 };
 
 const isText = (node: Node): node is Text => node.nodeType === Node.TEXT_NODE;
@@ -119,7 +119,7 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 	const { document } = targetWindow;
 	let session: InlineSession | null = null;
 
-	const end = (cancelled: boolean) => {
+	const end = (canceled: boolean) => {
 		const current = session;
 		if (!current) return;
 		session = null;
@@ -127,19 +127,18 @@ export const createInlineEditing = (options: InlineEditingOptions) => {
 
 		const { element } = current;
 		const value = toValue(readTypedText(element), current.multiline);
-		if (!cancelled && value !== current.sent) options.onInput(value);
+		if (!canceled && value !== current.sent) options.onInput(value);
 		element.replaceChildren(...current.nodes);
 		for (const { node, data } of current.texts) node.data = data;
 		//* one text node shows the new text until the page re-renders, which writes the same
 		const [only] = current.texts;
-		if (!cancelled && only && current.texts.length === 1)
-			only.node.data = value;
+		if (!canceled && only && current.texts.length === 1) only.node.data = value;
 		for (const { name, value: attribute } of current.attributes) {
 			if (attribute === null) element.removeAttribute(name);
 			else element.setAttribute(name, attribute);
 		}
 		if (document.activeElement === element) element.blur();
-		options.onEnd(cancelled);
+		options.onEnd(canceled);
 	};
 
 	return {

@@ -2,7 +2,7 @@ import type {
 	DocumentVersionType,
 	ErrorResponse,
 	PreviewMode,
-	PreviewSessionURLResponse,
+	PreviewSessionUrlResponse,
 	ResponseBody,
 } from "@types";
 import request from "@/utils/request";
@@ -18,7 +18,7 @@ export interface CreatePreviewParams {
 }
 
 export const createPreviewReq = (params: CreatePreviewParams) => {
-	return request<ResponseBody<PreviewSessionURLResponse>>({
+	return request<ResponseBody<PreviewSessionUrlResponse>>({
 		url: `/api/v1/documents/${params.collectionKey}/${params.documentId}/preview`,
 		csrf: true,
 		method: "POST",
@@ -36,7 +36,7 @@ const useCreatePreview = (props?: {
 }) => {
 	return serviceHelpers.useMutationWrapper<
 		CreatePreviewParams,
-		ResponseBody<PreviewSessionURLResponse>
+		ResponseBody<PreviewSessionUrlResponse>
 	>({
 		mutationFn: createPreviewReq,
 		onError: props?.onError,

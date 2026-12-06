@@ -3,14 +3,21 @@ import type { FilterCondition, SortDirection } from "@lucidcms/types";
 /** Media filters. A plain value matches for equality and a list of values matches any of them. */
 export type MediaFilters = Partial<
 	Record<
+		| "id"
 		| "title"
 		| "key"
+		| "status"
 		| "mimeType"
 		| "folderId"
 		| "type"
 		| "extension"
 		| "public"
-		| "origin",
+		| "origin"
+		| "fileSize"
+		| "width"
+		| "height"
+		| "createdAt"
+		| "updatedAt",
 		FilterCondition
 	>
 >;

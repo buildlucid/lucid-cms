@@ -223,7 +223,7 @@ export const createUserPreferencesStore = (
 			return synced.home?.view;
 		},
 
-		/** The customised overview layout, or undefined to use the defaults. */
+		/** The customized overview layout, or undefined to use the defaults. */
 		getHomeWidgets() {
 			return synced.home?.widgets;
 		},

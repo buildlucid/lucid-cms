@@ -12,7 +12,7 @@ interface LabelProps {
 	theme: "full" | "basic";
 	class?: string;
 
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 	/** Renders lock and locale markers unless disabled because `startSlot` already supplies them. */
@@ -57,7 +57,7 @@ export const FormLabel: Component<LabelProps> = (props) => {
 					>
 						<Show when={props.markers !== false}>
 							<FieldLabelMarkers
-								localised={props.localised}
+								localized={props.localized}
 								altLocaleError={props.altLocaleError}
 								fieldColumnIsMissing={props.fieldColumnIsMissing}
 							/>

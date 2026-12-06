@@ -3,7 +3,7 @@ import ShareLinkModal from "@/components/ShareLinkModal/ShareLinkModal";
 import api from "@/services/api";
 
 /** Loads a media share link by ID and shows it in the share link modal. */
-const CopyShareLinkURLModal: Component<{
+const CopyShareLinkUrlModal: Component<{
 	ids: Accessor<[number, number] | undefined>;
 	state: {
 		open: boolean;
@@ -46,4 +46,4 @@ const CopyShareLinkURLModal: Component<{
 	);
 };
 
-export default CopyShareLinkURLModal;
+export default CopyShareLinkUrlModal;

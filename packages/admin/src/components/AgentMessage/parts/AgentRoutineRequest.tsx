@@ -19,7 +19,7 @@ import { routineTriggerLabel } from "@/utils/agent-routine-events";
 import dateHelpers from "@/utils/date-helpers";
 
 const AgentRoutineRequest: Component<{
-	name: string;
+	label: string;
 	instructions: string;
 	trigger: AgentRoutineTrigger;
 	/** The content changes the run was given. */
@@ -55,7 +55,7 @@ const AgentRoutineRequest: Component<{
 				>
 					<TbOutlineRepeat size={12} class="shrink-0 text-muted" />
 					<span class="min-w-0 grow truncate text-sm text-title">
-						{props.name}
+						{props.label}
 						<span class="text-muted">
 							{" · "}
 							{routineTriggerLabel(props.trigger)}

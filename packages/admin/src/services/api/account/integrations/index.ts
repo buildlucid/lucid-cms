@@ -4,7 +4,7 @@ import useDeleteSingle from "./useDeleteSingle";
 import useGetAll from "./useGetAll";
 import useGetScopes from "./useGetScopes";
 import useGetSingle from "./useGetSingle";
-import useRegenerateAPIKey from "./useRegenerateAPIKey";
+import useRegenerateApiKey from "./useRegenerateApiKey";
 import useUpdateSingle from "./useUpdateSingle";
 
 const exportObject = {
@@ -12,7 +12,7 @@ const exportObject = {
 	useGetScopes,
 	useCreateSingle,
 	useDeleteSingle,
-	useRegenerateAPIKey,
+	useRegenerateApiKey,
 	useGetSingle,
 	useUpdateSingle,
 } satisfies IntegrationServices;

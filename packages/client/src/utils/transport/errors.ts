@@ -39,7 +39,7 @@ export const createHttpError = (
 			name?: string;
 			message?: string;
 			status?: number;
-			code?: string;
+			code?: LucidClientError["code"];
 			errors?: LucidClientError["errors"];
 		};
 

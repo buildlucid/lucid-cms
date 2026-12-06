@@ -1,6 +1,6 @@
 import type { AgentInteraction } from "@types";
 import { type Component, For, Show } from "solid-js";
-import JSONPreview from "@/components/JSONPreview/JSONPreview";
+import JsonPreview from "@/components/JsonPreview/JsonPreview";
 import Pill from "@/components/Pill/Pill";
 import T, { translateAdminCopy } from "@/translations";
 
@@ -26,7 +26,7 @@ const AgentConfirmationDetails: Component<{
 							</span>
 							<Show
 								when={
-									props.status === "answered" || props.status === "cancelled"
+									props.status === "answered" || props.status === "canceled"
 								}
 							>
 								<Pill
@@ -45,8 +45,8 @@ const AgentConfirmationDetails: Component<{
 								</Pill>
 							</Show>
 						</div>
-						<code class="text-2xs text-muted">{confirmation.toolName}</code>
-						<JSONPreview json={confirmation.input} />
+						<code class="text-2xs text-muted">{confirmation.toolKey}</code>
+						<JsonPreview json={confirmation.input} />
 					</section>
 				)}
 			</For>

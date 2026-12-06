@@ -15,7 +15,7 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import T from "@/translations";
 import { formatRelationFilterValue } from "@/utils/document-filter-fields";
 import helpers from "@/utils/helpers";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import { getDocumentProposals } from "@/utils/requests";
 import { getDocumentRoute, getRequestRoute } from "@/utils/route-helpers";
 import type { UseDocumentState } from "../useDocumentState/useDocumentState";
@@ -101,7 +101,7 @@ export const useDocumentComparison = (props: {
 			options.push({
 				key: "source",
 				label: T()("translations.compare.source", {
-					locale: getLocaleName(localization.defaultLocale),
+					locale: getLocaleLabel(localization.defaultLocale),
 				}),
 				versionId: document.versionId,
 				editable: false,

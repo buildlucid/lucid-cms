@@ -21,7 +21,7 @@ import TranslateModal from "@/components/TranslateModal/TranslateModal";
 import UserSelectDrawer from "@/components/UserSelectDrawer/UserSelectDrawer";
 import type { UseDocumentMutations } from "@/hooks/useDocumentMutations/useDocumentMutations";
 import type { UseDocumentState } from "@/hooks/useDocumentState/useDocumentState";
-import type { UseDocumentUIState } from "@/hooks/useDocumentUIState/useDocumentUIState";
+import type { UseDocumentUiState } from "@/hooks/useDocumentUiState/useDocumentUiState";
 import type { UseNavigationGuard } from "@/hooks/useNavigationGuard/useNavigationGuard";
 import brickStore from "@/store/brickStore/brickStore";
 import pageBuilderModalsStore from "@/store/pageBuilderModalsStore/pageBuilderModalsStore";
@@ -33,7 +33,7 @@ export const PageBuilderModals: Component<{
 	hooks: {
 		mutations: UseDocumentMutations;
 		state: UseDocumentState;
-		uiState: UseDocumentUIState;
+		uiState: UseDocumentUiState;
 		navigationGuard?: UseNavigationGuard;
 	};
 	/** What the document is called, eg. for the title of a request proposing changes to it. */

@@ -14,7 +14,8 @@ export interface LucidClientError {
 	name: string;
 	message: string;
 	status?: number;
-	code?: string;
+	/** Lucid's reason for an HTTP error, such as `rate_limit` or `invalid_token`. */
+	code?: ErrorResponse["code"];
 	errors?: ErrorResponse["errors"];
 	retryable: boolean;
 	cause?: unknown;

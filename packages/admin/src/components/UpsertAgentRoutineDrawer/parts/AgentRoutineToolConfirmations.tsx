@@ -19,27 +19,27 @@ const AgentRoutineToolConfirmations: Component<{
 	// Memos
 	const unavailable = createMemo(() =>
 		Object.keys(props.value).filter(
-			(name) => !props.tools.some((tool) => tool.name === name),
+			(key) => !props.tools.some((tool) => tool.key === key),
 		),
 	);
 
 	// ----------------------------------------
 	// Functions
 	const choiceFor = (tool: Tool): Choice => {
-		const requiresConfirmation = props.value[tool.name]?.requiresConfirmation;
+		const requiresConfirmation = props.value[tool.key]?.requiresConfirmation;
 		if (requiresConfirmation === undefined) return "default";
 		return requiresConfirmation ? "ask" : "run";
 	};
 	const setChoice = (tool: Tool, choice: Choice) => {
-		const { [tool.name]: _, ...rest } = props.value;
+		const { [tool.key]: _, ...rest } = props.value;
 		props.onChange(
 			choice === "default"
 				? rest
-				: { ...rest, [tool.name]: { requiresConfirmation: choice === "ask" } },
+				: { ...rest, [tool.key]: { requiresConfirmation: choice === "ask" } },
 		);
 	};
-	const removeTool = (name: string) => {
-		const { [name]: _, ...rest } = props.value;
+	const removeTool = (key: string) => {
+		const { [key]: _, ...rest } = props.value;
 		props.onChange(rest);
 	};
 
@@ -60,14 +60,14 @@ const AgentRoutineToolConfirmations: Component<{
 						{(tool) => (
 							<li class="group flex items-center justify-between gap-3 px-3 py-2">
 								<label
-									for={`routine-tool-${tool.name}`}
+									for={`routine-tool-${tool.key}`}
 									class="min-w-0 truncate text-sm text-body transition-colors group-focus-within:text-primary-hover"
 								>
-									{translateAdminCopy(tool.title)}
+									{translateAdminCopy(tool.label)}
 								</label>
 								<Select
-									id={`routine-tool-${tool.name}`}
-									name={`tools.${tool.name}`}
+									id={`routine-tool-${tool.key}`}
+									name={`tools.${tool.key}`}
 									size="sm"
 									class="w-48 shrink-0"
 									disabled={props.disabled}

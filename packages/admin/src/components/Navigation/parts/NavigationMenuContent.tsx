@@ -67,7 +67,7 @@ export const NavigationMenuContent: Component<{
 
 		return {
 			media: can(Permissions.MediaRead),
-			emails: can(Permissions.EmailRead),
+			emails: can(Permissions.EmailsRead),
 			users: can(Permissions.UsersRead),
 			roles: can(Permissions.RolesRead),
 			jobs: can(Permissions.JobsRead),
@@ -75,7 +75,8 @@ export const NavigationMenuContent: Component<{
 			integrations:
 				can(Permissions.IntegrationsRead) || can(Permissions.ConnectionUpdate),
 			aiUsage: settings && siteStore.get.hasAnyAiFeatureEnabled(),
-			translations: settings && siteStore.get.isAiFeatureEnabled("translation"),
+			translations:
+				settings && siteStore.get.isAiFeatureEnabled("contentTranslation"),
 			agent:
 				getAgentAccess().all.length > 0 || getAgentAccess().manageAllRoutines,
 			requests: canTakePartInRequests(collections.data?.data ?? []),

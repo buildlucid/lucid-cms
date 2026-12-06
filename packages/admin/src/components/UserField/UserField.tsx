@@ -22,7 +22,7 @@ interface UserFieldProps {
 		fieldError: FieldError | undefined;
 		fieldErrors: FieldError[];
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -140,7 +140,7 @@ export const UserField: Component<UserFieldProps> = (props) => {
 			}}
 			errors={isMultiple() ? props.state.fieldErrors : props.state.fieldError}
 			altLocaleError={props.state.altLocaleError}
-			localised={props.state.localised}
+			localized={props.state.localized}
 			fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 			disabled={disabled()}
 			required={props.state.fieldConfig.validation?.required || false}

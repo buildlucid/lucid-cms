@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { RequestDetails } from "@types";
 import classNames from "classnames";
 import { type Component, createSignal, Show } from "solid-js";
@@ -23,7 +23,7 @@ export const RequestCommentForm: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	const [open, setOpen] = createSignal(false);
-	const [comment, setComment] = createSignal<RichTextJSON>();
+	const [comment, setComment] = createSignal<RichTextJson>();
 
 	// ----------------------------------------
 	// Queries & Mutations

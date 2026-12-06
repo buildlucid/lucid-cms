@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { JSX } from "@solidjs/web";
 import type { Extensions } from "@tiptap/core";
 import type { ErrorResult, FieldError } from "@types";
@@ -15,8 +15,8 @@ import useEditor from "./useEditor";
 export interface RichTextProps extends JSX.AriaAttributes {
 	id: string;
 	name: string;
-	value: RichTextJSON | null | undefined;
-	onChange: (_value: RichTextJSON) => void;
+	value: RichTextJson | null | undefined;
+	onChange: (_value: RichTextJson) => void;
 	label?: string;
 	placeholder?: string;
 	description?: string;

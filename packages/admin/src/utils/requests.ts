@@ -88,7 +88,7 @@ export const getRequestQueueRoute = (queue: RequestQueue) =>
 		)
 		.join("&")}`;
 
-/** How each request type is labelled, in the order lists and presets show them. */
+/** How each request type is labeled, in the order lists and presets show them. */
 export const requestTypes: Record<
 	RequestType,
 	{
@@ -196,7 +196,7 @@ export const requestStates: Record<
 	},
 };
 
-/** Labels a request target's changes and acknowledgement status. */
+/** Labels a request target's changes and acknowledgment status. */
 export const getTargetStatus = (
 	request: RequestDetails,
 	target: RequestTarget,
@@ -576,8 +576,8 @@ export const requestActivityFilters = [
 		types: ["target_added", "target_removed"],
 	},
 	{
-		key: "acknowledgements",
-		label: "requests.activity.filter.acknowledgements",
+		key: "acknowledgments",
+		label: "requests.activity.filter.acknowledgments",
 		types: ["target_acknowledged", "target_unacknowledged"],
 	},
 	{

@@ -15,7 +15,7 @@ import { ColorField } from "@/components/ColorField/ColorField";
 import { EmailField } from "@/components/EmailField/EmailField";
 import FieldSlots from "@/components/FieldSlots/FieldSlots";
 import { InputField } from "@/components/InputField/InputField";
-import { JSONField } from "@/components/JSONField/JSONField";
+import { JsonField } from "@/components/JsonField/JsonField";
 import { LinkField } from "@/components/LinkField/LinkField";
 import { MediaField } from "@/components/MediaField/MediaField";
 import { RangeField } from "@/components/RangeField/RangeField";
@@ -157,7 +157,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		);
 	});
 	const fieldError = createMemo(() => fieldErrors()[0]);
-	const isLocalised = createMemo(() => {
+	const isLocalized = createMemo(() => {
 		return (
 			hasMultipleLocales() &&
 			// @ts-expect-error
@@ -188,7 +188,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 		const locale = fieldRenderState.contentLocale();
 		if (
 			!field ||
-			!isLocalised() ||
+			!isLocalized() ||
 			locale === fieldRenderState.defaultLocale()
 		) {
 			return null;
@@ -306,7 +306,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 								slot="field.input"
 								config={slotField()}
 								markers={{
-									localised: isLocalised() === true,
+									localized: isLocalized() === true,
 									altLocaleError: altLocaleError(),
 									fieldColumnIsMissing: fieldColumnIsMissing(),
 								}}
@@ -413,7 +413,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -429,7 +429,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												fieldError: fieldError(),
 												fieldErrors: fieldErrors(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -445,7 +445,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												fieldError: fieldError(),
 												fieldErrors: fieldErrors(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -461,7 +461,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												fieldError: fieldError(),
 												fieldErrors: fieldErrors(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -477,7 +477,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -492,7 +492,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -514,7 +514,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -529,7 +529,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -544,13 +544,13 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
 									</Match>
 									<Match when={fieldConfig().type === "json"}>
-										<JSONField
+										<JsonField
 											state={{
 												fieldConfig:
 													fieldConfig() as CollectionFieldConfigByType<"json">,
@@ -559,7 +559,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -574,7 +574,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -589,7 +589,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -605,7 +605,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												fieldError: fieldError(),
 												fieldErrors: fieldErrors(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -620,7 +620,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -635,7 +635,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldError: fieldError(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>
@@ -650,7 +650,7 @@ export const DynamicField: Component<DynamicFieldProps> = (props) => {
 												repeaterKey: props.repeaterKey,
 												fieldErrors: fieldErrors(),
 												altLocaleError: altLocaleError(),
-												localised: isLocalised(),
+												localized: isLocalized(),
 												fieldColumnIsMissing: fieldColumnIsMissing(),
 											}}
 										/>

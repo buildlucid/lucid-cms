@@ -23,7 +23,7 @@ import Textarea from "@/components/Textarea/Textarea";
 import api from "@/services/api";
 import type { BrickData } from "@/store/brickStore/brickStore";
 import T from "@/translations";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import { getRequestRoute } from "@/utils/route-helpers";
 import spawnToast from "@/utils/spawn-toast";
 import { describeTranslationNeeds } from "@/utils/translation-status";
@@ -93,7 +93,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 	const [locales, setLocales] = createSignal<string[]>([]);
 	const [mode, setMode] = createSignal<Mode>("update");
 	const [delivery, setDelivery] = createSignal<Delivery>("request");
-	const [note, setNote] = createSignal("");
+	const [instructions, setInstructions] = createSignal("");
 
 	// ----------------------------------------
 	// Queries & Mutations
@@ -198,7 +198,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 	const localeOptions = (): LocaleOption[] =>
 		targetLocales().map((code) => ({
 			value: code,
-			label: getLocaleName(code, { withCode: true }),
+			label: getLocaleLabel(code, { withCode: true }),
 			status: describeLocale(code),
 		}));
 	const reportFailures = (failures: TranslationFailure[]) => {
@@ -229,7 +229,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 					documentIds: props.documentIds,
 					targetLocales: locales(),
 					overwrite: mode() === "overwrite",
-					note: note().trim() || undefined,
+					instructions: instructions().trim() || undefined,
 					delivery: editor ? "editor" : "request",
 					content: submitted?.content,
 				},
@@ -312,7 +312,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 			setLocales([]);
 			setMode("update");
 			setDelivery("request");
-			setNote("");
+			setInstructions("");
 			translate.reset();
 		},
 	);
@@ -325,7 +325,7 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 			onOpenChange={props.onOpenChange}
 			title={title()}
 			description={T()("translations.modal.description", {
-				locale: getLocaleName(sourceLocale() ?? "", { withCode: true }),
+				locale: getLocaleLabel(sourceLocale() ?? "", { withCode: true }),
 			})}
 			confirmLabel={T()("translations.modal.confirm")}
 			confirmVariant="primary"
@@ -416,10 +416,10 @@ const TranslateModal: Component<TranslateModalProps> = (props) => {
 					/>
 				</Show>
 				<Textarea
-					id="translate-note"
-					name="translate-note"
-					value={note()}
-					onChange={setNote}
+					id="translate-instructions"
+					name="translate-instructions"
+					value={instructions()}
+					onChange={setInstructions}
 					label={T()("translations.modal.note")}
 					description={T()("translations.modal.note.description")}
 					disabled={translate.action.isPending}

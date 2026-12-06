@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { DocumentRef, RichTextUserVariableField, UserRef } from "@types";
 import T from "@/translations";
 import type { RichTextOptions, RichTextVariableSelection } from "./types";
@@ -31,7 +31,7 @@ export const getReadableRichTextUserVariableFields = (
 
 /** Checks whether rich-text JSON contains text or a reference node. */
 export const richTextHasContent = (
-	value: RichTextJSON | null | undefined,
+	value: RichTextJson | null | undefined,
 ): boolean => {
 	if (!value) return false;
 	if (typeof value.text === "string" && value.text.length > 0) return true;

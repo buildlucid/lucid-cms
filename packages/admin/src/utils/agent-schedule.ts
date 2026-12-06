@@ -74,7 +74,7 @@ export const toCron = (schedule: Schedule) => {
 	}
 };
 
-/** The localised name of a weekday, where 0 is Sunday. */
+/** The localized name of a weekday, where 0 is Sunday. */
 export const weekdayName = (day: number) =>
 	new Intl.DateTimeFormat(getLocale(), {
 		weekday: "long",

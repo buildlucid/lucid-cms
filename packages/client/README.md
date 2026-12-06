@@ -114,7 +114,7 @@ build: {
 
 ## Media
 
-Use the media client to fetch media items or resolve transformed media URLs.
+Use the media client to fetch media items or get a media item's URL, with an optional image preset or format.
 
 ```typescript
 const media = await client.media.getMultiple({
@@ -122,7 +122,7 @@ const media = await client.media.getMultiple({
 });
 
 const resolved = await client.media.resolveUrl({
-  key: "public/hero.jpg",
+  id: 12,
   preset: "thumbnail-small",
   format: "webp",
 });

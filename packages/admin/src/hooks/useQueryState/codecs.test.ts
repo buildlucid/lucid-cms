@@ -16,7 +16,7 @@ describe("textFilter", () => {
 		expect(codec.parse("")).toBe("");
 	});
 
-	it("serialises values and treats blank strings as empty", () => {
+	it("serializes values and treats blank strings as empty", () => {
 		expect(codec.serialize("hello")).toBe("hello");
 		expect(codec.serialize("")).toBeUndefined();
 		expect(codec.serialize("   ")).toBeUndefined();
@@ -50,13 +50,13 @@ describe("numberFilter", () => {
 		expect(codec.parse("")).toBeUndefined();
 	});
 
-	it("normalises numeric strings", () => {
+	it("normalizes numeric strings", () => {
 		expect(codec.normalize("42")).toBe(42);
 		expect(codec.normalize(42)).toBe(42);
 		expect(codec.normalize("")).toBeUndefined();
 	});
 
-	it("serialises numbers to strings", () => {
+	it("serializes numbers to strings", () => {
 		expect(codec.serialize(42)).toBe("42");
 		expect(codec.serialize(undefined)).toBeUndefined();
 	});
@@ -71,7 +71,7 @@ describe("booleanFilter", () => {
 		expect(codec.parse("other")).toBeUndefined();
 	});
 
-	it("serialises booleans as 1/0", () => {
+	it("serializes booleans as 1/0", () => {
 		expect(codec.serialize(true)).toBe("1");
 		expect(codec.serialize(false)).toBe("0");
 		expect(codec.serialize(undefined)).toBeUndefined();
@@ -83,7 +83,7 @@ describe("booleanFilter", () => {
 		expect(codec.isEmpty(undefined)).toBe(true);
 	});
 
-	it("normalises 1/0 style values", () => {
+	it("normalizes 1/0 style values", () => {
 		expect(codec.normalize("1")).toBe(true);
 		expect(codec.normalize(0)).toBe(false);
 		expect(codec.normalize("")).toBeUndefined();
@@ -98,13 +98,13 @@ describe("arrayFilter", () => {
 		expect(codec.parse("")).toEqual([]);
 	});
 
-	it("serialises arrays comma-separated and empty arrays as undefined", () => {
+	it("serializes arrays comma-separated and empty arrays as undefined", () => {
 		expect(codec.serialize([1, 2])).toBe("1,2");
 		expect(codec.serialize([])).toBeUndefined();
 		expect(codec.serialize(undefined)).toBeUndefined();
 	});
 
-	it("normalises scalars and blank strings", () => {
+	it("normalizes scalars and blank strings", () => {
 		expect(codec.normalize("image")).toEqual(["image"]);
 		expect(codec.normalize("")).toEqual([]);
 		expect(codec.normalize(undefined)).toEqual([]);

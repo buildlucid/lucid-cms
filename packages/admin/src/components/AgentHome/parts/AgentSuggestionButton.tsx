@@ -39,7 +39,7 @@ const AgentSuggestionButton: Component<{
 								: "line-clamp-2 wrap-break-word font-medium",
 						)}
 					>
-						{translateAdminCopy(props.suggestion.title)}
+						{translateAdminCopy(props.suggestion.label)}
 					</span>
 					<Show when={!props.compact}>
 						<span class="line-clamp-2 wrap-break-word text-xs leading-5 text-body">

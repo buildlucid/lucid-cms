@@ -88,8 +88,8 @@ const Checkbox: Component<CheckboxProps> = (props) => {
 	// Derived State
 	const boxed = () =>
 		props.variant !== undefined && props.variant !== "default";
-	const coloured = () => boxed() && props.variant !== "button";
-	const filled = () => coloured() && props.value;
+	const colored = () => boxed() && props.variant !== "button";
+	const filled = () => colored() && props.value;
 
 	// ----------------------------------------
 	// Render

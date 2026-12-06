@@ -308,9 +308,11 @@ export function useDocumentHistoryState() {
 			daysRemaining,
 		};
 	});
-	const restorePermission = createMemo(() => collection()?.permissions.restore);
+	const restorePermission = createMemo(
+		() => collection()?.permissions.restoreRevisions,
+	);
 	const canRestoreSelectedItem = createMemo(() => {
-		const permission = collection()?.permissions.restore;
+		const permission = collection()?.permissions.restoreRevisions;
 		const item = selectedItem();
 		if (!permission || !item) return false;
 		if (item.type !== "revision") return false;

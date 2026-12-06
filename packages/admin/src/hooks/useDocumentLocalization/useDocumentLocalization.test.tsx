@@ -12,9 +12,9 @@ const collection = {
 	localized: { locales: ["en", "fr", "de"], defaultLocale: "en" },
 } as Collection;
 
-const locale = (code: string, name: string): Locale => ({
+const locale = (code: string, label: string): Locale => ({
 	code,
-	name,
+	label,
 	direction: "ltr",
 	isDefault: code === "en",
 	createdAt: null,

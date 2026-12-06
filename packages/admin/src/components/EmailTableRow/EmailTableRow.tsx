@@ -29,7 +29,7 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 						props.rowTarget.setTargetId(props.email.id);
 						props.rowTarget.setTrigger("preview", true);
 					},
-					permission: Permissions.EmailRead,
+					permission: Permissions.EmailsRead,
 					sortOrder: 0,
 				},
 				{
@@ -40,7 +40,7 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 						props.rowTarget.setTargetId(props.email.id);
 						props.rowTarget.setTrigger("resend", true);
 					},
-					permission: Permissions.EmailSend,
+					permission: Permissions.EmailsSend,
 					disabled: props.email.resend.enabled !== true,
 					disabledToast: {
 						title: T()("toasts.common.resend.email.unavailable.title"),
@@ -59,7 +59,7 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 						props.rowTarget.setTargetId(props.email.id);
 						props.rowTarget.setTrigger("transactions", true);
 					},
-					permission: Permissions.EmailRead,
+					permission: Permissions.EmailsRead,
 					sortOrder: 10,
 				},
 				{
@@ -70,7 +70,7 @@ const EmailTableRow: Component<EmailRowProps> = (props) => {
 						props.rowTarget.setTargetId(props.email.id);
 						props.rowTarget.setTrigger("delete", true);
 					},
-					permission: Permissions.EmailDelete,
+					permission: Permissions.EmailsDelete,
 					excludeFromRowClick: true,
 					sortOrder: 70,
 					variant: "danger",

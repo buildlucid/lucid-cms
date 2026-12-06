@@ -109,7 +109,7 @@ test("bundles project and browser package entries without executing them, includ
 								key: "override",
 								slot: "field.cell",
 								match: { collection: "page", field: "slug" },
-								priority: 10,
+								order: -10,
 								component: {
 									module: "test-plugin/panel",
 									export: "NamedPanel",

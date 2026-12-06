@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { RequestDetails } from "@types";
 import {
 	type Component,
@@ -27,7 +27,7 @@ const RequestApproveModal: Component<{
 }> = (props) => {
 	// ----------------------------------------
 	// State & Mutations
-	const [comment, setComment] = createSignal<RichTextJSON>();
+	const [comment, setComment] = createSignal<RichTextJson>();
 	const [reviewToken, setReviewToken] = createSignal<string>();
 	const publish = api.requests.useComplete({
 		onSuccess: () => props.setOpen(false),

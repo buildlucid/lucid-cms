@@ -34,7 +34,7 @@ type InlineSession = {
 	repeaterKey?: string;
 	config: PreviewEditableField["config"];
 	locale: string;
-	/** Its value before typing, which cancelling puts back. */
+	/** Its value before typing, which canceling puts back. */
 	before: FieldValue;
 };
 
@@ -171,12 +171,12 @@ export const usePreviewFieldEdit = (props: {
 			}
 			write(session, value);
 		},
-		/** Ends typing, as one undo step, putting the value back first when it was cancelled. */
-		end: (target: PreviewTarget, cancelled: boolean) => {
+		/** Finishes typing as one undo step. Cancellation restores the original value. */
+		end: (target: PreviewTarget, canceled: boolean) => {
 			const current = session;
 			if (!current || !isSamePreviewTarget(current.target, target)) return;
 			session = null;
-			if (cancelled && !brickStore.get.locked) write(current, current.before);
+			if (canceled && !brickStore.get.locked) write(current, current.before);
 			brickStore.edits.endBatch();
 		},
 	};

@@ -1,3 +1,11 @@
+import type {
+	AgentPermission,
+	CollectionPermission,
+	CollectionPermissionAction,
+	DeployPermission,
+	DeployPermissionAction,
+} from "@types";
+
 /**
  * Permission keys, for use with `usePermissions` and the `permission` props.
  */
@@ -15,19 +23,19 @@ export const Permissions = {
 	MediaUpdate: "media:update",
 	MediaDelete: "media:delete",
 	MediaReadAll: "media:read-all",
-	EmailRead: "email:read",
-	EmailSend: "email:send",
-	EmailDelete: "email:delete",
+	EmailsRead: "emails:read",
+	EmailsSend: "emails:send",
+	EmailsDelete: "emails:delete",
 	JobsRead: "jobs:read",
 	JobsRun: "jobs:run",
 	JobsUpdate: "jobs:update",
 	RequestsRead: "requests:read",
-	AiImageGenerate: "ai:image-generate",
-	AiAudioGenerate: "ai:audio-generate",
-	AiAltGenerate: "ai:alt-generate",
+	AiGenerateImages: "ai:generate-images",
+	AiGenerateAudio: "ai:generate-audio",
+	AiGenerateAltText: "ai:generate-alt-text",
 	AiTranslate: "ai:translate",
-	AiRoutinesManageAll: "ai:routines-manage-all",
-	AiMemoriesManage: "ai:memories-manage",
+	AiManageAllRoutines: "ai:manage-all-routines",
+	AiManageSharedMemories: "ai:manage-shared-memories",
 	IntegrationsRead: "integrations:read",
 	IntegrationsCreate: "integrations:create",
 	IntegrationsUpdate: "integrations:update",
@@ -49,35 +57,14 @@ export const RoleReadRequirement = {
 } as const;
 
 export type CorePermission = (typeof Permissions)[keyof typeof Permissions];
-export type DocumentPermissionAction =
-	| "read"
-	| "create"
-	| "create-request"
-	| "update"
-	| "update-request"
-	| "delete"
-	| "delete-request"
-	| "restore"
-	| "publish"
-	| "publish-request"
-	| "review";
-export type DocumentPermission<
-	TAction extends DocumentPermissionAction = DocumentPermissionAction,
-> = `documents:${string}:${TAction}`;
 
 /** Builds a collection permission key, eg. `documents:pages:read`, as core's `getCollectionPermission` does. */
 export const getCollectionPermission = <
-	TAction extends DocumentPermissionAction,
+	TAction extends CollectionPermissionAction,
 >(
 	collectionKey: string,
 	action: TAction,
-): DocumentPermission<TAction> => `documents:${collectionKey}:${action}`;
-export type AgentPermission =
-	`agents:${string}:${"chat" | "manage-own-routines" | "manage-code-routines"}`;
-export type DeployPermissionAction = "read" | "run" | "manage";
-export type DeployPermission<
-	TAction extends DeployPermissionAction = DeployPermissionAction,
-> = `deploys:${string}:${TAction}`;
+): CollectionPermission<TAction> => `documents:${collectionKey}:${action}`;
 
 /** Builds a deploy permission key, eg. `deploys:production:run`, as core's `getDeployPermission` does. */
 export const getDeployPermission = <TAction extends DeployPermissionAction>(
@@ -87,6 +74,6 @@ export const getDeployPermission = <TAction extends DeployPermissionAction>(
 
 export type Permission =
 	| CorePermission
-	| DocumentPermission
+	| CollectionPermission
 	| AgentPermission
 	| DeployPermission;

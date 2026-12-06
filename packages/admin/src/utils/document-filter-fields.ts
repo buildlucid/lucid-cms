@@ -464,8 +464,8 @@ export const filterValueInputType = (
 };
 
 //* mirrors the backend's compound relation filter value support - collection
-//* keys are restricted to ^[a-z0-9-_]+$ so ":" is unambiguous
-const RELATION_FILTER_VALUE_REGEX = /^([a-z0-9-_]+):(\d+)$/;
+//* keys are kebab-case so ":" is unambiguous
+const RELATION_FILTER_VALUE_REGEX = /^([a-z0-9-]+):(\d+)$/;
 
 export interface RelationFilterValueParts {
 	collectionKey?: string;

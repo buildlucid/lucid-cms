@@ -7,7 +7,7 @@ import Textarea from "@/components/Textarea/Textarea";
 import api from "@/services/api";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 
 /** Edits the notes on tone and style that translations into a language follow. */
 const StyleNotesModal: Component<{
@@ -30,7 +30,7 @@ const StyleNotesModal: Component<{
 	// ----------------------------------------
 	// Functions
 	const localeName = () =>
-		props.locale ? getLocaleName(props.locale.code) : "";
+		props.locale ? getLocaleLabel(props.locale.code) : "";
 
 	// ----------------------------------------
 	// Effects

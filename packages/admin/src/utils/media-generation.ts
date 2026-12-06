@@ -10,8 +10,8 @@ export const mediaGenerationTypes = [
 
 /** The permission each media type's generation needs. */
 export const mediaGenerationPermissions = {
-	image: Permissions.AiImageGenerate,
-	audio: Permissions.AiAudioGenerate,
+	image: Permissions.AiGenerateImages,
+	audio: Permissions.AiGenerateAudio,
 } as const satisfies Record<MediaGenerationType, string>;
 
 const generatedFileTokens = {

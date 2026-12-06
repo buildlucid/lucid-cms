@@ -1,9 +1,8 @@
 import classNames from "classnames";
 
 /**
- * Segmented tabs sit in a track. Underline tabs align with the content below.
- * Set `--tabs-inset` to align full-bleed tabs with padded content. `--tabs-surface` sets the
- * scroll fade colour and defaults to the page background.
+ * Segmented tabs sit in a track. Underline tabs align with the content.
+ * Use `--tabs-inset` for full-bleed alignment and `--tabs-surface` for the scroll fade color.
  */
 export type TabsVariant = "segmented" | "underline";
 /** Segmented tab sizes. `xs` matches 28px controls and `sm` matches 32px controls. */

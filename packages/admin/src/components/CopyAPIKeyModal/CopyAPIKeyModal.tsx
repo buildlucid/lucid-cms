@@ -4,7 +4,7 @@ import Copy from "@/components/Copy/Copy";
 import Modal from "@/components/Modal/Modal";
 import T from "@/translations";
 
-interface CopyAPIKeyProps {
+interface CopyApiKeyProps {
 	apiKey: string | undefined;
 	state: {
 		open: boolean;
@@ -12,7 +12,7 @@ interface CopyAPIKeyProps {
 	};
 }
 
-const CopyAPIKeyModal: Component<CopyAPIKeyProps> = (props) => {
+const CopyApiKeyModal: Component<CopyApiKeyProps> = (props) => {
 	// ----------------------------------------
 	// Render
 	return (
@@ -48,4 +48,4 @@ const CopyAPIKeyModal: Component<CopyAPIKeyProps> = (props) => {
 	);
 };
 
-export default CopyAPIKeyModal;
+export default CopyApiKeyModal;

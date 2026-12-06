@@ -224,7 +224,7 @@ test("ordinary tools do not refresh references, and repeated watch snapshots ref
 			summary: { type: "lucid.literal", value: "Tool completed" },
 			messageId: "reply",
 			id: "read",
-			name: "documents_get",
+			key: "lucid_documents_get",
 			status: "complete",
 			detailsAvailable: true,
 		});
@@ -236,7 +236,7 @@ test("ordinary tools do not refresh references, and repeated watch snapshots ref
 				value: "Linked the reference",
 			},
 			id: "reference",
-			name: "lucid_register_references",
+			key: "lucid_references_register",
 			status: "complete" as const,
 			detailsAvailable: true,
 		};
@@ -262,7 +262,7 @@ test("ordinary tools do not refresh references, and repeated watch snapshots ref
 			summary: { type: "lucid.literal", value: "Tool completed" },
 			messageId: "reply",
 			id: "search",
-			name: "web_search",
+			key: "lucid_web_search",
 			status: "complete",
 			detailsAvailable: true,
 		});

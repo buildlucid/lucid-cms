@@ -88,7 +88,7 @@ const AgentHistoryPage: Component = () => {
 				type: "select",
 				options: agents.map((agent) => ({
 					value: agent.key,
-					label: agent.name,
+					label: agent.label,
 				})),
 			});
 		}
@@ -99,7 +99,7 @@ const AgentHistoryPage: Component = () => {
 				type: "select",
 				options: routines.data.data.map((routine) => ({
 					value: routine.id,
-					label: translateAdminCopy(routine.name),
+					label: translateAdminCopy(routine.label),
 				})),
 			});
 		}

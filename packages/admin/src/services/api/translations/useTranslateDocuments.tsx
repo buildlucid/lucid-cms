@@ -15,7 +15,7 @@ export interface Params {
 		documentIds: number[];
 		targetLocales: string[];
 		overwrite?: boolean;
-		note?: string;
+		instructions?: string;
 		delivery: "request" | "editor";
 		/** The open editor's unsaved content, for editor delivery. */
 		content?: {

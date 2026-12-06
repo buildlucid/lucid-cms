@@ -249,9 +249,9 @@ const LucidConnection: Component = () => {
 									variant="plain"
 									items={[
 										{
-											label: T()("connection.organisation.label"),
+											label: T()("connection.organization.label"),
 											value:
-												connection()?.organisation?.name ??
+												connection()?.organization?.name ??
 												T()("common.not.set"),
 											show: isConnected(),
 										},

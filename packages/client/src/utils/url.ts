@@ -167,12 +167,3 @@ export const resolveClientBaseUrl = (baseUrl: string): string => {
  */
 export const encodePathSegment = (value: string): string =>
 	encodeURIComponent(value);
-
-/**
- * Encodes media keys safely while preserving slash-delimited path segments.
- */
-export const encodePathPreservingSlashes = (value: string): string =>
-	value
-		.split("/")
-		.map((segment) => encodeURIComponent(segment))
-		.join("/");

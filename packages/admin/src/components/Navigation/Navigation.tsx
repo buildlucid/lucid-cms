@@ -268,12 +268,12 @@ export const Navigation: Component = () => {
 							{
 								"translate-x-0": mobileMenuOpen(),
 								"border-r -translate-x-full":
-									interfaceDirection.isLTR() && !mobileMenuOpen(),
-								"border-r": interfaceDirection.isLTR() && mobileMenuOpen(),
+									interfaceDirection.isLtr() && !mobileMenuOpen(),
+								"border-r": interfaceDirection.isLtr() && mobileMenuOpen(),
 								"border-l translate-x-full":
-									interfaceDirection.isRTL() && !mobileMenuOpen(),
-								"border-l": interfaceDirection.isRTL() && mobileMenuOpen(),
-								"ml-auto": interfaceDirection.isRTL(),
+									interfaceDirection.isRtl() && !mobileMenuOpen(),
+								"border-l": interfaceDirection.isRtl() && mobileMenuOpen(),
+								"ml-auto": interfaceDirection.isRtl(),
 							},
 						)}
 					>

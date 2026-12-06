@@ -6,7 +6,7 @@ import type { MediaGenerationSettings } from "../types";
 
 /** What a generation was asked for, shown above its details. */
 export const generationSummary = (settings: MediaGenerationSettings) =>
-	settings.type === "audio" ? settings.script : settings.instruction;
+	settings.type === "audio" ? settings.script : settings.prompt;
 
 /** A generation's settings as detail rows, plus the file size once it has a result. */
 export const generationDetails = (

@@ -13,10 +13,7 @@ import { getDefaultTranslationLocale } from "@/utils/translation-helpers";
 
 type CollectionLocalization = Collection["localized"] | undefined;
 
-/**
- * Narrows the project locale catalogue to the locales exposed by a collection
- * and marks the collection default for existing translation helpers.
- */
+/** Filters locales by collection and marks the collection default. */
 export const resolveCollectionContentLocales = (
 	locales: Locale[],
 	localization: CollectionLocalization,

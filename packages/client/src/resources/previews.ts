@@ -24,7 +24,7 @@ export const createPreviewsClient = (
 		await transport.request<PreviewResolution>({
 			operation: "previews.resolve",
 			method: "POST",
-			path: "/preview",
+			path: "/previews/resolve",
 			body: { token: input.token },
 			request: input.request,
 		}),

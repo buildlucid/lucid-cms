@@ -36,7 +36,7 @@ const acceptedFamilies: ReadonlySet<MediaType> = new Set([
 	"audio",
 ]);
 
-/** Collects library media or uploads for the widget frame to submit their IDs to `media_select`. */
+/** Collects library items or uploads for `lucid_media_select`. */
 const AgentMediaSelect: Component<
 	AgentWidgetProps<AdminOptions | undefined>
 > = (props) => {

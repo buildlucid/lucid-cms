@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { ErrorResponse, ResponseBody } from "@types";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
@@ -8,7 +8,7 @@ export interface Params {
 	id: number;
 	body: {
 		title?: string;
-		description?: RichTextJSON | null;
+		description?: RichTextJson | null;
 		reviewerIds?: number[];
 		scheduledAt?: string | null;
 		scheduledTimezone?: string | null;

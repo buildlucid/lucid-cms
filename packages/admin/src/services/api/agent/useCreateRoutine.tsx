@@ -4,7 +4,7 @@ import T from "@/translations";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
-export type RoutineBody = { name: string } & Pick<
+export type RoutineBody = { label: string } & Pick<
 	AgentRoutine,
 	| "instructions"
 	| "conversationMode"

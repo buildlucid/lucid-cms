@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { useLocation } from "@solidjs/router";
 import {
 	type Component,
@@ -31,7 +31,7 @@ const BugReportModal: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	const location = useLocation();
-	const [message, setMessage] = createSignal<RichTextJSON>();
+	const [message, setMessage] = createSignal<RichTextJson>();
 	const [images, setImages] = createSignal<BugReportImage[]>([]);
 	const [imageError, setImageError] = createSignal<string>();
 	const [pendingBatches, setPendingBatches] = createSignal(0);

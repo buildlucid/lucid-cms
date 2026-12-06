@@ -47,12 +47,12 @@ export const partLayout = (
 			return "hidden";
 		}
 		case "tool": {
-			if (part.name === askTool) return "hidden";
-			if (part.name === progressTool) {
+			if (part.key === askTool) return "hidden";
+			if (part.key === progressTool) {
 				return part.status === "complete" ? "block" : "hidden";
 			}
 
-			return part.name === finishTool && part.status === "complete"
+			return part.key === finishTool && part.status === "complete"
 				? "hidden"
 				: "row";
 		}
@@ -87,7 +87,7 @@ export const messageText = (message: Pick<AgentMessage, "parts">) =>
 			if (part.type === "text") return [part.text];
 			if (
 				part.type === "tool" &&
-				part.name === progressTool &&
+				part.key === progressTool &&
 				part.status === "complete"
 			) {
 				return [translateAdminCopy(part.summary)];
@@ -259,7 +259,7 @@ export const runStatusFilters = [
 	{ value: "interrupted", label: "agent.status.retrying" },
 	{ value: "completed", label: "agent.status.done" },
 	{ value: "failed", label: "agent.status.failed" },
-	{ value: "cancelled", label: "agent.status.stopped" },
+	{ value: "canceled", label: "agent.status.stopped" },
 ] as const;
 
 /** Whether a run is still being worked on by the agent, in this tab or in the background. */
@@ -268,7 +268,7 @@ export const isRunWorking = (status: AgentRunStatus | undefined) =>
 
 /** Whether a run has stopped for good. */
 export const isRunFinished = (status: AgentRunStatus) =>
-	status === "completed" || status === "failed" || status === "cancelled";
+	status === "completed" || status === "failed" || status === "canceled";
 
 /** Whether a run is paused while its sub-agents work, which needs nothing from the person. */
 export const isWaitingOnSubagents = (
@@ -321,7 +321,7 @@ export const awaitsDelivery = (
 	);
 };
 
-/** Whether an event confirms that an interaction was answered or cancelled. */
+/** Whether an event confirms that an interaction was answered or canceled. */
 export const settlesInteraction = (
 	event: AgentStreamEvent,
 	interactionId: string,
@@ -338,7 +338,7 @@ export const settlesInteraction = (
 			part.type === "widget" &&
 			part.interaction?.id === interactionId &&
 			(part.interaction.status === "answered" ||
-				part.interaction.status === "cancelled"),
+				part.interaction.status === "canceled"),
 	);
 };
 
@@ -349,7 +349,7 @@ export const completedTools = (event: AgentStreamEvent) => {
 			? [
 					{
 						key: `${event.messageId}:${event.id}`,
-						name: event.name,
+						toolKey: event.key,
 						changes: event.changes ?? [],
 					},
 				]
@@ -362,7 +362,7 @@ export const completedTools = (event: AgentStreamEvent) => {
 			? [
 					{
 						key: `${event.message.id}:${part.id}`,
-						name: part.name,
+						toolKey: part.key,
 						changes: part.changes ?? [],
 					},
 				]
@@ -414,7 +414,7 @@ export const getAgentRunDisplay = (
 				variant: "danger-subtle",
 				attention: true,
 			};
-		case "cancelled":
+		case "canceled":
 			return {
 				label: T()("agent.status.stopped"),
 				variant: "neutral",

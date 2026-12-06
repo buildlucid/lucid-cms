@@ -28,7 +28,6 @@ afterEach(() => {
 	for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-/** Renders the input slot for an accent colour field, with the built-in input as its fallback. */
 const renderInput = (show: boolean) => {
 	slots.fieldSlots = [
 		{

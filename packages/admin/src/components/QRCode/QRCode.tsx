@@ -1,17 +1,17 @@
 import { type Component, createMemo } from "solid-js";
-import { createQRCodeSVG } from "@/utils/qr-code";
+import { createQrCodeSvg } from "@/utils/qr-code";
 
-interface QRCodeProps {
+interface QrCodeProps {
 	value: string;
 	/** Accessible description of what the code links to. */
 	label: string;
 }
 
 /** A QR code with the Lucid logo, generated locally so secrets in the value stay private. */
-const QRCode: Component<QRCodeProps> = (props) => {
+const QrCode: Component<QrCodeProps> = (props) => {
 	// ----------------------------------------
 	// Memos
-	const svg = createMemo(() => createQRCodeSVG(props.value));
+	const svg = createMemo(() => createQrCodeSvg(props.value));
 
 	// ----------------------------------------
 	// Render
@@ -25,4 +25,4 @@ const QRCode: Component<QRCodeProps> = (props) => {
 	);
 };
 
-export default QRCode;
+export default QrCode;

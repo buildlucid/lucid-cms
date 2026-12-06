@@ -30,12 +30,12 @@ const AgentRoutinesPage: Component = () => {
 		mode: "url",
 		schema: {
 			filters: {
-				name: textFilter(),
+				label: textFilter(),
 				agentKey: textFilter(),
 				ownerId: numberFilter(),
 			},
 			sorts: {
-				name: sort({ defaultValue: "asc" }),
+				label: sort({ defaultValue: "asc" }),
 				createdAt: sort(),
 				updatedAt: sort(),
 			},
@@ -60,7 +60,7 @@ const AgentRoutinesPage: Component = () => {
 	const filterFields = createMemo(() => {
 		const agents = getAgentAccess().routines;
 		const fields: FilterField[] = [
-			{ label: T()("common.name"), key: "name", type: "text" },
+			{ label: T()("common.name"), key: "label", type: "text" },
 		];
 		if (getAgentAccess().manageAllRoutines) {
 			fields.push({
@@ -76,7 +76,7 @@ const AgentRoutinesPage: Component = () => {
 				type: "select",
 				options: agents.map((agent) => ({
 					value: agent.key,
-					label: agent.name,
+					label: agent.label,
 				})),
 			});
 		}
@@ -102,7 +102,7 @@ const AgentRoutinesPage: Component = () => {
 					filterSubject={T()("routes.agent.routines")}
 					filterFields={filterFields()}
 					sorts={[
-						{ label: T()("common.name"), key: "name" },
+						{ label: T()("common.name"), key: "label" },
 						{ label: T()("common.created.at"), key: "createdAt" },
 						{ label: T()("common.updated.at"), key: "updatedAt" },
 					]}

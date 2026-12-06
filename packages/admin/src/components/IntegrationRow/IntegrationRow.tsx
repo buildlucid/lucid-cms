@@ -11,7 +11,7 @@ import dateHelpers from "@/utils/date-helpers";
 interface IntegrationRowProps {
 	integration: Integration;
 	rowTarget: ReturnType<
-		typeof useRowTarget<"delete" | "update" | "regenerateAPIKey">
+		typeof useRowTarget<"delete" | "update" | "regenerateApiKey">
 	>;
 	canUpdate: boolean;
 	canDelete: boolean;
@@ -107,7 +107,7 @@ const IntegrationRow: Component<IntegrationRowProps> = (props) => {
 						icon: "key",
 						onClick: () => {
 							props.rowTarget.setTargetId(props.integration.id);
-							props.rowTarget.setTrigger("regenerateAPIKey", true);
+							props.rowTarget.setTrigger("regenerateApiKey", true);
 						},
 						permission: props.canRegenerate,
 						sortOrder: 70,

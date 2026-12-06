@@ -22,7 +22,9 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import DocumentReferencePreviewCard from "@/components/DocumentReferencePreviewCard/DocumentReferencePreviewCard";
-import DragDrop, { type DragDropCBT } from "@/components/DragDrop/DragDrop";
+import DragDrop, {
+	type DragDropControls,
+} from "@/components/DragDrop/DragDrop";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import RelationCount from "@/components/RelationCount/RelationCount";
@@ -57,7 +59,7 @@ interface DocumentSelectProps {
 	disabled?: boolean;
 	required?: boolean;
 	errors?: ErrorResult | FieldError | FieldError[];
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 	/** Whether the user can read any selectable collection, with existing selections still removable when `false`. */
@@ -273,7 +275,7 @@ export const DocumentSelect: Component<DocumentSelectProps> = (props) => {
 				required={props.required}
 				theme={"basic"}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				fieldColumnIsMissing={props.fieldColumnIsMissing}
 			/>
 			<div id={props.id} class="w-full">
@@ -524,7 +526,7 @@ const DocumentSortableItem: Component<{
 	previewFields: DocumentListingPreviewField[];
 	hasError: boolean;
 	removeSelectedDocument: (documentValue: RelationFieldValue) => void;
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	disabled?: boolean;
 }> = (props) => {
 	// ----------------------------------------

@@ -7,9 +7,9 @@ import serviceHelpers from "@/utils/service-helpers";
 export type MediaImageGenerateBody = {
 	/** Groups this attempt with others made in the same modal. */
 	sessionId?: string;
-	instruction: string;
+	prompt: string;
 	guidance?: string;
-	previousInstructions?: string[];
+	previousPrompts?: string[];
 	image?:
 		| {
 				type: "url";
@@ -50,7 +50,7 @@ export const mediaImageGenerateReq = (params: Params) => {
 		body: params.body,
 		signal: params.signal,
 		headers: {
-			"idempotency-key": params.idempotencyKey,
+			"Idempotency-Key": params.idempotencyKey,
 		},
 	});
 };

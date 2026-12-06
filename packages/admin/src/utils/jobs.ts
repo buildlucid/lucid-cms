@@ -6,5 +6,5 @@ export const jobStatusPills: Record<JobStatus, PillVariant> = {
 	running: "primary-subtle",
 	completed: "success-subtle",
 	failed: "danger-subtle",
-	cancelled: "outline",
+	canceled: "outline",
 };

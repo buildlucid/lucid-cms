@@ -84,7 +84,7 @@ const AgentConversationPage: Component = () => {
 	const detailsOpen = createMemo(
 		() => userPreferencesStore.getSectionOpen("agent.chat.details") ?? false,
 	);
-	//* a chat that can't load has no sidebar, so its error centres across the full width without animating
+	//* Center load errors across the full width without animating the sidebar.
 	const sidebarOpen = createMemo(
 		() =>
 			!chat.conversation.isError &&
@@ -130,10 +130,10 @@ const AgentConversationPage: Component = () => {
 		([search, , ready]) => {
 			const runId = new URLSearchParams(search).get("runId");
 			if (!runId || !ready) return;
-			let cancelled = false;
+			let canceled = false;
 			void (async () => {
 				while (
-					!cancelled &&
+					!canceled &&
 					!chat.messages.some((message) => message.id === runId)
 				) {
 					if (!chat.history.hasNextPage) return;
@@ -141,11 +141,11 @@ const AgentConversationPage: Component = () => {
 					if (page.isError) return;
 				}
 				requestAnimationFrame(() => {
-					if (!cancelled) scroll.scrollToMessage(runId);
+					if (!canceled) scroll.scrollToMessage(runId);
 				});
 			})();
 			return () => {
-				cancelled = true;
+				canceled = true;
 			};
 		},
 	);

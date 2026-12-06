@@ -7,8 +7,8 @@ export type {
 } from "@lucidcms/types";
 
 export type PreviewOptions = {
-	/** The CMS's address, which serves the preview scripts. Defaults to the page's own origin, for sites the CMS serves. */
-	host?: string | URL;
+	/** Origin serving the CMS preview scripts. Defaults to the page origin. */
+	baseUrl?: string | URL;
 	/** Fetches the page again on each change in the builder and updates it in place, for server-rendered sites. Handlers registered with `onUpdate` run too. */
 	morph?: boolean;
 	/** The document the page shows, which signed-in editors get an Edit page link to. Previews link to the document they show without it. */

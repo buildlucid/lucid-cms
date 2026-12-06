@@ -8,7 +8,7 @@ import type { PreviewZoom } from "./PreviewCanvas";
 
 const zoomOptions: PreviewZoom[] = ["fit", 25, 50, 75, 100];
 
-/** The toolbar's zoom menu, labelled with the scale the page is drawn at. */
+/** The toolbar's zoom menu, labeled with the scale the page is drawn at. */
 export const PreviewZoomControl: Component<{
 	zoom: Accessor<PreviewZoom>;
 	/** The scale the page is drawn at, which fit zoom works out. */

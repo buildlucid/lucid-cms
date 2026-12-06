@@ -31,7 +31,7 @@ const AudioGenerationForm: Component<{
 	// -----------------------------
 	// State & Hooks
 	const [script, setScript] = createSignal("");
-	const [instruction, setInstruction] = createSignal("");
+	const [instructions, setInstructions] = createSignal("");
 	const [voice, setVoice] = createSignal<string>();
 
 	// -----------------------------
@@ -54,10 +54,10 @@ const AudioGenerationForm: Component<{
 		const selectedVoice = voice();
 		if (!canGenerate() || !selectedVoice) return;
 
-		const trimmed = instruction().trim();
+		const trimmed = instructions().trim();
 		props.onGenerate({
 			script: script().trim(),
-			instruction:
+			instructions:
 				props.model?.instructions && trimmed.length > 0 ? trimmed : undefined,
 			voice: selectedVoice,
 		});
@@ -68,7 +68,7 @@ const AudioGenerationForm: Component<{
 	createEffect(
 		() => {
 			script();
-			instruction();
+			instructions();
 			voice();
 		},
 		() => {
@@ -104,12 +104,12 @@ const AudioGenerationForm: Component<{
 			/>
 			<Show when={props.model?.instructions}>
 				<Textarea
-					id="ai-media-audio-generation-instruction"
-					name="ai-media-audio-generation-instruction"
-					value={instruction()}
-					onChange={setInstruction}
-					label={T()("ai.generation.instruction.label")}
-					placeholder={T()("ai.media.audio.generate.instruction.placeholder")}
+					id="ai-media-audio-generation-instructions"
+					name="ai-media-audio-generation-instructions"
+					value={instructions()}
+					onChange={setInstructions}
+					label={T()("ai.generation.direction.label")}
+					placeholder={T()("ai.media.audio.generate.instructions.placeholder")}
 					rows={3}
 				/>
 			</Show>

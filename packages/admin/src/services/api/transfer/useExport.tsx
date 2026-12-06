@@ -27,7 +27,7 @@ interface QueryParams {
 	linked: Accessor<boolean>;
 }
 
-/** Builds the export file for a selection, so it can be summarised before it's downloaded. */
+/** Builds a selection's export file before download. */
 const useExport = (params: QueryHook<QueryParams>) =>
 	useQuery(() => {
 		const select = params.queryParams.select();

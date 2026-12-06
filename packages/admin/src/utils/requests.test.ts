@@ -53,7 +53,7 @@ describe("canTakePartInRequests", () => {
 			updateRequest: "documents:pages:update-request",
 			delete: "documents:pages:delete",
 			deleteRequest: "documents:pages:delete-request",
-			restore: "documents:pages:restore",
+			restoreRevisions: "documents:pages:restore-revisions",
 			publish: "documents:pages:publish",
 			publishRequest: "documents:pages:publish-request",
 			review: "documents:pages:review",

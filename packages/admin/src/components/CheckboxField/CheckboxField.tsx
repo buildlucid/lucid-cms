@@ -18,7 +18,7 @@ interface CheckboxFieldProps {
 		repeaterKey?: string;
 		fieldError: FieldError | undefined;
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -87,7 +87,7 @@ export const CheckboxField: Component<CheckboxFieldProps> = (props) => {
 				start={
 					<FieldLabelMarkers
 						altLocaleError={props.state.altLocaleError}
-						localised={props.state.localised}
+						localized={props.state.localized}
 						fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 					/>
 				}

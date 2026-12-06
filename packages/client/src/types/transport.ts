@@ -60,7 +60,7 @@ export type LucidRequestDescriptor = {
 	/** Returns the response's rows and pagination as `{ items, pagination }`. */
 	list?: boolean;
 	/** The error code of a 404 that means nothing matched, which returns null data instead of an error. */
-	emptyCode?: string;
+	emptyCode?: LucidClientError["code"];
 };
 
 export type LucidMiddlewareRequestContext = {

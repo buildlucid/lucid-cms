@@ -15,7 +15,7 @@ interface LinkFieldProps {
 		repeaterKey?: string;
 		fieldError: FieldError | undefined;
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -76,7 +76,7 @@ export const LinkField: Component<LinkFieldProps> = (props) => {
 				}),
 			}}
 			altLocaleError={props.state.altLocaleError}
-			localised={props.state.localised}
+			localized={props.state.localized}
 			disabled={disabled()}
 			errors={props.state.fieldError}
 			required={props.state.fieldConfig.validation?.required || false}

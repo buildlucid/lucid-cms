@@ -21,7 +21,7 @@ import contentLocaleStore from "@/store/contentLocaleStore/contentLocaleStore";
 import siteStore from "@/store/siteStore/siteStore";
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import GlossaryTermModal from "./parts/GlossaryTermModal";
 import StyleNotesModal from "./parts/StyleNotesModal";
 
@@ -61,7 +61,7 @@ const SystemTranslationsPage: Component = () => {
 	const localeName = (code: string | null) =>
 		code === null
 			? T()("translations.glossary.locale.all")
-			: getLocaleName(code, { withCode: true });
+			: getLocaleLabel(code, { withCode: true });
 	const styleFor = (code: string | undefined) =>
 		settings.data?.data.styles.find((style) => style.locale === code)
 			?.instructions ?? "";

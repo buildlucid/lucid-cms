@@ -11,7 +11,7 @@ export interface CheckboxGroupRowItem {
 	disabled?: boolean;
 }
 
-/** A labelled set of items shown below the row's own, which the row's checkbox and summary include. */
+/** Nested items included in the row's checkbox and summary. */
 export interface CheckboxGroupRowSubgroup {
 	key: string;
 	label: string;

@@ -5,7 +5,7 @@ import DetailsList from "@/components/DetailsList/DetailsList";
 import SectionHeading from "@/components/SectionHeading/SectionHeading";
 import api from "@/services/api";
 import T, { translateAdminCopy } from "@/translations";
-import { conversationModeLabels, getAgentName } from "@/utils/agent-access";
+import { conversationModeLabels, getAgentLabel } from "@/utils/agent-access";
 import { findModel } from "@/utils/agent-models";
 import { describeTriggers } from "@/utils/agent-routine-events";
 import helpers from "@/utils/helpers";
@@ -37,7 +37,7 @@ const AgentRoutineDetails: Component<{ routine: AgentRoutine }> = (props) => {
 				items={[
 					{
 						label: T()("common.name"),
-						value: translateAdminCopy(props.routine.name),
+						value: translateAdminCopy(props.routine.label),
 					},
 					{
 						label: T()("agent.routine.owner"),
@@ -48,7 +48,7 @@ const AgentRoutineDetails: Component<{ routine: AgentRoutine }> = (props) => {
 					},
 					{
 						label: T()("agent.select.label"),
-						value: getAgentName(props.routine.agentKey),
+						value: getAgentLabel(props.routine.agentKey),
 					},
 					{
 						label: T()("agent.models.label"),

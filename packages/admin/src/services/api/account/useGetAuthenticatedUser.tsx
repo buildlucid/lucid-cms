@@ -6,7 +6,7 @@ import { queryKeys } from "@/services/query-keys";
 import userPreferencesStore from "@/store/userPreferencesStore/userPreferencesStore";
 import userStore from "@/store/userStore/userStore";
 import type { QueryHook } from "@/types/utils";
-import getLoginRedirectURL from "@/utils/login-route";
+import getLoginRedirectUrl from "@/utils/login-route";
 import request, { type RequestParams } from "@/utils/request";
 
 // oxlint-disable-next-line typescript/no-empty-object-type
@@ -58,7 +58,7 @@ const useGetAuthenticatedUser = (
 				userPreferencesStore.hydrate(user.preferences ?? {});
 			}
 			if (redirect !== undefined) {
-				navigate(getLoginRedirectURL(redirect), { replace: true });
+				navigate(getLoginRedirectUrl(redirect), { replace: true });
 			}
 		},
 	);

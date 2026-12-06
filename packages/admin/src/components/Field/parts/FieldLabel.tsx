@@ -18,14 +18,14 @@ export interface FieldLabelProps {
 export const FieldLabel: Component<FieldLabelProps> = (props) => {
 	// ----------------------------------------
 	// State & Hooks
-	const { id, required, focused, field, markers, description, setLabelled } =
+	const { id, required, focused, field, markers, description, setLabeled } =
 		useContext(FieldContext);
 
 	// ----------------------------------------
 	// Lifecycle
 	onSettled(() => {
-		setLabelled(true);
-		return () => setLabelled(false);
+		setLabeled(true);
+		return () => setLabeled(false);
 	});
 
 	// ----------------------------------------
@@ -38,7 +38,7 @@ export const FieldLabel: Component<FieldLabelProps> = (props) => {
 			required={required()}
 			theme="basic"
 			markers={markers() !== undefined}
-			localised={markers()?.localised}
+			localized={markers()?.localized}
 			altLocaleError={markers()?.altLocaleError}
 			fieldColumnIsMissing={markers()?.fieldColumnIsMissing}
 			startSlot={props.start}

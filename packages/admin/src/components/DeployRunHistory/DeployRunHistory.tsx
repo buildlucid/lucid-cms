@@ -12,7 +12,7 @@ import {
 } from "@/utils/deploys";
 import formatDuration from "@/utils/format-duration";
 
-const colours: Record<DeployTone, string> = {
+const colors: Record<DeployTone, string> = {
 	active: "bg-blue motion-safe:animate-pulse",
 	queued: "bg-blue-medium",
 	success: "bg-success",
@@ -21,11 +21,11 @@ const colours: Record<DeployTone, string> = {
 	muted: "bg-muted/40",
 };
 
-/** A run's colour, or a faint slot when there's no run. */
+/** A run's color, or a faint slot when there's no run. */
 const barClasses = (run: DeployRun | null) =>
 	classNames(
 		"rounded-full",
-		run ? colours[deployRunTones[run.status]] : "bg-border",
+		run ? colors[deployRunTones[run.status]] : "bg-border",
 		{ "opacity-60": run?.status === "triggered" },
 	);
 

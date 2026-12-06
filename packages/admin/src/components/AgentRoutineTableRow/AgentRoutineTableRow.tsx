@@ -5,7 +5,7 @@ import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
 import Table from "@/components/Table/Table";
 import T, { translateAdminCopy } from "@/translations";
 import {
-	getAgentName,
+	getAgentLabel,
 	getAgentUnavailableReason,
 	getRoutinePause,
 } from "@/utils/agent-access";
@@ -85,8 +85,8 @@ const AgentRoutineTableRow: Component<{
 			]}
 		>
 			<Table.Text
-				column="name"
-				text={translateAdminCopy(props.routine.name)}
+				column="label"
+				text={translateAdminCopy(props.routine.label)}
 				minWidth={260}
 				maxLines={1}
 			/>
@@ -117,7 +117,7 @@ const AgentRoutineTableRow: Component<{
 			/>
 			<Table.Text
 				column="agentKey"
-				text={getAgentName(props.routine.agentKey)}
+				text={getAgentLabel(props.routine.agentKey)}
 				minWidth={160}
 				maxLines={1}
 			/>

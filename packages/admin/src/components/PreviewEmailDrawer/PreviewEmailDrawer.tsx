@@ -34,7 +34,7 @@ import {
 	formatEmailRecipients,
 } from "@/utils/emails";
 
-const JSONPreview = lazy(() => import("@/components/JSONPreview/JSONPreview"));
+const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
 
 interface PreviewEmailPanelProps {
 	id: Accessor<number | undefined>;
@@ -290,7 +290,7 @@ const PreviewEmailDrawer: Component<PreviewEmailPanelProps> = (props) => {
 								</Skeleton>
 							}
 						>
-							<JSONPreview json={email.data?.data.data || {}} />
+							<JsonPreview json={email.data?.data.data || {}} />
 						</Loading>
 					</div>
 				</Show>

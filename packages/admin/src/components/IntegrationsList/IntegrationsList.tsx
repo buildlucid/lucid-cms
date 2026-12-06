@@ -15,7 +15,7 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import CardState from "@/components/CardState/CardState";
-import CopyAPIKeyModal from "@/components/CopyAPIKeyModal/CopyAPIKeyModal";
+import CopyApiKeyModal from "@/components/CopyApiKeyModal/CopyApiKeyModal";
 import DeleteIntegrationModal from "@/components/DeleteIntegrationModal/DeleteIntegrationModal";
 import InfoRow from "@/components/InfoRow/InfoRow";
 import IntegrationTableRow from "@/components/IntegrationTableRow/IntegrationTableRow";
@@ -24,7 +24,7 @@ import { OAuthConnectionsList } from "@/components/OAuthConnectionsList/OAuthCon
 import Pagination from "@/components/Pagination/Pagination";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
 import QueryToolbar from "@/components/QueryToolbar/QueryToolbar";
-import RegenerateAPIKeyModal from "@/components/RegenerateAPIKeyModal/RegenerateAPIKeyModal";
+import RegenerateApiKeyModal from "@/components/RegenerateApiKeyModal/RegenerateApiKeyModal";
 import Table from "@/components/Table/Table";
 import UpsertIntegrationDrawer from "@/components/UpsertIntegrationDrawer/UpsertIntegrationDrawer";
 import { Permissions } from "@/constants/permissions";
@@ -49,12 +49,12 @@ export const IntegrationsList: Component<{
 	const rowTarget = useRowTarget({
 		triggers: {
 			delete: false,
-			regenerateAPIKey: false,
+			regenerateApiKey: false,
 			update: false,
 		},
 	});
-	const [getAPIKey, setAPIKey] = createSignal<string | undefined>();
-	const [getOpenCopyAPIKey, setOpenCopyAPIKey] = createSignal(false);
+	const [getApiKey, setApiKey] = createSignal<string | undefined>();
+	const [getOpenCopyApiKey, setOpenCopyApiKey] = createSignal(false);
 
 	// ----------------------------------------
 	// Queries
@@ -88,10 +88,10 @@ export const IntegrationsList: Component<{
 		return (scopes.data?.data ?? []).flatMap((group) =>
 			group.scopes.map((scope) => {
 				const groupLabel = helpers.getLocaleValue({
-					value: group.details.name,
+					value: group.details.label,
 				});
 				const scopeLabel = helpers.getLocaleValue({
-					value: scope.details.name,
+					value: scope.details.label,
 				});
 
 				return {
@@ -368,8 +368,8 @@ export const IntegrationsList: Component<{
 				}}
 				callbacks={{
 					onCreateSuccess: (key) => {
-						setAPIKey(key);
-						setOpenCopyAPIKey(true);
+						setApiKey(key);
+						setOpenCopyApiKey(true);
 					},
 				}}
 			/>
@@ -383,29 +383,29 @@ export const IntegrationsList: Component<{
 					},
 				}}
 			/>
-			<CopyAPIKeyModal
-				apiKey={getAPIKey()}
+			<CopyApiKeyModal
+				apiKey={getApiKey()}
 				state={{
-					open: getOpenCopyAPIKey(),
+					open: getOpenCopyApiKey(),
 					setOpen: (state: boolean) => {
-						setOpenCopyAPIKey(state);
-						if (!state) setAPIKey(undefined);
+						setOpenCopyApiKey(state);
+						if (!state) setApiKey(undefined);
 					},
 				}}
 			/>
-			<RegenerateAPIKeyModal
+			<RegenerateApiKeyModal
 				id={rowTarget.getTargetId}
 				services={api.integrations}
 				state={{
-					open: rowTarget.getTriggers().regenerateAPIKey,
+					open: rowTarget.getTriggers().regenerateApiKey,
 					setOpen: (state: boolean) => {
-						rowTarget.setTrigger("regenerateAPIKey", state);
+						rowTarget.setTrigger("regenerateApiKey", state);
 					},
 				}}
 				callbacks={{
 					onSuccess: (key) => {
-						setAPIKey(key);
-						setOpenCopyAPIKey(true);
+						setApiKey(key);
+						setOpenCopyApiKey(true);
 					},
 				}}
 			/>

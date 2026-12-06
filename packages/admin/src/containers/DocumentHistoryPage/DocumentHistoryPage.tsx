@@ -16,7 +16,7 @@ import RestoreRevisionModal from "@/components/RestoreRevisionModal/RestoreRevis
 import Skeleton from "@/components/Skeleton/Skeleton";
 import { useAgentScreen } from "@/hooks/useAgentScreen/useAgentScreen";
 import { useDocumentHistoryState } from "@/hooks/useDocumentHistoryState/useDocumentHistoryState";
-import { useDocumentHistoryUIState } from "@/hooks/useDocumentHistoryUIState/useDocumentHistoryUIState";
+import { useDocumentHistoryUiState } from "@/hooks/useDocumentHistoryUiState/useDocumentHistoryUiState";
 import { createDocumentLocalization } from "@/hooks/useDocumentLocalization/useDocumentLocalization";
 import { usePageTitle } from "@/hooks/usePageTitle/usePageTitle";
 import T from "@/translations";
@@ -31,7 +31,7 @@ const DocumentHistoryPage: Component = () => {
 	// Hooks & State
 	const navigate = useNavigate();
 	const state = useDocumentHistoryState();
-	const uiState = useDocumentHistoryUIState({
+	const uiState = useDocumentHistoryUiState({
 		collectionQuery: state.collectionQuery,
 		collection: state.collection,
 	});
@@ -122,7 +122,7 @@ const DocumentHistoryPage: Component = () => {
 						collectionKey: state.collectionKey,
 						collectionName: state.collectionName,
 						collectionSingularName: state.collectionSingularName,
-						documentID: state.documentId,
+						documentId: state.documentId,
 						document: state.document,
 						ui: uiState,
 						showRevisionNavigation: () => true,

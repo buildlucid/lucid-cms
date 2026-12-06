@@ -3,10 +3,10 @@ import type {
 	ContentLocaleInput,
 	ContentMedia,
 	IsLocalized,
-	Media,
-	MediaListItem,
 	MediaResolveUrlOptions,
 	MediaUrl,
+	PublicMedia,
+	PublicMediaListItem,
 } from "@lucidcms/types";
 import type { MediaListOptions } from "../types/contracts.js";
 import type { LucidClientResponse } from "../types/errors.js";
@@ -14,10 +14,7 @@ import type {
 	LucidRequestOptions,
 	LucidTransport,
 } from "../types/transport.js";
-import {
-	encodePathPreservingSlashes,
-	encodePathSegment,
-} from "../utils/url.js";
+import { encodePathSegment } from "../utils/url.js";
 
 export type MediaGetSingleInput<
 	TLocale extends string | undefined = undefined,
@@ -38,17 +35,18 @@ export type MediaGetMultipleInput<
 
 export type MediaGetSingleResponse<
 	TLocale extends string | undefined = undefined,
-> = LucidClientResponse<ContentMedia<Media, IsLocalized<TLocale>>>;
+> = LucidClientResponse<ContentMedia<PublicMedia, IsLocalized<TLocale>>>;
 
 /** List items leave out audio transcripts unless `include` has `transcripts`. */
 export type MediaGetMultipleResponse<
 	TLocale extends string | undefined = undefined,
 > = LucidClientResponse<
-	ContentList<ContentMedia<MediaListItem, IsLocalized<TLocale>>>
+	ContentList<ContentMedia<PublicMediaListItem, IsLocalized<TLocale>>>
 >;
 
 export type MediaResolveUrlInput = MediaResolveUrlOptions & {
-	key: string;
+	/** The media ID. */
+	id: number;
 	request?: LucidRequestOptions;
 };
 
@@ -65,7 +63,7 @@ export interface LucidMediaClient {
 		input?: MediaGetMultipleInput<TLocale>,
 	): Promise<MediaGetMultipleResponse<TLocale>>;
 
-	/** Resolves a media key to a URL with optional image transformations. */
+	/** Gets the URL a media item is shown at, with an optional image preset or format. */
 	resolveUrl(input: MediaResolveUrlInput): Promise<MediaResolveUrlResponse>;
 }
 
@@ -76,7 +74,7 @@ export const createMediaClient = (
 	getSingle: async <TLocale extends string | undefined = undefined>(
 		input: MediaGetSingleInput<TLocale>,
 	) =>
-		await transport.request<ContentMedia<Media, IsLocalized<TLocale>>>({
+		await transport.request<ContentMedia<PublicMedia, IsLocalized<TLocale>>>({
 			operation: "media.getSingle",
 			method: "GET",
 			path: `/media/${encodePathSegment(String(input.id))}`,
@@ -87,7 +85,7 @@ export const createMediaClient = (
 		input: MediaGetMultipleInput<TLocale> = {},
 	) =>
 		await transport.request<
-			ContentList<ContentMedia<MediaListItem, IsLocalized<TLocale>>>
+			ContentList<ContentMedia<PublicMediaListItem, IsLocalized<TLocale>>>
 		>({
 			operation: "media.getMultiple",
 			method: "GET",
@@ -107,9 +105,9 @@ export const createMediaClient = (
 	resolveUrl: async (input) =>
 		await transport.request<MediaUrl>({
 			operation: "media.resolveUrl",
-			method: "POST",
-			path: `/media/resolve/${encodePathPreservingSlashes(input.key)}`,
-			body: {
+			method: "GET",
+			path: `/media/${encodePathSegment(String(input.id))}/url`,
+			query: {
 				preset: input.preset,
 				format: input.format,
 			},

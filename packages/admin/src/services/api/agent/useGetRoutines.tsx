@@ -11,7 +11,7 @@ interface QueryParams {
 	queryString?: Accessor<string>;
 }
 
-/** Gets routines. Without a query string it gets every routine, sorted by name. */
+/** Lists routines by label. An empty query returns all routines. */
 const useGetRoutines = (params?: QueryHook<QueryParams>) => {
 	const queryParams = createMemo(() =>
 		serviceHelpers.getQueryParams<QueryParams>(params?.queryParams ?? {}),
@@ -25,7 +25,7 @@ const useGetRoutines = (params?: QueryHook<QueryParams>) => {
 				url: "/api/v1/agent/routines",
 				query: queryParams().queryString
 					? queryParams()
-					: { perPage: -1, sort: { name: "asc" } },
+					: { perPage: -1, sort: { label: "asc" } },
 			}),
 		placeholderData: keepPreviousData,
 		get enabled() {

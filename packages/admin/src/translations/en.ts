@@ -484,7 +484,7 @@ export default {
 	"permissions.settings.update": "Update Settings",
 	"settings:update": "Update Settings",
 	"permissions.cache.clear": "Clear Cache",
-	"permissions.documents.restore": "Restore Revisions",
+	"permissions.documents.restore.revisions": "Restore Revisions",
 	"permissions.documents.publish.subgroup": "Publish",
 	"permissions.documents.review": "Approve Requests",
 	"permissions.documents.review.description":
@@ -500,7 +500,7 @@ export default {
 		"Save changes to latest straight away, unless the collection reviews updates. Includes proposing changes.",
 	"permissions.documents.update.request.description":
 		"Propose changes in an update request. Latest changes once the request is approved and completed.",
-	"permissions.documents.restore.description":
+	"permissions.documents.restore.revisions.description":
 		"Restore earlier revisions, or propose them where changes are reviewed.",
 	"permissions.documents.publish.direct.description":
 		"Publish to and unpublish from environments straight away, unless they're reviewed. Includes requesting it.",
@@ -772,7 +772,7 @@ export default {
 	"ai.media.alt.generate.locales.label": "Locales",
 	"ai.media.alt.generate.locales.selected": "{{count}} selected",
 	"ai.media.alt.generate.direction.label": "Direction",
-	"ai.media.alt.generate.instruction.placeholder":
+	"ai.media.alt.generate.instructions.placeholder":
 		"Mention important context, wording to avoid, or how concise the description should be.",
 	"ai.media.alt.generate.preview.title": "Selected image",
 	"ai.media.alt.generate.preview.empty": "No image selected.",
@@ -840,9 +840,9 @@ export default {
 	"ai.media.audio.generate.voice.preview.play": "Play voice sample",
 	"ai.media.audio.generate.voice.preview.stop": "Stop voice sample",
 	"ai.media.audio.generate.characters": "Characters",
-	"ai.media.audio.generate.instruction.placeholder":
+	"ai.media.audio.generate.instructions.placeholder":
 		"Describe the delivery, such as tone, pacing and emotion.",
-	"ai.media.image.generate.instruction.placeholder":
+	"ai.media.image.generate.prompt.placeholder":
 		"Describe the subject, setting, style, framing, and any details Lucid should preserve.",
 	"ai.media.image.generate.source.label": "Source Image",
 	"ai.media.image.generate.source.add": "Add source",
@@ -897,7 +897,7 @@ export default {
 		"Create a story-led cinematic image with dramatic composition, atmospheric lighting, depth, and a believable mood.",
 	"ai.generation.loading": "Generating",
 	"ai.generation.response.empty": "The response will appear here.",
-	"ai.generation.instruction.label": "Direction",
+	"ai.generation.direction.label": "Direction",
 	"ai.generation.guidance.label": "Guidance",
 	"common.meta": "Meta",
 	"common.access": "Access",
@@ -929,7 +929,7 @@ export default {
 	"common.open.in.new.tab": "Open in New Tab",
 	"common.dimensions": "Dimensions",
 	"common.duration": "Duration",
-	"common.average.colour": "Average Colour",
+	"common.average.color": "Average Color",
 	"common.focal.point": "Focal Point",
 	"common.extension": "Extension",
 	"media.processed.clear.action": "Clear Processed",
@@ -944,7 +944,7 @@ export default {
 		"This media will be available when processing is complete.",
 	"media.status.failed.description": "This media could not be processed.",
 	"common.status.completed": "Completed",
-	"common.status.cancelled": "Cancelled",
+	"common.status.canceled": "Canceled",
 	"common.status.success": "Success",
 	"common.status": "Status",
 	"queue.adapter": "Queue Adapter",
@@ -970,7 +970,7 @@ export default {
 	"jobs.dispatch.attempts": "Dispatch Attempts",
 	"jobs.dispatch.error": "Dispatch Error",
 	"common.available.at": "Available At",
-	"common.cancelled.at": "Cancelled At",
+	"common.canceled.at": "Canceled At",
 	"common.started.at": "Started At",
 	"common.completed.at": "Completed At",
 	"common.failed.at": "Failed At",
@@ -1128,7 +1128,7 @@ export default {
 		"Are you sure you want to clear the processed images?",
 	"system.cache.button": "Clear Cache",
 	"system.cache.setting.message":
-		"Remove all cached data. Performance may be temporarily affected whilst the cache rebuilds",
+		"Remove all cached data. Performance may be temporarily affected while the cache rebuilds",
 	"modals.system.cache.title": "Clear KV Cache",
 	"modals.system.cache.description":
 		"This will delete all cached data from the KV store. API responses may be slower until cache is rebuilt.",
@@ -1228,7 +1228,7 @@ export default {
 	"modals.account.reauthenticate.log.in.again.submit": "Log In Again",
 	"modals.account.passkey.rename.title": "Rename Passkey",
 	"modals.account.passkey.rename.description":
-		"Give this passkey a name you'll recognise, such as the device or password manager it's saved in.",
+		"Give this passkey a name you'll recognize, such as the device or password manager it's saved in.",
 	"modals.common.delete.integration.title": "Delete Integration",
 	"modals.common.delete.integration.description":
 		"Are you sure you want to delete this integration?",
@@ -1390,15 +1390,15 @@ export default {
 	"account.email.change.edit.description":
 		"Changing your email sends a confirmation link to the new address. Your current email remains active until the change is confirmed.",
 	"account.email.change.cancel.action": "Cancel Email Change",
-	"toasts.email.change.cancel.success.title": "Email change cancelled",
+	"toasts.email.change.cancel.success.title": "Email change canceled",
 	"toasts.email.change.cancel.success.message":
-		"The pending email change has been cancelled",
+		"The pending email change has been canceled",
 	"toasts.email.change.confirm.success.title": "Email changed",
 	"toasts.email.change.confirm.success.message":
 		"Your new email address has been confirmed",
-	"toasts.email.change.revert.success.title": "Email change cancelled",
+	"toasts.email.change.revert.success.title": "Email change canceled",
 	"toasts.email.change.revert.success.message":
-		"The email change has been cancelled or reverted",
+		"The email change has been canceled or reverted",
 	"account.profile.picture.title": "Profile Picture",
 	"account.profile.picture.description": "Choose an image for this user.",
 	"account.profile.picture.image.only": "Profile pictures must be image files.",
@@ -1471,7 +1471,7 @@ export default {
 	"system.settings.title": "System Settings",
 	"connection.manage.title": "Connect to Lucid",
 	"connection.manage.description":
-		"Securely connect this CMS to your Lucid organisation.",
+		"Securely connect this CMS to your Lucid organization.",
 	"integrations.manage.title": "Integrations",
 	"integrations.api.keys.title": "API Key Integrations",
 	"integrations.api.keys.description":
@@ -1534,14 +1534,14 @@ export default {
 		"No applications have connected through OAuth yet.",
 	"oauth.connections.empty.title": "No OAuth Connections",
 	"oauth.connections.empty.description":
-		"OAuth connections appear here after an external application is authorised.",
+		"OAuth connections appear here after an external application is authorized.",
 	"oauth.connections.principal.label": "Access as",
 	"oauth.connections.permission.count": "1 permission",
 	"oauth.connections.permissions.count": "{{count}} permissions",
 	"oauth.connections.update.action": "Edit name",
 	"oauth.connections.update.title": "Edit OAuth Connection",
 	"oauth.connections.update.description":
-		"Set a private name to help you recognise the {{name}} connection.",
+		"Set a private name to help you recognize the {{name}} connection.",
 	"oauth.connections.revoke.action": "Revoke",
 	"oauth.connections.revoke.title": "Revoke OAuth Connection",
 	"oauth.connections.revoke.description":
@@ -1551,7 +1551,7 @@ export default {
 		"The OAuth connection name has been updated.",
 	"oauth.connections.revoked.title": "OAuth connection revoked",
 	"oauth.connections.revoked.message": "The OAuth connection has been revoked.",
-	"oauth.consent.title": "Authorise Connection",
+	"oauth.consent.title": "Authorize Connection",
 	"oauth.consent.eyebrow": "Secure OAuth connection",
 	"oauth.consent.application.request": "{{name}} wants to connect",
 	"oauth.consent.description":
@@ -1599,7 +1599,7 @@ export default {
 		"Return to the application that sent you here and start the connection again.",
 	"connection.connected.title": "Connected to Lucid",
 	"connection.connected.description":
-		"This CMS can securely access the Lucid services enabled for your organisation.",
+		"This CMS can securely access the Lucid services enabled for your organization.",
 	"connection.disconnected.title": "Not connected",
 	"connection.disconnected.description":
 		"Connect to Lucid to enable protected Lucid services such as AI generation.",
@@ -1784,7 +1784,7 @@ export default {
 		"Document counts leave out deleted documents.",
 	"diagnostics.content.mode.single": "Single",
 	"diagnostics.content.mode.multiple": "Multiple",
-	"diagnostics.content.localized": "Localised",
+	"diagnostics.content.localized": "Localized",
 	"diagnostics.content.revisions": "Revisions",
 	"diagnostics.content.document.count": "1 document",
 	"diagnostics.content.documents.count": "{{count}} documents",
@@ -1813,7 +1813,6 @@ export default {
 	"diagnostics.ai.feature.custom.generation": "Custom generation",
 	"diagnostics.ai.feature.chat.titles": "Chat titles",
 	"diagnostics.ai.feature.agents": "Agents",
-	"diagnostics.ai.feature.mcp": "MCP",
 	"diagnostics.ai.memory": "Memory",
 	"diagnostics.ai.memory.personal": "Personal",
 	"diagnostics.ai.memory.shared": "Shared",
@@ -1885,7 +1884,7 @@ export default {
 	"home.view.label": "Home view",
 	"home.view.ask": "Ask",
 	"home.view.overview": "Overview",
-	"home.customize": "Customise",
+	"home.customize": "Customize",
 	"home.customize.widgets": "Widgets",
 	"home.customize.widgets.label": "Show on your overview",
 	"home.customize.reset": "Reset to default",
@@ -1991,7 +1990,7 @@ export default {
 	"account.preferences.ai.title": "Show AI Features",
 	"account.preferences.ai.description":
 		"Turn off to hide agents, AI generation and other AI tools from your admin. This only changes what you see.",
-	"errors.auth.unauthorized": "Unauthorised",
+	"errors.auth.unauthorized": "Unauthorized",
 	"fields.validation.other.locales.errors":
 		"This field has errors in other locales",
 	"empty.states.emails.title": "No Emails Found",
@@ -2014,8 +2013,8 @@ export default {
 		"Usage sessions will appear here once AI features are used.",
 	"empty.states.ai.usage.note": "No AI usage has been recorded yet.",
 	"fields.options.label": "Option {{count}}",
-	"fields.color.picker.open": "Open colour picker",
-	"fields.color.preset": "Colour preset {{value}}",
+	"fields.color.picker.open": "Open color picker",
+	"fields.color.preset": "Color preset {{value}}",
 	"fields.range.value": "Range value",
 	"fields.range.start.value": "Range start value",
 	"fields.range.end.value": "Range end value",
@@ -2079,12 +2078,12 @@ export default {
 	"common.status.scheduled": "Scheduled",
 	"common.attempt.count": "Attempt Count",
 	"common.transactions": "Transactions",
-	"common.identifier": "Identifier",
+	"common.adapter": "Adapter",
 	"connection.status.label": "Connection Status",
 	"connection.status.connected": "Connected",
 	"connection.status.disconnected": "Disconnected",
 	"connection.status.revoked": "Revoked",
-	"connection.organisation.label": "Lucid Organisation",
+	"connection.organization.label": "Lucid Organization",
 	"connection.name.label": "Connection Name",
 	"connection.last.verified.label": "Last Verified",
 	"common.not.checked": "Not checked",
@@ -2125,13 +2124,13 @@ export default {
 	"connection.errors.issuer.invalid":
 		"The authorization response did not come from the configured Lucid issuer. Start again.",
 	"connection.errors.expired": "This connection request expired. Start again.",
-	"connection.errors.denied": "The Lucid connection request was cancelled.",
+	"connection.errors.denied": "The Lucid connection request was canceled.",
 	"connection.errors.authorization.failed":
 		"Lucid could not authorize this CMS. Start the connection again.",
 	"connection.errors.unknown": "The Lucid connection could not be verified.",
 	"toasts.connection.connected.title": "Connected to Lucid",
 	"toasts.connection.connected.message":
-		"This CMS is now connected to your Lucid organisation.",
+		"This CMS is now connected to your Lucid organization.",
 	"toasts.connection.failed.title": "Connection not completed",
 	"toasts.connection.verified.title": "Connection verified",
 	"toasts.connection.verified.message":
@@ -2277,9 +2276,9 @@ export default {
 	"routes.auth.email.change.revert.title": "Cancel or Revert Email Change",
 	"routes.auth.email.change.revert.description":
 		"Use this link to cancel a pending email change or revert a recent confirmed change.",
-	"routes.auth.email.change.reverted.title": "Email Change Cancelled",
+	"routes.auth.email.change.reverted.title": "Email Change Canceled",
 	"routes.auth.email.change.reverted.description":
-		"The email change has been cancelled or reverted.",
+		"The email change has been canceled or reverted.",
 	"common.load.more": "Load More",
 	"media.info.title": "Media",
 	"media.info.description": "Storage and processed images",
@@ -2332,7 +2331,7 @@ export default {
 	"ai.usage.usage": "Usage",
 	"ai.usage.charts.title": "Usage Charts",
 	"ai.usage.charts.description":
-		"Visualise AI usage, spend, and AI call patterns over time",
+		"Visualize AI usage, spend, and AI call patterns over time",
 	"ai.usage.charts.metric": "Metric",
 	"ai.usage.charts.error": "Unable to load AI usage chart.",
 	"ai.connection.warning.title": "Connect Lucid to enable AI services",
@@ -2389,7 +2388,7 @@ export default {
 		"Plan allowance is used first, then granted credit, then purchased credit.",
 	"ai.credits.left.of": "{{left}} left of {{total}}",
 	"ai.credits.debt":
-		"Your organisation has an unpaid balance, so AI features are paused until it's settled in your Lucid account.",
+		"Your organization has an unpaid balance, so AI features are paused until it's settled in your Lucid account.",
 	"ai.credits.connection.cap": "Monthly cap for this CMS",
 	"ai.credits.connection.cap.none":
 		"No cap is set. You can add one to this connection in your Lucid account.",
@@ -2412,7 +2411,7 @@ export default {
 	"integrations.scopes.documents.update-request": "Propose Updates",
 	"integrations.scopes.documents.delete": "Delete",
 	"integrations.scopes.documents.delete-request": "Request Deletion",
-	"integrations.scopes.documents.restore": "Restore",
+	"integrations.scopes.documents.restore-revisions": "Restore Revisions",
 	"integrations.scopes.documents.publish": "Publish",
 	"integrations.scopes.documents.publish-request": "Request Publishing",
 	"integrations.scopes.documents.review": "Review",
@@ -2559,7 +2558,7 @@ export default {
 	"deploys.status.failed": "Failed",
 	"deploys.status.triggered": "Triggered",
 	"deploys.status.timed.out": "Timed out",
-	"deploys.status.cancelled": "Cancelled",
+	"deploys.status.canceled": "Canceled",
 	"deploys.source.trigger_one": "Trigger · 1 change",
 	"deploys.source.trigger_other": "Trigger · {{count}} changes",
 	"deploys.source.trigger.label": "Trigger",
@@ -2579,7 +2578,7 @@ export default {
 	"deploys.summary.triggered": "Triggered {{time}}",
 	"deploys.summary.failed": "Failed {{time}}",
 	"deploys.summary.timed.out": "Timed out {{time}}",
-	"deploys.summary.cancelled": "Cancelled {{time}}",
+	"deploys.summary.canceled": "Canceled {{time}}",
 	"deploys.summary.named": "{{name}} · {{detail}}",
 	"deploys.menu.open": "Open deploys",
 	"deploys.menu.view.all": "View All Deploys",
@@ -2606,13 +2605,12 @@ export default {
 	"toasts.deploys.disabled.title": "Deploy turned off",
 	"toasts.deploys.disabled.message":
 		"Nothing starts it until it's turned back on.",
-	"toasts.deploys.run.cancelled.queued.title": "Queued run cancelled",
-	"toasts.deploys.run.cancelled.queued.message": "It won't start.",
-	"toasts.deploys.run.cancelled.host.title": "Run cancelled",
-	"toasts.deploys.run.cancelled.host.message":
-		"The host is stopping the build.",
-	"toasts.deploys.run.cancelled.waiting.title": "Stopped waiting",
-	"toasts.deploys.run.cancelled.waiting.message":
+	"toasts.deploys.run.canceled.queued.title": "Queued run canceled",
+	"toasts.deploys.run.canceled.queued.message": "It won't start.",
+	"toasts.deploys.run.canceled.host.title": "Run canceled",
+	"toasts.deploys.run.canceled.host.message": "The host is stopping the build.",
+	"toasts.deploys.run.canceled.waiting.title": "Stopped waiting",
+	"toasts.deploys.run.canceled.waiting.message":
 		"The host may still finish the build.",
 	"modals.deploys.disable.title": "Turn Off {{name}}?",
 	"modals.deploys.disable.description":
@@ -2761,13 +2759,13 @@ export default {
 	"agent.context.title": "Context window",
 	"agent.context.tokens": "{{used}} of {{limit}} tokens used",
 	"agent.context.description":
-		"Older messages are summarised automatically as this fills up. Your full chat stays here.",
-	"agent.context.compacting": "Summarising earlier messages…",
+		"Older messages are summarized automatically as this fills up. Your full chat stays here.",
+	"agent.context.compacting": "Summarizing earlier messages…",
 	"agent.context.compact": "Compact now",
 	"agent.context.compact.cost": "Uses AI credits",
 	"agent.context.compacted": "Context compacted",
 	"agent.context.compacted.description":
-		"Earlier messages were summarised to free up space. They are still here, and the agent can still look them up.",
+		"Earlier messages were summarized to free up space. They are still here, and the agent can still look them up.",
 	"agent.chat.stopped": "You stopped this reply.",
 	"agent.error.title": "The agent hit a problem",
 	"agent.error.usage.action": "View AI Usage",
@@ -2870,7 +2868,7 @@ export default {
 	"agent.routine.conversation.new.description":
 		"Each run starts a new chat with the previous run’s summary.",
 	"agent.routine.conversation.reuse.description":
-		"Continue in the routine’s latest chat, or start one on the first run. Instructions are only repeated when they change, and older history is summarised when needed.",
+		"Continue in the routine’s latest chat, or start one on the first run. Instructions are only repeated when they change, and older history is summarized when needed.",
 	"agent.routine.task.label": "What should the agent do?",
 	"agent.routine.instructions.placeholder":
 		"For example: Each week, suggest three new blog posts our readers would enjoy, with a short outline and sources for each.",
@@ -3014,7 +3012,7 @@ export default {
 	"agent.interaction.cancel": "Cancel",
 	"agent.interaction.answered": "Answered",
 	"agent.interaction.submitted": "Submitted",
-	"agent.interaction.cancelled": "Cancelled",
+	"agent.interaction.canceled": "Canceled",
 	"agent.interaction.response": "Response",
 	"agent.composer.placeholder.instructions": "Send new instructions instead…",
 	"agent.confirmation.mode.label": "Tool confirmation",
@@ -3060,8 +3058,8 @@ export default {
 	"agent.models.unavailable": "Models could not be loaded.",
 	"agent.models.unavailable.connection":
 		"Connect this CMS to Lucid to choose a model. The saved model is kept.",
-	"agent.models.unavailable.organisation":
-		"Your Lucid organisation has turned the agent off. The saved model is kept.",
+	"agent.models.unavailable.organization":
+		"Your Lucid organization has turned the agent off. The saved model is kept.",
 	"agent.models.removed":
 		"This model is no longer offered, so the next reply uses the default.",
 	"agent.unavailable.no-connection.title": "Connect to Lucid to Use the Agent",
@@ -3071,15 +3069,15 @@ export default {
 		"The Lucid Connection Was Revoked",
 	"agent.unavailable.connection-revoked.message":
 		"Your chats and routines are still here. Reconnect this CMS to Lucid to send messages and run routines.",
-	"agent.unavailable.organisation-disabled.title":
-		"Your Organisation Has Turned the Agent Off",
-	"agent.unavailable.organisation-disabled.message":
-		"Your chats and routines are still here. An admin of your Lucid organisation can turn the agent back on. If they just did, verify the connection in system settings.",
+	"agent.unavailable.organization-disabled.title":
+		"Your Organization Has Turned the Agent Off",
+	"agent.unavailable.organization-disabled.message":
+		"Your chats and routines are still here. An admin of your Lucid organization can turn the agent back on. If they just did, verify the connection in system settings.",
 	"agent.unavailable.action": "Open System Settings",
 	"agent.routine.status.unavailable":
 		"Paused until this CMS is connected to Lucid",
-	"agent.routine.status.organisation-disabled":
-		"Paused while your Lucid organisation has the agent turned off",
+	"agent.routine.status.organization-disabled":
+		"Paused while your Lucid organization has the agent turned off",
 	"agent.interaction.details.show": "Show details",
 	"agent.interaction.details.hide": "Hide details",
 	"agent.confirmation.waiting": "Waiting for your confirmation…",
@@ -3297,7 +3295,7 @@ export default {
 	"requests.activity.filters": "Filter activity",
 	"requests.activity.filter.documents": "Documents added or removed",
 	"requests.activity.filter.targets": "Targets added or removed",
-	"requests.activity.filter.acknowledgements": "Changes acknowledged",
+	"requests.activity.filter.acknowledgments": "Changes acknowledged",
 	"requests.activity.filter.reviewers": "Reviewers added or removed",
 	"requests.activity.filter.schedule": "Schedule changes",
 	"requests.activity.filter.publishes":
@@ -3356,7 +3354,7 @@ export default {
 	"requests.activity.target.acknowledged":
 		"{{name}} acknowledged the changes on {{target}}",
 	"requests.activity.target.unacknowledged":
-		"{{name}} withdrew their acknowledgement of the changes on {{target}}",
+		"{{name}} withdrew their acknowledgment of the changes on {{target}}",
 	"requests.activity.edited": "(edited)",
 	"requests.comment.placeholder": "Leave a comment",
 	"requests.comment.submit": "Comment",
@@ -3573,13 +3571,13 @@ export default {
 		"Nothing has been published to this environment.",
 	"documents.compare.error":
 		"This version couldn't be loaded. Try choosing it again.",
-	"requests.target.status.acknowledge.required": "Acknowledgement required",
+	"requests.target.status.acknowledge.required": "Acknowledgment required",
 	"requests.target.status.acknowledged": "Acknowledged",
 	"requests.blocker.acknowledge.required":
 		"Review and acknowledge the current content on {{target}}.",
-	"toasts.requests.acknowledged.title": "Acknowledgement updated",
+	"toasts.requests.acknowledged.title": "Acknowledgment updated",
 	"toasts.requests.acknowledged.message":
-		"The acknowledgement applies to the versions you compared.",
+		"The acknowledgment applies to the versions you compared.",
 	"requests.documents": "Documents",
 	"requests.documents.count_one": "1 document",
 	"requests.documents.count_other": "{{count}} documents",
@@ -3662,7 +3660,7 @@ export default {
 		"The change could not be saved. Try again.",
 	"account.notifications.email.title": "Email Notifications",
 	"account.notifications.email.description":
-		"Tick a category or a notification to get an email as well as seeing it in Lucid.",
+		"Check a category or a notification to get an email as well as seeing it in Lucid.",
 	"home.widget.notifications.label": "Notifications",
 	"home.widget.notifications.description":
 		"What needs your attention, and your latest unread notifications.",

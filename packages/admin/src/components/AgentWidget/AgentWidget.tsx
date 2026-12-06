@@ -19,7 +19,7 @@ import AgentMemoryReview from "@/components/AgentMemoryReview/AgentMemoryReview"
 import AgentQuestionPanel from "@/components/AgentQuestionPanel/AgentQuestionPanel";
 import AgentWidgetUnavailable from "@/components/AgentWidgetUnavailable/AgentWidgetUnavailable";
 import Button from "@/components/Button/Button";
-import JSONPreview from "@/components/JSONPreview/JSONPreview";
+import JsonPreview from "@/components/JsonPreview/JsonPreview";
 import type { AdminOptions } from "@/extensions/types/config";
 import T, { translateAdminCopy } from "@/translations";
 import {
@@ -302,7 +302,7 @@ const AgentWidget: Component<{
 									<Show
 										when={!confirmationOnly()}
 										fallback={
-											<JSONPreview json={confirmation()?.input ?? {}} />
+											<JsonPreview json={confirmation()?.input ?? {}} />
 										}
 									>
 										<Show

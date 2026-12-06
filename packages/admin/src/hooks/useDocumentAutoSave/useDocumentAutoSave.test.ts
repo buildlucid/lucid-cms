@@ -93,7 +93,7 @@ describe("draft validation after reverting edits", () => {
 			expect(check).toHaveBeenCalledTimes(2);
 		},
 	);
-	it("pauses an in-flight validation during alignment and resumes autosave when cancelled", async () => {
+	it("pauses an in-flight validation during alignment and resumes autosave when canceled", async () => {
 		const response = {
 			data: { fields: [], bricks: [] },
 		};

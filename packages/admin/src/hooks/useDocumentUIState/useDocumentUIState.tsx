@@ -16,7 +16,7 @@ import { getDocumentCreateActions, getLatestAccess } from "@/utils/requests";
 import { createDocumentLocalization } from "../useDocumentLocalization/useDocumentLocalization";
 import useUserPreference from "../useUserPreference/useUserPreference";
 
-export function useDocumentUIState(props: {
+export function useDocumentUiState(props: {
 	collectionQuery: ReturnType<typeof api.collections.useGetSingle>;
 	collection: Accessor<Collection | undefined>;
 	collectionKey: Accessor<string>;
@@ -312,7 +312,7 @@ export function useDocumentUIState(props: {
 			localization !== undefined &&
 			localization !== false &&
 			localization.locales.length > 1 &&
-			siteStore.get.isAiFeatureEnabled("translation")
+			siteStore.get.isAiFeatureEnabled("contentTranslation")
 		);
 	});
 	//* translating changes content, whether into requests or the editor
@@ -444,7 +444,7 @@ export function useDocumentUIState(props: {
 	);
 
 	const restorePermission = createMemo(
-		() => props.collection()?.permissions.restore,
+		() => props.collection()?.permissions.restoreRevisions,
 	);
 
 	// ------------------------------------------
@@ -518,4 +518,4 @@ export function useDocumentUIState(props: {
 		autoSaveUserEnabled,
 	};
 }
-export type UseDocumentUIState = ReturnType<typeof useDocumentUIState>;
+export type UseDocumentUiState = ReturnType<typeof useDocumentUiState>;

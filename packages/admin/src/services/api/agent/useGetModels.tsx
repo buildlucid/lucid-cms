@@ -24,11 +24,11 @@ const useGetModels = (params: {
 						: undefined,
 				},
 			}),
-		//* the catalogue comes from the Lucid service, so there is nothing to load without it
+		//* the catalog comes from the Lucid service, so there is nothing to load without it
 		enabled:
 			params.agentKey() !== undefined &&
 			getAgentUnavailableReason() === undefined,
-		//* the server caches the catalogue too, so this only saves round trips
+		//* the server caches the catalog too, so this only saves round trips
 		staleTime: 60_000,
 	}));
 

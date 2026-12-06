@@ -32,7 +32,7 @@ const createAdminModules = () => {
 		async resolveId(source, importer, options) {
 			if (!importer || !isAdminModule(importer)) return;
 
-			// Options are passed on one by one, as Vite deprecates the `ssr` flag in favour of the environment.
+			// Vite resolves `ssr` from the environment. Forward the options individually.
 			const resolved = await this.resolve(
 				resolveAdminAlias(source) ?? source,
 				importer,

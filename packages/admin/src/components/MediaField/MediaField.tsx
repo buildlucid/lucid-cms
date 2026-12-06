@@ -24,7 +24,7 @@ interface MediaFieldProps {
 		fieldError: FieldError | undefined;
 		fieldErrors: FieldError[];
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -145,7 +145,7 @@ export const MediaField: Component<MediaFieldProps> = (props) => {
 				}),
 			}}
 			altLocaleError={props.state.altLocaleError}
-			localised={props.state.localised}
+			localized={props.state.localized}
 			disabled={disabled()}
 			extensions={props.state.fieldConfig.validation?.extensions}
 			type={props.state.fieldConfig.validation?.type}

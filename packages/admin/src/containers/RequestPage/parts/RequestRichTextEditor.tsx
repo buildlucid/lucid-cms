@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { useQueryClient } from "@tanstack/solid-query";
 import { Extension } from "@tiptap/core";
 import type { RequestDetails } from "@types";
@@ -23,8 +23,8 @@ const MENTION_LIMIT = 8;
 export const RequestRichTextEditor: Component<{
 	request: RequestDetails;
 	id: string;
-	value: RichTextJSON | undefined;
-	onChange: (value: RichTextJSON) => void;
+	value: RichTextJson | undefined;
+	onChange: (value: RichTextJson) => void;
 	onSubmit: () => void;
 	submitting: boolean;
 	/** Names the send button for screen readers and on hover. */

@@ -7,7 +7,7 @@ import AgentRunStatus from "@/components/AgentRunStatus/AgentRunStatus";
 import Skeleton from "@/components/Skeleton/Skeleton";
 import api from "@/services/api";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import {
 	type AgentPartGroup,
 	isSubagentWidgetData,
@@ -107,13 +107,13 @@ const SubagentRow: Component<{
 						}
 					>
 						<span class="block truncate text-xs text-title">
-							{props.subagent?.title ?? getAgentName(props.agentKey)}
+							{props.subagent?.title ?? getAgentLabel(props.agentKey)}
 						</span>
 					</Show>
 					<Show when={props.loading || props.subagent}>
 						<span class="block truncate text-2xs text-muted">
 							{[
-								getAgentName(props.agentKey),
+								getAgentLabel(props.agentKey),
 								props.subagent?.pending
 									? T()("agent.subagent.confirmation")
 									: undefined,

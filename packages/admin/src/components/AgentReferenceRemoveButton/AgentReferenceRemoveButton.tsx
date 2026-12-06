@@ -12,7 +12,7 @@ import Tooltip from "@/components/Tooltip/Tooltip";
  */
 const AgentReferenceRemoveButton: Component<{
 	label: string;
-	/** Asks for a second click, labelled with this while primed. */
+	/** Asks for a second click, labeled with this while primed. */
 	confirmLabel?: string;
 	class: string;
 	onRemove: () => void;

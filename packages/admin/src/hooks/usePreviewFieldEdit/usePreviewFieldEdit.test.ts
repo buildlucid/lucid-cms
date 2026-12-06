@@ -102,7 +102,7 @@ describe("editing fields from the preview", () => {
 		dispose();
 	});
 
-	test("types into a field the page shows as one undo step, putting it back when cancelled", () => {
+	test("types into a field the page shows as one undo step, putting it back when canceled", () => {
 		const { edit, dispose } = setup();
 		const title = at("title");
 

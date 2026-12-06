@@ -18,7 +18,7 @@ export interface Params {
 
 export const acknowledgeTargetReq = (params: Params) => {
 	return request<ResponseBody<null>>({
-		url: `/api/v1/requests/${params.id}/documents/${params.requestDocumentId}/targets/acknowledgement`,
+		url: `/api/v1/requests/${params.id}/documents/${params.requestDocumentId}/targets/acknowledgment`,
 		csrf: true,
 		method: "PATCH",
 		body: params.body,

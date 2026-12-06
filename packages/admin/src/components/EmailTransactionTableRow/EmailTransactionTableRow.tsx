@@ -34,10 +34,7 @@ const EmailTransactionTableRow: Component<EmailTransactionRowProps> = (
 				text={props.transaction.deliveryStatus}
 				variant={getPillVariant(props.transaction.deliveryStatus)}
 			/>
-			<Table.Text
-				column="identifier"
-				text={props.transaction.strategyIdentifier}
-			/>
+			<Table.Text column="adapterKey" text={props.transaction.adapterKey} />
 			<Table.Text column="message" text={props.transaction.message} />
 			<Table.Date column="createdAt" date={props.transaction.createdAt} />
 			<Table.Date column="updatedAt" date={props.transaction.updatedAt} />

@@ -23,7 +23,7 @@ const categoryIcons: Record<string, IconTypes> = {
 	requests: TbOutlineExternalLink,
 	workflows: TbOutlineProgress,
 	deploys: TbOutlineRocket,
-	agent: TbOutlineMessages,
+	agents: TbOutlineMessages,
 	lucid: TbOutlineSpeakerphone,
 };
 

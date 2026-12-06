@@ -59,11 +59,11 @@ export type PreviewHoverElement = {
 	rect: PreviewRect;
 };
 
-/** A brick or repeater item on the page, with its neighbours there to move it next to. */
+/** A brick or repeater item on the page, with its neighbors there to move it next to. */
 export type PreviewHoverBlock = PreviewHoverElement & {
 	previous: PreviewTarget | null;
 	next: PreviewTarget | null;
-	/** Whether it sits beside its neighbours, like cards in a row, rather than above them. */
+	/** Whether it sits beside its neighbors, like cards in a row, rather than above them. */
 	horizontal: boolean;
 };
 
@@ -131,8 +131,8 @@ export type PreviewPageMessages = {
 	edit: { target: PreviewTarget; text: string | null };
 	/** The text typed into a field on the page so far. */
 	inlineInput: { target: PreviewTarget; value: string };
-	/** Finishes typing, keeping what was typed or going back to what was there when `cancelled`. */
-	inlineEnd: { target: PreviewTarget; cancelled: boolean };
+	/** Finishes typing, keeping what was typed or going back to what was there when `canceled`. */
+	inlineEnd: { target: PreviewTarget; canceled: boolean };
 };
 
 /** Messages the builder sends the page, by type. */

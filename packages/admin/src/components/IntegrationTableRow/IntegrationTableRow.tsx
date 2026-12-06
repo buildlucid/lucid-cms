@@ -10,7 +10,7 @@ interface IntegrationTableRowProps {
 	index: number;
 	integration: Integration;
 	rowTarget: ReturnType<
-		typeof useRowTarget<"delete" | "update" | "regenerateAPIKey">
+		typeof useRowTarget<"delete" | "update" | "regenerateApiKey">
 	>;
 }
 
@@ -46,7 +46,7 @@ const IntegrationTableRow: Component<IntegrationTableRowProps> = (props) => {
 					icon: "key",
 					onClick: () => {
 						props.rowTarget.setTargetId(props.integration.id);
-						props.rowTarget.setTrigger("regenerateAPIKey", true);
+						props.rowTarget.setTrigger("regenerateApiKey", true);
 					},
 					permission: Permissions.IntegrationsRegenerate,
 					excludeFromRowClick: true,

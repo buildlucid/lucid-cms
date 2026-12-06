@@ -7,7 +7,7 @@ export interface AiUsageStat {
 	accent?: string;
 }
 
-/** Totals as a strip along the bottom of a card with `padding="none"`. An `accent` adds a coloured dot, such as the charted metric's line colour. */
+/** Card footer totals. Pass `accent` to show a metric's color. */
 const AiUsageStats: Component<{ stats: AiUsageStat[]; class?: string }> = (
 	props,
 ) => {

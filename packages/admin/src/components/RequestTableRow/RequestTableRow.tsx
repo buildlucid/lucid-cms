@@ -6,7 +6,7 @@ import Table from "@/components/Table/Table";
 import TableUserStackCell from "@/components/TableUserStackCell/TableUserStackCell";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
-import { getLocaleName } from "@/utils/locale-name";
+import { getLocaleLabel } from "@/utils/locale-label";
 import { getRequestState, requestStates, requestTypes } from "@/utils/requests";
 import { getRequestRoute } from "@/utils/route-helpers";
 
@@ -25,7 +25,7 @@ const RequestTableRow: Component<{
 	// Memos
 	//* language-only requests, eg. translations, say which languages they change
 	const localeNames = createMemo(() =>
-		props.request.locales?.map((code) => getLocaleName(code)),
+		props.request.locales?.map((code) => getLocaleLabel(code)),
 	);
 
 	// ----------------------------------------

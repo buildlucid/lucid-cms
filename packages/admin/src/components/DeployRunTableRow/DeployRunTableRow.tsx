@@ -8,7 +8,7 @@ import {
 	getDeployRunCancelLabel,
 	getDeployRunDuration,
 	getDeployRunSourceLabel,
-	isDeployRunCancellable,
+	isDeployRunCancelable,
 } from "@/utils/deploys";
 import formatDuration from "@/utils/format-duration";
 
@@ -51,7 +51,7 @@ const DeployRunTableRow: Component<{
 						if (props.deploy) props.onCancel(props.deploy);
 					},
 					permission: getDeployPermission(props.run.deployKey, "manage"),
-					show: props.deploy !== undefined && isDeployRunCancellable(props.run),
+					show: props.deploy !== undefined && isDeployRunCancelable(props.run),
 					variant: "danger",
 					sortOrder: 80,
 				},
@@ -62,7 +62,7 @@ const DeployRunTableRow: Component<{
 			</Table.Cell>
 			<Table.Text
 				column="deploy"
-				text={props.deploy?.name ?? props.run.deployKey}
+				text={props.deploy?.label ?? props.run.deployKey}
 				maxLines={1}
 			/>
 			<Table.Text

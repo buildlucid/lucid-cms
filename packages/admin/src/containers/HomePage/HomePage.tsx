@@ -22,10 +22,7 @@ import HomeViewSwitch from "./parts/HomeViewSwitch";
 
 const AgentHome = lazyPage(() => import("@/components/AgentHome/AgentHome"));
 
-/**
- * The admin's landing page. Ask opens on the agent's chat box, Overview on a
- * grid of widgets that users can customise and plugins can add to.
- */
+/** Admin landing page with Ask for chat and Overview for customizable widgets. */
 const HomePage: Component = () => {
 	// ----------------------------------------
 	// State & Hooks

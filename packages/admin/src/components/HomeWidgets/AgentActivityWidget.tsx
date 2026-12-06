@@ -14,17 +14,14 @@ import SkeletonListItems from "@/components/SkeletonListItems/SkeletonListItems"
 import StatusIndicator from "@/components/StatusIndicator/StatusIndicator";
 import api from "@/services/api";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import { getAgentRunDisplay, isRunBusy } from "@/utils/agent-chat";
 import dateHelpers from "@/utils/date-helpers";
 import homeMemory from "@/utils/home-memory";
 
 const widgetKey = "lucid.agentActivity";
 
-/**
- * The user's latest agent chats. Each row leads with a dot for its last run,
- * and only runs waiting on the user get a labelled status.
- */
+/** Shows recent chats and labels only runs waiting on the user. */
 const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 	// ----------------------------------------
 	// State & Hooks
@@ -73,7 +70,7 @@ const AgentActivityWidget: Component<{ size: HomeWidgetSize }> = () => {
 											href={`/admin/agent/chats/${conversation.id}`}
 											title={conversation.title}
 											description={[
-												getAgentName(conversation.agentKey),
+												getAgentLabel(conversation.agentKey),
 												conversation.routineId
 													? T()("agent.routine.run")
 													: undefined,

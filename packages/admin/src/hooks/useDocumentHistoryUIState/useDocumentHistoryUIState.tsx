@@ -2,12 +2,12 @@ import type { Collection, DocumentVersionType } from "@types";
 import { type Accessor, createMemo, createSignal } from "solid-js";
 import type api from "@/services/api";
 import type { LatestAccess } from "@/utils/requests";
-import type { UseDocumentUIState } from "../useDocumentUIState/useDocumentUIState";
+import type { UseDocumentUiState } from "../useDocumentUiState/useDocumentUiState";
 
-export function useDocumentHistoryUIState(props: {
+export function useDocumentHistoryUiState(props: {
 	collectionQuery: ReturnType<typeof api.collections.useGetSingle>;
 	collection: Accessor<Collection | undefined>;
-}): UseDocumentUIState {
+}): UseDocumentUiState {
 	const [getDeleteOpen, setDeleteOpen] = createSignal(false);
 	const [getUnpublishOpen, setUnpublishOpen] = createSignal(false);
 	const [getDuplicateOpen, setDuplicateOpen] = createSignal(false);
@@ -170,6 +170,6 @@ export function useDocumentHistoryUIState(props: {
 	};
 }
 
-export type UseDocumentHistoryUIState = ReturnType<
-	typeof useDocumentHistoryUIState
+export type UseDocumentHistoryUiState = ReturnType<
+	typeof useDocumentHistoryUiState
 >;

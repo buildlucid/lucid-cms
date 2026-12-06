@@ -3,7 +3,7 @@ import Modal from "@/components/Modal/Modal";
 import type { IntegrationServices } from "@/services/api/integrations";
 import T from "@/translations";
 
-interface RegenerateAPIKeyProps {
+interface RegenerateApiKeyProps {
 	id: Accessor<number | undefined> | number | undefined;
 	services: IntegrationServices;
 	state: {
@@ -15,10 +15,10 @@ interface RegenerateAPIKeyProps {
 	};
 }
 
-const RegenerateAPIKeyModal: Component<RegenerateAPIKeyProps> = (props) => {
+const RegenerateApiKeyModal: Component<RegenerateApiKeyProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
-	const regenerateAPIKey = props.services.useRegenerateAPIKey({
+	const regenerateApiKey = props.services.useRegenerateApiKey({
 		onSuccess: (data) => {
 			props.state.setOpen(false);
 			if (props.callbacks?.onSuccess)
@@ -35,21 +35,21 @@ const RegenerateAPIKeyModal: Component<RegenerateAPIKeyProps> = (props) => {
 			title={T()("modals.integrations.api.keys.regenerate.title")}
 			description={T()("modals.integrations.api.keys.regenerate.description")}
 			confirmVariant="primary"
-			loading={regenerateAPIKey.action.isPending}
-			error={regenerateAPIKey.errors()?.message}
+			loading={regenerateApiKey.action.isPending}
+			error={regenerateApiKey.errors()?.message}
 			onConfirm={() => {
 				const id = typeof props.id === "function" ? props.id() : props.id;
 				if (!id) return console.error("No id provided");
-				regenerateAPIKey.action.mutate({
+				regenerateApiKey.action.mutate({
 					id: id,
 				});
 			}}
 			onCancel={() => {
 				props.state.setOpen(false);
-				regenerateAPIKey.reset();
+				regenerateApiKey.reset();
 			}}
 		/>
 	);
 };
 
-export default RegenerateAPIKeyModal;
+export default RegenerateApiKeyModal;

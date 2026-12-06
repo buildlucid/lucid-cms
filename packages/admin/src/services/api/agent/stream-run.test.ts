@@ -20,7 +20,7 @@ const response = (chunks: string[], runId = "run") =>
 				controller.close();
 			},
 		}),
-		{ headers: { "X-Lucid-Agent-Run-ID": runId } },
+		{ headers: { "Lucid-Agent-Run-Id": runId } },
 	);
 const sse = (event: AgentStreamEvent, id?: string) =>
 	`${id ? `id: ${id}\n` : ""}data: ${JSON.stringify(event)}\n\n`;
@@ -133,7 +133,7 @@ test("recovery stops on an access error and never retries an unaccepted POST", a
 
 test("aborting a viewer cancels its reader without opening another connection", async () => {
 	const controller = new AbortController();
-	const cancelled = vi.fn();
+	const canceled = vi.fn();
 	vi.mocked(sendRequest).mockResolvedValueOnce(
 		new Response(
 			new ReadableStream<Uint8Array>({
@@ -147,9 +147,9 @@ test("aborting a viewer cancels its reader without opening another connection", 
 						),
 					);
 				},
-				cancel: cancelled,
+				cancel: canceled,
 			}),
-			{ headers: { "X-Lucid-Agent-Run-ID": "run" } },
+			{ headers: { "Lucid-Agent-Run-Id": "run" } },
 		),
 	);
 	await expect(
@@ -159,6 +159,6 @@ test("aborting a viewer cancels its reader without opening another connection", 
 			onEvent: () => controller.abort(),
 		}),
 	).rejects.toMatchObject({ name: "AbortError" });
-	expect(cancelled).toHaveBeenCalledTimes(1);
+	expect(canceled).toHaveBeenCalledTimes(1);
 	expect(sendRequest).toHaveBeenCalledTimes(1);
 });

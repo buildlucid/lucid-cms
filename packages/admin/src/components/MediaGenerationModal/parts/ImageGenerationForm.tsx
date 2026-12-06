@@ -51,7 +51,7 @@ const ImageGenerationForm: Component<{
 	fieldError: (
 		_key: "aspectRatio" | "resolution" | "quality" | "outputFormat",
 	) => ErrorResultObj | undefined;
-	instructionError?: ErrorResultObj;
+	promptError?: ErrorResultObj;
 	/** The model picker, shown beside the send button. */
 	modelPicker: JSX.Element;
 	/** Called whenever a value changes, so a new request gets a new idempotency key. */
@@ -60,7 +60,7 @@ const ImageGenerationForm: Component<{
 }> = (props) => {
 	// -----------------------------
 	// State & Hooks
-	const [instruction, setInstruction] = createSignal("");
+	const [prompt, setPrompt] = createSignal("");
 	const [guidance, setGuidance] =
 		createSignal<MediaImageGenerationGuidanceKey>();
 	const [chosenOptions, setChosenOptions] = createSignal<Partial<ImageOptions>>(
@@ -88,7 +88,7 @@ const ImageGenerationForm: Component<{
 		return url;
 	});
 	const canGenerate = createMemo(
-		() => !props.disabled && instruction().trim().length > 0,
+		() => !props.disabled && prompt().trim().length > 0,
 	);
 
 	// -----------------------------
@@ -125,7 +125,7 @@ const ImageGenerationForm: Component<{
 
 		props.onGenerate({
 			...current,
-			instruction: instruction().trim(),
+			prompt: prompt().trim(),
 			guidance: guidance(),
 		});
 	};
@@ -134,7 +134,7 @@ const ImageGenerationForm: Component<{
 	// Effects
 	createEffect(
 		() => {
-			instruction();
+			prompt();
 			guidance();
 			options();
 			props.source?.id;
@@ -343,13 +343,13 @@ const ImageGenerationForm: Component<{
 			</div>
 			<form class="flex min-w-0 flex-col gap-3" onSubmit={submit}>
 				<PromptField
-					id="ai-media-image-generation-instruction"
-					name="ai-media-image-generation-instruction"
-					value={instruction()}
-					onChange={setInstruction}
-					label={T()("ai.generation.instruction.label")}
-					placeholder={T()("ai.media.image.generate.instruction.placeholder")}
-					errors={props.instructionError}
+					id="ai-media-image-generation-prompt"
+					name="ai-media-image-generation-prompt"
+					value={prompt()}
+					onChange={setPrompt}
+					label={T()("ai.generation.direction.label")}
+					placeholder={T()("ai.media.image.generate.prompt.placeholder")}
+					errors={props.promptError}
 					toolbar={props.modelPicker}
 					submitDisabled={!canGenerate()}
 					onSubmit={submit}

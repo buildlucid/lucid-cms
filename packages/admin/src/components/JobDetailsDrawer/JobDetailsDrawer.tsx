@@ -21,7 +21,7 @@ import formatDuration from "@/utils/format-duration";
 import { jobStatusPills } from "@/utils/jobs";
 import JobErrorCard from "./parts/JobErrorCard";
 
-const JSONPreview = lazy(() => import("@/components/JSONPreview/JSONPreview"));
+const JsonPreview = lazy(() => import("@/components/JsonPreview/JsonPreview"));
 
 type JobDetailsTab = "details" | "input" | "schedule";
 
@@ -61,7 +61,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 	const data = () => job.data?.data;
 	const schedule = () => schedules.data?.data[0];
 	const finishedAt = createMemo(
-		() => data()?.completedAt ?? data()?.failedAt ?? data()?.cancelledAt,
+		() => data()?.completedAt ?? data()?.failedAt ?? data()?.canceledAt,
 	);
 	const duration = createMemo(() => {
 		const startedAt = data()?.startedAt;
@@ -211,9 +211,9 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 									show: !!data()?.failedAt,
 								},
 								{
-									label: T()("common.cancelled.at"),
-									value: dateHelpers.formatDate(data()?.cancelledAt),
-									show: !!data()?.cancelledAt,
+									label: T()("common.canceled.at"),
+									value: dateHelpers.formatDate(data()?.canceledAt),
+									show: !!data()?.canceledAt,
 								},
 							]}
 						/>
@@ -259,7 +259,7 @@ const JobDetailsDrawer: Component<JobDetailsPanelProps> = (props) => {
 							</Skeleton>
 						}
 					>
-						<JSONPreview json={data()?.displayData || {}} />
+						<JsonPreview json={data()?.displayData || {}} />
 					</Loading>
 				</Show>
 				<Show when={activeTab() === "schedule"}>

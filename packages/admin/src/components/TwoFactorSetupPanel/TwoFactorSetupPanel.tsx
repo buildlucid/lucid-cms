@@ -8,7 +8,7 @@ import {
 import { type Component, createMemo, Show } from "solid-js";
 import Button from "@/components/Button/Button";
 import { createCopy } from "@/components/Copy/copyValue";
-import QRCode from "@/components/QRCode/QRCode";
+import QrCode from "@/components/QrCode/QrCode";
 import T from "@/translations";
 
 interface TwoFactorSetupPanelProps {
@@ -58,7 +58,7 @@ const TwoFactorSetupPanel: Component<TwoFactorSetupPanelProps> = (props) => {
 						fallback={<span class="skeleton block size-full rounded-md" />}
 					>
 						{(setup) => (
-							<QRCode
+							<QrCode
 								value={setup().uri}
 								label={T()("auth.two.factor.qr.label")}
 							/>

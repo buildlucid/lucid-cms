@@ -566,7 +566,7 @@ const ImportModal: Component<ImportModalProps> = (props) => {
 		if (collectionKey) {
 			return collectionLabels().get(collectionKey) ?? collectionKey;
 		}
-		return resources().get(item.resource)?.label.singular ?? item.resource;
+		return resources().get(item.resource)?.labels.singular ?? item.resource;
 	};
 	const hrefFor = (item: ImportItem) => {
 		const id = item.result?.id;

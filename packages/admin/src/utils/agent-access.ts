@@ -23,7 +23,7 @@ export const getAgentAccess = () => {
 		userStore.get.hasPermission([`agents:${agent.key}:${action}`]).all;
 	const manageAllRoutines =
 		agents.length > 0 &&
-		userStore.get.hasPermission([Permissions.AiRoutinesManageAll]).all;
+		userStore.get.hasPermission([Permissions.AiManageAllRoutines]).all;
 
 	return {
 		all: agents.filter(
@@ -50,9 +50,9 @@ export const getAgentAccess = () => {
 	};
 };
 
-/** An agent's display name, falling back to its key once it is removed from config. */
-export const getAgentName = (key: string) =>
-	siteStore.get.ai.agents.find((agent) => agent.key === key)?.name ?? key;
+/** An agent's label, falling back to its key once it is removed from config. */
+export const getAgentLabel = (key: string) =>
+	siteStore.get.ai.agents.find((agent) => agent.key === key)?.label ?? key;
 
 export const conversationModeLabels = {
 	new: "agent.routine.conversation.new",
@@ -62,12 +62,12 @@ export const conversationModeLabels = {
 export type AgentUnavailableReason =
 	| "no-connection"
 	| "connection-revoked"
-	| "organisation-disabled";
+	| "organization-disabled";
 
 const routinePauseReasons = {
 	"no-connection": "agent.routine.status.unavailable",
 	"connection-revoked": "agent.routine.status.unavailable",
-	"organisation-disabled": "agent.routine.status.organisation-disabled",
+	"organization-disabled": "agent.routine.status.organization-disabled",
 } as const satisfies Record<AgentUnavailableReason, TranslationKeys>;
 
 /**
@@ -83,7 +83,7 @@ export const getAgentUnavailableReason = ():
 	}
 	if (connection.status === "revoked") return "connection-revoked";
 	if (connection.ai && !connection.ai.features.includes("agent")) {
-		return "organisation-disabled";
+		return "organization-disabled";
 	}
 	return undefined;
 };

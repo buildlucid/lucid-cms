@@ -3,7 +3,7 @@ import { FieldDescription } from "@/components/FieldDescription/FieldDescription
 import type { MediaGenerationSettings } from "../types";
 import { generationSummary } from "../utils/generation-details";
 
-/** The instruction or script a generation was made from, clamped to two lines. */
+/** The prompt or script a generation was made from, clamped to two lines. */
 const GenerationSummary: Component<{
 	id: string;
 	settings: MediaGenerationSettings;

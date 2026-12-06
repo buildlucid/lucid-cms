@@ -19,8 +19,8 @@ export interface ProgressBarProps {
 	/** A percentage from 0 to 100. */
 	value: number;
 	/**
-	 * Colour variants use the solid colour. `-subtle` variants use a softer fill. `neutral` is grey, for bars
-	 * that shouldn't compete with coloured ones nearby.
+	 * Color variants use the solid color. `-subtle` variants use a softer fill. `neutral` is gray, for bars
+	 * that shouldn't compete with colored ones nearby.
 	 * @default "primary"
 	 */
 	variant?: ProgressBarVariant;

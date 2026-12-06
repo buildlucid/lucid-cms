@@ -57,7 +57,7 @@ export const useBuilderSplit = () => {
 		const startX = event.clientX;
 		const startWidth = size();
 		//* right to left, the fields sit on the right, so dragging left widens them
-		const direction = interfaceDirection.isRTL() ? -1 : 1;
+		const direction = interfaceDirection.isRtl() ? -1 : 1;
 		let pointerX = startX;
 		let frame = 0;
 		const widthAt = (x: number) =>
@@ -96,8 +96,8 @@ export const useBuilderSplit = () => {
 	};
 	const onKeyDown = (event: KeyboardEvent) => {
 		const step = event.shiftKey ? LARGE_KEY_STEP : KEY_STEP;
-		const widen = interfaceDirection.isRTL() ? "ArrowLeft" : "ArrowRight";
-		const narrow = interfaceDirection.isRTL() ? "ArrowRight" : "ArrowLeft";
+		const widen = interfaceDirection.isRtl() ? "ArrowLeft" : "ArrowRight";
+		const narrow = interfaceDirection.isRtl() ? "ArrowRight" : "ArrowLeft";
 
 		let next: number | undefined;
 		if (event.key === widen) next = size() + step;

@@ -1,6 +1,6 @@
 import {
 	extractEmbeddedBrickRefs,
-	type RichTextJSON,
+	type RichTextJson,
 } from "@lucidcms/richtext";
 import type {
 	DocumentRef,
@@ -43,7 +43,7 @@ interface RichTextFieldProps {
 		repeaterKey?: string;
 		fieldErrors: FieldError[];
 		altLocaleError: boolean;
-		localised: boolean;
+		localized: boolean;
 		fieldColumnIsMissing: boolean;
 	};
 }
@@ -63,7 +63,7 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 		return props.state.fieldData;
 	});
 	const fieldValue = createMemo(() => {
-		return brickHelpers.getFieldValue<RichTextJSON | null>({
+		return brickHelpers.getFieldValue<RichTextJson | null>({
 			fieldData: fieldData(),
 			fieldConfig: props.state.fieldConfig,
 			contentLocale: fieldRenderState.contentLocale(),
@@ -392,7 +392,7 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 						brickRef: ref,
 						//* each locale of a localized rich text holds its own bricks, and bricks inside a locked one stay locked
 						locale:
-							props.state.localised ||
+							props.state.localized ||
 							fieldRenderState.contentLocales().length === 1
 								? fieldRenderState.contentLocale()
 								: undefined,
@@ -425,7 +425,7 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 		return errors;
 	});
 
-	const setRichTextValue = (value: RichTextJSON, contentLocale: string) => {
+	const setRichTextValue = (value: RichTextJson, contentLocale: string) => {
 		brickStore.get.setFieldValue({
 			brickIndex: fieldRenderState.brickIndex(),
 			fieldConfig: props.state.fieldConfig,
@@ -464,17 +464,17 @@ export const RichTextField: Component<RichTextFieldProps> = (props) => {
 					}),
 				}}
 				altLocaleError={props.state.altLocaleError}
-				localised={props.state.localised}
+				localized={props.state.localized}
 				disabled={disabled()}
 				errors={richTextErrors()}
 				required={props.state.fieldConfig.validation?.required || false}
 				fieldColumnIsMissing={props.state.fieldColumnIsMissing}
 				options={richTextOptions()}
 				translations={
-					props.state.localised
+					props.state.localized
 						? {
 								value: (contentLocale) =>
-									brickHelpers.getFieldValue<RichTextJSON | null>({
+									brickHelpers.getFieldValue<RichTextJson | null>({
 										fieldData: fieldData(),
 										fieldConfig: props.state.fieldConfig,
 										contentLocale,

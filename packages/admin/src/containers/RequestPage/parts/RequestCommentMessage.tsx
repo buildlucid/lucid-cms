@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { JSX } from "@solidjs/web";
 import type { RequestCommentReply, RequestDetails } from "@types";
 import classNames from "classnames";
@@ -27,7 +27,7 @@ export const RequestCommentMessage: Component<{
 	// ----------------------------------------
 	// State & Hooks
 	const [editing, setEditing] = createSignal(false);
-	const [body, setBody] = createSignal<RichTextJSON>();
+	const [body, setBody] = createSignal<RichTextJson>();
 	const [deleteOpen, setDeleteOpen] = createSignal(false);
 
 	// ----------------------------------------
@@ -86,7 +86,7 @@ export const RequestCommentMessage: Component<{
 				/>
 				<div class="flex min-w-0 grow flex-wrap items-center gap-x-2 gap-y-1">
 					<span class="truncate text-sm font-medium text-title">
-						{props.message.actorAgent?.name ||
+						{props.message.actorAgent?.label ||
 							helpers.formatUserName(props.message.actor, "name") ||
 							T()("common.unknown")}
 					</span>

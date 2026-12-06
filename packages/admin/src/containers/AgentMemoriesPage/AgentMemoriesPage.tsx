@@ -34,7 +34,7 @@ const AgentMemoriesPage: Component = () => {
 	// Memos
 	const data = createMemo(() => memories.data?.data);
 	const canManageShared = createMemo(
-		() => userStore.get.hasPermission([Permissions.AiMemoriesManage]).all,
+		() => userStore.get.hasPermission([Permissions.AiManageSharedMemories]).all,
 	);
 	const scopes = createMemo(() => {
 		const current = data();

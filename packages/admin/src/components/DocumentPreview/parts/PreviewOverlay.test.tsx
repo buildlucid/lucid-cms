@@ -212,7 +212,7 @@ describe("preview edit controls", () => {
 		expect(onUndo).toHaveBeenCalledWith(7);
 	});
 
-	test("show a repeater's limit on its add button, greyed out once full", () => {
+	test("show a repeater's limit on its add button, grayed out once full", () => {
 		const repeater = {
 			key: 9,
 			target: { ...page, path: ["links"] },

@@ -77,7 +77,7 @@ const sanitizeEmailHtml = (unsafeHtml: string) => {
 };
 
 /**
- * Sanitises email HTML for a sandboxed preview, disables links and applies the chosen scheme.
+ * Sanitizes email HTML for a sandboxed preview, disables links and applies the chosen scheme.
  */
 export const buildSafeEmailHtml = (
 	unsafeHtml: string,

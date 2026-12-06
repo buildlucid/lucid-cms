@@ -36,13 +36,13 @@ const ProviderButton: Component<{
 			{props.provider.icon ? (
 				<img
 					src={props.provider.icon}
-					alt={props.provider.name}
+					alt={props.provider.label}
 					class="mr-2.5 h-4 w-4"
 				/>
 			) : (
 				<TbOutlineUserCircle class="size-4 mr-2.5" />
 			)}
-			{T()("auth.providers.continue.with")} {props.provider.name}
+			{T()("auth.providers.continue.with")} {props.provider.label}
 		</button>
 	);
 };

@@ -17,7 +17,7 @@ export interface CardStateProps {
 }
 
 /**
- * A centred empty or error state that fills a card in place of its content. It's taller than a `StateNote`, for cards
+ * A centered empty or error state that fills a card in place of its content. It's taller than a `StateNote`, for cards
  * with no heading above their content, such as an `InfoRow.Content` with `padding="none"`.
  *
  * @example

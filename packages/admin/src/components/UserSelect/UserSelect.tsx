@@ -11,7 +11,9 @@ import {
 	Switch,
 } from "solid-js";
 import Button from "@/components/Button/Button";
-import DragDrop, { type DragDropCBT } from "@/components/DragDrop/DragDrop";
+import DragDrop, {
+	type DragDropControls,
+} from "@/components/DragDrop/DragDrop";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import RelationCount from "@/components/RelationCount/RelationCount";
@@ -39,7 +41,7 @@ interface UserSelectProps {
 	disabled?: boolean;
 	required?: boolean;
 	errors?: ErrorResult | FieldError | FieldError[];
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 }
@@ -130,7 +132,7 @@ export const UserSelect: Component<UserSelectProps> = (props) => {
 				required={props.required}
 				theme={"basic"}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				fieldColumnIsMissing={props.fieldColumnIsMissing}
 			/>
 			<div id={props.id} class="w-full">
@@ -276,7 +278,7 @@ const UserSortableItem: Component<{
 	user: UserRelationRef;
 	hasError: boolean;
 	removeSelectedUser: (userId: number) => void;
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	disabled?: boolean;
 }> = (props) => {
 	// ----------------------------------------

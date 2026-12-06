@@ -19,7 +19,7 @@ export const getButtonClasses = (props: {
 		"flex items-center justify-center min-w-max text-center font-medium select-none focus-ring pressable rounded-md relative",
 		{
 			"disabled:cursor-not-allowed": !props.loading,
-			//* secondary has disabled colours of its own, which fading as well would muddy
+			//* secondary has disabled colors of its own, which fading as well would muddy
 			"disabled:opacity-50": !props.loading && props.variant !== "secondary",
 			// Variants
 			"bg-primary hover:bg-primary-hover text-primary-foreground":

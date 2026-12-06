@@ -5,7 +5,7 @@ import api from "@/services/api";
 import T from "@/translations";
 import { getDeployRunCancellation } from "@/utils/deploys";
 
-/** Confirms cancelling a run, saying whether the host stops it or Lucid only stops waiting for it. */
+/** Confirms cancellation and explains whether the host can stop the run. */
 const CancelDeployRunModal: Component<{
 	run: DeployRun | undefined;
 	deploy: Deploy | undefined;

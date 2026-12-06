@@ -194,11 +194,11 @@ const formatActorName = (
 ): string => {
 	const name = formatUserName(user, "name");
 	if (!agent) return name;
-	if (name) return T()("agent.actor.for", { agent: agent.name, user: name });
+	if (name) return T()("agent.actor.for", { agent: agent.label, user: name });
 
 	return agent.system
-		? agent.name
-		: T()("agent.actor.deleted", { agent: agent.name });
+		? agent.label
+		: T()("agent.actor.deleted", { agent: agent.label });
 };
 
 // ---------------------------------------------

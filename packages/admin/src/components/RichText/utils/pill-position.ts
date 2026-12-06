@@ -4,8 +4,7 @@ const VIEWPORT_PADDING = 8;
 type Size = { width: number; height: number };
 
 /**
- * Centres the selection pill over the selection, or below it when there is no
- * room above, and keeps it inside the viewport.
+ * Centers the pill over the selection or below it when space is tight. Clamps it to the viewport.
  */
 export const getPillPosition = (
 	selection: Pick<DOMRect, "top" | "left" | "bottom" | "width">,

@@ -24,10 +24,7 @@ import T from "@/translations";
 import { getAgentAccess } from "@/utils/agent-access";
 import AgentChatTimeline from "./parts/AgentChatTimeline";
 
-/**
- * A chat's messages, scrolling on their own above its chat box. Shared by the
- * chat page, which centres it in a wide column, and the agent panel.
- */
+/** Scrollable chat messages shared by the chat page and agent panel. */
 const AgentChatThread: Component<{
 	chat: AgentChat;
 	view: AgentChatView;

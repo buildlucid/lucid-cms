@@ -111,7 +111,7 @@ const DeployRow: Component<{
 				onClick={() => props.onNavigate?.()}
 			>
 				<DeployText
-					title={props.deploy.name}
+					title={props.deploy.label}
 					detail={summary().detail}
 					summary={summary()}
 					deploy={props.deploy}
@@ -142,7 +142,7 @@ const DeployMenuItem: Component<{
 				class="flex min-w-0 flex-1 flex-col rounded-md px-2 py-1.5 focus-ring"
 				onClick={props.onNavigate}
 			>
-				<span class="truncate text-sm text-title">{props.deploy.name}</span>
+				<span class="truncate text-sm text-title">{props.deploy.label}</span>
 				<span
 					class={classNames(
 						"truncate text-xs tabular-nums",
@@ -227,7 +227,7 @@ export const NavigationDeploys: Component<{
 									<DeployText
 										title={T()("routes.system.deploys.title")}
 										detail={T()("deploys.summary.named", {
-											name: leading().deploy.name,
+											name: leading().deploy.label,
 											detail: leading().summary.detail,
 										})}
 										summary={leading().summary}

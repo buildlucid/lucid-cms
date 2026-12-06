@@ -194,8 +194,8 @@ export const installPreviewBridge = (
 		sendInlineInput: (target, value) => {
 			send({ type: "inlineInput", target, value });
 		},
-		sendInlineEnd: (target, cancelled) => {
-			send({ type: "inlineEnd", target, cancelled });
+		sendInlineEnd: (target, canceled) => {
+			send({ type: "inlineEnd", target, canceled });
 		},
 	});
 

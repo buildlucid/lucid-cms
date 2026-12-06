@@ -33,7 +33,7 @@ export const FieldRoot: Component<FieldRootProps> = (props) => {
 	// State & Hooks
 	const [focused, setFocused] = createSignal(false);
 	const [description, setDescription] = createSignal<string>();
-	const [labelled, setLabelled] = createSignal(false);
+	const [labeled, setLabeled] = createSignal(false);
 	const slotMarkers = useContext(FieldMarkersContext);
 
 	// ----------------------------------------
@@ -81,8 +81,8 @@ export const FieldRoot: Component<FieldRootProps> = (props) => {
 					markers,
 					description,
 					setDescription,
-					labelled,
-					setLabelled,
+					labeled,
+					setLabeled,
 				}}
 			>
 				{props.children}

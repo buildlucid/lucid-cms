@@ -251,7 +251,7 @@ describe("stateToStorageSearch", () => {
 		expect(statesEqual(parseSearchIntoState(search, schema), state)).toBe(true);
 	});
 
-	it("serialises grouped OR filters to storage", () => {
+	it("serializes grouped OR filters to storage", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			orFilterGroups: [
 				[
@@ -289,7 +289,7 @@ describe("stateToStorageSearch", () => {
 });
 
 describe("buildQueryString", () => {
-	it("serialises operators as filter[key:operator]", () => {
+	it("serializes operators as filter[key:operator]", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			filters: { author: [1, 2] },
 		});
@@ -306,7 +306,7 @@ describe("buildQueryString", () => {
 		expect(params.getAll("filter[title:in]")).toEqual(["png", "jpg"]);
 	});
 
-	it("serialises filters without operator as filter[key]", () => {
+	it("serializes filters without operator as filter[key]", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			filters: { title: "hello" },
 		});
@@ -314,7 +314,7 @@ describe("buildQueryString", () => {
 		expect(params.get("filter[title]")).toBe("hello");
 	});
 
-	it("serialises booleans as 1/0", () => {
+	it("serializes booleans as 1/0", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			filters: { isDeleted: true },
 		});
@@ -335,7 +335,7 @@ describe("buildQueryString", () => {
 		expect(params.get("sort")).toBe("-updatedAt");
 	});
 
-	it("serialises grouped OR filters to the API query string", () => {
+	it("serializes grouped OR filters to the API query string", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			orFilterGroups: [[{ key: "title", value: "home", operator: "contains" }]],
 		});
@@ -346,7 +346,7 @@ describe("buildQueryString", () => {
 		expect(params.get("perPage")).toBe("10");
 	});
 
-	it("serialises grouped defaults to the API query string", () => {
+	it("serializes grouped defaults to the API query string", () => {
 		const params = new URLSearchParams(
 			buildQueryString(
 				defaultQueryState(rangeDefaultSchema),
@@ -386,7 +386,7 @@ describe("applyParams", () => {
 		expect(next.pagination).toEqual({ page: 1, perPage: 20 });
 	});
 
-	it("normalises filter values through their codec", () => {
+	it("normalizes filter values through their codec", () => {
 		const state = applyParams(defaultQueryState(schema), schema, {
 			filters: { author: "5", isDeleted: "1" },
 		});

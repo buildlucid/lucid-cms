@@ -177,7 +177,7 @@ const hover = async (element: Element) => {
 	await frame();
 };
 
-/** Records where elements are animated to, standing in for happy-dom's animations, which reject when cancelled. */
+/** Stub animations to record target positions in happy-dom. */
 const trackShifts = () => {
 	const shifts = new Map<Element, Keyframe | undefined>();
 	vi.spyOn(Element.prototype, "animate").mockImplementation(function (
@@ -339,7 +339,7 @@ describe("preview editing", () => {
 			opacity: "1",
 		});
 
-		//* dropping next to itself, or cancelling, leaves it be
+		//* dropping next to itself, or canceling, leaves it be
 		sendMove.mockClear();
 		editing.drag(brickTarget("b"), 20, 50);
 		editing.drag(brickTarget("b"), 20, second.getBoundingClientRect().y + 10);

@@ -34,7 +34,7 @@ const readUrlToken = (targetWindow: Window) =>
 /** Runs the CMS's page script in the builder's preview frame, which shows edits and draws edit mode. */
 const createBuilderController = (
 	targetWindow: Window,
-	host: string,
+	baseUrl: string,
 	options: PreviewOptions,
 	remove: () => void,
 ): PreviewController => {
@@ -47,7 +47,7 @@ const createBuilderController = (
 	let runtime: PreviewPageRuntime | null = null;
 	const ready = loadScript<PreviewPageScript>(
 		targetWindow,
-		host,
+		baseUrl,
 		previewScripts.page,
 	).then((script) => {
 		if (cleanedUp || !script) return;
@@ -89,7 +89,7 @@ const createBuilderController = (
 /** Runs the CMS's toolbar script on previews, and for signed-in editors when the page names its document. */
 const createSiteController = (
 	targetWindow: Window,
-	host: string,
+	baseUrl: string,
 	options: PreviewOptions,
 	remove: () => void,
 ): PreviewController => {
@@ -101,12 +101,12 @@ const createSiteController = (
 	const start = () => {
 		loading ??= loadScript<PreviewToolbarScript>(
 			targetWindow,
-			host,
+			baseUrl,
 			previewScripts.toolbar,
 		).then((script) => {
 			if (cleanedUp || !script) return;
 			runtime = script.setup({
-				host,
+				baseUrl,
 				document,
 				visible: options.toolbar !== false,
 				navigate: options.navigate,
@@ -116,7 +116,7 @@ const createSiteController = (
 	};
 	const previewing =
 		readUrlToken(targetWindow) !== null ||
-		readStoredPreview(targetWindow, host) !== null;
+		readStoredPreview(targetWindow, baseUrl) !== null;
 	if (document || previewing) void start();
 
 	return {
@@ -130,7 +130,7 @@ const createSiteController = (
 			if (cleanedUp) return null;
 			return (
 				normalizePreviewToken(readUrlToken(targetWindow)) ??
-				readStoredPreview(targetWindow, host)?.token ??
+				readStoredPreview(targetWindow, baseUrl)?.token ??
 				null
 			);
 		},
@@ -166,11 +166,12 @@ export const setupPreview = (
 	const existing = activeControllers.get(targetWindow);
 	if (existing) return existing;
 
-	const host = new URL(options.host ?? targetWindow.location.origin).origin;
+	const baseUrl = new URL(options.baseUrl ?? targetWindow.location.origin)
+		.origin;
 	const remove = () => activeControllers.delete(targetWindow);
 	const controller = isBuilderPreviewFrame(targetWindow)
-		? createBuilderController(targetWindow, host, options, remove)
-		: createSiteController(targetWindow, host, options, remove);
+		? createBuilderController(targetWindow, baseUrl, options, remove)
+		: createSiteController(targetWindow, baseUrl, options, remove);
 	activeControllers.set(targetWindow, controller);
 	return controller;
 };

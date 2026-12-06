@@ -322,7 +322,7 @@ const ViewMediaDrawer: Component<ViewMediaPanelProps> = (props) => {
 										show: duration() !== null,
 									},
 									{
-										label: T()("common.average.colour"),
+										label: T()("common.average.color"),
 										value: imageMeta()?.averageColor,
 										show: Boolean(imageMeta()?.averageColor),
 									},

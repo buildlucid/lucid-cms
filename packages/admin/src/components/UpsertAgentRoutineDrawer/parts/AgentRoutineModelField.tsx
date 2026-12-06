@@ -35,7 +35,7 @@ const AgentRoutineModelField: Component<{
 	});
 	const modelOptions = createMemo((): SelectOption[] => {
 		const models = catalog()?.models;
-		//* without the catalogue, the saved choice is still shown by its ID
+		//* without the catalog, the saved choice is still shown by its ID
 		if (!models) {
 			return props.value
 				? [{ value: props.value.modelId, label: props.value.modelId }]
@@ -78,8 +78,8 @@ const AgentRoutineModelField: Component<{
 				placeholder={defaultLabel()}
 				label={T()("agent.models.label")}
 				description={
-					unavailable() === "organisation-disabled"
-						? T()("agent.models.unavailable.organisation")
+					unavailable() === "organization-disabled"
+						? T()("agent.models.unavailable.organization")
 						: unavailable()
 							? T()("agent.models.unavailable.connection")
 							: query.isError

@@ -763,7 +763,7 @@ const FilterPanel: Component<FilterPanelProps> = (props) => {
 			if (!open) setDrafts([]);
 		},
 	);
-	//* canonicalise URL-only shapes the section does not commit itself
+	//* canonicalize URL-only shapes the section does not commit itself
 	createEffect(
 		(): OrFilterGroups | undefined => {
 			if (!props.queryState.ready()) return undefined;

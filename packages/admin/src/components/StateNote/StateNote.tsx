@@ -54,7 +54,7 @@ const StateNote: Component<StateNoteProps> = (props) => {
 				variant={props.variant === "danger" ? "danger" : "neutral"}
 				size="xs"
 			/>
-			{/* sized here, as the base styles give every paragraph its own size and colour */}
+			{/* sized here, as the base styles give every paragraph its own size and color */}
 			<p
 				class={classnames("min-w-0 grow text-sm", {
 					"text-subtitle": props.variant === "danger",

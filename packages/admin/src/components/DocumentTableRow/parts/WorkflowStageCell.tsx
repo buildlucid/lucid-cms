@@ -9,9 +9,9 @@ import Table from "@/components/Table/Table";
 import T from "@/translations";
 import helpers from "@/utils/helpers";
 
-/** Maps stage colours from collection config to pill variants. */
+/** Maps stage colors from collection config to pill variants. */
 const stageVariants: Record<WorkflowStageColor, PillVariant> = {
-	grey: "neutral",
+	gray: "neutral",
 	red: "danger",
 	yellow: "yellow-subtle",
 	green: "green-subtle",
@@ -39,7 +39,7 @@ const WorkflowStageCell: Component<{
 					props.document.workflow?.stage ?? T()("documents.workflow.no.stage"),
 			}) || T()("documents.workflow.no.stage"),
 	);
-	const color = createMemo<WorkflowStageColor>(() => stage()?.color ?? "grey");
+	const color = createMemo<WorkflowStageColor>(() => stage()?.color ?? "gray");
 
 	// -----------------------------------
 	// Render

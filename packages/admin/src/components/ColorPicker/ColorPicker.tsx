@@ -8,7 +8,7 @@ import T from "@/translations";
 export interface ColorPickerProps extends JSX.AriaAttributes {
 	id: string;
 	name: string;
-	/** Any CSS colour. The picker sets hex values. */
+	/** Any CSS color. The picker sets hex values. */
 	value: string;
 	onChange: (_value: string) => void;
 	label?: string;
@@ -16,7 +16,7 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
 	/** Help text shown in a tooltip beside the input. */
 	tooltip?: string;
 	placeholder?: string;
-	/** Colours shown as swatches under the input. */
+	/** Colors shown as swatches under the input. */
 	presets?: string[];
 	errors?: ErrorResult | FieldError;
 	required?: boolean;
@@ -28,7 +28,7 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
 }
 
 /**
- * A colour input with a picker, and optional preset swatches.
+ * A color input with a picker, and optional preset swatches.
  *
  * @example
  * ```tsx
@@ -41,7 +41,7 @@ export interface ColorPickerProps extends JSX.AriaAttributes {
  * 	<ColorPicker
  * 		id="accent"
  * 		name="accent"
- * 		label={t("accent.colour")}
+ * 		label={t("accent.color")}
  * 		value={accent()}
  * 		onChange={setAccent}
  * 		presets={["#0f172a", "#2563eb", "#16a34a"]}

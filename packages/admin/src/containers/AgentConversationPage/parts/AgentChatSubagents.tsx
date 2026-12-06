@@ -4,7 +4,7 @@ import { TbOutlineSubtask } from "solid-icons/tb";
 import { type Component, createMemo, createSignal, For, Show } from "solid-js";
 import api from "@/services/api";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import { getAgentRunDisplay, isRunBusy } from "@/utils/agent-chat";
 
 const shownSubagents = 3;
@@ -114,7 +114,7 @@ const SubagentRow: Component<{
 			<span class="flex min-w-0 grow flex-col">
 				<span class="truncate text-xs text-title">{props.subagent.title}</span>
 				<span class="truncate text-2xs leading-4 text-muted">
-					{getAgentName(props.subagent.agentKey)}
+					{getAgentLabel(props.subagent.agentKey)}
 					<Show when={status()}>
 						{(status) => (
 							<>

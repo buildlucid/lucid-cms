@@ -127,9 +127,9 @@ export const PublishTrigger: Component<{
 					{
 						"rounded-md": !hasOptions(),
 						"rounded-l-md border-r border-white/20 dark:border-black/10":
-							hasOptions() && interfaceDirection.isLTR(),
+							hasOptions() && interfaceDirection.isLtr(),
 						"rounded-r-md border-l border-white/20 dark:border-black/10":
-							hasOptions() && interfaceDirection.isRTL(),
+							hasOptions() && interfaceDirection.isRtl(),
 					},
 				)}
 			>
@@ -145,8 +145,8 @@ export const PublishTrigger: Component<{
 								: "bg-secondary hover:bg-secondary-hover text-secondary-foreground",
 							"w-7 h-8 text-sm",
 							{
-								"rounded-r-md": interfaceDirection.isLTR(),
-								"rounded-l-md": interfaceDirection.isRTL(),
+								"rounded-r-md": interfaceDirection.isLtr(),
+								"rounded-l-md": interfaceDirection.isRtl(),
 							},
 						)}
 						disabled={isDisabled()}

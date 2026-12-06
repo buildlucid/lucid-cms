@@ -17,7 +17,9 @@ import {
 } from "solid-js";
 import Button from "@/components/Button/Button";
 import Copy from "@/components/Copy/Copy";
-import DragDrop, { type DragDropCBT } from "@/components/DragDrop/DragDrop";
+import DragDrop, {
+	type DragDropControls,
+} from "@/components/DragDrop/DragDrop";
 import { FieldFeedback } from "@/components/FieldFeedback/FieldFeedback";
 import { FormLabel } from "@/components/FormLabel/FormLabel";
 import MediaPreview from "@/components/MediaPreview/MediaPreview";
@@ -54,7 +56,7 @@ interface MediaSelectProps {
 	disabled?: boolean;
 	required?: boolean;
 	errors?: ErrorResult | FieldError | FieldError[];
-	localised?: boolean;
+	localized?: boolean;
 	altLocaleError?: boolean;
 	fieldColumnIsMissing?: boolean;
 	/** Whether the user can browse the media library, with removal and uploads still available when `false`. */
@@ -234,7 +236,7 @@ export const MediaSelect: Component<MediaSelectProps> = (props) => {
 				required={props.required}
 				theme={"basic"}
 				altLocaleError={props.altLocaleError}
-				localised={props.localised}
+				localized={props.localized}
 				fieldColumnIsMissing={props.fieldColumnIsMissing}
 			/>
 			<div id={props.id} class="w-full">
@@ -529,7 +531,7 @@ const MediaSortableItem: Component<{
 	dimensions: string | null;
 	hasError: boolean;
 	removeSelectedMedia: (mediaId: number) => void;
-	dragDrop: DragDropCBT;
+	dragDrop: DragDropControls;
 	disabled?: boolean;
 }> = (props) => {
 	// ----------------------------------------

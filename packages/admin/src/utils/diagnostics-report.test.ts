@@ -39,7 +39,7 @@ const diagnostics: Diagnostics = {
 			},
 		],
 		bricks: 2,
-		locales: [{ code: "en", default: true }],
+		locales: [{ code: "en", isDefault: true }],
 	},
 	packages: [
 		{ name: "@lucidcms/core", version: "0.20.0" },
@@ -61,15 +61,14 @@ const diagnostics: Diagnostics = {
 			imageGeneration: false,
 			audioGeneration: false,
 			altGeneration: false,
-			translation: false,
+			contentTranslation: false,
 			customGeneration: false,
 			chatTitles: false,
 			agents: false,
-			mcp: false,
 		},
 		memory: { personal: false, shared: false },
 	},
-	jobs: { queue: "worker", schedules: 1, pending: 0, failedRecently: 0 },
+	jobs: { queue: "worker-queues", schedules: 1, pending: 0, failedRecently: 0 },
 };
 
 const data: DiagnosticsReportData = {

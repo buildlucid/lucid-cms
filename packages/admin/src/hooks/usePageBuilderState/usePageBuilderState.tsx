@@ -10,7 +10,7 @@ import type { UseDocumentAutoSave } from "../useDocumentAutoSave/useDocumentAuto
 import { DocumentLocalizationProvider } from "../useDocumentLocalization/useDocumentLocalization";
 import type { UseDocumentMutations } from "../useDocumentMutations/useDocumentMutations";
 import type { UseDocumentState } from "../useDocumentState/useDocumentState";
-import type { UseDocumentUIState } from "../useDocumentUIState/useDocumentUIState";
+import type { UseDocumentUiState } from "../useDocumentUiState/useDocumentUiState";
 import type { UseNavigationGuard } from "../useNavigationGuard/useNavigationGuard";
 
 export type PageBuilderStateContextValue = {
@@ -22,7 +22,7 @@ export type PageBuilderStateContextValue = {
 	disableWorkflow: Accessor<boolean>;
 	documentState: UseDocumentState;
 	mutations: UseDocumentMutations;
-	uiState: UseDocumentUIState;
+	uiState: UseDocumentUiState;
 	autoSave: UseDocumentAutoSave;
 	navigationGuard: UseNavigationGuard;
 };

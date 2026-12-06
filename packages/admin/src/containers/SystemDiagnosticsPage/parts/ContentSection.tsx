@@ -75,7 +75,7 @@ const ContentSection: Component<{
 					layout="columns"
 					variant="plain"
 					items={contentLocaleStore.get.locales.map((locale) => ({
-						label: locale.name || locale.code,
+						label: locale.label || locale.code,
 						value: locale.isDefault
 							? `${locale.code} (${T()("common.default")})`
 							: locale.code,

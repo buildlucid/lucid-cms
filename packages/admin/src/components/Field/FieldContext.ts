@@ -18,8 +18,8 @@ export interface FieldContextValue {
 	description: Accessor<string | undefined>;
 	setDescription: (description: string | undefined) => void;
 	/** Whether a `Field.Label` is shown, without which the description shows beneath the control. */
-	labelled: Accessor<boolean>;
-	setLabelled: (labelled: boolean) => void;
+	labeled: Accessor<boolean>;
+	setLabeled: (labeled: boolean) => void;
 }
 
 /** The state Field.Root shares with its parts. Reading it outside Field.Root throws. */

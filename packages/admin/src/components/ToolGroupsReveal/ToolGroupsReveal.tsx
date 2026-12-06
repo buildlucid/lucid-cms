@@ -4,8 +4,8 @@ import T from "@/translations";
 import { groupTools } from "@/utils/agent-tools";
 
 interface ToolGroupsRevealProps {
-	/** Tool names, like `documents_find`. */
-	names: string[];
+	/** Tool keys, like `lucid_documents_find`. */
+	keys: string[];
 }
 
 /** A tool count that reveals the tools grouped by resource, one row each, so long tool lists stay out of the way. */
@@ -16,7 +16,7 @@ const ToolGroupsReveal: Component<ToolGroupsRevealProps> = (props) => {
 
 	// ----------------------------------------
 	// Memos
-	const groups = createMemo(() => groupTools(props.names));
+	const groups = createMemo(() => groupTools(props.keys));
 
 	// ----------------------------------------
 	// Render
@@ -30,9 +30,9 @@ const ToolGroupsReveal: Component<ToolGroupsRevealProps> = (props) => {
 			>
 				<TbOutlineTool class="size-3" />
 				{T()(
-					props.names.length === 1 ? "system.tool.count" : "system.tools.count",
+					props.keys.length === 1 ? "system.tool.count" : "system.tools.count",
 					{
-						count: props.names.length,
+						count: props.keys.length,
 					},
 				)}
 				<TbOutlineChevronDown
@@ -40,8 +40,6 @@ const ToolGroupsReveal: Component<ToolGroupsRevealProps> = (props) => {
 				/>
 			</button>
 			<Show when={open()}>
-				{/* joined rows, like the agent panel's suggested prompts. Rows share one label column as wide as the
-				longest label, so tool names line up, and long tool lists wrap under themselves */}
 				<ul class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] divide-y divide-border overflow-hidden rounded-lg border border-border bg-input">
 					<For each={groups()}>
 						{(group) => (

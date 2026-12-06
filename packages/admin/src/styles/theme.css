@@ -78,7 +78,7 @@
 	--color-icon: var(--lucid-icon);
 	--color-icon-hover: var(--lucid-icon-hover);
 	/*
-	 * Shadows for controls, floating surfaces and overlays. Each colour scheme sets their strength
+	 * Shadows for controls, floating surfaces and overlays. Each color scheme sets their strength
 	 * through --lucid-shadow.
 	 */
 	--shadow-raised: 0 1px 2px 0 oklch(0% 0 0 / calc(var(--lucid-shadow) * 0.5));
@@ -135,7 +135,7 @@
 	--animate-rise-in: animation-rise-in 240ms var(--ease-out-quint);
 	--animate-progress: animation-progress 1.6s ease-in-out infinite;
 	--animate-wave: animation-wave 1.2s ease-in-out infinite;
-	/* A soft ring in the element's text colour, for status dots that want attention. */
+	/* Pulsing status ring in the element's text color. */
 	--animate-status-pulse: animation-status-pulse 2.4s ease-out infinite;
 	--animate-slide-from-right-in: animate-slide-from-right-in 320ms
 		var(--ease-emphasized);

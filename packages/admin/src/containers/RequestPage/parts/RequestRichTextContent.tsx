@@ -1,5 +1,5 @@
 import { Popover } from "@kobalte/core/popover";
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { RequestDetails } from "@types";
 import {
 	type Component,
@@ -27,7 +27,7 @@ const mentionFrom = (target: EventTarget | null) =>
  */
 export const RequestRichTextContent: Component<{
 	request: RequestDetails;
-	value: RichTextJSON;
+	value: RichTextJson;
 }> = (props) => {
 	// ----------------------------------------
 	// State & Hooks

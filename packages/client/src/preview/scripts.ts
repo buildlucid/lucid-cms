@@ -22,14 +22,14 @@ const readScript = <TScript extends { version: 1 }>(
 /** Loads one of the scripts the CMS serves for sites, resolving with it, or null when it can't load. */
 export const loadScript = <TScript extends { version: 1 }>(
 	targetWindow: Window,
-	host: string,
+	baseUrl: string,
 	location: ScriptLocation,
 ): Promise<TScript | null> => {
 	const existing = readScript<TScript>(targetWindow, location);
 	if (existing) return Promise.resolve(existing);
 
 	const { document } = targetWindow;
-	const src = new URL(location.path, host).toString();
+	const src = new URL(location.path, baseUrl).toString();
 	return new Promise((resolve) => {
 		const script = document.createElement("script");
 		script.src = src;
@@ -43,7 +43,7 @@ export const loadScript = <TScript extends { version: 1 }>(
 			"error",
 			() => {
 				console.warn(
-					`Lucid couldn't load ${src}. Check the preview host, and that the page's Content-Security-Policy allows scripts from it.`,
+					`Lucid couldn't load ${src}. Check setupPreview's baseUrl, and that the page's Content-Security-Policy allows scripts from it.`,
 				);
 				resolve(null);
 			},

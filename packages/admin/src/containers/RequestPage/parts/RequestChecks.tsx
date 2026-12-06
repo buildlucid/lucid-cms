@@ -70,7 +70,7 @@ export const RequestChecks: Component<{
 			return {
 				target,
 				label: getTargetLabel(props.collection, target.target),
-				//* workflow and acknowledgement blockers have their own rows
+				//* workflow and acknowledgment blockers have their own rows
 				blockers: blockers.filter(
 					(blocker) =>
 						blocker.code !== "workflow" &&

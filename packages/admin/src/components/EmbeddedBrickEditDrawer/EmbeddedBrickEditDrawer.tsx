@@ -84,7 +84,7 @@ const EmbeddedBrickEditDrawer: Component<{
 
 	// ----------------------------------------
 	// Effects
-	//* the edits made while the drawer is open become one undo step, or none when they're cancelled
+	//* Group drawer edits into one undo step unless canceled.
 	createEffect(
 		() => (props.state.open ? brick() : undefined),
 		(openBrick) => {

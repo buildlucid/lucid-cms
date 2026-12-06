@@ -19,11 +19,11 @@ const run = (status: DeployRunStatus, at: string): DeployRun => ({
 
 const deploy = (key: string, overrides: Partial<Deploy>): Deploy => ({
 	key,
-	name: key,
+	label: key,
 	description: null,
 	links: [],
 	provider: "webhook",
-	cancellable: false,
+	cancelable: false,
 	enabled: true,
 	disabledAt: null,
 	disabledBy: null,

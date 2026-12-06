@@ -51,16 +51,16 @@ export const AgentToolIcon: Component<{
 				</Match>
 				<Match when={props.part.status === "complete"}>
 					<Switch fallback={<TbOutlineTool size={10} />}>
-						<Match when={props.part.name === webSearchTool}>
+						<Match when={props.part.key === webSearchTool}>
 							<TbOutlineSearch size={10} />
 						</Match>
-						<Match when={props.part.name === webReadTool}>
+						<Match when={props.part.key === webReadTool}>
 							<TbOutlineWorld size={10} />
 						</Match>
-						<Match when={imageTools.has(props.part.name)}>
+						<Match when={imageTools.has(props.part.key)}>
 							<TbOutlinePhotoAi size={10} />
 						</Match>
-						<Match when={props.part.name === generateAudioTool}>
+						<Match when={props.part.key === generateAudioTool}>
 							<TbOutlineVolume size={10} />
 						</Match>
 					</Switch>

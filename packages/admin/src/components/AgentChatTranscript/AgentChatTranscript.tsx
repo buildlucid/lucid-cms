@@ -205,7 +205,7 @@ const AgentChatTranscript: Component<{
 				)}
 			</For>
 			<Show
-				when={!props.chat.streaming() && latestRun()?.status === "cancelled"}
+				when={!props.chat.streaming() && latestRun()?.status === "canceled"}
 			>
 				<p class="text-sm text-muted">{T()("agent.chat.stopped")}</p>
 			</Show>

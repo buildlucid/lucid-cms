@@ -15,11 +15,7 @@ const sizeLabels = {
 const controlClass =
 	"flex h-6 items-center justify-center rounded-sm text-xs transition-colors focus-ring";
 
-/**
- * The bar above a widget while the overview is being customised: its name and
- * controls to move, resize or hide it. The grip reorders with arrow keys;
- * dragging is handled by the widget's cell.
- */
+/** Overview widget controls. The grip handles keyboard reordering and the cell handles dragging. */
 const HomeWidgetControls: Component<{
 	widgetKey: string;
 	label: string;

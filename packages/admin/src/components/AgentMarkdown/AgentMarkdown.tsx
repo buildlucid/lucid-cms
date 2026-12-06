@@ -91,14 +91,14 @@ const CopyCode: Component<{ block: HTMLElement }> = (props) => {
 	);
 };
 
-/** Renders sanitised message markdown with code copy buttons and an optional user-bubble tone. */
+/** Renders sanitized chat Markdown with code copy controls. */
 const AgentMarkdown: Component<{
 	text: string;
 	tone?: "reply" | "bubble";
 	size?: "sm";
 	/** Read once on mount to animate initial text; later text growth always fades in. */
 	animate?: boolean;
-	/** Overrides the default text size and colour, such as for a smaller preview. */
+	/** Overrides the default text size and color, such as for a smaller preview. */
 	class?: string;
 }> = (props) => {
 	// ----------------------------------------

@@ -34,7 +34,7 @@ import AudioPill from "@/components/AudioPill/AudioPill";
 import { createCopy } from "@/components/Copy/copyValue";
 import Tooltip from "@/components/Tooltip/Tooltip";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import { messageText } from "@/utils/agent-chat";
 import {
 	type AgentReferenceItem,
@@ -130,7 +130,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 		);
 		return (
 			last?.type === "text" ||
-			(last?.type === "tool" && last.name === progressTool)
+			(last?.type === "tool" && last.key === progressTool)
 		);
 	});
 
@@ -199,7 +199,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 				<Match when={routine()}>
 					{(routine) => (
 						<AgentRoutineRequest
-							name={routine().name}
+							label={routine().label}
 							instructions={routine().instructions}
 							trigger={routine().trigger}
 							events={routine().events}
@@ -218,7 +218,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 									class="rounded-sm text-xs text-muted underline-offset-2 hover:text-title hover:underline focus-ring"
 								>
 									{T()("agent.subagent.from", {
-										agent: getAgentName(from().agentKey),
+										agent: getAgentLabel(from().agentKey),
 									})}
 								</a>
 							)}
@@ -290,7 +290,7 @@ const AgentMessage: Component<AgentMessageProps> = (props) => {
 														<Match
 															when={
 																part.type === "tool" &&
-																part.name === progressTool &&
+																part.key === progressTool &&
 																part
 															}
 														>

@@ -13,7 +13,7 @@ interface ClearCacheProps {
 const ClearCacheModal: Component<ClearCacheProps> = (props) => {
 	// ----------------------------------------
 	// Mutations
-	const clearCache = api.settings.useClearKV({
+	const clearCache = api.settings.useClearKv({
 		onSuccess: () => {
 			props.state.setOpen(false);
 		},

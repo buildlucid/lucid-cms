@@ -14,7 +14,7 @@ const PROMPT_SNOOZED_UNTIL_KEY = "lucid_passkey_prompt_snoozed_until";
  * Whether a passkey prompt ended without an answer: the user closed it, it
  * timed out, or another prompt replaced it. These need no error message.
  */
-export const isPasskeyPromptCancelled = (error: unknown) => {
+export const isPasskeyPromptCanceled = (error: unknown) => {
 	if (!(error instanceof WebAuthnError)) return false;
 	if (error.code === "ERROR_CEREMONY_ABORTED") return true;
 	return error.cause instanceof Error && error.cause.name === "NotAllowedError";
@@ -25,7 +25,7 @@ export const isPasskeyPromptCancelled = (error: unknown) => {
  * API errors already show their own, and a closed prompt needs none.
  */
 export const getPasskeyErrorToast = (error: unknown, action: "use" | "add") => {
-	if (error instanceof LucidError || isPasskeyPromptCancelled(error)) {
+	if (error instanceof LucidError || isPasskeyPromptCanceled(error)) {
 		return undefined;
 	}
 	if (action === "use") {
@@ -80,9 +80,9 @@ export const getPostLoginPath = (search: string) => {
 	let returnPath = getLoginReturnPath(search);
 
 	//* a login that started on the prompt, such as after the session ran out there, heads where the prompt was going
-	const returnURL = new URL(returnPath, window.location.origin);
-	if (returnURL.pathname === PROMPT_PATH) {
-		returnPath = getLoginReturnPath(returnURL.search);
+	const returnUrl = new URL(returnPath, window.location.origin);
+	if (returnUrl.pathname === PROMPT_PATH) {
+		returnPath = getLoginReturnPath(returnUrl.search);
 	}
 
 	if (!browserSupportsWebAuthn() || passkeyPromptSnoozed()) return returnPath;

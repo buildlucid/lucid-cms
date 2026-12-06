@@ -10,10 +10,7 @@ import type { HomeWidget } from "@/components/HomeWidgets/widgets";
 import Menu from "@/components/Menu/Menu";
 import T from "@/translations";
 
-/**
- * Floats at the bottom of the overview while it is being customised: turn
- * widgets on or off, reset to the defaults, or finish.
- */
+/** Overview customization controls for visibility, reset and completion. */
 const HomeCustomizeBar: Component<{
 	widgets: Array<{ widget: HomeWidget; hidden: boolean }>;
 	onToggle: (key: string, shown: boolean) => void;

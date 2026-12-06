@@ -9,13 +9,13 @@ const slots = [
 		slot: "brick.end",
 		component: "seo.ts",
 		match: { brick: "seo" },
-		priority: 1,
+		order: -1,
 	},
 	{ key: "header-one", slot: "brick.header", component: "one.ts" },
-	{ key: "header-two", slot: "brick.header", component: "two.ts", priority: 2 },
+	{ key: "header-two", slot: "brick.header", component: "two.ts", order: -2 },
 ] satisfies AdminSlot[];
 
-test("selects one side panel and orders additive slots by priority", () => {
+test("selects one side panel and puts additive slots with lower orders first", () => {
 	expect(
 		resolveSlots(slots, { brick: "seo" }).map((entry) => entry.key),
 	).toEqual(["header-two", "seo", "header-one"]);
@@ -30,7 +30,7 @@ test("the more specific match wins tied overrides, then the last registration", 
 			slot: "field.cell",
 			component: "two.ts",
 			match: { collection: "page", field: "slug" },
-			priority: 0,
+			order: 0,
 		},
 		{
 			key: "first",
@@ -58,7 +58,7 @@ test("the more specific match wins tied overrides, then the last registration", 
 	expect(findSlotConflicts(tied)).toEqual([
 		{ previous: "one", winner: "two", group: "field.cell" },
 	]);
-	const broadOverride = [entries[0], { ...entries[1], priority: 1 }];
+	const broadOverride = [entries[0], { ...entries[1], order: -1 }];
 	expect(
 		resolveSlots(broadOverride, { collection: "page", field: "slug" })[0]?.key,
 	).toBe("first");
@@ -91,7 +91,7 @@ test("widget slots match both key and version and allow explicit overrides", () 
 			slot: "agent.widget",
 			match: { widget: "note", version: 1 },
 			component: "custom.tsx",
-			priority: 1,
+			order: -1,
 		},
 	] satisfies AdminSlot[];
 	expect(
@@ -118,11 +118,11 @@ test("one input replaces a field, and field types match every field of that type
 			match: { fieldType: "color" },
 		},
 		{
-			key: "hero-colour",
+			key: "hero-color",
 			slot: "field.input",
 			component: "hero.tsx",
 			match: { brick: "hero", field: "accent" },
-			priority: 1,
+			order: -1,
 		},
 		{
 			key: "hint",
@@ -143,7 +143,7 @@ test("one input replaces a field, and field types match every field of that type
 			field: "accent",
 			fieldType: "color",
 		}).map((entry) => entry.key),
-	).toEqual(["hero-colour", "hint"]);
+	).toEqual(["hero-color", "hint"]);
 	expect(resolveSlots(entries, { field: "title", fieldType: "text" })).toEqual(
 		[],
 	);

@@ -1,11 +1,11 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { ResponseBody } from "@types";
 import T from "@/translations";
 import request from "@/utils/request";
 import serviceHelpers from "@/utils/service-helpers";
 
 export interface SubmitBugReportParams {
-	message: RichTextJSON;
+	message: RichTextJson;
 	diagnostics: string | null;
 	page: string | null;
 	/** Images as base64, without a data URL prefix. */

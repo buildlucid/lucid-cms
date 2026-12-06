@@ -71,8 +71,8 @@ type PreviewEditingOptions = {
 	sendEdit: (target: PreviewTarget, text: string | null) => void;
 	/** Sends the text typed into a field on the page so far. */
 	sendInlineInput: (target: PreviewTarget, value: string) => void;
-	/** Says typing into a field finished, keeping the text or, when `cancelled`, going back. */
-	sendInlineEnd: (target: PreviewTarget, cancelled: boolean) => void;
+	/** Finishes inline editing, restoring the original if canceled. */
+	sendInlineEnd: (target: PreviewTarget, canceled: boolean) => void;
 };
 
 const kindOf = (marked: MarkedElement) => getPreviewTargetKind(marked.target);
@@ -147,10 +147,10 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		onInput: (value) => {
 			if (typing) options.sendInlineInput(typing, value);
 		},
-		onEnd: (cancelled) => {
+		onEnd: (canceled) => {
 			const target = typing;
 			typing = null;
-			if (target) options.sendInlineEnd(target, cancelled);
+			if (target) options.sendInlineEnd(target, canceled);
 			schedule();
 		},
 	});
@@ -211,7 +211,7 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		return key;
 	};
 
-	/** A brick or item for the builder: where it is, and its neighbours on the page to move it next to. */
+	/** Builder brick or item and its neighboring drop targets. */
 	const blockOf = (marked: MarkedElement | null): PreviewHoverBlock | null => {
 		const rect = visibleRect(marked);
 		if (!marked || !rect) return null;
@@ -382,7 +382,6 @@ export const installPreviewEditing = (options: PreviewEditingOptions) => {
 		options.sendEdit(marked.target, readPlainText(marked.element));
 	};
 
-	/** Moves a brick or item next to its neighbour, one step earlier or later on the page. */
 	const step = (owner: MarkedElement, offset: -1 | 1) => {
 		const siblings = siblingsOf(document, owner);
 		const index = siblings.findIndex(

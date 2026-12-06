@@ -317,7 +317,7 @@ const SystemDiagnosticsPage: Component = () => {
 												}
 											>
 												<ToolGroupsReveal
-													names={mcpTools().map((tool) => tool.name)}
+													keys={mcpTools().map((tool) => tool.key)}
 												/>
 											</Show>
 										</InfoRow.Content>
@@ -338,7 +338,7 @@ const SystemDiagnosticsPage: Component = () => {
 										>
 											{(agent) => (
 												<InfoRow.Content
-													title={agent.name}
+													title={agent.label}
 													description={agent.description}
 												>
 													<DetailsList
@@ -359,7 +359,7 @@ const SystemDiagnosticsPage: Component = () => {
 																label: T()("system.agents.routines"),
 																value:
 																	agent.routines
-																		.map((routine) => routine.name)
+																		.map((routine) => routine.label)
 																		.join(", ") || "-",
 															},
 															{
@@ -367,7 +367,7 @@ const SystemDiagnosticsPage: Component = () => {
 																show: agent.tools.length > 0,
 																value: (
 																	<ToolGroupsReveal
-																		names={agent.tools.map((tool) => tool.name)}
+																		keys={agent.tools.map((tool) => tool.key)}
 																	/>
 																),
 															},

@@ -11,14 +11,14 @@ import {
 } from "solid-js";
 import Spinner from "@/components/Spinner/Spinner";
 import type { UseDocumentAutoSave } from "@/hooks/useDocumentAutoSave/useDocumentAutoSave";
-import type { UseDocumentUIState } from "@/hooks/useDocumentUIState/useDocumentUIState";
+import type { UseDocumentUiState } from "@/hooks/useDocumentUiState/useDocumentUiState";
 import T from "@/translations";
 
 const MIN_SAVING_STATE_MS = 200;
 const SAVED_STATE_MS = 2200;
 
 export const AutoSaveStatusPill: Component<{
-	ui: UseDocumentUIState;
+	ui: UseDocumentUiState;
 	autoSave?: UseDocumentAutoSave;
 	draftCheckEnabled?: Accessor<boolean | undefined>;
 }> = (props) => {

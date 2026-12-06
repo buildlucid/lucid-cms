@@ -154,8 +154,8 @@ const ViewScheduleRunsPanelContent: Component<ViewScheduleRunsPanelProps> = (
 								},
 								{ label: T()("common.status.failed"), value: "failed" },
 								{
-									label: T()("common.status.cancelled"),
-									value: "cancelled",
+									label: T()("common.status.canceled"),
+									value: "canceled",
 								},
 							],
 						},

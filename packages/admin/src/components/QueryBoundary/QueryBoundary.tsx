@@ -12,7 +12,7 @@ import type { QueryStateResponse } from "@/hooks/useQueryState/useQueryState";
 import T from "@/translations";
 
 /**
- * - `page`: full-size states, centred in the space the content would take.
+ * - `page`: full-size states, centered in the space the content would take.
  * - `inline`: one-line `StateNote`s, for boundaries inside a card.
  * - `card`: `inline`, drawn in a card, for boundaries that stand in for one, such as in an `InfoRow`.
  * - `contained`: taller `CardState`s, for boundaries that fill a card with no heading above them, such as an

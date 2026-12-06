@@ -111,7 +111,7 @@ const NavigationShell: Component<{
 			const width = theme.getPropertyValue("--spacing-sidebar").trim();
 			if (!width) return;
 
-			const direction = tucked === interfaceDirection.isLTR() ? 1 : -1;
+			const direction = tucked === interfaceDirection.isLtr() ? 1 : -1;
 			mainRef.animate(
 				[
 					{ translate: `calc(${width} * ${direction}) 0` },
@@ -140,8 +140,8 @@ const NavigationShell: Component<{
 							navigationStore.get.tucked
 								? "md:px-2 md:min-w-[calc(100vw-var(--spacing-agent-panel)-(--spacing(4)))]"
 								: {
-										"md:pr-4": interfaceDirection.isLTR(),
-										"md:pl-4": interfaceDirection.isRTL(),
+										"md:pr-4": interfaceDirection.isLtr(),
+										"md:pl-4": interfaceDirection.isRtl(),
 										"md:min-w-[calc(100vw-var(--spacing-sidebar)-var(--spacing-agent-panel)-(--spacing(4)))]": true,
 									},
 						)}

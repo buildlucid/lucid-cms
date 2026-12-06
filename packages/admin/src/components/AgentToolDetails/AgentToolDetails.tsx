@@ -1,7 +1,7 @@
 import { Collapsible } from "@kobalte/core/collapsible";
 import { TbOutlineChevronRight } from "solid-icons/tb";
 import { type Component, For } from "solid-js";
-import JSONPreview from "@/components/JSONPreview/JSONPreview";
+import JsonPreview from "@/components/JsonPreview/JsonPreview";
 import T from "@/translations";
 
 /** Shows tool values as collapsible JSON, omitting undefined sections and opening initially only when `defaultOpen` is set. */
@@ -32,7 +32,7 @@ const AgentToolDetails: Component<{
 								<h4 class="text-xs font-medium text-subtitle">
 									{section.label}
 								</h4>
-								<JSONPreview json={section.value} />
+								<JsonPreview json={section.value} />
 							</section>
 						)}
 					</For>

@@ -193,21 +193,21 @@ export const useAgentChat = (
 		id: string,
 		tool: ReturnType<typeof completedTools>[number],
 	) => {
-		if (tool.changes.length > 0 || referenceTools.has(tool.name)) {
+		if (tool.changes.length > 0 || referenceTools.has(tool.toolKey)) {
 			void refreshReferences(id);
 		}
-		if (tool.name === webSearchTool || tool.name === webReadTool) {
+		if (tool.toolKey === webSearchTool || tool.toolKey === webReadTool) {
 			void refreshDetails(id);
 		}
-		if (memoryTools.has(tool.name)) {
+		if (memoryTools.has(tool.toolKey)) {
 			void queryClient.invalidateQueries({
 				queryKey: queryKeys.agent.memories(),
 			});
 		}
-		if (deployTools.has(tool.name)) {
+		if (deployTools.has(tool.toolKey)) {
 			void queryClient.invalidateQueries({ queryKey: queryKeys.deploys.all() });
 		}
-		if (subagentTools.has(tool.name)) void refreshSubagents(id);
+		if (subagentTools.has(tool.toolKey)) void refreshSubagents(id);
 		refreshAgentChanges(queryClient, tool.changes);
 		if (tool.changes.length > 0) options.onChanges?.(tool.changes);
 	};

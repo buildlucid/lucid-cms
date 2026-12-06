@@ -33,7 +33,7 @@ const AiCreditsSummary: Component = () => {
 	// ----------------------------------------
 	// Memos
 	const data = createMemo(() => credits.data?.data);
-	//* in spend order. Granted and purchased credit only show once the organisation has had some
+	//* List credit sources in spend order.
 	const sources = createMemo(() => {
 		const current = data();
 		if (!current) return [];

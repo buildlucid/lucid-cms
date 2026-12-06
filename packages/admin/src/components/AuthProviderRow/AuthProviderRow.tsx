@@ -33,14 +33,14 @@ const AuthProviderRow: Component<{
 					>
 						<img
 							src={props.provider.icon as string}
-							alt={props.provider.name}
+							alt={props.provider.label}
 							class="size-4.5 object-contain"
 						/>
 					</Show>
 				</RowIcon>
 				<div class="flex flex-col">
 					<span class="text-sm font-medium text-title">
-						{props.provider.name}
+						{props.provider.label}
 					</span>
 					<Show
 						when={linked()}
@@ -64,7 +64,7 @@ const AuthProviderRow: Component<{
 					size="xs"
 					shape="square"
 					label={T()("auth.providers.unlink.action", {
-						provider: props.provider.name,
+						provider: props.provider.label,
 					})}
 					loading={props.isLoading}
 					onConfirm={() => props.onUnlink?.()}
@@ -78,10 +78,10 @@ const AuthProviderRow: Component<{
 					size="xs"
 					shape="square"
 					tooltip={T()("auth.providers.link.action", {
-						provider: props.provider.name,
+						provider: props.provider.label,
 					})}
 					aria-label={T()("auth.providers.link.action", {
-						provider: props.provider.name,
+						provider: props.provider.label,
 					})}
 					loading={props.isLoading}
 					onClick={props.onLink}

@@ -23,7 +23,7 @@ import reauthenticationStore from "@/store/reauthenticationStore/reauthenticatio
 import userStore from "@/store/userStore/userStore";
 import T from "@/translations";
 import { getBodyError } from "@/utils/error-helpers";
-import getLoginRedirectURL from "@/utils/login-route";
+import getLoginRedirectUrl from "@/utils/login-route";
 
 type Method = "password" | "app" | "passkey";
 
@@ -55,7 +55,7 @@ const ReauthenticateModal: Component = () => {
 	});
 	const logout = api.auth.useLogout({
 		loginPath: () =>
-			getLoginRedirectURL(`${location.pathname}${location.search}`),
+			getLoginRedirectUrl(`${location.pathname}${location.search}`),
 	});
 
 	// ----------------------------------------

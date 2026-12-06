@@ -5,7 +5,7 @@ import { TbOutlineCaretRight } from "solid-icons/tb";
 import { type Component, createEffect, createSignal, Show } from "solid-js";
 import Pill from "@/components/Pill/Pill";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 
 /**
  * Keeps chat actions visible while scrolling. Panel mode omits the agent name and links the title
@@ -98,7 +98,7 @@ const AgentChatHeader: Component<{
 					<div class="flex min-w-0 items-center gap-2.5">
 						<Show when={props.variant !== "panel"}>
 							<Pill size="sm" variant="neutral" class="shrink-0">
-								{getAgentName(conversation().agentKey)}
+								{getAgentLabel(conversation().agentKey)}
 							</Pill>
 						</Show>
 						<Show when={conversation().routineId}>

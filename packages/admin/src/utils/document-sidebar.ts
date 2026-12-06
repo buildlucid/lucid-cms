@@ -48,7 +48,7 @@ export const workflowStageIndicators: Record<
 	WorkflowStageColor,
 	StatusIndicatorVariant
 > = {
-	grey: "neutral-subtle",
+	gray: "neutral-subtle",
 	red: "danger-subtle",
 	yellow: "yellow-subtle",
 	green: "green-subtle",
@@ -56,9 +56,7 @@ export const workflowStageIndicators: Record<
 	purple: "purple-subtle",
 };
 
-/**
- * Resolves the configured workflow stage color with the default grey fallback.
- */
+/** Resolves the workflow stage color, defaulting to gray. */
 export const getStageColor = (props: {
 	collection?: Collection;
 	stageKey?: string | null;
@@ -66,6 +64,6 @@ export const getStageColor = (props: {
 	return (
 		props.collection?.publishing.workflow?.stages.find(
 			(stage) => stage.key === props.stageKey,
-		)?.color ?? "grey"
+		)?.color ?? "gray"
 	);
 };

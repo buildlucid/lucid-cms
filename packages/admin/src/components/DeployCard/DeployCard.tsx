@@ -103,7 +103,7 @@ const DeployCard: Component<{
 			case "triggered":
 			case "failed":
 			case "timed-out":
-			case "cancelled":
+			case "canceled":
 				return props.deploy.recentRuns[0]?.url ?? null;
 			default:
 				return null;
@@ -150,7 +150,7 @@ const DeployCard: Component<{
 		>
 			<div class="flex min-w-0 flex-col">
 				<div class="min-w-0 p-4">
-					<h3 class="truncate text-sm font-medium">{props.deploy.name}</h3>
+					<h3 class="truncate text-sm font-medium">{props.deploy.label}</h3>
 					<Show when={props.deploy.description}>
 						<p class="mt-1 max-w-4xl text-sm">{props.deploy.description}</p>
 					</Show>

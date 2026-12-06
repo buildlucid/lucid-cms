@@ -1,9 +1,9 @@
 import { type Component, createSignal, For } from "solid-js";
-import CopyAPIKeyModal from "@/components/CopyAPIKeyModal/CopyAPIKeyModal";
+import CopyApiKeyModal from "@/components/CopyApiKeyModal/CopyApiKeyModal";
 import DeleteIntegrationModal from "@/components/DeleteIntegrationModal/DeleteIntegrationModal";
 import IntegrationRow from "@/components/IntegrationRow/IntegrationRow";
 import QueryBoundary from "@/components/QueryBoundary/QueryBoundary";
-import RegenerateAPIKeyModal from "@/components/RegenerateAPIKeyModal/RegenerateAPIKeyModal";
+import RegenerateApiKeyModal from "@/components/RegenerateApiKeyModal/RegenerateApiKeyModal";
 import SkeletonCardRows from "@/components/SkeletonCardRows/SkeletonCardRows";
 import StateNote from "@/components/StateNote/StateNote";
 import UpsertIntegrationDrawer from "@/components/UpsertIntegrationDrawer/UpsertIntegrationDrawer";
@@ -26,12 +26,12 @@ export const UserIntegrationsList: Component<{
 	const rowTarget = useRowTarget({
 		triggers: {
 			delete: false,
-			regenerateAPIKey: false,
+			regenerateApiKey: false,
 			update: false,
 		},
 	});
-	const [apiKey, setAPIKey] = createSignal<string>();
-	const [copyAPIKeyOpen, setCopyAPIKeyOpen] = createSignal(false);
+	const [apiKey, setApiKey] = createSignal<string>();
+	const [copyApiKeyOpen, setCopyApiKeyOpen] = createSignal(false);
 
 	// ----------------------------------------
 	// Queries
@@ -80,8 +80,8 @@ export const UserIntegrationsList: Component<{
 				}}
 				callbacks={{
 					onCreateSuccess: (key) => {
-						setAPIKey(key);
-						setCopyAPIKeyOpen(true);
+						setApiKey(key);
+						setCopyApiKeyOpen(true);
 					},
 				}}
 			/>
@@ -101,27 +101,27 @@ export const UserIntegrationsList: Component<{
 					setOpen: (open) => rowTarget.setTrigger("delete", open),
 				}}
 			/>
-			<RegenerateAPIKeyModal
+			<RegenerateApiKeyModal
 				id={rowTarget.getTargetId}
 				services={props.services}
 				state={{
-					open: rowTarget.getTriggers().regenerateAPIKey,
-					setOpen: (open) => rowTarget.setTrigger("regenerateAPIKey", open),
+					open: rowTarget.getTriggers().regenerateApiKey,
+					setOpen: (open) => rowTarget.setTrigger("regenerateApiKey", open),
 				}}
 				callbacks={{
 					onSuccess: (key) => {
-						setAPIKey(key);
-						setCopyAPIKeyOpen(true);
+						setApiKey(key);
+						setCopyApiKeyOpen(true);
 					},
 				}}
 			/>
-			<CopyAPIKeyModal
+			<CopyApiKeyModal
 				apiKey={apiKey()}
 				state={{
-					open: copyAPIKeyOpen(),
+					open: copyApiKeyOpen(),
 					setOpen: (open) => {
-						setCopyAPIKeyOpen(open);
-						if (!open) setAPIKey(undefined);
+						setCopyApiKeyOpen(open);
+						if (!open) setApiKey(undefined);
 					},
 				}}
 			/>

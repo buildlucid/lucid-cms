@@ -82,7 +82,7 @@ const NotificationTypeSettings: Component<NotificationTypeSettingsProps> = (
 		<li data-notification-type-settings class="px-5 py-4">
 			<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 				<div class="min-w-0 grow">
-					<h3 class="text-sm font-medium">{props.type.name}</h3>
+					<h3 class="text-sm font-medium">{props.type.label}</h3>
 					<Show when={props.type.description}>
 						<p class="mt-0.5 max-w-2xl text-sm">{props.type.description}</p>
 					</Show>

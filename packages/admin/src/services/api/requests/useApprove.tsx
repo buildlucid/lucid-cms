@@ -1,4 +1,4 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { ErrorResponse, ResponseBody } from "@types";
 import T from "@/translations";
 import request from "@/utils/request";
@@ -8,7 +8,7 @@ import { requestChangeKeys } from "./change-keys";
 export interface Params {
 	id: number;
 	body: {
-		body?: RichTextJSON;
+		body?: RichTextJson;
 		ifUnchanged: string;
 	};
 }

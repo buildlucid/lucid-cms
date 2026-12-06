@@ -13,7 +13,7 @@ import Skeleton from "@/components/Skeleton/Skeleton";
 import WebSourceRow from "@/components/WebSourceRow/WebSourceRow";
 import api from "@/services/api";
 import T from "@/translations";
-import { getAgentName } from "@/utils/agent-access";
+import { getAgentLabel } from "@/utils/agent-access";
 import { resolveModelSelection } from "@/utils/agent-models";
 import { aiUsageSessionHref, canViewAiUsage } from "@/utils/ai-usage";
 import dateHelpers from "@/utils/date-helpers";
@@ -72,7 +72,7 @@ const AgentChatDetailsCard: Component<{
 		>
 			<dl class="flex flex-col gap-2 text-xs">
 				<AgentCardDetail label={T()("agent.chat.details.agent")}>
-					{getAgentName(props.conversation.agentKey)}
+					{getAgentLabel(props.conversation.agentKey)}
 				</AgentCardDetail>
 				<Show when={subagentModel()}>
 					{(model) => (

@@ -20,7 +20,7 @@ export interface TableSelectActionItem<TRow> {
 		/** @default "primary" */
 		confirmVariant?: ButtonVariant;
 	};
-	/** Keeps the rows selected afterwards, eg. when the action opens a modal that can be cancelled. */
+	/** Preserves selection for actions such as cancelable modals. */
 	keepSelection?: boolean;
 	/** Receives the selected rows, including ones on other pages. */
 	onClick: (_rows: TRow[]) => Promise<void>;

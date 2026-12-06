@@ -84,7 +84,7 @@ const NotificationPreferences: Component = () => {
 							name={group().label}
 							items={group().items.map((preference) => ({
 								key: preference.type,
-								label: preference.name,
+								label: preference.label,
 								disabled: !preference.emailAvailable,
 								tooltip: preference.emailAvailable
 									? (preference.description ?? undefined)

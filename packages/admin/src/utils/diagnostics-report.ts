@@ -99,7 +99,7 @@ export const buildDiagnosticsReport = (data: DiagnosticsReportData) => {
 			`- Custom tables: ${diagnostics.database.tables}`,
 		]),
 		section("Content", [
-			`- Locales: ${list(diagnostics.content.locales.map((locale) => (locale.default ? `${locale.code} (default)` : locale.code)))}`,
+			`- Locales: ${list(diagnostics.content.locales.map((locale) => (locale.isDefault ? `${locale.code} (default)` : locale.code)))}`,
 			`- Bricks: ${diagnostics.content.bricks}`,
 			`- Collections: ${diagnostics.content.collections.length}`,
 			...diagnostics.content.collections.map(
