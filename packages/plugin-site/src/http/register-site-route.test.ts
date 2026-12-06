@@ -28,7 +28,7 @@ const phases: HttpExtensionPhase[] = [
 
 /** Another plugin's root routes, registered where the SEO plugin registers its sitemap files. */
 const pluginRoutes: HttpExtension = {
-	name: "other-plugin",
+	key: "other-plugin",
 	phase: "afterSetup",
 	register: (app) => {
 		for (const path of [

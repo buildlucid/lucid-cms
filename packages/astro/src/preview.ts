@@ -16,7 +16,7 @@ type LucidAstroPreviewContext = LucidAstroContext & {
 const getPreview = async (context: LucidAstroPreviewContext) => {
 	const toolkit = await getToolkit(context);
 	const { cookies, response } = context;
-	return toolkit.previews.state({
+	return toolkit.previews.getState({
 		url: context.url,
 		cookies: {
 			get: (name) => cookies.get(name)?.value,

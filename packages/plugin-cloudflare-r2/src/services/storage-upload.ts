@@ -31,7 +31,7 @@ const storageUpload =
 				key: data.key,
 				token: data.token,
 				timestamp: data.timestamp,
-				secretKey: context.config.secrets.cookie,
+				signingKey: context.config.secrets.signing,
 				query: {
 					extension: data.extension,
 					size: data.size,

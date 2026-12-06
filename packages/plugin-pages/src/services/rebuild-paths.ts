@@ -14,9 +14,9 @@ import resolveStoredRoutePrefixes from "./resolve-stored-route-prefixes.js";
 import updateRouteFields from "./update-route-fields.js";
 
 /**
- * Rebuilds latest and environment paths, promoting children of binned parents to top-level.
- * Records published paths before and after, then runs `pages.afterRebuildPaths`. Skips request
- * proposals. Run in a transaction to roll back conflicts and hook errors.
+ * Rebuilds latest and environment paths, promoting children of binned parents and skipping
+ * proposals. Compares published paths for `pages.afterPathsRebuild`. Run in a transaction so
+ * conflicts and hook errors roll back.
  */
 const rebuildPaths: ServiceFn<
 	[{ options: PluginOptionsInternal; toolkit: Toolkit }],
@@ -119,8 +119,8 @@ const rebuildPaths: ServiceFn<
 		}
 	}
 
-	return hookEvents.execute(context, "afterRebuildPaths", {
-		meta: {},
+	return hookEvents.execute(context, "afterPathsRebuild", {
+		meta: { actor: { type: "system" } },
 		data: { collectionKeys },
 	});
 };

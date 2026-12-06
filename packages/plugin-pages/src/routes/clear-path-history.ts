@@ -1,9 +1,9 @@
 import {
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 } from "@lucidcms/core";
 import {
 	CLEAR_PATH_HISTORY_ROUTE,
@@ -20,7 +20,7 @@ const clearPathHistoryRoute = (job: ClearPathHistoryJob) =>
 		path: CLEAR_PATH_HISTORY_ROUTE,
 		schema: controllerSchemas.clearPathHistory,
 		middleware: [
-			middleware.validateCSRF(),
+			middleware.validateCsrf(),
 			middleware.authenticate(),
 			middleware.rateLimiter({
 				mode: "user",
@@ -30,28 +30,28 @@ const clearPathHistoryRoute = (job: ClearPathHistoryJob) =>
 			}),
 			middleware.permissions(["settings:update"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Queue a job that forgets every page's old paths, so none of them redirect. The paths pages use now are kept, so their next change still redirects. Editors' redirects aren't affected.",
 			tags: ["pages-plugin"],
 			summary: "Clear Path History",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				status: 202,
 				dataSchema: controllerSchemas.clearPathHistory.response,
 			}),
-			parameters: openAPI.parameters({ headers: { csrf: true } }),
+			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, toolkit }) => {
-			const queued = await toolkit.jobs.enqueueJob({
+			const queued = await toolkit.jobs.enqueueSingle({
 				job,
 				payload: null,
-				options: { createdByUserId: hono.get("auth").id },
+				actor: { type: "user", userId: hono.get("auth").id },
 			});
 			if (queued.error) throw new LucidError(queued.error);
 
 			hono.status(202);
 			return hono.json(
-				formatAPIResponse(hono, { data: { jobId: queued.data.jobId } }),
+				formatApiResponse(hono, { data: { jobId: queued.data.jobId } }),
 			);
 		},
 	});

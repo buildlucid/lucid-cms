@@ -2,13 +2,13 @@
 
 > Shared Tiptap extensions and rich text utilities for Lucid CMS
 
-`@lucidcms/richtext` centralises the rich text setup used across Lucid CMS.
+`@lucidcms/richtext` centralizes the rich text setup used across Lucid CMS.
 
 It provides:
 
 - A shared `extensions` array for Tiptap.
 - Lucid document-link, document, media, variable, embedded-brick, and mention nodes.
-- A `RichTextJSON` type for rich text field values.
+- A `RichTextJson` type for rich text field values.
 - Browser and server HTML generation utilities.
 - Browser and server JSON generation utilities.
 
@@ -28,10 +28,10 @@ This package provides three entry points:
 
 ## Main Entry
 
-The main entry exports the shared extensions array and the `RichTextJSON` type.
+The main entry exports the shared extensions array and the `RichTextJson` type.
 
 ```typescript
-import { extensions, type RichTextJSON } from "@lucidcms/richtext";
+import { extensions, type RichTextJson } from "@lucidcms/richtext";
 ```
 
 ## Browser Utilities
@@ -39,11 +39,11 @@ import { extensions, type RichTextJSON } from "@lucidcms/richtext";
 Use browser-safe conversion helpers from `@lucidcms/richtext/browser`.
 
 ```typescript
-import type { RichTextJSON } from "@lucidcms/richtext";
-import { generateHTML, generateJSON } from "@lucidcms/richtext/browser";
+import type { RichTextJson } from "@lucidcms/richtext";
+import { generateHtml, generateJson } from "@lucidcms/richtext/browser";
 import Heading from "@tiptap/extension-heading";
 
-const json: RichTextJSON = {
+const json: RichTextJson = {
   type: "doc",
   content: [
     {
@@ -53,8 +53,8 @@ const json: RichTextJSON = {
   ],
 };
 
-const html = generateHTML(json);
-const customHtml = generateHTML(json, {
+const html = generateHtml(json);
+const customHtml = generateHtml(json, {
   extensions: [
     Heading.configure({
       HTMLAttributes: {
@@ -63,19 +63,19 @@ const customHtml = generateHTML(json, {
     }),
   ],
 });
-const nextJson = generateJSON(html);
+const nextJson = generateJson(html);
 ```
 
-Browser `generateHTML` accepts optional custom extensions, which are merged into Lucid's required extension set by extension name.
+Browser `generateHtml` accepts optional custom extensions, which are merged into Lucid's required extension set by extension name.
 
 ## Server Utilities
 
 Use server-safe conversion helpers from `@lucidcms/richtext/server`.
 
 ```typescript
-import { generateHTML, generateJSON } from "@lucidcms/richtext/server";
+import { generateHtml, generateJson } from "@lucidcms/richtext/server";
 
-const html = generateHTML({
+const html = generateHtml({
   type: "doc",
   content: [
     {
@@ -85,7 +85,7 @@ const html = generateHTML({
   ],
 });
 
-const json = generateJSON(html);
+const json = generateJson(html);
 ```
 
 ## Shared Extensions
@@ -97,11 +97,11 @@ This means consumers do not need to provide extension definitions when convertin
 ## Rendering References
 
 ```typescript
-import { generateHTML } from "@lucidcms/richtext/server";
+import { generateHtml } from "@lucidcms/richtext/server";
 
-const html = generateHTML(document.fields.body);
+const html = generateHtml(document.fields.body);
 
-const htmlWithReferences = generateHTML(document.fields.body, {
+const htmlWithReferences = generateHtml(document.fields.body, {
   document,
   refs,
   renderers: {
@@ -125,15 +125,15 @@ Hydrated link, media, and variable attributes are derived data. Lucid removes th
 
 ### Custom element rendering
 
-Each built-in element and mark can be overridden directly. Every callback receives the source `node`, rendered `children`, and `defaultHTML`, making small wrappers straightforward. `fallback` handles extension nodes or marks without a more specific callback.
+Each built-in element and mark can be overridden directly. Every callback receives the source `node`, rendered `children`, and `defaultHtml`, making small wrappers straightforward. `fallback` handles extension nodes or marks without a more specific callback.
 
 ```typescript
-const html = generateHTML(document.fields.body, {
+const html = generateHtml(document.fields.body, {
   renderers: {
     h2: ({ children }) => `<h2 class="section-title">${children}</h2>`,
-    link: ({ defaultHTML }) => `<span class="link-wrap">${defaultHTML}</span>`,
-    media: ({ media, defaultHTML }) =>
-      media?.type === "image" ? `<figure>${defaultHTML}</figure>` : defaultHTML,
+    link: ({ defaultHtml }) => `<span class="link-wrap">${defaultHtml}</span>`,
+    media: ({ media, defaultHtml }) =>
+      media?.type === "image" ? `<figure>${defaultHtml}</figure>` : defaultHtml,
     fallback: ({ element, children }) =>
       `<div data-rich-text-element="${element}">${children}</div>`,
   },
@@ -187,4 +187,4 @@ const Posts = defineCollection({
 
 A link does not store a fallback path, so a missing document, route, or path value renders as plain text.
 
-The default image renderer uses the original file URL for `<img src>` and does not include configured media presets. When available, its base64 preview and average colour are applied as background styles. The marker `data-lucid-rich-text-image-placeholder` is present when a placeholder is applied, so client JavaScript can remove that background after the real image loads. Video posters use the original poster URL and the equivalent `data-lucid-rich-text-poster-placeholder` marker. SVGs remain external image sources and are never inlined.
+The default image renderer uses the original file URL for `<img src>` and does not include configured media presets. When available, its base64 preview and average color are applied as background styles. The marker `data-lucid-rich-text-image-placeholder` is present when a placeholder is applied, so client JavaScript can remove that background after the real image loads. Video posters use the original poster URL and the equivalent `data-lucid-rich-text-poster-placeholder` marker. SVGs remain external image sources and are never inlined.

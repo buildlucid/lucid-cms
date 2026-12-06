@@ -8,13 +8,13 @@ import verifySignature from "./utils/verify-signature.js";
 /**
  * A deploy provider that dispatches a GitHub Actions workflow. Lucid polls the workflow run for its
  * status, or takes it from GitHub's workflow run webhooks when `webhookSecret` is set, checking
- * once more before a run times out in case a webhook went missing. Cancelling a run in the admin
+ * once more before a run times out in case a webhook went missing. Canceling a run in the admin
  * cancels the workflow run.
  *
  * @example
  * defineDeploy({
  * 	key: "production",
- * 	name: "Production",
+ * 	label: "Production",
  * 	provider: githubActions({
  * 		token: env.GITHUB_TOKEN,
  * 		repository: "acme/site",

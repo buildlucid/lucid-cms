@@ -60,7 +60,7 @@ describe("forms plugin options", () => {
 		expect(options.forms[0]?.fields[0]).toMatchObject({
 			type: "rating",
 			control: "number",
-			name: "stars",
+			key: "stars",
 			settings: { max: 5 },
 		});
 	});
@@ -79,7 +79,7 @@ describe("forms plugin options", () => {
 			},
 		],
 		[
-			"a repeated field name",
+			"a repeated field key",
 			{
 				definitions: [
 					defineForm({
@@ -90,7 +90,7 @@ describe("forms plugin options", () => {
 			},
 		],
 		[
-			"a field named after what every object has",
+			"a field key every object already has",
 			{
 				definitions: [
 					defineForm({ key: "a", fields: [formField.text("constructor")] }),
@@ -110,7 +110,7 @@ describe("forms plugin options", () => {
 			},
 		],
 		[
-			"a field name that doesn't fit a token",
+			"a field key that doesn't fit a token",
 			{
 				definitions: [
 					defineForm({ key: "a", fields: [formField.text("full name")] }),
@@ -126,6 +126,19 @@ describe("forms plugin options", () => {
 						label: "Text",
 						control: "text",
 						schema: () => z.string(),
+					}),
+				],
+			},
+		],
+		[
+			"a field type key that can't name a brick",
+			{
+				fieldTypes: [
+					defineFormFieldType({
+						key: "starRating",
+						label: "Star rating",
+						control: "number",
+						schema: () => z.coerce.number(),
 					}),
 				],
 			},
@@ -207,7 +220,7 @@ describe("forms plugin options", () => {
 					fields: [
 						formField.select("topic", {
 							label: { en: "Topic", fr: "Sujet" },
-							help: "Same in every language",
+							description: "Same in every language",
 							options: [
 								{ label: { en: "Sales", fr: "Ventes" }, value: "sales" },
 							],
@@ -227,7 +240,7 @@ describe("forms plugin options", () => {
 			fields: [
 				{
 					label: "Sujet",
-					help: "Same in every language",
+					description: "Same in every language",
 					settings: { options: [{ label: "Ventes", value: "sales" }] },
 				},
 			],

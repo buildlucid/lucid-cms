@@ -58,7 +58,7 @@ const toForm: ServiceFn<
 		error: undefined,
 		data: {
 			key: form.key,
-			name: form.name,
+			label: form.label,
 			//* so websites can check files against the limit the server checks them against
 			fields: form.fields.map((formField) =>
 				formField.control === "file"

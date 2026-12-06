@@ -2,16 +2,16 @@ import type { EnvironmentVariables } from "@lucidcms/core/types";
 import constants, { ADAPTER_KEY, PACKAGE_INFO } from "./constants.js";
 import adaptConfig from "./services/adapt-config.js";
 import type {
-	AdapterOptions,
-	CloudflareAdapterOptionsValue,
 	CloudflareRuntimeAdapter,
+	CloudflareRuntimeOptions,
+	CloudflareRuntimeOptionsValue,
 } from "./types.js";
 
 /** Creates the Cloudflare runtime for `defineConfig` with options from environment values, using `@lucidcms/cloudflare/vite` to run, build and execute Lucid commands in the Worker. */
 export const cloudflare = (
-	options?: CloudflareAdapterOptionsValue,
+	options?: CloudflareRuntimeOptionsValue,
 ): CloudflareRuntimeAdapter => {
-	let resolvedOptions: AdapterOptions | undefined =
+	let resolvedOptions: CloudflareRuntimeOptions | undefined =
 		typeof options === "function" ? undefined : options;
 	let optionsResolved = typeof options !== "function";
 

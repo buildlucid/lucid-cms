@@ -46,7 +46,7 @@ const guardRenderStream = (
 	props: StreamProps,
 ): ReadableStream<Uint8Array> => {
 	const reader = stream.getReader();
-	let cancelled = false;
+	let canceled = false;
 
 	return new ReadableStream<Uint8Array>({
 		// Reads ahead rather than on demand: erroring a stream drops its queued chunks, so a waiting read is what keeps the part sent before a failure.
@@ -57,7 +57,7 @@ const guardRenderStream = (
 					if (done) break;
 					controller.enqueue(value);
 				}
-				if (!cancelled) controller.close();
+				if (!canceled) controller.close();
 			} catch (error) {
 				// The client leaving aborts the render, which isn't a failure worth reporting.
 				if (!props.signal.aborted) reportFailure(error, props);
@@ -74,7 +74,7 @@ const guardRenderStream = (
 			}
 		},
 		cancel: (reason) => {
-			cancelled = true;
+			canceled = true;
 			return reader.cancel(reason);
 		},
 	});

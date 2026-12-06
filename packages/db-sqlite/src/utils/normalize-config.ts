@@ -1,12 +1,12 @@
 import Database from "better-sqlite3";
 import type { SqliteDialectConfig } from "kysely";
-import type { SQLiteAdapterOptions } from "../types.js";
+import type { SqliteAdapterOptions } from "../types.js";
 import cacheStatements from "./cache-statements.js";
 
 export const DEFAULT_SQLITE_DATABASE = "./db.sqlite";
 
-const normalizeSQLiteConfig = (
-	config: SQLiteAdapterOptions = {},
+const normalizeSqliteConfig = (
+	config: SqliteAdapterOptions = {},
 ): SqliteDialectConfig => {
 	const database = config.database ?? DEFAULT_SQLITE_DATABASE;
 
@@ -19,4 +19,4 @@ const normalizeSQLiteConfig = (
 	};
 };
 
-export default normalizeSQLiteConfig;
+export default normalizeSqliteConfig;

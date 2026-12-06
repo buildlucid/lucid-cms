@@ -4,19 +4,16 @@ import {
 	toWebReadable,
 } from "@lucidcms/core/extension";
 import { stream } from "hono/streaming";
-import {
-	FILE_SYSTEM_DOWNLOAD_ROUTE,
-	FILE_SYSTEM_UPLOAD_ROUTE,
-} from "../constants.js";
+import { DOWNLOAD_ROUTE, UPLOAD_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/fs.js";
 import { downloadSingle, uploadSingle } from "../services/index.js";
 
 const routes = () => [
 	defineRoute({
 		method: "get",
-		path: FILE_SYSTEM_DOWNLOAD_ROUTE,
+		path: DOWNLOAD_ROUTE,
 		schema: controllerSchemas.download,
-		openAPI: {
+		docs: {
 			description: "Download a single media file from local storage.",
 			tags: ["filesystem-plugin"],
 			summary: "Download File",
@@ -60,7 +57,7 @@ const routes = () => [
 
 			//* a client that leaves cancels the stream, which closes the file
 			const body = toWebReadable(downloadMedia.data.body);
-			//* Hono drops a HEAD response's body without cancelling it, so the file is closed here
+			//* Hono drops a HEAD response's body without canceling it, so the file is closed here
 			if (hono.req.method === "HEAD") {
 				body.cancel().catch(() => {});
 				return hono.body(null);
@@ -71,9 +68,9 @@ const routes = () => [
 	}),
 	defineRoute({
 		method: "put",
-		path: FILE_SYSTEM_UPLOAD_ROUTE,
+		path: UPLOAD_ROUTE,
 		schema: controllerSchemas.upload,
-		openAPI: {
+		docs: {
 			description: "Upload a single media file.",
 			tags: ["filesystem-plugin"],
 			summary: "Upload File",

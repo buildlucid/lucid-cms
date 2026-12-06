@@ -31,23 +31,23 @@ const getRuntimeContext = (params: {
 				],
 				kvAdapter: [
 					{
-						key: "sqlite",
+						key: "sqlite-kv",
 						message:
 							"The SQLite KV adapter is not supported in Cloudflare Workers, so Lucid uses the passthrough adapter.",
 					},
 				],
 				mediaStorageAdapter: [
 					{
-						key: "file-system",
+						key: "filesystem",
 						message:
-							"The media file system adapter is not supported in Cloudflare Workers, so media features are disabled.",
+							"The filesystem media storage adapter is not supported in Cloudflare Workers, so media features are disabled.",
 					},
 				],
 				queueAdapter: [
 					{
-						key: "worker",
+						key: "worker-queues",
 						message:
-							"The queue worker adapter is not supported in Cloudflare Workers. Consider using the passthrough adapter for immediate execution of jobs.",
+							"The worker queues adapter is not supported in Cloudflare Workers. Use the Cloudflare Queues adapter, or leave the queue adapter unset to run jobs inline.",
 					},
 				],
 			},

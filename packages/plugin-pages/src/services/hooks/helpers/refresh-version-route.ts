@@ -135,7 +135,7 @@ const refreshVersionRoute: ServiceFn<
 	});
 	if (uniquenessRes.error) return uniquenessRes;
 
-	//* promoted and captured slugs are stored as typed, so normalise them like a save would
+	//* promoted and captured slugs are stored as typed, so normalize them like a save would
 	const updateSlugRes = await updateRouteFields(context, {
 		toolkit: data.toolkit,
 		collection: data.collection,

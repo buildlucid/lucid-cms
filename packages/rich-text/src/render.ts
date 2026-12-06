@@ -14,7 +14,7 @@ import {
 	type RichTextElement,
 	type RichTextElementRenderer,
 	type RichTextHydratedMedia,
-	type RichTextJSON,
+	type RichTextJson,
 	type RichTextRenderBrick,
 	type RichTextRenderDocument,
 	type RichTextRenderMark,
@@ -22,7 +22,7 @@ import {
 	richTextNodeNames,
 } from "./types.js";
 import {
-	childrenToHTML,
+	childrenToHtml,
 	renderDefaultMark,
 	renderDefaultNode,
 	renderWithCallback,
@@ -109,19 +109,19 @@ const createRenderMappings = <
 	) => {
 		if (!renderer && !renderers?.fallback) return;
 		nodeMapping[name] = ({ node, children }) => {
-			const nodeJSON = node.toJSON() as RichTextJSON;
-			const childHTML = childrenToHTML(children);
+			const nodeJson = node.toJSON() as RichTextJson;
+			const childHtml = childrenToHtml(children);
 			return renderWithCallback({
 				renderer,
 				fallback: renderers?.fallback,
 				rendererProps: {
 					element,
-					node: nodeJSON,
-					children: childHTML,
-					defaultHTML: renderDefaultNode({
+					node: nodeJson,
+					children: childHtml,
+					defaultHtml: renderDefaultNode({
 						element,
-						node: nodeJSON,
-						children: childHTML,
+						node: nodeJson,
+						children: childHtml,
 					}),
 				},
 			});
@@ -148,8 +148,8 @@ const createRenderMappings = <
 				| "h4"
 				| "h5"
 				| "h6";
-			const nodeJSON = node.toJSON() as RichTextJSON;
-			const childHTML = childrenToHTML(children);
+			const nodeJson = node.toJSON() as RichTextJson;
+			const childHtml = childrenToHtml(children);
 			//* The runtime heading level selects the callback with the matching
 			//* literal element type.
 			const renderer = renderers?.[element] as
@@ -160,12 +160,12 @@ const createRenderMappings = <
 				fallback: renderers?.fallback,
 				rendererProps: {
 					element,
-					node: nodeJSON,
-					children: childHTML,
-					defaultHTML: renderDefaultNode({
+					node: nodeJson,
+					children: childHtml,
+					defaultHtml: renderDefaultNode({
 						element,
-						node: nodeJSON,
-						children: childHTML,
+						node: nodeJson,
+						children: childHtml,
 					}),
 				},
 			});
@@ -181,7 +181,7 @@ const createRenderMappings = <
 	addNode("text", "text", renderers?.text);
 
 	nodeMapping[richTextNodeNames.document] = ({ node, children }) => {
-		const nodeJSON = node.toJSON() as RichTextJSON;
+		const nodeJson = node.toJSON() as RichTextJson;
 		// Content API responses fill the document in; otherwise it comes from the source document's refs.
 		const document =
 			(node.attrs.document as RichTextRenderDocument<TDocument> | null) ??
@@ -196,45 +196,45 @@ const createRenderMappings = <
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "document",
-				node: nodeJSON,
-				children: childrenToHTML(children),
-				defaultHTML: "",
+				node: nodeJson,
+				children: childrenToHtml(children),
+				defaultHtml: "",
 				document,
 			},
 		});
 	};
 	nodeMapping[richTextNodeNames.media] = ({ node, children }) => {
-		const nodeJSON = node.toJSON() as RichTextJSON;
+		const nodeJson = node.toJSON() as RichTextJson;
 		const media = (node.attrs.media as RichTextHydratedMedia | null) ?? null;
 		return renderWithCallback({
 			renderer: renderers?.media,
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "media",
-				node: nodeJSON,
-				children: childrenToHTML(children),
-				defaultHTML: renderMediaNode(media),
+				node: nodeJson,
+				children: childrenToHtml(children),
+				defaultHtml: renderMediaNode(media),
 				media,
 			},
 		});
 	};
 	nodeMapping[richTextNodeNames.variable] = ({ node, children }) => {
-		const nodeJSON = node.toJSON() as RichTextJSON;
+		const nodeJson = node.toJSON() as RichTextJson;
 		const value = scalarValue(node.attrs.value);
 		return renderWithCallback({
 			renderer: renderers?.variable,
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "variable",
-				node: nodeJSON,
-				children: childrenToHTML(children),
-				defaultHTML: renderVariableNode(value),
+				node: nodeJson,
+				children: childrenToHtml(children),
+				defaultHtml: renderVariableNode(value),
 				value,
 			},
 		});
 	};
 	nodeMapping[richTextNodeNames.embeddedBrick] = ({ node, children }) => {
-		const nodeJSON = node.toJSON() as RichTextJSON;
+		const nodeJson = node.toJSON() as RichTextJson;
 		const ref = node.attrs.ref;
 		// Content API responses fill the brick in; otherwise it comes from the source document's bricks.
 		const brick =
@@ -245,16 +245,16 @@ const createRenderMappings = <
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "brick",
-				node: nodeJSON,
-				children: childrenToHTML(children),
-				defaultHTML: "",
+				node: nodeJson,
+				children: childrenToHtml(children),
+				defaultHtml: "",
 				brick,
 			},
 		});
 	};
 
 	nodeMapping[richTextNodeNames.mention] = ({ node, children }) => {
-		const nodeJSON = node.toJSON() as RichTextJSON;
+		const nodeJson = node.toJSON() as RichTextJson;
 		const userId =
 			typeof node.attrs.userId === "number" ? node.attrs.userId : null;
 		const label =
@@ -264,9 +264,9 @@ const createRenderMappings = <
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "mention",
-				node: nodeJSON,
-				children: childrenToHTML(children),
-				defaultHTML: renderMentionNode({ userId, label }),
+				node: nodeJson,
+				children: childrenToHtml(children),
+				defaultHtml: renderMentionNode({ userId, label }),
 				userId,
 				label,
 			},
@@ -280,16 +280,16 @@ const createRenderMappings = <
 	) => {
 		if (!renderer && !renderers?.fallback) return;
 		markMapping[name] = ({ mark, node, children }) => {
-			const childHTML = childrenToHTML(children);
+			const childHtml = childrenToHtml(children);
 			return renderWithCallback({
 				renderer,
 				fallback: renderers?.fallback,
 				rendererProps: {
 					element,
-					node: node.toJSON() as RichTextJSON,
+					node: node.toJSON() as RichTextJson,
 					mark: mark.toJSON() as RichTextRenderMark,
-					children: childHTML,
-					defaultHTML: renderDefaultMark({ element, children: childHTML }),
+					children: childHtml,
+					defaultHtml: renderDefaultMark({ element, children: childHtml }),
 				},
 			});
 		};
@@ -301,18 +301,18 @@ const createRenderMappings = <
 	addMark("underline", "underline", renderers?.underline);
 	addMark("code", "code", renderers?.code);
 	markMapping.link = ({ mark, node, children }) => {
-		const childHTML = childrenToHTML(children);
+		const childHtml = childrenToHtml(children);
 		return renderWithCallback({
 			renderer: renderers?.link,
 			fallback: renderers?.fallback,
 			rendererProps: {
 				element: "link",
-				node: node.toJSON() as RichTextJSON,
+				node: node.toJSON() as RichTextJson,
 				mark: mark.toJSON() as RichTextRenderMark,
-				children: childHTML,
-				defaultHTML: renderLinkMark({
+				children: childHtml,
+				defaultHtml: renderLinkMark({
 					attrs: mark.attrs,
-					children: childHTML,
+					children: childHtml,
 				}),
 			},
 		});
@@ -322,14 +322,14 @@ const createRenderMappings = <
 		for (const name of props.extensionNames.nodes) {
 			if (nodeMapping[name]) continue;
 			nodeMapping[name] = ({ node, children }) => {
-				const nodeJSON = node.toJSON() as RichTextJSON;
-				const childHTML = childrenToHTML(children);
+				const nodeJson = node.toJSON() as RichTextJson;
+				const childHtml = childrenToHtml(children);
 				return (
 					renderers.fallback?.({
 						element: name,
-						node: nodeJSON,
-						children: childHTML,
-						defaultHTML: "",
+						node: nodeJson,
+						children: childHtml,
+						defaultHtml: "",
 					}) ?? ""
 				);
 			};
@@ -337,15 +337,15 @@ const createRenderMappings = <
 		for (const name of props.extensionNames.marks) {
 			if (markMapping[name]) continue;
 			markMapping[name] = ({ mark, node, children }) => {
-				const childHTML = childrenToHTML(children);
+				const childHtml = childrenToHtml(children);
 				return (
 					renderers.fallback?.({
 						element: name,
-						node: node.toJSON() as RichTextJSON,
+						node: node.toJSON() as RichTextJson,
 						mark: mark.toJSON() as RichTextRenderMark,
-						children: childHTML,
-						defaultHTML: childHTML,
-					}) ?? childHTML
+						children: childHtml,
+						defaultHtml: childHtml,
+					}) ?? childHtml
 				);
 			};
 		}
@@ -355,10 +355,10 @@ const createRenderMappings = <
 };
 
 /** Renders rich-text JSON using its hydrated node values. */
-export const renderRichTextHTML = <
+export const renderRichTextHtml = <
 	TDocument extends CollectionDocument = CollectionDocument,
 >(
-	json: RichTextJSON,
+	json: RichTextJson,
 	options?: RichTextRenderOptions<TDocument>,
 ): string => {
 	const extensions = mergeExtensions(options?.extensions);

@@ -61,7 +61,7 @@ describe("Cloudflare Send Email local binding", () => {
 				subject: "Welcome",
 				html: '<p><img src="cid:logo"></p>',
 				cc: [{ email: "one@example.com" }, { email: "two@example.com" }],
-				replyTo: "reply@example.com",
+				replyTo: [{ email: "reply@example.com" }],
 				priority: "high",
 				headers: { "X-Campaign": "welcome" },
 				attachments: [

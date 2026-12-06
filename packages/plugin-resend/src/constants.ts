@@ -7,4 +7,4 @@ export const PACKAGE_INFO = {
 	version: packageJson.version,
 };
 export const WEBHOOK_ENABLED = false;
-export const PLUGIN_IDENTIFIER = "resend";
+export const ADAPTER_KEY = "resend";

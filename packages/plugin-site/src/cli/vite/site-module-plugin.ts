@@ -48,10 +48,10 @@ const siteModulePlugin = (context: SiteViteContext): Plugin => ({
 			}
 
 			const base = `/${context.prefix}`;
-			const renderers = (names?: ReadonlySet<string>) =>
+			const renderers = (keys?: ReadonlySet<string>) =>
 				(context.ui?.list ?? [])
-					.filter((integration) => !names || names.has(integration.name))
-					.map(({ name, server }) => ({ name, server }));
+					.filter((integration) => !keys || keys.has(integration.key))
+					.map(({ key, server }) => ({ key, server }));
 
 			if (this.environment.mode === "dev") {
 				return renderSiteModule({

@@ -1,17 +1,13 @@
 /// <reference types="@cloudflare/workers-types" />
+import type { KvAdapterOptions } from "@lucidcms/core/types";
 
-export type PluginOptions = {
+export type PluginOptions = KvAdapterOptions & {
 	/**
 	 * Cloudflare KV binding name. Defaults to "LUCID_KV".
 	 */
 	binding?: string;
 	/**
-	 * KV namespace id.
+	 * The KV namespace's ID, for the binding the Cloudflare runtime generates.
 	 */
-	id?: string;
-	/**
-	 * Prefix all keys with a non-empty namespace. Defaults to "lucid" so clear operations
-	 * only delete Lucid-owned keys. Set to false to disable namespacing.
-	 */
-	namespace?: string | false;
+	namespaceId?: string;
 };

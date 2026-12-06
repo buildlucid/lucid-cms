@@ -9,8 +9,8 @@ export type UiFilter = {
  * integrations with `defineUiIntegration` from `@lucidcms/site/ui`.
  */
 export type UiIntegration = UiFilter & {
-	/** Names the library in errors, such as `react`. */
-	name: string;
+	/** Unique key for the library, such as `react`, used in errors and to find its renderer. */
+	key: string;
 	/** File extensions of its components, such as `[".jsx", ".tsx"]`. */
 	extensions: string[];
 	/** Names the module whose `defineUiVite` default export supplies compilation plugins, so only the CLI loads Vite while config bundles the integration with the server. */

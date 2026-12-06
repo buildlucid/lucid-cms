@@ -30,7 +30,7 @@ const createSitemapToolkit = (
 	 *
 	 * @example
 	 * ```ts
-	 * const entries = await toolkit.seo.sitemap.entries({ environment: "production" });
+	 * const entries = await toolkit.seo.sitemap.entries({ version: "production" });
 	 * ```
 	 */
 	entries: (input: SitemapFileReadInput = {}) =>

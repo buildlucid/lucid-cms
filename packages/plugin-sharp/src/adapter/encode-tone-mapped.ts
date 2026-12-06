@@ -14,7 +14,7 @@ const encodeToneMapped = async (
 ) => {
 	const { default: sharp } = await import("sharp");
 	const { data, info } = await transform
-		.toColourspace("rgb16")
+		.toColorspace("rgb16")
 		.raw({ depth: "ushort" })
 		.toBuffer({ resolveWithObject: true });
 	if (info.channels !== 3 && info.channels !== 4) {

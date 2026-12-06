@@ -2,14 +2,14 @@ import type { CollectionDocument } from "@lucidcms/types";
 import { Node } from "@tiptap/core";
 import { describe, expect, test } from "vitest";
 import {
-	generateHTML,
-	generateJSON,
-	generateSourceHTML,
+	generateHtml,
+	generateJson,
+	generateSourceHtml,
 	generateText,
-	parseSourceHTML,
+	parseSourceHtml,
 } from "./server.js";
 
-describe("generateHTML", () => {
+describe("generateHtml", () => {
 	test("renders hydrated internal links and drops unavailable ones", () => {
 		const value = (href: string | null) => ({
 			type: "doc",
@@ -37,16 +37,16 @@ describe("generateHTML", () => {
 			],
 		});
 
-		expect(generateHTML(value("/about"))).toBe(
+		expect(generateHtml(value("/about"))).toBe(
 			'<p><a href="/about">About</a></p>',
 		);
-		expect(generateHTML(value(null))).toBe("<p>About</p>");
-		expect(generateHTML(value("javascript:alert(1)"))).toBe("<p>About</p>");
+		expect(generateHtml(value(null))).toBe("<p>About</p>");
+		expect(generateHtml(value("javascript:alert(1)"))).toBe("<p>About</p>");
 	});
 
 	test("renders hydrated variables as escaped scalar text", () => {
 		expect(
-			generateHTML({
+			generateHtml({
 				type: "doc",
 				content: [
 					{
@@ -83,7 +83,7 @@ describe("generateHTML", () => {
 			],
 		};
 
-		expect(generateHTML(value)).toBe(
+		expect(generateHtml(value)).toBe(
 			'<p>Thanks <span data-lucid-mention="" data-lucid-user-id="4">@Ada &lt;L&gt;</span></p>',
 		);
 		expect(generateText(value)).toBe("Thanks @Ada <L>");
@@ -91,7 +91,7 @@ describe("generateHTML", () => {
 
 	test("renders hydrated image, audio and video nodes", () => {
 		expect(
-			generateHTML({
+			generateHtml({
 				type: "doc",
 				content: [
 					{
@@ -179,7 +179,7 @@ describe("generateHTML", () => {
 		} satisfies CollectionDocument;
 
 		expect(
-			generateHTML(
+			generateHtml(
 				{
 					type: "doc",
 					content: [
@@ -202,7 +202,7 @@ describe("generateHTML", () => {
 
 	test("renders non-visual media as download links", () => {
 		expect(
-			generateHTML({
+			generateHtml({
 				type: "doc",
 				content: [
 					{
@@ -227,7 +227,7 @@ describe("generateHTML", () => {
 
 	test("renders the original image with a removable placeholder", () => {
 		expect(
-			generateHTML({
+			generateHtml({
 				type: "doc",
 				content: [
 					{
@@ -282,9 +282,9 @@ describe("generateHTML", () => {
 			],
 		};
 
-		expect(generateHTML(value)).toBe("");
+		expect(generateHtml(value)).toBe("");
 		expect(
-			generateHTML(value, {
+			generateHtml(value, {
 				renderers: {
 					document: ({ document }) =>
 						document === null ? "unresolved" : "resolved",
@@ -292,7 +292,7 @@ describe("generateHTML", () => {
 			}),
 		).toBe("unresolved");
 		expect(
-			generateHTML(value, {
+			generateHtml(value, {
 				document,
 				refs,
 				renderers: {
@@ -322,7 +322,7 @@ describe("generateHTML", () => {
 		let renderedDocument: unknown;
 
 		expect(
-			generateHTML(
+			generateHtml(
 				{
 					type: "doc",
 					content: [
@@ -358,7 +358,7 @@ describe("generateHTML", () => {
 		});
 
 		expect(
-			generateHTML(
+			generateHtml(
 				{
 					type: "doc",
 					content: [
@@ -381,14 +381,14 @@ describe("generateHTML", () => {
 					extensions: [Callout],
 					renderers: {
 						h2: ({ children }) => `<h2 class="title">${children}</h2>`,
-						fallback: ({ element, children, defaultHTML }) =>
+						fallback: ({ element, children, defaultHtml }) =>
 							element === "h2"
 								? "<h2>Fallback should not win</h2>"
 								: element === "paragraph"
 									? `<div class="paragraph">${children}</div>`
 									: element === "callout"
 										? `<section data-element="${element}">${children}</section>`
-										: defaultHTML,
+										: defaultHtml,
 					},
 				},
 			),
@@ -406,7 +406,7 @@ describe("generateHTML", () => {
 		});
 
 		expect(
-			generateHTML(
+			generateHtml(
 				{
 					type: "doc",
 					content: [
@@ -432,7 +432,7 @@ describe("generateHTML", () => {
 		});
 
 		expect(
-			generateHTML(
+			generateHtml(
 				{
 					type: "doc",
 					content: [
@@ -449,9 +449,9 @@ describe("generateHTML", () => {
 	});
 });
 
-describe("generateSourceHTML", () => {
-	test("round-trips Lucid nodes through generateJSON", () => {
-		const html = generateSourceHTML({
+describe("generateSourceHtml", () => {
+	test("round-trips Lucid nodes through generateJson", () => {
+		const html = generateSourceHtml({
 			type: "doc",
 			content: [
 				{ type: "paragraph", content: [{ type: "text", text: "Intro" }] },
@@ -468,7 +468,7 @@ describe("generateSourceHTML", () => {
 		});
 
 		expect(html).not.toContain("/a.png");
-		expect(generateJSON(html).content).toEqual([
+		expect(generateJson(html).content).toEqual([
 			{ type: "paragraph", content: [{ type: "text", text: "Intro" }] },
 			{ type: "lucidMedia", attrs: { mediaId: 4, media: null } },
 			{
@@ -497,13 +497,13 @@ describe("generateSourceHTML", () => {
 			],
 		};
 
-		const html = generateSourceHTML(value);
+		const html = generateSourceHtml(value);
 
 		expect(html).toContain(
 			'href="https://example.com/?a=1&amp;amp;b=&quot;2&quot;&amp;copy=&lt;3&gt;"',
 		);
 		expect(html).toContain("a &lt; b &amp; c");
-		expect(generateJSON(html).content?.[0]?.content?.[0]).toMatchObject({
+		expect(generateJson(html).content?.[0]?.content?.[0]).toMatchObject({
 			text: "a < b & c",
 			marks: [{ type: "link", attrs: { href } }],
 		});
@@ -517,11 +517,11 @@ describe("generateSourceHTML", () => {
 			],
 		};
 
-		expect(parseSourceHTML(generateSourceHTML(value))).toEqual(value);
+		expect(parseSourceHtml(generateSourceHtml(value))).toEqual(value);
 	});
 });
 
-describe("parseSourceHTML", () => {
+describe("parseSourceHtml", () => {
 	test("keeps spacing as written and treats line breaks as formatting", () => {
 		const value = {
 			type: "doc",
@@ -537,9 +537,9 @@ describe("parseSourceHTML", () => {
 			],
 		};
 
-		expect(parseSourceHTML(generateSourceHTML(value))).toEqual(value);
+		expect(parseSourceHtml(generateSourceHtml(value))).toEqual(value);
 		expect(
-			parseSourceHTML(
+			parseSourceHtml(
 				"<h2>Title</h2>\n<p>\n  Wrapped\n  text\n</p>\n<ul>\n  <li><p>One</p></li>\n</ul>",
 			).content,
 		).toEqual([
@@ -564,10 +564,10 @@ describe("parseSourceHTML", () => {
 	});
 });
 
-describe("generateJSON", () => {
+describe("generateJson", () => {
 	test("parses unclosed and overlapping tags as browsers do", () => {
 		expect(
-			generateJSON(
+			generateJson(
 				"<p>One<p><strong>bold <em>both</strong> em</em><ul><li>x<li>y</ul><pre><code>a &amp;&nbsp;b</code></pre>",
 			).content,
 		).toEqual([
@@ -601,7 +601,7 @@ describe("generateJSON", () => {
 
 	test("reads inline styles as browsers do, ignoring !important and case", () => {
 		const marks = (style: string) =>
-			generateJSON(`<p><span style="${style}">Hello</span></p>`).content?.[0]
+			generateJson(`<p><span style="${style}">Hello</span></p>`).content?.[0]
 				?.content?.[0]?.marks;
 
 		expect(marks("font-weight:700!important")).toEqual([{ type: "bold" }]);
@@ -612,7 +612,7 @@ describe("generateJSON", () => {
 
 	test("keeps the text of links whose URL isn't allowed, but not the URL", () => {
 		const parsed = (html: string) =>
-			generateJSON(`<p>${html}</p>`).content?.[0]?.content?.[0];
+			generateJson(`<p>${html}</p>`).content?.[0]?.content?.[0];
 
 		expect(parsed('<a href="javascript:alert(1)">Link</a>')).toEqual({
 			type: "text",
@@ -627,7 +627,7 @@ describe("generateJSON", () => {
 
 	test("leaves the class empty on links without one", () => {
 		const [link] =
-			generateJSON('<p><a href="https://example.com">Link</a></p>').content?.[0]
+			generateJson('<p><a href="https://example.com">Link</a></p>').content?.[0]
 				?.content?.[0]?.marks ?? [];
 
 		expect(link?.attrs?.class).toBeNull();

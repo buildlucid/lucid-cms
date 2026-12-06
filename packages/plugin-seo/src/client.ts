@@ -24,7 +24,7 @@ type RequestInput = {
 
 /**
  * Typed calls to the SEO plugin's content API routes, for sites that serve their own sitemap and
- * robots.txt, shaped like `toolkit.seo`. The API key needs the `sitemap:read` and `robots:read`
+ * robots.txt, shaped like `toolkit.seo`. The API key needs the `seo:read-sitemap` and `seo:read-robots`
  * scopes for the calls it makes. Results follow the client's `{ error, data }` convention.
  *
  * @example
@@ -37,7 +37,7 @@ type RequestInput = {
  * 	auth: { type: "apiKey", apiKey: "<your-integration-key>" },
  * });
  * const seo = createSeoClient(client);
- * const entries = await seo.sitemap.entries({ environment: "production" });
+ * const entries = await seo.sitemap.entries({ version: "production" });
  * const xml = await seo.sitemap.xml({ file: "page" });
  * const robotsTxt = await seo.robots.text({ origin: "https://example.fr" });
  * ```

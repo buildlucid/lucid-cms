@@ -180,9 +180,9 @@ const media = {
 			pagination: pagination(21, { page, perPage }),
 		},
 	})),
-	resolveUrl: vi.fn(async ({ key, preset }) => ({
+	resolveUrl: vi.fn(async ({ id, preset }) => ({
 		error: undefined,
-		data: { url: `/cdn/${key}?preset=${preset}` },
+		data: { url: `/cdn/${id}?preset=${preset}` },
 	})),
 };
 const toolkit = {
@@ -293,7 +293,7 @@ describe("site template functions", () => {
 
 	test("media(), mediaList() and mediaUrl() read library media, with text in the locale", async () => {
 		await expect(render("media.kiln", "/")).resolves.toBe(
-			"Chat|none|/cdn/public/5?preset=card",
+			"Chat|none|/cdn/5?preset=card",
 		);
 		await expect(render("media-list.kiln", "/")).resolves.toBe("A cat|2");
 		expect(media.getSingle).toHaveBeenCalledWith(
@@ -308,7 +308,7 @@ describe("site template functions", () => {
 			}),
 		);
 		expect(media.resolveUrl).toHaveBeenCalledWith(
-			expect.objectContaining({ key: "public/5", libraryOnly: true }),
+			expect.objectContaining({ id: 5, libraryOnly: true }),
 		);
 	});
 

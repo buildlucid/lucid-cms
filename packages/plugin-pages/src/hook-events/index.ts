@@ -1,17 +1,20 @@
 import { defineHookEvents } from "@lucidcms/core";
-import type { EffectHookEvent } from "@lucidcms/core/types";
+import type { Actor, EffectHookEvent } from "@lucidcms/core/types";
 
 /** Paths were rebuilt for every configured pages collection, inside the rebuild's transaction. */
-export type PagesAfterRebuildPathsHookData = {
+export type PagesAfterPathsRebuildHookData = {
 	collectionKeys: string[];
 };
 
 declare module "@lucidcms/core/types" {
 	interface PluginHookEvents {
 		pages: {
-			afterRebuildPaths: EffectHookEvent<
-				Record<string, never>,
-				PagesAfterRebuildPathsHookData
+			afterPathsRebuild: EffectHookEvent<
+				{
+					/** The rebuild runs in a job, so this is always the system. */
+					actor: Actor;
+				},
+				PagesAfterPathsRebuildHookData
 			>;
 		};
 	}
@@ -20,5 +23,5 @@ declare module "@lucidcms/core/types" {
 /** Hook events projects can subscribe to with `service: "pages"`. */
 export default defineHookEvents({
 	key: "pages",
-	events: { afterRebuildPaths: "effect" },
+	events: { afterPathsRebuild: "effect" },
 });

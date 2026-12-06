@@ -1,6 +1,6 @@
 import { LucidError } from "@lucidcms/core";
 import { formDefaults, keyPattern, PLUGIN_KEY } from "../../constants.js";
-import isFieldName from "../../shared/is-field-name.js";
+import isFieldKey from "../../shared/is-field-key.js";
 import isRecord from "../../shared/is-record.js";
 import isSafeRedirect from "../../shared/is-safe-redirect.js";
 import type {
@@ -34,9 +34,8 @@ const localizeOptions = (value: unknown, locale: FormLocale): unknown =>
 		: value;
 
 /**
- * Checks a code-defined form and fills in its defaults, with its text in the locale asked for, so
- * it reads the same as a builder form. Throws for keys and names that can't be used, unknown field
- * types, repeated names and settings no answer can meet.
+ * Validates a code-defined form, applies defaults and localizes its text. Rejects invalid or
+ * duplicate keys, unknown field types and unsatisfiable settings.
  */
 const resolveCodeForm = (
 	definition: FormDefinition,
@@ -56,7 +55,7 @@ const resolveCodeForm = (
 		});
 	}
 
-	const names = new Set<string>();
+	const keys = new Set<string>();
 	const fields = definition.fields.map((input) => {
 		const type = props.fieldTypes.get(input.type);
 		if (!type) {
@@ -65,19 +64,19 @@ const resolveCodeForm = (
 				message: `Form '${definition.key}' uses field type '${input.type}', which isn't a built-in type or one of the plugin's fieldTypes.`,
 			});
 		}
-		if (!isFieldName(input.name)) {
+		if (!isFieldKey(input.key)) {
 			throw new LucidError({
 				scope: PLUGIN_KEY,
-				message: `Field name '${input.name}' on form '${definition.key}' must start with a letter, hold only letters, numbers, hyphens and underscores, and not be a name every object has, such as 'constructor'.`,
+				message: `Field key '${input.key}' on form '${definition.key}' must start with a letter, hold only letters, numbers, hyphens and underscores, and not be a property every object has, such as 'constructor'.`,
 			});
 		}
-		if (names.has(input.name)) {
+		if (keys.has(input.key)) {
 			throw new LucidError({
 				scope: PLUGIN_KEY,
-				message: `Form '${definition.key}' has more than one field named '${input.name}'.`,
+				message: `Form '${definition.key}' has more than one field with the key '${input.key}'.`,
 			});
 		}
-		names.add(input.name);
+		keys.add(input.key);
 
 		const invalid = checkFieldSettings(type.control, input.options ?? {});
 		if (invalid !== null) {
@@ -85,8 +84,8 @@ const resolveCodeForm = (
 				scope: PLUGIN_KEY,
 				message:
 					invalid === "max"
-						? `Field '${input.name}' on form '${definition.key}' has a 'min' above its 'max'.`
-						: `Field '${input.name}' on form '${definition.key}' has more than one option with the same value.`,
+						? `Field '${input.key}' on form '${definition.key}' has a 'min' above its 'max'.`
+						: `Field '${input.key}' on form '${definition.key}' has more than one option with the same value.`,
 			});
 		}
 
@@ -94,19 +93,19 @@ const resolveCodeForm = (
 			label,
 			required,
 			width,
-			help,
+			description,
 			placeholder,
-			defaultValue,
+			default: defaultValue,
 			...settings
 		} = input.options ?? {};
 		return resolveField(type, {
-			name: input.name,
+			key: input.key,
 			label: localizeOptional(label, props.locale),
 			required,
 			width,
-			help: localizeOptional(help, props.locale),
+			description: localizeOptional(description, props.locale),
 			placeholder: localizeOptional(placeholder, props.locale),
-			defaultValue,
+			default: defaultValue,
 			settings:
 				settings.options === undefined
 					? settings
@@ -153,7 +152,7 @@ const resolveCodeForm = (
 
 	return {
 		key: definition.key,
-		name: definition.name ?? definition.key,
+		label: definition.label ?? definition.key,
 		source: "code",
 		fields,
 		submitLabel:

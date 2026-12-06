@@ -83,13 +83,16 @@ export type CloudflareBindingsArtifact = RuntimeArtifactCustom<{
 	type: "cloudflare:bindings";
 };
 
-/** Worker, binding and local development settings accepted by cloudflare(). */
-export type AdapterOptions = {
-	/** Local development listener settings. */
-	dev?: {
-		/** Local development port. */
+/** Worker, binding and local server settings accepted by cloudflare(). */
+export type CloudflareRuntimeOptions = {
+	/**
+	 * HTTP listener settings, as Node's `server` takes them. On Cloudflare they only apply locally, to
+	 * `lucidcms dev` and `lucidcms preview`, and a deployed Worker ignores them.
+	 */
+	server?: {
+		/** TCP port on which to listen. */
 		port?: number;
-		/** Local development hostname. */
+		/** Network interface or hostname to bind. */
 		hostname?: string;
 	};
 	/**
@@ -116,9 +119,10 @@ export type AdapterOptions = {
 	};
 };
 
-export type CloudflareKVNamespaceBindingOptions = {
+export type CloudflareKvNamespaceBindingOptions = {
 	binding?: string;
-	id?: string;
+	/** The KV namespace's ID. */
+	namespaceId?: string;
 };
 
 export type CloudflareR2BucketBindingOptions = {
@@ -160,7 +164,7 @@ export type CloudflareEmailBindingOptions = {
 };
 
 export type CloudflareBindingsOptions = {
-	kv?: true | string | CloudflareKVNamespaceBindingOptions;
+	kv?: true | string | CloudflareKvNamespaceBindingOptions;
 	r2?: true | string | CloudflareR2BucketBindingOptions;
 	queues?: true | string | CloudflareQueueBindingOptions;
 	images?: true | string | CloudflareImagesBindingOptions;
@@ -169,18 +173,15 @@ export type CloudflareBindingsOptions = {
 	consumers?: Record<string, CloudflareQueueConsumerOptions>;
 };
 
-export type CloudflareAdapterOptionsFactory = (
+export type CloudflareRuntimeOptionsFactory = (
 	env: EnvironmentVariables,
-) => AdapterOptions | Promise<AdapterOptions>;
+) => CloudflareRuntimeOptions | Promise<CloudflareRuntimeOptions>;
 
-export type CloudflareAdapterOptionsValue =
-	| AdapterOptions
-	| CloudflareAdapterOptionsFactory;
+export type CloudflareRuntimeOptionsValue =
+	| CloudflareRuntimeOptions
+	| CloudflareRuntimeOptionsFactory;
 
 export type CloudflareRuntimeAdapter = RuntimeAdapter & {
-	getOptions: () => AdapterOptions | undefined;
+	getOptions: () => CloudflareRuntimeOptions | undefined;
 	resolveOptions: (env: EnvironmentVariables) => Promise<void>;
 };
-
-export type CloudflareAdapterOptions = AdapterOptions;
-export type AdapterOptionsType = CloudflareAdapterOptions;

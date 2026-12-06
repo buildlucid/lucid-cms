@@ -39,7 +39,7 @@ const plugin: LucidPlugin<PluginOptions> = (plugin) => {
 		sources: { translations: ["@lucidcms/pages/translations"] },
 		configure: (draft) => {
 			draft.migrations.push({
-				name: "1789000000000-pages-path-history",
+				key: "1789000000000-pages-path-history",
 				migration: pathHistoryMigration,
 			});
 			draft.jobs.push(rebuildPathsJob);

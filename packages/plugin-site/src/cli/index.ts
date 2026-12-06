@@ -45,12 +45,12 @@ const siteCli: LucidPluginCliFactory<SitePluginOptionsInternal> = (options) => {
 		},
 		commands: [
 			{
-				name: "site:build",
+				key: "site:build",
 				description: "Build a static site into its own output folder",
 				run: (props) => buildSite(options, props),
 			},
 			{
-				name: "site:clear-cache",
+				key: "site:clear-cache",
 				description:
 					"Clear stored ISR pages and fragments, so they render afresh on their next request",
 				run: (props) => clearCache(options, props),

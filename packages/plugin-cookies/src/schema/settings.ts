@@ -93,7 +93,7 @@ const policyFieldsSchema = z.object({
 
 export const cookiePolicySchema = policyFieldsSchema.extend({
 	locale: z.string().min(1).max(50).nullable(),
-	environment: z.string().min(1).max(100),
+	version: z.string().min(1).max(100),
 }) satisfies z.ZodType<CookiePolicy>;
 
 export const settingsInputSchema = z.object({

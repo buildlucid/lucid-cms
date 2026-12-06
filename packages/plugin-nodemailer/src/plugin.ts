@@ -1,7 +1,7 @@
 import { copy, definePlugin } from "@lucidcms/core";
 import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance, LucidPlugin } from "@lucidcms/core/types";
-import { PACKAGE_INFO, PLUGIN_IDENTIFIER, PLUGIN_KEY } from "./constants.js";
+import { ADAPTER_KEY, PACKAGE_INFO, PLUGIN_KEY } from "./constants.js";
 import type { PluginOptions } from "./types/types.js";
 import getRejectedRecipients from "./utils/get-rejected-recipients.js";
 import isValidData from "./utils/is-valid-data.js";
@@ -25,7 +25,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 				email: {
 					adapter: {
 						type: "email-adapter",
-						key: PLUGIN_IDENTIFIER,
+						key: ADAPTER_KEY,
 						lifecycle: {
 							init: async (context) => {
 								if (context.config.email.simulate) return;
@@ -69,7 +69,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 									subject: email.subject,
 									cc: email.cc?.map(toNodemailerAddress),
 									bcc: email.bcc?.map(toNodemailerAddress),
-									replyTo: email.replyTo,
+									replyTo: email.replyTo?.map(toNodemailerAddress),
 									priority: email.priority,
 									headers: {
 										...EMAIL_PRIORITY_HEADERS[email.priority],

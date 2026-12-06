@@ -34,9 +34,9 @@ export default defineFormFieldType({
 		const step = readNumber(formField.settings, "step");
 		if (step !== undefined && step > 0) {
 			//* counted as browsers count them: from the minimum, or else the default value, or else zero
-			const start = Number(formField.defaultValue ?? "");
+			const start = Number(formField.default ?? "");
 			const base =
-				min ?? (formField.defaultValue && Number.isFinite(start) ? start : 0);
+				min ?? (formField.default && Number.isFinite(start) ? start : 0);
 			number = number.refine(
 				(value) => {
 					const steps = (value - base) / step;

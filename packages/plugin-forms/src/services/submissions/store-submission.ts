@@ -37,13 +37,13 @@ const storeSubmission: ServiceFn<
 
 	const answers: Record<string, string> = {};
 	for (const formField of form.fields) {
-		answers[formField.name] =
+		answers[formField.key] =
 			formField.control === "file"
 				? files
-						.filter((file) => file.field === formField.name)
+						.filter((file) => file.field === formField.key)
 						.map((file) => file.fileName)
 						.join(", ")
-				: formatAnswer(formField, values[formField.name] ?? null);
+				: formatAnswer(formField, values[formField.key] ?? null);
 	}
 	const summary = buildSummary(form, answers);
 
@@ -63,8 +63,8 @@ const storeSubmission: ServiceFn<
 						: { [submissionFields.environment]: form.environment }),
 					[submissionFields.values]: {
 						data: values,
-						fields: form.fields.map(({ name, label, type, control }) => ({
-							name,
+						fields: form.fields.map(({ key, label, type, control }) => ({
+							key,
 							label,
 							type,
 							control,
@@ -106,10 +106,11 @@ const storeSubmission: ServiceFn<
 		const notified = await toolkit.notifications.send({
 			type: submissionReceived,
 			data: {
-				formName: form.name,
+				formLabel: form.label,
 				summary: form.store ? summary : null,
 				submissionId,
 			},
+			actor: { type: "system" },
 		});
 		if (notified.error) return notified;
 	}

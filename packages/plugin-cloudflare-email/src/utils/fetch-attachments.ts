@@ -8,7 +8,7 @@ import { ATTACHMENT_TIMEOUT_MS, MAX_ATTACHMENT_BYTES } from "../constants.js";
 
 /**
  * Downloads attachments within a shared byte limit. Base64 keeps file contents
- * serialisable by the local Send Email binding.
+ * serializable by the local Send Email binding.
  */
 const fetchAttachments = async (
 	attachments: EmailAdapterSendParams["attachments"],

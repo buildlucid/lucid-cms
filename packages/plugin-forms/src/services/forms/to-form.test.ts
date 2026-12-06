@@ -26,7 +26,7 @@ test("posts a form back to the version it was read from, with a token when websi
 			options,
 			form: {
 				key: "contact",
-				name: "Contact",
+				label: "Contact",
 				source: "collection",
 				fields: [],
 				submitLabel: "Send",

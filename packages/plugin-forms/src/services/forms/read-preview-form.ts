@@ -26,21 +26,20 @@ const documentSchema = z.looseObject({
 });
 
 export type PreviewForm = {
-	form: Pick<Form, "key" | "name" | "fields" | "submitLabel">;
+	form: Pick<Form, "key" | "label" | "fields" | "submitLabel">;
 	/** Marks each part with the brick or field it comes from, so the builder can pick, edit and move it. */
 	marks: {
 		field: (field: FormField) => HtmlAttributes;
 		/** The label's text alone, so inline editing leaves the input and required mark alone. */
 		label: (field: FormField) => HtmlAttributes;
-		help: (field: FormField) => HtmlAttributes;
+		description: (field: FormField) => HtmlAttributes;
 		submit: HtmlAttributes;
 	};
 };
 
 /**
- * Reads the form a builder preview shows, with unsaved edits, by the preview's token. Unlike the
- * form websites get, fields without a name yet are drawn under a placeholder one, so editors see
- * every brick they add. Null when the preview isn't of a form.
+ * Reads a builder form by preview token, including unsaved edits. Uses placeholder keys for unnamed
+ * fields so they still render. Returns null for other previews.
  */
 const readPreviewForm: ServiceFn<
 	[{ options: FormsPluginOptionsInternal; token: string; locale?: string }],
@@ -84,7 +83,7 @@ const readPreviewForm: ServiceFn<
 		data: {
 			form: {
 				key,
-				name: readText(document.fields[formFields.name]) ?? key,
+				label: readText(document.fields[formFields.label]) ?? key,
 				fields: [...bricks.keys()],
 				submitLabel:
 					readText(document.fields[formFields.submitLabel]) ??
@@ -95,8 +94,8 @@ const readPreviewForm: ServiceFn<
 				label: (field) => ({
 					...editable(bricks.get(field), brickFields.label),
 				}),
-				help: (field) => ({
-					...editable(bricks.get(field), brickFields.help),
+				description: (field) => ({
+					...editable(bricks.get(field), brickFields.description),
 				}),
 				submit: { ...editable(document, formFields.submitLabel) },
 			},

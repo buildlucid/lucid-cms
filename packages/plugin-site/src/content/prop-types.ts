@@ -3,7 +3,7 @@ import type {
 	ContentDocument,
 	LocalizedMedia,
 } from "@lucidcms/core/types";
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import isRecord from "../utils/is-record.js";
 
 /** Checks prop shapes because islands receive copies without their original identity. */
@@ -25,7 +25,7 @@ const propTypes = {
 		typeof value.type === "string" &&
 		typeof value.key === "string" &&
 		typeof value.url === "string",
-	RichText: (value: unknown): value is RichTextJSON =>
+	RichText: (value: unknown): value is RichTextJson =>
 		isRecord(value) &&
 		typeof value.type === "string" &&
 		(value.content === undefined || Array.isArray(value.content)),

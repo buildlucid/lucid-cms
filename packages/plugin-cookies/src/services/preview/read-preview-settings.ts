@@ -142,7 +142,7 @@ const readPreviewSettings: ServiceFn<
 					policyUrl: readText(fields.policyUrl) === "" ? null : "#",
 					categories,
 					locale: data.locale ?? null,
-					environment: "latest",
+					version: "latest",
 				},
 				//* nothing on the preview records a decision
 				recording: null,

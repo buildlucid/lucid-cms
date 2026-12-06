@@ -24,7 +24,7 @@ const registerIndexNow = (
 	job: SendIndexNowJob,
 ) => {
 	draft.migrations.push({
-		name: "1789100000000-seo-index-now",
+		key: "1789100000000-seo-index-now",
 		migration: indexNowMigration,
 	});
 	draft.jobs.push(job);

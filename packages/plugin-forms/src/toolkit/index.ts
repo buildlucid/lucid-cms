@@ -27,22 +27,25 @@ const createFormsToolkit = (
 	 *
 	 * @example
 	 * ```ts
-	 * const form = await toolkit.forms.get({ key: "contact", locale: "fr" });
+	 * const form = await toolkit.forms.getSingle({ key: "contact", locale: "fr" });
 	 * ```
 	 */
-	get: (input: FormReadInput, documents = createToolkit(context).documents) =>
+	getSingle: (
+		input: FormReadInput,
+		documents = createToolkit(context).documents,
+	) =>
 		runToolkitService({
 			schema: formReadInputSchema,
 			input,
 			handler: (read) =>
 				getForm(context, { options, input: read, publicOnly, documents }),
 			name: { key: "plugin.forms.toolkit.error.name" },
-			message: { key: "plugin.forms.toolkit.get.error.message" },
+			message: { key: "plugin.forms.toolkit.get.single.error.message" },
 		}),
 	/**
 	 * Sends a form as its route does: the honeypot, validation and captcha, then files, emails,
 	 * the stored submission and the notification. Refused answers come back in `error.errors`,
-	 * keyed by field name. The route's rate limit doesn't apply here, so limit your own endpoint.
+	 * by field key. The route's rate limit doesn't apply here, so limit your own endpoint.
 	 *
 	 * @example
 	 * ```ts

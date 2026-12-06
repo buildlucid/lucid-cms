@@ -16,12 +16,12 @@ const withoutReactRefresh = (server: ViteDevServer): ViteDevServer => {
 	});
 };
 
-/** plugin-vue, kept clear of React Fast Refresh, with Vue optimised up front. */
+/** plugin-vue, kept clear of React Fast Refresh, with Vue optimized up front. */
 export default defineUiVite((files) => {
 	const plugin = vuePlugin(files);
 	const guard: Plugin = {
 		name: "lucid:vue",
-		// The generated hydration modules import Vue through this package, which Vite finds late. Optimising it up front
+		// The generated hydration modules import Vue through this package, which Vite finds late. Optimizing it up front
 		// saves a second pass that leaves the browser with a stale copy.
 		config: () => ({ optimizeDeps: { include: ["vue"] } }),
 		// After plugin-vue's own hook, which hands it the server.

@@ -1,7 +1,7 @@
 import packageJson from "../package.json" with { type: "json" };
 
 export const PLUGIN_KEY = "@lucidcms/cloudflare-images";
-export const PROCESSOR_KEY = "cloudflare-images";
+export const ADAPTER_KEY = "cloudflare-images";
 
 export const PACKAGE_INFO = {
 	name: packageJson.name,

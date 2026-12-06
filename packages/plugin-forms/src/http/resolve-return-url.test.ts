@@ -16,7 +16,7 @@ test("returns a browser to the page the form names, keeping its fragment", () =>
 
 	expect(back(null)).toBe("https://example.com/?form=contact&status=sent");
 	//* browsers never send a fragment, so only the form's own `_return` can land on the form
-	expect(back("/contact#enquiry")).toBe(
-		"https://example.com/contact?form=contact&status=sent#enquiry",
+	expect(back("/contact#inquiry")).toBe(
+		"https://example.com/contact?form=contact&status=sent#inquiry",
 	);
 });

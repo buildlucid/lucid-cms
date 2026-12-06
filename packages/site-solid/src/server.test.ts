@@ -8,7 +8,7 @@ import { type Component, createMemo, type Element, lazy } from "solid-js";
 import { describe, expect, test } from "vitest";
 import renderer from "./server.js";
 
-/** A component with async data, which the server waits for and serialises for the browser to pick up. */
+/** A component with async data, which the server waits for and serializes for the browser to pick up. */
 const Greeting: Component = () => {
 	const name = createMemo(async () => "Ada");
 	// What the Solid compiler outputs for `<p>Hello {name()}</p>`, whose type Element doesn't describe.
@@ -40,7 +40,7 @@ const LazyGreeting = lazy(async () => ({
 }));
 
 describe("Solid renderer", () => {
-	test("waits for async data and sets up hydration state before its serialised data", async () => {
+	test("waits for async data and sets up hydration state before its serialized data", async () => {
 		const html = await render(true);
 
 		expect(html).toContain("Hello <!--$-->Ada");

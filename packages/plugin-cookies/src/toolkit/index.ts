@@ -20,10 +20,10 @@ const createCookiesToolkit = (
 	 *
 	 * @example
 	 * ```ts
-	 * const settings = await toolkit.cookies.get({ locale: "fr" });
+	 * const settings = await toolkit.cookies.getSettings({ locale: "fr" });
 	 * ```
 	 */
-	get: (
+	getSettings: (
 		input: CookieSettingsInput = {},
 		documents = createToolkit(context).documents,
 	) =>

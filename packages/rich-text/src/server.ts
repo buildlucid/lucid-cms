@@ -4,18 +4,18 @@ import { DOMParser, type ParseOptions } from "@tiptap/pm/model";
 import { renderToHTMLString } from "@tiptap/static-renderer/pm/html-string";
 import { parseHTML } from "linkedom";
 import { extensions } from "./extensions/index.js";
-import { renderRichTextHTML } from "./render.js";
-import type { RichTextJSON, RichTextRenderOptions } from "./types.js";
+import { renderRichTextHtml } from "./render.js";
+import type { RichTextJson, RichTextRenderOptions } from "./types.js";
 import normalizeInlineStyle from "./utils/normalize-inline-style.js";
 import { generatePlainText } from "./utils/text.js";
 
 const parser = DOMParser.fromSchema(getSchema(extensions));
 
 /** Parses HTML with ProseMirror on a lightweight DOM, since server runtimes such as Workers have none. */
-const parseRichTextHTML = (
+const parseRichTextHtml = (
 	html: string,
 	options?: ParseOptions,
-): RichTextJSON => {
+): RichTextJson => {
 	const { document } = parseHTML(
 		`<!DOCTYPE html><html><body>${html}</body></html>`,
 	);
@@ -34,7 +34,7 @@ const parseRichTextHTML = (
  *
  * @example
  * ```ts
- * const html = generateHTML(richTextValue, {
+ * const html = generateHtml(richTextValue, {
  *   document,
  *   refs,
  *   renderers: {
@@ -43,33 +43,33 @@ const parseRichTextHTML = (
  * });
  * ```
  */
-export const generateHTML = <
+export const generateHtml = <
 	TDocument extends CollectionDocument = CollectionDocument,
 >(
-	json: RichTextJSON,
+	json: RichTextJson,
 	options?: RichTextRenderOptions<TDocument>,
-): string => renderRichTextHTML(json, options);
+): string => renderRichTextHtml(json, options);
 
-/** Serialises rich-text JSON to editable HTML that preserves Lucid node attributes for parsing. */
-export const generateSourceHTML = (json: RichTextJSON): string => {
+/** Serializes rich-text JSON to editable HTML that preserves Lucid node attributes for parsing. */
+export const generateSourceHtml = (json: RichTextJson): string => {
 	return renderToHTMLString({ extensions, content: json });
 };
 
 /** Parses editable source HTML into rich-text JSON, preserving spaces while normalizing formatting line breaks. */
-export const parseSourceHTML = (html: string): RichTextJSON => {
+export const parseSourceHtml = (html: string): RichTextJson => {
 	const formatted = html
 		.replace(/>[ \t]*[\r\n][ \t\r\n]*/g, ">")
 		.replace(/[ \t]*[\r\n][ \t\r\n]*</g, "<")
 		.replace(/[ \t]*[\r\n][ \t\r\n]*/g, " ");
-	return parseRichTextHTML(formatted, { preserveWhitespace: true });
+	return parseRichTextHtml(formatted, { preserveWhitespace: true });
 };
 
 /** Parses HTML into Lucid rich-text JSON in server runtimes. */
-export const generateJSON = (html: string): RichTextJSON => {
-	return parseRichTextHTML(html);
+export const generateJson = (html: string): RichTextJson => {
+	return parseRichTextHtml(html);
 };
 
 /** Extracts readable plain text from rich-text JSON in server runtimes. */
-export const generateText = (json: RichTextJSON): string => {
+export const generateText = (json: RichTextJson): string => {
 	return generatePlainText(json);
 };

@@ -5,6 +5,7 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/plugin-worker-queues` to `@lucidcms/worker-queues`, and versions now match `@lucidcms/core`.
+- Renamed `workerQueueAdapter()` and `WorkerQueueAdapterOptions` to `workerQueuesAdapter()` and `WorkerQueuesAdapterOptions`.
 
 ### Bug Fixes:
 

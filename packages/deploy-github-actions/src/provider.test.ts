@@ -116,7 +116,7 @@ describe("GitHub Actions deploy provider", () => {
 		expect(await check("completed", "cancelled")).toEqual({
 			status: "failed",
 			url: html_url,
-			message: "The workflow run was cancelled.",
+			message: "The workflow run was canceled.",
 		});
 	});
 

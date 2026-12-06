@@ -24,10 +24,8 @@ describe("stream", () => {
 			{
 				endpoint: "https://r2.example.com",
 				bucket: "media",
-				clientOptions: {
-					accessKeyId: "key",
-					secretAccessKey: "secret",
-				},
+				accessKeyId: "key",
+				secretAccessKey: "secret",
 			},
 		);
 

@@ -8,7 +8,7 @@ import type {
 } from "@lucidcms/core/types";
 
 /** Collection, version and path to look up, with the other document read options such as `include`. */
-export type PagesGetByPathInput<
+export type PagesResolveInput<
 	TCollectionKey extends CollectionDocumentKey = CollectionDocumentKey,
 	TLocale extends string | undefined = undefined,
 > = Omit<
@@ -21,12 +21,12 @@ export type PagesGetByPathInput<
 	};
 
 /** Finds a document in a pages collection by its path, as the content API returns it, or null when no page has it. */
-const getByPath = <
+const resolve = <
 	TCollectionKey extends CollectionDocumentKey,
 	TLocale extends string | undefined = undefined,
 >(
 	core: CoreToolkit,
-	input: PagesGetByPathInput<TCollectionKey, TLocale>,
+	input: PagesResolveInput<TCollectionKey, TLocale>,
 ) =>
 	runToolkitService({
 		handler: () => {
@@ -40,11 +40,11 @@ const getByPath = <
 			});
 		},
 		name: {
-			key: "plugin.pages.toolkit.get-by-path.error.name",
+			key: "plugin.pages.toolkit.resolve.error.name",
 		},
 		message: {
-			key: "plugin.pages.toolkit.get-by-path.error.message",
+			key: "plugin.pages.toolkit.resolve.error.message",
 		},
 	});
 
-export default getByPath;
+export default resolve;

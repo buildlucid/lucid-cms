@@ -6,7 +6,7 @@ export const PACKAGE_INFO = {
 	name: packageJson.name,
 	version: packageJson.version,
 };
-export const PLUGIN_IDENTIFIER = "cloudflare-turnstile";
+export const ADAPTER_KEY = "cloudflare-turnstile";
 export const COMPONENTS_MODULE = "@lucidcms/cloudflare-turnstile/components";
 export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 export const SCRIPT_URL = `${TURNSTILE_ORIGIN}/turnstile/v0/api.js?render=explicit`;

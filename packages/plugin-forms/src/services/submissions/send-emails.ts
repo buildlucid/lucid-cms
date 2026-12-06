@@ -1,7 +1,7 @@
 import { logger, z } from "@lucidcms/core";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
-import { FORM_NAME_TOKEN, PLUGIN_KEY } from "../../constants.js";
+import { FORM_LABEL_TOKEN, PLUGIN_KEY } from "../../constants.js";
 import submissionPath from "../../shared/submission-path.js";
 import type { FormSettings, SubmissionFile } from "../../types.js";
 import getEmailTemplate from "./get-email-template.js";
@@ -29,7 +29,7 @@ const sendEmails: ServiceFn<
 	[
 		{
 			form: FormSettings;
-			/** Answers as people read them, keyed by field name. */
+			/** Answers as people read them, by field key. */
 			answers: Record<string, string>;
 			files: SubmissionFile[];
 			/** The stored submission's document ID, or null when the form doesn't store them. */
@@ -46,19 +46,19 @@ const sendEmails: ServiceFn<
 	if (links.error) return links;
 
 	const rows = form.fields.flatMap((formField) => {
-		const value = answers[formField.name];
+		const value = answers[formField.key];
 		return value === undefined || value === ""
 			? []
 			: [
 					{
 						label: formField.label,
 						value,
-						links: links.data[formField.name] ?? [],
+						links: links.data[formField.key] ?? [],
 					},
 				];
 	});
-	//* a field named `form` keeps its own token
-	const tokens = { [FORM_NAME_TOKEN]: form.name, ...answers };
+	//* a field with the key `form` keeps its own token
+	const tokens = { [FORM_LABEL_TOKEN]: form.label, ...answers };
 	const template = getEmailTemplate(context.config, form.key);
 	const submissionLink =
 		data.submissionId === null
@@ -85,7 +85,7 @@ const sendEmails: ServiceFn<
 			template,
 			replyTo,
 			data: {
-				title: form.name,
+				title: form.label,
 				paragraphs: email.message
 					? renderTokens(email.message, tokens, { multiline: true })
 							.split(/\r?\n/)
@@ -104,6 +104,7 @@ const sendEmails: ServiceFn<
 						rows: { neverStore: true, previewFallback: [] },
 						paragraphs: { neverStore: true, previewFallback: [] },
 					},
+			actor: { type: "system" },
 		});
 		if (sent.error) return sent;
 		ids.push(sent.data.email.id);

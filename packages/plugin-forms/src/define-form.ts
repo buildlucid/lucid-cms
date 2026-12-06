@@ -8,7 +8,7 @@ import type { FormDefinition, FormDefinitionInput } from "./types.js";
  * ```ts
  * const contact = defineForm({
  * 	key: "contact",
- * 	name: "Contact",
+ * 	label: "Contact",
  * 	fields: [
  * 		formField.text("name", { label: "Name", required: true, width: 6 }),
  * 		formField.email("email", { label: "Email", required: true, width: 6 }),
@@ -17,7 +17,7 @@ import type { FormDefinition, FormDefinitionInput } from "./types.js";
  * 	emails: [
  * 		{
  * 			to: "team@example.com",
- * 			subject: "New enquiry from {{name}}",
+ * 			subject: "New inquiry from {{name}}",
  * 			replyTo: "{{email}}",
  * 		},
  * 	],

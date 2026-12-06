@@ -12,8 +12,8 @@ import type {
 	InferredForeignKey,
 	InferredIndex,
 	InferredTable,
-	KyselyDB,
-	LucidDB,
+	KyselyDb,
+	LucidDb,
 	OnDelete,
 	OnUpdate,
 } from "@lucidcms/core/types";
@@ -25,28 +25,28 @@ import {
 	type LibsqlDialectConfig,
 } from "./lib/kysely-libsql.js";
 import type {
-	LibSQLAdapterCreator,
-	LibSQLAdapterOptionsFactory,
+	LibsqlAdapterCreator,
+	LibsqlAdapterOptionsFactory,
 } from "./types.js";
-import createLibSQLAdapter from "./utils/create-adapter.js";
+import createLibsqlAdapter from "./utils/create-adapter.js";
 import formatDefaultValue from "./utils/format-default-value.js";
 import formatOnDelete from "./utils/format-on-delete.js";
 import formatOnUpdate from "./utils/format-on-update.js";
 import formatType from "./utils/format-type.js";
-import getDefaultLibSQLConfig from "./utils/get-default-config.js";
+import getDefaultLibsqlConfig from "./utils/get-default-config.js";
 
 /** Database adapter for LibSQL. Prefer the libsql factory in project config. */
-export class LibSQLAdapter extends DatabaseAdapter {
+export class LibsqlAdapter extends DatabaseAdapter {
 	readonly #options:
 		| LibsqlDialectConfig
-		| LibSQLAdapterOptionsFactory
+		| LibsqlAdapterOptionsFactory
 		| undefined;
 	readonly limits: DatabaseLimits = { maxQueryParameters: 32_766 };
 	readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};
-	constructor(options?: LibsqlDialectConfig | LibSQLAdapterOptionsFactory) {
+	constructor(options?: LibsqlDialectConfig | LibsqlAdapterOptionsFactory) {
 		super("libsql");
 		this.#options = options;
 	}
@@ -55,10 +55,10 @@ export class LibSQLAdapter extends DatabaseAdapter {
 		const options =
 			typeof this.#options === "function"
 				? await this.#options(env)
-				: (this.#options ?? getDefaultLibSQLConfig(env));
+				: (this.#options ?? getDefaultLibsqlConfig(env));
 		const dialect = new LibsqlDialect(options);
 		const database = dialect.client;
-		const client = new Kysely<LucidDB>({
+		const client = new Kysely<LucidDb>({
 			dialect,
 		});
 
@@ -117,7 +117,7 @@ export class LibSQLAdapter extends DatabaseAdapter {
 			caseInsensitiveLikeOperator: "like",
 		};
 	}
-	async inferSchema(client: KyselyDB): Promise<InferredTable[]> {
+	async inferSchema(client: KyselyDb): Promise<InferredTable[]> {
 		const [res, indexRes] = await Promise.all([
 			sql<{
 				table_name: string;
@@ -338,7 +338,7 @@ export class LibSQLAdapter extends DatabaseAdapter {
 }
 
 /** Uses libSQL. With no options, reads LIBSQL_URL and optional LIBSQL_AUTH_TOKEN. Pass options or an environment callback to override them. */
-export const libsql = createDatabaseAdapterCreator(createLibSQLAdapter, {
+export const libsql = createDatabaseAdapterCreator(createLibsqlAdapter, {
 	adapter: "libsql",
-	resolve: () => new LibSQLAdapter(),
-}) as LibSQLAdapterCreator;
+	resolve: () => new LibsqlAdapter(),
+}) as LibsqlAdapterCreator;

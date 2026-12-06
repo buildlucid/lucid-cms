@@ -12,6 +12,8 @@
 - Renamed from `@lucidcms/plugin-cloudflare-r2` to `@lucidcms/cloudflare-r2`, and versions now match `@lucidcms/core`.
 - Removed the `previewBucketName` option, which Cloudflare's `cf` CLI has no equivalent for.
 - Adds its adapter to `media.storageAdapters`, and no longer renames files, as changing a media item's visibility no longer moves its file.
+- Replaced `http.clientOptions` with `http.accessKeyId`, `http.secretAccessKey` and `http.sessionToken`.
+- Upload and download links now use `/api/v1/cloudflare-r2/*` instead of `/api/v1/media/r2/storage/*`.
 
 ### Bug Fixes:
 

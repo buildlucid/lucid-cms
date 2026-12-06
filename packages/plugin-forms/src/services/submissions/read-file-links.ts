@@ -6,7 +6,7 @@ import type { SubmissionFile } from "../../types.js";
 export type FileLink = { name: string; url: string };
 
 /**
- * Reads where a submission's public files are served, by field name, so emails can link them.
+ * Reads where a submission's public files are served, by field key, so emails can link them.
  * Private files have no entry, as only people who can read the submission may download them.
  */
 const readFileLinks: ServiceFn<

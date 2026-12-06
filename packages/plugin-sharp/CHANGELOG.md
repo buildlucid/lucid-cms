@@ -9,6 +9,7 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/plugin-sharp` to `@lucidcms/sharp`, and versions now match `@lucidcms/core`.
+- Renamed `sharpMediaDeliveryAdapter()` to `sharpDeliveryAdapter()`.
 
 ### Bug Fixes:
 

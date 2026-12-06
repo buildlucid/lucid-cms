@@ -3,7 +3,7 @@ import plugin from "./plugin.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
-test("honours the final simulation setting before sending to Resend", async () => {
+test("honors the final simulation setting before sending to Resend", async () => {
 	const fetch = vi.fn();
 	vi.stubGlobal("fetch", fetch);
 	const defaults = plugin({ apiKey: "test-key" }).defaults;

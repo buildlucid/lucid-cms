@@ -9,7 +9,7 @@ export default defineFormFieldType({
 	label: copy("admin:plugin.forms.field.checkboxes.label"),
 	control: "checkboxes",
 	settings: [optionsSetting()],
-	without: ["placeholder", "defaultValue"],
+	without: ["placeholder", "default"],
 	schema: (formField) => {
 		const values = readOptions(formField.settings).map(
 			(option) => option.value,

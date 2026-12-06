@@ -2,10 +2,10 @@ import { previewParams, previewScripts } from "@lucidcms/client/contract";
 import {
 	copy,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 } from "@lucidcms/core";
 import { FORMS_READ_PERMISSION, routes } from "../constants.js";
 import { controllerSchemas } from "../schema/forms.js";
@@ -41,7 +41,7 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 		method: "get",
 		path: routes.preview,
 		schema: controllerSchemas.preview,
-		openAPI: {
+		docs: {
 			description:
 				"Returns the page the form builder's preview frames, showing the form as it's edited. It's read with the builder's preview token rather than a login.",
 			tags: ["forms-plugin"],
@@ -51,7 +51,7 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 					description: "The preview page.",
 					content: { "text/html": { schema: { type: "string" } } },
 				},
-				default: openAPI.errorResponse(),
+				default: openApi.errorResponse(),
 			},
 		},
 		handler: async ({ hono, context, input }) => {
@@ -96,19 +96,19 @@ const builderRoutes = (options: FormsPluginOptionsInternal) => [
 			middleware.authenticate(),
 			middleware.permissions([FORMS_READ_PERMISSION]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Returns who the plugin's own emails go to, which are sent for every form.",
 			tags: ["forms-plugin"],
 			summary: "Get Plugin Email Recipients",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.pluginEmails.response,
 			}),
 		},
 		//* read here rather than sent with the admin's scripts, which are served before anyone signs in
 		handler: async ({ hono }) =>
 			hono.json(
-				formatAPIResponse(hono, {
+				formatApiResponse(hono, {
 					data: { recipients: options.emails.map((email) => email.to) },
 				}),
 			),

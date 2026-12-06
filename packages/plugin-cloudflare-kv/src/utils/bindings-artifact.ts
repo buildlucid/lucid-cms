@@ -10,7 +10,7 @@ export const createBindingsArtifact = (
 		bindings: {
 			kv: {
 				...(options.binding && { binding: options.binding }),
-				...(options.id && { id: options.id }),
+				...(options.namespaceId && { namespaceId: options.namespaceId }),
 			},
 		},
 	},

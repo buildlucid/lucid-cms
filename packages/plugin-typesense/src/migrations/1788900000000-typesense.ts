@@ -38,7 +38,7 @@ export default defineMigration({
 			.addColumn("document_id", integer, (col) => col.notNull())
 			.addColumn("revision", text, (col) => col.notNull())
 			.addColumn("cursor", integer, (col) => col.notNull().defaultTo(0))
-			.addPrimaryKeyConstraint("plugin_typesense_work_pk", [
+			.addPrimaryKeyConstraint("pk_plugin_typesense_work", [
 				"index_key",
 				"source_key",
 				"document_id",
@@ -46,13 +46,13 @@ export default defineMigration({
 			.execute();
 
 		await schema
-			.createIndex("plugin_typesense_work_order")
+			.createIndex("idx_plugin_typesense_work_order")
 			.on("plugin_typesense_work")
 			.columns(["index_key", "document_id", "source_key"])
 			.execute();
 
 		await schema
-			.createIndex("plugin_typesense_generations_index")
+			.createIndex("idx_plugin_typesense_generations_index_key")
 			.on("plugin_typesense_generations")
 			.columns(["index_key", "collection_name"])
 			.execute();

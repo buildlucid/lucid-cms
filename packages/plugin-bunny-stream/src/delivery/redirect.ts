@@ -15,7 +15,7 @@ import {
  * answers 404.
  */
 export default (options: PluginOptions) => {
-	const redirect: MediaDeliveryRedirect = ({ file, source }) => {
+	const redirect: MediaDeliveryRedirect = (_context, { file, source }) => {
 		const files = readVideoFiles(file.storage.adapterData);
 		const playlist = `/${file.key}/playlist.m3u8`;
 

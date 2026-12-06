@@ -6,4 +6,4 @@ export const PACKAGE_INFO = {
 	name: packageJson.name,
 	version: packageJson.version,
 };
-export const PLUGIN_IDENTIFIER = "github";
+export const PROVIDER_KEY = "github";

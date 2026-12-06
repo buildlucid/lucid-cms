@@ -9,7 +9,7 @@ type ExpirationOptions = {
 /**
  * Cloudflare KV only accepts expiration TTL values of at least 60 seconds.
  */
-const getCloudflareKVExpirationTtl = (kvOptions?: ExpirationOptions) => {
+const getCloudflareKvExpirationTtl = (kvOptions?: ExpirationOptions) => {
 	let ttlSeconds: number | undefined;
 
 	if (kvOptions?.ttlSeconds) {
@@ -25,4 +25,4 @@ const getCloudflareKVExpirationTtl = (kvOptions?: ExpirationOptions) => {
 	return ttlSeconds;
 };
 
-export default getCloudflareKVExpirationTtl;
+export default getCloudflareKvExpirationTtl;

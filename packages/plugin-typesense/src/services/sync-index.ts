@@ -256,6 +256,7 @@ const syncIndex: ServiceFn<
 			toolkit: data.toolkit,
 			indexKey: data.index.key,
 			job: data.job,
+			actor: { type: "system" },
 		});
 		if (enqueued.error) return enqueued;
 	}

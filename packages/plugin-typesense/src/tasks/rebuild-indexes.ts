@@ -15,7 +15,7 @@ const rebuildIndexes = (options: ResolvedOptions, job: SyncJob) =>
 			for (const { key } of options.indexes) {
 				const rebuilt = await rebuild(
 					context,
-					{ index: key },
+					{ index: key, actor: { type: "system" } },
 					{ options, job, toolkit },
 				);
 				if (rebuilt.error) {

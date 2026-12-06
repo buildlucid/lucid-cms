@@ -2,7 +2,7 @@ import { copy, z } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -21,10 +21,10 @@ const checkKeyUniqueness: ServiceFn<
 	undefined
 > = async (context, data) => {
 	const versions = sql<
-		LucidDB[CollectionTableNames["version"]]
+		LucidDb[CollectionTableNames["version"]]
 	>`${sql.table(data.tables.version)}`;
 	const fields = sql<
-		LucidDB[CollectionTableNames["documentFields"]]
+		LucidDb[CollectionTableNames["documentFields"]]
 	>`${sql.table(data.tables.documentFields)}`;
 
 	const conflictQuery = context.db.kysely

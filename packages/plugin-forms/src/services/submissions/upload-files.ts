@@ -20,6 +20,7 @@ const uploadFiles: ServiceFn<
 		for (const file of files) {
 			const uploaded = await toolkit.media.uploadFile({
 				file,
+				actor: { type: "system" },
 				isSystem: true,
 				public: isPublic,
 				validation: {
@@ -32,7 +33,7 @@ const uploadFiles: ServiceFn<
 			if (uploaded.error) return uploaded;
 
 			stored.push({
-				field: field.name,
+				field: field.key,
 				mediaId: uploaded.data.id,
 				fileName: file.name,
 				public: isPublic,

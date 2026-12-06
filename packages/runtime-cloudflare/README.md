@@ -43,7 +43,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 
 | Property   | Type                                                                           | Description                                                                                                                                                                                                                           |
 | ---------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dev`      | `{ port?: number; hostname?: string }`                                         | Local Lucid dev server listen options                                                                                                                                                                                                 |
+| `server`   | `{ port?: number; hostname?: string }`                                         | Listen options for `lucidcms dev` and `lucidcms preview`. A deployed Worker ignores them                                                                                                                                              |
 | `bindings` | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
 | `cache`    | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
 | `worker`   | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-06-30`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
@@ -51,7 +51,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 ```typescript
 export default defineConfig({
   runtime: cloudflare((env) => ({
-    dev: {
+    server: {
       port: Number(env.PORT ?? 6543),
     },
   })),
@@ -73,7 +73,7 @@ Lucid runs on Vite. The runtime's Vite integration uses the [Cloudflare Vite plu
 lucidcms build && cf deploy --prebuilt
 ```
 
-Use `lucidcms dev` and `lucidcms build` rather than `cf dev` and `cf build`. `cf` doesn't recognise Lucid projects, so it would run Vite without Lucid.
+Use `lucidcms dev` and `lucidcms build` rather than `cf dev` and `cf build`. `cf` doesn't recognize Lucid projects, so it would run Vite without Lucid.
 
 Lucid passes its Worker, bindings, [agent run Durable Object](#agent-runs), cron trigger and the variables from your `env` schema to the plugin. Add a `cloudflare.config.ts` only for settings Lucid doesn't manage, such as a Hyperdrive binding.
 
@@ -166,7 +166,7 @@ Lucid's Worker entry runs Astro's Worker alongside Lucid's job scheduler and plu
 
 ## Bindings
 
-Cloudflare-aware Lucid packages can ask the runtime to generate their bindings. For example, `cloudflareKV()`, `cloudflareR2()`, `cloudflareQueues()`, `cloudflareImages()`, and `cloudflareEmail()` generate the matching KV, R2, Queue, Images, and Send Email bindings with Lucid's convention names. Plugins can also declare queues the Worker only consumes, such as Cloudflare Email's delivery events, and each queue's batches go to its plugin's handler. Pass binding/resource details to the plugin or adapter that owns the feature:
+Cloudflare-aware Lucid packages can ask the runtime to generate their bindings. For example, `cloudflareKv()`, `cloudflareR2()`, `cloudflareQueues()`, `cloudflareImages()`, and `cloudflareEmail()` generate the matching KV, R2, Queue, Images, and Send Email bindings with Lucid's convention names. Plugins can also declare queues the Worker only consumes, such as Cloudflare Email's delivery events, and each queue's batches go to its plugin's handler. Pass binding/resource details to the plugin or adapter that owns the feature:
 
 ```typescript
 import { cloudflare } from "@lucidcms/cloudflare";

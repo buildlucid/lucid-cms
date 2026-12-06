@@ -11,7 +11,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
-		options: { bindings: { kv: { id: "kv-id" } } },
+		options: { bindings: { kv: { namespaceId: "kv-id" } } },
 		artifacts: [
 			{
 				type: constants.BINDINGS_ARTIFACT_TYPE,

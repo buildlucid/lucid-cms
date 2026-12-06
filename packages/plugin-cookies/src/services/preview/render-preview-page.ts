@@ -5,18 +5,18 @@ import writeAttributes from "../../shared/write-attributes.js";
 import type { PreviewSettings } from "./read-preview-settings.js";
 import renderPreviewController from "./render-preview-controller.js";
 
-/** The preview's colours in the admin's dark theme. */
-const darkColours =
+/** The preview's colors in the admin's dark theme. */
+const darkColors =
 	"color-scheme:dark;--title:oklch(93.5% 0 0);--body:oklch(74.5% 0 0);--muted:oklch(70.576% 0 0);--page:oklch(16% 0 0);--card:oklch(19.5% 0 0);--line:oklch(100% 0 0 / 0.075);--button:oklch(92.191% 0 0);--button-text:oklch(20.463% 0 0)";
 
 /**
- * Styles preview cards with admin colours and typography. Falls back to the device theme when no
+ * Styles preview cards with admin colors and typography. Falls back to the device theme when no
  * admin theme is supplied.
  */
 const previewStyles = `
 :root{color-scheme:light;--title:oklch(16.5% 0.006 286);--body:oklch(39% 0.012 286);--muted:oklch(51% 0.012 286);--page:oklch(97.3% 0.002 286);--card:oklch(99.6% 0 0);--line:oklch(21% 0.006 286 / 0.15);--button:oklch(20% 0.006 286);--button-text:oklch(99% 0 0)}
-:root[data-theme=dark]{${darkColours}}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){${darkColours}}}
+:root[data-theme=dark]{${darkColors}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){${darkColors}}}
 *{box-sizing:border-box}
 body{margin:0;padding:1.5rem;min-height:100vh;font:.875rem/1.5 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.006em;color:var(--body);background:var(--page)}
 main{display:grid;gap:2.5rem;max-width:32rem;margin:0 auto;padding-top:1.375rem}

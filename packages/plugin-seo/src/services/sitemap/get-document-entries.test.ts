@@ -4,7 +4,7 @@ import {
 	prefixGeneratedColName,
 } from "@lucidcms/core/extension";
 import { createServiceContext } from "@lucidcms/core/runtime";
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, describe, expect, test, vi } from "vitest";
 import { fields } from "../../constants.js";
@@ -28,7 +28,7 @@ type DocumentRows = {
 	seo?: Array<Row & { indexing?: string }>;
 };
 
-const adapter = new SQLiteAdapter({ database: ":memory:" });
+const adapter = new SqliteAdapter({ database: ":memory:" });
 const database = await adapter.connect();
 const context = createServiceContext({
 	config: { db: adapter, translations: { defaultLocale: "en" } } as never,

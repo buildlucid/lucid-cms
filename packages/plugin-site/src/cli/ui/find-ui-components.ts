@@ -22,7 +22,7 @@ const findUiComponents = async (
 		for (const reference of analysis.templates) {
 			if (reference.name === null || !RENDERS.has(reference.kind)) continue;
 			const integration = integrations.match(reference.name);
-			if (integration) components.set(reference.name, integration.name);
+			if (integration) components.set(reference.name, integration.key);
 		}
 	}
 	return new Map(

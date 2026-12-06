@@ -3,7 +3,7 @@ import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
 	DocumentVersionType,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -26,10 +26,10 @@ const checkRedirectUniqueness: ServiceFn<
 	try {
 		const column = (key: string) => sql.ref(`f.${prefixGeneratedColName(key)}`);
 		const versions = sql<
-			LucidDB[CollectionTableNames["version"]]
+			LucidDb[CollectionTableNames["version"]]
 		>`${sql.table(data.tables.version)}`;
 		const fields = sql<
-			LucidDB[CollectionTableNames["documentFields"]]
+			LucidDb[CollectionTableNames["documentFields"]]
 		>`${sql.table(data.tables.documentFields)}`;
 
 		let conflictQuery = context.db.kysely

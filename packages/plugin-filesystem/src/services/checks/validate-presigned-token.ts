@@ -8,7 +8,7 @@ const validatePresignedToken: ServiceFn<
 			key: string;
 			token: string;
 			timestamp: string;
-			secretKey: string;
+			signingKey: string;
 			path: string;
 			query?: Record<string, string | number | undefined>;
 		},
@@ -21,7 +21,7 @@ const validatePresignedToken: ServiceFn<
 			key: data.key,
 			token: data.token,
 			timestamp: data.timestamp,
-			secretKey: data.secretKey,
+			signingKey: data.signingKey,
 			query: data.query,
 		})
 	) {

@@ -1,22 +1,22 @@
 import { createDatabaseAdapterFactory } from "@lucidcms/core/extension";
 import type { DatabaseAdapterFactory } from "@lucidcms/core/types";
-import { SQLiteAdapter } from "../index.js";
+import { SqliteAdapter } from "../index.js";
 import type {
-	SQLiteAdapterOptions,
-	SQLiteAdapterOptionsFactory,
+	SqliteAdapterOptions,
+	SqliteAdapterOptionsFactory,
 } from "../types.js";
 
-const createSQLiteAdapter = (
-	config?: SQLiteAdapterOptions | SQLiteAdapterOptionsFactory,
-): SQLiteAdapter | DatabaseAdapterFactory<SQLiteAdapter> => {
+const createSqliteAdapter = (
+	config?: SqliteAdapterOptions | SqliteAdapterOptionsFactory,
+): SqliteAdapter | DatabaseAdapterFactory<SqliteAdapter> => {
 	if (typeof config === "function") {
 		return createDatabaseAdapterFactory({
 			adapter: "sqlite",
-			resolve: () => new SQLiteAdapter(config),
+			resolve: () => new SqliteAdapter(config),
 		});
 	}
 
-	return new SQLiteAdapter(config);
+	return new SqliteAdapter(config);
 };
 
-export default createSQLiteAdapter;
+export default createSqliteAdapter;

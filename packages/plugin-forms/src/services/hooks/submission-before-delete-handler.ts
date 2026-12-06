@@ -26,7 +26,11 @@ const submissionBeforeDeleteHandler: LucidHookDocuments<"beforeDelete">["handler
 		if (mediaIds.data.length === 0) return;
 
 		for (const id of mediaIds.data) {
-			const removed = await toolkit.media.deleteSingle({ id, hard: true });
+			const removed = await toolkit.media.deleteSingle({
+				id,
+				hard: true,
+				actor: { type: "system" },
+			});
 			//* a file someone already removed leaves nothing to delete
 			if (removed.error && removed.error.status !== 404) {
 				throw new LucidError(removed.error);

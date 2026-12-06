@@ -13,3 +13,4 @@
 - Renamed from `@lucidcms/plugin-typesense` to `@lucidcms/typesense`, and versions now match `@lucidcms/core`.
 - Media sources now index library media only, leaving out personal and system media.
 - Collection sources now project filled content API documents instead of `refs`, with a new `depth` option.
+- `toolkit.typesense.rebuild()` now requires an `actor`.

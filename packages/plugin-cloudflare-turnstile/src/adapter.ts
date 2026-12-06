@@ -1,8 +1,8 @@
 import { LucidError, z } from "@lucidcms/core";
 import type { CaptchaAdapterInstance } from "@lucidcms/core/types";
 import {
+	ADAPTER_KEY,
 	MAX_TOKEN_LENGTH,
-	PLUGIN_IDENTIFIER,
 	SITEVERIFY_URL,
 	VERIFY_TIMEOUT,
 } from "./constants.js";
@@ -34,7 +34,7 @@ const turnstileCaptchaAdapter = (
 
 	return {
 		type: "captcha-adapter",
-		key: PLUGIN_IDENTIFIER,
+		key: ADAPTER_KEY,
 		client: {
 			siteKey: options.siteKey,
 			size: options.size ?? "flexible",

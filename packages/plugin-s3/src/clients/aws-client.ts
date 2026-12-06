@@ -1,14 +1,14 @@
 import { AwsClient } from "aws4fetch";
 import type { PluginOptions } from "../types/types.js";
 
-let awsClient: AwsClient | null = null;
+/** Creates the request signer for one adapter instance, so each bucket signs with its own credentials. */
+const createAwsClient = (options: PluginOptions) =>
+	new AwsClient({
+		accessKeyId: options.accessKeyId,
+		secretAccessKey: options.secretAccessKey,
+		sessionToken: options.sessionToken,
+		region: options.region,
+		service: "s3",
+	});
 
-const getS3Client = (pluginOptions: PluginOptions) => {
-	if (!awsClient) {
-		awsClient = new AwsClient(pluginOptions.clientOptions);
-	}
-
-	return awsClient;
-};
-
-export default getS3Client;
+export default createAwsClient;

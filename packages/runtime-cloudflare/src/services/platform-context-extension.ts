@@ -14,7 +14,7 @@ const getExecutionContext = (
 
 /** Exposes the Worker request's `cf` properties and execution context to Lucid. */
 const platformContextExtension: HttpExtension = {
-	name: "runtime-cloudflare:platform-context",
+	key: "runtime-cloudflare:platform-context",
 	phase: "beforeMiddleware",
 	register: (app) => {
 		app.use("*", async (context, next) => {

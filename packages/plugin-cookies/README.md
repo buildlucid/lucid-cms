@@ -52,7 +52,7 @@ Editors list the cookies your site sets under categories. Your site's code reads
 
 ## Showing the banner
 
-The settings are data, and your website writes the banner's markup. Read them with `toolkit.cookies.get({ locale })` on your server, or `GET /api/v1/content/e/cookies/settings?locale=<locale>` from anywhere. `policy` holds the banner's text and each category with its cookies, and `recording` holds what a decision is recorded with.
+The settings are data, and your website writes the banner's markup. Read them with `toolkit.cookies.getSettings({ locale })` on your server, or `GET /api/v1/content/e/cookies/settings?locale=<locale>` from anywhere. `policy` holds the banner's text and each category with its cookies, and `recording` holds what a decision is recorded with.
 
 [`@lucidclient/cookie-controller`](https://www.npmjs.com/package/@lucidclient/cookie-controller) shows a banner and preferences from your own markup, and holds back scripts until visitors consent. Hand your browser script the settings the page was drawn with, such as in a JSON script tag, then start the controller and post each decision to `recording.endpoint`:
 

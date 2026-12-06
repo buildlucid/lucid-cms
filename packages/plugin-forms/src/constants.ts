@@ -16,14 +16,17 @@ export const SUBMISSIONS_COLLECTION_KEY = "form-submissions";
 /** Prefix of the builder bricks made from field types, such as `form-text`, so they can't clash with a project's bricks. */
 export const FIELD_BRICK_PREFIX = "form-";
 
-/** What form keys and field names may contain, so they fit in URLs, HTML names and `{{name}}` tokens. */
+/** What form and field keys may contain, so they fit in URLs, HTML names and `{{key}}` tokens. */
 export const keyPattern = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
+
+/** What field type keys may contain. They name builder bricks, so they follow Lucid's kebab-case brick keys. */
+export const fieldTypeKeyPattern = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** Widths a field can take on the form's 12-column grid, the same scale as Lucid's own fields. */
 export const fieldWidths = [12, 8, 6, 4, 3] as const;
 
 export const formFields = {
-	name: "name",
+	label: "label",
 	key: "key",
 	submitLabel: "submitLabel",
 	confirmationType: "confirmationType",
@@ -48,12 +51,12 @@ export const formFields = {
  */
 export const brickFields = {
 	label: "fieldLabel",
-	name: "fieldName",
+	key: "fieldKey",
 	required: "fieldRequired",
 	width: "fieldWidth",
-	help: "fieldHelp",
+	description: "fieldDescription",
 	placeholder: "fieldPlaceholder",
-	defaultValue: "fieldDefaultValue",
+	default: "fieldDefault",
 } as const;
 
 export const submissionFields = {
@@ -166,5 +169,5 @@ export const submissions = {
  */
 export const EMAIL_TEMPLATE = "forms-submission";
 
-/** The token every email can use for its form's name, unless the form has a field of that name. */
-export const FORM_NAME_TOKEN = "form";
+/** The token every email can use for its form's label, unless the form has a field with that key. */
+export const FORM_LABEL_TOKEN = "form";

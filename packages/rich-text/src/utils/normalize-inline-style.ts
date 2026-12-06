@@ -1,7 +1,10 @@
 /** CSS values made only of keywords and numbers, such as `bold` or `700`, which browsers compare case-insensitively. */
 const keywordValue = /^[a-z0-9\s-]+$/i;
 
-/** Normalises inline styles for ProseMirror marks such as bold, lowercasing property names and keywords and removing `!important` because linkedom returns raw attribute text. */
+/**
+ * Normalizes ProseMirror mark styles by lowercasing property names and keywords and removing
+ * `!important`.
+ */
 const normalizeInlineStyle = (style: string) =>
 	style
 		.split(";")

@@ -1,4 +1,4 @@
-/** Why a field's answer or files were refused, keyed by field name in a failed submission's `errors`. */
+/** Why a field's answer or files were refused, by field key in a failed submission's `errors`. */
 export type FieldErrors = Record<
 	string,
 	{

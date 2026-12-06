@@ -88,7 +88,7 @@ const refreshRequestTargetRoutes: ServiceFn<
 		};
 	}
 
-	//* completed slugs are stored as typed, so normalise them like a save would
+	//* completed slugs are stored as typed, so normalize them like a save would
 	const slugsRes = await updateRouteFields(context, {
 		toolkit: data.toolkit,
 		collection: data.collection,

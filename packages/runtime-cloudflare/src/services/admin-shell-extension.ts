@@ -11,7 +11,7 @@ type WorkerEnv = EnvironmentVariables & {
 
 /** Serves the admin shell for client-side routes. Skipped for content deployments. */
 const adminShellExtension: HttpExtension = {
-	name: "runtime-cloudflare:spa-shell",
+	key: "runtime-cloudflare:spa-shell",
 	phase: "afterSetup",
 	register: (app, config) => {
 		if (config.role === "content") return;

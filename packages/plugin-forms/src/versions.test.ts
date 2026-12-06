@@ -71,14 +71,14 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 			collectionKey: FORMS_COLLECTION_KEY,
 			actor: { type: "system" },
 			data: {
-				fields: { name: "Draft", key: "draft" },
+				fields: { label: "Draft", key: "draft" },
 				bricks: {
 					builder: [
 						{
 							key: "form-email",
 							fields: {
 								fieldLabel: "Email",
-								fieldName: "email",
+								fieldKey: "email",
 								fieldRequired: true,
 							},
 						},
@@ -104,7 +104,10 @@ test("lets a site on latest draw and send an unpublished form, which the public 
 		expect((await read("?version=latest")).status).toBe(400);
 
 		//* the server draws it, and only the form it drew can be sent to latest
-		const drawn = await toolkit.forms?.get({ key: "draft", version: "latest" });
+		const drawn = await toolkit.forms?.getSingle({
+			key: "draft",
+			version: "latest",
+		});
 		assert(drawn?.data, JSON.stringify(drawn?.error));
 		const action = new URL(drawn.data.action);
 		const unsigned = new URL(action);

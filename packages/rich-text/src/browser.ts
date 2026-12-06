@@ -1,8 +1,8 @@
 import type { CollectionDocument } from "@lucidcms/types";
-import { generateJSON as tiptapGenerateJSON } from "@tiptap/core";
+import { generateJSON as tiptapGenerateJson } from "@tiptap/core";
 import { extensions } from "./extensions/index.js";
-import { renderRichTextHTML } from "./render.js";
-import type { RichTextJSON, RichTextRenderOptions } from "./types.js";
+import { renderRichTextHtml } from "./render.js";
+import type { RichTextJson, RichTextRenderOptions } from "./types.js";
 import { generatePlainText } from "./utils/text.js";
 
 /**
@@ -11,7 +11,7 @@ import { generatePlainText } from "./utils/text.js";
  *
  * @example
  * ```ts
- * const html = generateHTML(richTextValue, {
+ * const html = generateHtml(richTextValue, {
  *   document,
  *   refs,
  *   renderers: {
@@ -20,19 +20,19 @@ import { generatePlainText } from "./utils/text.js";
  * });
  * ```
  */
-export const generateHTML = <
+export const generateHtml = <
 	TDocument extends CollectionDocument = CollectionDocument,
 >(
-	json: RichTextJSON,
+	json: RichTextJson,
 	options?: RichTextRenderOptions<TDocument>,
-): string => renderRichTextHTML(json, options);
+): string => renderRichTextHtml(json, options);
 
 /** Parses HTML into Lucid rich-text JSON in browser runtimes. */
-export const generateJSON = (html: string): RichTextJSON => {
-	return tiptapGenerateJSON(html, extensions);
+export const generateJson = (html: string): RichTextJson => {
+	return tiptapGenerateJson(html, extensions);
 };
 
 /** Extracts readable plain text from rich-text JSON in browser runtimes. */
-export const generateText = (json: RichTextJSON): string => {
+export const generateText = (json: RichTextJson): string => {
 	return generatePlainText(json);
 };

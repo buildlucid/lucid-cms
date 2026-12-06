@@ -7,7 +7,7 @@ import {
 import type {
 	CollectionTableNames,
 	LucidBrickTableName,
-	LucidDB,
+	LucidDb,
 	RedirectLookup,
 	RedirectStatus,
 	ResolvedRedirect,
@@ -43,7 +43,7 @@ const findStoredRedirect: ServiceFn<
 		(item) => item.key === REDIRECTS_COLLECTION_KEY,
 	);
 	if (!collection) return { error: undefined, data: null };
-	const version = getPublishedVersion(collection, data.lookup.environment);
+	const version = getPublishedVersion(collection, data.lookup.version);
 	if (version === null) return { error: undefined, data: null };
 
 	try {
@@ -55,10 +55,10 @@ const findStoredRedirect: ServiceFn<
 		const tables = tablesRes.data;
 		const column = (key: string) => sql.ref(`f.${prefixGeneratedColName(key)}`);
 		const versions = sql<
-			LucidDB[CollectionTableNames["version"]]
+			LucidDb[CollectionTableNames["version"]]
 		>`${sql.table(tables.version)}`;
 		const fields = sql<
-			LucidDB[CollectionTableNames["documentFields"]]
+			LucidDb[CollectionTableNames["documentFields"]]
 		>`${sql.table(tables.documentFields)}`;
 
 		const redirectsQuery = context.db.kysely
@@ -173,7 +173,7 @@ const findStoredRedirect: ServiceFn<
 			const pathRes = await findCurrentPath(context, {
 				collectionKey: target.collection_key,
 				documentId: target.document_id,
-				environment: data.lookup.environment,
+				environment: data.lookup.version,
 				locale: redirect.redirect_locale ?? data.lookup.locale,
 				localized: targetCollection.localized,
 			});

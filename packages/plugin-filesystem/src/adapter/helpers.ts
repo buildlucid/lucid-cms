@@ -1,9 +1,6 @@
 import path from "node:path";
 
-export {
-	FILE_SYSTEM_DOWNLOAD_PATH,
-	FILE_SYSTEM_UPLOAD_PATH,
-} from "../constants.js";
+export { DOWNLOAD_PATH, UPLOAD_PATH } from "../constants.js";
 
 export const keyPaths = (key: string, uploadDir: string) => {
 	// key example: 2024/01/gdfh4-banner

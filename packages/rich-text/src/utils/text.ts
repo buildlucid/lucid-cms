@@ -1,6 +1,6 @@
-import { type RichTextJSON, richTextNodeNames } from "../types.js";
+import { type RichTextJson, richTextNodeNames } from "../types.js";
 
-const renderInlineContent = (content?: RichTextJSON[]): string =>
+const renderInlineContent = (content?: RichTextJson[]): string =>
 	(content ?? []).map((node) => renderNode(node)).join("");
 
 const indentLines = (value: string, indentation: string): string =>
@@ -10,7 +10,7 @@ const indentLines = (value: string, indentation: string): string =>
 		.join("\n");
 
 const renderListItem = (
-	item: RichTextJSON,
+	item: RichTextJson,
 	marker: string,
 	depth: number,
 ): string => {
@@ -33,7 +33,7 @@ const renderListItem = (
 };
 
 const renderList = (
-	node: RichTextJSON,
+	node: RichTextJson,
 	ordered: boolean,
 	depth: number,
 ): string => {
@@ -47,13 +47,13 @@ const renderList = (
 		.join("\n");
 };
 
-const renderBlockContent = (content?: RichTextJSON[], depth = 0): string =>
+const renderBlockContent = (content?: RichTextJson[], depth = 0): string =>
 	(content ?? [])
 		.map((node) => renderNode(node, depth))
 		.filter(Boolean)
 		.join("\n\n");
 
-const renderNode = (node: RichTextJSON, depth = 0): string => {
+const renderNode = (node: RichTextJson, depth = 0): string => {
 	switch (node.type) {
 		case "doc":
 			return renderBlockContent(node.content, depth);
@@ -85,7 +85,7 @@ const renderNode = (node: RichTextJSON, depth = 0): string => {
 	}
 };
 
-export const generatePlainText = (json: RichTextJSON): string =>
+export const generatePlainText = (json: RichTextJson): string =>
 	renderNode(json)
 		.split("\n")
 		.map((line) => line.trimEnd())

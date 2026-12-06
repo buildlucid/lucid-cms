@@ -57,7 +57,7 @@ const webhook: ServiceFn<
 	} catch (_error) {
 		return {
 			error: {
-				type: "authorisation",
+				type: "authorization",
 				status: 401,
 				message: copy("server:plugin.resend.webhooks.signature.invalid"),
 			},

@@ -35,9 +35,9 @@ export default defineConfig({
 
 The `node` function accepts a single parameter, `options`, which is either an optional object or a callback that receives Lucid's resolved env object.
 
-| Property | Type                                   | Description                                                                                                |
-| -------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `server` | `{ port?: number; hostname?: string }` | The server options. The `lucidcms dev` and `lucidcms serve` scripts use these when serving the Node server |
+| Property | Type                                   | Description                                                                                                  |
+| -------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `server` | `{ port?: number; hostname?: string }` | The server options. The `lucidcms dev` and `lucidcms preview` scripts use these when serving the Node server |
 
 ```typescript
 export default defineConfig({

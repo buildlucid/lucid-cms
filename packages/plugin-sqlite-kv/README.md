@@ -16,14 +16,14 @@ npm install @lucidcms/sqlite-kv
 import { defineConfig } from "@lucidcms/core";
 import { node } from "@lucidcms/node";
 import { sqlite } from "@lucidcms/sqlite";
-import { sqliteKV } from "@lucidcms/sqlite-kv";
+import { sqliteKv } from "@lucidcms/sqlite-kv";
 
 export default defineConfig({
   runtime: node,
   db: sqlite,
   config: () => ({
     url: "https://cms.example.com",
-    plugins: [sqliteKV()],
+    plugins: [sqliteKv()],
   }),
 });
 ```

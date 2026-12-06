@@ -36,6 +36,15 @@ const cloudflareEmailAdapter = (
 			};
 		}
 
+		//* the binding takes a single reply address
+		if (email.replyTo && email.replyTo.length > 1) {
+			return {
+				success: false,
+				deliveryStatus: "failed",
+				message: copy("server:plugin.cloudflare.email.reply.to.multiple"),
+			};
+		}
+
 		const attachmentsRes = await fetchAttachments(email.attachments);
 		if (attachmentsRes.error) {
 			return {
@@ -56,7 +65,9 @@ const cloudflareEmailAdapter = (
 				...(email.text && { text: email.text }),
 				...(email.cc && { cc: email.cc.map(toBindingAddress) }),
 				...(email.bcc && { bcc: email.bcc.map(toBindingAddress) }),
-				...(email.replyTo && { replyTo: email.replyTo }),
+				...(email.replyTo?.[0] && {
+					replyTo: toBindingAddress(email.replyTo[0]),
+				}),
 				headers: {
 					...EMAIL_PRIORITY_HEADERS[email.priority],
 					...email.headers,

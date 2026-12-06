@@ -15,8 +15,8 @@ export default defineUiVite((files) => [
 		config: () => ({
 			// Even from linked packages.
 			resolve: { dedupe: PACKAGES },
-			// Only the generated hydration modules import it, which Vite finds late. Optimising it then rebuilds
-			// react-dom, while the browser keeps the copy it already has, so it is optimised up front with react-dom.
+			// Only the generated hydration modules import it, which Vite finds late. Optimizing it then rebuilds
+			// react-dom, while the browser keeps the copy it already has, so it is optimized up front with react-dom.
 			optimizeDeps: { include: ["react-dom/client"] },
 		}),
 	},

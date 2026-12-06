@@ -3,7 +3,7 @@ import type { JobDefinition } from "@lucidcms/core/types";
 import sendChanges from "../services/index-now/send-changes.js";
 import type { SeoPluginOptionsInternal } from "../services/parse-plugin-options.js";
 
-export type SendIndexNowJob = JobDefinition<"seo:index-now-send", null>;
+export type SendIndexNowJob = JobDefinition<"seo:send-index-now", null>;
 
 /**
  * Marks changes before sending pending URLs. Runs without a job transaction so marks and accepted
@@ -13,7 +13,7 @@ const createSendIndexNowJob = (
 	options: SeoPluginOptionsInternal,
 ): SendIndexNowJob =>
 	defineJob({
-		key: "seo:index-now-send",
+		key: "seo:send-index-now",
 		version: 1,
 		input: z.null(),
 		handler: async ({ context }) => {

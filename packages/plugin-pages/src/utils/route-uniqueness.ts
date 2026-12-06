@@ -5,7 +5,7 @@ const routeKey = (item: RouteUniquenessItem) => {
 	return `${item.locale}::${item.path}`;
 };
 
-/** Flattens projected paths into one normalised route per document version and locale. */
+/** Flattens projected paths into one normalized route per document version and locale. */
 export const buildRouteUniquenessItems = (data: {
 	projectedPaths: ProjectedPath[];
 }): RouteUniquenessItem[] => {

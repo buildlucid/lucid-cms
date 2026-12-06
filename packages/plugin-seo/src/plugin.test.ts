@@ -20,7 +20,7 @@ const configure = (
 		],
 		access: [] as Array<{ key: string }>,
 		admin: { slots: [] as Array<{ key: string }> },
-		migrations: [] as Array<{ name: string }>,
+		migrations: [] as Array<{ key: string }>,
 		jobs: [] as Array<{ key: string }>,
 		http: {
 			routes: [] as Array<{ path: string }>,
@@ -127,7 +127,7 @@ describe("seo sitemap and robots registration", () => {
 
 	test("root files wait for the fallback phase, ahead of fallbacks plugins added before", () => {
 		const pages: HttpExtension = {
-			name: "site:pages",
+			key: "site:pages",
 			phase: "fallback",
 			register: () => {},
 		};
@@ -135,11 +135,11 @@ describe("seo sitemap and robots registration", () => {
 		const draft = configure({}, [pages]);
 
 		expect(
-			draft.http.extensions.map(({ name, phase }) => ({ name, phase })),
+			draft.http.extensions.map(({ key, phase }) => ({ key, phase })),
 		).toEqual([
-			{ name: "@lucidcms/seo:robots", phase: "fallback" },
-			{ name: "@lucidcms/seo:sitemap", phase: "fallback" },
-			{ name: "site:pages", phase: "fallback" },
+			{ key: "@lucidcms/seo:robots", phase: "fallback" },
+			{ key: "@lucidcms/seo:sitemap", phase: "fallback" },
+			{ key: "site:pages", phase: "fallback" },
 		]);
 	});
 });
@@ -168,18 +168,18 @@ describe("seo IndexNow", () => {
 		event: string,
 		payload: Record<string, unknown>,
 	) => {
-		const enqueueJob = vi.fn(async () => ({
+		const enqueueSingle = vi.fn(async () => ({
 			error: undefined,
-			data: { jobId: "job", key: "seo:index-now-send", version: 1 },
+			data: { jobId: "job", key: "seo:send-index-now", version: 1 },
 		}));
 		for (const hook of draft.hooks.filter((item) => item.event === event)) {
 			await (hook.handler as (props: unknown) => Promise<void>)({
 				...payload,
 				context: { config: finalConfig },
-				toolkit: { jobs: { enqueueJob } },
+				toolkit: { jobs: { enqueueSingle } },
 			});
 		}
-		return enqueueJob.mock.calls.length;
+		return enqueueSingle.mock.calls.length;
 	};
 
 	test("refuses keys IndexNow doesn't accept, and IndexNow without the sitemap", () => {
@@ -223,10 +223,10 @@ describe("seo IndexNow", () => {
 			"Content-Type",
 			"text/plain; charset=utf-8",
 		);
-		expect(draft.migrations.map((item) => item.name)).toEqual([
+		expect(draft.migrations.map((item) => item.key)).toEqual([
 			"1789100000000-seo-index-now",
 		]);
-		expect(draft.jobs.map((job) => job.key)).toEqual(["seo:index-now-send"]);
+		expect(draft.jobs.map((job) => job.key)).toEqual(["seo:send-index-now"]);
 		expect(draft.http.routes.map((route) => route.path)).toContain(
 			"/api/v1/seo/index-now/send",
 		);

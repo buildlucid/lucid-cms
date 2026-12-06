@@ -361,7 +361,7 @@ describe("sitemap", () => {
 			options,
 		);
 
-		const requested = await sitemap.entries({ environment: "production" });
+		const requested = await sitemap.entries({ version: "production" });
 		const fallback = await sitemap.entries();
 
 		expect(requested.data?.map((item) => item.path)).toEqual(["/contact"]);

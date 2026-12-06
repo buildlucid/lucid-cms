@@ -25,7 +25,7 @@ const config: RedirectsConfig = {
 	hasLocaleField: false,
 	trackPathChanges: true,
 };
-const lookup = { path: "/About/", environment: "production" };
+const lookup = { path: "/About/", version: "production" };
 const context = {} as never;
 
 describe("pages redirect resolver", () => {
@@ -38,7 +38,7 @@ describe("pages redirect resolver", () => {
 
 		const result = await createRedirectResolver(config)(context, lookup);
 
-		expect(result).toEqual({ error: undefined, data: null });
+		expect(result).toBeNull();
 		expect(mocks.findPageAtPath).toHaveBeenCalledWith(context, {
 			collections: [{ key: "page", localized: false }],
 			path: "/about",
@@ -56,7 +56,7 @@ describe("pages redirect resolver", () => {
 
 		const result = await createRedirectResolver(config)(context, lookup);
 
-		expect(result.data).toEqual({ location: "/team", status: 302 });
+		expect(result).toEqual({ location: "/team", status: 302 });
 		expect(mocks.findPathHistoryRedirect).not.toHaveBeenCalled();
 	});
 
@@ -72,7 +72,7 @@ describe("pages redirect resolver", () => {
 			trackPathChanges: false,
 		})(context, lookup);
 
-		expect(result).toEqual({ error: undefined, data: null });
+		expect(result).toBeNull();
 		expect(mocks.findPathHistoryRedirect).not.toHaveBeenCalled();
 	});
 });

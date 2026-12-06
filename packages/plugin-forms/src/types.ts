@@ -41,7 +41,7 @@ export type FormFieldOption = { label: string; value: string };
 /** An answer once it passed its field's checks. File fields have no answer here, their files are stored as media. */
 export type FormValue = string | number | boolean | string[] | null;
 
-/** A submission's answers, keyed by field name. */
+/** A submission's answers, by field key. */
 export type FormValues = Record<string, FormValue>;
 
 /**
@@ -54,14 +54,15 @@ export type FormFieldSettings = Record<string, unknown>;
 type FormFieldBase = {
 	/** The field type's key, such as `text` or a project's own. */
 	type: string;
-	/** The answer's key in submissions, and its `{{name}}` token in emails. */
-	name: string;
+	/** The answer's key in submissions, and its `{{key}}` token in emails, such as `{{email}}`. */
+	key: string;
 	label: string;
 	required: boolean;
 	width: FormFieldWidth;
-	help: string | null;
+	/** Help text shown with the field. */
+	description: string | null;
 	placeholder: string | null;
-	defaultValue: string | null;
+	default: string | null;
 	settings: FormFieldSettings;
 };
 
@@ -113,7 +114,7 @@ export type FormConfirmation =
 
 /**
  * An email sent for each submission. `to`, `subject`, `message` and `replyTo` can hold answers
- * as `{{name}}` tokens, eg. `to: "{{email}}"` for a reply to the person who filled the form in.
+ * as `{{key}}` tokens, by field key, eg. `to: "{{email}}"` for a reply to the person who filled the form in.
  */
 export type FormEmail = {
 	/** One address or several separated by commas. */
@@ -146,7 +147,7 @@ export type FormEmailInput = Omit<FormEmail, "subject" | "message"> & {
 /** A form in full, as the server reads it. Never send it to a browser, it holds recipients. */
 export type FormSettings = {
 	key: string;
-	name: string;
+	label: string;
 	/** Where the form is defined: in config, or as a document in the forms collection. */
 	source: "code" | "collection";
 	fields: FormField[];
@@ -173,7 +174,7 @@ export type FormSettings = {
  */
 export type Form = Pick<
 	FormSettings,
-	"key" | "name" | "fields" | "submitLabel" | "confirmation"
+	"key" | "label" | "fields" | "submitLabel" | "confirmation"
 > & {
 	/** The URL the form posts to, with the locale and version it was read in. */
 	action: string;
@@ -194,7 +195,7 @@ export type Form = Pick<
 
 /** A file stored for a submission. */
 export type SubmissionFile = {
-	/** The name of the field it was uploaded to. */
+	/** The key of the field it was uploaded to. */
 	field: string;
 	mediaId: number;
 	fileName: string;
@@ -204,10 +205,10 @@ export type SubmissionFile = {
 
 /** What the submissions collection's `values` field holds. */
 export type SubmissionValues = {
-	/** Answers keyed by field name. */
+	/** Answers by field key. */
 	data: FormValues;
 	/** Each field's label and type when the form was sent, so later edits to the form don't change what was asked. */
-	fields: Array<Pick<FormField, "name" | "label" | "type" | "control">>;
+	fields: Array<Pick<FormField, "key" | "label" | "type" | "control">>;
 	files: SubmissionFile[];
 };
 
@@ -217,9 +218,9 @@ export type SubmissionStatus = (typeof submissionStatuses)[number];
 export type FormSubmitInput = {
 	/** The form's key. */
 	key: string;
-	/** Answers keyed by field name, as the form posted them. */
+	/** Answers by field key, as the form posted them. */
 	values: Record<string, unknown>;
-	/** Uploaded files keyed by field name. */
+	/** Uploaded files by field key. */
 	files?: Record<string, File[]>;
 	/** The captcha widget's token, for forms that check one. */
 	captchaToken?: string | null;
@@ -249,20 +250,20 @@ export type FormReadInput = {
 };
 
 type FormFieldTypeBase = {
-	/** Unique key, such as `rating`. Builder bricks are named `form-<key>`. */
+	/** Unique kebab-case key, such as `rating` or `star-rating`. Builder bricks are named `form-<key>`. */
 	key: string;
-	/** The name editors pick the field by. */
+	/** The label editors pick the field type by. */
 	label: AdminCopyInput;
 	description?: AdminCopyInput;
 	/**
-	 * Extra builder fields editors fill in, beyond the label, name, width and other shared ones.
+	 * Extra builder fields editors fill in, beyond the label, key, width and other shared ones.
 	 * Their values reach the field's `settings` by field key. Repeaters arrive as arrays of their
 	 * items' fields. Websites are given every setting, so keep anything private out of them.
 	 */
 	settings?: readonly ContentFieldNode[];
 	/** Shared builder fields to leave out for this type. */
 	without?: ReadonlyArray<
-		"placeholder" | "defaultValue" | "required" | "width" | "help"
+		"placeholder" | "default" | "required" | "width" | "description"
 	>;
 };
 
@@ -285,20 +286,22 @@ export type FormFieldTypeDefinition = FormFieldTypeBase &
 
 /** Settings every field helper takes. */
 export type FormFieldSharedOptions = {
-	/** Defaults to the field's name. */
+	/** Defaults to the field's key. */
 	label?: LocalizedText;
 	required?: boolean;
 	/** Defaults to 12, the whole row. */
 	width?: FormFieldWidth;
-	help?: LocalizedText;
+	/** Help text shown with the field. */
+	description?: LocalizedText;
 	placeholder?: LocalizedText;
-	defaultValue?: string;
+	/** The value the field starts with. */
+	default?: string;
 };
 
 /** A field of a form defined in code, as `formField` helpers return it. */
 export type FormFieldInput = {
 	readonly type: string;
-	readonly name: string;
+	readonly key: string;
 	/** The shared settings, with the field type's own beside them. */
 	readonly options?: FormFieldSharedOptions & FormFieldSettings;
 };
@@ -308,7 +311,7 @@ export type FormDefinitionInput = {
 	/** Unique key, used in the form's URLs. */
 	key: string;
 	/** Shown in the admin and in emails. Defaults to the key. */
-	name?: string;
+	label?: string;
 	fields: readonly FormFieldInput[];
 	/** Defaults to "Send". */
 	submitLabel?: LocalizedText;
@@ -374,7 +377,7 @@ export type FormsPluginOptions = {
 	rateLimit?: false | { limit: number; windowMs: number };
 	/**
 	 * Emails sent for every form's submissions, beside the form's own. Use `{{form}}` for the
-	 * form's name.
+	 * form's label.
 	 *
 	 * @example
 	 * ```ts

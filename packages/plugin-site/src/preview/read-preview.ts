@@ -9,7 +9,7 @@ const readPreview = async (props: {
 	toolkit: Toolkit;
 }): Promise<{ preview: SitePreview | null } | { response: Response }> => {
 	const { hono } = props;
-	const result = await props.toolkit.previews.state({
+	const result = await props.toolkit.previews.getState({
 		url: hono.req.url,
 		cookies: {
 			get: (name) => getCookie(hono, name),

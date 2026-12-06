@@ -9,7 +9,7 @@ export default defineFormFieldType({
 	key: "checkbox",
 	label: copy("admin:plugin.forms.field.checkbox.label"),
 	control: "checkbox",
-	without: ["placeholder", "defaultValue"],
+	without: ["placeholder", "default"],
 	schema: () =>
 		z
 			.union([z.boolean(), z.string()], "Tick the box.")

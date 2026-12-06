@@ -1,32 +1,39 @@
-import { Buffer } from "node:buffer";
-import type { Readable } from "node:stream";
 import { MAX_INPUT_BYTES } from "../constants.js";
 
 /** Creates a fresh web stream for each Images binding operation. */
-export const bufferToWebStream = (buffer: Buffer): ReadableStream<Uint8Array> =>
-	new Blob([new Uint8Array(buffer)]).stream();
+export const bytesToWebStream = (
+	bytes: Uint8Array<ArrayBuffer>,
+): ReadableStream<Uint8Array> => new Blob([bytes]).stream();
 
 /**
  * Buffers the source while enforcing Cloudflare's fixed binding input limit.
- * Returns undefined as soon as the stream exceeds the limit.
+ * Returns undefined, canceling the stream, as soon as it exceeds the limit.
  */
 export const readImageStream = async (
-	stream: Readable,
-): Promise<Buffer | undefined> => {
-	const chunks: Buffer[] = [];
+	stream: ReadableStream<Uint8Array>,
+): Promise<Uint8Array<ArrayBuffer> | undefined> => {
+	const reader = stream.getReader();
+	const chunks: Uint8Array[] = [];
 	let size = 0;
 
-	for await (const chunk of stream) {
-		const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-		size += buffer.byteLength;
+	while (true) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
 
 		if (size > MAX_INPUT_BYTES) {
-			stream.destroy();
+			await reader.cancel();
 			return undefined;
 		}
 
-		chunks.push(buffer);
+		chunks.push(value);
 	}
 
-	return Buffer.concat(chunks, size);
+	const bytes = new Uint8Array(size);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
 };

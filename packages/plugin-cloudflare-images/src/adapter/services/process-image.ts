@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer";
 import { copy, LucidError } from "@lucidcms/core";
 import type { MediaDeliveryServiceProcessImage } from "@lucidcms/core/types";
 import {
@@ -21,10 +20,7 @@ import {
 	normalizeMimeType,
 } from "../../utils/image-formats.js";
 import { hasImageFormat, isRasterImageInfo } from "../../utils/image-info.js";
-import {
-	bufferToWebStream,
-	readImageStream,
-} from "../../utils/image-stream.js";
+import { bytesToWebStream, readImageStream } from "../../utils/image-stream.js";
 import { resolveImagesBinding } from "../../utils/resolve-binding.js";
 import {
 	isSupportedFormat,
@@ -99,7 +95,7 @@ const processImage = (
 				});
 			}
 
-			const info = await binding.info(bufferToWebStream(input));
+			const info = await binding.info(bytesToWebStream(input));
 			if (!hasImageFormat(info)) {
 				throw new LucidError({
 					type: "plugin",
@@ -153,7 +149,7 @@ const processImage = (
 				});
 			}
 
-			let transformer = binding.input(bufferToWebStream(input));
+			let transformer = binding.input(bytesToWebStream(input));
 			if (options.rotate) {
 				transformer = transformer.transform({ rotate: options.rotate });
 			}
@@ -216,13 +212,13 @@ const processImage = (
 				});
 			}
 
-			const outputBuffer = Buffer.from(await response.arrayBuffer());
+			const outputBytes = new Uint8Array(await response.arrayBuffer());
 
 			return {
 				processed: true,
-				buffer: outputBuffer,
+				buffer: outputBytes,
 				mimeType,
-				size: outputBuffer.byteLength,
+				size: outputBytes.byteLength,
 				extension: getExtensionFromFormat(actualFormat),
 				shouldStore: true,
 			};

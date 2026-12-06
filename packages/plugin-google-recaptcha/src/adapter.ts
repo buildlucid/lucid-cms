@@ -1,9 +1,9 @@
 import { LucidError, z } from "@lucidcms/core";
 import type { CaptchaAdapterInstance } from "@lucidcms/core/types";
 import {
+	ADAPTER_KEY,
 	ASSESSMENTS_URL,
 	DEFAULT_MIN_SCORE,
-	PLUGIN_IDENTIFIER,
 	VERIFY_TIMEOUT,
 } from "./constants.js";
 import type { PluginOptions, RecaptchaClientOptions } from "./types.js";
@@ -31,7 +31,7 @@ const recaptchaCaptchaAdapter = (
 
 	return {
 		type: "captcha-adapter",
-		key: PLUGIN_IDENTIFIER,
+		key: ADAPTER_KEY,
 		client: {
 			siteKey: options.siteKey,
 			mode,

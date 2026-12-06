@@ -32,7 +32,7 @@ const resolveIntegrations = (
 			if (rival) {
 				throw new LucidError({
 					scope: PLUGIN_KEY,
-					message: `The ${integration.name} and ${rival.name} UI integrations both handle ${integration.extensions.join(", ")} files. Give one of them include, such as ${rival.name}({ include: ["components/${rival.name}/**"] }).`,
+					message: `The ${integration.key} and ${rival.key} UI integrations both handle ${integration.extensions.join(", ")} files. Give one of them include, such as ${rival.key}({ include: ["components/${rival.key}/**"] }).`,
 				});
 			}
 		}

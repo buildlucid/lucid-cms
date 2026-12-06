@@ -1,7 +1,7 @@
 import { resolveCollectionLocalization } from "@lucidcms/core/extension";
 import type { ResolvedLucidConfig } from "@lucidcms/core/types";
 
-/** Resolves the locale assigned to unlabelled content when reading this collection. */
+/** Resolves the locale assigned to unlabeled content when reading this collection. */
 const getCollectionDefaultLocale = (
 	config: ResolvedLucidConfig,
 	collectionKey: string,

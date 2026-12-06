@@ -38,6 +38,7 @@ test("refreshes the video a signed webhook names", async () => {
 	expect(refreshFile).toHaveBeenCalledWith({
 		adapterKey: "bunny-stream",
 		key: "video-id",
+		actor: { type: "system" },
 	});
 });
 

@@ -9,6 +9,6 @@ export default defineFormFieldType({
 	label: copy("admin:plugin.forms.field.radio.label"),
 	control: "radio",
 	settings: [optionsSetting()],
-	without: ["placeholder", "defaultValue"],
+	without: ["placeholder", "default"],
 	schema: choiceSchema,
 });

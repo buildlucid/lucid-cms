@@ -17,3 +17,5 @@
 - Runs on Vite with `@cloudflare/vite-plugin` 2 and deploys with `cf deploy --prebuilt`, replacing Wrangler. Astro projects use `@astrojs/cloudflare` 15 with `withLucid` from `@lucidcms/cloudflare/config`.
 - Removed the `d1` binding, the `wrangler` and `environment` options, and the KV and R2 preview options.
 - Client addresses come only from `cf-connecting-ip`, no longer falling back to headers visitors can set.
+- Renamed the `dev` option to `server`, and the KV binding's `id` to `namespaceId`.
+- Renamed `CloudflareAdapterOptions`, `CloudflareAdapterOptionsFactory` and `CloudflareAdapterOptionsValue` to `CloudflareRuntimeOptions`, `CloudflareRuntimeOptionsFactory` and `CloudflareRuntimeOptionsValue`, and `CloudflareKVNamespaceBindingOptions` to `CloudflareKvNamespaceBindingOptions`. Removed `AdapterOptions` and `AdapterOptionsType`.

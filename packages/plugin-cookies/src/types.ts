@@ -49,8 +49,8 @@ export type CookiePolicy = {
 	categories: CookieCategory[];
 	/** The locale the settings were read in, or null when they aren't translated. */
 	locale: string | null;
-	/** The environment the settings were read from. */
-	environment: string;
+	/** The version the settings were read from: `latest` or an environment. */
+	version: string;
 };
 
 /** Which settings to read: a content locale and a version, each defaulting to the website's. */

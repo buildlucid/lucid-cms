@@ -62,6 +62,7 @@ const recordChange: ServiceFn<
 				toolkit: data.toolkit,
 				indexKey: index.key,
 				job: data.job,
+				actor: { type: "system" },
 			});
 			if (enqueued.error) return enqueued;
 		}

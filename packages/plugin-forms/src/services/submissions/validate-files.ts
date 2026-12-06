@@ -30,12 +30,12 @@ const validateFiles = (
 		if (formField.control !== "file") continue;
 
 		//* an empty file input still posts one file, with no name and no bytes
-		const files = (input[formField.name] ?? []).filter(
+		const files = (input[formField.key] ?? []).filter(
 			(file) => file.size > 0 || file.name.trim() !== "",
 		);
 		if (files.length === 0) {
 			if (formField.required) {
-				errors[formField.name] = {
+				errors[formField.key] = {
 					code: "required",
 					message: "Choose a file.",
 				};
@@ -45,7 +45,7 @@ const validateFiles = (
 
 		const { maxFiles } = formField;
 		if (files.length > maxFiles) {
-			errors[formField.name] = {
+			errors[formField.key] = {
 				code: "too_many",
 				message:
 					maxFiles === 1
@@ -56,7 +56,7 @@ const validateFiles = (
 		}
 
 		if (files.some((file) => file.size === 0)) {
-			errors[formField.name] = {
+			errors[formField.key] = {
 				code: "file_empty",
 				message: "Choose a file that isn't empty.",
 			};
@@ -65,7 +65,7 @@ const validateFiles = (
 
 		const { accept } = formField;
 		if (files.some((file) => !accept.includes(extensionOf(file.name)))) {
-			errors[formField.name] = {
+			errors[formField.key] = {
 				code: "file_type",
 				message: `Choose a file of one of these types: ${accept.join(", ")}.`,
 			};
@@ -74,7 +74,7 @@ const validateFiles = (
 
 		const maxBytes = resolveMaxBytes(formField, uploadBytes);
 		if (files.some((file) => file.size > maxBytes)) {
-			errors[formField.name] = {
+			errors[formField.key] = {
 				code: "file_size",
 				message: `Choose a file smaller than ${Math.floor(maxBytes / uploads.bytesPerMb) || 1} MB.`,
 			};

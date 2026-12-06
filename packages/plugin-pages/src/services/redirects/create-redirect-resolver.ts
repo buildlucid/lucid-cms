@@ -1,3 +1,4 @@
+import { LucidError } from "@lucidcms/core";
 import type { RedirectResolver } from "@lucidcms/core/types";
 import type { RedirectsConfig } from "../../types/types.js";
 import normalizeRedirectPath from "../../utils/normalize-redirect-path.js";
@@ -17,22 +18,27 @@ const createRedirectResolver =
 		const pageRes = await findPageAtPath(context, {
 			collections: config.collections,
 			path,
-			environment: lookup.environment,
+			environment: lookup.version,
 			locale: lookup.locale,
 		});
-		if (pageRes.error) return pageRes;
-		if (pageRes.data) return { error: undefined, data: null };
+		if (pageRes.error) throw new LucidError(pageRes.error);
+		if (pageRes.data) return null;
 
 		const storedRes = await findStoredRedirect(context, {
 			config,
 			path,
 			lookup,
 		});
-		if (storedRes.error || storedRes.data || !config.trackPathChanges) {
-			return storedRes;
-		}
+		if (storedRes.error) throw new LucidError(storedRes.error);
+		if (storedRes.data || !config.trackPathChanges) return storedRes.data;
 
-		return findPathHistoryRedirect(context, { config, path, lookup });
+		const historyRes = await findPathHistoryRedirect(context, {
+			config,
+			path,
+			lookup,
+		});
+		if (historyRes.error) throw new LucidError(historyRes.error);
+		return historyRes.data;
 	};
 
 export default createRedirectResolver;

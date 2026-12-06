@@ -11,8 +11,8 @@ import type {
 	InferredForeignKey,
 	InferredIndex,
 	InferredTable,
-	KyselyDB,
-	LucidDB,
+	KyselyDb,
+	LucidDb,
 	OnDelete,
 	OnUpdate,
 } from "@lucidcms/core/types";
@@ -63,7 +63,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 		}
 
 		const { url, ...postgresOptions } = config;
-		const client = new Kysely<LucidDB>({
+		const client = new Kysely<LucidDb>({
 			dialect: new PostgresJSDialect({
 				postgres: postgresClient(url, {
 					//* Skip the array type lookup on each connection to avoid a round trip per Hyperdrive request.
@@ -133,7 +133,7 @@ export class PostgresAdapter extends DatabaseAdapter {
 	 * Reads Lucid's tables from the system catalogs. The `information_schema` views hold the same
 	 * details, but joining them takes seconds once a project has a few hundred tables.
 	 */
-	async inferSchema(client: KyselyDB): Promise<InferredTable[]> {
+	async inferSchema(client: KyselyDb): Promise<InferredTable[]> {
 		const [res, indexRes] = await Promise.all([
 			sql<{
 				table_name: string;

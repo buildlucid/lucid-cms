@@ -18,7 +18,7 @@ const redirectNotFound = async (props: {
 
 	const redirect = await props.state.toolkit.redirects.resolve({
 		path: props.state.path,
-		environment: props.site.config.environment,
+		version: props.site.config.environment,
 		locale: props.state.locale,
 	});
 	if (redirect.error) {

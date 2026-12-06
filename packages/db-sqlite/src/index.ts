@@ -12,8 +12,8 @@ import type {
 	InferredForeignKey,
 	InferredIndex,
 	InferredTable,
-	KyselyDB,
-	LucidDB,
+	KyselyDb,
+	LucidDb,
 	OnDelete,
 	OnUpdate,
 } from "@lucidcms/core/types";
@@ -21,29 +21,29 @@ import { type ColumnDataType, Kysely, SqliteDialect, sql } from "kysely";
 import { jsonArrayFrom } from "kysely/helpers/sqlite";
 import packageJson from "../package.json" with { type: "json" };
 import type {
-	SQLiteAdapterCreator,
-	SQLiteAdapterOptions,
-	SQLiteAdapterOptionsFactory,
+	SqliteAdapterCreator,
+	SqliteAdapterOptions,
+	SqliteAdapterOptionsFactory,
 } from "./types.js";
-import createSQLiteAdapter from "./utils/create-adapter.js";
+import createSqliteAdapter from "./utils/create-adapter.js";
 import formatDefaultValue from "./utils/format-default-value.js";
 import formatOnDelete from "./utils/format-on-delete.js";
 import formatOnUpdate from "./utils/format-on-update.js";
 import formatType from "./utils/format-type.js";
-import normalizeSQLiteConfig, {
+import normalizeSqliteConfig, {
 	DEFAULT_SQLITE_DATABASE,
 } from "./utils/normalize-config.js";
 
 /** Database adapter for SQLite. Prefer the sqlite factory in project config. */
-export class SQLiteAdapter extends DatabaseAdapter {
-	readonly #options: SQLiteAdapterOptions | SQLiteAdapterOptionsFactory;
+export class SqliteAdapter extends DatabaseAdapter {
+	readonly #options: SqliteAdapterOptions | SqliteAdapterOptionsFactory;
 	readonly limits: DatabaseLimits = { maxQueryParameters: 32_766 };
 	readonly package = {
 		name: packageJson.name,
 		version: packageJson.version,
 	};
 	constructor(
-		options: SQLiteAdapterOptions | SQLiteAdapterOptionsFactory = {},
+		options: SqliteAdapterOptions | SqliteAdapterOptionsFactory = {},
 	) {
 		super("sqlite");
 		this.#options = options;
@@ -54,8 +54,8 @@ export class SQLiteAdapter extends DatabaseAdapter {
 			typeof this.#options === "function"
 				? await this.#options(env)
 				: this.#options;
-		const client = new Kysely<LucidDB>({
-			dialect: new SqliteDialect(normalizeSQLiteConfig(options)),
+		const client = new Kysely<LucidDb>({
+			dialect: new SqliteDialect(normalizeSqliteConfig(options)),
 		});
 
 		try {
@@ -125,7 +125,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
 			caseInsensitiveLikeOperator: "like" as const,
 		};
 	}
-	async inferSchema(client: KyselyDB): Promise<InferredTable[]> {
+	async inferSchema(client: KyselyDb): Promise<InferredTable[]> {
 		const [res, indexRes] = await Promise.all([
 			sql<{
 				table_name: string;
@@ -346,7 +346,7 @@ export class SQLiteAdapter extends DatabaseAdapter {
 }
 
 /** Uses a local SQLite file. With no options, opens ./db.sqlite. Pass a database path or an environment callback for custom settings. */
-export const sqlite = createDatabaseAdapterCreator(createSQLiteAdapter, {
+export const sqlite = createDatabaseAdapterCreator(createSqliteAdapter, {
 	adapter: "sqlite",
-	resolve: () => new SQLiteAdapter(),
-}) as SQLiteAdapterCreator;
+	resolve: () => new SqliteAdapter(),
+}) as SqliteAdapterCreator;

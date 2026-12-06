@@ -37,7 +37,7 @@ describe("Cloudflare email adapter", () => {
 					{ email: "two@example.com" },
 				],
 				bcc: [{ email: "three@example.com" }],
-				replyTo: "reply@example.com",
+				replyTo: [{ email: "reply@example.com", name: "Replies" }],
 				priority: "high",
 				headers: { "X-Campaign": "welcome" },
 			},
@@ -51,7 +51,7 @@ describe("Cloudflare email adapter", () => {
 			text: "Welcome",
 			cc: [{ email: "one@example.com", name: "One" }, "two@example.com"],
 			bcc: ["three@example.com"],
-			replyTo: "reply@example.com",
+			replyTo: { email: "reply@example.com", name: "Replies" },
 			headers: {
 				Importance: "high",
 				Priority: "urgent",
@@ -92,6 +92,26 @@ describe("Cloudflare email adapter", () => {
 			message: copy("server:plugin.cloudflare.email.binding.missing", {
 				data: { binding: "LUCID_EMAIL" },
 			}),
+		});
+	});
+
+	test("fails a send with more than one reply address, which the binding can't take", async () => {
+		const send = vi.fn();
+		const adapter = cloudflareEmailAdapter({});
+
+		const result = await adapter.send(
+			createContext({ env: { LUCID_EMAIL: { send } } }),
+			{
+				...email,
+				replyTo: [{ email: "one@example.com" }, { email: "two@example.com" }],
+			},
+		);
+
+		expect(send).not.toHaveBeenCalled();
+		expect(result).toEqual({
+			success: false,
+			deliveryStatus: "failed",
+			message: copy("server:plugin.cloudflare.email.reply.to.multiple"),
 		});
 	});
 

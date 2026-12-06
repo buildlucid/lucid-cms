@@ -13,7 +13,7 @@ const configure = (options?: FormsPluginOptions) => {
 		url: "https://cms.example.com",
 		collections: [] as Array<{ key: string }>,
 		admin: { slots: [] as Array<{ key: string }> },
-		migrations: [] as Array<{ name: string }>,
+		migrations: [] as Array<{ key: string }>,
 		jobs: [] as Array<{ key: string }>,
 		notifications: [] as Array<{ key: string }>,
 		http: { routes: [] as Array<{ path: string }> },

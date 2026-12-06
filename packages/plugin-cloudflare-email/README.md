@@ -52,6 +52,10 @@ The plugin adds a Send Email binding named `LUCID_EMAIL` to the Worker.
 
 `lucidcms dev` doesn't send real email. The local binding saves each email's HTML and text to temporary files, with attachments saved as base64 text, and logs where they are. Pass `--remote` to send through Cloudflare instead.
 
+## Reply addresses
+
+The binding takes one reply address, so a send with more than one `replyTo` address fails.
+
 ## Attachments
 
 The binding takes file contents rather than URLs, so the plugin downloads each attachment before sending. A send fails if an attachment can't be downloaded within 15 seconds. Cloudflare limits a whole message to 25 MiB, so the plugin stops downloading once attachments pass that size.

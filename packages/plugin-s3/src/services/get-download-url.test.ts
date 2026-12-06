@@ -11,17 +11,15 @@ describe("getDownloadUrl", () => {
 			{
 				endpoint: "https://r2.example.com",
 				bucket: "media",
-				clientOptions: {
-					accessKeyId: "key",
-					secretAccessKey: "secret",
-				},
+				accessKeyId: "key",
+				secretAccessKey: "secret",
 			},
 		);
 
 		const response = await service({} as never, {
 			key: "public/uuid",
-			host: "https://example.com",
-			secretKey: "secret",
+			url: "https://example.com",
+			signingKey: "secret",
 			fileName: "Screenshot 2026-02-13 at 10.png",
 		});
 
@@ -42,17 +40,15 @@ describe("getDownloadUrl", () => {
 			{
 				endpoint: "https://r2.example.com",
 				bucket: "media",
-				clientOptions: {
-					accessKeyId: "key",
-					secretAccessKey: "secret",
-				},
+				accessKeyId: "key",
+				secretAccessKey: "secret",
 			},
 		);
 
 		const response = await service({} as never, {
 			key: "public/uuid",
-			host: "https://example.com",
-			secretKey: "secret",
+			url: "https://example.com",
+			signingKey: "secret",
 			extension: "png",
 		});
 
@@ -71,17 +67,15 @@ describe("getDownloadUrl", () => {
 			{
 				endpoint: "https://r2.example.com",
 				bucket: "media",
-				clientOptions: {
-					accessKeyId: "key",
-					secretAccessKey: "secret",
-				},
+				accessKeyId: "key",
+				secretAccessKey: "secret",
 			},
 		);
 
 		const response = await service({} as never, {
 			key: "public/uuid",
-			host: "https://example.com",
-			secretKey: "secret",
+			url: "https://example.com",
+			signingKey: "secret",
 			fileName: '../"Quarterly\r\nReport".png',
 		});
 

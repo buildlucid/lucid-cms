@@ -11,7 +11,7 @@ import checkKeyUniqueness from "../forms/check-key-uniqueness.js";
 import type { FormsPluginOptionsInternal } from "../parse-plugin-options.js";
 
 /**
- * Validates form keys, field names and settings before saving. File fields require submission
+ * Validates form keys, field keys and settings before saving. File fields require submission
  * storage.
  */
 const formBeforeUpsertHandler =
@@ -47,20 +47,20 @@ const formBeforeUpsertHandler =
 			if (uniqueRes.error) throw new LucidError(uniqueRes.error);
 		}
 
-		const names = new Set<string>();
+		const fieldKeys = new Set<string>();
 		const bricks = (data.bricks ?? []).filter(
 			(brick) =>
 				brick.type === "builder" && brick.key.startsWith(FIELD_BRICK_PREFIX),
 		);
 		for (const brick of bricks) {
-			const name = brick.fields?.find(
-				(item) => item.key === brickFields.name,
+			const fieldKey = brick.fields?.find(
+				(item) => item.key === brickFields.key,
 			)?.value;
-			if (typeof name !== "string" || name.trim() === "") continue;
+			if (typeof fieldKey !== "string" || fieldKey.trim() === "") continue;
 
-			if (names.has(name.trim())) {
-				const message = copy("server:plugin.forms.field.name.duplicate", {
-					data: { name: name.trim() },
+			if (fieldKeys.has(fieldKey.trim())) {
+				const message = copy("server:plugin.forms.field.key.duplicate", {
+					data: { key: fieldKey.trim() },
 				});
 				throw new LucidError({
 					type: "basic",
@@ -72,13 +72,13 @@ const formBeforeUpsertHandler =
 								ref: brick.ref,
 								key: brick.key,
 								order: brick.order,
-								fields: [{ key: brickFields.name, localeCode: null, message }],
+								fields: [{ key: brickFields.key, localeCode: null, message }],
 							},
 						],
 					},
 				});
 			}
-			names.add(name.trim());
+			fieldKeys.add(fieldKey.trim());
 		}
 
 		for (const brick of bricks) {

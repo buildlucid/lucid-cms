@@ -12,11 +12,11 @@ const submissionReceived = defineNotification({
 		key: "forms",
 		label: copy("admin:plugin.forms.notifications.category"),
 	},
-	name: copy("admin:plugin.forms.notifications.submission.name"),
+	label: copy("admin:plugin.forms.notifications.submission.label"),
 	description: copy("admin:plugin.forms.notifications.submission.description"),
 	audience: { permission: SUBMISSIONS_READ_PERMISSION },
 	data: z.object({
-		formName: z.string(),
+		formLabel: z.string(),
 		/** An answer that says who it is from. Null when the form doesn't store its submissions, so no answer is kept here either. */
 		summary: z.string().nullable(),
 		/** Null when the form doesn't store its submissions. */
@@ -24,7 +24,7 @@ const submissionReceived = defineNotification({
 	}),
 	render: ({ data }) => ({
 		title: copy("admin:plugin.forms.notifications.submission.title", {
-			data: { form: data.formName },
+			data: { form: data.formLabel },
 		}),
 		body: data.summary ?? undefined,
 		href:

@@ -14,7 +14,7 @@ const noAssets = () => null;
 
 /**
  * Waits for async data before rendering. Hydrated components get hydration keys and an
- * initialisation script.
+ * initialization script.
  */
 export default defineUiRenderer<Component<Record<string, unknown>>>({
 	render: async (component, props, slots, { id, hydrate }) => {

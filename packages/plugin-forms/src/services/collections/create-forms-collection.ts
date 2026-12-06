@@ -69,7 +69,7 @@ const createFormsCollection = (
 		},
 		ai: {
 			instructions:
-				"A form for the website. Each builder brick is one field, in the order visitors see them. Field names must be unique within the form: they key each answer in submissions and are the {{name}} tokens emails can use. Widths are columns of a 12-column grid, so two fields of width 6 sit side by side.",
+				"A form for the website. Each builder brick is one field, in the order visitors see them. Field keys must be unique within the form: they identify each answer in submissions and are the {{key}} tokens emails can use. Widths are columns of a 12-column grid, so two fields of width 6 sit side by side.",
 		},
 		localized: builder.localized,
 		revisions: true,
@@ -95,8 +95,8 @@ const createFormsCollection = (
 			field.tab("details", {
 				details: { label: copy("admin:plugin.forms.tabs.details") },
 				fields: [
-					field.text(formFields.name, {
-						details: { label: copy("admin:plugin.forms.fields.name.label") },
+					field.text(formFields.label, {
+						details: { label: copy("admin:plugin.forms.fields.label.label") },
 						localized: false,
 						validation: { required: true },
 						ui: { width: 6 },

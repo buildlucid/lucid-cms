@@ -1,7 +1,7 @@
 const token = /\{\{\s*([a-zA-Z][a-zA-Z0-9_-]*)\s*\}\}/g;
 
 /**
- * Replaces `{{name}}` tokens with answers. Tokens that name no answer are removed. Answers lose
+ * Replaces `{{key}}` tokens with answers. Tokens that name no answer are removed. Answers lose
  * their line breaks unless `multiline` is set, so one can't add lines to an email header.
  */
 const renderTokens = (
@@ -9,9 +9,9 @@ const renderTokens = (
 	answers: Record<string, string>,
 	options: { multiline?: boolean } = {},
 ): string =>
-	template.replace(token, (_match, name: string) => {
+	template.replace(token, (_match, key: string) => {
 		//* only the form's own answers, never what every object inherits, such as `constructor`
-		const answer = Object.hasOwn(answers, name) ? (answers[name] ?? "") : "";
+		const answer = Object.hasOwn(answers, key) ? (answers[key] ?? "") : "";
 		return options.multiline ? answer : answer.replace(/[\r\n]+/g, " ");
 	});
 

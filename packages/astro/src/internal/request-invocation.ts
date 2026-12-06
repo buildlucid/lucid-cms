@@ -10,10 +10,7 @@ type InvocationLocals = {
 /** Finished requests cannot start new invocations. */
 const finished = new WeakSet<object>();
 
-/**
- * Cleans up invocations when Astro discards a response without reading or cancelling it, such as
- * on an i18n redirect.
- */
+/** Cleans up when Astro discards an unread response. */
 const dropped =
 	typeof FinalizationRegistry === "function"
 		? new FinalizationRegistry<Promise<LucidInvocation>>((invocation) => {

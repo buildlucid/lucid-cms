@@ -1,4 +1,4 @@
-const parseKVValue = <R>(value: string): R => {
+const parseKvValue = <R>(value: string): R => {
 	try {
 		return JSON.parse(value) as R;
 	} catch {
@@ -6,4 +6,4 @@ const parseKVValue = <R>(value: string): R => {
 	}
 };
 
-export default parseKVValue;
+export default parseKvValue;

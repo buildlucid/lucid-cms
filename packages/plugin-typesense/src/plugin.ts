@@ -31,7 +31,7 @@ const plugin: LucidPlugin<PluginOptions> = (input) => {
 		},
 		configure: (draft) => {
 			draft.migrations.push({
-				name: "1788900000000-typesense",
+				key: "1788900000000-typesense",
 				migration,
 			});
 			draft.jobs.push(job, createReconcileJob(options, job));

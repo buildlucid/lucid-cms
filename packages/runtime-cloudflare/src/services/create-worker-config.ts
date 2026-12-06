@@ -8,8 +8,8 @@ import constants, {
 	REQUEST_SIGNAL_DEFAULT_DATE,
 } from "../constants.js";
 import type {
-	AdapterOptions,
 	CloudflareQueueBindingOptions,
+	CloudflareRuntimeOptions,
 } from "../types.js";
 import {
 	mergeCloudflareBindings,
@@ -43,7 +43,7 @@ const createWorkerConfig = (props: {
 	compatibilityDate: string;
 	entrypoint: string;
 	role: LucidRole;
-	options?: AdapterOptions;
+	options?: CloudflareRuntimeOptions;
 	artifacts: RuntimeArtifactCustom[];
 	/** Env variable names to declare as secrets, which Cloudflare requires at deploy. */
 	secrets: string[];
@@ -170,7 +170,7 @@ const createWorkerConfig = (props: {
 	if (bindings.kv) {
 		addBinding(bindings.kv.binding, {
 			type: "kv",
-			...(bindings.kv.id && { id: bindings.kv.id }),
+			...(bindings.kv.namespaceId && { id: bindings.kv.namespaceId }),
 			...dev,
 		});
 	}

@@ -52,14 +52,14 @@ const exportSubmissions: ServiceFn<[{ form: string }], string> = async (
 
 		const answers: Record<string, string> = {};
 		for (const snapshot of values.fields) {
-			columns.set(snapshot.name, snapshot.label);
-			answers[snapshot.name] =
+			columns.set(snapshot.key, snapshot.label);
+			answers[snapshot.key] =
 				snapshot.control === "file"
 					? values.files
-							.filter((file) => file.field === snapshot.name)
+							.filter((file) => file.field === snapshot.key)
 							.map((file) => file.fileName)
 							.join(", ")
-					: stringifyValue(values.data[snapshot.name]);
+					: stringifyValue(values.data[snapshot.key]);
 		}
 		const status = document.fields[submissionFields.status];
 		rows.push({
@@ -69,15 +69,15 @@ const exportSubmissions: ServiceFn<[{ form: string }], string> = async (
 		});
 	}
 
-	const names = [...columns.keys()];
+	const keys = [...columns.keys()];
 	return {
 		error: undefined,
 		data: toCsv([
-			["Sent", "Status", ...names.map((name) => columns.get(name) ?? name)],
+			["Sent", "Status", ...keys.map((key) => columns.get(key) ?? key)],
 			...rows.map((row) => [
 				row.createdAt,
 				row.status,
-				...names.map((name) => row.answers[name] ?? ""),
+				...keys.map((key) => row.answers[key] ?? ""),
 			]),
 		]),
 	};

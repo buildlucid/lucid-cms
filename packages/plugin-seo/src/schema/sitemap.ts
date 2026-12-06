@@ -11,9 +11,9 @@ import { originSchema } from "./origin.js";
 
 const readInput = {
 	origin: originSchema,
-	environment: z.string().trim().min(1).optional().meta({
+	version: z.string().trim().min(1).optional().meta({
 		description:
-			"The environment to list published pages from, or latest. Defaults to the SEO plugin's sitemap environment",
+			"The version to list pages from: latest or an environment. Defaults to the SEO plugin's sitemap environment",
 		example: "production",
 	}),
 	trailingSlash: z.enum(["always", "never"]).optional().meta({

@@ -12,10 +12,10 @@ import type {
  */
 const addRootFiles = (
 	draft: ResolvedLucidConfig,
-	name: string,
+	key: string,
 	register: HttpExtensionRegister,
 ) => {
-	draft.http.extensions.unshift({ name, phase: "fallback", register });
+	draft.http.extensions.unshift({ key, phase: "fallback", register });
 };
 
 export default addRootFiles;

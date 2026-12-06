@@ -56,7 +56,7 @@ const cookies = (given?: CookiesPluginOptions): LucidPluginDefinition => {
 
 			if (recording !== false) {
 				draft.migrations.push({
-					name: "1789300000000-cookies-consent-records",
+					key: "1789300000000-cookies-consent-records",
 					migration: recordsMigration,
 				});
 				//* kept with `enabled: false`, so records already made still expire and export

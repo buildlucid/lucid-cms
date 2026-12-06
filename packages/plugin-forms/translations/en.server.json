@@ -1,6 +1,6 @@
 {
 	"plugin.forms.toolkit.error.name": "Forms Toolkit Error",
-	"plugin.forms.toolkit.get.error.message": "Lucid toolkit could not read the form.",
+	"plugin.forms.toolkit.get.single.error.message": "Lucid toolkit could not read the form.",
 	"plugin.forms.toolkit.submit.error.message": "Lucid toolkit could not send the form.",
 	"plugin.forms.not.found.name": "Form Not Found",
 	"plugin.forms.not.found": "No form has this key.",
@@ -10,7 +10,7 @@
 	"plugin.forms.submit.unreadable": "Send the form as JSON or as a posted form.",
 	"plugin.forms.key.duplicate": "Another form already uses this key.",
 	"plugin.forms.key.defined.in.code": "A form defined in the project's code already uses this key.",
-	"plugin.forms.field.name.duplicate": "Another field of this form is already named {{name}}.",
+	"plugin.forms.field.key.duplicate": "Another field of this form already has the key {{key}}.",
 	"plugin.forms.files.need.storage": "This form takes files, so it must store its submissions.",
 	"plugin.forms.settings.max.invalid": "The maximum must be the minimum or more.",
 	"plugin.forms.settings.options.invalid": "Each choice needs a value of its own.",

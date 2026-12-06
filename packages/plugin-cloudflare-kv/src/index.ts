@@ -1,1 +1,1 @@
-export { default as cloudflareKV } from "./plugin.js";
+export { default as cloudflareKv } from "./plugin.js";

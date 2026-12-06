@@ -128,8 +128,8 @@ export type SitemapReadInput = {
 	 * domains. Only pages whose URL is on it are listed. Defaults to the default locale's.
 	 */
 	origin?: string;
-	/** The environment to list published pages from, or `latest`. Defaults to the plugin's `sitemap.environment`. */
-	environment?: string;
+	/** The version to list pages from: `latest` or an environment. Defaults to the plugin's `sitemap.environment`. */
+	version?: string;
 	/** Adds or removes trailing slashes on every path and URL. Paths are left as stored by default. */
 	trailingSlash?: "always" | "never";
 };

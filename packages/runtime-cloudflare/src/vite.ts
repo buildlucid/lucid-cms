@@ -30,7 +30,7 @@ const resolvedHostedWorkerPattern = new RegExp(
 const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 	loadEnv: ({ projectRoot, mode }) => loadDevEnv(projectRoot, mode),
 	startMessage: "Starting the Worker",
-	listen: (adapter) => adapter.getOptions()?.dev,
+	listen: (adapter) => adapter.getOptions()?.server,
 	plugins: (project, { remote, preview }) => {
 		const options = project.adapter.getOptions();
 		// A project's own `cloudflare.config.ts` names its Worker and sets the compatibility date.
@@ -39,7 +39,7 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 		);
 		const handlers = renderWorkerHandlers(project.artifacts.build);
 		// Set by this plugin's `config` hook, which runs before the Cloudflare plugin asks for the Worker's settings. Builds
-		// for `lucidcms serve` are only previewed locally.
+		// for `lucidcms preview` are only previewed locally.
 		let deploy = false;
 		// Read once `deploy` is known. Only deployed Workers run Workers Cache, so only they mark and purge responses.
 		const entrySource = () => {

@@ -29,7 +29,7 @@ const params = z.object({ key: keySchema });
 const query = z.object({ locale: localeSchema, version: versionSchema });
 
 export const controllerSchemas = {
-	get: {
+	getSingle: {
 		body: undefined,
 		params,
 		query,
@@ -51,7 +51,7 @@ export const controllerSchemas = {
 				description: "The preview token the builder holds",
 			}),
 			[previewParams.theme]: z.enum(["light", "dark"]).optional().meta({
-				description: "The admin's colour theme, which the page follows",
+				description: "The admin's color theme, which the page follows",
 			}),
 			locale: localeSchema.meta({
 				description:

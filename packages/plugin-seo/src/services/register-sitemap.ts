@@ -13,12 +13,12 @@ const registerSitemap = (
 ) => {
 	draft.access.push({
 		key: "sitemap",
-		name: copy("admin:plugin.seo.access.sitemap.label"),
+		label: copy("admin:plugin.seo.access.sitemap.label"),
 		scopes: {
 			[sitemap.scope]: {
 				//* sitemaps only list what the site already shows
 				userPermission: null,
-				name: copy("admin:plugin.seo.access.sitemap.read"),
+				label: copy("admin:plugin.seo.access.sitemap.read"),
 			},
 		},
 	});

@@ -1,6 +1,6 @@
 import { copy } from "@lucidcms/core";
 import { runToolkitService } from "@lucidcms/core/toolkit";
-import type { CoreToolkit } from "@lucidcms/core/types";
+import type { Actor, CoreToolkit } from "@lucidcms/core/types";
 import type { SendIndexNowJob } from "../../jobs/send-index-now.js";
 import type { SeoPluginOptionsInternal } from "../../services/parse-plugin-options.js";
 
@@ -16,10 +16,10 @@ const createIndexNowToolkit = (
 	 *
 	 * @example
 	 * ```ts
-	 * const queued = await toolkit.seo.indexNow.send();
+	 * const queued = await toolkit.seo.indexNow.send({ actor: { type: "system" } });
 	 * ```
 	 */
-	send: () =>
+	send: (input: { actor: Actor }) =>
 		runToolkitService({
 			handler: async () => {
 				if (!options.indexNow) {
@@ -32,7 +32,11 @@ const createIndexNowToolkit = (
 						data: undefined,
 					};
 				}
-				return core.jobs.enqueueJob({ job, payload: null });
+				return core.jobs.enqueueSingle({
+					job,
+					payload: null,
+					actor: input.actor,
+				});
 			},
 			name: { key: "plugin.seo.toolkit.index.now.error.name" },
 			message: { key: "plugin.seo.toolkit.index.now.error.message" },

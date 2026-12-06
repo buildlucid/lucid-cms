@@ -5,6 +5,7 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/plugin-sqlite-kv` to `@lucidcms/sqlite-kv`, and versions now match `@lucidcms/core`.
+- Renamed `sqliteKVPlugin()` and `sqliteKVAdapter()` to `sqliteKv()` and `sqliteKvAdapter()`, and the `namespace` option to `prefix`.
 
 ### Bug Fixes:
 

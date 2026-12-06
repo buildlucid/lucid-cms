@@ -111,7 +111,7 @@ const toneMapPixels = (props: {
 			blue *= gain;
 		}
 
-		//* colours outside sRGB clip to its edge
+		//* colors outside sRGB clip to its edge
 		const r = Math.max(0, toRed[0] * red + toRed[1] * green + toRed[2] * blue);
 		const g = Math.max(
 			0,

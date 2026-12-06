@@ -1,5 +1,5 @@
 import { previewParams, previewScripts } from "@lucidcms/client/contract";
-import { copy, defineRoute, LucidError, openAPI } from "@lucidcms/core";
+import { copy, defineRoute, LucidError, openApi } from "@lucidcms/core";
 import { PREVIEW_PATH, PREVIEW_SCRIPT_PATH } from "../constants.js";
 import { previewSchema } from "../schema/preview.js";
 import readPreviewSettings from "../services/preview/read-preview-settings.js";
@@ -21,7 +21,7 @@ const previewRoutes = () => [
 		method: "get",
 		path: PREVIEW_PATH,
 		schema: previewSchema,
-		openAPI: {
+		docs: {
 			description:
 				"Returns the page the cookie settings builder's preview frames, showing the banner and details as they're edited. It's read with the builder's preview token rather than a login.",
 			tags: ["cookies-plugin"],
@@ -31,7 +31,7 @@ const previewRoutes = () => [
 					description: "The preview page.",
 					content: { "text/html": { schema: { type: "string" } } },
 				},
-				default: openAPI.errorResponse(),
+				default: openApi.errorResponse(),
 			},
 		},
 		handler: async ({ hono, context, input }) => {

@@ -2,14 +2,14 @@ import type { EnvironmentVariables } from "@lucidcms/core/types";
 import { ADAPTER_KEY, PACKAGE_INFO } from "./constants.js";
 import adaptConfig from "./services/adapt-config.js";
 import type {
-	NodeAdapterOptions,
-	NodeAdapterOptionsValue,
 	NodeRuntimeAdapter,
+	NodeRuntimeOptions,
+	NodeRuntimeOptionsValue,
 } from "./types.js";
 
 /** Creates the Node runtime for `defineConfig` with options from environment values, using `@lucidcms/node/vite` to run and build it. */
-export const node = (options?: NodeAdapterOptionsValue): NodeRuntimeAdapter => {
-	let resolvedOptions: NodeAdapterOptions | undefined =
+export const node = (options?: NodeRuntimeOptionsValue): NodeRuntimeAdapter => {
+	let resolvedOptions: NodeRuntimeOptions | undefined =
 		typeof options === "function" ? undefined : options;
 	let optionsResolved = typeof options !== "function";
 

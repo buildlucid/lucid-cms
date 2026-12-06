@@ -33,8 +33,8 @@ export const parseParts = (xml: string): MediaStorageAdapterUploadPart[] => {
 export const createBindingSingleSession = (
 	key: string,
 	meta: {
-		host: string;
-		secretKey: string;
+		url: string;
+		signingKey: string;
 		extension?: string;
 		/** The file's size, which the upload route refuses to exceed. */
 		size: number;
@@ -45,10 +45,10 @@ export const createBindingSingleSession = (
 		key,
 		request: {
 			url: createSignedMediaUrl({
-				host: meta.host,
+				url: meta.url,
 				path: STORAGE_UPLOAD_PATH,
 				key,
-				secretKey: meta.secretKey,
+				signingKey: meta.signingKey,
 				query: {
 					extension: meta.extension,
 					size: meta.size,

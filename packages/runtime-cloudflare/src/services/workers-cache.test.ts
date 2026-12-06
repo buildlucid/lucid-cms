@@ -1,3 +1,4 @@
+import type { ServiceContext } from "@lucidcms/core/types";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const workers = vi.hoisted(() => ({
@@ -15,6 +16,9 @@ vi.mock("cloudflare:workers", () => workers);
 
 const { default: workersCache } = await import("./workers-cache.js");
 
+//* Workers Cache reads nothing from the context
+const context = {} as ServiceContext;
+
 beforeEach(() => {
 	vi.useFakeTimers();
 	workers.cache.purge.mockResolvedValue({ success: true, errors: [] });
@@ -26,7 +30,10 @@ afterEach(() => {
 
 test("tags responses for Workers Cache and keeps them for the policy's lifetime", () => {
 	expect(
-		workersCache.headers({ ttlSeconds: 86_400, tags: ["content-media"] }),
+		workersCache.headers(context, {
+			ttlSeconds: 86_400,
+			tags: ["content-media"],
+		}),
 	).toEqual({
 		"Cloudflare-CDN-Cache-Control": "public, max-age=86400",
 		"Cache-Tag": "lucid:content-media",
@@ -35,7 +42,7 @@ test("tags responses for Workers Cache and keeps them for the policy's lifetime"
 });
 
 test("purges tags again once responses already being sent have finished", async () => {
-	await workersCache.purge(["content-media"]);
+	await workersCache.purge(context, { tags: ["content-media"] });
 
 	expect(workers.cache.purge).toHaveBeenCalledExactlyOnceWith({
 		tags: ["lucid:content-media"],
@@ -52,9 +59,9 @@ test("throws when Workers Cache refuses a purge, still trying it again later", a
 		errors: [{ code: 429, message: "Rate limited" }],
 	});
 
-	await expect(workersCache.purge(["content-media"])).rejects.toThrow(
-		"Rate limited",
-	);
+	await expect(
+		workersCache.purge(context, { tags: ["content-media"] }),
+	).rejects.toThrow("Rate limited");
 	workers.cache.purge.mockResolvedValue({ success: true, errors: [] });
 	const repeat = workers.waitUntil.mock.calls[0]?.[0];
 	await vi.advanceTimersByTimeAsync(10_000);

@@ -24,13 +24,13 @@ export default defineMigration({
 			.execute();
 
 		await schema
-			.createIndex(`${PATH_HISTORY_TABLE}_path`)
+			.createIndex(`idx_${PATH_HISTORY_TABLE}_path`)
 			.on(PATH_HISTORY_TABLE)
 			.columns(["environment", "path"])
 			.execute();
 
 		await schema
-			.createIndex(`${PATH_HISTORY_TABLE}_document`)
+			.createIndex(`idx_${PATH_HISTORY_TABLE}_document`)
 			.on(PATH_HISTORY_TABLE)
 			.columns(["collection_key", "document_id"])
 			.execute();

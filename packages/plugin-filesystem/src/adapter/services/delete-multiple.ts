@@ -1,13 +1,13 @@
 import { rm } from "node:fs/promises";
 import { copy, LucidError } from "@lucidcms/core";
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapterServiceDeleteMultiple,
 } from "@lucidcms/core/types";
 import { keyPaths } from "../helpers.js";
 import { deleteStoredMetadata } from "../metadata.js";
 
-export default (options: FileSystemStorageAdapterOptions) => {
+export default (options: FilesystemStorageAdapterOptions) => {
 	const deleteMultiple: MediaStorageAdapterServiceDeleteMultiple = async (
 		_context,
 		props,

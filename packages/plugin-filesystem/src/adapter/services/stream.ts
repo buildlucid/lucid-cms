@@ -2,14 +2,14 @@ import { constants, createReadStream } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { copy, LucidError } from "@lucidcms/core";
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapterServiceStream,
 } from "@lucidcms/core/types";
 import { createFileETag, matchesETag } from "../etag.js";
 import { keyPaths } from "../helpers.js";
 import { readStoredMetadata } from "../metadata.js";
 
-export default (adapterOptions: FileSystemStorageAdapterOptions) => {
+export default (adapterOptions: FilesystemStorageAdapterOptions) => {
 	const stream: MediaStorageAdapterServiceStream = async (_context, props) => {
 		try {
 			const { targetPath } = keyPaths(props.key, adapterOptions.uploadDir);

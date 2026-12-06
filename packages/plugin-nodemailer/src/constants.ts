@@ -6,4 +6,4 @@ export const PACKAGE_INFO = {
 	name: packageJson.name,
 	version: packageJson.version,
 };
-export const PLUGIN_IDENTIFIER = "nodemailer";
+export const ADAPTER_KEY = "nodemailer";

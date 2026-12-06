@@ -2,14 +2,14 @@ import { constants } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { copy, LucidError } from "@lucidcms/core";
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapterServiceGetMeta,
 } from "@lucidcms/core/types";
 import { createFileETag } from "../etag.js";
 import { keyPaths } from "../helpers.js";
 import { readStoredMetadata } from "../metadata.js";
 
-export default (options: FileSystemStorageAdapterOptions) => {
+export default (options: FilesystemStorageAdapterOptions) => {
 	const getMetadata: MediaStorageAdapterServiceGetMeta = async (
 		_context,
 		props,

@@ -33,10 +33,8 @@ const SubmissionAnswers: SlotComponent<
 	const rows = createMemo(() =>
 		(values()?.fields ?? []).map((field) => ({
 			label: field.label,
-			answer: stringifyValue(values()?.data[field.name]),
-			files: (values()?.files ?? []).filter(
-				(file) => file.field === field.name,
-			),
+			answer: stringifyValue(values()?.data[field.key]),
+			files: (values()?.files ?? []).filter((file) => file.field === field.key),
 		})),
 	);
 

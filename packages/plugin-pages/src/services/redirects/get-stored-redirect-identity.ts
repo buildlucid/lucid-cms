@@ -2,7 +2,7 @@ import { copy, z } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -24,7 +24,7 @@ const getStoredRedirectIdentity: ServiceFn<
 	try {
 		const column = (key: string) => sql.ref(`f.${prefixGeneratedColName(key)}`);
 		const fields = sql<
-			LucidDB[CollectionTableNames["documentFields"]]
+			LucidDb[CollectionTableNames["documentFields"]]
 		>`${sql.table(data.tables.documentFields)}`;
 
 		const identityQuery = context.db.kysely

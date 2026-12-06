@@ -24,14 +24,14 @@ export default defineMigration({
 			.execute();
 
 		await schema
-			.createIndex(`${indexNow.urlsTable}_url`)
+			.createIndex(`uniq_${indexNow.urlsTable}_url`)
 			.on(indexNow.urlsTable)
 			.column("url")
 			.unique()
 			.execute();
 
 		await schema
-			.createIndex(`${indexNow.urlsTable}_pending`)
+			.createIndex(`idx_${indexNow.urlsTable}_pending`)
 			.on(indexNow.urlsTable)
 			.columns(["pending", "id"])
 			.execute();

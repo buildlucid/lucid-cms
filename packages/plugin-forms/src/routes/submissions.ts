@@ -1,10 +1,10 @@
 import {
 	copy,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 	serviceWrapper,
 } from "@lucidcms/core";
 import {
@@ -35,12 +35,12 @@ const submissionsRoutes = () => [
 			}),
 			middleware.permissions([SUBMISSIONS_READ_PERMISSION]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Returns every stored submission of a form as CSV, oldest first, with a column per field.",
 			tags: ["forms-plugin"],
 			summary: "Export Form Submissions",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.exportSubmissions.response,
 			}),
 		},
@@ -56,7 +56,7 @@ const submissionsRoutes = () => [
 			if (csv.error) throw new LucidError(csv.error);
 
 			return hono.json(
-				formatAPIResponse(hono, {
+				formatApiResponse(hono, {
 					data: {
 						fileName: `${input.query.form}-submissions.csv`,
 						csv: csv.data,
@@ -70,19 +70,19 @@ const submissionsRoutes = () => [
 		path: `${routes.files}/:id/files/:mediaId/download`,
 		schema: controllerSchemas.fileDownload,
 		middleware: [
-			middleware.validateCSRF(),
+			middleware.validateCsrf(),
 			middleware.authenticate(),
 			middleware.permissions([SUBMISSIONS_READ_PERMISSION]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Returns a temporary download URL for a file uploaded with a submission.",
 			tags: ["forms-plugin"],
 			summary: "Download Submission File",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.fileDownload.response,
 			}),
-			parameters: openAPI.parameters({ headers: { csrf: true } }),
+			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, context, input }) => {
 			const download = await serviceWrapper(getFileDownload, {
@@ -98,7 +98,7 @@ const submissionsRoutes = () => [
 			});
 			if (download.error) throw new LucidError(download.error);
 
-			return hono.json(formatAPIResponse(hono, { data: download.data }));
+			return hono.json(formatApiResponse(hono, { data: download.data }));
 		},
 	}),
 ];

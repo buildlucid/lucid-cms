@@ -6,7 +6,7 @@ export const PACKAGE_INFO = {
 	name: packageJson.name,
 	version: packageJson.version,
 };
-export const PLUGIN_IDENTIFIER = "google-recaptcha";
+export const ADAPTER_KEY = "google-recaptcha";
 export const COMPONENTS_MODULE = "@lucidcms/google-recaptcha/components";
 export const SCRIPT_URL = "https://www.google.com/recaptcha/enterprise.js";
 export const ASSESSMENTS_URL =

@@ -19,7 +19,7 @@ export const sitemap = {
 	/** Where pages that hooks add without a `file` are listed. */
 	defaultFile: "site",
 	/** The API key scope the content API routes require. */
-	scope: "sitemap:read",
+	scope: "seo:read-sitemap",
 	/** Content API route prefix, beneath `/api/v1/content/e`. */
 	route: "/seo/sitemap",
 	/** What file names may contain, the same as collection keys, so they fit in `/sitemap-<name>.xml`. */
@@ -28,7 +28,7 @@ export const sitemap = {
 
 export const robots = {
 	/** The API key scope the content API route requires. */
-	scope: "robots:read",
+	scope: "seo:read-robots",
 	/** Content API route, beneath `/api/v1/content/e`. */
 	route: "/seo/robots",
 } as const;

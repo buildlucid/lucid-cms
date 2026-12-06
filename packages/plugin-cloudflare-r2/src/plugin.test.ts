@@ -133,8 +133,8 @@ describe("Cloudflare R2 plugin", () => {
 
 		const result = await adapter.createUploadSession({} as never, {
 			key: "test.png",
-			host: "https://example.com",
-			secretKey: "a".repeat(64),
+			url: "https://example.com",
+			signingKey: "a".repeat(64),
 			fileName: "test.png",
 			mimeType: "image/png",
 			extension: "png",
@@ -144,7 +144,7 @@ describe("Cloudflare R2 plugin", () => {
 		expect(result.key).toBe("test.png");
 		expect(result.protocol).toBe("http");
 		if (result.protocol !== "http") return;
-		expect(result.request.url).toContain("/api/v1/media/r2/storage/upload?");
+		expect(result.request.url).toContain("/api/v1/cloudflare-r2/upload?");
 		expect(result.request.url).toContain("extension=png");
 		expect(result.request.url).toContain("size=1024");
 	});
@@ -166,10 +166,8 @@ describe("Cloudflare R2 plugin", () => {
 			http: {
 				endpoint: "https://example.com",
 				bucket: "media",
-				clientOptions: {
-					accessKeyId: "key",
-					secretAccessKey: "secret",
-				},
+				accessKeyId: "key",
+				secretAccessKey: "secret",
 			},
 		});
 		const draft = buildDraft();

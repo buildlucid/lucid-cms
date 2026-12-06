@@ -13,7 +13,7 @@ test("shows the banner, the preferences and the confirmation messages at once, w
 					policyUrl: null,
 					categories: [],
 					locale: "fr",
-					environment: "latest",
+					version: "latest",
 				},
 				recording: null,
 			},

@@ -3,20 +3,19 @@ import { Worker } from "node:worker_threads";
 import { copy, LucidError, logger } from "@lucidcms/core";
 import { logScopes } from "@lucidcms/core/extension";
 import type { QueueAdapterInstance } from "@lucidcms/core/types";
-import { PLUGIN_KEY } from "../constants.js";
-import type { WorkerQueueAdapterOptions } from "../types.js";
+import { ADAPTER_KEY, PLUGIN_KEY } from "../constants.js";
+import type { WorkerQueuesAdapterOptions } from "../types.js";
 import resolveWorkerConsumerUrl from "../utils/resolve-worker-consumer-url.js";
 import validateOptions from "../utils/validate-options.js";
 import { relayWorkerLog } from "./worker-logging.js";
 
-const ADAPTER_KEY = "worker";
 const SHUTDOWN_TIMEOUT = 5_000;
 const MAX_RESTART_DELAY = 30_000;
 const RESTART_ATTEMPT_RESET_DELAY = 30_000;
 
 /** Creates the database polling queue adapter. */
-const workerQueueAdapter = (
-	options: WorkerQueueAdapterOptions = {},
+const workerQueuesAdapter = (
+	options: WorkerQueuesAdapterOptions = {},
 ): QueueAdapterInstance => {
 	validateOptions(options);
 	let worker: Worker | null = null;
@@ -152,18 +151,14 @@ const workerQueueAdapter = (
 					type: "CHECK_NOW",
 					availableAt: messages.map((message) => message.availableAt),
 				});
-				return { error: undefined, data: undefined };
 			} catch (cause) {
-				return {
-					error: {
-						message: copy("server:plugin.worker.queues.jobs.check.failed"),
-						cause,
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					message: copy("server:plugin.worker.queues.jobs.check.failed"),
+					cause,
+				});
 			}
 		},
 	};
 };
 
-export default workerQueueAdapter;
+export default workerQueuesAdapter;

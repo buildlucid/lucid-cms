@@ -5,7 +5,7 @@ import {
 
 const CDN_CACHE_CONTROL = "Cloudflare-CDN-Cache-Control";
 
-/** Honours private or no-store headers on replacement responses. */
+/** Honors private or no-store headers on replacement responses. */
 const forbidsSharing = (headers: Headers) =>
 	/\b(?:private|no-store)\b/i.test(headers.get("Cache-Control") ?? "");
 

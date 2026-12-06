@@ -1,7 +1,7 @@
 import type { EnvironmentVariables } from "@lucidcms/core/types";
 import type { LibsqlDialectConfig } from "../lib/kysely-libsql.js";
 
-const getDefaultLibSQLConfig = (
+const getDefaultLibsqlConfig = (
 	env: EnvironmentVariables,
 ): LibsqlDialectConfig => {
 	if (typeof env.LIBSQL_URL !== "string" || env.LIBSQL_URL.length === 0) {
@@ -19,4 +19,4 @@ const getDefaultLibSQLConfig = (
 	};
 };
 
-export default getDefaultLibSQLConfig;
+export default getDefaultLibsqlConfig;

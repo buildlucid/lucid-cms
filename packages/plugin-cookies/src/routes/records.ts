@@ -41,7 +41,7 @@ const recordsRoute = ({ rateLimit }: RecordingOptions) => {
 				},
 			}),
 		],
-		openAPI: { summary: "Record a cookie decision", tags: ["cookies-plugin"] },
+		docs: { summary: "Record a cookie decision", tags: ["cookies-plugin"] },
 		handler: async ({ context, hono, input }) => {
 			const recorded = await recordDecision(context, input.body);
 			if (recorded.error) throw new LucidError(recorded.error);

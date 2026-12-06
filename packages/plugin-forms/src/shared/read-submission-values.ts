@@ -20,16 +20,16 @@ const readSubmissionValues = (value: unknown): SubmissionValues | null => {
 	}
 
 	const answers: SubmissionValues["data"] = {};
-	for (const [name, answer] of Object.entries(data)) {
+	for (const [key, answer] of Object.entries(data)) {
 		if (!isFormValue(answer)) return null;
-		answers[name] = answer;
+		answers[key] = answer;
 	}
 
 	const snapshots: SubmissionValues["fields"] = [];
 	for (const field of fields) {
 		if (
 			!isRecord(field) ||
-			typeof field.name !== "string" ||
+			typeof field.key !== "string" ||
 			typeof field.label !== "string" ||
 			typeof field.type !== "string" ||
 			typeof field.control !== "string"
@@ -37,7 +37,7 @@ const readSubmissionValues = (value: unknown): SubmissionValues | null => {
 			return null;
 		}
 		snapshots.push({
-			name: field.name,
+			key: field.key,
 			label: field.label,
 			type: field.type,
 			control: field.control as SubmissionValues["fields"][number]["control"],

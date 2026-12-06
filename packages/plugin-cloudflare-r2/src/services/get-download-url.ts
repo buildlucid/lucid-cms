@@ -19,10 +19,10 @@ export default (
 			if (!pluginOptions.http) {
 				return {
 					url: createSignedMediaUrl({
-						host: props.host,
+						url: props.url,
 						path: STORAGE_DOWNLOAD_PATH,
 						key: props.key,
-						secretKey: props.secretKey,
+						signingKey: props.signingKey,
 						query: {
 							fileName: props.fileName ?? undefined,
 							extension: props.extension ?? undefined,

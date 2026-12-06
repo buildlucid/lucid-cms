@@ -1,40 +1,41 @@
 import {
-	DEFAULT_KV_NAMESPACE,
-	getKVNamespacePrefix,
-	resolveKVKey,
+	DEFAULT_KV_PREFIX,
+	getKvPrefix,
+	resolveKvKey,
 } from "@lucidcms/core/extension";
 import type {
-	KVAdapterInstance,
-	KVDeleteManyParams,
-	KVGetManyParams,
-	KVGetParams,
+	KvAdapterInstance,
+	KvDeleteManyParams,
+	KvGetManyParams,
+	KvGetParams,
 	ServiceContext,
 } from "@lucidcms/core/types";
+import { ADAPTER_KEY } from "./constants.js";
 import type { PluginOptions } from "./types.js";
-import getCloudflareKVExpirationTtl from "./utils/get-cloudflare-kv-expiration-ttl.js";
-import parseKVValue from "./utils/parse-kv-value.js";
+import getCloudflareKvExpirationTtl from "./utils/get-cloudflare-kv-expiration-ttl.js";
+import parseKvValue from "./utils/parse-kv-value.js";
 import { resolveBinding } from "./utils/resolve-binding.js";
-import serialiseKVValue from "./utils/serialise-kv-value.js";
+import serializeKvValue from "./utils/serialize-kv-value.js";
 
 const MAX_KEY_BYTES = 512;
 const CLEAR_BATCH_SIZE = 100;
 
-const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
-	const namespace = options.namespace ?? DEFAULT_KV_NAMESPACE;
-	const namespacePrefix = getKVNamespacePrefix(namespace);
+const cloudflareKvAdapter = (options: PluginOptions): KvAdapterInstance => {
+	const prefix = options.prefix ?? DEFAULT_KV_PREFIX;
+	const keyPrefix = getKvPrefix(prefix);
 	const resolveCloudflareKey = (
 		key: string,
 		keyOptions?: {
 			hash?: boolean;
 		},
-	) => resolveKVKey(key, keyOptions, { maxKeyBytes: MAX_KEY_BYTES, namespace });
+	) => resolveKvKey(key, keyOptions, { maxKeyBytes: MAX_KEY_BYTES, prefix });
 
 	return {
 		type: "kv-adapter",
-		key: "cloudflare-kv",
+		key: ADAPTER_KEY,
 		get: async <R>(
 			context: ServiceContext,
-			params: KVGetParams,
+			params: KvGetParams,
 		): Promise<R | null> => {
 			const { key, ...kvOptions } = params;
 			const resolvedKey = resolveCloudflareKey(key, kvOptions);
@@ -42,15 +43,15 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 			const value = await binding.get(resolvedKey, { type: "text" });
 			if (value === null) return null;
 
-			return parseKVValue(value);
+			return parseKvValue(value);
 		},
 		set: async (context, params): Promise<void> => {
 			const { key, value, ...kvOptions } = params;
 			const resolvedKey = resolveCloudflareKey(key, kvOptions);
-			const expirationTtl = getCloudflareKVExpirationTtl(kvOptions);
+			const expirationTtl = getCloudflareKvExpirationTtl(kvOptions);
 			const binding = resolveBinding(context, options);
 
-			await binding.put(resolvedKey, serialiseKVValue(value), {
+			await binding.put(resolvedKey, serializeKvValue(value), {
 				expirationTtl,
 			});
 		},
@@ -67,7 +68,7 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 			const binding = resolveBinding(context, options);
 			await binding.delete(resolvedKey);
 		},
-		getMany: async <R>(context: ServiceContext, params: KVGetManyParams) => {
+		getMany: async <R>(context: ServiceContext, params: KvGetManyParams) => {
 			const { keys, ...kvOptions } = params;
 			const binding = resolveBinding(context, options);
 
@@ -84,7 +85,7 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 
 					return {
 						key,
-						value: value === null ? null : parseKVValue<R>(value),
+						value: value === null ? null : parseKvValue<R>(value),
 					};
 				}),
 			);
@@ -100,15 +101,15 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 						...perItemOptions,
 					};
 					const resolvedKey = resolveCloudflareKey(key, itemOptions);
-					const expirationTtl = getCloudflareKVExpirationTtl(itemOptions);
+					const expirationTtl = getCloudflareKvExpirationTtl(itemOptions);
 
-					return binding.put(resolvedKey, serialiseKVValue(value), {
+					return binding.put(resolvedKey, serializeKvValue(value), {
 						expirationTtl,
 					});
 				}),
 			);
 		},
-		deleteMany: async (context, params: KVDeleteManyParams) => {
+		deleteMany: async (context, params: KvDeleteManyParams) => {
 			const { keys, ...kvOptions } = params;
 			const resolvedKeys = keys.map((input) => {
 				const { key, ...keyOptions } =
@@ -132,10 +133,10 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 				const keys = cursor
 					? await binding.list({
 							cursor,
-							prefix: namespacePrefix || undefined,
+							prefix: keyPrefix || undefined,
 						})
 					: await binding.list({
-							prefix: namespacePrefix || undefined,
+							prefix: keyPrefix || undefined,
 						});
 
 				if (keys.keys.length > 0) {
@@ -154,4 +155,4 @@ const cloudflareKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 	};
 };
 
-export default cloudflareKVAdapter;
+export default cloudflareKvAdapter;

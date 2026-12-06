@@ -29,12 +29,12 @@ const purgeTags = async (tags: string[]) => {
  * before delivery.
  */
 const workersCache: SharedCache = {
-	headers: (policy) => ({
+	headers: (_context, policy) => ({
 		"Cloudflare-CDN-Cache-Control": `public, max-age=${policy.ttlSeconds}`,
 		"Cache-Tag": policy.tags.map(toCacheTag).join(","),
 		[SHARED_CACHE_MARK_HEADER]: getSharedCacheMark(),
 	}),
-	purge: async (tags) => {
+	purge: async (_context, { tags }) => {
 		//* queued before the first purge, so it still runs when that one is refused
 		workers.waitUntil?.(
 			new Promise((resolve) => setTimeout(resolve, REPEAT_PURGE_MS))

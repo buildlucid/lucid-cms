@@ -66,7 +66,8 @@ describe("pages afterUpsert hook", () => {
 				collection: routeGroup,
 				collectionKey: "route-group",
 				collectionTableNames: {} as never,
-				userId: 1,
+				actor: { type: "user", userId: 1 },
+				execution: { action: "update", origin: { type: "standard" } },
 			},
 			data: {
 				documentId: 4,

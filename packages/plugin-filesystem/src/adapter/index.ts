@@ -1,7 +1,8 @@
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapter,
 } from "@lucidcms/core/types";
+import { ADAPTER_KEY } from "../constants.js";
 import createUploadSession from "./services/create-upload-session.js";
 import deleteMultiple from "./services/delete-multiple.js";
 import deleteSingle from "./services/delete-single.js";
@@ -11,15 +12,15 @@ import stream from "./services/stream.js";
 import uploadSingle from "./services/upload-single.js";
 
 /** Creates local media storage. Use `filesystem()` to also register HTTP upload and download routes. */
-const fileSystemStorageAdapter: MediaStorageAdapter<
-	FileSystemStorageAdapterOptions
+const filesystemStorageAdapter: MediaStorageAdapter<
+	FilesystemStorageAdapterOptions
 > = (options) => {
 	return {
 		type: "media-storage-adapter",
-		key: "file-system",
+		key: ADAPTER_KEY,
 		local: true,
-		createUploadSession: createUploadSession(options),
-		getDownloadUrl: getDownloadUrl(options),
+		createUploadSession,
+		getDownloadUrl,
 		getMeta: getMetadata(options),
 		stream: stream(options),
 		upload: uploadSingle(options),
@@ -29,4 +30,4 @@ const fileSystemStorageAdapter: MediaStorageAdapter<
 	};
 };
 
-export default fileSystemStorageAdapter;
+export default filesystemStorageAdapter;

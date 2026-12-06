@@ -1,6 +1,6 @@
 import { definePlugin } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
-import fileSystemStorageAdapter from "./adapter/index.js";
+import filesystemStorageAdapter from "./adapter/index.js";
 import {
 	DEFAULT_UPLOAD_DIRECTORY,
 	PACKAGE_INFO,
@@ -23,12 +23,7 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 		sources: { translations: ["@lucidcms/filesystem/translations"] },
 		defaults: {
 			media: {
-				storageAdapters: [
-					fileSystemStorageAdapter({
-						uploadDir,
-						secretKey: pluginOptions?.secretKey,
-					}),
-				],
+				storageAdapters: [filesystemStorageAdapter({ uploadDir })],
 			},
 		},
 		configure: (draft) => {

@@ -1,9 +1,9 @@
 import {
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 } from "@lucidcms/core";
 import {
 	MAINTENANCE_RATE_LIMIT,
@@ -20,7 +20,7 @@ const rebuildPathsRoute = (job: RebuildPathsJob) =>
 		path: REBUILD_PATHS_ROUTE,
 		schema: controllerSchemas.rebuildPaths,
 		middleware: [
-			middleware.validateCSRF(),
+			middleware.validateCsrf(),
 			middleware.authenticate(),
 			middleware.rateLimiter({
 				mode: "user",
@@ -30,28 +30,28 @@ const rebuildPathsRoute = (job: RebuildPathsJob) =>
 			}),
 			middleware.permissions(["settings:update"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Queue a job that recalculates every page's path from its parents, route segments and slug, in latest and each environment. Nothing changes if a rebuilt path would clash with another page's.",
 			tags: ["pages-plugin"],
 			summary: "Rebuild Page Paths",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				status: 202,
 				dataSchema: controllerSchemas.rebuildPaths.response,
 			}),
-			parameters: openAPI.parameters({ headers: { csrf: true } }),
+			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, toolkit }) => {
-			const queued = await toolkit.jobs.enqueueJob({
+			const queued = await toolkit.jobs.enqueueSingle({
 				job,
 				payload: null,
-				options: { createdByUserId: hono.get("auth").id },
+				actor: { type: "user", userId: hono.get("auth").id },
 			});
 			if (queued.error) throw new LucidError(queued.error);
 
 			hono.status(202);
 			return hono.json(
-				formatAPIResponse(hono, { data: { jobId: queued.data.jobId } }),
+				formatApiResponse(hono, { data: { jobId: queued.data.jobId } }),
 			);
 		},
 	});

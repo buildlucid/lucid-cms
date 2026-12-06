@@ -17,7 +17,7 @@ import { toast } from "@lucidcms/admin/utils";
 import { useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal } from "solid-js";
 import { REBUILD_ROUTE, STATUS_ROUTE } from "../../../constants.js";
-import summariseStatuses from "../../utils/summarise-statuses.js";
+import summarizeStatuses from "../../utils/summarize-statuses.js";
 import type rebuildIndexesConfig from "./config.js";
 
 const statusQueryKey = ["typesense", "status"];
@@ -38,7 +38,7 @@ const RebuildIndexes: SlotComponent<
 	// Queries
 	const status = useQuery(() => ({
 		queryKey: statusQueryKey,
-		queryFn: () => request({ url: STATUS_ROUTE, parse: summariseStatuses }),
+		queryFn: () => request({ url: STATUS_ROUTE, parse: summarizeStatuses }),
 		enabled: permissions.can(Permissions.SettingsRead),
 		//* rebuilds finish in the background, so check back until they're done
 		refetchInterval: (query) =>

@@ -1,6 +1,6 @@
 import { definePlugin, LucidError } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
-import cloudflareKVAdapter from "./adapter.js";
+import cloudflareKvAdapter from "./adapter.js";
 import {
 	PACKAGE_INFO,
 	PLUGIN_KEY,
@@ -30,7 +30,7 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 				});
 			}
 		},
-		defaults: { kv: { adapter: cloudflareKVAdapter(resolvedOptions) } },
+		defaults: { kv: { adapter: cloudflareKvAdapter(resolvedOptions) } },
 	});
 };
 

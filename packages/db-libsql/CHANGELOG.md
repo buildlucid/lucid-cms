@@ -9,7 +9,8 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/db-libsql` to `@lucidcms/libsql`, and versions now match `@lucidcms/core`.
+- Renamed `LibSQLAdapter` to `LibsqlAdapter`.
 
 ### Bug Fixes:
 
-- Database schema checks now correctly recognise foreign keys that use multiple columns.
+- Database schema checks now correctly recognize foreign keys that use multiple columns.

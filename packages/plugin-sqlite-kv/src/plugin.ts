@@ -1,6 +1,6 @@
 import { definePlugin } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
-import sqliteKVAdapter from "./adapter.js";
+import sqliteKvAdapter from "./adapter.js";
 import { PACKAGE_INFO, PLUGIN_KEY } from "./constants.js";
 import type { PluginOptions } from "./types.js";
 
@@ -10,7 +10,7 @@ const plugin = (pluginOptions?: PluginOptions): LucidPluginDefinition => {
 		key: PLUGIN_KEY,
 		package: PACKAGE_INFO,
 		sources: { translations: ["@lucidcms/sqlite-kv/translations"] },
-		defaults: { kv: { adapter: sqliteKVAdapter(pluginOptions) } },
+		defaults: { kv: { adapter: sqliteKvAdapter(pluginOptions) } },
 	});
 };
 

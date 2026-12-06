@@ -48,12 +48,12 @@ const plugin = (given: SitePluginOptions = {}): LucidPluginDefinition => {
 			// File pages, such as pages/sitemap.xml.kiln, answer before plugins' routes; other pages answer after every route.
 			draft.http.extensions.push(
 				{
-					name: `${PLUGIN_KEY}:files`,
+					key: `${PLUGIN_KEY}:files`,
 					phase: "afterRoutes",
 					register: registerSiteRoute(options, siteLoader, "files"),
 				},
 				{
-					name: `${PLUGIN_KEY}:pages`,
+					key: `${PLUGIN_KEY}:pages`,
 					phase: "fallback",
 					register: registerSiteRoute(options, siteLoader, "pages"),
 				},

@@ -1,5 +1,6 @@
 import type { MediaStorageAdapter } from "@lucidcms/core/types";
-import getAwsClient from "./clients/aws-client.js";
+import createAwsClient from "./clients/aws-client.js";
+import { ADAPTER_KEY } from "./constants.js";
 import deleteMultiple from "./services/delete-multiple.js";
 import deleteSingle from "./services/delete-single.js";
 import getDownloadUrl from "./services/get-download-url.js";
@@ -15,11 +16,11 @@ import type { PluginOptions } from "./types/types.js";
 
 /** Creates an S3-compatible media storage adapter. Add it to media.storageAdapters when configuring storage directly. */
 const s3StorageAdapter: MediaStorageAdapter<PluginOptions> = (options) => {
-	const client = getAwsClient(options);
+	const client = createAwsClient(options);
 
 	return {
 		type: "media-storage-adapter",
-		key: "s3",
+		key: ADAPTER_KEY,
 		createUploadSession: createUploadSession(client, options),
 		getUploadPartUrls: getUploadPartUrls(client, options),
 		listUploadParts: listUploadParts(client, options),

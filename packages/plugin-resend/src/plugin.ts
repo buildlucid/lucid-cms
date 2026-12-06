@@ -2,8 +2,8 @@ import { copy, definePlugin } from "@lucidcms/core";
 import { EMAIL_PRIORITY_HEADERS } from "@lucidcms/core/extension";
 import type { EmailAdapterInstance, LucidPlugin } from "@lucidcms/core/types";
 import {
+	ADAPTER_KEY,
 	PACKAGE_INFO,
-	PLUGIN_IDENTIFIER,
 	PLUGIN_KEY,
 	WEBHOOK_ENABLED,
 } from "./constants.js";
@@ -28,7 +28,7 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 				email: {
 					adapter: {
 						type: "email-adapter",
-						key: PLUGIN_IDENTIFIER,
+						key: ADAPTER_KEY,
 						send: async (context, email) => {
 							try {
 								if (context.config.email.simulate) {
@@ -52,7 +52,9 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 									...(email.bcc && {
 										bcc: email.bcc.map((recipient) => recipient.email),
 									}),
-									...(email.replyTo && { reply_to: email.replyTo }),
+									...(email.replyTo && {
+										reply_to: email.replyTo.map((address) => address.email),
+									}),
 									...(email.text && { text: email.text }),
 									headers: {
 										...EMAIL_PRIORITY_HEADERS[email.priority],

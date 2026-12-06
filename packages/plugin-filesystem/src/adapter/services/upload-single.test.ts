@@ -7,7 +7,7 @@ import getMetadata from "./get-metadata.js";
 import stream from "./stream.js";
 import uploadSingle from "./upload-single.js";
 
-describe("file-system upload metadata", () => {
+describe("filesystem upload metadata", () => {
 	const cwd = process.cwd();
 	let projectDir: string;
 	let uploadDir: string;
@@ -27,7 +27,6 @@ describe("file-system upload metadata", () => {
 	it("preserves mime metadata for extensionless keys", async () => {
 		const options = {
 			uploadDir,
-			secretKey: "secret",
 		};
 
 		await uploadSingle(options)({} as never, {
@@ -72,7 +71,6 @@ describe("file-system upload metadata", () => {
 	it("keeps every file's metadata when uploads happen at the same time", async () => {
 		const options = {
 			uploadDir,
-			secretKey: "secret",
 		};
 		const keys = Array.from({ length: 20 }, (_, index) => `public/${index}`);
 

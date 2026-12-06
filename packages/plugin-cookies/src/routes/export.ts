@@ -1,10 +1,10 @@
 import {
 	copy,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 	serviceWrapper,
 } from "@lucidcms/core";
 import {
@@ -32,12 +32,12 @@ const exportRoute = () =>
 			}),
 			middleware.permissions([SETTINGS_READ_PERMISSION]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Returns the decisions recorded in the last `days` days as CSV, oldest first, with a column per category.",
 			tags: ["cookies-plugin"],
 			summary: "Export Consent Records",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: exportRecordsSchema.response,
 			}),
 		},
@@ -53,7 +53,7 @@ const exportRoute = () =>
 			if (csv.error) throw new LucidError(csv.error);
 
 			return hono.json(
-				formatAPIResponse(hono, {
+				formatApiResponse(hono, {
 					data: { fileName: "consent-records.csv", csv: csv.data },
 				}),
 			);

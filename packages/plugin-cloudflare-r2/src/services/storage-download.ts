@@ -41,7 +41,7 @@ const storageDownload =
 				key: data.key,
 				token: data.token,
 				timestamp: data.timestamp,
-				secretKey: context.config.secrets.cookie,
+				signingKey: context.config.secrets.signing,
 				query: {
 					fileName: data.fileName,
 					extension: data.extension,

@@ -6,9 +6,8 @@ import getVideo from "../utils/get-video.js";
 import { originalPath, toVideoFiles } from "../utils/video-files.js";
 
 /**
- * Reads a video's original from the library's CDN, honouring byte ranges. Only the original is
- * read, as an MP4 rendition isn't the uploaded file Lucid checks and exports. A video without one
- * answers 404.
+ * Reads a video's original from Bunny, with range support. Returns 404 when the original is
+ * unavailable.
  */
 export default (options: PluginOptions) => {
 	const stream: MediaStorageAdapterServiceStream = async (

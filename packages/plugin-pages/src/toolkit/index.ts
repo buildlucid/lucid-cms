@@ -1,15 +1,15 @@
 import { defineToolkit } from "@lucidcms/core/toolkit";
 import type { CollectionDocumentKey, CoreToolkit } from "@lucidcms/core/types";
-import getByPath, { type PagesGetByPathInput } from "./get-by-path/index.js";
+import resolve, { type PagesResolveInput } from "./resolve/index.js";
 
 const createPagesToolkit = (core: CoreToolkit) => ({
 	/** Finds a document in a pages collection by its path, as the content API returns it. */
-	getByPath: <
+	resolve: <
 		TCollectionKey extends CollectionDocumentKey,
 		TLocale extends string | undefined = undefined,
 	>(
-		input: PagesGetByPathInput<TCollectionKey, TLocale>,
-	) => getByPath(core, input),
+		input: PagesResolveInput<TCollectionKey, TLocale>,
+	) => resolve(core, input),
 });
 
 /** Page lookup helpers available on toolkit.pages when the pages plugin is configured. */

@@ -7,6 +7,6 @@ export default defineFormFieldType({
 	key: "hidden",
 	label: copy("admin:plugin.forms.field.hidden.label"),
 	control: "hidden",
-	without: ["placeholder", "required", "width", "help"],
+	without: ["placeholder", "required", "width", "description"],
 	schema: textSchema,
 });

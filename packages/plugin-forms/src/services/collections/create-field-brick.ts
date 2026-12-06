@@ -5,15 +5,15 @@ import {
 	FIELD_BRICK_PREFIX,
 	fieldWidths,
 } from "../../constants.js";
-import isFieldName from "../../shared/is-field-name.js";
+import isFieldKey from "../../shared/is-field-key.js";
 import type { FormFieldTypeDefinition, FormFieldWidth } from "../../types.js";
 
-const nameSchema = z
+const keySchema = z
 	.string()
 	.trim()
 	.refine(
-		isFieldName,
-		"Start with a letter, then use letters, numbers, hyphens and underscores. Names like 'constructor' can't be used.",
+		isFieldKey,
+		"Start with a letter, then use letters, numbers, hyphens and underscores. Keys like 'constructor' can't be used.",
 	);
 
 const widthLabels: Record<FormFieldWidth, string> = {
@@ -62,9 +62,9 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 	}
 
 	const hasPlaceholder = !without.includes("placeholder");
-	const hasDefaultValue = !without.includes("defaultValue");
+	const hasDefault = !without.includes("default");
 	//* a pair sits side by side, and one alone takes the row
-	const hintWidth = hasPlaceholder && hasDefaultValue ? 6 : 12;
+	const hintWidth = hasPlaceholder && hasDefault ? 6 : 12;
 	const extras: ContentFieldNode[] = [];
 	if (hasPlaceholder) {
 		extras.push(
@@ -75,23 +75,21 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 			}),
 		);
 	}
-	if (hasDefaultValue) {
+	if (hasDefault) {
 		extras.push(
-			field.text(brickFields.defaultValue, {
-				details: {
-					label: copy("admin:plugin.forms.brick.default.value.label"),
-				},
+			field.text(brickFields.default, {
+				details: { label: copy("admin:plugin.forms.brick.default.label") },
 				localized: false,
 				ui: { width: hintWidth },
 			}),
 		);
 	}
-	if (!without.includes("help")) {
+	if (!without.includes("description")) {
 		extras.push(
-			field.text(brickFields.help, {
+			field.text(brickFields.description, {
 				details: {
-					label: copy("admin:plugin.forms.brick.help.label"),
-					description: copy("admin:plugin.forms.brick.help.description"),
+					label: copy("admin:plugin.forms.brick.description.label"),
+					description: copy("admin:plugin.forms.brick.description.description"),
 				},
 				localized: true,
 			}),
@@ -108,13 +106,13 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 				validation: { required: true },
 				ui: { width: 6 },
 			}),
-			field.text(brickFields.name, {
+			field.text(brickFields.key, {
 				details: {
-					label: copy("admin:plugin.forms.brick.name.label"),
-					description: copy("admin:plugin.forms.brick.name.description"),
+					label: copy("admin:plugin.forms.brick.key.label"),
+					description: copy("admin:plugin.forms.brick.key.description"),
 				},
 				localized: false,
-				validation: { required: true, zod: nameSchema },
+				validation: { required: true, zod: keySchema },
 				ui: { width: 6 },
 			}),
 			...layout,

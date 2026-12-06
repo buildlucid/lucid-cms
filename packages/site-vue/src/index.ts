@@ -3,7 +3,7 @@ import { defineUiIntegration, type UiFilter } from "@lucidcms/site/ui";
 /** Renders Vue single-file components from the site's templates, for the site plugin's `ui` option. */
 export const vue = (filter: UiFilter = {}) =>
 	defineUiIntegration({
-		name: "vue",
+		key: "vue",
 		extensions: [".vue"],
 		...filter,
 		vite: "@lucidcms/site-vue/vite",

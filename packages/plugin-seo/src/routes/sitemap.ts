@@ -1,8 +1,8 @@
 import {
 	defineContentApiRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
-	openAPI,
+	openApi,
 } from "@lucidcms/core";
 import type { LucidContentRouteAccess } from "@lucidcms/core/types";
 import { sitemap } from "../constants.js";
@@ -12,7 +12,7 @@ import createSitemapToolkit from "../toolkit/sitemap/index.js";
 
 declare module "@lucidcms/core/types" {
 	interface CustomExternalScopes {
-		"sitemap:read": true;
+		"seo:read-sitemap": true;
 	}
 }
 
@@ -28,12 +28,12 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 		path: `${sitemap.route}/entries`,
 		schema: controllerSchemas.entries,
 		access,
-		openAPI: {
+		docs: {
 			description:
 				"Lists every page in a site origin's sitemap, or one file's pages, with absolute URLs and language versions.",
 			tags: ["seo-plugin"],
 			summary: "Get Sitemap Entries",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.entries.response,
 			}),
 		},
@@ -44,7 +44,7 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 			if (entries.error) throw new LucidError(entries.error);
 
 			hono.status(200);
-			return hono.json(formatAPIResponse(hono, { data: entries.data }));
+			return hono.json(formatApiResponse(hono, { data: entries.data }));
 		},
 	}),
 	defineContentApiRoute({
@@ -52,12 +52,12 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 		path: `${sitemap.route}/files`,
 		schema: controllerSchemas.files,
 		access,
-		openAPI: {
+		docs: {
 			description:
 				"Lists a site origin's sitemap files, as its sitemap index does, with how many pages each lists.",
 			tags: ["seo-plugin"],
 			summary: "Get Sitemap Files",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.files.response,
 			}),
 		},
@@ -68,7 +68,7 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 			if (files.error) throw new LucidError(files.error);
 
 			hono.status(200);
-			return hono.json(formatAPIResponse(hono, { data: files.data }));
+			return hono.json(formatApiResponse(hono, { data: files.data }));
 		},
 	}),
 	defineContentApiRoute({
@@ -76,7 +76,7 @@ const sitemapRoutes = (options: SeoPluginOptionsInternal) => [
 		path: `${sitemap.route}/xml`,
 		schema: controllerSchemas.xml,
 		access,
-		openAPI: {
+		docs: {
 			description:
 				"Returns a site origin's sitemap index as XML, or one file when `file` is given.",
 			tags: ["seo-plugin"],

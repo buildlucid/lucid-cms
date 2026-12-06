@@ -6,7 +6,7 @@ export default defineFormFieldType({
 	key: "upload",
 	label: copy("admin:plugin.forms.field.upload.label"),
 	control: "file",
-	without: ["placeholder", "defaultValue"],
+	without: ["placeholder", "default"],
 	settings: [
 		field.text("accept", {
 			details: {

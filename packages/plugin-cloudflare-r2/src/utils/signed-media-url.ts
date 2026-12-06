@@ -4,10 +4,11 @@ import { INTERNAL_SIGNED_URL_EXPIRY_MS } from "../constants.js";
 type SignedMediaQuery = Record<string, string | number | undefined>;
 
 type CreateSignedMediaUrlParams = {
-	host: string;
+	/** Lucid's base URL, such as `https://cms.example.com`. */
+	url: string;
 	path: string;
 	key: string;
-	secretKey: string;
+	signingKey: string;
 	query?: SignedMediaQuery;
 };
 
@@ -15,7 +16,7 @@ type CreateSignedMediaTokenParams = {
 	path: string;
 	key: string;
 	timestamp: string | number;
-	secretKey: string;
+	signingKey: string;
 	query?: SignedMediaQuery;
 };
 
@@ -43,7 +44,7 @@ export const createSignedMediaToken = (
 	params: CreateSignedMediaTokenParams,
 ): string => {
 	return crypto
-		.createHmac("sha256", params.secretKey)
+		.createHmac("sha256", params.signingKey)
 		.update(
 			[
 				params.path,
@@ -69,7 +70,7 @@ export const createSignedMediaUrl = (
 		path: params.path,
 		key: params.key,
 		timestamp,
-		secretKey: params.secretKey,
+		signingKey: params.signingKey,
 		query,
 	});
 
@@ -80,12 +81,10 @@ export const createSignedMediaUrl = (
 		...query,
 	});
 
-	const host = params.host.endsWith("/")
-		? params.host.slice(0, -1)
-		: params.host;
+	const base = params.url.endsWith("/") ? params.url.slice(0, -1) : params.url;
 	const path = params.path.startsWith("/") ? params.path : `/${params.path}`;
 
-	return `${host}/api/v1${path}?${search.toString()}`;
+	return `${base}/api/v1${path}?${search.toString()}`;
 };
 
 /**
@@ -110,7 +109,7 @@ export const validateSignedMediaUrl = (
 		path: params.path,
 		key: params.key,
 		timestamp,
-		secretKey: params.secretKey,
+		signingKey: params.signingKey,
 		query: params.query,
 	});
 

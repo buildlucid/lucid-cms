@@ -12,15 +12,15 @@ const builtIn = (key: string) => {
 
 test("reads what each control uses from its settings, so websites never read settings themselves", () => {
 	const select = resolveField(builtIn("select"), {
-		name: "plan",
+		key: "plan",
 		settings: { options: [{ label: "Free", value: "free" }, { value: "" }] },
 	});
 	const upload = resolveField(builtIn("upload"), {
-		name: "cv",
+		key: "cv",
 		settings: { accept: "PDF, .txt", maxFiles: 0, maxSizeMb: 2 },
 	});
 	const number = resolveField(builtIn("number"), {
-		name: "seats",
+		key: "seats",
 		settings: { min: 1, max: "10" },
 	});
 
@@ -46,6 +46,6 @@ test("leaves other controls free to use those setting names their own way", () =
 	});
 
 	expect(
-		resolveField(rating, { name: "stars", settings: { options: [1, 2, 3] } }),
+		resolveField(rating, { key: "stars", settings: { options: [1, 2, 3] } }),
 	).not.toHaveProperty("options");
 });

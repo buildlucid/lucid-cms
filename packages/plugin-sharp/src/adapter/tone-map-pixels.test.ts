@@ -13,7 +13,7 @@ const pq = (nits: number) => {
 /** HLG's signal for SDR white (ITU-R BT.2408). */
 const HLG_REFERENCE_WHITE = Math.round(0.75 * 65535);
 
-const grey = (value: number, transfer: "pq" | "hlg") =>
+const gray = (value: number, transfer: "pq" | "hlg") =>
 	toneMapPixels({
 		pixels: new Uint16Array([value, value, value]),
 		channels: 3,
@@ -23,14 +23,14 @@ const grey = (value: number, transfer: "pq" | "hlg") =>
 describe("toneMapPixels", () => {
 	it("keeps tones below SDR white as they are, and rolls white and highlights off without clipping", () => {
 		//* 100 nits is about half of SDR white's 203, which sRGB encodes as 186
-		expect(grey(pq(100), "pq")).toBe(186);
-		expect(grey(pq(203), "pq")).toBe(240);
-		expect(grey(HLG_REFERENCE_WHITE, "hlg")).toBe(240);
-		expect(grey(pq(0), "pq")).toBe(0);
-		expect(grey(pq(1000), "pq")).toBeGreaterThan(250);
+		expect(gray(pq(100), "pq")).toBe(186);
+		expect(gray(pq(203), "pq")).toBe(240);
+		expect(gray(HLG_REFERENCE_WHITE, "hlg")).toBe(240);
+		expect(gray(pq(0), "pq")).toBe(0);
+		expect(gray(pq(1000), "pq")).toBeGreaterThan(250);
 	});
 
-	it("keeps a colour's hue as its highlights roll off", () => {
+	it("keeps a color's hue as its highlights roll off", () => {
 		const [red = 0, green = 0, blue = 0] = toneMapPixels({
 			pixels: new Uint16Array([pq(1000), pq(500), 0]),
 			channels: 3,

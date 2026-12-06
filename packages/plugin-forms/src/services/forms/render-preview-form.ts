@@ -19,7 +19,7 @@ const renderControl = (formField: FormField, id: string): string => {
 				.join("");
 		}
 		case "textarea":
-			return `<textarea${writeAttributes({ id, rows: formField.rows ?? 5, placeholder: formField.placeholder })}>${escapeHtml(formField.defaultValue ?? "")}</textarea>`;
+			return `<textarea${writeAttributes({ id, rows: formField.rows ?? 5, placeholder: formField.placeholder })}>${escapeHtml(formField.default ?? "")}</textarea>`;
 		case "select": {
 			const options = formField.options
 				.map(
@@ -35,19 +35,19 @@ const renderControl = (formField: FormField, id: string): string => {
 			return `<input${writeAttributes({
 				id,
 				type: formField.control,
-				value: formField.defaultValue,
+				value: formField.default,
 				placeholder: formField.placeholder,
 			})}>`;
 	}
 };
 
-/** Renders a field with editable label and help text. Hidden fields render only the input. */
+/** Renders a field with editable label and description. Hidden fields render only the input. */
 const renderField = (
 	formField: FormField,
 	formKey: string,
 	marks: PreviewForm["marks"],
 ): string => {
-	const id = `${formKey}-${formField.name}`;
+	const id = `${formKey}-${formField.key}`;
 	const control = renderControl(formField, id);
 	if (formField.control === "hidden") return control;
 
@@ -57,18 +57,18 @@ const renderField = (
 		...marks.field(formField),
 	});
 	const label = `<span${writeAttributes(marks.label(formField))}>${escapeHtml(formField.label)}</span>${formField.required ? ' <span aria-hidden="true">*</span>' : ""}`;
-	const help = formField.help
-		? `<p${writeAttributes({ "data-help": true, ...marks.help(formField) })}>${escapeHtml(formField.help)}</p>`
+	const description = formField.description
+		? `<p${writeAttributes({ "data-description": true, ...marks.description(formField) })}>${escapeHtml(formField.description)}</p>`
 		: "";
 
 	switch (formField.control) {
 		case "checkbox":
-			return `<div${wrapper}><label${writeAttributes({ for: id })}>${control} ${label}</label>${help}</div>`;
+			return `<div${wrapper}><label${writeAttributes({ for: id })}>${control} ${label}</label>${description}</div>`;
 		case "radio":
 		case "checkboxes":
-			return `<fieldset${wrapper}><legend>${label}</legend>${control}${help}</fieldset>`;
+			return `<fieldset${wrapper}><legend>${label}</legend>${control}${description}</fieldset>`;
 		default:
-			return `<div${wrapper}><label${writeAttributes({ for: id })}>${label}</label>${control}${help}</div>`;
+			return `<div${wrapper}><label${writeAttributes({ for: id })}>${label}</label>${control}${description}</div>`;
 	}
 };
 

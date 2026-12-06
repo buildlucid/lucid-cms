@@ -46,20 +46,20 @@ vi.mock("node:worker_threads", () => ({
 }));
 
 import type { AdapterLifecycleContext } from "@lucidcms/core/types";
-import workerQueueAdapter from "./index.js";
+import workerQueuesAdapter from "./index.js";
 
 describe("worker queue adapter lifecycle", () => {
 	test("rejects invalid concurrency options", () => {
-		expect(() => workerQueueAdapter({ batchSize: 0 })).toThrow(
+		expect(() => workerQueuesAdapter({ batchSize: 0 })).toThrow(
 			"batchSize must be a positive integer.",
 		);
-		expect(() => workerQueueAdapter({ maxConcurrentJobs: Number.NaN })).toThrow(
-			"maxConcurrentJobs must be a positive integer.",
-		);
+		expect(() =>
+			workerQueuesAdapter({ maxConcurrentJobs: Number.NaN }),
+		).toThrow("maxConcurrentJobs must be a positive integer.");
 	});
 
 	test("waits for consumer cleanup before terminating the worker", async () => {
-		const adapter = workerQueueAdapter();
+		const adapter = workerQueuesAdapter();
 		const context = {
 			config: {
 				build: {

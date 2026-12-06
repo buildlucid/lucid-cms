@@ -35,9 +35,9 @@ const policySchema = z
 	.object({
 		consentVersion: z.string(),
 		locale: z.string().nullable(),
-		environment: z.string(),
+		version: z.string(),
 	})
-	.catch({ consentVersion: "", locale: null, environment: "" });
+	.catch({ consentVersion: "", locale: null, version: "" });
 
 /**
  * Exports recent consent decisions as CSV, oldest first, with policy details and a column per
@@ -100,7 +100,7 @@ const exportRecords: ServiceFn<[{ days: number }], string> = async (
 					row.action,
 					policy.consentVersion,
 					policy.locale ?? "",
-					policy.environment,
+					policy.version,
 				],
 				choices,
 			});
@@ -133,7 +133,7 @@ const exportRecords: ServiceFn<[{ days: number }], string> = async (
 				"Action",
 				"Consent version",
 				"Language",
-				"Environment",
+				"Version",
 				...columns,
 			],
 			...records.map((record) => [

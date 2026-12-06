@@ -1,5 +1,5 @@
 {
-	"plugin.cookies.toolkit.error.name": "Cookie settings error",
+	"plugin.cookies.toolkit.error.name": "Cookie Settings Error",
 	"plugin.cookies.toolkit.error.message": "Could not read the cookie settings.",
 	"plugin.cookies.version.unknown": "This cookie settings environment is unavailable.",
 	"plugin.cookies.category.duplicate": "Each cookie category needs a unique key.",

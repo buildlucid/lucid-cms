@@ -13,7 +13,7 @@ const webhookRoute = (
 	defineRoute({
 		method: "post",
 		path: WEBHOOK_PATH,
-		openAPI: {
+		docs: {
 			description:
 				"Receives Bunny Stream webhooks and refreshes the video's media once its status changes.",
 			tags: ["bunny-stream-plugin"],
@@ -50,6 +50,7 @@ const webhookRoute = (
 			const refreshed = await toolkit.media.refreshFile({
 				adapterKey: ADAPTER_KEY,
 				key: event.data.VideoGuid,
+				actor: { type: "system" },
 			});
 			if (refreshed.error) throw new LucidError(refreshed.error);
 

@@ -1,18 +1,17 @@
-import { Readable } from "node:stream";
 import type { MediaDeliveryProcessImageParams } from "@lucidcms/core/types";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import sharpMediaDeliveryAdapter from "./index.js";
+import sharpDeliveryAdapter from "./index.js";
 
 const processImage = async (
 	input: Buffer,
 	params: Omit<MediaDeliveryProcessImageParams, "stream">,
 ) => {
-	const process = sharpMediaDeliveryAdapter().processImage;
+	const process = sharpDeliveryAdapter().processImage;
 	if (!process) throw new Error("Expected image processing support");
 
 	const result = await process({} as never, {
-		stream: Readable.from(input),
+		stream: new Blob([new Uint8Array(input)]).stream(),
 		...params,
 	});
 	if (!result.processed) throw new Error("Expected a processed image");
@@ -28,8 +27,8 @@ const gainMapJpeg = async (orientation = 1) => {
 		(_, index) => ((index % (width * 3)) / (width * 3)) * 4,
 	);
 	const jpeg = await sharp(light, { raw: { width, height, channels: 3 } })
-		.pipelineColourspace("scrgb")
-		.toColourspace("scrgb")
+		.pipelineColorspace("scrgb")
+		.toColorspace("scrgb")
 		.withGainMap()
 		.jpeg()
 		.toBuffer();
@@ -43,7 +42,7 @@ const gainMapJpeg = async (orientation = 1) => {
 	return jpeg;
 };
 
-describe("sharpMediaDeliveryAdapter", () => {
+describe("sharpDeliveryAdapter", () => {
 	it("auto-orients and applies explicit rotation before resizing", async () => {
 		const input = await sharp({
 			create: {
@@ -121,7 +120,7 @@ describe("sharpMediaDeliveryAdapter", () => {
 		const input = await sharp(new Uint16Array(4 * 4 * 3).fill(signal), {
 			raw: { width: 4, height: 4, channels: 3 },
 		})
-			.toColourspace("rgb16")
+			.toColorspace("rgb16")
 			.png()
 			.toBuffer();
 

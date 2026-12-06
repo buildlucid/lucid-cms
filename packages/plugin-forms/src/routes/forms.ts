@@ -1,7 +1,7 @@
 import {
 	copy,
 	defineContentApiRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
 } from "@lucidcms/core";
@@ -46,20 +46,22 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 		defineContentApiRoute({
 			method: "get",
 			path: `${routes.content}/:key`,
-			schema: controllerSchemas.get,
+			schema: controllerSchemas.getSingle,
 			access: { type: "public" },
-			openAPI: {
+			docs: {
 				description:
 					"Returns what a website needs to draw a form and send it: its fields, where it posts and what a captcha widget needs.",
 				tags: ["forms-plugin"],
 				summary: "Get Form",
 			},
 			handler: async ({ hono, context, input }) => {
-				const form = await createFormsToolkit(context, options, true).get({
-					key: input.params.key,
-					locale: input.query.locale,
-					version: input.query.version,
-				});
+				const form = await createFormsToolkit(context, options, true).getSingle(
+					{
+						key: input.params.key,
+						locale: input.query.locale,
+						version: input.query.version,
+					},
+				);
 				if (form.error) throw new LucidError(form.error);
 				if (form.data === null) {
 					throw new LucidError({
@@ -71,7 +73,7 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 					});
 				}
 
-				return hono.json(formatAPIResponse(hono, { data: form.data }));
+				return hono.json(formatApiResponse(hono, { data: form.data }));
 			},
 		}),
 		defineContentApiRoute({
@@ -80,9 +82,9 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 			schema: controllerSchemas.submit,
 			access: { type: "public" },
 			middleware: submitMiddleware,
-			openAPI: {
+			docs: {
 				description:
-					"Sends a form, as JSON or as a posted form with any files. Scripts get the confirmation back, with refused answers in `errors` by field name. Browsers posting the form themselves are redirected.",
+					"Sends a form, as JSON or as a posted form with any files. Scripts get the confirmation back, with refused answers in `errors` by field key. Browsers posting the form themselves are redirected.",
 				tags: ["forms-plugin"],
 				summary: "Submit Form",
 			},
@@ -122,7 +124,7 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 				if (wantsJson(hono)) {
 					if (sent.error) throw new LucidError(sent.error);
 					return hono.json(
-						formatAPIResponse(hono, {
+						formatApiResponse(hono, {
 							data: { confirmation: sent.data.confirmation },
 						}),
 					);
@@ -136,7 +138,7 @@ const formsRoutes = (options: FormsPluginOptionsInternal) => {
 				if (next === null) {
 					if (sent.error) throw new LucidError(sent.error);
 					return hono.json(
-						formatAPIResponse(hono, {
+						formatApiResponse(hono, {
 							data: { confirmation: sent.data.confirmation },
 						}),
 					);

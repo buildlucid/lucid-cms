@@ -15,7 +15,11 @@ const indexNowDeployHandler =
 	async ({ data, toolkit }) => {
 		if (data.deployKey !== deploy || data.status !== "succeeded") return;
 
-		const queued = await toolkit.jobs.enqueueJob({ job, payload: null });
+		const queued = await toolkit.jobs.enqueueSingle({
+			job,
+			payload: null,
+			actor: { type: "system" },
+		});
 		if (queued.error) throw new LucidError(queued.error);
 	};
 

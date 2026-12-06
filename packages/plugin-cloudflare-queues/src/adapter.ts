@@ -1,4 +1,4 @@
-import { copy, logger } from "@lucidcms/core";
+import { copy, LucidError, logger } from "@lucidcms/core";
 import { logScopes } from "@lucidcms/core/extension";
 import type { QueueAdapterInstance } from "@lucidcms/core/types";
 import {
@@ -23,7 +23,7 @@ const cloudflareQueuesAdapter = (
 		lifecycle: {
 			init: async () => {
 				logger.debug({
-					message: "Cloudflare queue adapter initialised",
+					message: "Cloudflare queue adapter initialized",
 					owner: PLUGIN_KEY,
 					scope: logScopes.queueAdapter,
 				});
@@ -39,16 +39,13 @@ const cloudflareQueuesAdapter = (
 		publish: async (context, messages) => {
 			const binding = resolveBinding(context, options);
 			if (!binding) {
-				return {
-					error: {
-						message: copy("server:plugin.cloudflare.queues.binding.invalid", {
-							data: {
-								binding: options.binding ?? DEFAULT_QUEUE_BINDING,
-							},
-						}),
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					message: copy("server:plugin.cloudflare.queues.binding.invalid", {
+						data: {
+							binding: options.binding ?? DEFAULT_QUEUE_BINDING,
+						},
+					}),
+				});
 			}
 
 			try {
@@ -61,18 +58,11 @@ const cloudflareQueuesAdapter = (
 					);
 				}
 			} catch (cause) {
-				return {
-					error: {
-						message: copy(
-							"server:plugin.cloudflare.queues.jobs.publish.failed",
-						),
-						cause,
-					},
-					data: undefined,
-				};
+				throw new LucidError({
+					message: copy("server:plugin.cloudflare.queues.jobs.publish.failed"),
+					cause,
+				});
 			}
-
-			return { error: undefined, data: undefined };
 		},
 	};
 };

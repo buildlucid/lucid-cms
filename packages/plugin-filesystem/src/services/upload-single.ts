@@ -1,9 +1,9 @@
 import { copy } from "@lucidcms/core";
 import { getFileMetadata, readBoundedBody } from "@lucidcms/core/extension";
 import type { ServiceFn } from "@lucidcms/core/types";
-import { FILE_SYSTEM_UPLOAD_PATH } from "../constants.js";
+import { UPLOAD_PATH } from "../constants.js";
 import {
-	checkFileSystemStorageAdapter,
+	checkFilesystemStorageAdapter,
 	validatePresignedToken,
 } from "./checks/index.js";
 
@@ -15,7 +15,7 @@ const uploadSingle: ServiceFn<
 	[
 		{
 			body: ReadableStream<Uint8Array> | null;
-			/** Stops reading the body, such as when the request is cancelled. */
+			/** Stops reading the body, such as when the request is canceled. */
 			signal: AbortSignal;
 			key: string;
 			mimeType: string;
@@ -28,19 +28,18 @@ const uploadSingle: ServiceFn<
 	],
 	boolean
 > = async (context, data) => {
-	const mediaStorageAdapterRes = await checkFileSystemStorageAdapter(context, {
+	const mediaStorageAdapterRes = await checkFilesystemStorageAdapter(context, {
 		name: copy("server:plugin.filesystem.media.routes.upload.error.name"),
 		message: copy("server:plugin.filesystem.media.routes.upload.error.message"),
 	});
 	if (mediaStorageAdapterRes.error) return mediaStorageAdapterRes;
 
-	const adapterOptions = mediaStorageAdapterRes.data.getOptions?.();
 	const checkPresignedTokenRes = await validatePresignedToken(context, {
 		key: data.key,
 		token: data.token,
 		timestamp: data.timestamp,
-		path: FILE_SYSTEM_UPLOAD_PATH,
-		secretKey: adapterOptions?.secretKey ?? context.config.secrets.encryption,
+		path: UPLOAD_PATH,
+		signingKey: context.config.secrets.signing,
 		query: {
 			mimeType: data.mimeType,
 			extension: data.extension,

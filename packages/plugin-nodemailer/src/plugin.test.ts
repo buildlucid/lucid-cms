@@ -70,7 +70,7 @@ describe("Nodemailer plugin", () => {
 		expect(transporter.verify).toHaveBeenCalledTimes(1);
 	});
 
-	test("honours the final simulation setting for verification and sending", async () => {
+	test("honors the final simulation setting for verification and sending", async () => {
 		const transporter = createTransporter();
 		const adapter = createAdapter(transporter);
 

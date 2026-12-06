@@ -1,9 +1,9 @@
 import {
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 } from "@lucidcms/core";
 import { PREVIOUS_PATHS_ROUTE } from "../constants.js";
 import { controllerSchemas } from "../schema/previous-paths.js";
@@ -24,14 +24,14 @@ const previousPathsRoutes = (collections: RedirectTargetCollection[]) =>
 					middleware.authenticate(),
 					middleware.permissions(`documents:${collectionKey}:read`),
 				],
-				openAPI: {
+				docs: {
 					description: `Lists a ${collectionKey} page's old paths, which redirect to its current path.`,
 					tags: ["pages-plugin"],
 					summary: "Get Previous Paths",
-					responses: openAPI.responses({
+					responses: openApi.responses({
 						dataSchema: controllerSchemas.getMultiple.response,
 					}),
-					parameters: openAPI.parameters({
+					parameters: openApi.parameters({
 						params: controllerSchemas.getMultiple.params,
 						query: controllerSchemas.getMultiple.query,
 					}),
@@ -45,7 +45,7 @@ const previousPathsRoutes = (collections: RedirectTargetCollection[]) =>
 					if (paths.error) throw new LucidError(paths.error);
 
 					hono.status(200);
-					return hono.json(formatAPIResponse(hono, { data: paths.data }));
+					return hono.json(formatApiResponse(hono, { data: paths.data }));
 				},
 			}),
 			defineRoute({
@@ -53,16 +53,16 @@ const previousPathsRoutes = (collections: RedirectTargetCollection[]) =>
 				path: `${PREVIOUS_PATHS_ROUTE}/${collectionKey}/:documentId/:id`,
 				schema: controllerSchemas.deleteSingle,
 				middleware: [
-					middleware.validateCSRF(),
+					middleware.validateCsrf(),
 					middleware.authenticate(),
 					middleware.permissions(`documents:${collectionKey}:update`),
 				],
-				openAPI: {
+				docs: {
 					description: `Removes one of a ${collectionKey} page's old paths, so it no longer redirects.`,
 					tags: ["pages-plugin"],
 					summary: "Delete Previous Path",
-					responses: openAPI.responses(),
-					parameters: openAPI.parameters({
+					responses: openApi.responses(),
+					parameters: openApi.parameters({
 						headers: { csrf: true },
 						params: controllerSchemas.deleteSingle.params,
 					}),

@@ -84,7 +84,7 @@ const loadSite = async (props: {
 	const sourceNamespace =
 		data.kind === "build" ? data.buildId : (props.templateHash ?? "");
 
-	// Hash globals to catch environment changes without a rebuild, excluding callables that JSON cannot serialise.
+	// Hash globals to catch environment changes without a rebuild, excluding callables that JSON cannot serialize.
 	const kiln = props.options.kiln ?? {};
 	const globals = JSON.stringify([
 		kiln.globals,

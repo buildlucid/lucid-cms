@@ -13,7 +13,7 @@ npm install @lucidcms/sqlite
 ## Setup
 
 To use the SQLite database adapter, you must add it to your Lucid CMS configuration file.
-If you don't pass options, Lucid will instantiate `SQLiteAdapter` with the default `./db.sqlite` path.
+If you don't pass options, Lucid will instantiate `SqliteAdapter` with the default `./db.sqlite` path.
 
 ```typescript
 import { defineConfig } from "@lucidcms/core";

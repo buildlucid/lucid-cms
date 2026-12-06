@@ -4,14 +4,14 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { copy, LucidError } from "@lucidcms/core";
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapterServiceUploadSingle,
 } from "@lucidcms/core/types";
 import { createFileETag } from "../etag.js";
 import { keyPaths } from "../helpers.js";
 import { deleteStoredMetadata, writeStoredMetadata } from "../metadata.js";
 
-export default (options: FileSystemStorageAdapterOptions) => {
+export default (options: FilesystemStorageAdapterOptions) => {
 	const uploadSingle: MediaStorageAdapterServiceUploadSingle = async (
 		_context,
 		props,

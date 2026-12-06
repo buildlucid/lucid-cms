@@ -8,7 +8,7 @@ export const HLS_MIME_TYPE = "application/vnd.apple.mpegurl";
  * Gives a video's HLS playlist and MP4 fallbacks. Each goes through Lucid, which checks
  * the video can be seen and redirects to a signed URL, as signed URLs expire.
  */
-const resolveVideo: MediaDeliveryResolveVideo = ({ file }) => {
+const resolveVideo: MediaDeliveryResolveVideo = (_context, { file }) => {
 	const files = readVideoFiles(file.storage.adapterData);
 
 	return {

@@ -88,6 +88,7 @@ const rebuild: ServiceFn<
 				toolkit: dependencies.toolkit,
 				indexKey: index.key,
 				job: dependencies.job,
+				actor: data.actor,
 			});
 			if (queued.error) return queued;
 

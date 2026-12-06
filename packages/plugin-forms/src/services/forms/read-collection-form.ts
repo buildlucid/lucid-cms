@@ -50,9 +50,8 @@ const readEmails = (value: unknown): FormEmail[] => {
 };
 
 /**
- * Reads a form editors built, by its key, from the version asked for or else the one websites are
- * given. Bricks of field types the config no longer has, and ones without a usable name, are left
- * out. Null when no form has the key.
+ * Reads a builder form at the requested or published version. Skips unsupported field types and
+ * fields without usable keys. Returns null when no form matches.
  */
 const readCollectionForm: ServiceFn<
 	[
@@ -104,13 +103,13 @@ const readCollectionForm: ServiceFn<
 
 	const document = documentSchema.parse(documentRes.data);
 	const { fields } = document;
-	const names = new Set<string>();
+	const keys = new Set<string>();
 
 	const formFieldList = document.bricks.flatMap((brick) => {
 		const formField = readBrickField(data.options.fieldTypes, brick);
-		//* saves refuse repeated names, so this only guards documents written around them
-		if (formField === null || names.has(formField.name)) return [];
-		names.add(formField.name);
+		//* saves refuse repeated keys, so this only guards documents written around them
+		if (formField === null || keys.has(formField.key)) return [];
+		keys.add(formField.key);
 		return [formField];
 	});
 
@@ -122,7 +121,7 @@ const readCollectionForm: ServiceFn<
 		error: undefined,
 		data: {
 			key: data.key,
-			name: trimmedText(fields[formFields.name]) ?? data.key,
+			label: trimmedText(fields[formFields.label]) ?? data.key,
 			source: "collection",
 			fields: formFieldList,
 			submitLabel:

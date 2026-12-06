@@ -2,9 +2,9 @@ import {
 	escapeHTML,
 	escapeHTMLAttribute,
 } from "@tiptap/static-renderer/json/html-string";
-import type { RichTextElementRendererProps, RichTextJSON } from "../types.js";
+import type { RichTextElementRendererProps, RichTextJson } from "../types.js";
 
-export const childrenToHTML = (children?: string | string[]): string =>
+export const childrenToHtml = (children?: string | string[]): string =>
 	Array.isArray(children) ? children.join("") : (children ?? "");
 
 export const renderWithCallback = <
@@ -16,12 +16,12 @@ export const renderWithCallback = <
 }): string => {
 	if (props.renderer) return props.renderer(props.rendererProps);
 	if (props.fallback) return props.fallback(props.rendererProps);
-	return props.rendererProps.defaultHTML;
+	return props.rendererProps.defaultHtml;
 };
 
 export const renderDefaultNode = (props: {
 	element: string;
-	node: RichTextJSON;
+	node: RichTextJson;
 	children: string;
 }): string => {
 	switch (props.element) {

@@ -13,12 +13,12 @@ const registerRobots = (
 ) => {
 	draft.access.push({
 		key: "robots",
-		name: copy("admin:plugin.seo.access.robots.label"),
+		label: copy("admin:plugin.seo.access.robots.label"),
 		scopes: {
 			[robots.scope]: {
 				//* robots.txt only says what crawlers may fetch from the site
 				userPermission: null,
-				name: copy("admin:plugin.seo.access.robots.read"),
+				label: copy("admin:plugin.seo.access.robots.read"),
 			},
 		},
 	});

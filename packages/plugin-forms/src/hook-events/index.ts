@@ -7,7 +7,7 @@ export type FormsSubmitHookMeta = {
 	form: FormSettings;
 };
 
-/** A submission's answers once they passed the form's checks, keyed by field name. */
+/** A submission's answers once they passed the form's checks, by field key. */
 export type FormsBeforeSubmitHookData = {
 	values: FormValues;
 };

@@ -9,7 +9,7 @@ import type {
 	ServiceContext,
 	Toolkit,
 } from "@lucidcms/core/types";
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import type { KilnOptions, RenderAware, RenderInfo } from "@lucidkiln/core";
 import type { DocumentListOptions } from "./functions/document-list.js";
 import type { DocumentReadOptions } from "./functions/document.js";
@@ -122,12 +122,12 @@ declare module "@lucidkiln/core" {
 		Document: ContentDocument<string, true>;
 		Brick: ContentBrick;
 		Media: LocalizedMedia;
-		RichText: RichTextJSON;
+		RichText: RichTextJson;
 	}
 }
 
 type SiteKey<Key> = Key extends `site:${infer Name}` ? Name : never;
-type GeneratedSiteTranslationKey = SiteKey<keyof LucidCMS.TranslationKeys>;
+type GeneratedSiteTranslationKey = SiteKey<keyof LucidCms.TranslationKeys>;
 
 /** Keys from the project's and plugins' `<locale>.site.json` files, or any string until there are some. */
 export type SiteTranslationKey = [GeneratedSiteTranslationKey] extends [never]
@@ -180,7 +180,7 @@ export type SiteModule = {
 		string,
 		{ integration: string; load: () => Promise<{ default: unknown }> }
 	>;
-	/** UI integrations' server renderers by integration name. */
+	/** UI integrations' server renderers by integration key. */
 	renderers: Record<string, () => Promise<{ default: UiRenderer }>>;
 };
 
@@ -202,7 +202,7 @@ export type SiteRoute = {
 export type SitePagePaths = Array<string | Record<string, string | number>>;
 
 export type SitePreview = Extract<
-	NonNullable<Awaited<ReturnType<Toolkit["previews"]["state"]>>["data"]>,
+	NonNullable<Awaited<ReturnType<Toolkit["previews"]["getState"]>>["data"]>,
 	{ kind: "preview" }
 >;
 
@@ -294,7 +294,7 @@ export type SiteFunctionContext = {
 			options?: MediaListOptions,
 		) => Promise<ContentList<LocalizedMedia<MediaListItem>>>;
 		mediaUrl: (
-			media: { key: string } | string,
+			media: { id: number } | number,
 			options?: MediaUrlOptions,
 		) => Promise<string | null>;
 		locales: () => Promise<Locale[]>;

@@ -25,8 +25,8 @@ import type {
 	ResolvedLucidConfig,
 	TranslationStore,
 } from "@lucidcms/core/types";
-import { PLUGIN_KEY } from "../constants.js";
-import type { WorkerQueueAdapterOptions } from "../types.js";
+import { ADAPTER_KEY, PLUGIN_KEY } from "../constants.js";
+import type { WorkerQueuesAdapterOptions } from "../types.js";
 import type { WorkerLogMessage } from "./worker-logging.js";
 
 const MIN_POLL_INTERVAL = 1_000;
@@ -37,7 +37,7 @@ const DEFAULT_BATCH_SIZE = 10;
 /** The longest delay a timer can wait for. A wake-up due later sets another timer when it fires. */
 const MAX_TIMER_MS = 2_147_483_647;
 
-const options = workerData.options as WorkerQueueAdapterOptions;
+const options = workerData.options as WorkerQueuesAdapterOptions;
 const runtime = workerData.runtime as {
 	buildModulePath: string;
 	env: EnvironmentVariables | undefined;
@@ -102,7 +102,7 @@ const getConfig = async (): Promise<{
 	}
 };
 
-/** Lets the host apply its logging colours, filtering and configured transport. */
+/** Lets the host apply its logging colors, filtering and configured transport. */
 const forwardLogsToParent = async (level: LogLevel = "info") => {
 	const port = parentPort;
 	if (!port) return;
@@ -130,11 +130,10 @@ const startConsumer = async () => {
 		let requestPoll: (availableAt: readonly string[]) => void = () => undefined;
 		const internalQueueAdapter: QueueAdapterInstance = {
 			type: "queue-adapter",
-			key: "worker",
+			key: ADAPTER_KEY,
 			support: { delayedDelivery: true, maxDelayMs: null },
 			publish: async (_context, messages) => {
 				requestPoll(messages.map((message) => message.availableAt));
-				return { error: undefined, data: undefined };
 			},
 		};
 		adapters = await createLucidAdapters({

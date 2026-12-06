@@ -37,13 +37,13 @@ test("lists built-in and project functions without loading the site", async () =
 
 test("lists UI components with their props and the client prop", async () => {
 	const root = await mkdtemp(path.join(tmpdir(), "lucid-site-"));
-	const integration = (name: string, include?: string[], props?: string) => ({
-		name,
+	const integration = (key: string, include?: string[], props?: string) => ({
+		key,
 		extensions: [".tsx"],
 		include,
 		props,
-		server: `${name}/server`,
-		client: `${name}/client`,
+		server: `${key}/server`,
+		client: `${key}/client`,
 	});
 	try {
 		await writeKilnManifest({

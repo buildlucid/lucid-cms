@@ -23,7 +23,7 @@ export type CollectionRouteSegment = {
 };
 
 /** Placement and layout of generated route fields. */
-export interface CollectionUI {
+export interface CollectionUi {
 	/** Where to insert generated fields. Defaults to the end. */
 	placement?: PagesFieldPlacement;
 	/** Widths for generated fields on the 12-column editor grid. */
@@ -56,7 +56,7 @@ export interface PluginOptions {
 		/** Related-document fields to include as route segments, in order. */
 		segments?: CollectionRouteSegment[];
 		/** Editor layout for generated fields. */
-		ui?: CollectionUI;
+		ui?: CollectionUi;
 		/** Reject conflicting paths. Defaults to true. */
 		unique?: boolean;
 	}>;

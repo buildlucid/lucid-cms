@@ -1,6 +1,7 @@
 import packageJson from "../package.json" with { type: "json" };
 
 export const PLUGIN_KEY = "@lucidcms/s3";
+export const ADAPTER_KEY = "s3";
 
 export const PACKAGE_INFO = {
 	name: packageJson.name,

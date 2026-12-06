@@ -46,7 +46,7 @@ const getSitemap: ServiceFn<
 	const entriesRes = await getSitemapEntries(context, {
 		options,
 		siteUrls,
-		environment: input.environment ?? options.sitemap.environment,
+		environment: input.version ?? options.sitemap.environment,
 	});
 	if (entriesRes.error) return entriesRes;
 

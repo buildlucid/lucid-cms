@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { MediaDeliveryFile } from "@lucidcms/core/types";
+import type { MediaDeliveryFile, ServiceContext } from "@lucidcms/core/types";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import bunnyStreamStorageAdapter from "./adapter.js";
 import type { PluginOptions } from "./types.js";
@@ -10,6 +10,8 @@ const options: PluginOptions = {
 	cdnHostname: "vz-test.b-cdn.net",
 	tokenAuthKey: "token-key",
 };
+
+const context = {} as ServiceContext;
 
 const video = {
 	guid: "video-id",
@@ -73,8 +75,8 @@ describe("uploads", () => {
 
 		const session = await create().createUploadSession({} as never, {
 			key: "lucid-key",
-			host: "https://cms.example.com",
-			secretKey: "secret",
+			url: "https://cms.example.com",
+			signingKey: "secret",
 			fileName: "clip.mp4",
 			mimeType: "video/mp4",
 			size: 42,
@@ -134,8 +136,8 @@ describe("metadata", () => {
 describe("delivery", () => {
 	test("sends every source through Lucid, which signs it", () => {
 		for (const visible of [true, false]) {
-			const resolved = create().delivery?.resolveVideo?.({
-				host: "",
+			const resolved = create().delivery?.resolveVideo?.(context, {
+				url: "",
 				file: file({ public: visible }),
 			});
 
@@ -155,20 +157,22 @@ describe("delivery", () => {
 	test("redirects named sources to signed CDN URLs and refuses unknown ones", async () => {
 		const redirect = create().delivery?.redirect;
 
-		expect(await redirect?.({ host: "", file: file(), source: "hls" })).toMatch(
+		expect(
+			await redirect?.(context, { url: "", file: file(), source: "hls" }),
+		).toMatch(
 			/^https:\/\/vz-test\.b-cdn\.net\/bcdn_token=HS256-.+&token_path=%2Fvideo-id%2F&expires=\d+\/video-id\/playlist\.m3u8$/,
 		);
 		expect(
-			await redirect?.({ host: "", file: file(), source: "mp4-720" }),
+			await redirect?.(context, { url: "", file: file(), source: "mp4-720" }),
 		).toMatch(/\/video-id\/play_720p\.mp4\?token=HS256-.+&expires=\d+$/);
 		expect(
-			await redirect?.({ host: "", file: file(), source: "mp4-1440" }),
+			await redirect?.(context, { url: "", file: file(), source: "mp4-1440" }),
 		).toBeNull();
 		expect(
-			await redirect?.({ host: "", file: file(), source: "other" }),
+			await redirect?.(context, { url: "", file: file(), source: "other" }),
 		).toBeNull();
 		//* the file itself is its largest MP4 when originals aren't exposed, and never its playlist
-		expect(await redirect?.({ host: "", file: file() })).toMatch(
+		expect(await redirect?.(context, { url: "", file: file() })).toMatch(
 			/\/video-id\/play_1080p\.mp4\?token=/,
 		);
 		const streamOnly = file({
@@ -177,6 +181,6 @@ describe("delivery", () => {
 				adapterData: { resolutions: [1080], mp4: false, original: false },
 			},
 		});
-		expect(await redirect?.({ host: "", file: streamOnly })).toBeNull();
+		expect(await redirect?.(context, { url: "", file: streamOnly })).toBeNull();
 	});
 });

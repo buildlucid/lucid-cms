@@ -3,9 +3,9 @@ import type {
 	MediaStorageAdapterStreamBody,
 	ServiceFn,
 } from "@lucidcms/core/types";
-import { FILE_SYSTEM_DOWNLOAD_PATH } from "../constants.js";
+import { DOWNLOAD_PATH } from "../constants.js";
 import {
-	checkFileSystemStorageAdapter,
+	checkFilesystemStorageAdapter,
 	validatePresignedToken,
 } from "./checks/index.js";
 
@@ -26,7 +26,7 @@ const downloadSingle: ServiceFn<
 		body: MediaStorageAdapterStreamBody;
 	}
 > = async (context, data) => {
-	const mediaStorageAdapterRes = await checkFileSystemStorageAdapter(context, {
+	const mediaStorageAdapterRes = await checkFilesystemStorageAdapter(context, {
 		name: copy("server:plugin.filesystem.media.routes.download.error.name"),
 		message: copy(
 			"server:plugin.filesystem.media.routes.download.error.message",
@@ -34,13 +34,12 @@ const downloadSingle: ServiceFn<
 	});
 	if (mediaStorageAdapterRes.error) return mediaStorageAdapterRes;
 
-	const adapterOptions = mediaStorageAdapterRes.data.getOptions?.();
 	const checkPresignedTokenRes = await validatePresignedToken(context, {
 		key: data.key,
 		token: data.token,
 		timestamp: data.timestamp,
-		path: FILE_SYSTEM_DOWNLOAD_PATH,
-		secretKey: adapterOptions?.secretKey ?? context.config.secrets.encryption,
+		path: DOWNLOAD_PATH,
+		signingKey: context.config.secrets.signing,
 		query: {
 			fileName: data.fileName,
 			extension: data.extension,

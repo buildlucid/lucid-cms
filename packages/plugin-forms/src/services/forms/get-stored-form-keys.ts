@@ -2,7 +2,7 @@ import { z } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -37,7 +37,7 @@ const getStoredFormKeys: ServiceFn<
 	StoredFormKey[]
 > = async (context, data) => {
 	const fields = sql<
-		LucidDB[CollectionTableNames["documentFields"]]
+		LucidDb[CollectionTableNames["documentFields"]]
 	>`${sql.table(data.tables.documentFields)}`;
 
 	let query = context.db.kysely

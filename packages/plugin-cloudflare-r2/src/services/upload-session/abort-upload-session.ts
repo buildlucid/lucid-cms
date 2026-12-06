@@ -6,7 +6,7 @@ import { objectUrl } from "./helpers.js";
 
 /**
  * Aborts an active R2 multipart upload, cleaning up provider-side parts when the
- * Lucid session is cancelled or expires.
+ * Lucid session is canceled or expires.
  */
 export const abortUploadSession = (
 	client: AwsClient | null,

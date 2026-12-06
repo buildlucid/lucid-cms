@@ -17,7 +17,7 @@ const routes = (pluginOptions: PluginOptions) => [
 		method: "get",
 		path: STORAGE_DOWNLOAD_ROUTE,
 		schema: controllerSchemas.storageDownload,
-		openAPI: {
+		docs: {
 			description:
 				"Download a single media file from the Cloudflare R2 binding using a signed URL.",
 			tags: ["cloudflare-r2-plugin"],
@@ -92,7 +92,7 @@ const routes = (pluginOptions: PluginOptions) => [
 		method: "put",
 		path: STORAGE_UPLOAD_ROUTE,
 		schema: controllerSchemas.storageUpload,
-		openAPI: {
+		docs: {
 			description:
 				"Upload a single media file through the Cloudflare R2 binding.",
 			tags: ["cloudflare-r2-plugin"],

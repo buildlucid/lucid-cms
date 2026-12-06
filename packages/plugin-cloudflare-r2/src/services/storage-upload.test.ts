@@ -44,7 +44,7 @@ describe("storage upload", () => {
 				},
 				config: {
 					secrets: {
-						cookie: "a".repeat(64),
+						signing: "a".repeat(64),
 					},
 				},
 			} as never,
@@ -55,7 +55,7 @@ describe("storage upload", () => {
 					path: STORAGE_UPLOAD_PATH,
 					key: "test.png",
 					timestamp,
-					secretKey: "a".repeat(64),
+					signingKey: "a".repeat(64),
 					query: {
 						extension: "png",
 						size: 3,
@@ -86,7 +86,7 @@ describe("storage upload", () => {
 				},
 				config: {
 					secrets: {
-						cookie: "a".repeat(64),
+						signing: "a".repeat(64),
 					},
 				},
 			} as never,
@@ -97,7 +97,7 @@ describe("storage upload", () => {
 					path: STORAGE_UPLOAD_PATH,
 					key: "test.png",
 					timestamp,
-					secretKey: "a".repeat(64),
+					signingKey: "a".repeat(64),
 					query: {
 						extension: "png",
 						size: 10,

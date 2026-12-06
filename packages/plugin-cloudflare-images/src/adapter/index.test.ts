@@ -1,6 +1,5 @@
 /// <reference types="@cloudflare/workers-types" />
 
-import { Readable } from "node:stream";
 import { LucidError } from "@lucidcms/core";
 import type { MediaTransformationOptions } from "@lucidcms/core/types";
 import { describe, expect, it, vi } from "vitest";
@@ -60,7 +59,7 @@ const createMockBinding = (options: MockBindingOptions = {}) => {
 
 const processImage = async (props?: {
 	binding?: ImagesBinding;
-	buffer?: Buffer;
+	buffer?: Uint8Array<ArrayBuffer>;
 	options?: MediaTransformationOptions;
 	bindingName?: string;
 }) => {
@@ -79,7 +78,9 @@ const processImage = async (props?: {
 					env: props?.binding ? { [bindingName]: props.binding } : {},
 				} as never,
 				{
-					stream: Readable.from(props?.buffer ?? Buffer.from([1, 2, 3])),
+					stream: new Blob([
+						props?.buffer ?? new Uint8Array([1, 2, 3]),
+					]).stream(),
 					options: props?.options ?? { format: "webp" },
 					hdr: null,
 				},
@@ -118,7 +119,7 @@ describe("cloudflareImagesDeliveryAdapter", () => {
 		const mock = createMockBinding();
 		const result = await processImage({
 			binding: mock.binding,
-			buffer: Buffer.alloc(MAX_INPUT_BYTES),
+			buffer: new Uint8Array(MAX_INPUT_BYTES),
 		});
 
 		expect(result.error).toBeUndefined();
@@ -130,7 +131,7 @@ describe("cloudflareImagesDeliveryAdapter", () => {
 		const mock = createMockBinding();
 		const result = await processImage({
 			binding: mock.binding,
-			buffer: Buffer.alloc(MAX_INPUT_BYTES + 1),
+			buffer: new Uint8Array(MAX_INPUT_BYTES + 1),
 		});
 
 		expectErrorKey(result, "plugin.cloudflare.images.errors.input.too.large");

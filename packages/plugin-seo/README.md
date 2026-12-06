@@ -58,7 +58,7 @@ The plugin registers its admin components and translations automatically. Previe
 
 The plugin lists your published pages in a sitemap, with URLs built from your config's `siteUrl`. It's on by default, and `sitemap: false` turns it off. Pages set to `noindex` or with a canonical URL elsewhere are left out.
 
-`/sitemap.xml` is a sitemap index with one file for each collection, such as `/sitemap-page.xml`. The CMS serves them when your `siteUrl` is on its own address, and the site plugin's `site:build` writes them into static builds. Other frontends can read them with `toolkit.seo.sitemap`, `createSeoClient` from `@lucidcms/seo/client`, or the content API at `/api/v1/content/e/seo/sitemap/xml` with the `sitemap:read` scope.
+`/sitemap.xml` is a sitemap index with one file for each collection, such as `/sitemap-page.xml`. The CMS serves them when your `siteUrl` is on its own address, and the site plugin's `site:build` writes them into static builds. Other frontends can read them with `toolkit.seo.sitemap`, `createSeoClient` from `@lucidcms/seo/client`, or the content API at `/api/v1/content/e/seo/sitemap/xml` with the `seo:read-sitemap` scope.
 
 When `siteUrl` gives each language its own domain, each domain gets its own sitemap of its own pages, and reads take an `origin`, such as `"https://example.fr"`, to choose one. A domain without pages has no sitemap.
 
@@ -70,7 +70,7 @@ With the Lucid site plugin, the site's own pages are listed too. A page leaves i
 
 The plugin serves a `/robots.txt` that lets every crawler in, keeps them out of the admin on the CMS's own address, and points them at that domain's sitemap. It's on by default, and `robots: false` turns it off. Give `robots.rules` to replace the default rules, such as `[{ userAgent: "*", disallow: "/search" }]`. The `Sitemap:` line is still added while the sitemap is on.
 
-It's served and read the same ways as the sitemap: by the CMS, in static builds, with `toolkit.seo.robots.text()`, or at `/api/v1/content/e/seo/robots` with the `robots:read` scope. A `public/robots.txt` or a site page at that path wins.
+It's served and read the same ways as the sitemap: by the CMS, in static builds, with `toolkit.seo.robots.text()`, or at `/api/v1/content/e/seo/robots` with the `seo:read-robots` scope. A `public/robots.txt` or a site page at that path wins.
 
 Don't disallow `noindex` pages. A crawler that can't fetch a page never sees its `noindex`, so the page can stay in search results.
 
@@ -78,6 +78,6 @@ Don't disallow `noindex` pages. A crawler that can't fetch a page never sees its
 
 Give `indexNow` a key of 8 to 128 letters, numbers and hyphens, such as `indexNow: { key: env.INDEXNOW_KEY }`, to tell search engines which pages changed. Each send compares the sitemap's pages with those it stored last time and marks the ones that are new, changed or gone as pending, then sends everything pending. Pages stay pending until IndexNow accepts them, so a send that fails is picked up by the next one. The first send sends every page, and pages on local hosts are never sent.
 
-Without `deploy`, a send follows each publish, unpublish or delete in the sitemap's environment. With `deploy: "production"`, it waits for that deploy's runs to succeed instead. A deploy whose host never reports back, such as a build hook, never succeeds, so send from the IndexNow tile on System → Operations after it's live, or call `toolkit.seo.indexNow.send()`.
+Without `deploy`, a send follows each publish, unpublish or delete in the sitemap's environment. With `deploy: "production"`, it waits for that deploy's runs to succeed instead. A deploy whose host never reports back, such as a build hook, never succeeds, so send from the IndexNow tile on System → Operations after it's live, or call `toolkit.seo.indexNow.send({ actor })`.
 
 Search engines check your key at `/<key>.txt`. The CMS serves it when your `siteUrl` is on its own address, and `site:build` writes it into static builds. Other frontends must serve the file themselves, with the key as its only content.

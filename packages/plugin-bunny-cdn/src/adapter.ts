@@ -59,10 +59,10 @@ const bunnyCdnAdapter = (options: PluginOptions): CdnAdapterInstance => ({
 	cache: {
 		//* spaces around every tag let a purge match it as a whole word, and the colons keep the
 		//* edge spaces from being trimmed
-		headers: (policy) => ({
+		headers: (_context, policy) => ({
 			"CDN-Tag": `: ${policy.tags.map(toCacheTag).join(" ")} :`,
 		}),
-		purge: async (tags) => {
+		purge: async (_context, { tags }) => {
 			//* a response still being sent during the purge can refill the cache, so it's purged again
 			const repeat = setTimeout(() => {
 				purgeTags(options, tags).catch((error: unknown) => {

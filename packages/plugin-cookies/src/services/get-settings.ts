@@ -23,11 +23,11 @@ const getSettings: ServiceFn<
 	],
 	CookieSettings | null
 > = async (context, { options, input, publicOnly, documents }) => {
-	const environment = input.version ?? options.environments.at(-1);
+	const version = input.version ?? options.environments.at(-1);
 	//* so a public read can't reach unpublished settings in latest
 	if (
-		environment === undefined ||
-		(publicOnly && !options.environments.includes(environment))
+		version === undefined ||
+		(publicOnly && !options.environments.includes(version))
 	) {
 		return {
 			error: {
@@ -42,7 +42,7 @@ const getSettings: ServiceFn<
 	const fallbackLocale = getDefaultLocale(context);
 	const document = await documents.getSingle({
 		collectionKey: SETTINGS_COLLECTION_KEY,
-		version: environment,
+		version,
 		locale: input.locale ?? fallbackLocale,
 		fallbackLocale,
 		depth: 0,
@@ -54,7 +54,7 @@ const getSettings: ServiceFn<
 	const policy = cookiePolicySchema.safeParse({
 		...document.data.fields,
 		locale: document.data.locale ?? null,
-		environment,
+		version,
 	});
 	if (!policy.success) {
 		return {

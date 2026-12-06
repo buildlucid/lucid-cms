@@ -44,7 +44,7 @@ const adaptConfig: RuntimeAdaptConfig = (
 			}
 
 			draft.http.extensions.push({
-				name: "runtime-node:compression",
+				key: "runtime-node:compression",
 				phase: "beforeMiddleware",
 				register: (app) => {
 					// Compress JSON and HTML on demand. Media keeps strong ETags.
@@ -52,7 +52,7 @@ const adaptConfig: RuntimeAdaptConfig = (
 				},
 			});
 			draft.http.extensions.push({
-				name: "runtime-node:static-assets",
+				key: "runtime-node:static-assets",
 				phase: "afterSetup",
 				register: async (app, config) => {
 					const paths = getBuildPaths(config);

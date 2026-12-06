@@ -1,4 +1,5 @@
 import type {
+	Actor,
 	CoreToolkit,
 	JobReceipt,
 	ServiceResponse,
@@ -10,10 +11,12 @@ const enqueueSync = (data: {
 	toolkit: CoreToolkit;
 	indexKey: string;
 	job: SyncJob;
+	actor: Actor;
 }): ServiceResponse<JobReceipt> =>
-	data.toolkit.jobs.enqueueJob({
+	data.toolkit.jobs.enqueueSingle({
 		job: data.job,
 		payload: { index: data.indexKey },
+		actor: data.actor,
 	});
 
 export default enqueueSync;

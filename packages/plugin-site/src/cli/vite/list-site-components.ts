@@ -15,7 +15,7 @@ const listSiteComponents = async (context: SiteViteContext) => {
 	})) {
 		const name = normalizePath(file);
 		const integration = ui.match(name);
-		if (integration) components.push({ name, integration: integration.name });
+		if (integration) components.push({ name, integration: integration.key });
 	}
 
 	return components.sort((a, b) => (a.name < b.name ? -1 : 1));

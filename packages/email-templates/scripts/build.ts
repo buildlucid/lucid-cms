@@ -18,7 +18,7 @@ const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const packageDir = path.resolve(currentDir, "..");
 const templatesDir = path.join(packageDir, "templates");
 /**
- * Shared MJML includes. The light palette and logo must stay readable in clients that invert colours.
+ * Shared MJML includes. The light palette and logo must stay readable in clients that invert colors.
  */
 const partialsDir = path.join(templatesDir, "partials");
 const coreDir = path.resolve(packageDir, "../core");

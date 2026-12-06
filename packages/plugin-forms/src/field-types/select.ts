@@ -9,6 +9,6 @@ export default defineFormFieldType({
 	label: copy("admin:plugin.forms.field.select.label"),
 	control: "select",
 	settings: [optionsSetting()],
-	without: ["defaultValue"],
+	without: ["default"],
 	schema: choiceSchema,
 });

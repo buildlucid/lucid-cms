@@ -11,7 +11,7 @@ export const previewSchema = {
 			description: "The preview token the builder holds",
 		}),
 		[previewParams.theme]: z.enum(["light", "dark"]).optional().meta({
-			description: "The admin's colour theme, which the page follows",
+			description: "The admin's color theme, which the page follows",
 		}),
 		locale: z.string().trim().min(1).optional().meta({
 			description:

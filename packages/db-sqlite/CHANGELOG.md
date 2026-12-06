@@ -9,7 +9,8 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/db-sqlite` to `@lucidcms/sqlite`, and versions now match `@lucidcms/core`.
+- Renamed `SQLiteAdapter` to `SqliteAdapter`.
 
 ### Bug Fixes:
 
-- Database schema checks now correctly recognise foreign keys that use multiple columns.
+- Database schema checks now correctly recognize foreign keys that use multiple columns.

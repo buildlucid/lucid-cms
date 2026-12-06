@@ -41,7 +41,7 @@ const createSubmissionsCollection = (
 		},
 		ai: {
 			instructions:
-				"What visitors sent through the website's forms. Answers are in `values.data`, keyed by field name, with each field's label in `values.fields`. Only change `status`.",
+				"What visitors sent through the website's forms. Answers are in `values.data`, by field key, with each field's label in `values.fields`. Only change `status`.",
 		},
 		localized: false,
 		actions: { create: false },

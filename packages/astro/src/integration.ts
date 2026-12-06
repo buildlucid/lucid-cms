@@ -24,7 +24,7 @@ import type { LucidAstroOptions } from "./types.js";
  * Integrates Lucid routes, types and admin output with Astro. Waits for development migrations and
  * avoids duplicate request logs.
  */
-const lucidCMS = (options: LucidAstroOptions = {}): AstroIntegration => {
+const lucidCms = (options: LucidAstroOptions = {}): AstroIntegration => {
 	let project: LucidViteProject | undefined;
 	/** Settles once the dev server's start-up migrations finish, with whether they completed. */
 	let ready: Promise<boolean> | undefined;
@@ -165,4 +165,4 @@ const lucidCMS = (options: LucidAstroOptions = {}): AstroIntegration => {
 	};
 };
 
-export default lucidCMS;
+export default lucidCms;

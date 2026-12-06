@@ -32,7 +32,7 @@ test("makes hosted email templates available without a filesystem artifact", asy
 	});
 	expect(
 		config.http.extensions.some(
-			({ name }) => name === "runtime-node:static-assets",
+			({ key }) => key === "runtime-node:static-assets",
 		),
 	).toBe(false);
 });

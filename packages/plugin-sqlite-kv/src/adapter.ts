@@ -1,87 +1,87 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import {
-	DEFAULT_KV_NAMESPACE,
-	getKVNamespacePrefix,
+	DEFAULT_KV_PREFIX,
+	getKvPrefix,
 	pluginDirectory,
-	resolveKVKey,
+	resolveKvKey,
 } from "@lucidcms/core/extension";
 import type {
-	KVAdapterInstance,
-	KVAdapterOptions,
-	KVDeleteManyParams,
-	KVGetManyParams,
-	KVGetParams,
-	KVIncrementParams,
-	KVIncrementResult,
-	KVKeyInput,
-	KVSetInput,
-	KVSetManyParams,
-	KVSetParams,
+	KvAdapterInstance,
+	KvAdapterOptions,
+	KvDeleteManyParams,
+	KvGetManyParams,
+	KvGetParams,
+	KvIncrementParams,
+	KvIncrementResult,
+	KvKeyInput,
+	KvSetInput,
+	KvSetManyParams,
+	KvSetParams,
 	ServiceContext,
 } from "@lucidcms/core/types";
 import Database from "better-sqlite3";
-import { PLUGIN_KEY } from "./constants.js";
+import { ADAPTER_KEY, PLUGIN_KEY } from "./constants.js";
 
 const MILLISECONDS_PER_SECOND = 1000;
 const CLEANUP_INTERVAL_MS = 5 * 60 * MILLISECONDS_PER_SECOND;
 const DATABASE_FILENAME = "kv.db";
 
-type SQLiteDatabase = import("better-sqlite3").Database;
-type SQLiteStatement<
+type SqliteDatabase = import("better-sqlite3").Database;
+type SqliteStatement<
 	BindParameters extends unknown[] = unknown[],
 	Result = unknown,
 > = import("better-sqlite3").Statement<BindParameters, Result>;
 
-type SQLiteStatements = {
-	get: SQLiteStatement<[string, number], { value: string }>;
-	set: SQLiteStatement<[string, string, number | null]>;
-	has: SQLiteStatement<[string, number]>;
-	incrementGet: SQLiteStatement<
+type SqliteStatements = {
+	get: SqliteStatement<[string, number], { value: string }>;
+	set: SqliteStatement<[string, string, number | null]>;
+	has: SqliteStatement<[string, number]>;
+	incrementGet: SqliteStatement<
 		[string, number],
 		{ value: string; expires_at: number | null }
 	>;
-	delete: SQLiteStatement<[string]>;
-	clearAll: SQLiteStatement;
-	clearNamespace: SQLiteStatement<[string]>;
-	cleanExpired: SQLiteStatement<[number]>;
+	delete: SqliteStatement<[string]>;
+	clearAll: SqliteStatement;
+	clearPrefix: SqliteStatement<[string]>;
+	cleanExpired: SqliteStatement<[number]>;
 };
 
 type SetManyTransaction = (
-	items: Array<KVSetInput>,
-	setOptions?: Omit<KVSetManyParams, "items">,
+	items: Array<KvSetInput>,
+	setOptions?: Omit<KvSetManyParams, "items">,
 ) => void;
 type DeleteManyTransaction = (
-	keys: KVKeyInput[],
-	keyOptions?: Omit<KVDeleteManyParams, "keys">,
+	keys: KvKeyInput[],
+	keyOptions?: Omit<KvDeleteManyParams, "keys">,
 ) => void;
 type IncrementTransaction = (
 	key: string,
-	incrementOptions?: Omit<KVIncrementParams, "key">,
-) => KVIncrementResult;
+	incrementOptions?: Omit<KvIncrementParams, "key">,
+) => KvIncrementResult;
 
 /** Creates KV storage backed by Lucid's SQLite-compatible database. */
-const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
-	const namespace = options.namespace ?? DEFAULT_KV_NAMESPACE;
-	const namespacePrefix = getKVNamespacePrefix(namespace);
-	let database: SQLiteDatabase | undefined;
-	let statements: SQLiteStatements | undefined;
+const sqliteKvAdapter = (options: KvAdapterOptions = {}): KvAdapterInstance => {
+	const prefix = options.prefix ?? DEFAULT_KV_PREFIX;
+	const keyPrefix = getKvPrefix(prefix);
+	let database: SqliteDatabase | undefined;
+	let statements: SqliteStatements | undefined;
 	let setManyTransaction: SetManyTransaction | undefined;
 	let deleteManyTransaction: DeleteManyTransaction | undefined;
 	let incrementTransaction: IncrementTransaction | undefined;
 	let cleanupInterval: NodeJS.Timeout | undefined;
 
-	const resolveSQLiteKey = (
+	const resolveSqliteKey = (
 		key: string,
 		keyOptions?: {
 			hash?: boolean;
 		},
-	) => resolveKVKey(key, keyOptions, { namespace });
+	) => resolveKvKey(key, keyOptions, { prefix });
 
 	const getExpiresAt = (
 		setOptions?:
-			| Omit<KVSetParams, "key" | "value">
-			| Omit<KVIncrementParams, "key">,
+			| Omit<KvSetParams, "key" | "value">
+			| Omit<KvIncrementParams, "key">,
 	) => {
 		let expiresAt: number | null = null;
 
@@ -94,7 +94,7 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 		return expiresAt;
 	};
 
-	const serialise = (value: unknown) =>
+	const serialize = (value: unknown) =>
 		typeof value === "string" ? value : JSON.stringify(value);
 
 	const getValue = <R>(value: string): R => {
@@ -115,18 +115,18 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 	const setValue = (
 		key: string,
 		value: unknown,
-		setOptions?: Omit<KVSetParams, "key" | "value">,
+		setOptions?: Omit<KvSetParams, "key" | "value">,
 	) => {
 		getStatements().set.run(
-			resolveSQLiteKey(key, setOptions),
-			serialise(value),
+			resolveSqliteKey(key, setOptions),
+			serialize(value),
 			getExpiresAt(setOptions),
 		);
 	};
 
 	return {
 		type: "kv-adapter",
-		key: "sqlite",
+		key: ADAPTER_KEY,
 		local: true,
 		lifecycle: {
 			init: async () => {
@@ -149,7 +149,7 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 					CREATE INDEX IF NOT EXISTS kv_expires_at_index ON kv(expires_at) WHERE expires_at IS NOT NULL;
 				`);
 
-				const nextStatements: SQLiteStatements = {
+				const nextStatements: SqliteStatements = {
 					get: nextDatabase.prepare(
 						"SELECT value FROM kv WHERE key = ? AND (expires_at IS NULL OR expires_at > ?)",
 					),
@@ -164,7 +164,7 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 					),
 					delete: nextDatabase.prepare("DELETE FROM kv WHERE key = ?"),
 					clearAll: nextDatabase.prepare("DELETE FROM kv"),
-					clearNamespace: nextDatabase.prepare(
+					clearPrefix: nextDatabase.prepare(
 						"DELETE FROM kv WHERE instr(key, ?) = 1",
 					),
 					cleanExpired: nextDatabase.prepare(
@@ -175,8 +175,8 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 				statements = nextStatements;
 				setManyTransaction = nextDatabase.transaction(
 					(
-						items: Array<KVSetInput>,
-						setOptions?: Omit<KVSetManyParams, "items">,
+						items: Array<KvSetInput>,
+						setOptions?: Omit<KvSetManyParams, "items">,
 					) => {
 						for (const item of items) {
 							const { key, value, ...itemOptions } = item;
@@ -189,25 +189,25 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 				);
 				deleteManyTransaction = nextDatabase.transaction(
 					(
-						keys: KVKeyInput[],
-						keyOptions?: Omit<KVDeleteManyParams, "keys">,
+						keys: KvKeyInput[],
+						keyOptions?: Omit<KvDeleteManyParams, "keys">,
 					) => {
 						for (const input of keys) {
 							const { key, ...perKeyOptions } =
 								typeof input === "string"
 									? { key: input, ...(keyOptions ?? {}) }
 									: { ...(keyOptions ?? {}), ...input };
-							nextStatements.delete.run(resolveSQLiteKey(key, perKeyOptions));
+							nextStatements.delete.run(resolveSqliteKey(key, perKeyOptions));
 						}
 					},
 				);
 				const increment = nextDatabase.transaction(
 					(
 						key: string,
-						incrementOptions?: Omit<KVIncrementParams, "key">,
-					): KVIncrementResult => {
+						incrementOptions?: Omit<KvIncrementParams, "key">,
+					): KvIncrementResult => {
 						const now = Date.now();
-						const resolvedKey = resolveSQLiteKey(key, incrementOptions);
+						const resolvedKey = resolveSqliteKey(key, incrementOptions);
 						const row = nextStatements.incrementGet.get(resolvedKey, now);
 						const currentValue =
 							row === undefined ? 0 : Number.parseInt(row.value, 10);
@@ -254,10 +254,10 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 		},
 		get: async <R>(
 			_context: ServiceContext,
-			params: KVGetParams,
+			params: KvGetParams,
 		): Promise<R | null> => {
 			const { key, ...kvOptions } = params;
-			const resolvedKey = resolveSQLiteKey(key, kvOptions);
+			const resolvedKey = resolveSqliteKey(key, kvOptions);
 			const row = getStatements().get.get(resolvedKey, Date.now());
 
 			if (!row) return null;
@@ -270,16 +270,16 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 		},
 		has: async (_context, params): Promise<boolean> => {
 			const { key, ...kvOptions } = params;
-			const resolvedKey = resolveSQLiteKey(key, kvOptions);
+			const resolvedKey = resolveSqliteKey(key, kvOptions);
 			const row = getStatements().has.get(resolvedKey, Date.now());
 			return row !== undefined;
 		},
 		delete: async (_context, params) => {
 			const { key, ...kvOptions } = params;
-			const resolvedKey = resolveSQLiteKey(key, kvOptions);
+			const resolvedKey = resolveSqliteKey(key, kvOptions);
 			getStatements().delete.run(resolvedKey);
 		},
-		getMany: async <R>(_context: ServiceContext, params: KVGetManyParams) => {
+		getMany: async <R>(_context: ServiceContext, params: KvGetManyParams) => {
 			const { keys, ...kvOptions } = params;
 			return keys.map((input) => {
 				const { key, ...keyOptions } =
@@ -287,7 +287,7 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 						? { key: input, ...kvOptions }
 						: { ...kvOptions, ...input };
 				const row = getStatements().get.get(
-					resolveSQLiteKey(key, keyOptions),
+					resolveSqliteKey(key, keyOptions),
 					Date.now(),
 				);
 
@@ -311,7 +311,7 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 			const { keys, ...kvOptions } = params;
 			deleteManyTransaction(keys, kvOptions);
 		},
-		increment: async (_context, params): Promise<KVIncrementResult> => {
+		increment: async (_context, params): Promise<KvIncrementResult> => {
 			if (!incrementTransaction) {
 				throw new Error("SQLite KV adapter has not been initialized.");
 			}
@@ -319,8 +319,8 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 			return incrementTransaction(key, kvOptions);
 		},
 		clear: async (_context) => {
-			if (namespacePrefix) {
-				getStatements().clearNamespace.run(namespacePrefix);
+			if (keyPrefix) {
+				getStatements().clearPrefix.run(keyPrefix);
 				return;
 			}
 
@@ -329,4 +329,4 @@ const sqliteKVAdapter = (options: KVAdapterOptions = {}): KVAdapterInstance => {
 	};
 };
 
-export default sqliteKVAdapter;
+export default sqliteKvAdapter;

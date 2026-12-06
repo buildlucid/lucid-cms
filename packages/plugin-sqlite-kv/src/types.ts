@@ -1,3 +1,3 @@
-import type { KVAdapterOptions } from "@lucidcms/core/types";
+import type { KvAdapterOptions } from "@lucidcms/core/types";
 
-export type PluginOptions = KVAdapterOptions;
+export type PluginOptions = KvAdapterOptions;

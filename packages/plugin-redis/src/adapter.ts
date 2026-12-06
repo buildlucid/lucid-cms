@@ -1,22 +1,23 @@
 import {
-	DEFAULT_KV_NAMESPACE,
-	getKVNamespacePrefix,
-	resolveKVKey,
+	DEFAULT_KV_PREFIX,
+	getKvPrefix,
+	resolveKvKey,
 } from "@lucidcms/core/extension";
 import type {
-	KVAdapterInstance,
-	KVDeleteManyParams,
-	KVGetManyParams,
-	KVGetParams,
-	KVIncrementResult,
+	KvAdapterInstance,
+	KvDeleteManyParams,
+	KvGetManyParams,
+	KvGetParams,
+	KvIncrementResult,
 	ServiceContext,
 } from "@lucidcms/core/types";
 import type { Redis as RedisClient } from "ioredis";
 import { Redis } from "ioredis";
+import { ADAPTER_KEY } from "./constants.js";
 import type { PluginOptions } from "./types.js";
 import getRedisExpirationTtl from "./utils/get-expiration-ttl.js";
-import parseKVValue from "./utils/parse-kv-value.js";
-import serialiseKVValue from "./utils/serialise-kv-value.js";
+import parseKvValue from "./utils/parse-kv-value.js";
+import serializeKvValue from "./utils/serialize-kv-value.js";
 
 const MAX_KEY_BYTES = 512;
 const CLEAR_BATCH_SIZE = 500;
@@ -29,17 +30,17 @@ end
 return { value, redis.call("TTL", KEYS[1]) }
 `;
 
-const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
+const redisKvAdapter = (options: PluginOptions): KvAdapterInstance => {
 	let client: RedisClient | undefined;
-	const namespace = options.namespace ?? DEFAULT_KV_NAMESPACE;
-	const namespacePrefix = getKVNamespacePrefix(namespace);
+	const prefix = options.prefix ?? DEFAULT_KV_PREFIX;
+	const keyPrefix = getKvPrefix(prefix);
 
 	const resolveRedisKey = (
 		key: string,
 		keyOptions?: {
 			hash?: boolean;
 		},
-	) => resolveKVKey(key, keyOptions, { maxKeyBytes: MAX_KEY_BYTES, namespace });
+	) => resolveKvKey(key, keyOptions, { maxKeyBytes: MAX_KEY_BYTES, prefix });
 
 	const getClient = () => {
 		if (!client) {
@@ -50,7 +51,7 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 
 	return {
 		type: "kv-adapter",
-		key: "redis",
+		key: ADAPTER_KEY,
 		lifecycle: {
 			init: async () => {
 				if (client) return;
@@ -69,27 +70,27 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 		},
 		get: async <R>(
 			_context: ServiceContext,
-			params: KVGetParams,
+			params: KvGetParams,
 		): Promise<R | null> => {
 			const { key, ...kvOptions } = params;
 			const resolvedKey = resolveRedisKey(key, kvOptions);
 			const value = await getClient().get(resolvedKey);
 			if (value === null) return null;
 
-			return parseKVValue(value);
+			return parseKvValue(value);
 		},
 		set: async (_context, params): Promise<void> => {
 			const { key, value, ...kvOptions } = params;
 			const resolvedKey = resolveRedisKey(key, kvOptions);
-			const serialised = serialiseKVValue(value);
+			const serialized = serializeKvValue(value);
 			const ttl = getRedisExpirationTtl(kvOptions);
 
 			if (ttl) {
-				await getClient().setex(resolvedKey, ttl, serialised);
+				await getClient().setex(resolvedKey, ttl, serialized);
 				return;
 			}
 
-			await getClient().set(resolvedKey, serialised);
+			await getClient().set(resolvedKey, serialized);
 		},
 		has: async (_context, params): Promise<boolean> => {
 			const { key, ...kvOptions } = params;
@@ -102,7 +103,7 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 			const resolvedKey = resolveRedisKey(key, kvOptions);
 			await getClient().unlink(resolvedKey);
 		},
-		getMany: async <R>(_context: ServiceContext, params: KVGetManyParams) => {
+		getMany: async <R>(_context: ServiceContext, params: KvGetManyParams) => {
 			const { keys, ...options } = params;
 			const resolvedKeys = keys.map((input) => {
 				const { key, ...keyOptions } =
@@ -125,7 +126,7 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 				const value = values[index] ?? null;
 				return {
 					key: item.key,
-					value: value === null ? null : parseKVValue<R>(value),
+					value: value === null ? null : parseKvValue<R>(value),
 				};
 			});
 		},
@@ -137,19 +138,19 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 				const { key, value, ...itemOptions } = item;
 				const kvOptions = { ...(options ?? {}), ...itemOptions };
 				const resolvedKey = resolveRedisKey(key, kvOptions);
-				const serialised = serialiseKVValue(value);
+				const serialized = serializeKvValue(value);
 				const ttl = getRedisExpirationTtl(kvOptions);
 
 				if (ttl) {
-					pipeline.setex(resolvedKey, ttl, serialised);
+					pipeline.setex(resolvedKey, ttl, serialized);
 				} else {
-					pipeline.set(resolvedKey, serialised);
+					pipeline.set(resolvedKey, serialized);
 				}
 			}
 
 			await pipeline.exec();
 		},
-		deleteMany: async (_context, params: KVDeleteManyParams) => {
+		deleteMany: async (_context, params: KvDeleteManyParams) => {
 			const { keys, ...options } = params;
 			const resolvedKeys = keys.map((input) => {
 				const { key, ...keyOptions } =
@@ -167,7 +168,7 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 				}
 			}
 		},
-		increment: async (_context, params): Promise<KVIncrementResult> => {
+		increment: async (_context, params): Promise<KvIncrementResult> => {
 			const { key, ...kvOptions } = params;
 			const resolvedKey = resolveRedisKey(key, kvOptions);
 			const ttl = getRedisExpirationTtl(kvOptions) ?? 0;
@@ -188,9 +189,9 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 			const keys: string[] = [];
 			let cursor = "0";
 			const client = getClient();
-			// Escape Redis glob metacharacters so namespace prefixes match literally.
-			const pattern = namespacePrefix
-				? `${namespacePrefix.replace(/[\\*?[\]]/g, "\\$&")}*`
+			// Escape Redis glob metacharacters so the key prefix matches literally.
+			const pattern = keyPrefix
+				? `${keyPrefix.replace(/[\\*?[\]]/g, "\\$&")}*`
 				: "*";
 
 			do {
@@ -217,4 +218,4 @@ const redisKVAdapter = (options: PluginOptions): KVAdapterInstance => {
 	};
 };
 
-export default redisKVAdapter;
+export default redisKvAdapter;

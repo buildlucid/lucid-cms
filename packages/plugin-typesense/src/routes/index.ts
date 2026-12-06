@@ -1,10 +1,10 @@
 import {
 	copy,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 	serviceWrapper,
 } from "@lucidcms/core";
 import {
@@ -26,7 +26,7 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 		path: REBUILD_ROUTE,
 		schema: controllerSchemas.rebuild,
 		middleware: [
-			middleware.validateCSRF(),
+			middleware.validateCsrf(),
 			middleware.authenticate(),
 			middleware.rateLimiter({
 				mode: "user",
@@ -36,16 +36,16 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			}),
 			middleware.permissions(["settings:update"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Queue a rebuild of every Typesense index from its sources. Each index keeps serving searches until its rebuild is swapped in.",
 			tags: ["typesense-plugin"],
 			summary: "Rebuild Indexes",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				status: 202,
 				dataSchema: controllerSchemas.rebuild.response,
 			}),
-			parameters: openAPI.parameters({ headers: { csrf: true } }),
+			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, context, toolkit }) => {
 			const queued = await serviceWrapper(queueRebuilds, {
@@ -55,11 +55,16 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 					name: copy("server:plugin.typesense.rebuild.error.name"),
 					message: copy("server:plugin.typesense.rebuild.error.message"),
 				},
-			})(context, { options, job, toolkit });
+			})(context, {
+				options,
+				job,
+				toolkit,
+				actor: { type: "user", userId: hono.get("auth").id },
+			});
 			if (queued.error) throw new LucidError(queued.error);
 
 			hono.status(202);
-			return hono.json(formatAPIResponse(hono, { data: queued.data }));
+			return hono.json(formatApiResponse(hono, { data: queued.data }));
 		},
 	}),
 	defineRoute({
@@ -70,12 +75,12 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			middleware.authenticate(),
 			middleware.permissions(["settings:read"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Read each Typesense index's pending changes, rebuild progress and last error.",
 			tags: ["typesense-plugin"],
 			summary: "Get Index Statuses",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.status.response,
 			}),
 		},
@@ -90,7 +95,7 @@ const routes = (options: ResolvedOptions, job: SyncJob) => [
 			})(context, { options });
 			if (statuses.error) throw new LucidError(statuses.error);
 
-			return hono.json(formatAPIResponse(hono, { data: statuses.data }));
+			return hono.json(formatApiResponse(hono, { data: statuses.data }));
 		},
 	}),
 ];

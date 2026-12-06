@@ -1,9 +1,9 @@
-import type { RichTextJSON } from "@lucidcms/richtext";
+import type { RichTextJson } from "@lucidcms/richtext";
 import { describe, expect, test } from "vitest";
 import richText from "./rich-text.js";
 
 /** A rich text field as content reads give it, with its embedded brick filled in. */
-const node: RichTextJSON = {
+const node: RichTextJson = {
 	type: "doc",
 	content: [
 		{

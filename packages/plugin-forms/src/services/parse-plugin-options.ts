@@ -4,7 +4,7 @@ import type {
 	CollectionLocalizationConfig,
 	CollectionPublishingOptions,
 } from "@lucidcms/core/types";
-import { keyPattern, PLUGIN_KEY, spam } from "../constants.js";
+import { fieldTypeKeyPattern, PLUGIN_KEY, spam } from "../constants.js";
 import builtInFieldTypes from "../field-types/index.js";
 import isRecord from "../shared/is-record.js";
 import type {
@@ -163,10 +163,10 @@ const parsePluginOptions = (
 
 	const fieldTypes = new Map<string, FormFieldTypeDefinition>();
 	for (const type of [...builtInFieldTypes, ...parsed.data.fieldTypes]) {
-		if (!keyPattern.test(type.key)) {
+		if (!fieldTypeKeyPattern.test(type.key)) {
 			throw new LucidError({
 				scope: PLUGIN_KEY,
-				message: `Field type key '${type.key}' must start with a letter and hold only letters, numbers, hyphens and underscores.`,
+				message: `Field type key '${type.key}' must use lowercase letters, numbers and single hyphens, starting with a letter, eg. "star-rating".`,
 			});
 		}
 		if (fieldTypes.has(type.key)) {

@@ -12,13 +12,13 @@ export type MediaUrlOptions = Pick<ResolveInput, "preset" | "format">;
 const mediaUrl = withRender(
 	async (
 		render: RenderInfo<SiteState>,
-		media: { key: string } | string,
+		media: { id: number } | number,
 		options: MediaUrlOptions = {},
 	): Promise<string | null> => {
 		render.tagCache(contentCacheTags.media);
 
 		const response = await render.state.toolkit.media.resolveUrl({
-			key: typeof media === "string" ? media : media.key,
+			id: typeof media === "number" ? media : media.id,
 			preset: options.preset,
 			format: options.format,
 			libraryOnly: true,

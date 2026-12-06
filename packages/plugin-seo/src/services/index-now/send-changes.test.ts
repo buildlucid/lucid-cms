@@ -1,6 +1,6 @@
 import { logger } from "@lucidcms/core";
 import { createServiceContext } from "@lucidcms/core/runtime";
-import { SQLiteAdapter } from "@lucidcms/sqlite";
+import { SqliteAdapter } from "@lucidcms/sqlite";
 import {
 	afterEach,
 	beforeAll,
@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({ getListedUrls: vi.fn() }));
 //* the listed pages come straight from the sitemap's services, which have their own tests
 vi.mock("./get-listed-urls.js", () => ({ default: mocks.getListedUrls }));
 
-const adapter = new SQLiteAdapter({ database: ":memory:" });
+const adapter = new SqliteAdapter({ database: ":memory:" });
 const database = await adapter.connect();
 const db = database.client.$extendTables<IndexNowTables>();
 const context = createServiceContext({

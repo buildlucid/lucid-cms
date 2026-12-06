@@ -3,7 +3,7 @@ import type messages from "../../translations/en.admin.json";
 
 type SiteTranslations = TranslationRegistry<typeof messages>;
 declare global {
-	namespace LucidCMS {
+	namespace LucidCms {
 		interface TranslationKeys extends SiteTranslations {}
 	}
 }

@@ -1,10 +1,10 @@
 import {
 	copy,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
-	openAPI,
+	openApi,
 	serviceWrapper,
 } from "@lucidcms/core";
 import { indexNow } from "../constants.js";
@@ -19,7 +19,7 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 		path: indexNow.sendRoute,
 		schema: controllerSchemas.send,
 		middleware: [
-			middleware.validateCSRF(),
+			middleware.validateCsrf(),
 			middleware.authenticate(),
 			middleware.rateLimiter({
 				mode: "user",
@@ -29,28 +29,28 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			}),
 			middleware.permissions(["settings:update"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Queue a job that sends IndexNow the sitemap's pages that are new, changed or gone, and any still waiting from earlier sends.",
 			tags: ["seo-plugin"],
 			summary: "Send Changed Pages to IndexNow",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				status: 202,
 				dataSchema: controllerSchemas.send.response,
 			}),
-			parameters: openAPI.parameters({ headers: { csrf: true } }),
+			parameters: openApi.parameters({ headers: { csrf: true } }),
 		},
 		handler: async ({ hono, toolkit }) => {
-			const queued = await toolkit.jobs.enqueueJob({
+			const queued = await toolkit.jobs.enqueueSingle({
 				job,
 				payload: null,
-				options: { createdByUserId: hono.get("auth").id },
+				actor: { type: "user", userId: hono.get("auth").id },
 			});
 			if (queued.error) throw new LucidError(queued.error);
 
 			hono.status(202);
 			return hono.json(
-				formatAPIResponse(hono, { data: { jobId: queued.data.jobId } }),
+				formatApiResponse(hono, { data: { jobId: queued.data.jobId } }),
 			);
 		},
 	}),
@@ -62,12 +62,12 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			middleware.authenticate(),
 			middleware.permissions(["settings:read"]),
 		],
-		openAPI: {
+		docs: {
 			description:
 				"Read how many URLs are waiting to be sent to IndexNow, and when it last accepted changed pages and how many.",
 			tags: ["seo-plugin"],
 			summary: "Get IndexNow Status",
-			responses: openAPI.responses({
+			responses: openApi.responses({
 				dataSchema: controllerSchemas.status.response,
 			}),
 		},
@@ -82,7 +82,7 @@ const indexNowRoutes = (job: SendIndexNowJob) => [
 			})(context);
 			if (status.error) throw new LucidError(status.error);
 
-			return hono.json(formatAPIResponse(hono, { data: status.data }));
+			return hono.json(formatApiResponse(hono, { data: status.data }));
 		},
 	}),
 ];

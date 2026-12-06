@@ -7,7 +7,7 @@ import {
 import type {
 	CollectionTableNames,
 	LucidBrickTableName,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -54,13 +54,13 @@ const getDocumentEntries: ServiceFn<
 
 		const tables = tablesRes.data;
 		const versions = sql<
-			LucidDB[CollectionTableNames["version"]]
+			LucidDb[CollectionTableNames["version"]]
 		>`${sql.table(tables.version)}`;
 		const documentFields = sql<
-			LucidDB[CollectionTableNames["documentFields"]]
+			LucidDb[CollectionTableNames["documentFields"]]
 		>`${sql.table(tables.documentFields)}`;
 		const seoBricks = sql<
-			LucidDB[LucidBrickTableName]
+			LucidDb[LucidBrickTableName]
 		>`${sql.table(brickTableRes.data.name)}`;
 		const path = sql.ref(`f.${prefixGeneratedColName(target.pathField)}`);
 		const seoColumn = (key: string) =>

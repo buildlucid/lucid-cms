@@ -25,12 +25,12 @@ const validateValues = (
 		const type = fieldTypes.get(formField.type);
 		if (!type || type.control === "file") continue;
 
-		const raw = input[formField.name];
+		const raw = input[formField.key];
 		if (isEmpty(raw)) {
 			if (formField.required) {
-				errors[formField.name] = { code: "required", message: REQUIRED };
+				errors[formField.key] = { code: "required", message: REQUIRED };
 			} else {
-				values[formField.name] = null;
+				values[formField.key] = null;
 			}
 			continue;
 		}
@@ -38,7 +38,7 @@ const validateValues = (
 		const parsed = type.schema(formField).safeParse(raw);
 		if (!parsed.success) {
 			const issue = parsed.error.issues[0];
-			errors[formField.name] = {
+			errors[formField.key] = {
 				code: issueCode(issue),
 				message: issue?.message ?? "Check this answer.",
 			};
@@ -46,11 +46,11 @@ const validateValues = (
 		}
 		//* an unticked box can still be posted, as false
 		if (formField.required && (parsed.data === false || isEmpty(parsed.data))) {
-			errors[formField.name] = { code: "required", message: REQUIRED };
+			errors[formField.key] = { code: "required", message: REQUIRED };
 			continue;
 		}
 
-		values[formField.name] = parsed.data;
+		values[formField.key] = parsed.data;
 	}
 
 	return { values, errors };

@@ -1,14 +1,18 @@
 import { copy, LucidError } from "@lucidcms/core";
 import type { MediaDeliveryAdapterInstance } from "@lucidcms/core/types";
 import mime from "mime";
-import { MAX_SOURCE_PIXELS, MAX_TONE_MAPPED_PIXELS } from "../constants.js";
+import {
+	ADAPTER_KEY,
+	MAX_SOURCE_PIXELS,
+	MAX_TONE_MAPPED_PIXELS,
+} from "../constants.js";
 import encodeToneMapped from "./encode-tone-mapped.js";
 import rotateFocalPoint from "./rotate-focal-point.js";
 
 /** Sharp-backed media delivery with on-demand image transformation. */
-const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
+const sharpDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 	type: "media-delivery-adapter",
-	key: "sharp",
+	key: ADAPTER_KEY,
 	resolveFile: () => ({ type: "lucid" }),
 	processImage: async (_context, { stream, options, hdr }) => {
 		try {
@@ -18,11 +22,7 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 			// only holds memory.
 			sharp.cache(false);
 
-			const chunks: Buffer[] = [];
-			for await (const chunk of stream) {
-				chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-			}
-			const input = Buffer.concat(chunks);
+			const input = Buffer.from(await new Response(stream).arrayBuffer());
 			const toneMap = hdr === "pq" || hdr === "hlg" ? hdr : null;
 			const sharpOptions = {
 				limitInputPixels: toneMap ? MAX_TONE_MAPPED_PIXELS : MAX_SOURCE_PIXELS,
@@ -165,4 +165,4 @@ const sharpMediaDeliveryAdapter = (): MediaDeliveryAdapterInstance => ({
 	},
 });
 
-export default sharpMediaDeliveryAdapter;
+export default sharpDeliveryAdapter;

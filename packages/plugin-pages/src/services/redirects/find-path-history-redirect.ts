@@ -54,7 +54,7 @@ const findPathHistoryRedirect: ServiceFn<
 				);
 				return (
 					collection !== undefined &&
-					getPublishedVersion(collection, data.lookup.environment) ===
+					getPublishedVersion(collection, data.lookup.version) ===
 						row.environment
 				);
 			})
@@ -70,7 +70,7 @@ const findPathHistoryRedirect: ServiceFn<
 			const pathRes = await findCurrentPath(context, {
 				collectionKey: row.collection_key,
 				documentId: row.document_id,
-				environment: data.lookup.environment,
+				environment: data.lookup.version,
 				locale: row.locale,
 				localized:
 					data.config.collections.find(

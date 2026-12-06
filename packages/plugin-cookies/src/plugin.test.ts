@@ -140,7 +140,7 @@ test("records the policy rendered to the visitor until the decision expires", as
 			},
 		});
 		assert(created.data, JSON.stringify(created.error));
-		const settings = await toolkit.cookies?.get();
+		const settings = await toolkit.cookies?.getSettings();
 		assert(settings?.data?.recording, JSON.stringify(settings?.error));
 		const { endpoint, token } = settings.data.recording;
 
@@ -194,7 +194,7 @@ test("records the policy rendered to the visitor until the decision expires", as
 		//* the export names the policy each visitor saw, with a column per category
 		const exported = await exportRecords(context, { days: 1 });
 		expect(exported.data?.split("\r\n")).toEqual([
-			"Recorded,Consent ID,Action,Consent version,Language,Environment,essential,analytics",
+			"Recorded,Consent ID,Action,Consent version,Language,Version,essential,analytics",
 			`${record.created_at},${decision.consentId},accept,1,,latest,yes,yes`,
 		]);
 
@@ -207,7 +207,13 @@ test("records the policy rendered to the visitor until the decision expires", as
 		);
 		assert(job);
 		expect(
-			(await toolkit.jobs.enqueueJob({ job, payload: null })).error,
+			(
+				await toolkit.jobs.enqueueSingle({
+					job,
+					payload: null,
+					actor: { type: "system" },
+				})
+			).error,
 		).toBeUndefined();
 		await expect.poll(rows).toEqual([]);
 	} finally {
@@ -238,7 +244,7 @@ test("reads any version on the server, and only the ones websites are given over
 			});
 
 		//* a site on latest draws the unpublished settings itself
-		const latest = await toolkit.cookies?.get({ version: "latest" });
+		const latest = await toolkit.cookies?.getSettings({ version: "latest" });
 		expect(latest?.data?.policy.bannerTitle).toBe("Draft notice");
 		//* recording is paused, so pages are given nowhere to record a decision
 		expect(latest?.data?.recording).toBeNull();

@@ -37,7 +37,7 @@ const staticFilesHandler =
 			//* built once for every file, rather than once a file through the toolkit
 			const sitemapRes = await getSitemap(context, {
 				options,
-				input: { environment: meta.environment },
+				input: { version: meta.environment },
 			});
 			if (sitemapRes.error) throw new LucidError(sitemapRes.error);
 

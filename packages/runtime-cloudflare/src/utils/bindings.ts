@@ -9,7 +9,7 @@ import type {
 	CloudflareBindingsOptions,
 	CloudflareEmailBindingOptions,
 	CloudflareImagesBindingOptions,
-	CloudflareKVNamespaceBindingOptions,
+	CloudflareKvNamespaceBindingOptions,
 	CloudflareQueueBindingOptions,
 	CloudflareR2BucketBindingOptions,
 } from "../types.js";
@@ -22,7 +22,7 @@ type BindingOption<T extends { binding?: string }> = true | string | T;
 /** Converts boolean or string shorthand into the expanded binding options. */
 const normalizeBinding = <
 	T extends
-		| CloudflareKVNamespaceBindingOptions
+		| CloudflareKvNamespaceBindingOptions
 		| CloudflareImagesBindingOptions
 		| CloudflareR2BucketBindingOptions
 		| CloudflareQueueBindingOptions
@@ -51,7 +51,7 @@ const normalizeBinding = <
 export const normalizeCloudflareBindings = (
 	bindings: CloudflareBindingsOptions | undefined,
 ) => ({
-	kv: normalizeBinding<CloudflareKVNamespaceBindingOptions>(
+	kv: normalizeBinding<CloudflareKvNamespaceBindingOptions>(
 		bindings?.kv,
 		DEFAULT_KV_BINDING,
 	),

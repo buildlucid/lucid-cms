@@ -6,6 +6,9 @@
 
 - Renamed from `@lucidcms/plugin-filesystem` to `@lucidcms/filesystem`, and versions now match `@lucidcms/core`.
 - Adds its adapter to `media.storageAdapters`, and no longer renames files, as changing a media item's visibility no longer moves its file.
+- Removed the `secretKey` option. Links are now signed with `secrets.signing`.
+- Renamed `FileSystemStorageAdapterOptions` to `FilesystemStorageAdapterOptions`.
+- Upload and download links now use `/api/v1/filesystem/*` instead of `/api/v1/fs/*`.
 
 ### Bug Fixes:
 

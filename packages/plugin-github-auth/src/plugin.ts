@@ -1,7 +1,7 @@
 import { definePlugin } from "@lucidcms/core";
 import { pluginPublicPath } from "@lucidcms/core/extension";
 import type { LucidPlugin } from "@lucidcms/core/types";
-import { PACKAGE_INFO, PLUGIN_IDENTIFIER, PLUGIN_KEY } from "./constants.js";
+import { PACKAGE_INFO, PLUGIN_KEY, PROVIDER_KEY } from "./constants.js";
 import type { PluginOptions } from "./types/types.js";
 
 const ICON_PATH = pluginPublicPath(PLUGIN_KEY, "icon.svg");
@@ -26,8 +26,8 @@ const plugin: LucidPlugin<PluginOptions> = (pluginOptions) => {
 			}
 
 			draft.auth.providers.push({
-				key: PLUGIN_IDENTIFIER,
-				name: "GitHub",
+				key: PROVIDER_KEY,
+				label: "GitHub",
 				icon: `/${ICON_PATH}`,
 				enabled: pluginOptions.enabled ?? true,
 				bypassTwoFactor: pluginOptions.bypassTwoFactor ?? false,

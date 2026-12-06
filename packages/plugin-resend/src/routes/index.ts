@@ -2,7 +2,7 @@ import {
 	copy,
 	defineRoute,
 	LucidError,
-	openAPI,
+	openApi,
 	serviceWrapper,
 } from "@lucidcms/core";
 import { controllerSchemas } from "../schema/webhook.js";
@@ -13,12 +13,12 @@ const routes = (pluginOptions: PluginOptions) => [
 	defineRoute({
 		method: "post",
 		path: "/api/v1/resend/webhook",
-		openAPI: {
+		docs: {
 			description: "Webhook for receiving delivery status updates.",
 			tags: ["resend-plugin"],
 			summary: "Resend Webhook",
-			requestBody: openAPI.requestBody(controllerSchemas.webhook.body),
-			responses: openAPI.responses(),
+			requestBody: openApi.requestBody(controllerSchemas.webhook.body),
+			responses: openApi.responses(),
 		},
 		handler: async ({ hono, context }) => {
 			const rawBody = await hono.req.text();

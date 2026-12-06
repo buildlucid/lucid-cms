@@ -7,7 +7,7 @@ import createRobotsToolkit from "../toolkit/robots/index.js";
 
 declare module "@lucidcms/core/types" {
 	interface CustomExternalScopes {
-		"robots:read": true;
+		"seo:read-robots": true;
 	}
 }
 
@@ -24,7 +24,7 @@ const robotsRoutes = (options: SeoPluginOptionsInternal) => [
 		path: robots.route,
 		schema: controllerSchemas.text,
 		access,
-		openAPI: {
+		docs: {
 			description:
 				"Returns robots.txt for a site origin, the default locale's unless `origin` names another.",
 			tags: ["seo-plugin"],

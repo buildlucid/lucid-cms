@@ -19,7 +19,7 @@ export default defineMigration({
 			.execute();
 
 		await schema
-			.createIndex(`${SUBMISSION_FILES_TABLE}_submission`)
+			.createIndex(`uniq_${SUBMISSION_FILES_TABLE}_submission`)
 			.on(SUBMISSION_FILES_TABLE)
 			.columns(["submission_id", "media_id"])
 			.unique()

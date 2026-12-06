@@ -1,7 +1,7 @@
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -56,10 +56,10 @@ const getExistingRouteItems: ServiceFn<
 	const includesUnassigned = localeValues.includes(null);
 
 	const versions = sql<
-		LucidDB[CollectionTableNames["version"]]
+		LucidDb[CollectionTableNames["version"]]
 	>`${sql.table(versionTable)}`;
 	const fields = sql<
-		LucidDB[CollectionTableNames["documentFields"]]
+		LucidDb[CollectionTableNames["documentFields"]]
 	>`${sql.table(fieldsTable)}`;
 
 	let query = context.db.kysely

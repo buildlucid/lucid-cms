@@ -2,12 +2,12 @@ import { describe, expect, test } from "vitest";
 import type { UiIntegration } from "../../ui/types.js";
 import resolveIntegrations from "./resolve-integrations.js";
 
-const jsx = (name: string, include?: string[]): UiIntegration => ({
-	name,
+const jsx = (key: string, include?: string[]): UiIntegration => ({
+	key,
 	extensions: [".jsx", ".tsx"],
 	include,
-	server: `@acme/site-${name}/server`,
-	client: `@acme/site-${name}/client`,
+	server: `@acme/site-${key}/server`,
+	client: `@acme/site-${key}/client`,
 });
 
 describe("resolveIntegrations", () => {
@@ -16,8 +16,8 @@ describe("resolveIntegrations", () => {
 			jsx("react"),
 			jsx("solid", ["components/solid/**"]),
 		]);
-		expect(match("components/solid/Toggle.tsx")?.name).toBe("solid");
-		expect(match("components/Counter.tsx")?.name).toBe("react");
+		expect(match("components/solid/Toggle.tsx")?.key).toBe("solid");
+		expect(match("components/Counter.tsx")?.key).toBe("react");
 		expect(match("components/card.kiln")).toBeNull();
 		expect(list[0]?.filter.exclude).toEqual(["components/solid/**"]);
 	});

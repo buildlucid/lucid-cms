@@ -5,7 +5,7 @@ import {
 } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
-	LucidDB,
+	LucidDb,
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
@@ -48,10 +48,10 @@ const findPageAtPath: ServiceFn<
 			if (tablesRes.error) return tablesRes;
 			const tables = tablesRes.data;
 			const versions = sql<
-				LucidDB[CollectionTableNames["version"]]
+				LucidDb[CollectionTableNames["version"]]
 			>`${sql.table(tables.version)}`;
 			const fields = sql<
-				LucidDB[CollectionTableNames["documentFields"]]
+				LucidDb[CollectionTableNames["documentFields"]]
 			>`${sql.table(tables.documentFields)}`;
 
 			const query = context.db.kysely

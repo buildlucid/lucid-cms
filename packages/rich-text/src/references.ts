@@ -1,4 +1,4 @@
-import { type RichTextJSON, richTextNodeNames } from "./types.js";
+import { type RichTextJson, richTextNodeNames } from "./types.js";
 
 /** Raw references whose attributes remain unknown until application validation. */
 export type RichTextReference =
@@ -35,12 +35,12 @@ export type RichTextReference =
 
 /** Extracts every Lucid reference from rich-text JSON. */
 export const extractRichTextReferences = (
-	json: RichTextJSON | null,
+	json: RichTextJson | null,
 ): RichTextReference[] => {
 	if (!json) return [];
 	const references: RichTextReference[] = [];
 
-	const visit = (node: RichTextJSON) => {
+	const visit = (node: RichTextJson) => {
 		if (node.type === richTextNodeNames.document) {
 			references.push({
 				type: "rich-text-document",
@@ -99,7 +99,7 @@ export const extractRichTextReferences = (
 
 /** Returns the stable refs for bricks owned by a rich-text document. */
 export const extractEmbeddedBrickRefs = (
-	json: RichTextJSON | null,
+	json: RichTextJson | null,
 ): string[] => {
 	return Array.from(
 		new Set(
@@ -141,10 +141,10 @@ const documentTarget = (
  * Nodes whose target maps to null are removed, mentions keep their label as text and document links keep their text.
  */
 export const mapRichTextReferences = (
-	json: RichTextJSON,
+	json: RichTextJson,
 	map: RichTextReferenceMapper,
-): RichTextJSON => {
-	const visit = (node: RichTextJSON): RichTextJSON[] => {
+): RichTextJson => {
+	const visit = (node: RichTextJson): RichTextJson[] => {
 		const attrs = node.attrs;
 		let id: number | null | undefined;
 		let key: "documentId" | "mediaId" | "userId" | undefined;
@@ -220,10 +220,10 @@ export const mapRichTextReferences = (
 
 /** Removes embedded brick nodes whose refs are given, eg. bricks an import leaves out. */
 export const removeRichTextEmbeddedBricks = (
-	json: RichTextJSON,
+	json: RichTextJson,
 	refs: ReadonlySet<string>,
-): RichTextJSON => {
-	const visit = (node: RichTextJSON): RichTextJSON[] => {
+): RichTextJson => {
+	const visit = (node: RichTextJson): RichTextJson[] => {
 		if (
 			node.type === richTextNodeNames.embeddedBrick &&
 			typeof node.attrs?.ref === "string" &&

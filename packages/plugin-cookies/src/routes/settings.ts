@@ -1,6 +1,6 @@
 import {
 	defineContentApiRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 } from "@lucidcms/core";
 import { SETTINGS_PATH } from "../constants.js";
@@ -15,7 +15,7 @@ const settingsRoute = (options: ResolvedCookieOptions) =>
 		path: SETTINGS_PATH,
 		access: { type: "public" },
 		schema: { query: settingsInputSchema },
-		openAPI: {
+		docs: {
 			summary: "Get public cookie settings",
 			tags: ["cookies-plugin"],
 		},
@@ -28,7 +28,7 @@ const settingsRoute = (options: ResolvedCookieOptions) =>
 			});
 			if (settings.error) throw new LucidError(settings.error);
 
-			return hono.json(formatAPIResponse(hono, { data: settings.data }));
+			return hono.json(formatApiResponse(hono, { data: settings.data }));
 		},
 	});
 

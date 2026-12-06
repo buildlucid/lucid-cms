@@ -75,8 +75,8 @@ const submitForm: ServiceFn<
 				status: 400,
 				message: copy("server:plugin.forms.submit.invalid"),
 				errors: Object.fromEntries(
-					Object.entries(fieldErrors).map(([name, error]) => [
-						name,
+					Object.entries(fieldErrors).map(([key, error]) => [
+						key,
 						{
 							code: error.code,
 							message: copy.literal(wordError(error, options.messages, locale)),

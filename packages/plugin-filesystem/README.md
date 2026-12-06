@@ -34,7 +34,6 @@ export default defineConfig({
 
 ## Configuration
 
-| Property    | Type     | Description                                                                         |
-| ----------- | -------- | ----------------------------------------------------------------------------------- |
-| `uploadDir` | `string` | Directory used to store uploaded files. Defaults to `uploads`.                      |
-| `secretKey` | `string` | Secret used to sign filesystem media URLs. Defaults to the Lucid encryption secret. |
+| Property    | Type     | Description                                                    |
+| ----------- | -------- | -------------------------------------------------------------- |
+| `uploadDir` | `string` | Directory used to store uploaded files. Defaults to `uploads`. |

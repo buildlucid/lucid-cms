@@ -25,13 +25,13 @@ const readLimit = (settings: FormFieldSettings, key: string) =>
 const resolveField = (
 	type: FormFieldTypeDefinition,
 	given: {
-		name: string;
+		key: string;
 		label?: unknown;
 		required?: unknown;
 		width?: unknown;
-		help?: unknown;
+		description?: unknown;
 		placeholder?: unknown;
-		defaultValue?: unknown;
+		default?: unknown;
 		settings: FormFieldSettings;
 	},
 ): FormField => {
@@ -39,18 +39,18 @@ const resolveField = (
 	const { settings } = given;
 	const base = {
 		type: type.key,
-		name: given.name,
-		label: readText(given.label) ?? given.name,
+		key: given.key,
+		label: readText(given.label) ?? given.key,
 		required: !without.includes("required") && given.required === true,
 		width:
 			!without.includes("width") && isWidth(given.width) ? given.width : 12,
-		help: without.includes("help") ? null : readText(given.help),
+		description: without.includes("description")
+			? null
+			: readText(given.description),
 		placeholder: without.includes("placeholder")
 			? null
 			: readText(given.placeholder),
-		defaultValue: without.includes("defaultValue")
-			? null
-			: readText(given.defaultValue),
+		default: without.includes("default") ? null : readText(given.default),
 		settings,
 	};
 

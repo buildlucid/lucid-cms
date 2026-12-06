@@ -4,7 +4,7 @@ import type {
 } from "@lucidcms/core/types";
 
 /** Node server settings accepted by node(). */
-export type NodeAdapterOptions = {
+export type NodeRuntimeOptions = {
 	/** HTTP listener settings. */
 	server?: {
 		/** TCP port on which to listen. */
@@ -15,17 +15,15 @@ export type NodeAdapterOptions = {
 };
 
 /** Resolve server options from parsed environment variables. */
-export type NodeAdapterOptionsFactory = (
+export type NodeRuntimeOptionsFactory = (
 	env: EnvironmentVariables,
-) => NodeAdapterOptions | Promise<NodeAdapterOptions>;
+) => NodeRuntimeOptions | Promise<NodeRuntimeOptions>;
 
-export type NodeAdapterOptionsValue =
-	| NodeAdapterOptions
-	| NodeAdapterOptionsFactory;
+export type NodeRuntimeOptionsValue =
+	| NodeRuntimeOptions
+	| NodeRuntimeOptionsFactory;
 
 export type NodeRuntimeAdapter = RuntimeAdapter & {
-	getOptions: () => NodeAdapterOptions | undefined;
+	getOptions: () => NodeRuntimeOptions | undefined;
 	resolveOptions: (env: EnvironmentVariables) => Promise<void>;
 };
-
-export type AdapterOptionsType = NodeAdapterOptions;

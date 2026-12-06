@@ -7,7 +7,7 @@ import type { PluginOptions } from "../types.js";
 const resolveBindingName = (options: PluginOptions) =>
 	options.binding ?? DEFAULT_KV_BINDING;
 
-const isKVNamespace = (value: unknown): value is KVNamespace =>
+const isKvNamespace = (value: unknown): value is KVNamespace =>
 	typeof value === "object" &&
 	value !== null &&
 	"get" in value &&
@@ -26,7 +26,7 @@ export const resolveBinding = (
 ) => {
 	const bindingName = resolveBindingName(options);
 	const binding = context.env?.[bindingName];
-	if (!isKVNamespace(binding)) {
+	if (!isKvNamespace(binding)) {
 		throw new LucidError({
 			message: `Cloudflare KV binding "${bindingName}" was not found in the runtime environment. Configure the KV binding in the Cloudflare runtime or pass the matching plugin binding option.`,
 			scope: PLUGIN_KEY,

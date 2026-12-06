@@ -24,7 +24,7 @@ import { sqlite } from "@lucidcms/sqlite";
 
 const contact = defineForm({
   key: "contact",
-  name: "Contact",
+  label: "Contact",
   fields: [
     formField.text("name", { label: "Name", required: true, width: 6 }),
     formField.email("email", { label: "Email", required: true, width: 6 }),
@@ -33,7 +33,7 @@ const contact = defineForm({
   emails: [
     {
       to: "team@example.com",
-      subject: "Enquiry from {{name}}",
+      subject: "Inquiry from {{name}}",
       replyTo: "{{email}}",
     },
   ],
@@ -71,16 +71,16 @@ The plugin registers its admin components, translations and email template autom
 
 ## Forms and fields
 
-A form is a list of fields. Each has a `name`, which keys its answer in submissions and is its `{{name}}` token in emails, and a `width` of 12, 8, 6, 4 or 3 columns. The built-in types cover text, email, phone, web address, number, date, dropdown, radio buttons, checkboxes, file upload and hidden values. In the Forms collection each field is a builder brick, and the builder's preview shows the form as editors change it.
+A form is a list of fields. Each has a `key`, which identifies its answer in submissions and is its token in emails, such as `{{email}}`, and a `width` of 12, 8, 6, 4 or 3 columns. The built-in types cover text, email, phone, web address, number, date, dropdown, radio buttons, checkboxes, file upload and hidden values. In the Forms collection each field is a builder brick, and the builder's preview shows the form as editors change it.
 
 Text in a code-defined form is one string or one per locale, such as `label: { en: "Your name", fr: "Votre nom" }`. Builder forms translate once `builder.localized` is on.
 
 ## Showing a form
 
-Forms are data, and your website writes their markup. Read a form with `toolkit.forms.get({ key, locale })` on your server, or `GET /api/v1/content/e/forms/<key>?locale=<locale>` from anywhere. It gives the fields, where the form posts and what its spam checks need. Narrow each field on `control` for what that control adds, such as a select's `options` or a file field's `accept` and `maxBytes`:
+Forms are data, and your website writes their markup. Read a form with `toolkit.forms.getSingle({ key, locale })` on your server, or `GET /api/v1/content/e/forms/<key>?locale=<locale>` from anywhere. It gives the fields, where the form posts and what its spam checks need. Narrow each field on `control` for what that control adds, such as a select's `options` or a file field's `accept` and `maxBytes`:
 
 ```typescript
-const { data: form } = await toolkit.forms.get({
+const { data: form } = await toolkit.forms.getSingle({
   key: "contact",
   locale: "en",
 });
@@ -90,7 +90,7 @@ for (const field of form?.fields ?? []) {
 }
 ```
 
-Post answers to `form.action`, as JSON or as a plain HTML form, using `multipart/form-data` when the form has a file field. Add a hidden input named `form.honeypot` that stays empty, and send a captcha token in `form.captcha.field` or the `Lucid-Captcha-Token` header. JSON requests get the `confirmation` back, or refused answers in `errors` by field name. Browsers posting the form themselves are sent back with `?form=<key>&status=sent` or `status=error`. When your website and Lucid are on different origins, name the page in a hidden `_return` input, such as `/contact#enquiry`.
+Post answers to `form.action`, as JSON or as a plain HTML form, using `multipart/form-data` when the form has a file field. Add a hidden input named `form.honeypot` that stays empty, and send a captcha token in `form.captcha.field` or the `Lucid-Captcha-Token` header. JSON requests get the `confirmation` back, or refused answers in `errors` by field key. Browsers posting the form themselves are sent back with `?form=<key>&status=sent` or `status=error`. When your website and Lucid are on different origins, name the page in a hidden `_return` input, such as `/contact#inquiry`.
 
 To send forms in place, with errors beside their fields, use [`@lucidclient/forms`](https://www.npmjs.com/package/@lucidclient/forms) with your own markup, or write your own script.
 
@@ -98,7 +98,7 @@ To send forms in place, with errors beside their fields, use [`@lucidclient/form
 
 Each submission is stored as a document in the Submissions collection, and people who can read the collection are notified. A form's sidebar exports its submissions as CSV, and `retentionDays` deletes old ones once a day. Turn storing or notifying off for a form with `store: false` or `notify: false`.
 
-A form sends each of its `emails` for every submission, with the answers beneath an optional message. `to`, `subject`, `message` and `replyTo` take `{{name}}` tokens, and `{{form}}` is the form's name. Set `to` to a token such as `{{email}}` to email the visitor. The plugin's own `emails` are sent for every form:
+A form sends each of its `emails` for every submission, with the answers beneath an optional message. `to`, `subject`, `message` and `replyTo` take a token for each field key, such as `{{name}}`, and `{{form}}` is the form's label. Set `to` to a token such as `{{email}}` to email the visitor. The plugin's own `emails` are sent for every form:
 
 ```typescript
 forms({

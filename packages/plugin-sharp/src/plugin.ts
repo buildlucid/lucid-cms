@@ -1,6 +1,6 @@
 import { definePlugin, LucidError } from "@lucidcms/core";
 import type { LucidPluginDefinition } from "@lucidcms/core/types";
-import sharpMediaDeliveryAdapter from "./adapter/index.js";
+import sharpDeliveryAdapter from "./adapter/index.js";
 import {
 	PACKAGE_INFO,
 	PLUGIN_KEY,
@@ -21,7 +21,7 @@ const plugin = (): LucidPluginDefinition => {
 			}
 		},
 		sources: { translations: ["@lucidcms/sharp/translations"] },
-		defaults: { media: { deliveryAdapter: sharpMediaDeliveryAdapter() } },
+		defaults: { media: { deliveryAdapter: sharpDeliveryAdapter() } },
 	});
 };
 

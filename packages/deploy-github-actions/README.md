@@ -37,7 +37,7 @@ export default defineConfig({
     deploys: [
       defineDeploy({
         key: "production",
-        name: "Production",
+        label: "Production",
         description: "Rebuilds the public site from the main branch.",
         links: [
           { label: "Live site", url: "https://example.com" },
@@ -105,9 +105,9 @@ Lucid then stops polling. If a webhook goes missing, it checks the run once more
 
 The webhook URL belongs to one deploy, so each deploy that runs a workflow in the same repository needs its own webhook.
 
-## Cancelling runs
+## Canceling runs
 
-Cancelling a run from the admin cancels its workflow run on GitHub, using the same token. If GitHub can't cancel it, such as when it has already finished, the admin shows GitHub's reason and the run carries on.
+Canceling a run from the admin cancels its workflow run on GitHub, using the same token. If GitHub can't cancel it, such as when it has already finished, the admin shows GitHub's reason and the run carries on.
 
 ## GitHub Enterprise Server
 

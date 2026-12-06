@@ -9,8 +9,8 @@ const renderSiteModule = (props: {
 	templateQuery: string;
 	/** Components by resolved name, with their integration. */
 	components: Array<{ name: string; integration: string }>;
-	/** Server renderer modules by integration name. */
-	renderers: Array<{ name: string; server: string }>;
+	/** Server renderer modules by integration key. */
+	renderers: Array<{ key: string; server: string }>;
 	/** Development component globs that reload the module when files are added. Vite rejects an empty list, so none is emitted without UI integrations. */
 	componentGlobs?: string[];
 }) => {
@@ -30,7 +30,7 @@ const renderSiteModule = (props: {
 			.join("\n")}\n};`,
 		`export const renderers = {\n${props.renderers
 			.map(
-				({ name, server }) => `\t${json(name)}: () => import(${json(server)}),`,
+				({ key, server }) => `\t${json(key)}: () => import(${json(server)}),`,
 			)
 			.join("\n")}\n};`,
 	].join("\n");

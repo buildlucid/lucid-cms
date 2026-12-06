@@ -9,10 +9,10 @@ describe("signed media URLs", () => {
 	test("rejects reusing an upload token for the download path", () => {
 		const url = new URL(
 			createSignedMediaUrl({
-				host: "https://example.com",
+				url: "https://example.com",
 				path: STORAGE_UPLOAD_PATH,
 				key: "public/test.png",
-				secretKey: "a".repeat(64),
+				signingKey: "a".repeat(64),
 				query: {
 					extension: "png",
 				},
@@ -25,7 +25,7 @@ describe("signed media URLs", () => {
 				key: url.searchParams.get("key") as string,
 				token: url.searchParams.get("token") as string,
 				timestamp: url.searchParams.get("timestamp") as string,
-				secretKey: "a".repeat(64),
+				signingKey: "a".repeat(64),
 				query: {
 					extension: url.searchParams.get("extension") as string,
 				},
@@ -38,7 +38,7 @@ describe("signed media URLs", () => {
 				key: url.searchParams.get("key") as string,
 				token: url.searchParams.get("token") as string,
 				timestamp: url.searchParams.get("timestamp") as string,
-				secretKey: "a".repeat(64),
+				signingKey: "a".repeat(64),
 			}),
 		).toBe(false);
 	});
@@ -46,10 +46,10 @@ describe("signed media URLs", () => {
 	test("rejects tampering with signed query values", () => {
 		const url = new URL(
 			createSignedMediaUrl({
-				host: "https://example.com",
+				url: "https://example.com",
 				path: STORAGE_UPLOAD_PATH,
 				key: "public/test.png",
-				secretKey: "a".repeat(64),
+				signingKey: "a".repeat(64),
 				query: {
 					extension: "png",
 				},
@@ -62,7 +62,7 @@ describe("signed media URLs", () => {
 				key: url.searchParams.get("key") as string,
 				token: url.searchParams.get("token") as string,
 				timestamp: url.searchParams.get("timestamp") as string,
-				secretKey: "a".repeat(64),
+				signingKey: "a".repeat(64),
 				query: {
 					extension: "jpg",
 				},

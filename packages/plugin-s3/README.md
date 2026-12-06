@@ -12,7 +12,7 @@ npm install @lucidcms/s3
 
 ## Setup
 
-To use the S3 plugin, you need to add it to your Lucid CMS config file. You'll need to provide your S3 endpoint, bucket name, and client configuration.
+To use the S3 plugin, you need to add it to your Lucid CMS config file. You'll need to provide your S3 endpoint, bucket name, and access keys.
 
 ```typescript
 import { defineConfig } from "@lucidcms/core";
@@ -29,11 +29,8 @@ export default defineConfig({
       s3({
         endpoint: env.S3_ENDPOINT,
         bucket: env.S3_BUCKET,
-        clientOptions: {
-          region: "auto",
-          accessKeyId: env.S3_ACCESS_KEY_ID,
-          secretAccessKey: env.S3_SECRET_ACCESS_KEY,
-        },
+        accessKeyId: env.S3_ACCESS_KEY_ID,
+        secretAccessKey: env.S3_SECRET_ACCESS_KEY,
       }),
     ],
   }),
@@ -44,11 +41,14 @@ export default defineConfig({
 
 This plugin offers the following configuration options to control S3 storage behavior.
 
-| Property        | Type     | Description                     |
-| --------------- | -------- | ------------------------------- |
-| `endpoint`      | `string` | The S3 endpoint URL             |
-| `bucket`        | `string` | The name of your S3 bucket      |
-| `clientOptions` | `object` | S3 client configuration options |
+| Property          | Type     | Description                                                 |
+| ----------------- | -------- | ----------------------------------------------------------- |
+| `endpoint`        | `string` | The S3 endpoint URL                                         |
+| `bucket`          | `string` | The name of your S3 bucket                                  |
+| `accessKeyId`     | `string` | Your S3 access key ID                                       |
+| `secretAccessKey` | `string` | Your S3 secret access key                                   |
+| `sessionToken`    | `string` | Optional session token for temporary credentials            |
+| `region`          | `string` | Optional signing region. Detected for AWS and Cloudflare R2 |
 
 ### endpoint
 
@@ -58,15 +58,9 @@ The S3 endpoint URL for your storage provider. This will vary depending on your 
 
 The name of your S3 bucket where media files will be stored.
 
-### clientOptions
+### region
 
-Configuration options for the S3 client connection.
-
-| Property          | Type     | Description                                   |
-| ----------------- | -------- | --------------------------------------------- |
-| `region`          | `string` | The AWS region (use "auto" for Cloudflare R2) |
-| `accessKeyId`     | `string` | Your S3 access key ID                         |
-| `secretAccessKey` | `string` | Your S3 secret access key                     |
+The region requests are signed for. AWS endpoints use the region in their hostname and Cloudflare R2 uses `auto`. Other providers default to `us-east-1`, so set it when your provider expects another region.
 
 ## Bucket Configuration
 

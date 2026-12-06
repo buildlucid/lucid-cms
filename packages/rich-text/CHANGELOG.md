@@ -10,6 +10,7 @@
 ### Breaking Changes:
 
 - Renamed from `@lucidcms/rich-text` to `@lucidcms/richtext`, and versions now match `@lucidcms/core`.
+- Renamed `generateHTML` and `generateJSON` to `generateHtml` and `generateJson`, the `RichTextJSON` type to `RichTextJson`, and the custom renderer's `defaultHTML` to `defaultHtml`.
 
 ### Bug Fixes:
 

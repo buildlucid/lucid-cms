@@ -17,7 +17,7 @@ export default defineMigration({
 			.execute();
 
 		await schema
-			.createIndex(`${RECORDS_TABLE}_retention`)
+			.createIndex(`idx_${RECORDS_TABLE}_retention`)
 			.on(RECORDS_TABLE)
 			.column("created_at")
 			.execute();
