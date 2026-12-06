@@ -44,7 +44,7 @@ In CI, in a pipe or with `--plain`, a run prints the same lines without the bloc
 
 `npm run harness -- status` shows the latest run from another terminal: whether it is still running, finished or died without finishing, and the same block. `--json` prints it for tools.
 
-Ctrl+C stops every lane and removes the run's databases and servers, then writes the report. A second Ctrl+C quits at once. A lane that runs for longer than `--job-timeout` minutes (15 by default) is stopped and reported as failed.
+Ctrl+C stops every lane and removes the run's databases and servers, then writes the report. Closing the terminal does the same. A second Ctrl+C quits at once. If the harness quits at once or is killed, a small reaper process still stops everything it started within a few seconds. A lane that runs for longer than `--job-timeout` minutes (15 by default) is stopped and reported as failed.
 
 ### When it ends
 
@@ -247,7 +247,7 @@ A lane is a command that reads the context file named in `HARNESS_CONTEXT` and w
 
 - For Vitest or Playwright, define it with `createVitestLane` or `createPlaywrightLane`, add it to `harness/src/lanes/get-lanes.ts` and create `suites/<key>/`.
 - For another test runner, write a `Lane` with its own command and a reporter that calls `writeLaneResult`. For the live output, the reporter also calls `emitProgress` as files are found and tests start and end. See `harness/src/progress/types.ts`.
-- A lane's command runs in its own process group, so stopping it stops everything it started.
+- A lane's command runs in its own process group. Everything it starts stops with it: when it exits, when it is stopped, or when the process that started it dies.
 
 ## Databases and services
 

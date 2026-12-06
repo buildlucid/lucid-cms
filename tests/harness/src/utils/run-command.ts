@@ -1,7 +1,10 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import endProcessGroup from "./end-process-group.ts";
+import { paths } from "./paths.ts";
+import type { ReaperMessage } from "./reap-process-groups.ts";
 
 export type CommandOptions = {
 	command: string;
@@ -13,19 +16,42 @@ export type CommandOptions = {
 };
 
 export type RunningCommand = {
-	/** Resolves with the exit code once the command ends. */
+	/** Resolves with the exit code after process-group cleanup and log flushing. */
 	exit: Promise<number>;
-	/** Stops the command and waits for it to end. */
+	/** Signals the process group and waits for `exit`. */
 	stop(): Promise<void>;
 };
-
-/** How long a command gets to shut down cleanly before it is killed. */
-const STOP_GRACE_MS = 3000;
 
 /** Every command this process started that is still running, so they can all be stopped at once. */
 const running = new Set<RunningCommand>();
 
-/** Starts a command with the harness's environment plus its own, sending output to a log file or the terminal. */
+/** Reaper started on demand to clean up command groups when this process exits. */
+let reaper: ChildProcess | undefined;
+
+/** Sends process-group updates to the reaper. */
+const tellReaper = (message: ReaperMessage) => {
+	if (!reaper) {
+		reaper = spawn(
+			process.execPath,
+			[path.join(paths.harness, "utils/reap-process-groups.ts")],
+			{
+				//* Detach so the reaper survives termination of the parent process group.
+				detached: true,
+				stdio: ["ignore", "ignore", "ignore", "ipc"],
+			},
+		);
+		//* Let the parent exit while the reaper's IPC channel is open.
+		reaper.unref();
+		reaper.channel?.unref();
+	}
+	//* Normal cleanup still works if the reaper disconnects.
+	reaper.send(message, () => undefined);
+};
+
+/**
+ * Starts a command in its own process group, with output to a log or the terminal.
+ * Cleans up the group on command exit or cancellation. The reaper handles parent exit.
+ */
 export const startCommand = async (
 	options: CommandOptions,
 ): Promise<RunningCommand> => {
@@ -43,25 +69,33 @@ export const startCommand = async (
 		//* its own process group, so stopping it also stops what it started, such as test workers
 		detached: true,
 	});
-	/** Signals the command and everything it started. */
-	const signal = (name: NodeJS.Signals) => {
-		if (!child.pid) {
-			return;
-		}
-		try {
-			process.kill(-child.pid, name);
-		} catch {
-			// the group has already gone
-		}
-	};
+	const group = child.pid;
+	if (group) {
+		tellReaper({ type: "add", group });
+	}
 	if (log) {
 		child.stdout?.pipe(log, { end: false });
 		child.stderr?.pipe(log, { end: false });
 	}
 
+	let ending: Promise<void> | undefined;
+	/** Shares cleanup across stop, exit, and close. */
+	const end = () => {
+		ending ??= group ? endProcessGroup(group) : Promise.resolve();
+		return ending;
+	};
+	//* Start cleanup on exit because other group members can keep the output open.
+	child.once("exit", () => {
+		void end();
+	});
+
 	const exit = new Promise<number>((resolve, reject) => {
 		child.once("error", reject);
-		child.once("close", (code) => {
+		child.once("close", async (code) => {
+			await end();
+			if (group) {
+				tellReaper({ type: "remove", group });
+			}
 			//* waits for the log to be written in full, as callers read it once the command ends
 			if (log) {
 				log.end(() => resolve(code ?? 1));
@@ -74,15 +108,8 @@ export const startCommand = async (
 	const command: RunningCommand = {
 		exit,
 		stop: async () => {
-			signal("SIGTERM");
-			//* what it started may outlive it, so the group is signaled either way
-			if (child.exitCode !== null || child.signalCode !== null) {
-				return;
-			}
-
-			const forced = setTimeout(() => signal("SIGKILL"), STOP_GRACE_MS);
+			await end();
 			await exit.catch(() => undefined);
-			clearTimeout(forced);
 		},
 	};
 	running.add(command);

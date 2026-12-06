@@ -23,6 +23,9 @@ import type { Job, RunOptions, SetupPlan } from "../types.ts";
 /** The exit code for a run that was canceled, as shells use for Ctrl+C. */
 const STOPPED_EXIT_CODE = 130;
 
+/** Handles interrupts, termination requests, and terminal hangups. */
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+
 /** A sortable ID for a run, such as `20261110-223015-4821`. */
 const createRunId = (now: Date): string => {
 	const stamp = now.toISOString().replaceAll(/[-:]/g, "").slice(0, 15);
@@ -39,9 +42,9 @@ const selectJobs = (
 		.filter((plan) => plan.jobs.length > 0);
 
 /**
- * Runs selected lanes with bounded concurrency, then measurement lanes sequentially. Ctrl+C cleans
- * up and writes a report; a second exits immediately. Removes databases left by test processes,
- * and run folders beyond the newest few.
+ * Runs selected lanes with bounded concurrency and measurement lanes sequentially.
+ * The first stop signal triggers cleanup and reporting. The second exits and leaves
+ * process-group cleanup to the reaper.
  */
 const runCommand = async (options: RunOptions): Promise<number> => {
 	const startedAt = new Date();
@@ -88,8 +91,9 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 		monitor.stopping();
 		void stopAllCommands();
 	};
-	process.on("SIGINT", stop);
-	process.on("SIGTERM", stop);
+	for (const name of STOP_SIGNALS) {
+		process.on(name, stop);
+	}
 
 	for (const warning of await checkBeforeRun(plans)) {
 		monitor.warn(warning);
@@ -143,8 +147,9 @@ const runCommand = async (options: RunOptions): Promise<number> => {
 	}
 
 	await monitor.finish();
-	process.off("SIGINT", stop);
-	process.off("SIGTERM", stop);
+	for (const name of STOP_SIGNALS) {
+		process.off(name, stop);
+	}
 
 	const stopped = controller.signal.aborted;
 	const report = buildRunReport({
