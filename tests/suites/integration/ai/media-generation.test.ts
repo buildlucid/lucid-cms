@@ -68,7 +68,7 @@ describe("AI media", () => {
 
 		const started = await startGeneration(admin, "image", {
 			sessionId,
-			instruction: "A red square",
+			prompt: "A red square",
 			generation: { aspectRatio: "1:1" },
 		});
 		expect(started.status).toBe(202);
@@ -125,7 +125,7 @@ describe("AI media", () => {
 		const admin = await lucid.admin();
 
 		const started = await startGeneration(admin, "image", {
-			instruction: `Too expensive ${failGenerate(402, "organisation_ai_credit_exhausted")}`,
+			prompt: `Too expensive ${failGenerate(402, "organisation_ai_credit_exhausted")}`,
 		});
 		const done = started.ok
 			? await waitForGeneration(admin, started.body.data.requestId)
@@ -143,7 +143,7 @@ describe("AI media", () => {
 				path: "/api/v1/ai/media/alt",
 				body: {
 					image: { data: WEBP, mimeType: "image/webp" },
-					media: { name: "Harbour at dusk" },
+					media: { name: "Harbor at dusk" },
 					locale: { target },
 				},
 			});
@@ -152,15 +152,15 @@ describe("AI media", () => {
 		expect(single.status).toBe(200);
 		expect(single.body.data.output).toEqual({
 			kind: "value",
-			value: "Alt text for Harbour at dusk",
+			value: "Alt text for Harbor at dusk",
 		});
 
 		const translated = await describe(["en", "fr"]);
 		expect(translated.body.data.output).toEqual({
 			kind: "translations",
 			translations: {
-				en: "[en] Alt text for Harbour at dusk",
-				fr: "[fr] Alt text for Harbour at dusk",
+				en: "[en] Alt text for Harbor at dusk",
+				fr: "[fr] Alt text for Harbor at dusk",
 			},
 		});
 		expect(
@@ -174,7 +174,7 @@ describe("AI media", () => {
 		await connectLucid(lucid);
 		const admin = await lucid.admin();
 		const started = await startGeneration(admin, "image", {
-			instruction: "A blue circle",
+			prompt: "A blue circle",
 		});
 		await waitForGeneration(admin, started.body.data.requestId);
 		const save = (session: Session) =>
@@ -185,11 +185,11 @@ describe("AI media", () => {
 			});
 
 		const generateOnly = await lucid.user({
-			permissions: ["ai:image-generate"],
+			permissions: ["ai:generate-images"],
 		});
 		const mediaOnly = await lucid.user({ permissions: ["media:create"] });
 		const both = await lucid.user({
-			permissions: ["ai:image-generate", "media:update"],
+			permissions: ["ai:generate-images", "media:update"],
 		});
 		expect((await save(generateOnly.session)).status).toBe(403);
 		expect((await save(mediaOnly.session)).status).toBe(403);

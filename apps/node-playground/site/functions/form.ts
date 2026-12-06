@@ -13,7 +13,7 @@ const form = defineSiteFunction(
 
 		//* so stored pages are drawn again when editors change forms
 		tagCache(contentCacheTags.collection("forms"));
-		const read = await toolkit.forms.get(
+		const read = await toolkit.forms.getSingle(
 			{ key, locale, version: version("forms") ?? undefined },
 			toolkit.documents,
 		);

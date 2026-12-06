@@ -74,7 +74,7 @@ test.describe("the media library", () => {
 
 		await page.getByRole("heading", { name: title, exact: true }).click();
 		const edit = page.getByRole("dialog", { name: "Update Media" });
-		await edit.getByRole("textbox", { name: "Alt" }).fill("A grey square");
+		await edit.getByRole("textbox", { name: "Alt" }).fill("A gray square");
 		const chooser = page.waitForEvent("filechooser");
 		await edit.getByRole("button", { name: "Replace file" }).click();
 		await (await chooser).setFiles(asPickedFile(replacement));
@@ -88,7 +88,7 @@ test.describe("the media library", () => {
 
 		const media = await getMedia(admin, data.id);
 		expect(media.meta.fileSize).toBe(replacement.bytes.byteLength);
-		expect(JSON.stringify(media)).toContain("A grey square");
+		expect(JSON.stringify(media)).toContain("A gray square");
 		await expectPreviewLoaded(page, title);
 	});
 

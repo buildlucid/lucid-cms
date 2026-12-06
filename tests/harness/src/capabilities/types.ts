@@ -9,12 +9,12 @@ export type Capability =
 	| `runtime:${string}`
 	/** The database adapter, such as `database:postgres`. */
 	| `database:${string}`
-	/** A database behaviour, such as `database.sharedRowLocks` or `database.concurrentWrites`. */
+	/** A database behavior, such as `database.sharedRowLocks` or `database.concurrentWrites`. */
 	| `database.${string}`
 	| `plugin:${string}`
-	/** The queue adapter jobs run through, such as `queue:inline` or `queue:worker`. */
+	/** The queue adapter jobs run through, such as `queue:inline` or `queue:worker-queues`. */
 	| `queue:${string}`
-	/** A queue behaviour, such as `queue.delayedDelivery` for jobs that run at a later time. */
+	/** A queue behavior, such as `queue.delayedDelivery` for jobs that run at a later time. */
 	| `queue.${string}`
 	| `collection:${string}`
 	| `locale:${string}`

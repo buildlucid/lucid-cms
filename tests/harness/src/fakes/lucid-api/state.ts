@@ -5,7 +5,7 @@ import {
 	type LedgerEntry,
 } from "./types.ts";
 
-/** One CMS's connection to the fake: its client registration, organisation and what it did. */
+/** One CMS's connection to the fake: its client registration, organization and what it did. */
 export type FakeConnection = {
 	id: string;
 	clientId: string;
@@ -129,7 +129,7 @@ const createState = () => {
 			connection.ledger.push(entry);
 		},
 
-		/** Takes credits for a request. Returns false when the organisation has run out. */
+		/** Takes credits for a request. Returns false when the organization has run out. */
 		charge(connection: FakeConnection, credits: number): boolean {
 			if (connection.credits < credits) {
 				return false;

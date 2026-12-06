@@ -1,6 +1,6 @@
 // @ts-check
 import cloudflare from "@astrojs/cloudflare";
-import lucidCMS from "@lucidcms/astro";
+import lucidCms from "@lucidcms/astro";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
@@ -9,5 +9,5 @@ export default defineConfig({
 	adapter: cloudflare({
 		imageService: "passthrough",
 	}),
-	integrations: [lucidCMS()],
+	integrations: [lucidCms()],
 });

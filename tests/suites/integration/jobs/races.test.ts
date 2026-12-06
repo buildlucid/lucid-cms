@@ -44,7 +44,7 @@ describe("jobs delivered by queues that race each other", () => {
 		expect(await executions(lucid, { tag, event: "started" })).toHaveLength(1);
 	});
 
-	test("never runs a job its cancellation reached first, and ends cancelled otherwise", async ({
+	test("never runs a job its cancellation reached first, and ends canceled otherwise", async ({
 		lucid,
 	}) => {
 		const tag = uniqueTag("cancel-race");
@@ -52,27 +52,27 @@ describe("jobs delivered by queues that race each other", () => {
 		const jobId = await enqueueProbe(lucid, { tag, steps: ["succeed"], runAt });
 
 		await sleepUntil(runAt);
-		const [cancelled] = await Promise.all([
+		const [canceled] = await Promise.all([
 			cancelJob(lucid, jobId),
 			deliverJob(lucid, jobId, 5),
 		]);
-		const job = await waitForJob(lucid, jobId, ["completed", "cancelled"]);
+		const job = await waitForJob(lucid, jobId, ["completed", "canceled"]);
 		const started = await executions(lucid, { tag, event: "started" });
 
-		switch (cancelled.type) {
-			case "cancelled":
+		switch (canceled.type) {
+			case "canceled":
 				expect(started).toEqual([]);
-				expect(job.status).toBe("cancelled");
+				expect(job.status).toBe("canceled");
 				break;
 			case "cancellation-requested":
 				//* the handler finished first, and its completion saw the request
-				expect(job.status).toBe("cancelled");
+				expect(job.status).toBe("canceled");
 				break;
 			case "already-finished":
 				expect(job.status).toBe("completed");
 				break;
 			default:
-				throw new Error(`Unexpected cancellation result ${cancelled.type}.`);
+				throw new Error(`Unexpected cancellation result ${canceled.type}.`);
 		}
 		expect(started.length).toBeLessThanOrEqual(1);
 		expect((await readJob(lucid, jobId)).status).toBe(job.status);

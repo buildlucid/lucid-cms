@@ -1,7 +1,7 @@
 import stringWidth from "string-width";
 
 /**
- * Pads cells so columns line up in a terminal, measuring what shows rather than the colour
+ * Pads cells so columns line up in a terminal, measuring what shows rather than the color
  * codes around it. The first row is the heading.
  */
 const formatTable = (rows: string[][], gap = "  "): string => {

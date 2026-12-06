@@ -42,7 +42,7 @@ describe("submission retention", () => {
 				FORMS_KEY,
 				build.form({
 					key,
-					bricks: [build.field(0, "email", { name: "email", required: true })],
+					bricks: [build.field(0, "email", { key: "email", required: true })],
 					fields: [
 						{ key: "retentionDays", type: "number", value: retentionDays },
 					],

@@ -20,7 +20,7 @@ const TIMEOUT_MS = 20_000;
 export type RunStream = {
 	/** The HTTP status the stream opened with. */
 	status: number;
-	/** The run the request started or answered, from the `X-Lucid-Agent-Run-ID` header. */
+	/** The run the request started or answered, from the `Lucid-Agent-Run-Id` header. */
 	runId: string | null;
 	events: AgentStreamEvent[];
 	/** The status the stream's `finish` event gave, or null when it ended without one. */
@@ -73,7 +73,7 @@ export const readStream = async (
 	response: Response,
 	after?: string,
 ): Promise<RunStream> => {
-	const runId = response.headers.get("x-lucid-agent-run-id");
+	const runId = response.headers.get("lucid-agent-run-id");
 	const contentType = response.headers.get("content-type") ?? "";
 	if (!contentType.includes("text/event-stream")) {
 		const text = await response.text();
@@ -178,7 +178,7 @@ const streamRequest = async (
 		headers: {
 			accept: "text/event-stream",
 			"content-type": "application/json",
-			"x-csrf-token": await session.csrf(),
+			"lucid-csrf-token": await session.csrf(),
 		},
 		body: JSON.stringify(body),
 	});
@@ -382,7 +382,7 @@ export const toolCallsOf = (messages: AgentMessage[]) =>
 	);
 
 /** The agent tick's schedule, which recovers runs, starts routines and settles usage. */
-export const AGENT_TICK = "core:agent-tick/automatic";
+export const AGENT_TICK = "core:tick-agents/automatic";
 
 /** A user per CMS who runs the agent tick, so ticks never use up the admin's rate limits. */
 const tickers = new WeakMap<Lucid, Promise<Session>>();
@@ -429,7 +429,7 @@ export const runAgentTick = async (lucid: Lucid): Promise<void> => {
 };
 /** What a person's routine is made with. Instructions usually hold a script. */
 export type RoutineInput = {
-	name?: string;
+	label?: string;
 	instructions: string;
 	agentKey?: string;
 	schedule?: { cron: string; timezone?: string } | null;
@@ -451,7 +451,7 @@ export const createRoutine = async (
 		method: "POST",
 		path: "/api/v1/agent/routines",
 		body: {
-			name: input.name ?? `Routine ${crypto.randomUUID().slice(0, 8)}`,
+			label: input.label ?? `Routine ${crypto.randomUUID().slice(0, 8)}`,
 			instructions: input.instructions,
 			agentKey: input.agentKey ?? HARNESS_AGENT,
 			schedule: input.schedule === undefined ? NEVER : input.schedule,

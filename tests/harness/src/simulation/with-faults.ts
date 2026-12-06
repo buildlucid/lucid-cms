@@ -1,12 +1,16 @@
 /**
  * Wraps an adapter so the named methods sometimes fail instead of running.
- * `fail` decides each call, and returns what the method should answer with when it fails.
+ * `fail` decides each call: it throws for methods that fail by throwing, or returns what the
+ * method should answer with when it fails. Null lets the call through.
  *
  * @example
  * ```ts
  * withFaults(inlineQueueAdapter(), {
  * 	methods: ["publish"],
- * 	fail: () => (random() < 0.3 ? { error: { message: "Queue is down" }, data: undefined } : null),
+ * 	fail: () => {
+ * 		if (random() < 0.3) throw new LucidError({ message: "Queue is down" });
+ * 		return null;
+ * 	},
  * });
  * ```
  */
@@ -14,7 +18,7 @@ const withFaults = <Adapter extends object, Method extends keyof Adapter>(
 	adapter: Adapter,
 	options: {
 		methods: readonly Method[];
-		/** Returns the failed result for this call, or null to let it through. */
+		/** Throws or returns the failed result for this call, or returns null to let it through. */
 		fail: () => Awaited<
 			ReturnType<Extract<Adapter[Method], (...args: never[]) => unknown>>
 		> | null;

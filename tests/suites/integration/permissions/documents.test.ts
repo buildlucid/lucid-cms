@@ -172,7 +172,7 @@ describe("document permissions", () => {
 			"update",
 			"delete",
 			"publish",
-			"restore",
+			"restore-revisions",
 		].map(story);
 		const { session } = await lucid.user({ permissions: everyStoryPermission });
 

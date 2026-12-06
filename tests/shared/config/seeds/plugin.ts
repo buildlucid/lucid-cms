@@ -25,12 +25,12 @@ const seedsPlugin: LucidPlugin = () =>
 		key: "harness-seeds",
 		configure: (draft) => {
 			draft.migrations.push({
-				name: SEED_RECORDS_MIGRATION,
+				key: SEED_RECORDS_MIGRATION,
 				migration: seedRecordsMigration,
 			});
 			draft.jobs.push(recordJob);
 			draft.seeds.push({
-				name: PLUGIN_SEED,
+				key: PLUGIN_SEED,
 				seed: defineSeed({
 					run: ({ context }) => recordRun(context, PLUGIN_SEED),
 				}),

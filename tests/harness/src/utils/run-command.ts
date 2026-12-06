@@ -75,7 +75,7 @@ export const startCommand = async (
 		exit,
 		stop: async () => {
 			signal("SIGTERM");
-			//* what it started may outlive it, so the group is signalled either way
+			//* what it started may outlive it, so the group is signaled either way
 			if (child.exitCode !== null || child.signalCode !== null) {
 				return;
 			}
@@ -94,7 +94,7 @@ export const startCommand = async (
 export const runCommand = async (options: CommandOptions): Promise<number> =>
 	(await startCommand(options)).exit;
 
-/** Stops every command still running, such as when the run is cancelled. */
+/** Stops every command still running, such as when the run is canceled. */
 export const stopAllCommands = async (): Promise<void> => {
 	await Promise.all([...running].map((command) => command.stop()));
 };

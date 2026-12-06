@@ -3,7 +3,7 @@ import {
 	handleHostRequest,
 	prepareTranslations,
 } from "@lucidcms/core/runtime";
-import type { KyselyDB, ResolvedLucidConfig } from "@lucidcms/core/types";
+import type { KyselyDb, ResolvedLucidConfig } from "@lucidcms/core/types";
 import type { HarnessEnv } from "../setup/harness-env.ts";
 import getConfiguredQueue from "../utils/get-configured-queue.ts";
 import createHostWorkerQueue, {
@@ -70,7 +70,7 @@ const bootHost = async (options: {
 		url: HOST_URL,
 		config: host.config,
 		transport: (request) => handleHostRequest(host, { request, env: host.env }),
-		query: async <Result>(use: (kysely: KyselyDB) => Promise<Result>) =>
+		query: async <Result>(use: (kysely: KyselyDb) => Promise<Result>) =>
 			use((await connect()).client),
 		close: async () => {
 			await workerQueue?.stop();

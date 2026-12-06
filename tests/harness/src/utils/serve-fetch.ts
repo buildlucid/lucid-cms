@@ -66,7 +66,7 @@ const serveFetch = async (
 				outgoing.write(chunk);
 			}
 		} catch {
-			//* the handler's stream failed or was cancelled, so the response ends where it got to
+			//* the handler's stream failed or was canceled, so the response ends where it got to
 		}
 		outgoing.end();
 	});

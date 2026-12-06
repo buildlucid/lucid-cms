@@ -1,4 +1,4 @@
-/** The AI features an organisation can allow, as Lucid's API names them. */
+/** The AI features an organization can allow, as Lucid's API names them. */
 export const AI_FEATURES = [
 	"agent",
 	"chat_titles",
@@ -53,7 +53,7 @@ export type GenerateEntry = {
 	request: Record<string, unknown>;
 };
 
-/** Anything else a CMS asked Lucid's API for, such as a model catalogue or a token refresh. */
+/** Anything else a CMS asked Lucid's API for, such as a model catalog or a token refresh. */
 export type CallEntry = {
 	kind: "call";
 	method: string;
@@ -72,7 +72,7 @@ export type FakeConnectionView = {
 	clientId: string;
 	status: "active" | "revoked";
 	features: AiFeature[];
-	/** Credits the organisation has left. */
+	/** Credits the organization has left. */
 	credits: number;
 	/** Credits charged so far. */
 	charged: number;

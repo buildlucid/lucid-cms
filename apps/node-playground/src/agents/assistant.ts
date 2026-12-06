@@ -8,7 +8,7 @@ import { selectDocumentTool } from "../tools/select-document.js";
 
 export const assistantAgent = defineAgent({
 	key: "assistant",
-	name: "Assistant",
+	label: "Assistant",
 	description:
 		"Answers questions about your content and tries out playground tools.",
 	tools: [
@@ -32,24 +32,24 @@ export const assistantAgent = defineAgent({
 	],
 	suggestions: [
 		{
-			title: "Find content to review",
+			label: "Find content to review",
 			description: "Get a quick tour of what's in this CMS.",
 			message:
 				"Give me a concise overview of the content in this CMS. Highlight anything that may need review, without making changes.",
 		},
 		{
-			title: "Try a quick calculation",
+			label: "Try a quick calculation",
 			description: "See how this agent uses its tools.",
 			message: "What is 18 + 24? Use the add tool to check your answer.",
 		},
 		{
-			title: "Review page titles",
+			label: "Review page titles",
 			description: "Find titles that could be clearer.",
 			message:
 				"Review page titles and suggest the three most useful improvements. Do not make changes.",
 		},
 		{
-			title: "Spot metadata gaps",
+			label: "Spot metadata gaps",
 			description: "Find missing descriptions and slugs.",
 			message:
 				"Find pages with missing or weak SEO metadata. List concrete fixes, but do not make changes.",

@@ -89,7 +89,10 @@ const Field = (props: { label: string; children: JSX.Element }) => (
 	</div>
 );
 
-/** Tests OAuth discovery, PKCE authorisation and callbacks, token refresh and revocation, and content API requests with integration keys or tokens kept in memory. */
+/**
+ * Exercises OAuth discovery, PKCE sign-in, token refresh and revocation, and authenticated content
+ * API requests.
+ */
 export default function Integrations(props: {
 	/** The URL of the client metadata document, `pages/oauth-client.json.kiln`. */
 	clientId: string;
@@ -159,7 +162,7 @@ export default function Integrations(props: {
 		);
 
 	const authorize = () =>
-		run("authorize", "Authorisation failed", async () => {
+		run("authorize", "Authorization failed", async () => {
 			const current = discovery();
 			if (!current) return;
 
@@ -216,7 +219,7 @@ export default function Integrations(props: {
 			if (!code) throw new Error("Lucid did not return an authorization code.");
 
 			log(
-				"Authorisation returned",
+				"Authorization returned",
 				"State and issuer matched. Exchanging the code with its PKCE verifier.",
 				"success",
 			);

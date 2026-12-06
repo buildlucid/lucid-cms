@@ -9,7 +9,7 @@ Lucid CMS starter for Cloudflare Workers, Postgres through Hyperdrive, KV, R2, I
 | Command                    | Action                                          |
 | :------------------------- | :---------------------------------------------- |
 | `npm run dev`              | Start Lucid development mode                    |
-| `npm run serve`            | Serve the built Lucid worker locally            |
+| `npm run preview`          | Preview the built Lucid worker locally          |
 | `npm run build`            | Build the Lucid worker                          |
 | `npm run deploy`           | Build the Lucid worker and deploy it with `cf`  |
 | `npm run typegen`          | Generate Lucid type files                       |

@@ -1,6 +1,6 @@
-{% set colour = query("colour") %}
-{% if colour %}
-	<p>The island read <strong>colour={{ colour }}</strong> from the page's query string.</p>
+{% set color = query("color") %}
+{% if color %}
+	<p>The island read <strong>color={{ color }}</strong> from the page's query string.</p>
 {% else %}
-	<p>The island found no <code>colour</code> in the page's query string.</p>
+	<p>The island found no <code>color</code> in the page's query string.</p>
 {% endif %}

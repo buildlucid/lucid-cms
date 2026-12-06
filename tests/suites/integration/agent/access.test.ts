@@ -61,7 +61,7 @@ describe("who may use an agent", () => {
 		const asked = await sendMessage(
 			admin,
 			chat.id,
-			script(callTool("lucid_ask_user", { question: "Private?" })),
+			script(callTool("lucid_user_ask", { question: "Private?" })),
 		);
 		const { interaction } = await pendingInteraction(admin, chat.id);
 		const { session } = await lucid.user({
@@ -84,12 +84,12 @@ describe("who may use an agent", () => {
 				response: { answer: "Yes" },
 			},
 		});
-		const cancelled = await session.request({
+		const canceled = await session.request({
 			method: "POST",
 			path: `/api/v1/agent/runs/${asked.runId}/cancel`,
 		});
 
-		for (const response of [read, messages, sent, answered, cancelled]) {
+		for (const response of [read, messages, sent, answered, canceled]) {
 			expect([403, 404]).toContain(response.status);
 		}
 		expect((await pendingInteraction(admin, chat.id)).interaction.status).toBe(
@@ -102,7 +102,7 @@ describe("who may use an agent", () => {
 	}) => {
 		const connection = await connectLucid(lucid);
 		const find = script(
-			callTool("documents_find", { collectionKey: STORY_KEY }),
+			callTool("lucid_documents_find", { collectionKey: STORY_KEY }),
 			reply("Searched."),
 		);
 		const member = await lucid.user({
@@ -140,7 +140,7 @@ describe("who may use an agent", () => {
 			expect(sent.body).toMatchObject({ key: "connection_not_connected" });
 		});
 
-		test("stops answering once the organisation turns the agent off", async ({
+		test("stops answering once the organization turns the agent off", async ({
 			lucid,
 		}) => {
 			const connection = await connectLucid(lucid);

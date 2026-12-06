@@ -39,7 +39,7 @@ const buildRunReport = (options: {
 	durationMs?: number;
 	seed: number;
 	lanes: LaneReport[];
-	/** Whether the run was cancelled. */
+	/** Whether the run was canceled. */
 	stopped?: boolean;
 	/** Whether the run covered every setup, lane and mode, so a test that applied nowhere is worth flagging. */
 	complete: boolean;

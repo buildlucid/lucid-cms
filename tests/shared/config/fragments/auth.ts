@@ -26,7 +26,7 @@ const UNREACHABLE_IDP = "http://127.0.0.1:9/idp";
 const providers = (idp: string): AuthProvider[] => [
 	{
 		key: PROVIDERS.oauth,
-		name: "Harness OAuth",
+		label: "Harness OAuth",
 		enabled: true,
 		type: "oauth2",
 		config: {
@@ -40,7 +40,7 @@ const providers = (idp: string): AuthProvider[] => [
 	},
 	{
 		key: PROVIDERS.oidc,
-		name: "Harness OIDC",
+		label: "Harness OIDC",
 		enabled: true,
 		bypassTwoFactor: true,
 		type: "oidc",

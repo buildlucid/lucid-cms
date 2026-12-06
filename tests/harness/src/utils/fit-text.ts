@@ -2,8 +2,7 @@ import cliTruncate from "cli-truncate";
 import stringWidth from "string-width";
 
 /**
- * Cuts text that may hold colours to `width` columns and pads it to exactly that width, so
- * columns line up in a terminal. `position` says where to cut a long line.
+ * Pads or truncates colored terminal text to `width`. `position` controls where truncation starts.
  */
 const fitText = (
 	text: string,

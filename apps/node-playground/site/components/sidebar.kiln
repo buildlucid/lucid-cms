@@ -45,7 +45,7 @@
 			{# Without alternates, swap the path's locale prefix. #}
 			{% set href = alternates ? alternates[item.code] ?? null : (path starts with base ? "/" ~ item.code ~ path|slice(base|length) : null) %}
 			{% if href %}
-				<li><a{{ attrs({ href: href, hreflang: item.code, lang: item.code, "aria-current": item.code == locale ? "page" }) }}>{{ item.name }}</a></li>
+				<li><a{{ attrs({ href: href, hreflang: item.code, lang: item.code, "aria-current": item.code == locale ? "page" }) }}>{{ item.label }}</a></li>
 			{% endif %}
 		{% endfor %}
 	</ul>

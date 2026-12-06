@@ -20,7 +20,7 @@ import pruneRuns from "../prune-runs.ts";
 import runSetup from "../run-setup.ts";
 import type { Job, RunOptions, SetupPlan } from "../types.ts";
 
-/** The exit code for a run that was cancelled, as shells use for Ctrl+C. */
+/** The exit code for a run that was canceled, as shells use for Ctrl+C. */
 const STOPPED_EXIT_CODE = 130;
 
 /** A sortable ID for a run, such as `20261110-223015-4821`. */

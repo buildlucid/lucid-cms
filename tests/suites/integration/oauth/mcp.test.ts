@@ -112,7 +112,7 @@ describe("the MCP server with OAuth", () => {
 
 		const refused = await rpc(lucid, withoutAccess.access_token, "tools/list");
 		const tool = await rpc(lucid, withAccess.access_token, "tools/call", {
-			name: "documents_get",
+			name: "lucid_documents_get",
 			arguments: { collectionKey: STORY_KEY, documentId },
 		});
 

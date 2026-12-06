@@ -70,7 +70,7 @@ const renderVerdict = (report: RunReport): string => {
 
 /** Each failure with its error, its log and the command that runs it again. */
 const renderFailures = (report: RunReport, directory: string): string[] => {
-	//* in a cancelled run, lanes that had not finished only say they were stopped, as the verdict does
+	//* in a canceled run, lanes that had not finished only say they were stopped, as the verdict does
 	const failures = listFailures(report).filter(
 		(failure) => !report.stopped || failure.test,
 	);

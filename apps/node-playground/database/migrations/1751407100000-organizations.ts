@@ -1,9 +1,9 @@
 import { defineMigration } from "@lucidcms/core";
 
-const organisationsMigration = defineMigration({
+const organizationsMigration = defineMigration({
 	up: async ({ context }) => {
 		await context.db.kysely.schema
-			.createTable("test-organisations")
+			.createTable("test-organizations")
 			.addColumn("name", context.config.db.getDataType("text"), (col) =>
 				col.unique().notNull().primaryKey(),
 			)
@@ -20,8 +20,8 @@ const organisationsMigration = defineMigration({
 			.execute();
 	},
 	down: async ({ context }) => {
-		await context.db.kysely.schema.dropTable("test-organisations").execute();
+		await context.db.kysely.schema.dropTable("test-organizations").execute();
 	},
 });
 
-export default organisationsMigration;
+export default organizationsMigration;

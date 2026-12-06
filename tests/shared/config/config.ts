@@ -84,7 +84,7 @@ export const harnessConfig = (
 		updateChecks: false,
 		secrets: {
 			encryption: TEST_SECRET,
-			cookie: TEST_SECRET,
+			signing: TEST_SECRET,
 			refreshToken: TEST_SECRET,
 			accessToken: TEST_SECRET,
 		},
@@ -95,7 +95,7 @@ export const harnessConfig = (
 			//* every response reports its database queries, which tests and benchmarks read with `countQueries`
 			serverTiming: true,
 			//* the route list it serves is how permission tests find routes they don't cover
-			openAPI: { enabled: true },
+			docs: { enabled: true },
 		},
 		//* Lucid refuses magic links without an email adapter to send them
 		...authentication(env, {

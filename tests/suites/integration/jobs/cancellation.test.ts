@@ -18,10 +18,10 @@ import {
 	waitForJob,
 } from "#shared/helpers/jobs";
 
-/** A running job learns it was cancelled when it next renews its lease, every 20 seconds. */
+/** A running job learns it was canceled when it next renews its lease, every 20 seconds. */
 const HEARTBEAT_MS = 20_000;
 
-describe("cancelling jobs", () => {
+describe("canceling jobs", () => {
 	requires("plugin:harness-jobs");
 
 	test("reports a job that has already finished, and leaves it as it was", async ({
@@ -72,8 +72,8 @@ describe("cancelling jobs", () => {
 				{ tag, event: "aborted" },
 				{ timeout: HEARTBEAT_MS + 5_000 },
 			);
-			const job = await waitForJob(lucid, jobId, "cancelled");
-			expect(job.cancelledAt).not.toBeNull();
+			const job = await waitForJob(lucid, jobId, "canceled");
+			expect(job.canceledAt).not.toBeNull();
 			await enqueued;
 		},
 	);
@@ -89,10 +89,10 @@ describe("cancelling jobs", () => {
 				runAt: new Date(Date.now() + 60_000),
 			});
 
-			expect(await cancelJob(lucid, jobId)).toEqual({ type: "cancelled" });
+			expect(await cancelJob(lucid, jobId)).toEqual({ type: "canceled" });
 			//* a queue may still deliver its message, which the job ignores
 			expect(await deliverJob(lucid, jobId)).toEqual([{ type: "ignored" }]);
-			expect((await readJob(lucid, jobId)).status).toBe("cancelled");
+			expect((await readJob(lucid, jobId)).status).toBe("canceled");
 			expect(await executions(lucid, { tag })).toEqual([]);
 		});
 	});
@@ -110,10 +110,10 @@ describe("cancelling jobs", () => {
 				steps: ["fail", "succeed"],
 			});
 
-			expect(await cancelJob(lucid, jobId)).toEqual({ type: "cancelled" });
+			expect(await cancelJob(lucid, jobId)).toEqual({ type: "canceled" });
 			await new Promise((resolve) => setTimeout(resolve, 500));
 			await tick(lucid);
-			expect((await readJob(lucid, jobId)).status).toBe("cancelled");
+			expect((await readJob(lucid, jobId)).status).toBe("canceled");
 			expect(await executions(lucid, { tag, event: "started" })).toHaveLength(
 				1,
 			);

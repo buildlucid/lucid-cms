@@ -15,7 +15,7 @@ const CONTENT = [
 	"documents:story:read",
 	"documents:story:update",
 	"documents:page:read",
-	"email:read",
+	"emails:read",
 	"settings:update",
 ] as const;
 

@@ -79,7 +79,7 @@ const read = action<Model, { person: number; collection: Collection }>({
 			chosen.session,
 			chosen.chatId,
 			script(
-				callTool("documents_find", { collectionKey: input.collection }),
+				callTool("lucid_documents_find", { collectionKey: input.collection }),
 				reply("Searched."),
 			),
 		);
@@ -107,7 +107,7 @@ const create = action<Model, { person: number; collection: Collection }>({
 			chosen.session,
 			chosen.chatId,
 			script(
-				callTool("documents_create", {
+				callTool("lucid_documents_create", {
 					collectionKey: input.collection,
 					fields: { title: "Made by the agent" },
 				}),

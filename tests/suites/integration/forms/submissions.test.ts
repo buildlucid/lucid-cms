@@ -51,7 +51,7 @@ describe("stored submissions", () => {
 			FORMS_KEY,
 			build.form({
 				key,
-				bricks: [build.field(0, "email", { name: "email", required: true })],
+				bricks: [build.field(0, "email", { key: "email", required: true })],
 				fields: [{ key: "store", type: "checkbox", value: false }],
 			}),
 		);
@@ -83,8 +83,8 @@ describe("stored submissions", () => {
 			build.form({
 				key,
 				bricks: [
-					build.field(0, "text", { name: "name", label: "Full name" }),
-					build.field(1, "textarea", { name: "note", label: "Note" }),
+					build.field(0, "text", { key: "name", label: "Full name" }),
+					build.field(1, "textarea", { key: "note", label: "Note" }),
 				],
 			}),
 		);

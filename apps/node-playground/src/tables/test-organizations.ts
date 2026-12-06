@@ -1,13 +1,13 @@
 import { defineTable, z } from "@lucidcms/core";
 
-export type TestOrganisationTable = {
+export type TestOrganizationTable = {
 	name: string;
 	createdAt: string | Date;
 	updatedAt: string | Date;
 };
 
-const testOrganisationsTable = defineTable<TestOrganisationTable>(
-	"test-organisations",
+const testOrganizationsTable = defineTable<TestOrganizationTable>(
+	"test-organizations",
 	{
 		columns: {
 			name: { schema: z.string(), type: "text" },
@@ -23,4 +23,4 @@ const testOrganisationsTable = defineTable<TestOrganisationTable>(
 	},
 );
 
-export default testOrganisationsTable;
+export default testOrganizationsTable;

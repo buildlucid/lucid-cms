@@ -123,7 +123,7 @@ const addRoutine = action<Model, { kind: Routine["kind"]; writes: boolean }>({
 		const created = await createRoutine(admin, {
 			instructions: input.writes
 				? script(
-						callTool("documents_create", {
+						callTool("lucid_documents_create", {
 							collectionKey: BRIEF_KEY,
 							fields: { title: "Written by a routine" },
 						}),
@@ -143,7 +143,7 @@ const addRoutine = action<Model, { kind: Routine["kind"]; writes: boolean }>({
 							},
 						]
 					: [],
-			toolSettings: { documents_create: { requiresConfirmation: false } },
+			toolSettings: { lucid_documents_create: { requiresConfirmation: false } },
 		});
 		model.routines.push({
 			id: created.id,

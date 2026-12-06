@@ -8,8 +8,8 @@ const documentPickerResponse = z.object({
 });
 
 export const selectDocumentTool = defineTool({
-	name: "playground_select_document",
-	title: "Select document",
+	key: "playground_select_document",
+	label: "Select document",
 	description:
 		"Let the person choose a page document using an inline or composer picker. Returns the selected document ID.",
 	input: z.object({

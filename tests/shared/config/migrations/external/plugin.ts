@@ -11,7 +11,7 @@ const notesPlugin: LucidPlugin = () =>
 		key: "harness-notes",
 		configure: (draft) => {
 			draft.migrations.push({
-				name: PLUGIN_MIGRATION,
+				key: PLUGIN_MIGRATION,
 				migration: createNotesMigration({
 					table: EXTERNAL_TABLES.plugin,
 					references: `lucid_document__${ARTICLE_KEY}`,

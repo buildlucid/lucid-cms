@@ -2,7 +2,7 @@ import os from "node:os";
 import path from "node:path";
 import { LucidError } from "@lucidcms/core";
 import type {
-	FileSystemStorageAdapterOptions,
+	FilesystemStorageAdapterOptions,
 	MediaStorageAdapterConfig,
 	MediaStorageAdapterInstance,
 } from "@lucidcms/core/types";
@@ -20,12 +20,12 @@ export const nodeMediaPlugins = (directory: string | undefined) => [
 	sharp(),
 ];
 
-const isFileSystemAdapter = (
+const isFilesystemAdapter = (
 	adapter: MediaStorageAdapterConfig,
-): adapter is MediaStorageAdapterInstance<FileSystemStorageAdapterOptions> =>
+): adapter is MediaStorageAdapterInstance<FilesystemStorageAdapterOptions> =>
 	typeof adapter === "object" &&
 	!(adapter instanceof Promise) &&
-	adapter.key === "file-system";
+	adapter.key === "filesystem";
 
 /**
  * The upload folder of the filesystem storage `nodeMediaPlugins` registers, for harness plugins
@@ -36,7 +36,7 @@ export const getUploadDir = (
 	step: string,
 ) => {
 	const uploadDir = draft.media.storageAdapters
-		.find(isFileSystemAdapter)
+		.find(isFilesystemAdapter)
 		?.getOptions?.().uploadDir;
 	if (!uploadDir) {
 		throw new LucidError({

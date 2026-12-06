@@ -21,7 +21,7 @@ export const AGENT_MODELS = {
 	},
 } as const;
 
-export const AGENT_CATALOGUE = {
+export const AGENT_CATALOG = {
 	default: {
 		modelId: AGENT_MODELS.standard.id,
 		reasoningEffort: AGENT_MODELS.standard.defaultReasoningEffort,
@@ -30,14 +30,14 @@ export const AGENT_CATALOGUE = {
 };
 
 /** The image and audio models, with the options the CMS offers people. */
-export const MEDIA_CATALOGUES = {
+export const MEDIA_CATALOGS = {
 	image: {
 		default: "harness/image",
 		models: [
 			{
 				id: "harness/image",
 				name: "Harness Image",
-				description: "A small solid colour image.",
+				description: "A small solid color image.",
 				aspectRatios: ["1:1", "16:9"],
 				resolutions: ["1K"],
 				qualities: ["standard"],
@@ -86,7 +86,7 @@ export const TEXT_MODELS = {
 	},
 } as const;
 
-export const TEXT_CATALOGUE = {
+export const TEXT_CATALOG = {
 	default: TEXT_MODELS.standard.id,
 	models: Object.values(TEXT_MODELS),
 };

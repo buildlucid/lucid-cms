@@ -1,7 +1,7 @@
 import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareEmail } from "@lucidcms/cloudflare-email";
 import { cloudflareImages } from "@lucidcms/cloudflare-images";
-import { cloudflareKV } from "@lucidcms/cloudflare-kv";
+import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
 import { defineConfig, z } from "@lucidcms/core";
@@ -25,7 +25,7 @@ export default defineConfig({
 		url: "http://localhost:6543",
 		secrets: {
 			encryption: env.ENCRYPTION_SECRET,
-			cookie: env.COOKIE_SECRET,
+			signing: env.COOKIE_SECRET,
 			refreshToken: env.REFRESH_TOKEN_SECRET,
 			accessToken: env.ACCESS_TOKEN_SECRET,
 		},
@@ -40,7 +40,7 @@ export default defineConfig({
 			}),
 			cloudflareEmail({ events: true }),
 			cloudflareImages(),
-			cloudflareKV(),
+			cloudflareKv(),
 			cloudflareQueues(),
 			cloudflareR2(),
 		],

@@ -4,7 +4,7 @@ import { defineNotification, z } from "@lucidcms/core";
 export const deployFinishedNotification = defineNotification({
 	key: "playground:deploy-finished",
 	category: { key: "playground", label: "Playground" },
-	name: "Deploy finished",
+	label: "Deploy finished",
 	description: "A site deploy finished, successfully or not.",
 	actionRequired: true,
 	audience: { permission: "settings:read" },

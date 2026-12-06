@@ -2,7 +2,7 @@
 // import { bunnyStream } from "@lucidcms/bunny-stream";
 // import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
 // import { redis } from "@lucidcms/redis";
-// import { cloudflareKV } from "@lucidcms/cloudflare-kv";
+// import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cookies } from "@lucidcms/cookies";
 import { defineConfig, lucidAgent, mcpTools, z } from "@lucidcms/core";
 // import { cloudflareTurnstile } from "@lucidcms/cloudflare-turnstile";
@@ -20,7 +20,7 @@ import { sharp } from "@lucidcms/sharp";
 import { site } from "@lucidcms/site";
 // import { s3 } from "@lucidcms/s3";
 import { sqlite } from "@lucidcms/sqlite";
-import { sqliteKV } from "@lucidcms/sqlite-kv";
+import { sqliteKv } from "@lucidcms/sqlite-kv";
 import { typesense } from "@lucidcms/typesense";
 import { workerQueues } from "@lucidcms/worker-queues";
 import siteConfig from "./site/site.config.js";
@@ -47,17 +47,16 @@ import searchRoute from "./src/routes/search.js";
 import sendTestEmailRoute from "./src/routes/send-test-email.js";
 import sendTestNotificationRoute from "./src/routes/send-test-notification.js";
 import siteSearchRoute from "./src/routes/site-search.js";
-import testOrganisationsTable from "./src/tables/test-organisations.js";
+import testOrganizationsTable from "./src/tables/test-organizations.js";
 import { addTool } from "./src/tools/add.js";
 import { echoTool } from "./src/tools/echo.js";
 
 export const env = z.object({
 	DATABASE_URL: z.string(),
 	LUCID_ENCRYPTION_SECRET: z.string(),
-	LUCID_COOKIE_SECRET: z.string(),
+	LUCID_SIGNING_SECRET: z.string(),
 	LUCID_REFRESH_TOKEN_SECRET: z.string(),
 	LUCID_ACCESS_TOKEN_SECRET: z.string(),
-	LUCID_LOCAL_STORAGE_SECRET_KEY: z.string(),
 	LUCID_RESEND_API_KEY: z.string(),
 	LUCID_RESEND_WEBHOOK_SECRET: z.string(),
 	GITHUB_CLIENT_ID: z.string(),
@@ -122,14 +121,14 @@ export default defineConfig({
 		},
 		secrets: {
 			encryption: env.LUCID_ENCRYPTION_SECRET,
-			cookie: env.LUCID_COOKIE_SECRET,
+			signing: env.LUCID_SIGNING_SECRET,
 			refreshToken: env.LUCID_REFRESH_TOKEN_SECRET,
 			accessToken: env.LUCID_ACCESS_TOKEN_SECRET,
 		},
+		mcp: {
+			tools: [mcpTools.all(), echoTool, addTool],
+		},
 		ai: {
-			mcp: {
-				tools: [mcpTools.all(), echoTool, addTool],
-			},
 			agents: [lucidAgent, assistantAgent, seoAgent],
 			// mediaGeneration: {
 			// 	image: { models: { default: "openai/gpt-image" } },
@@ -190,7 +189,7 @@ export default defineConfig({
 			SimpleCollection,
 			TestCollection,
 		],
-		tables: [testOrganisationsTable],
+		tables: [testOrganizationsTable],
 		notifications: [deployFinishedNotification],
 		deploys: [deploys.productionDeploy, deploys.stagingDeploy],
 		http: {
@@ -203,7 +202,7 @@ export default defineConfig({
 				sendTestNotificationRoute,
 				siteSearchRoute,
 			],
-			openAPI: {
+			docs: {
 				enabled: true,
 			},
 		},
@@ -263,7 +262,7 @@ export default defineConfig({
 			stylesheets: ["./src/admin/styles.css"],
 		},
 		plugins: [
-			sqliteKV(),
+			sqliteKv(),
 			seo({ collections: [{ key: "page" }, { key: "settings" }] }),
 			workerQueues(),
 			// cloudflareTurnstile({
@@ -332,7 +331,6 @@ export default defineConfig({
 			}),
 			filesystem({
 				// uploadDir: "uploads",
-				// secretKey: env.LUCID_LOCAL_STORAGE_SECRET_KEY,
 			}),
 			// bunnyStream({
 			// 	libraryId: env.BUNNY_STREAM_LIBRARY_ID ?? "",
@@ -419,11 +417,8 @@ export default defineConfig({
 			// s3({
 			// 	endpoint: `https://${env?.LUCID_CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
 			// 	bucket: "headless-cms",
-			// 	clientOptions: {
-			// 		region: "auto",
-			// 		accessKeyId: env?.LUCID_S3_ACCESS_KEY as string,
-			// 		secretAccessKey: env?.LUCID_S3_SECRET_KEY as string,
-			// 	},
+			// 	accessKeyId: env?.LUCID_S3_ACCESS_KEY as string,
+			// 	secretAccessKey: env?.LUCID_S3_SECRET_KEY as string,
 			// }),
 		],
 		// build: {

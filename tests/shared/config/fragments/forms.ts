@@ -23,7 +23,7 @@ export const UPLOAD_FORM_KEY = "application";
 
 const contact = defineForm({
 	key: CONTACT_FORM_KEY,
-	name: "Contact",
+	label: "Contact",
 	fields: [
 		formField.text("name", { label: "Your name", required: true, width: 6 }),
 		formField.email("email", { label: "Email", required: true, width: 6 }),
@@ -48,7 +48,7 @@ const contact = defineForm({
 	emails: [
 		{
 			to: FORMS_TEAM_EMAIL,
-			subject: "Enquiry from {{name}}",
+			subject: "Inquiry from {{name}}",
 			message: "{{name}} asked about {{topic}}.",
 			replyTo: "{{email}}",
 		},
@@ -58,7 +58,7 @@ const contact = defineForm({
 
 const callback = defineForm({
 	key: UNSTORED_FORM_KEY,
-	name: "Callback",
+	label: "Callback",
 	store: false,
 	notify: false,
 	fields: [formField.phone("phone", { label: "Phone", required: true })],
@@ -68,7 +68,7 @@ const callback = defineForm({
 
 const application = defineForm({
 	key: UPLOAD_FORM_KEY,
-	name: "Application",
+	label: "Application",
 	notify: false,
 	fields: [
 		formField.text("name", { label: "Name", required: true }),

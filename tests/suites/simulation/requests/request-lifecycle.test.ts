@@ -73,7 +73,7 @@ type Request = {
 	openComments: number;
 	/** Targets that changed since the request was made, which stay changed. */
 	changed: Set<Target>;
-	/** The target version each acknowledgement was for. */
+	/** The target version each acknowledgment was for. */
 	acknowledged: Map<Target, number | null>;
 };
 
@@ -757,7 +757,7 @@ const acknowledge = action<Model, { request: number; by: Person }>({
 
 		const acknowledged = await session.request({
 			method: "PATCH",
-			path: `/api/v1/requests/${request.id}/documents/${request.requestDocumentId}/targets/acknowledgement`,
+			path: `/api/v1/requests/${request.id}/documents/${request.requestDocumentId}/targets/acknowledgment`,
 			body: {
 				target,
 				acknowledged: true,

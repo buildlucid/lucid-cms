@@ -131,11 +131,11 @@ describe("a chat's queue", () => {
 		const runId = (await getChat(admin, chat.id)).latestRun?.id ?? "";
 
 		expect((await cancelRun(admin, runId)).status).toBe(204);
-		await waitForRun(admin, chat.id, ["cancelled"], { runId });
+		await waitForRun(admin, chat.id, ["canceled"], { runId });
 		await openGate(lucid, gate);
 		await first;
 
-		expect((await getChat(admin, chat.id)).latestRun?.status).toBe("cancelled");
+		expect((await getChat(admin, chat.id)).latestRun?.status).toBe("canceled");
 		expect(
 			(await transcript(admin, chat.id)).filter(
 				([, text]) => text === "Too late.",
@@ -161,11 +161,11 @@ describe("a chat's queue", () => {
 		const runId = (await getChat(admin, chat.id)).latestRun?.id ?? "";
 
 		expect((await cancelRun(admin, runId)).status).toBe(204);
-		await waitForRun(admin, chat.id, ["cancelled"], { runId });
+		await waitForRun(admin, chat.id, ["canceled"], { runId });
 		await openGate(lucid, gate);
 		await first;
 
-		expect((await getChat(admin, chat.id)).latestRun?.status).toBe("cancelled");
+		expect((await getChat(admin, chat.id)).latestRun?.status).toBe("canceled");
 		expect(await modelRequests(lucid, connection, chat.id)).toHaveLength(1);
 	});
 
@@ -236,12 +236,12 @@ describe("a chat's queue", () => {
 		const inputId = crypto.randomUUID();
 		await queueMessage(admin, chat.id, script(reply("Never.")), { inputId });
 
-		const cancelled = await admin.request({
+		const canceled = await admin.request({
 			method: "PATCH",
 			path: `/api/v1/agent/conversations/${chat.id}/inputs`,
 			body: { kind: "cancel", id: inputId },
 		});
-		expect(cancelled.status).toBe(204);
+		expect(canceled.status).toBe(204);
 		await openGate(lucid, gate);
 		expect((await first).events.some((event) => event.type === "next")).toBe(
 			false,

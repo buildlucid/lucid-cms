@@ -111,7 +111,7 @@ const AGENT_ACCESS = {
 				(action) => `agents:${key}:${action}`,
 			),
 		),
-		"ai:routines-manage-all",
+		"ai:manage-all-routines",
 	],
 };
 const agentRoute = (request: RouteRequest = {}) =>
@@ -127,7 +127,7 @@ const CHAT_ACCESS = {
 
 const REQUEST_ACCESS = checkedIn("../requests/access.test.ts");
 
-const MEDIA_GENERATION = { some: ["ai:image-generate", "ai:audio-generate"] };
+const MEDIA_GENERATION = { some: ["ai:generate-images", "ai:generate-audio"] };
 const NEEDS_DEPLOY = notCovered("Needs a deploy in the setup's config.");
 const NEEDS_TRANSFER = notCovered("Needs a transfer in the setup's config.");
 const CHANGES_CONNECTION =
@@ -242,9 +242,9 @@ export const routes = {
 	"GET /api/v1/ai/media/models/{type}": needs(MEDIA_GENERATION, {
 		params: { type: "image" },
 	}),
-	"POST /api/v1/ai/media/image": needs("ai:image-generate"),
-	"POST /api/v1/ai/media/audio": needs("ai:audio-generate"),
-	"POST /api/v1/ai/media/alt": needs("ai:alt-generate"),
+	"POST /api/v1/ai/media/image": needs("ai:generate-images"),
+	"POST /api/v1/ai/media/audio": needs("ai:generate-audio"),
+	"POST /api/v1/ai/media/alt": needs("ai:generate-alt-text"),
 	"GET /api/v1/ai/media/files/{key}": needs(MEDIA_GENERATION),
 	"GET /api/v1/ai/media/generations/{id}": needs(MEDIA_GENERATION, {
 		params: { id: MISSING_UUID },
@@ -438,25 +438,25 @@ export const routes = {
 	),
 	//* restoring to latest also needs update, or update-request to propose it, which the service checks
 	"POST /api/v1/documents/{collectionKey}/{id}/{versionId}/restore-revision":
-		needs(story("restore")),
+		needs(story("restore-revisions")),
 	"POST /api/v1/documents/{collectionKey}/{id}/{versionId}/promote-version":
 		needs([story("read"), story("publish")], {
 			body: { versionType: "staging" },
 		}),
 
 	//* the content API, called with API keys
-	"GET /api/v1/content/document/{collectionKey}": scope(story("read")),
+	"GET /api/v1/content/documents/{collectionKey}/single": scope(story("read")),
 	"GET /api/v1/content/documents/{collectionKey}": scope(story("read")),
 	"GET /api/v1/content/media": scope("media:read"),
 	"GET /api/v1/content/media/{id}": scope("media:read"),
-	"POST /api/v1/content/media/resolve/{key}": scope("media:resolve-url"),
+	"GET /api/v1/content/media/{id}/url": scope("media:resolve-url"),
 	"GET /api/v1/content/locales": scope("locales:read"),
 	"GET /api/v1/content/account": checkedIn("api-keys.test.ts"),
 	"GET /api/v1/content/redirects/resolve": notCovered(
 		"Needs the pages plugin, which only node-postgres has.",
 	),
 	//* previews are opened with the preview token in the body
-	"POST /api/v1/content/preview": PUBLIC,
+	"POST /api/v1/content/previews/resolve": PUBLIC,
 
 	//* requests and review: anyone signed in gets through, and services only show people the
 	//* requests they're involved in. `access.test.ts` checks reading, and the request-lifecycle
@@ -477,7 +477,7 @@ export const routes = {
 		REQUEST_ACCESS,
 	"PATCH /api/v1/requests/{id}/documents/{requestDocumentId}/targets":
 		REQUEST_ACCESS,
-	"PATCH /api/v1/requests/{id}/documents/{requestDocumentId}/targets/acknowledgement":
+	"PATCH /api/v1/requests/{id}/documents/{requestDocumentId}/targets/acknowledgment":
 		REQUEST_ACCESS,
 	"POST /api/v1/requests/{id}/approve": REQUEST_ACCESS,
 	"POST /api/v1/requests/{id}/unapprove": REQUEST_ACCESS,
@@ -572,11 +572,11 @@ export const routes = {
 	"GET /api/v1/permissions": SIGNED_IN,
 
 	//* emails and jobs
-	"GET /api/v1/emails": needs("email:read"),
-	"GET /api/v1/emails/{id}": needs("email:read"),
-	"GET /api/v1/emails/{id}/transactions": needs("email:read"),
-	"DELETE /api/v1/emails/{id}": needs("email:delete"),
-	"POST /api/v1/emails/{id}/resend": needs("email:send"),
+	"GET /api/v1/emails": needs("emails:read"),
+	"GET /api/v1/emails/{id}": needs("emails:read"),
+	"GET /api/v1/emails/{id}/transactions": needs("emails:read"),
+	"DELETE /api/v1/emails/{id}": needs("emails:delete"),
+	"POST /api/v1/emails/{id}/resend": needs("emails:send"),
 	"GET /api/v1/jobs": needs("jobs:read"),
 	"GET /api/v1/jobs/{id}": needs("jobs:read"),
 	"GET /api/v1/jobs/schedules": needs("jobs:read"),
@@ -630,14 +630,11 @@ export const routes = {
 	"POST /api/v1/transfer/import": NEEDS_TRANSFER,
 
 	//* plugins: signed upload and download links for filesystem media
-	"PUT /api/v1/fs/upload": { ...PUBLIC, plugin: "filesystem" },
-	"GET /api/v1/fs/download": { ...PUBLIC, plugin: "filesystem" },
+	"PUT /api/v1/filesystem/upload": { ...PUBLIC, plugin: "filesystem" },
+	"GET /api/v1/filesystem/download": { ...PUBLIC, plugin: "filesystem" },
 	//* plugins: the same for media in R2, sent through the Worker's bucket binding
-	"PUT /api/v1/media/r2/storage/upload": { ...PUBLIC, plugin: "cloudflare-r2" },
-	"GET /api/v1/media/r2/storage/download": {
-		...PUBLIC,
-		plugin: "cloudflare-r2",
-	},
+	"PUT /api/v1/cloudflare-r2/upload": { ...PUBLIC, plugin: "cloudflare-r2" },
+	"GET /api/v1/cloudflare-r2/download": { ...PUBLIC, plugin: "cloudflare-r2" },
 	//* plugins: page paths, only for the collections the pages plugin manages
 	"POST /api/v1/pages/rebuild-paths": needs("settings:update", {
 		plugin: "pages",

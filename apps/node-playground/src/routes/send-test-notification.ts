@@ -8,7 +8,7 @@ import { deployFinishedNotification } from "../notifications/deploy-finished.js"
 const sendTestNotificationRoute = defineRoute({
 	method: "post",
 	path: "/send-test-notification",
-	openAPI: {
+	docs: {
 		summary: "Send playground test notifications",
 		description:
 			"Sends a custom deploy notification and a core request notification via the Lucid toolkit.",
@@ -18,13 +18,14 @@ const sendTestNotificationRoute = defineRoute({
 		const success = Math.random() > 0.3;
 		const deploy = await toolkit.notifications.upsert({
 			type: deployFinishedNotification,
-			key: "deploy:playground",
+			key: "playground:deploy-finished",
 			fingerprint: success ? "ok" : "failed",
 			data: {
 				site: "Playground",
 				success,
 				durationSeconds: Math.round(20 + Math.random() * 40),
 			},
+			actor: { type: "system" },
 		});
 		if (deploy.error) {
 			return hono.json({ error: deploy.error }, 500);
@@ -36,6 +37,7 @@ const sendTestNotificationRoute = defineRoute({
 			key: `playground:review:${userId}`,
 			recipients: [userId],
 			data: { requestId: 1, title: "Playground launch" },
+			actor: { type: "system" },
 		});
 		if (review.error) {
 			return hono.json({ error: review.error }, 500);

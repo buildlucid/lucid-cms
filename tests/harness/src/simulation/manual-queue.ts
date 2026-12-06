@@ -1,4 +1,4 @@
-import { copy } from "@lucidcms/core";
+import { copy, LucidError } from "@lucidcms/core";
 import type {
 	QueueAdapterInstance,
 	QueueDeliveryMessage,
@@ -29,13 +29,11 @@ const createManualQueue = () => {
 		publish: async (_context, messages) => {
 			if (refusals > 0) {
 				refusals -= 1;
-				return {
-					error: { message: copy.literal("The manual queue refused it.") },
-					data: undefined,
-				};
+				throw new LucidError({
+					message: copy.literal("The manual queue refused it."),
+				});
 			}
 			pending.push(...messages);
-			return { error: undefined, data: undefined };
 		},
 	};
 

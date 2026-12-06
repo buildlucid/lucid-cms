@@ -3,7 +3,7 @@ import { defineForm, formField } from "@lucidcms/forms";
 /** A code-defined form for the site's forms lab. Editors build others in the Forms collection. */
 const contactForm = defineForm({
 	key: "contact",
-	name: "Contact",
+	label: "Contact",
 	fields: [
 		formField.text("name", { label: "Your name", required: true, width: 6 }),
 		formField.email("email", { label: "Email", required: true, width: 6 }),
@@ -17,7 +17,7 @@ const contactForm = defineForm({
 		}),
 		formField.textarea("message", { label: "Message", required: true }),
 		formField.checkbox("terms", {
-			label: "I agree to be contacted about my enquiry",
+			label: "I agree to be contacted about my inquiry",
 			required: true,
 		}),
 	],

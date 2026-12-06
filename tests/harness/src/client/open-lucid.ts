@@ -1,4 +1,4 @@
-import type { KyselyDB } from "@lucidcms/core/types";
+import type { KyselyDb } from "@lucidcms/core/types";
 import type { Capability } from "../capabilities/types.ts";
 import type { HarnessContext } from "../environment/types.ts";
 import type { OutboxEmail } from "../fakes/outbox.ts";
@@ -49,7 +49,7 @@ export type Lucid = {
 	 * Runs queries on the CMS's database, for what the API cannot show, such as a counter it keeps
 	 * to itself. Host mode only, so call `requires("mode:host")`.
 	 */
-	query<Result>(use: (kysely: KyselyDB) => Promise<Result>): Promise<Result>;
+	query<Result>(use: (kysely: KyselyDb) => Promise<Result>): Promise<Result>;
 	/**
 	 * A new visitor who is not signed in, with their own cookies, client address and rate limits.
 	 * It answers exactly as the CMS does.

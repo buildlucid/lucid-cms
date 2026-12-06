@@ -112,7 +112,7 @@ describe("AI translation", () => {
 				documentIds: [id],
 				targetLocales: ["fr"],
 				delivery: "editor",
-				note: failGenerate(400, "ai_content_blocked"),
+				instructions: failGenerate(400, "ai_content_blocked"),
 			},
 		});
 		expect(translated.body.data?.failures).not.toEqual([]);

@@ -59,12 +59,12 @@ describe("sub-agents", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_subagent_start", {
+				callTool("lucid_subagents_start", {
 					agentKey: HELPER_AGENT,
 					title: "Look something up",
 					task: `Find it. ${script(reply("Found it."))}`,
 				}),
-				callTool("lucid_subagent_wait", {}),
+				callTool("lucid_subagents_wait", {}),
 				reply("The helper found it."),
 			),
 		);
@@ -78,7 +78,7 @@ describe("sub-agents", () => {
 		});
 		expect(
 			JSON.stringify(
-				await lastResult(lucid, connection, chat.id, "lucid_subagent_wait"),
+				await lastResult(lucid, connection, chat.id, "lucid_subagents_wait"),
 			),
 		).toContain("Found it.");
 		//* sub-agent chats stay out of the person's list
@@ -102,7 +102,7 @@ describe("sub-agents", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_subagent_start", {
+				callTool("lucid_subagents_start", {
 					agentKey: HELPER_AGENT,
 					task: `Take your time. ${script(reply("Slow answer.", { gate }))}`,
 				}),
@@ -116,7 +116,7 @@ describe("sub-agents", () => {
 		await waitForRun(admin, chat.id, ["completed"]);
 
 		const results = JSON.stringify(
-			await lastResult(lucid, connection, chat.id, "lucid_subagent_wait"),
+			await lastResult(lucid, connection, chat.id, "lucid_subagents_wait"),
 		);
 		expect(results).toContain("Slow answer.");
 	});
@@ -132,7 +132,7 @@ describe("sub-agents", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_subagent_start", {
+				callTool("lucid_subagents_start", {
 					agentKey: HARNESS_AGENT,
 					task: "Do it yourself.",
 				}),
@@ -141,7 +141,7 @@ describe("sub-agents", () => {
 		);
 		await waitForRun(admin, chat.id, ["completed"]);
 		expect(
-			await lastResult(lucid, connection, chat.id, "lucid_subagent_start"),
+			await lastResult(lucid, connection, chat.id, "lucid_subagents_start"),
 		).toMatchObject({ error: expect.any(String) });
 		expect(await subagentsOf(admin, chat.id)).toEqual([]);
 
@@ -154,7 +154,7 @@ describe("sub-agents", () => {
 		);
 		expect(helperRequest.finish).toBe("completed");
 		const [request] = await modelRequests(lucid, connection, helperChat.id);
-		expect(request?.tools).not.toContain("lucid_subagent_start");
+		expect(request?.tools).not.toContain("lucid_subagents_start");
 	});
 
 	test("stops the sub-agents of a run that is stopped", async ({ lucid }) => {
@@ -167,11 +167,11 @@ describe("sub-agents", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_subagent_start", {
+				callTool("lucid_subagents_start", {
 					agentKey: HELPER_AGENT,
 					task: `Wait here. ${script(reply("Never sent.", { gate }))}`,
 				}),
-				callTool("lucid_subagent_wait", {}),
+				callTool("lucid_subagents_wait", {}),
 				reply("Done."),
 			),
 		);
@@ -180,12 +180,12 @@ describe("sub-agents", () => {
 		const parentRun = (await getChat(admin, chat.id)).latestRun?.id ?? "";
 
 		await cancelRun(admin, parentRun);
-		await waitForRun(admin, chat.id, ["cancelled"]);
-		await waitForRun(admin, child?.id ?? "", ["cancelled"]);
+		await waitForRun(admin, chat.id, ["canceled"]);
+		await waitForRun(admin, child?.id ?? "", ["canceled"]);
 		await openGate(lucid, gate);
 		await started;
 		expect((await getChat(admin, child?.id ?? "")).latestRun?.status).toBe(
-			"cancelled",
+			"canceled",
 		);
 	});
 
@@ -200,11 +200,11 @@ describe("sub-agents", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_subagent_start", {
+				callTool("lucid_subagents_start", {
 					agentKey: HELPER_AGENT,
 					task: `Quick. ${script(reply("Quick answer."))}`,
 				}),
-				callTool("lucid_subagent_wait", {}),
+				callTool("lucid_subagents_wait", {}),
 				reply("Done."),
 			),
 		);

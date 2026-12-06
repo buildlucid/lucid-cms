@@ -131,7 +131,7 @@ describe("recovering jobs whose lease expired", () => {
 
 		advanceClock(LEASE_EXPIRED_MS);
 		await tick(lucid);
-		expect((await readJob(lucid, jobId)).status).toBe("cancelled");
+		expect((await readJob(lucid, jobId)).status).toBe("canceled");
 
 		await waitForExecution(
 			lucid,
@@ -139,7 +139,7 @@ describe("recovering jobs whose lease expired", () => {
 			{ timeout: HANG_MS * 2 },
 		);
 		await enqueued;
-		expect((await readJob(lucid, jobId)).status).toBe("cancelled");
+		expect((await readJob(lucid, jobId)).status).toBe("canceled");
 		expect(await executions(lucid, { tag, event: "started" })).toHaveLength(1);
 	});
 });

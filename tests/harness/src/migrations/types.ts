@@ -1,4 +1,4 @@
-import type { InferredTable, KyselyDB } from "@lucidcms/core/types";
+import type { InferredTable, KyselyDb } from "@lucidcms/core/types";
 import type { GeneratedStep } from "../../../shared/config/migrations/collections/generated.ts";
 import type { SchemaStepKey } from "../../../shared/config/migrations/steps.ts";
 import type { Session } from "../client/types.ts";
@@ -9,7 +9,7 @@ export type Step = SchemaStepKey | GeneratedStep | null;
 /** How a `lucidcms` command ended. */
 export type CliRun = {
 	code: number;
-	/** Everything it printed, without colour codes. */
+	/** Everything it printed, without color codes. */
 	output: string;
 };
 
@@ -50,7 +50,7 @@ export type MigrationDatabase = {
 	 */
 	schema(): Promise<InferredTable[]>;
 	/** Runs queries straight on the database, for what the API cannot show or set up. */
-	query<Result>(use: (kysely: KyselyDB) => Promise<Result>): Promise<Result>;
+	query<Result>(use: (kysely: KyselyDb) => Promise<Result>): Promise<Result>;
 };
 
 /** Brings a new database to the state tests start from, such as migrated with content in it. */

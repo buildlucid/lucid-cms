@@ -55,9 +55,9 @@ test.describe("forms in the admin", () => {
 			build.form({
 				key: uniqueFormKey("previewed"),
 				bricks: [
-					build.field(0, "text", { name: "first", label: "First name" }),
+					build.field(0, "text", { key: "first", label: "First name" }),
 					build.field(1, "select", {
-						name: "plan",
+						key: "plan",
 						label: "Plan",
 						settings: [build.choices(["free", "paid"])],
 					}),
@@ -72,7 +72,7 @@ test.describe("forms in the admin", () => {
 			"First name",
 			"Plan",
 		]);
-		await page.getByTitle(/^Preview/).click();
+		await page.getByRole("tab", { name: /^Preview/ }).click();
 
 		//* the page stands in for the website's own form, so the builder offers no link to it
 		await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(0);
@@ -97,16 +97,14 @@ test.describe("forms in the admin", () => {
 			FORMS_KEY,
 			build.form({
 				key: uniqueFormKey("themed"),
-				bricks: [
-					build.field(0, "text", { name: "first", label: "First name" }),
-				],
+				bricks: [build.field(0, "text", { key: "first", label: "First name" })],
 			}),
 		);
 
 		//* the admin follows the device's theme until someone picks one
 		await page.emulateMedia({ colorScheme: "light" });
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
-		await page.getByTitle(/^Preview/).click();
+		await page.getByRole("tab", { name: /^Preview/ }).click();
 
 		const preview = page.frameLocator('iframe[name="lucid-preview"]');
 		await expect(preview.locator("html")).toHaveAttribute(
@@ -129,7 +127,7 @@ test.describe("forms in the admin", () => {
 			FORMS_KEY,
 			build.form({
 				key: uniqueFormKey("emailed"),
-				bricks: [build.field(0, "email", { name: "email", required: true })],
+				bricks: [build.field(0, "email", { key: "email", required: true })],
 				fields: [
 					{
 						key: "emails",
@@ -140,7 +138,7 @@ test.describe("forms in the admin", () => {
 								order: 0,
 								fields: [
 									{ key: "to", type: "text", value: "team@example.com" },
-									build.text("subject", "New enquiry"),
+									build.text("subject", "New inquiry"),
 								],
 							},
 						],
@@ -152,7 +150,7 @@ test.describe("forms in the admin", () => {
 		await page.goto(`/admin/collections/${FORMS_KEY}/latest/${id}`);
 
 		//* the sidebar gives way to the preview, which forms open with
-		await page.getByTitle("Fields Only").click();
+		await page.getByRole("tab", { name: "Fields Only" }).click();
 		await page.getByRole("tab", { name: "Emails" }).click();
 
 		await expect(page.getByTestId("form-plugin-emails")).toHaveText(

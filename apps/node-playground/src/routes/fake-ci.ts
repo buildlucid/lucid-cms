@@ -12,7 +12,7 @@ const fakeCiRoute = defineRoute({
 	method: "post",
 	path: "/playground/fake-ci",
 	schema: { body: bodySchema },
-	openAPI: {
+	docs: {
 		summary: "Fake CI for playground deploys",
 		description:
 			"Accepts a deploy webhook and reports the build as succeeded to its callback URL after about 20 seconds.",

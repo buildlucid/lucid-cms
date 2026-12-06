@@ -42,9 +42,9 @@ describe("tools Lucid charges for", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("web_search", { query: "harness testing" }),
+				callTool("lucid_web_search", { query: "harness testing" }),
 				//* only pages the chat has seen can be read, such as a search result
-				callTool("web_read", {
+				callTool("lucid_web_read", {
 					url: "https://example.com/harness/harness-testing-1",
 				}),
 				reply("Researched."),
@@ -52,10 +52,14 @@ describe("tools Lucid charges for", () => {
 		);
 		expect(run.finish).toBe("completed");
 		expect(
-			JSON.stringify(await resultOf(lucid, connection, chat.id, "web_search")),
+			JSON.stringify(
+				await resultOf(lucid, connection, chat.id, "lucid_web_search"),
+			),
 		).toContain("Result 1 for harness testing");
 		expect(
-			JSON.stringify(await resultOf(lucid, connection, chat.id, "web_read")),
+			JSON.stringify(
+				await resultOf(lucid, connection, chat.id, "lucid_web_read"),
+			),
 		).toContain(
 			"Harness content of https://example.com/harness/harness-testing-1",
 		);
@@ -81,7 +85,7 @@ describe("tools Lucid charges for", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("web_search", {
+				callTool("lucid_web_search", {
 					query: `refused ${failGenerate(503, "web_provider_unavailable")}`,
 				}),
 				reply("Search is down."),
@@ -92,7 +96,7 @@ describe("tools Lucid charges for", () => {
 			toolCallsOf(await getMessages(admin, chat.id)).map((tool) => tool.status),
 		).toEqual(["failed"]);
 		expect(
-			await resultOf(lucid, connection, chat.id, "web_search"),
+			await resultOf(lucid, connection, chat.id, "lucid_web_search"),
 		).toMatchObject({ error: expect.any(String) });
 	});
 
@@ -110,8 +114,8 @@ describe("tools Lucid charges for", () => {
 				admin,
 				chat.id,
 				script(
-					callTool("media_generate_image", {
-						instruction: "A lighthouse at dawn",
+					callTool("lucid_media_generate_image", {
+						prompt: "A lighthouse at dawn",
 						title: "Lighthouse",
 					}),
 					reply("Here it is."),
@@ -127,7 +131,7 @@ describe("tools Lucid charges for", () => {
 				interactionId: interaction.id,
 				response: {
 					...settings,
-					instruction: "A lighthouse at dawn, watercolour",
+					prompt: "A lighthouse at dawn, watercolor",
 				},
 			});
 			expect(answered.finish).toBe("completed");
@@ -135,7 +139,7 @@ describe("tools Lucid charges for", () => {
 				lucid,
 				connection,
 				chat.id,
-				"media_generate_image",
+				"lucid_media_generate_image",
 			)) as { mediaId?: number; media?: { id?: number } } | undefined;
 			expect(JSON.stringify(output)).not.toContain('"error"');
 			const [generated] = await generateRequests(
@@ -145,7 +149,7 @@ describe("tools Lucid charges for", () => {
 			).then((entries) =>
 				entries.filter((entry) => entry.sessionId === chat.id),
 			);
-			expect(JSON.stringify(generated?.request)).toContain("watercolour");
+			expect(JSON.stringify(generated?.request)).toContain("watercolor");
 		});
 	});
 });

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { files } from "../../utils/media-files.ts";
-import { TEXT_CATALOGUE } from "./models.ts";
+import { TEXT_CATALOG } from "./models.ts";
 import {
 	findGenerateAnswer,
 	findGenerateFailure,
@@ -21,7 +21,7 @@ type GenerateBody = {
 	actor: GenerateEntry["actor"];
 };
 
-/** The organisation feature each generate feature needs, as Lucid's API checks it. */
+/** The organization feature each generate feature needs, as Lucid's API checks it. */
 const ACCESS: Record<string, AiFeature> = {
 	"agent.title.generate": "chat_titles",
 	"media.alt.generate": "alt_text",
@@ -77,7 +77,7 @@ const pick = (value: unknown): string => {
 	return "";
 };
 
-/** Lucid's generate endpoint and what it hands back later: polls, files, catalogues and credits. */
+/** Lucid's generate endpoint and what it hands back later: polls, files, catalogs and credits. */
 const createGenerate = (state: FakeState) => {
 	/** The output a feature answers with. Each is plain and predictable, so tests can assert on it. */
 	const output = (
@@ -130,11 +130,11 @@ const createGenerate = (state: FakeState) => {
 			case "custom.generate": {
 				const prompt =
 					body.input?.find((item) => item.role === "prompt")?.value ?? "";
-				//* Use the organisation's default for an unavailable model.
+				//* Use the organization's default for an unavailable model.
 				const model =
-					TEXT_CATALOGUE.models.find(
+					TEXT_CATALOG.models.find(
 						(option) => option.id === body.generation?.model,
-					)?.id ?? TEXT_CATALOGUE.default;
+					)?.id ?? TEXT_CATALOG.default;
 				return body.output?.type === "object"
 					? { model, object: findGenerateAnswer(prompt) }
 					: { model, text: `Harness text: ${words(prompt, 5)}` };

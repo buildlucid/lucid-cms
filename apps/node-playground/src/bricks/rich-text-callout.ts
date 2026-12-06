@@ -9,7 +9,7 @@ const RichTextCalloutBrick = defineBrick({
 				required: true,
 			},
 		}),
-		field.checkbox("emphasised"),
+		field.checkbox("emphasized"),
 	],
 });
 

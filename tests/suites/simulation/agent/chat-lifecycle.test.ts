@@ -91,7 +91,7 @@ const turnsFor = (kind: Kind, tag: string): ScriptTurn[] => {
 			return [callTool("harness_write", { tag, value: "w" }), reply("Wrote.")];
 		case "ask":
 			return [
-				callTool("lucid_ask_user", { question: "Go on?", options: ["Yes"] }),
+				callTool("lucid_user_ask", { question: "Go on?", options: ["Yes"] }),
 				reply("Answered."),
 			];
 		case "outage":
@@ -427,7 +427,7 @@ describe("agent chats", () => {
 			}
 			for (const chat of model.chats) {
 				const settled = await quiet(admin, chat.id);
-				expect(["completed", "failed", "cancelled", undefined]).toContain(
+				expect(["completed", "failed", "canceled", undefined]).toContain(
 					settled.latestRun?.status,
 				);
 				//* with nothing left running, the CMS has recorded every charge Lucid made

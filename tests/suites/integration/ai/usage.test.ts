@@ -41,10 +41,10 @@ describe("AI usage", () => {
 	});
 
 	describe("on its own CMS", () => {
-		//* these change the organisation's balance, which served tests share
+		//* these change the organization's balance, which served tests share
 		requires("mode:host");
 
-		test("shows the organisation's credits from Lucid", async ({ lucid }) => {
+		test("shows the organization's credits from Lucid", async ({ lucid }) => {
 			const connection = await connectLucid(lucid);
 			await changeConnection(lucid, connection, { credits: 1_234 });
 
@@ -57,7 +57,7 @@ describe("AI usage", () => {
 			expect(credits.body.data.available).toBe(1_234);
 		});
 
-		test("fails a run once the organisation runs out, charging nothing", async ({
+		test("fails a run once the organization runs out, charging nothing", async ({
 			lucid,
 		}) => {
 			const connection = await connectLucid(lucid);

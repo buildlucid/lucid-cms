@@ -31,8 +31,10 @@ describe("the MCP server", () => {
 
 		const plain = await names(["mcp:access"]);
 		expect(plain).toContain("harness_echo");
-		expect(plain).not.toContain("media_get");
-		expect(await names(["mcp:access", "media:read"])).toContain("media_get");
+		expect(plain).not.toContain("lucid_media_get");
+		expect(await names(["mcp:access", "media:read"])).toContain(
+			"lucid_media_get",
+		);
 	});
 
 	test("runs a tool and returns what it gave", async ({ lucid }) => {
@@ -55,7 +57,7 @@ describe("the MCP server", () => {
 		});
 		const find = (key: string) =>
 			mcpRpc(lucid, key, "tools/call", {
-				name: "documents_get",
+				name: "lucid_documents_get",
 				arguments: { collectionKey: STORY_KEY, documentId },
 			});
 

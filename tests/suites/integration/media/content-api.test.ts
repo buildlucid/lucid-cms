@@ -52,6 +52,8 @@ describe("media in the content API", () => {
 		);
 
 		expect(listed.body.data.map((item) => item.id)).toEqual([media.library.id]);
+		//* websites don't get the details only the admin uses
+		expect(listed.body.data[0]).not.toHaveProperty("ownership");
 		expect(single).toEqual([200, 404, 404]);
 	});
 
@@ -75,8 +77,7 @@ describe("media in the content API", () => {
 
 		const statuses = await Promise.all(
 			[media.library, media.personal, media.binned].map(
-				async ({ key }) =>
-					(await resolve(`media/resolve/${key}`, {}, {}, {})).status,
+				async ({ id }) => (await resolve(`media/${id}/url`)).status,
 			),
 		);
 

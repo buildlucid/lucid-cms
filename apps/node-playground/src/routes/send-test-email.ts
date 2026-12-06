@@ -3,7 +3,7 @@ import { defineRoute } from "@lucidcms/core";
 const sendTestEmailRoute = defineRoute({
 	method: "post",
 	path: "/send-test-email",
-	openAPI: {
+	docs: {
 		summary: "Send playground test email",
 		description:
 			"Sends the playground attachment test email via the Lucid toolkit.",
@@ -34,6 +34,7 @@ const sendTestEmailRoute = defineRoute({
 				name: "William",
 				attachmentName: "dummy.pdf",
 			},
+			actor: { type: "system" },
 		});
 
 		if (result.error) {

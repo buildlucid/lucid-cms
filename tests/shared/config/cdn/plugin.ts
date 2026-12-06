@@ -37,10 +37,10 @@ const cdnPlugin: LucidPlugin = () =>
 					key: "harness-cdn",
 					url: HARNESS_CDN.url,
 					cache: {
-						headers: (policy) => ({
+						headers: (_context, policy) => ({
 							[HARNESS_CDN.tagHeader]: policy.tags.join(","),
 						}),
-						purge: (tags) =>
+						purge: (_context, { tags }) =>
 							appendFile(
 								HARNESS_CDN.purgeLog(uploadDir),
 								`${tags.join(",")}\n`,

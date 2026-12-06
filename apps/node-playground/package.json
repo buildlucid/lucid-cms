@@ -6,7 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "lucidcms dev",
-		"serve": "lucidcms serve",
+		"preview": "lucidcms preview",
 		"build": "lucidcms build",
 		"build:static": "SITE_MODE=static lucidcms site:build",
 		"typegen": "lucidcms typegen",

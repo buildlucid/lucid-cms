@@ -14,7 +14,7 @@ const WORKING = [
 describe("finding seeds", { concurrent: true, timeout: 120_000 }, () => {
 	requires("mode:host");
 
-	test("lists seeds from the config, a plugin and a folder, in name order, before migrating", async ({
+	test("lists seeds from the config, a plugin and a folder, in key order, before migrating", async ({
 		migrations,
 	}) => {
 		const database = await migrations.database();
@@ -22,7 +22,7 @@ describe("finding seeds", { concurrent: true, timeout: 120_000 }, () => {
 		const listed = await database.cli("seeds", "seed:list");
 		expect(listed.code, listed.output).toBe(0);
 		expect(listed.output).toContain(`Found ${WORKING.length} registered seed`);
-		const positions = WORKING.map((name) => listed.output.indexOf(name));
+		const positions = WORKING.map((key) => listed.output.indexOf(key));
 		expect(positions.every((position) => position >= 0)).toBe(true);
 		expect(positions).toEqual(positions.toSorted((a, b) => a - b));
 	});
@@ -30,11 +30,11 @@ describe("finding seeds", { concurrent: true, timeout: 120_000 }, () => {
 	test.for<{ step: Step; error: string }>([
 		{
 			step: "seeds/duplicate",
-			error: `Duplicate seed name "${SEEDS.plugin}"`,
+			error: `Duplicate seed key "${SEEDS.plugin}"`,
 		},
 		{
-			step: "seeds/invalid-name",
-			error: 'Invalid seed name "Not A Seed Name"',
+			step: "seeds/invalid-key",
+			error: 'Invalid seed key "Not A Seed Key"',
 		},
 		{
 			step: "seeds/invalid-file",

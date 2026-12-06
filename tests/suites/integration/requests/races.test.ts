@@ -47,7 +47,7 @@ const settle = async (
 	for (const response of responses) {
 		const jobId = response.status === 202 ? response.body.data?.jobId : null;
 		if (jobId) {
-			await waitForJob(lucid, jobId, ["completed", "failed", "cancelled"]);
+			await waitForJob(lucid, jobId, ["completed", "failed", "canceled"]);
 		}
 	}
 };

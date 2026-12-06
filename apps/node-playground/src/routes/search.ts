@@ -2,7 +2,7 @@ import {
 	copy,
 	defineContentApiRoute,
 	ExternalScopes,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	z,
 } from "@lucidcms/core";
@@ -27,7 +27,7 @@ export default defineContentApiRoute({
 	path: "/search",
 	access: { type: "scoped", scopes: [ExternalScopes.DocumentRead("page")] },
 	schema: { query: querySchema },
-	openAPI: {
+	docs: {
 		summary: "Search published playground pages",
 		tags: ["Playground"],
 	},
@@ -59,7 +59,7 @@ export default defineContentApiRoute({
 				.parse(result.hits?.map((hit) => hit.document) ?? []);
 
 			return hono.json(
-				formatAPIResponse(hono, {
+				formatApiResponse(hono, {
 					data: hits.map((hit) => ({ ...hit, kind: "page" as const })),
 					pagination: { count: result.found, page, perPage },
 				}),

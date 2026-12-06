@@ -2,7 +2,7 @@ import { agentTools, defineAgent, defineRoutine } from "@lucidcms/core";
 
 export const seoAgent = defineAgent({
 	key: "seo",
-	name: "SEO Agent",
+	label: "SEO Agent",
 	description: "Reviews page metadata and suggests improvements.",
 	tools: [agentTools.read({ collections: ["page"] })],
 	instructions: `
@@ -12,7 +12,7 @@ export const seoAgent = defineAgent({
 	routines: [
 		defineRoutine({
 			key: "weekly-audit",
-			name: "Weekly SEO audit",
+			label: "Weekly SEO audit",
 			instructions:
 				"Review page metadata and report the pages that need better titles or descriptions.",
 			schedule: { cron: "0 9 * * 1", timezone: "Europe/London" },

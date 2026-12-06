@@ -298,7 +298,7 @@ describe(
 			const blocked = (await reference.schema())
 				.filter((table) => table.name.includes(EVERYTHING_KEY))
 				.flatMap((table) => table.indexes ?? [])
-				.find((index) => index.name.startsWith("lucid_idx__"));
+				.find((index) => index.name.startsWith("idx_lucid_document__"));
 			if (!blocked) {
 				throw new Error("The reference database has no generated index.");
 			}

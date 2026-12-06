@@ -43,7 +43,7 @@ const catchCallback = async (page: Page, client: OAuthClient) => {
 	return reached;
 };
 
-test.describe("authorising an application", () => {
+test.describe("authorizing an application", () => {
 	requires("harness:outbox", `collection:${STORY_KEY}`);
 	//* each test invites a person, which takes a while when every lane runs at once
 	test.slow();
@@ -82,7 +82,7 @@ test.describe("authorising an application", () => {
 		expect(exchanged.body.scope).toBe(READ_STORIES);
 	});
 
-	test("cancelling sends the person back with access denied", async ({
+	test("canceling sends the person back with access denied", async ({
 		lucid,
 		pageAs,
 	}) => {

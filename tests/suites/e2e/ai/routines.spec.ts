@@ -15,14 +15,14 @@ test.describe("routines", () => {
 		page,
 		lucid,
 	}) => {
-		const name = `Weekly check ${crypto.randomUUID().slice(0, 8)}`;
+		const label = `Weekly check ${crypto.randomUUID().slice(0, 8)}`;
 		await createRoutine(await lucid.admin(), {
-			name,
+			label,
 			instructions: script(finishRoutine("Everything looks tidy.")),
 		});
 
 		await page.goto("/admin/agent/routines");
-		const row = page.getByRole("row").filter({ hasText: name });
+		const row = page.getByRole("row").filter({ hasText: label });
 		await row.getByRole("button", { name: "Show Options" }).click();
 		await page.getByRole("menuitem", { name: "Run Now" }).click();
 
@@ -30,7 +30,7 @@ test.describe("routines", () => {
 		await expect(
 			repliesIn(page).getByText("Everything looks tidy."),
 		).toBeVisible();
-		const details = page.getByRole("complementary", { name });
+		const details = page.getByRole("complementary", { name: label });
 		await details.getByRole("button", { name: "View Runs" }).click();
 		await expect(
 			page.getByRole("dialog").getByText("Everything looks tidy."),

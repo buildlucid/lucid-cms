@@ -184,7 +184,7 @@ describe("cached content API responses", () => {
 			const id = await createDocument(admin, STORY_KEY, titled("First"));
 			await publishDocument(admin, STORY_KEY, id, "staging");
 			const readStaging = () =>
-				read<{ data: ContentDocument }>(`document/${STORY_KEY}`, {
+				read<{ data: ContentDocument }>(`documents/${STORY_KEY}/single`, {
 					version: "staging",
 					"filter[id]": id,
 				});

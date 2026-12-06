@@ -8,7 +8,7 @@ import type {
 type LucidHost = Awaited<ReturnType<typeof createLucidHost>>;
 
 /** The worker queue's key, which jobs are stored with. */
-export const WORKER_QUEUE_KEY = "worker";
+export const WORKER_QUEUE_KEY = "worker-queues";
 
 /** How often it looks for ready jobs, such as delayed ones, without being told to. */
 const POLL_INTERVAL_MS = 100;
@@ -65,7 +65,6 @@ const createHostWorkerQueue = () => {
 		support: { delayedDelivery: true, maxDelayMs: null },
 		publish: async () => {
 			check();
-			return { error: undefined, data: undefined };
 		},
 	};
 

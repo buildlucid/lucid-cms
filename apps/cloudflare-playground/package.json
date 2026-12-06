@@ -6,7 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "lucidcms dev",
-		"serve": "lucidcms serve",
+		"preview": "lucidcms preview",
 		"build": "lucidcms build",
 		"typegen": "lucidcms typegen",
 		"sync": "lucidcms sync",

@@ -54,7 +54,7 @@ describe("chatting with an agent", () => {
 		expect(run.text).toBe("It said ping.");
 
 		const tools = toolCallsOf(await getMessages(admin, chat.id));
-		expect(tools.map((tool) => [tool.name, tool.status])).toEqual([
+		expect(tools.map((tool) => [tool.key, tool.status])).toEqual([
 			["harness_echo", "complete"],
 		]);
 		const requests = await modelRequests(lucid, connection, chat.id);

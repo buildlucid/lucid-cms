@@ -19,7 +19,7 @@ const choices = (labels: Record<string, Translated>) =>
 const forms: FormData[] = [
 	{
 		fields: {
-			name: "Newsletter",
+			label: "Newsletter",
 			key: "newsletter",
 			submitLabel: { en: "Subscribe", fr: "S'abonner" },
 			confirmationType: "message",
@@ -34,7 +34,7 @@ const forms: FormData[] = [
 				{
 					key: "form-email",
 					fields: {
-						fieldName: "email",
+						fieldKey: "email",
 						fieldLabel: { en: "Email address", fr: "Adresse e-mail" },
 						fieldRequired: true,
 						fieldWidth: "8",
@@ -44,7 +44,7 @@ const forms: FormData[] = [
 				{
 					key: "form-text",
 					fields: {
-						fieldName: "firstName",
+						fieldKey: "firstName",
 						fieldLabel: { en: "First name", fr: "Prénom" },
 						fieldWidth: "4",
 					},
@@ -52,13 +52,13 @@ const forms: FormData[] = [
 				{
 					key: "form-checkbox",
 					fields: {
-						fieldName: "consent",
+						fieldKey: "consent",
 						fieldLabel: {
 							en: "Send me the monthly newsletter",
 							fr: "Envoyez-moi la newsletter mensuelle",
 						},
 						fieldRequired: true,
-						fieldHelp: {
+						fieldDescription: {
 							en: "You can unsubscribe at any time.",
 							fr: "Vous pouvez vous désabonner à tout moment.",
 						},
@@ -67,9 +67,9 @@ const forms: FormData[] = [
 				{
 					key: "form-hidden",
 					fields: {
-						fieldName: "source",
+						fieldKey: "source",
 						fieldLabel: { en: "Source", fr: "Source" },
-						fieldDefaultValue: "lab-page",
+						fieldDefault: "lab-page",
 					},
 				},
 			],
@@ -77,7 +77,7 @@ const forms: FormData[] = [
 	},
 	{
 		fields: {
-			name: "Job application",
+			label: "Job application",
 			key: "job-application",
 			submitLabel: { en: "Apply", fr: "Postuler" },
 			confirmationType: "message",
@@ -121,7 +121,7 @@ const forms: FormData[] = [
 				{
 					key: "form-text",
 					fields: {
-						fieldName: "name",
+						fieldKey: "name",
 						fieldLabel: { en: "Full name", fr: "Nom complet" },
 						fieldRequired: true,
 						fieldWidth: "6",
@@ -130,7 +130,7 @@ const forms: FormData[] = [
 				{
 					key: "form-email",
 					fields: {
-						fieldName: "email",
+						fieldKey: "email",
 						fieldLabel: { en: "Email", fr: "E-mail" },
 						fieldRequired: true,
 						fieldWidth: "6",
@@ -139,7 +139,7 @@ const forms: FormData[] = [
 				{
 					key: "form-phone",
 					fields: {
-						fieldName: "phone",
+						fieldKey: "phone",
 						fieldLabel: { en: "Phone", fr: "Téléphone" },
 						fieldWidth: "6",
 					},
@@ -147,7 +147,7 @@ const forms: FormData[] = [
 				{
 					key: "form-select",
 					fields: {
-						fieldName: "role",
+						fieldKey: "role",
 						fieldLabel: { en: "Role", fr: "Poste" },
 						fieldRequired: true,
 						fieldWidth: "6",
@@ -165,7 +165,7 @@ const forms: FormData[] = [
 				{
 					key: "form-date",
 					fields: {
-						fieldName: "startDate",
+						fieldKey: "startDate",
 						fieldLabel: {
 							en: "Earliest start date",
 							fr: "Date de début au plus tôt",
@@ -176,7 +176,7 @@ const forms: FormData[] = [
 				{
 					key: "form-url",
 					fields: {
-						fieldName: "portfolio",
+						fieldKey: "portfolio",
 						fieldLabel: { en: "Portfolio", fr: "Portfolio" },
 						fieldWidth: "6",
 						fieldPlaceholder: { en: "https://", fr: "https://" },
@@ -185,10 +185,10 @@ const forms: FormData[] = [
 				{
 					key: "form-textarea",
 					fields: {
-						fieldName: "coverLetter",
+						fieldKey: "coverLetter",
 						fieldLabel: { en: "Cover letter", fr: "Lettre de motivation" },
 						fieldRequired: true,
-						fieldHelp: {
+						fieldDescription: {
 							en: "A few paragraphs is plenty.",
 							fr: "Quelques paragraphes suffisent.",
 						},
@@ -199,10 +199,10 @@ const forms: FormData[] = [
 				{
 					key: "form-upload",
 					fields: {
-						fieldName: "cv",
+						fieldKey: "cv",
 						fieldLabel: { en: "CV", fr: "CV" },
 						fieldRequired: true,
-						fieldHelp: {
+						fieldDescription: {
 							en: "PDF or Word, up to 5 MB.",
 							fr: "PDF ou Word, 5 Mo maximum.",
 						},
@@ -216,7 +216,7 @@ const forms: FormData[] = [
 	},
 	{
 		fields: {
-			name: "Event booking",
+			label: "Event booking",
 			key: "event-booking",
 			submitLabel: { en: "Book", fr: "Réserver" },
 			confirmationType: "redirect",
@@ -239,7 +239,7 @@ const forms: FormData[] = [
 				{
 					key: "form-text",
 					fields: {
-						fieldName: "name",
+						fieldKey: "name",
 						fieldLabel: { en: "Name", fr: "Nom" },
 						fieldRequired: true,
 						fieldWidth: "6",
@@ -248,7 +248,7 @@ const forms: FormData[] = [
 				{
 					key: "form-email",
 					fields: {
-						fieldName: "email",
+						fieldKey: "email",
 						fieldLabel: { en: "Email", fr: "E-mail" },
 						fieldRequired: true,
 						fieldWidth: "6",
@@ -257,11 +257,11 @@ const forms: FormData[] = [
 				{
 					key: "form-number",
 					fields: {
-						fieldName: "tickets",
+						fieldKey: "tickets",
 						fieldLabel: { en: "Tickets", fr: "Billets" },
 						fieldRequired: true,
 						fieldWidth: "4",
-						fieldDefaultValue: "1",
+						fieldDefault: "1",
 						min: 1,
 						max: 6,
 						step: 1,
@@ -270,7 +270,7 @@ const forms: FormData[] = [
 				{
 					key: "form-radio",
 					fields: {
-						fieldName: "day",
+						fieldKey: "day",
 						fieldLabel: { en: "Day", fr: "Jour" },
 						fieldRequired: true,
 						fieldWidth: "8",
@@ -283,9 +283,9 @@ const forms: FormData[] = [
 				{
 					key: "form-checkboxes",
 					fields: {
-						fieldName: "sessions",
+						fieldKey: "sessions",
 						fieldLabel: { en: "Sessions", fr: "Sessions" },
-						fieldHelp: {
+						fieldDescription: {
 							en: "Pick any that interest you.",
 							fr: "Choisissez celles qui vous intéressent.",
 						},
@@ -299,7 +299,7 @@ const forms: FormData[] = [
 				{
 					key: "form-textarea",
 					fields: {
-						fieldName: "notes",
+						fieldKey: "notes",
 						fieldLabel: {
 							en: "Anything we should know?",
 							fr: "Quelque chose à nous signaler ?",

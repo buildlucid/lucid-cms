@@ -11,55 +11,55 @@ const TestingBrick = defineBrick({
 				label: copy("admin:bricks.testing.tabs.content_tab.label"),
 			},
 			fields: [
-				field.text("text-key", {
+				field.text("text_key", {
 					details: {
-						label: copy("admin:bricks.testing.fields.text-key.label"),
-						description: copy("admin:bricks.testing.fields.text-key.summary"),
+						label: copy("admin:bricks.testing.fields.text_key.label"),
+						description: copy("admin:bricks.testing.fields.text_key.summary"),
 						placeholder: copy(
-							"admin:bricks.testing.fields.text-key.placeholder",
+							"admin:bricks.testing.fields.text_key.placeholder",
 						),
 					},
 				}),
-				field.richText("rich-text-key"),
-				field.media("media-key", {
+				field.richText("rich_text_key"),
+				field.media("media_key", {
 					validation: {
 						extensions: ["png"],
 						type: "image",
 					},
 				}),
-				field.repeater("repeater-key", {
+				field.repeater("repeater_key", {
 					fields: [
-						field.text("repeater-title"),
-						field.repeater("repeater-key-nested", {
-							fields: [field.text("repeater-title-nested")],
+						field.text("repeater_title"),
+						field.repeater("repeater_key_nested", {
+							fields: [field.text("repeater_title_nested")],
 						}),
 					],
 				}),
-				field.number("number-key"),
-				field.checkbox("checkbox-key", {
+				field.number("number_key"),
+				field.checkbox("checkbox_key", {
 					details: {
-						label: copy("admin:bricks.testing.fields.checkbox-key.label"),
-						true: copy("admin:bricks.testing.fields.checkbox-key.trueLabel"),
-						false: copy("admin:bricks.testing.fields.checkbox-key.falseLabel"),
+						label: copy("admin:bricks.testing.fields.checkbox_key.label"),
+						true: copy("admin:bricks.testing.fields.checkbox_key.trueLabel"),
+						false: copy("admin:bricks.testing.fields.checkbox_key.falseLabel"),
 					},
 				}),
-				field.select("select-key", {
+				field.select("select_key", {
 					options: [
 						{
 							label: copy(
-								"admin:bricks.testing.fields.select-key.options.option-1.label",
+								"admin:bricks.testing.fields.select_key.options.option-1.label",
 							),
 							value: "option-1",
 						},
 						{
 							label: copy(
-								"admin:bricks.testing.fields.select-key.options.option-2.label",
+								"admin:bricks.testing.fields.select_key.options.option-2.label",
 							),
 							value: "option-2",
 						},
 						{
 							label: copy(
-								"admin:bricks.testing.fields.select-key.options.option-3.label",
+								"admin:bricks.testing.fields.select_key.options.option-3.label",
 							),
 							value: "option-3",
 						},
@@ -68,14 +68,14 @@ const TestingBrick = defineBrick({
 						required: true,
 					},
 				}),
-				field.textarea("textarea-key", {
+				field.textarea("textarea_key", {
 					details: {
-						label: copy("admin:bricks.testing.fields.textarea-key.label"),
+						label: copy("admin:bricks.testing.fields.textarea_key.label"),
 						placeholder: copy(
-							"admin:bricks.testing.fields.textarea-key.placeholder",
+							"admin:bricks.testing.fields.textarea_key.placeholder",
 						),
 						description: copy(
-							"admin:bricks.testing.fields.textarea-key.summary",
+							"admin:bricks.testing.fields.textarea_key.summary",
 						),
 					},
 				}),
@@ -86,27 +86,27 @@ const TestingBrick = defineBrick({
 				label: copy("admin:bricks.testing.tabs.advanced_tab.label"),
 			},
 			fields: [
-				field.json("json-key"),
-				field.code("code-key", {
+				field.json("json_key"),
+				field.code("code_key", {
 					details: {
-						label: copy("admin:bricks.testing.fields.code-key.label"),
-						description: copy("admin:bricks.testing.fields.code-key.summary"),
+						label: copy("admin:bricks.testing.fields.code_key.label"),
+						description: copy("admin:bricks.testing.fields.code_key.summary"),
 						placeholder: copy(
-							"admin:bricks.testing.fields.code-key.placeholder",
+							"admin:bricks.testing.fields.code_key.placeholder",
 						),
 					},
 				}),
-				field.code("code-key-restricted", {
+				field.code("code_key_restricted", {
 					languages: ["javascript", "typescript", "css"],
 					validation: {
 						required: true,
 					},
 				}),
-				field.color("color-key", {
+				field.color("color_key", {
 					presets: ["#000000", "#ffffff"],
 				}),
-				field.datetime("datetime-key"),
-				field.link("link-key"),
+				field.datetime("datetime_key"),
+				field.link("link_key"),
 			],
 		}),
 	],

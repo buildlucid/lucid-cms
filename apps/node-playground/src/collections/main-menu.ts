@@ -186,7 +186,7 @@ const MainMenuCollection = defineCollection({
 						}),
 						field.select("badgeTheme", {
 							details: {
-								label: "Badge colour",
+								label: "Badge color",
 							},
 							options: [
 								{
@@ -194,12 +194,12 @@ const MainMenuCollection = defineCollection({
 									value: "primary",
 								},
 								{
-									label: "Grey",
-									value: "grey",
+									label: "Gray",
+									value: "gray",
 								},
 								{
-									label: "Dark grey",
-									value: "dark-grey",
+									label: "Dark gray",
+									value: "dark-gray",
 								},
 								{
 									label: "Red",
@@ -357,7 +357,7 @@ const MainMenuCollection = defineCollection({
 								}),
 								field.select("childBadgeTheme", {
 									details: {
-										label: "Badge colour",
+										label: "Badge color",
 									},
 									options: [
 										{
@@ -365,12 +365,12 @@ const MainMenuCollection = defineCollection({
 											value: "primary",
 										},
 										{
-											label: "Grey",
-											value: "grey",
+											label: "Gray",
+											value: "gray",
 										},
 										{
-											label: "Dark grey",
-											value: "dark-grey",
+											label: "Dark gray",
+											value: "dark-gray",
 										},
 										{
 											label: "Red",
@@ -528,7 +528,7 @@ const MainMenuCollection = defineCollection({
 										}),
 										field.select("grandchildBadgeTheme", {
 											details: {
-												label: "Badge colour",
+												label: "Badge color",
 											},
 											options: [
 												{
@@ -536,12 +536,12 @@ const MainMenuCollection = defineCollection({
 													value: "primary",
 												},
 												{
-													label: "Grey",
-													value: "grey",
+													label: "Gray",
+													value: "gray",
 												},
 												{
-													label: "Dark grey",
-													value: "dark-grey",
+													label: "Dark gray",
+													value: "dark-gray",
 												},
 												{
 													label: "Red",

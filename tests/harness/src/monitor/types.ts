@@ -70,7 +70,7 @@ export type RunState = {
 	pid: number;
 	startedAt: number;
 	finishedAt?: number;
-	/** True once the run was cancelled and is cleaning up. */
+	/** True once the run was canceled and is cleaning up. */
 	stopping: boolean;
 	/** How many lanes run at once, for the time estimate. */
 	concurrency: number;

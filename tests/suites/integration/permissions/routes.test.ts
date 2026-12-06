@@ -97,7 +97,7 @@ const useMember = (lucid: Lucid) => {
 };
 
 describe("route access", () => {
-	requires("harness:outbox", "feature:openAPI");
+	requires("harness:outbox", "feature:openApi");
 
 	test("every route the CMS serves has an access rule", async ({ lucid }) => {
 		const served = await lucid

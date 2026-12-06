@@ -164,7 +164,7 @@ describe("when Lucid's model fails", () => {
 	}) => {
 		const connection = await connectLucid(lucid);
 		const admin = await lucid.admin();
-		//* history longer than the share a compaction keeps word for word, so there is some to summarise
+		//* history longer than the share a compaction keeps word for word, so there is some to summarize
 		const chat = await createChat(admin, {
 			modelSelection: { modelId: AGENT_MODELS.small.id },
 		});

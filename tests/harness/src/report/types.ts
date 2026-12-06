@@ -79,7 +79,7 @@ export type RunReport = {
 	git: { commit: string | null; branch: string | null };
 	node: string;
 	ci: boolean;
-	/** True when the run was cancelled, so lanes that had not finished are missing or failed. */
+	/** True when the run was canceled, so lanes that had not finished are missing or failed. */
 	stopped?: boolean;
 	lanes: LaneReport[];
 	/** Tests that applied to no setup in the run, which points at a mistyped or unmet `requires()`. */

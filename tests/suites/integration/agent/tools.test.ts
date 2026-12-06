@@ -160,7 +160,7 @@ describe("agent tools", () => {
 				admin,
 				chat.id,
 				script(
-					callTool("lucid_ask_user", { question: "Which colour?" }),
+					callTool("lucid_user_ask", { question: "Which color?" }),
 					reply("Blue it is."),
 				),
 			);
@@ -175,7 +175,7 @@ describe("agent tools", () => {
 			expect(answered.finish).toBe("completed");
 			expect(
 				JSON.stringify(
-					await toolResult(lucid, connection, chat.id, "lucid_ask_user"),
+					await toolResult(lucid, connection, chat.id, "lucid_user_ask"),
 				),
 			).toContain("Blue");
 		});
@@ -230,7 +230,7 @@ describe("agent tools", () => {
 					admin,
 					chat.id,
 					script(
-						callTool("lucid_ask_user", { question: "Sure?" }),
+						callTool("lucid_user_ask", { question: "Sure?" }),
 						reply("OK."),
 					),
 				);

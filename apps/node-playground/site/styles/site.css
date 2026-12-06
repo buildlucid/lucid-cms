@@ -381,7 +381,7 @@ figcaption {
 	margin: 0;
 }
 
-.callout--emphasised {
+.callout--emphasized {
 	border-left: 4px solid var(--accent);
 }
 
@@ -427,7 +427,7 @@ figcaption {
 	margin: 0.25rem 0 0;
 }
 
-.all-fields__colour {
+.all-fields__color {
 	align-items: center;
 	display: flex;
 	gap: 0.5rem;

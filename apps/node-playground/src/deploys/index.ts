@@ -2,7 +2,7 @@ import { defineDeploy, deployWebhook } from "@lucidcms/core";
 
 const productionDeploy = defineDeploy({
 	key: "production",
-	name: "Production",
+	label: "Production",
 	description:
 		"Rebuilds the public site. Published pages and posts go live in about 20 seconds.",
 	links: [
@@ -32,7 +32,7 @@ const productionDeploy = defineDeploy({
 
 const stagingDeploy = defineDeploy({
 	key: "staging",
-	name: "Staging",
+	label: "Staging",
 	description: "Rebuilds the preview site so the team can check changes first.",
 	provider: deployWebhook({
 		url: new URL("/playground/fake-ci", "http://localhost:6543").toString(),

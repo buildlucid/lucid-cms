@@ -68,15 +68,15 @@ test.describe("chatting with an agent", () => {
 		await sendFromComposer(
 			page,
 			script(
-				callTool("lucid_ask_user", {
-					question: "Which colour?",
+				callTool("lucid_user_ask", {
+					question: "Which color?",
 					options: ["Red", "Blue"],
 				}),
 				reply("Blue it is."),
 			),
 		);
 		const choices = page.getByRole("list", { name: "Choices" });
-		await expect(page.getByText("Which colour?")).toBeVisible();
+		await expect(page.getByText("Which color?")).toBeVisible();
 		await choices.getByRole("button", { name: "Blue" }).click();
 
 		await expect(repliesIn(page).getByText("Blue it is.")).toBeVisible();
@@ -93,7 +93,7 @@ test.describe("chatting with an agent", () => {
 		await page.getByRole("button", { name: "Stop", exact: true }).click();
 
 		await expect(page.getByText("You stopped this reply.")).toBeVisible();
-		await waitForRun(admin, chat.id, ["cancelled"]);
+		await waitForRun(admin, chat.id, ["canceled"]);
 		await openGate(lucid, gate);
 		await expect(repliesIn(page).getByText("Too slow.")).toBeHidden();
 	});

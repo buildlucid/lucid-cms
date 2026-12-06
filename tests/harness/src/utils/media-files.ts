@@ -44,7 +44,7 @@ export const files = {
 		bytes: encode("x".repeat(size)),
 	}),
 	/**
-	 * Solid-colour PNG. `shade` varies the bytes and `hdr` sets the `cICP` transfer.
+	 * Solid-color PNG. `shade` varies the bytes and `hdr` sets the `cICP` transfer.
 	 */
 	png: (
 		options: {

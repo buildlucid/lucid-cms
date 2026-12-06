@@ -2,27 +2,27 @@
 {% props field: hash, id: string %}
 {% macro mark(field) %}{% if field.required %} <span aria-hidden="true">*</span>{% endif %}{% endmacro %}
 {% macro details(field, id) %}
-	{% if field.help %}
-		<p id="{{ id }}-help">{{ field.help }}</p>
+	{% if field.description %}
+		<p id="{{ id }}-description">{{ field.description }}</p>
 	{% endif %}
-	<p data-form--error="{{ field.name }}" hidden></p>
+	<p data-form--error="{{ field.key }}" hidden></p>
 {% endmacro %}
-{% set help = field.help ? id ~ "-help" : null %}
+{% set describedBy = field.description ? id ~ "-description" : null %}
 {% if field.control == "hidden" %}
-	<input{{ attrs({ type: "hidden", name: field.name, value: field.defaultValue }) }}>
+	<input{{ attrs({ type: "hidden", name: field.key, value: field.default }) }}>
 {% elseif field.control == "radio" or field.control == "checkboxes" %}
 	{# a required group of checkboxes needs one ticked, as `required` on each would need every one #}
 	<fieldset{{ attrs({
-		"data-form--field": field.name,
+		"data-form--field": field.key,
 		"data-form--min-checked": field.control == "checkboxes" and field.required ? 1 : null,
-		"aria-describedby": help,
+		"aria-describedby": describedBy,
 	}) }}>
 		<legend>{{ field.label }}{{ mark(field) }}</legend>
 		{% for option in field.options %}
 			<label for="{{ id }}-{{ loop.index0 }}"><input{{ attrs({
 				id: id ~ "-" ~ loop.index0,
 				type: field.control == "radio" ? "radio" : "checkbox",
-				name: field.name,
+				name: field.key,
 				value: option.value,
 				required: field.required and field.control == "radio",
 			}) }}> {{ option.label }}</label>
@@ -30,23 +30,23 @@
 		{{ details(field, id) }}
 	</fieldset>
 {% else %}
-	<div data-form--field="{{ field.name }}">
+	<div data-form--field="{{ field.key }}">
 		{% if field.control == "checkbox" %}
-			<label for="{{ id }}"><input{{ attrs({ id, type: "checkbox", name: field.name, value: "on", required: field.required, "aria-describedby": help }) }}> {{ field.label }}{{ mark(field) }}</label>
+			<label for="{{ id }}"><input{{ attrs({ id, type: "checkbox", name: field.key, value: "on", required: field.required, "aria-describedby": describedBy }) }}> {{ field.label }}{{ mark(field) }}</label>
 		{% else %}
 			<label for="{{ id }}">{{ field.label }}{{ mark(field) }}</label>
 			{% if field.control == "textarea" %}
 				<textarea{{ attrs({
 					id,
-					name: field.name,
+					name: field.key,
 					required: field.required,
-					"aria-describedby": help,
+					"aria-describedby": describedBy,
 					rows: field.rows ?? 5,
 					maxlength: field.maxLength,
 					placeholder: field.placeholder,
-				}) }}>{{ field.defaultValue ?? "" }}</textarea>
+				}) }}>{{ field.default ?? "" }}</textarea>
 			{% elseif field.control == "select" %}
-				<select{{ attrs({ id, name: field.name, required: field.required, "aria-describedby": help }) }}>
+				<select{{ attrs({ id, name: field.key, required: field.required, "aria-describedby": describedBy }) }}>
 					<option value="">{{ field.placeholder ?? field.label }}</option>
 					{% for option in field.options %}
 						<option value="{{ option.value }}">{{ option.label }}</option>
@@ -56,9 +56,9 @@
 				<input{{ attrs({
 					id,
 					type: "file",
-					name: field.name,
+					name: field.key,
 					required: field.required,
-					"aria-describedby": help,
+					"aria-describedby": describedBy,
 					accept: field.accept|map(extension => "." ~ extension)|join(","),
 					multiple: field.maxFiles > 1,
 					"data-form--max-files": field.maxFiles > 1 ? field.maxFiles : null,
@@ -69,10 +69,10 @@
 				<input{{ attrs({
 					id,
 					type: field.control,
-					name: field.name,
-					value: field.defaultValue,
+					name: field.key,
+					value: field.default,
 					required: field.required,
-					"aria-describedby": help,
+					"aria-describedby": describedBy,
 					autocomplete: field.control in ["email", "tel", "url"] ? field.control : null,
 					placeholder: field.placeholder,
 					maxlength: field.maxLength ?? null,

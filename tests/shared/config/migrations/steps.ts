@@ -2,9 +2,9 @@ import type { LucidConfig } from "@lucidcms/core/types";
 import cdnPlugin from "../cdn/plugin.ts";
 import seedsPlugin from "../seeds/plugin.ts";
 import {
-	badlyNamedSeed,
 	duplicateSeed,
 	failingSeeds,
+	invalidKeySeed,
 	workingSeeds,
 } from "../seeds/seeds.ts";
 import videoStoragePlugin from "../video-storage/plugin.ts";
@@ -59,7 +59,7 @@ const steps = {
 		collections: [baseArticle],
 		migrations: [
 			{
-				name: INLINE_MIGRATION,
+				key: INLINE_MIGRATION,
 				migration: createNotesMigration({
 					table: EXTERNAL_TABLES.inline,
 					references: articleTable,
@@ -76,7 +76,7 @@ const steps = {
 		collections: [baseArticle],
 		migrations: [
 			{
-				name: FAILING_MIGRATION,
+				key: FAILING_MIGRATION,
 				migration: createNotesMigration({
 					table: EXTERNAL_TABLES.failing,
 					references: articleTable,
@@ -85,12 +85,12 @@ const steps = {
 			},
 		],
 	},
-	/** The failing migration with its bug fixed, under the same name. */
+	/** The failing migration with its bug fixed, under the same key. */
 	"external/fixed": {
 		collections: [baseArticle],
 		migrations: [
 			{
-				name: FAILING_MIGRATION,
+				key: FAILING_MIGRATION,
 				migration: createNotesMigration({
 					table: EXTERNAL_TABLES.failing,
 					references: articleTable,
@@ -112,9 +112,9 @@ const steps = {
 	/** The seeds with a collection the database has not been migrated for. */
 	"seeds/article": { ...seedsStep, collections: [baseArticle] },
 	"seeds/duplicate": { ...seedsStep, seeds: [...workingSeeds, duplicateSeed] },
-	"seeds/invalid-name": {
+	"seeds/invalid-key": {
 		...seedsStep,
-		seeds: [...workingSeeds, badlyNamedSeed],
+		seeds: [...workingSeeds, invalidKeySeed],
 	},
 	"seeds/invalid-file": {
 		...seedsStep,

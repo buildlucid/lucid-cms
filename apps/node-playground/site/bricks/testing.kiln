@@ -1,6 +1,6 @@
 {% props brick: Brick %}
 
 <section class="section"{{ editable(brick) }}>
-	{% if brick.fields["text-key"] %}<h2 {{ editable(brick, "text-key") }}>{{ brick.fields["text-key"] }}</h2>{% endif %}
-	{% include "components/rich-text" with { node: brick.fields["rich-text-key"], editable: editable(brick, "rich-text-key") } %}
+	{% if brick.fields["text_key"] %}<h2 {{ editable(brick, "text_key") }}>{{ brick.fields["text_key"] }}</h2>{% endif %}
+	{% include "components/rich-text" with { node: brick.fields["rich_text_key"], editable: editable(brick, "rich_text_key") } %}
 </section>

@@ -47,7 +47,7 @@ describe("connecting to Lucid", () => {
 		);
 	});
 
-	test("connects once the admin approves, with the organisation's AI access", async ({
+	test("connects once the admin approves, with the organization's AI access", async ({
 		lucid,
 	}) => {
 		const id = await connectLucid(lucid);
@@ -56,7 +56,7 @@ describe("connecting to Lucid", () => {
 		expect(status).toMatchObject({
 			status: "connected",
 			connection: { id, status: "active" },
-			organisation: { name: "Harness" },
+			organization: { name: "Harness" },
 			errorKey: null,
 		});
 		expect(status.ai?.features.toSorted()).toEqual([...AI_FEATURES].sort());
@@ -191,7 +191,7 @@ describe("connecting to Lucid", () => {
 			await changeConnection(lucid, id, { tokenLifetimeSeconds: 3_600 });
 		});
 
-		test("picks up the AI features the organisation allows when it checks again", async ({
+		test("picks up the AI features the organization allows when it checks again", async ({
 			lucid,
 		}) => {
 			const id = await connectLucid(lucid);

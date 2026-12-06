@@ -146,7 +146,7 @@ export const waitForRequestRun = async (
 			data &&
 			(data.status === "completed" ||
 				data.status === "failed" ||
-				data.status === "cancelled")
+				data.status === "canceled")
 		) {
 			return data;
 		}
@@ -271,7 +271,7 @@ export const acknowledgeTarget = async (
 ) =>
 	session.request({
 		method: "PATCH",
-		path: `${REQUESTS}/${id}/documents/${requestDocumentId}/targets/acknowledgement`,
+		path: `${REQUESTS}/${id}/documents/${requestDocumentId}/targets/acknowledgment`,
 		body: {
 			target,
 			acknowledged: true,

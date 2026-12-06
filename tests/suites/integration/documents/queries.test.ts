@@ -91,7 +91,7 @@ describe("database queries per request", () => {
 			const id = await createDocument(admin, STORY_KEY, story(size));
 			await publishDocument(admin, STORY_KEY, id, "staging");
 			const response = await read(
-				`document/${STORY_KEY}`,
+				`documents/${STORY_KEY}/single`,
 				{ version: "staging", "filter[id]": id, include: "bricks" },
 				//* reads past the response cache, which would answer without the database
 				{ "cache-control": "no-cache" },

@@ -83,8 +83,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	};
 
 	const echo = defineTool({
-		name: "harness_echo",
-		title: "Echo",
+		key: "harness_echo",
+		label: "Echo",
 		description: "Return the message unchanged.",
 		input: z.object({ message: z.string().max(2_000) }),
 		output: z.object({ message: z.string() }),
@@ -98,8 +98,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	});
 
 	const wait = defineTool({
-		name: "harness_wait",
-		title: "Wait",
+		key: "harness_wait",
+		label: "Wait",
 		description: "Wait until the harness opens a gate.",
 		input: z.object({ gate: z.string().min(1).max(200) }),
 		output: z.object({ opened: z.boolean() }),
@@ -116,8 +116,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	});
 
 	const fail = defineTool({
-		name: "harness_fail",
-		title: "Fail",
+		key: "harness_fail",
+		label: "Fail",
 		description: "Fail on purpose, with a Lucid error or an unexpected one.",
 		input: z.object({ how: z.enum(["lucid", "throw"]) }),
 		output: z.object({}),
@@ -135,8 +135,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	});
 
 	const write = defineTool({
-		name: "harness_write",
-		title: "Write",
+		key: "harness_write",
+		label: "Write",
 		description: "Record a value under a tag. It needs confirmation.",
 		input: z.object({
 			tag: z.string().min(1).max(200),
@@ -163,8 +163,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	});
 
 	const choose = defineTool({
-		name: "harness_choose",
-		title: "Choose",
+		key: "harness_choose",
+		label: "Choose",
 		description: "Ask the person to pick one of the options.",
 		input: z.object({ options: z.array(z.string()).min(1).max(10) }),
 		output: z.object({ choice: z.string() }),
@@ -192,8 +192,8 @@ export const harnessTools = (lucidApi: string | undefined) => {
 	});
 
 	const generate = defineTool({
-		name: "harness_generate",
-		title: "Generate",
+		key: "harness_generate",
+		label: "Generate",
 		description:
 			"Generate through the AI and media toolkits as the system, the way a plugin would.",
 		input: z.object({
@@ -274,7 +274,7 @@ export const aiConfig = (
 
 	const helper = defineAgent({
 		key: HELPER_AGENT,
-		name: "Harness Helper",
+		label: "Harness Helper",
 		description: "Reads content for the harness agent.",
 		tools: [agentTools.read(), tools.echo],
 		features: { subagents: false },
@@ -282,7 +282,7 @@ export const aiConfig = (
 
 	const harness = defineAgent({
 		key: HARNESS_AGENT,
-		name: "Harness",
+		label: "Harness",
 		description: "Does what the test's script says.",
 		tools: [
 			agentTools.read(),
@@ -300,7 +300,7 @@ export const aiConfig = (
 		routines: [
 			defineRoutine({
 				key: CODE_ROUTINES.briefing,
-				name: "Briefing",
+				label: "Briefing",
 				//* a fixed script ID, so every process loading the config gives the same instructions
 				instructions: encodeScript({
 					id: CODE_ROUTINE_TAGS.briefing,
@@ -319,7 +319,7 @@ export const aiConfig = (
 			}),
 			defineRoutine({
 				key: CODE_ROUTINES.digest,
-				name: "Digest",
+				label: "Digest",
 				instructions: encodeScript({
 					id: CODE_ROUTINE_TAGS.digest,
 					offset: 0,
@@ -341,7 +341,7 @@ export const aiConfig = (
 	return {
 		ai: {
 			agents: [lucidAgent, harness, helper],
-			mcp: { tools: [mcpTools.all(), tools.echo, tools.generate] },
 		},
-	} satisfies Pick<LucidConfig, "ai">;
+		mcp: { tools: [mcpTools.all(), tools.echo, tools.generate] },
+	} satisfies Pick<LucidConfig, "ai" | "mcp">;
 };

@@ -8,8 +8,8 @@ const noteData = z.object({
 export type NoteData = z.infer<typeof noteData>;
 
 export const reviewNoteTool = defineTool({
-	name: "playground_review_note",
-	title: "Review note",
+	key: "playground_review_note",
+	label: "Review note",
 	description:
 		"Ask the person to edit a note in the composer, then display the submitted note as a simulated save.",
 	input: z.object({ title: z.string().max(100), body: z.string().max(1000) }),

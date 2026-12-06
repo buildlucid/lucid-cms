@@ -1,5 +1,5 @@
 import type { createLucidHost } from "@lucidcms/core/runtime";
-import type { KyselyDB } from "@lucidcms/core/types";
+import type { KyselyDb } from "@lucidcms/core/types";
 import type { Transport } from "../client/types.ts";
 import type { CliRun } from "../migrations/types.ts";
 import type { Variant } from "../setup/variants.ts";
@@ -19,7 +19,7 @@ export type Target = {
 	cli(...args: string[]): Promise<CliRun>;
 	/** Runs queries on the CMS's database. Only an in-process CMS has one to hand. */
 	query?: <Result>(
-		use: (kysely: KyselyDB) => Promise<Result>,
+		use: (kysely: KyselyDb) => Promise<Result>,
 	) => Promise<Result>;
 	close(): Promise<void>;
 };

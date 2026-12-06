@@ -4,7 +4,7 @@ import { startCommand } from "../utils/run-command.ts";
 import type { ServerLauncher } from "./types.ts";
 
 /**
- * Runs the built Worker in workerd through `lucidcms serve`, which also builds it.
+ * Runs the built Worker in workerd through `lucidcms preview`, which also builds it.
  * The setup's config reads its port from `HARNESS_PORT`.
  */
 const OUTPUT = ".cloudflare/output/v0/workers/default";
@@ -40,7 +40,7 @@ const cloudflareLauncher: ServerLauncher = {
 	start: async (options) => {
 		const running = await startCommand({
 			command: path.join(paths.bin, "lucidcms"),
-			args: ["serve"],
+			args: ["preview"],
 			cwd: options.setup.directory,
 			env: {
 				...options.env,

@@ -1,7 +1,7 @@
 import { CLIENT_ADDRESS_HEADER } from "./contract.ts";
 import type { ApiRequest, ApiResponse, Session, Transport } from "./types.ts";
 
-const CSRF_HEADER = "x-csrf-token";
+const CSRF_HEADER = "lucid-csrf-token";
 const CSRF_PATH = "/api/v1/auth/csrf";
 const REFRESH_PATH = "/api/v1/auth/token";
 const REFRESH_COOKIE = "_refresh";
@@ -113,7 +113,7 @@ const createSession = (options: {
 		const response = await send<Body>(input);
 		const expired =
 			response.status === 401 &&
-			(response.body as { code?: string } | null)?.code === "authorisation";
+			(response.body as { code?: string } | null)?.code === "authorization";
 		if (!options.renews || !expired || !jar.has(REFRESH_COOKIE)) {
 			return response;
 		}

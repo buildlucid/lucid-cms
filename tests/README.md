@@ -188,24 +188,24 @@ describe("page paths", () => {
 
 Capabilities are read from each setup's config, so a setup that goes without an ability loses its capability by itself:
 
-| Capability                     | From                                            |
-| ------------------------------ | ----------------------------------------------- |
-| `mode:host`, `mode:served`     | the current mode                                |
-| `runtime:node`                 | the setup's runtime                             |
-| `database:postgres`            | the database adapter                            |
-| `database.sharedRowLocks`      | the adapter's support flags                     |
-| `database.concurrentWrites`    | a real Postgres server only                     |
-| `plugin:pages`                 | registered plugins                              |
-| `collection:page`, `locale:fr` | collections and locales                         |
-| `agent:harness`                | enabled agents, from the `ai` ability           |
-| `auth:password`, `feature:ai`  | enabled options                                 |
-| `harness:outbox`               | the `outbox` ability                            |
-| `harness:identityProvider`     | the `identityProvider` ability                  |
-| `feature:mediaStorage`         | any media storage adapter, such as from `media` |
-| `plugin:filesystem`            | the `media` ability on Node                     |
-| `plugin:harness-jobs`          | the `jobs` ability                              |
-| `queue:inline`, `queue:worker` | the queue adapter                               |
-| `queue.delayedDelivery`        | the queue adapter's support                     |
+| Capability                            | From                                            |
+| ------------------------------------- | ----------------------------------------------- |
+| `mode:host`, `mode:served`            | the current mode                                |
+| `runtime:node`                        | the setup's runtime                             |
+| `database:postgres`                   | the database adapter                            |
+| `database.sharedRowLocks`             | the adapter's support flags                     |
+| `database.concurrentWrites`           | a real Postgres server only                     |
+| `plugin:pages`                        | registered plugins                              |
+| `collection:page`, `locale:fr`        | collections and locales                         |
+| `agent:harness`                       | enabled agents, from the `ai` ability           |
+| `auth:password`, `feature:ai`         | enabled options                                 |
+| `harness:outbox`                      | the `outbox` ability                            |
+| `harness:identityProvider`            | the `identityProvider` ability                  |
+| `feature:mediaStorage`                | any media storage adapter, such as from `media` |
+| `plugin:filesystem`                   | the `media` ability on Node                     |
+| `plugin:harness-jobs`                 | the `jobs` ability                              |
+| `queue:inline`, `queue:worker-queues` | the queue adapter's key                         |
+| `queue.delayedDelivery`               | the queue adapter's support                     |
 
 A setup can correct the list in its `setup.ts` with `capabilities: { add, remove }`. Helpers that need a capability, such as `lucid.user()` needing `harness:outbox`, fail at once on a setup without it and say which `requires()` to add.
 

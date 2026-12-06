@@ -2,7 +2,7 @@ import { describe, expect, type Lucid, requires, test } from "#harness/vitest";
 
 type Parameter = { name: string; in: string; schema?: unknown };
 
-type OpenAPIDocument = {
+type OpenApiDocument = {
 	paths: Record<string, Record<string, { parameters?: Parameter[] }>>;
 	components?: { schemas?: Record<string, unknown> };
 };
@@ -10,13 +10,13 @@ type OpenAPIDocument = {
 const fetchDocument = async (lucid: Lucid) => {
 	const served = await lucid
 		.session()
-		.request<OpenAPIDocument>({ path: "/api/openapi" });
+		.request<OpenApiDocument>({ path: "/api/openapi" });
 	expect(served.status).toBe(200);
 	return served.body;
 };
 
 /** Every operation in the document, keyed like `GET /api/v1/roles/{id}`. */
-const operations = (document: OpenAPIDocument) =>
+const operations = (document: OpenApiDocument) =>
 	Object.entries(document.paths).flatMap(([path, item]) =>
 		Object.entries(item).map(
 			([method, operation]) =>
@@ -34,7 +34,7 @@ const references = (value: unknown): string[] => {
 };
 
 describe("OpenAPI document", () => {
-	requires("feature:openAPI");
+	requires("feature:openApi");
 
 	test("references only named components that exist", async ({ lucid }) => {
 		const document = await fetchDocument(lucid);

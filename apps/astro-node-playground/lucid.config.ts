@@ -3,7 +3,7 @@ import { filesystem } from "@lucidcms/filesystem";
 import { node } from "@lucidcms/node";
 import { pages } from "@lucidcms/pages";
 import { sqlite } from "@lucidcms/sqlite";
-import { sqliteKV } from "@lucidcms/sqlite-kv";
+import { sqliteKv } from "@lucidcms/sqlite-kv";
 import BlogCollection from "./src/lucid/collections/blogs.js";
 import PageCollection from "./src/lucid/collections/pages.js";
 
@@ -22,7 +22,7 @@ export default defineConfig({
 		url: "http://localhost:4321",
 		secrets: {
 			encryption: env.ENCRYPTION_SECRET,
-			cookie: env.COOKIE_SECRET,
+			signing: env.COOKIE_SECRET,
 			refreshToken: env.REFRESH_TOKEN_SECRET,
 			accessToken: env.ACCESS_TOKEN_SECRET,
 		},
@@ -43,7 +43,7 @@ export default defineConfig({
 			defaultLocale: "en",
 		},
 		plugins: [
-			sqliteKV(),
+			sqliteKv(),
 			filesystem(),
 			pages({
 				collections: [

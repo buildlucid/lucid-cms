@@ -45,15 +45,15 @@ type ModelJob = {
 	runAt: number;
 	/** The status it finished with, once an invariant saw it finish. */
 	finished?: JobStatus;
-	/** How many attempts had started when it was cancelled before running again. */
-	startedWhenCancelled?: number;
+	/** How many attempts had started when it was canceled before running again. */
+	startedWhenCanceled?: number;
 };
 
 type Model = { queue: ManualQueue; jobs: ModelJob[] };
 
 type Context = SimulationContext<Model>;
 
-const FINISHED: readonly JobStatus[] = ["completed", "failed", "cancelled"];
+const FINISHED: readonly JobStatus[] = ["completed", "failed", "canceled"];
 
 /** The simulation's jobs as the CMS has them, by job ID. */
 const readJobs = async ({ admin }: Context) => {
@@ -179,8 +179,8 @@ const cancel = action<Model, number>({
 		const { model, lucid, input } = context;
 		const job = model.jobs[input % model.jobs.length] as ModelJob;
 		const result = await cancelJob(lucid, job.jobId);
-		if (result.type === "cancelled") {
-			job.startedWhenCancelled = (await startedAttempts(context, job)).length;
+		if (result.type === "canceled") {
+			job.startedWhenCanceled = (await startedAttempts(context, job)).length;
 		}
 	},
 });
@@ -265,13 +265,13 @@ const invariants: Record<string, (context: Context) => Promise<void>> = {
 				}
 			}
 		},
-	"a job cancelled before it ran again never runs again": async (context) => {
+	"a job canceled before it ran again never runs again": async (context) => {
 		for (const job of context.model.jobs) {
-			if (job.startedWhenCancelled === undefined) {
+			if (job.startedWhenCanceled === undefined) {
 				continue;
 			}
 			expect(await startedAttempts(context, job)).toHaveLength(
-				job.startedWhenCancelled,
+				job.startedWhenCanceled,
 			);
 		}
 	},

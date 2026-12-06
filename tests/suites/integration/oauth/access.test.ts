@@ -42,7 +42,7 @@ describe("calling the content API with an OAuth token", () => {
 			callContent(
 				lucid,
 				tokens.access_token,
-				`document/${STORY_KEY}?filter[id]=${id}&version=latest`,
+				`documents/${STORY_KEY}/single?filter[id]=${id}&version=latest`,
 			);
 
 		expect((await read()).status).toBe(200);

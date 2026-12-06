@@ -1,13 +1,13 @@
 import createAgent from "./agent.ts";
 import createGenerate from "./generate.ts";
-import { AGENT_CATALOGUE, MEDIA_CATALOGUES, TEXT_CATALOGUE } from "./models.ts";
+import { AGENT_CATALOG, MEDIA_CATALOGS, TEXT_CATALOG } from "./models.ts";
 import createOAuth from "./oauth.ts";
 import createState, { type FakeConnection } from "./state.ts";
 import type { FakeConnectionChange } from "./types.ts";
 import { remoteError } from "./usage.ts";
 
 /**
- * Fakes connection, models, AI features, files, catalogues and credits via
+ * Fakes connection, models, AI features, files, catalogs and credits via
  * `LUCID_CMS_INTERNAL_REMOTE_API_URL_OVERRIDE`. Models use request scripts; `/harness` routes
  * inspect and configure connections.
  */
@@ -45,16 +45,16 @@ const createLucidApi = (issuer: string) => {
 		}
 		if (request.method === "GET" && url.pathname === "/v1/cms/ai/models") {
 			const feature = url.searchParams.get("feature");
-			const catalogue =
+			const catalog =
 				feature === "agent"
-					? AGENT_CATALOGUE
+					? AGENT_CATALOG
 					: feature === "text"
-						? TEXT_CATALOGUE
+						? TEXT_CATALOG
 						: feature === "image" || feature === "audio"
-							? MEDIA_CATALOGUES[feature]
+							? MEDIA_CATALOGS[feature]
 							: undefined;
-			return catalogue
-				? Response.json({ data: catalogue })
+			return catalog
+				? Response.json({ data: catalog })
 				: remoteError(400, "cms_ai_feature_not_supported");
 		}
 		if (request.method === "GET" && url.pathname === "/v1/cms/credits") {

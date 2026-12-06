@@ -24,7 +24,7 @@
 			<p>A form from the forms plugin, drawn on the server and sent in place.</p>
 		{% endcomponent %}
 		{% component "components/card" with { title: "Integrations", href: base ~ "/integrations" } %}
-			<p>OAuth discovery, PKCE authorisation, token refresh and revocation, and a request console for the content API.</p>
+			<p>OAuth discovery, PKCE authorization, token refresh and revocation, and a request console for the content API.</p>
 		{% endcomponent %}
 	</div>
 {% endblock %}

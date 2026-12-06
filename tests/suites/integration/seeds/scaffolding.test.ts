@@ -20,14 +20,14 @@ describe("seed:new", { timeout: 120_000 }, () => {
 		expect(again.code, again.output).toBe(1);
 	});
 
-	test("refuses names a project seed can't have", async ({ migrations }) => {
+	test("refuses keys a project seed can't have", async ({ migrations }) => {
 		const database = await migrations.database();
 
 		//* a namespace is for plugins' seeds
-		for (const name of ["pages:example", "Starter Pages"]) {
-			const created = await database.cli(null, "seed:new", name);
-			expect(created.code, name).toBe(1);
-			expect(created.output).toContain(`Invalid seed name "${name}"`);
+		for (const key of ["pages:example", "Starter Pages"]) {
+			const created = await database.cli(null, "seed:new", key);
+			expect(created.code, key).toBe(1);
+			expect(created.output).toContain(`Invalid seed key "${key}"`);
 		}
 		const listed = await database.cli(null, "seed:list");
 		expect(listed.output).toContain("No seeds are registered");

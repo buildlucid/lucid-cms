@@ -65,7 +65,7 @@ benchmark<void>({
 					"Migrate an empty database",
 					await run("fresh", "migrate", "--yes"),
 				),
-				//* `dev` and `serve` pay this on every start
+				//* `dev` and `preview` pay this on every start
 				unchanged: duration(
 					"Migrate with nothing to do",
 					await run("unchanged", "migrate"),

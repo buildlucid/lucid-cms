@@ -16,7 +16,7 @@ export const outbox = (url: string | undefined) =>
 					const email: OutboxEmail = {
 						to: params.to.map((recipient) => recipient.email),
 						subject: params.subject,
-						replyTo: params.replyTo,
+						replyTo: params.replyTo?.map((address) => address.email),
 						template: params.template,
 						data: params.data,
 					};

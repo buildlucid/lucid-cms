@@ -23,7 +23,7 @@
 		{% endif %}
 		<div>
 			{% for field in form.fields %}
-				{% include "components/form-field" with { field, id: form.key ~ "-" ~ field.name } %}
+				{% include "components/form-field" with { field, id: form.key ~ "-" ~ field.key } %}
 			{% endfor %}
 		</div>
 		{% if form.honeypot %}

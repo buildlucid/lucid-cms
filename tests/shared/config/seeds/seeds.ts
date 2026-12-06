@@ -6,7 +6,7 @@ import { PLUGIN_SEED, recordJob } from "./plugin.ts";
 import { recordRun } from "./records.ts";
 import { STARTER, starterFile } from "./starter.ts";
 
-/** Every harness seed's name, as `seed:list` prints them and `lucidcms seed` takes them. */
+/** Every harness seed's key, as `seed:list` prints them and `lucidcms seed` takes them. */
 export const SEEDS = {
 	file: "harness-file",
 	plugin: PLUGIN_SEED,
@@ -68,6 +68,7 @@ const uploadImage = async (
 			mimeType: SEEDED.image.mimeType,
 			body: SEEDED.image.bytes,
 		},
+		actor: system,
 		public: options.public,
 		title: [{ localeCode: null, value: options.title }],
 	});
@@ -76,7 +77,7 @@ const uploadImage = async (
 };
 
 const inline: SeedDefinition = {
-	name: SEEDS.inline,
+	key: SEEDS.inline,
 	seed: defineSeed({ run: ({ context }) => recordRun(context, SEEDS.inline) }),
 };
 
@@ -84,7 +85,7 @@ const inline: SeedDefinition = {
 export const workingSeeds: SeedDefinition[] = [
 	inline,
 	{
-		name: SEEDS.stories,
+		key: SEEDS.stories,
 		seed: defineSeed({
 			run: async ({ context, toolkit }) => {
 				for (const title of SEEDED.stories) {
@@ -97,7 +98,7 @@ export const workingSeeds: SeedDefinition[] = [
 		}),
 	},
 	{
-		name: SEEDS.media,
+		key: SEEDS.media,
 		seed: defineSeed({
 			run: async ({ context, toolkit }) => {
 				if (!(await findStory(toolkit, SEEDED.mediaStory))) {
@@ -115,7 +116,7 @@ export const workingSeeds: SeedDefinition[] = [
 		}),
 	},
 	{
-		name: SEEDS.starter,
+		key: SEEDS.starter,
 		seed: defineSeed({
 			//* the import matches what it made before by uid, so it needs no check of its own
 			run: async ({ context, toolkit }) => {
@@ -145,12 +146,13 @@ export const workingSeeds: SeedDefinition[] = [
 		}),
 	},
 	{
-		name: SEEDS.job,
+		key: SEEDS.job,
 		seed: defineSeed({
 			run: async ({ context, toolkit }) => {
-				const queued = await toolkit.jobs.enqueueJob({
+				const queued = await toolkit.jobs.enqueueSingle({
 					job: recordJob,
 					payload: { name: SEEDED.jobRecord },
+					actor: system,
 				});
 				if (queued.error) throw new LucidError(queued.error);
 				await recordRun(context, SEEDS.job);
@@ -162,7 +164,7 @@ export const workingSeeds: SeedDefinition[] = [
 /** Seeds that go wrong: one throws after writing everywhere, and one carries on past failed calls. */
 export const failingSeeds: SeedDefinition[] = [
 	{
-		name: SEEDS.fails,
+		key: SEEDS.fails,
 		seed: defineSeed({
 			run: async ({ context, toolkit }) => {
 				await recordRun(context, SEEDS.fails);
@@ -174,15 +176,17 @@ export const failingSeeds: SeedDefinition[] = [
 				const moved = await toolkit.media.updateSingle({
 					id: image,
 					public: true,
+					actor: system,
 				});
 				if (moved.error) throw new LucidError(moved.error);
 				await createStory(toolkit, {
 					title: SEEDED.failedStory,
 					media: [image],
 				});
-				const queued = await toolkit.jobs.enqueueJob({
+				const queued = await toolkit.jobs.enqueueSingle({
 					job: recordJob,
 					payload: { name: SEEDED.failedJobRecord },
+					actor: system,
 				});
 				if (queued.error) throw new LucidError(queued.error);
 
@@ -191,7 +195,7 @@ export const failingSeeds: SeedDefinition[] = [
 		}),
 	},
 	{
-		name: SEEDS.ignoresErrors,
+		key: SEEDS.ignoresErrors,
 		seed: defineSeed({
 			//* both calls fail validation, and the seed carries on as if they hadn't
 			run: async ({ context, toolkit }) => {
@@ -206,6 +210,7 @@ export const failingSeeds: SeedDefinition[] = [
 						mimeType: SEEDED.image.mimeType,
 						body: SEEDED.image.bytes,
 					},
+					actor: system,
 					title: [{ localeCode: null, value: SEEDED.failedStory }],
 					validation: { mimeTypes: ["application/pdf"] },
 				});
@@ -215,11 +220,11 @@ export const failingSeeds: SeedDefinition[] = [
 	},
 ];
 
-/** A seed that takes the plugin seed's name. */
-export const duplicateSeed: SeedDefinition = { ...inline, name: PLUGIN_SEED };
+/** A seed that takes the plugin seed's key. */
+export const duplicateSeed: SeedDefinition = { ...inline, key: PLUGIN_SEED };
 
-/** A seed whose name `lucidcms seed` could not take. */
-export const badlyNamedSeed: SeedDefinition = {
+/** A seed whose key `lucidcms seed` could not take. */
+export const invalidKeySeed: SeedDefinition = {
 	...inline,
-	name: "Not A Seed Name",
+	key: "Not A Seed Key",
 };

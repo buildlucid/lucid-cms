@@ -107,7 +107,7 @@ benchmark<Prepared>({
 						query: { perPage: 50 },
 					});
 					await read(
-						`document/${STORY_KEY}`,
+						`documents/${STORY_KEY}/single`,
 						{ version: "staging", "filter[id]": id, include: "bricks" },
 						UNCACHED,
 					);
@@ -149,7 +149,7 @@ benchmark<Prepared>({
 		const published = (request: number) => ids[request % PUBLISHED] as number;
 		const content = (request: number, headers?: Record<string, string>) =>
 			read(
-				`document/${STORY_KEY}`,
+				`documents/${STORY_KEY}/single`,
 				{
 					version: "staging",
 					"filter[id]": published(request),

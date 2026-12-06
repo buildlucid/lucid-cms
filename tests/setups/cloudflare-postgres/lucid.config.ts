@@ -25,7 +25,7 @@ export const env = harnessEnv
 export default defineConfig({
 	env,
 	runtime: cloudflare((env) => ({
-		dev: { port: Number(env.HARNESS_PORT ?? 6543), hostname: "127.0.0.1" },
+		server: { port: Number(env.HARNESS_PORT ?? 6543), hostname: "127.0.0.1" },
 	})),
 	db: postgres((values) => ({
 		url: env.parse(values).LUCID_DB.connectionString,

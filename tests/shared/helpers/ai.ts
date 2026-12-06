@@ -86,7 +86,7 @@ export const describeConnection = (
 	control(lucid, CONTROL_PATHS.connection(connectionId));
 
 /**
- * Changes how the fake treats a connection, such as which features the organisation allows. Only
+ * Changes how the fake treats a connection, such as which features the organization allows. Only
  * host mode gives each test its own connection, so call `requires("mode:host")` first.
  */
 export const changeConnection = (

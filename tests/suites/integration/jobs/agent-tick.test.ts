@@ -21,7 +21,7 @@ describe("the agent tick", () => {
 				db
 					.selectFrom("lucid_jobs")
 					.select("scheduled_for")
-					.where("job_key", "=", "core:agent-tick")
+					.where("job_key", "=", "core:tick-agents")
 					.execute(),
 			);
 		const minute = Math.ceil(Date.now() / 60_000) * 60_000;
@@ -36,7 +36,7 @@ describe("the agent tick", () => {
 					id: randomUUID(),
 					agent_key: "lucid-agent",
 					source: "own",
-					name: "Harness routine",
+					label: "Harness routine",
 					instructions: "Nothing to do.",
 					cron: "0 9 * * *",
 					timezone: "UTC",

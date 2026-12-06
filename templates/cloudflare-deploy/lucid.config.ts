@@ -1,6 +1,6 @@
 import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareImages } from "@lucidcms/cloudflare-images";
-import { cloudflareKV } from "@lucidcms/cloudflare-kv";
+import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
 import { defineConfig, z } from "@lucidcms/core";
 import { pages } from "@lucidcms/pages";
@@ -32,7 +32,7 @@ export default defineConfig({
 				],
 			}),
 			cloudflareImages(),
-			cloudflareKV(),
+			cloudflareKv(),
 			cloudflareR2(),
 		],
 	}),

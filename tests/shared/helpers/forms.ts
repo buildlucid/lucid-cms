@@ -16,7 +16,7 @@ export const formPath = (key: string) => `/api/v1/content/e/forms/${key}`;
 export type FormResponse = {
 	data: {
 		key: string;
-		name: string;
+		label: string;
 		action: string;
 		honeypot: string | null;
 		submitLabel: string;
@@ -31,7 +31,7 @@ export type FormResponse = {
 		fields: Array<{
 			type: string;
 			control: string;
-			name: string;
+			key: string;
 			label: string;
 			required: boolean;
 			width: number;
@@ -98,7 +98,7 @@ export type Submission = {
 	emails: number[];
 	values: {
 		data: Record<string, unknown>;
-		fields: Array<{ name: string; label: string; type: string }>;
+		fields: Array<{ key: string; label: string; type: string }>;
 		files: Array<{
 			field: string;
 			mediaId: number;
@@ -214,8 +214,8 @@ export const formBuilder = (lucid: Lucid) => {
 			order: number,
 			type: string,
 			options: {
-				name: string;
-				/** The label in every locale, or each locale's own. Defaults to the name. */
+				key: string;
+				/** The label in every locale, or each locale's own. Defaults to the key. */
 				label?: string | Record<string, string>;
 				required?: boolean;
 				width?: number;
@@ -229,8 +229,8 @@ export const formBuilder = (lucid: Lucid) => {
 			fields: [
 				typeof options.label === "object"
 					? { key: "fieldLabel", type: "text", translations: options.label }
-					: translated("fieldLabel", options.label ?? options.name),
-				text("fieldName", options.name),
+					: translated("fieldLabel", options.label ?? options.key),
+				text("fieldKey", options.key),
 				//* hidden values aren't shown, so they have no width and can't be required
 				...(type === "hidden"
 					? []
@@ -249,7 +249,7 @@ export const formBuilder = (lucid: Lucid) => {
 				...(options.settings ?? []),
 			],
 		}),
-		/** A select, radio or checkboxes brick's choices, labelled with their values in capitals. */
+		/** A select, radio or checkboxes brick's choices, labeled with their values in capitals. */
 		choices: (values: string[]): FieldInput => ({
 			key: "options",
 			type: "repeater",
@@ -262,15 +262,15 @@ export const formBuilder = (lucid: Lucid) => {
 				],
 			})),
 		}),
-		/** A form document: its name and key, its fields as bricks, and any other fields. */
+		/** A form document: its label and key, its fields as bricks, and any other fields. */
 		form: (options: {
 			key: string;
-			name?: string;
+			label?: string;
 			bricks: BrickInput[];
 			fields?: FieldInput[];
 		}): DocumentInput => ({
 			fields: [
-				text("name", options.name ?? options.key),
+				text("label", options.label ?? options.key),
 				text("key", options.key),
 				//* a later field with the same key replaces an earlier one
 				...[

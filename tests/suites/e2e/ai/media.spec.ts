@@ -14,7 +14,7 @@ test.describe("AI media generation", () => {
 	}) => {
 		//* the admin first checks on a generation after 20 seconds, as real images take about that long
 		test.setTimeout(60_000);
-		const name = `Harbour ${crypto.randomUUID().slice(0, 8)}`;
+		const name = `Harbor ${crypto.randomUUID().slice(0, 8)}`;
 
 		await page.goto("/admin/media");
 		await page.getByRole("button", { name: "Create" }).click();
@@ -22,7 +22,7 @@ test.describe("AI media generation", () => {
 		const generate = page.getByRole("dialog", { name: "Generate Media" });
 		await generate
 			.getByRole("textbox", { name: "Direction" })
-			.fill("A harbour at dusk");
+			.fill("A harbor at dusk");
 		await generate.getByRole("button", { name: "Generate" }).click();
 		await generate.getByRole("button", { name: "Use Selected" }).click();
 		await expect(generate).toBeHidden();

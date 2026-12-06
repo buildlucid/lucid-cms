@@ -80,7 +80,7 @@ describe("cookie consent", () => {
 		expect(exported.body.data.fileName).toBe("consent-records.csv");
 		const [header, ...rows] = exported.body.data.csv.split("\r\n");
 		expect(header).toBe(
-			"Recorded,Consent ID,Action,Consent version,Language,Environment,essential,analytics",
+			"Recorded,Consent ID,Action,Consent version,Language,Version,essential,analytics",
 		);
 		expect(rows.find((row) => row.includes(consentId))).toMatch(
 			/,reject,3,[^,]*,latest,yes,no$/,

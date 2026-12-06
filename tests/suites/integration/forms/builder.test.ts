@@ -30,12 +30,12 @@ describe("forms editors build", () => {
 			FORMS_KEY,
 			build.form({
 				key,
-				name: "Survey",
+				label: "Survey",
 				bricks: [
-					build.field(0, "text", { name: "first", label: "First", width: 6 }),
-					build.field(1, "email", { name: "email", required: true, width: 6 }),
+					build.field(0, "text", { key: "first", label: "First", width: 6 }),
+					build.field(1, "email", { key: "email", required: true, width: 6 }),
 					build.field(2, "radio", {
-						name: "plan",
+						key: "plan",
 						settings: [build.choices(["free", "paid"])],
 					}),
 				],
@@ -49,21 +49,21 @@ describe("forms editors build", () => {
 		expect(read.status).toBe(200);
 		expect(read.body.data).toMatchObject({
 			key,
-			name: "Survey",
+			label: "Survey",
 			submitLabel: "Send",
 			confirmation: { type: "message" },
 		});
 		expect(
 			read.body.data.fields.map((field) => ({
-				name: field.name,
+				key: field.key,
 				control: field.control,
 				width: field.width,
 				required: field.required,
 			})),
 		).toEqual([
-			{ name: "first", control: "text", width: 6, required: false },
-			{ name: "email", control: "email", width: 6, required: true },
-			{ name: "plan", control: "radio", width: 12, required: false },
+			{ key: "first", control: "text", width: 6, required: false },
+			{ key: "email", control: "email", width: 6, required: true },
+			{ key: "plan", control: "radio", width: 12, required: false },
 		]);
 		expect(read.body.data.fields[2]?.options).toEqual([
 			{ label: "FREE", value: "free" },
@@ -81,9 +81,9 @@ describe("forms editors build", () => {
 			build.form({
 				key,
 				bricks: [
-					build.field(0, "email", { name: "email", required: true }),
+					build.field(0, "email", { key: "email", required: true }),
 					build.field(1, "select", {
-						name: "plan",
+						key: "plan",
 						settings: [build.choices(["free", "paid"])],
 					}),
 				],
@@ -105,7 +105,7 @@ describe("forms editors build", () => {
 		});
 	});
 
-	test("can't repeat a field name", async ({ lucid }) => {
+	test("can't repeat a field key", async ({ lucid }) => {
 		const admin = await lucid.admin();
 		const build = formBuilder(lucid);
 
@@ -115,8 +115,8 @@ describe("forms editors build", () => {
 			body: build.form({
 				key: uniqueFormKey("repeat"),
 				bricks: [
-					build.field(0, "text", { name: "name" }),
-					build.field(1, "email", { name: "name" }),
+					build.field(0, "text", { key: "name" }),
+					build.field(1, "email", { key: "name" }),
 				],
 			}),
 		});
@@ -135,7 +135,7 @@ describe("forms editors build", () => {
 				path: `/api/v1/documents/${FORMS_KEY}`,
 				body: build.form({
 					key: uniqueFormKey("settings"),
-					bricks: [build.field(0, type, { name: "answer", settings })],
+					bricks: [build.field(0, type, { key: "answer", settings })],
 				}),
 			});
 		const range = (min: number, max: number): FieldInput[] => [
@@ -172,7 +172,7 @@ describe("forms editors build", () => {
 				path: `/api/v1/documents/${FORMS_KEY}`,
 				body: build.form({
 					key: formKey,
-					bricks: [build.field(0, "text", { name: "name" })],
+					bricks: [build.field(0, "text", { key: "name" })],
 				}),
 			});
 
@@ -192,7 +192,7 @@ describe("forms editors build", () => {
 				path: `/api/v1/documents/${FORMS_KEY}`,
 				body: build.form({
 					key: uniqueFormKey("redirect"),
-					bricks: [build.field(0, "text", { name: "name" })],
+					bricks: [build.field(0, "text", { key: "name" })],
 					fields: [
 						{ key: "confirmationType", type: "select", value: "redirect" },
 						build.text("redirectUrl", url),
@@ -214,7 +214,7 @@ describe("forms editors build", () => {
 		const key = uniqueFormKey("restored");
 		const form = build.form({
 			key,
-			bricks: [build.field(0, "text", { name: "name" })],
+			bricks: [build.field(0, "text", { key: "name" })],
 		});
 		const first = await createDocument(admin, FORMS_KEY, form);
 		const restore = () =>
@@ -246,7 +246,7 @@ describe("forms editors build", () => {
 			path: `/api/v1/documents/${FORMS_KEY}`,
 			body: build.form({
 				key: uniqueFormKey("files"),
-				bricks: [build.field(0, "upload", { name: "cv" })],
+				bricks: [build.field(0, "upload", { key: "cv" })],
 				fields: [{ key: "store", type: "checkbox", value: false }],
 			}),
 		});
@@ -271,7 +271,7 @@ describe("localized forms", () => {
 				key,
 				bricks: [
 					build.field(0, "text", {
-						name: "name",
+						key: "name",
 						label: { en: "Name", fr: "Nom" },
 					}),
 				],
@@ -316,7 +316,7 @@ describe("localized forms", () => {
 			FORMS_KEY,
 			build.form({
 				key,
-				bricks: [build.field(0, "email", { name: "email", required: true })],
+				bricks: [build.field(0, "email", { key: "email", required: true })],
 			}),
 		);
 		const read = (version: string) =>

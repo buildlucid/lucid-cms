@@ -43,7 +43,7 @@ describe("several storage adapters", () => {
 		const database = await migrations.database(migrated);
 		const { image, video } = await seed(database);
 
-		expect(image.storage_adapter_key).toBe("file-system");
+		expect(image.storage_adapter_key).toBe("filesystem");
 		expect(video.storage_adapter_key).toBe(VIDEO_STORAGE.adapterKey);
 		expect(await listStoredKeys(database.uploads)).toEqual(
 			[image.key, `${VIDEO_STORAGE.folder}/${video.key}`].toSorted(),

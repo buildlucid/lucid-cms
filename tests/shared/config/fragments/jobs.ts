@@ -3,7 +3,7 @@ import {
 	defineJob,
 	definePlugin,
 	defineRoute,
-	formatAPIResponse,
+	formatApiResponse,
 	LucidError,
 	middleware,
 	serviceWrapper,
@@ -107,7 +107,7 @@ export const SLOW_PROBE_RETRY = {
 export const PROBE_CRON = "30 12 1 * *";
 
 /**
- * The probe schedules, each for one behaviour. Keys are `<job key>/<schedule key>`, as the API
+ * The probe schedules, each for one behavior. Keys are `<job key>/<schedule key>`, as the API
  * names them.
  */
 export const PROBE_SCHEDULES = {
@@ -360,11 +360,11 @@ export const harnessJobs = (
 
 	//* only super admins and people who can run jobs may use them, like the job schedule routes
 	const guarded = [
-		middleware.validateCSRF(),
+		middleware.validateCsrf(),
 		middleware.authenticate(),
 		middleware.permissions(["jobs:run"]),
 	];
-	const openAPI = (summary: string) => ({
+	const docs = (summary: string) => ({
 		description: `Harness only. ${summary}`,
 		tags: ["harness"],
 		summary,
@@ -389,7 +389,7 @@ export const harnessJobs = (
 				response: undefined,
 			},
 			middleware: guarded,
-			openAPI: openAPI("Enqueue a probe job"),
+			docs: docs("Enqueue a probe job"),
 			handler: async ({ hono, context, input }) => {
 				const {
 					transaction,
@@ -407,13 +407,13 @@ export const harnessJobs = (
 
 				const enqueued = await serviceWrapper(
 					async (context: ServiceContext) => {
-						const receipt = await createToolkit(context).jobs.enqueueJob({
+						const receipt = await createToolkit(context).jobs.enqueueSingle({
 							job,
 							payload,
+							actor: { type: "user", userId: hono.get("auth").id },
 							options: {
 								runAt: runAt ? new Date(runAt) : undefined,
 								idempotencyKey,
-								createdByUserId: hono.get("auth").id,
 							},
 						});
 						if (receipt.error) {
@@ -435,7 +435,7 @@ export const harnessJobs = (
 				}
 
 				return hono.json(
-					formatAPIResponse(hono, {
+					formatApiResponse(hono, {
 						data: { jobId: jobIds[0] ?? null, rolledBack: rollback === true },
 					}),
 				);
@@ -451,13 +451,16 @@ export const harnessJobs = (
 				response: undefined,
 			},
 			middleware: guarded,
-			openAPI: openAPI("Cancel a job"),
+			docs: docs("Cancel a job"),
 			handler: async ({ hono, toolkit, input }) => {
-				const result = await toolkit.jobs.cancelJob({ id: input.body.jobId });
+				const result = await toolkit.jobs.cancelSingle({
+					id: input.body.jobId,
+					actor: { type: "user", userId: hono.get("auth").id },
+				});
 				if (result.error) {
 					throw new LucidError(result.error);
 				}
-				return hono.json(formatAPIResponse(hono, { data: result.data }));
+				return hono.json(formatApiResponse(hono, { data: result.data }));
 			},
 		}),
 		defineRoute({
@@ -474,16 +477,14 @@ export const harnessJobs = (
 				response: undefined,
 			},
 			middleware: guarded,
-			openAPI: openAPI(
-				"Deliver a job's queue message, as a queue consumer would",
-			),
+			docs: docs("Deliver a job's queue message, as a queue consumer would"),
 			handler: async ({ hono, context, input }) => {
 				const results = await Promise.all(
 					Array.from({ length: input.body.times ?? 1 }, () =>
 						consumeJob(context, { jobId: input.body.jobId }),
 					),
 				);
-				return hono.json(formatAPIResponse(hono, { data: results }));
+				return hono.json(formatApiResponse(hono, { data: results }));
 			},
 		}),
 		defineRoute({
@@ -496,9 +497,7 @@ export const harnessJobs = (
 				response: undefined,
 			},
 			middleware: guarded,
-			openAPI: openAPI(
-				"Run one job scheduler tick, as the runtime's timer does",
-			),
+			docs: docs("Run one job scheduler tick, as the runtime's timer does"),
 			handler: async ({ hono, context, input }) => {
 				const result = await setupJobScheduler().run(context, {
 					scheduledAt: input.body.scheduledAt
@@ -508,7 +507,7 @@ export const harnessJobs = (
 				if (result.error) {
 					throw new LucidError(result.error);
 				}
-				return hono.json(formatAPIResponse(hono, { data: null }));
+				return hono.json(formatApiResponse(hono, { data: null }));
 			},
 		}),
 	];

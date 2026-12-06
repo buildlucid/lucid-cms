@@ -362,8 +362,6 @@ export const createContentReader = async (
 		query: Record<string, string | number | Array<string | number>> = {},
 		/** Extra request headers, such as `cache-control: no-cache` to read past the cache. */
 		headers: Record<string, string> = {},
-		/** Sends a POST with this JSON body instead of a GET, such as to resolve a media URL. */
-		body?: unknown,
 	): Promise<ApiResponse<Body>> => {
 		const search = new URLSearchParams(
 			Object.entries(query).flatMap(([key, value]) =>
@@ -376,13 +374,10 @@ export const createContentReader = async (
 		const response = await newSession().fetch(
 			`/api/v1/content/${path}?${search}`,
 			{
-				method: body === undefined ? "GET" : "POST",
 				headers: {
 					...headers,
 					authorization: `Bearer ${apiKey}`,
-					...(body !== undefined && { "content-type": "application/json" }),
 				},
-				body: body === undefined ? undefined : JSON.stringify(body),
 			},
 		);
 		const text = await response.text();
@@ -414,7 +409,7 @@ export const readContent = async (
 	version: string,
 ): Promise<ContentDocument | null> => {
 	const response = await read<{ data: ContentDocument }>(
-		`document/${collectionKey}`,
+		`documents/${collectionKey}/single`,
 		{ version, "filter[id]": id, include: "bricks" },
 	);
 	if (response.status === 404) {

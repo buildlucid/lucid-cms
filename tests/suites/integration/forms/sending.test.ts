@@ -33,7 +33,7 @@ describe("reading a form", () => {
 
 		expect(read.status).toBe(200);
 		const form = read.body.data;
-		expect(form.fields.map((field) => [field.name, field.control])).toEqual([
+		expect(form.fields.map((field) => [field.key, field.control])).toEqual([
 			["name", "text"],
 			["email", "email"],
 			["topic", "select"],
@@ -91,7 +91,7 @@ describe("sending a form", () => {
 			terms: true,
 		});
 		expect(submission?.values.fields[0]).toMatchObject({
-			name: "name",
+			key: "name",
 			label: "Your name",
 			type: "text",
 		});
@@ -131,7 +131,7 @@ describe("sending a form", () => {
 		});
 	});
 
-	test("refuses answers that fail their fields' checks, by field name", async ({
+	test("refuses answers that fail their fields' checks, by field key", async ({
 		lucid,
 	}) => {
 		const sent = await submitForm(
@@ -285,13 +285,13 @@ describe("a submission's emails", () => {
 				to: FORMS_TEAM_EMAIL,
 				template: "forms-submission",
 			})
-		).find((email) => email.subject === "Enquiry from Katherine");
+		).find((email) => email.subject === "Inquiry from Katherine");
 		expect(team?.data).toMatchObject({
 			title: "Contact",
 			paragraphs: ["Katherine asked about Sales."],
 		});
 		//* replies to the team's copy go to the visitor
-		expect(team?.replyTo).toBe(answers.email);
+		expect(team?.replyTo).toEqual([answers.email]);
 		expect(team?.data.rows).toContainEqual({
 			label: "Email",
 			value: answers.email,
@@ -368,7 +368,7 @@ describe("a submission's emails", () => {
 			FORMS_KEY,
 			build.form({
 				key,
-				bricks: [build.field(0, "text", { name: "friend", required: true })],
+				bricks: [build.field(0, "text", { key: "friend", required: true })],
 				fields: [
 					{
 						key: "emails",

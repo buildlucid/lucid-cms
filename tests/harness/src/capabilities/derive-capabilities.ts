@@ -51,8 +51,8 @@ const deriveCapabilities = (config: ResolvedLucidConfig): Capability[] => [
 	}),
 	...enabled("feature:", {
 		ai: config.ai.enabled,
-		mcp: config.ai.mcp.enabled,
-		openAPI: config.http.openAPI.enabled,
+		mcp: config.mcp.enabled,
+		openApi: config.http.docs.enabled,
 		localization: config.localization.locales.length > 0,
 		mediaStorage: config.media.storageAdapters.length > 0,
 	}),

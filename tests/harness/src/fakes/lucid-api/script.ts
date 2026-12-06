@@ -14,7 +14,7 @@ import { randomUUID } from "node:crypto";
  *
  * @example
  * ```ts
- * await chat.send(script(callTool("documents_find", { collection: "story" }), reply("Found them.")));
+ * await chat.send(script(callTool("lucid_documents_find", { collectionKey: "story" }), reply("Found them.")));
  * ```
  */
 
@@ -117,7 +117,7 @@ export const finishRoutine = (
 	outcome: "done" | "nothing_to_report" | "needs_review" = "done",
 ): ScriptTurn => ({
 	text: summary,
-	calls: [{ name: "lucid_finish_run", input: { outcome, summary } }],
+	calls: [{ name: "lucid_run_finish", input: { outcome, summary } }],
 });
 
 /** A turn that calls several tools at once. */

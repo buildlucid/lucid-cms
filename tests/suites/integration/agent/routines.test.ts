@@ -69,7 +69,7 @@ describe("routines", () => {
 			summary: "All good this week.",
 		});
 		expect(
-			await notificationsAbout(admin, "agent:routine-report", routine.id),
+			await notificationsAbout(admin, "agents:routine-reported", routine.id),
 		).toHaveLength(1);
 	});
 
@@ -130,7 +130,7 @@ describe("routines", () => {
 		const { conversationId } = (await runRoutine(admin, routine.id)).body.data;
 		await waitForRun(admin, conversationId, ["failed"]);
 		expect(
-			await notificationsAbout(admin, "agent:routine-failed", routine.id),
+			await notificationsAbout(admin, "agents:routine-failed", routine.id),
 		).toHaveLength(1);
 	});
 
@@ -141,7 +141,7 @@ describe("routines", () => {
 		const admin = await lucid.admin();
 		const routine = await createRoutine(admin, {
 			instructions: script(
-				callTool("lucid_ask_user", { question: "Which pages?" }),
+				callTool("lucid_user_ask", { question: "Which pages?" }),
 				reply("Thanks."),
 			),
 		});
@@ -164,7 +164,7 @@ describe("routines", () => {
 			await waitForRun(admin, conversationId, ["completed"]);
 
 			const [call] = toolCallsOf(await getMessages(admin, conversationId));
-			expect(call).toMatchObject({ name: "harness_write", status: "failed" });
+			expect(call).toMatchObject({ key: "harness_write", status: "failed" });
 			//* every setup's code routines write under the same tag, so only this run's count
 			const effects = await readEffects<{ runId: string }>(
 				lucid,
@@ -174,7 +174,7 @@ describe("routines", () => {
 			const [request] = await modelRequests(lucid, connection, conversationId);
 			expect(request?.actor).toEqual({ type: "system" });
 			//* a system run has nobody to ask, so it isn't offered the question tool
-			expect(request?.tools).not.toContain("lucid_ask_user");
+			expect(request?.tools).not.toContain("lucid_user_ask");
 		});
 
 		test("writes without confirmation when its settings allow it", async ({
@@ -263,7 +263,7 @@ describe("routines", () => {
 			const admin = await lucid.admin();
 			const routine = await createRoutine(admin, {
 				instructions: script(
-					callTool("lucid_ask_user", { question: "Go ahead?" }),
+					callTool("lucid_user_ask", { question: "Go ahead?" }),
 					reply("Done."),
 				),
 			});
@@ -273,12 +273,12 @@ describe("routines", () => {
 
 			await runAgentTick(lucid);
 			expect(
-				await notificationsAbout(admin, "agent:input-needed", conversationId),
+				await notificationsAbout(admin, "agents:input-needed", conversationId),
 			).toEqual([]);
 			advanceClock(2 * MINUTE + 1_000);
 			await runAgentTick(lucid);
 			expect(
-				await notificationsAbout(admin, "agent:input-needed", conversationId),
+				await notificationsAbout(admin, "agents:input-needed", conversationId),
 			).toHaveLength(1);
 		});
 	});

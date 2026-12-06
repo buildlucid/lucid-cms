@@ -10,11 +10,11 @@ import {
 const EXEMPT: Partial<Record<RouteKey, string>> = {
 	"POST /api/oauth/token": "OAuth clients send their own credentials.",
 	"POST /api/oauth/revoke": "OAuth clients send their own credentials.",
-	"PUT /api/v1/fs/upload": "Uploads carry a signed link.",
-	"PUT /api/v1/media/r2/storage/upload": "Uploads carry a signed link.",
+	"PUT /api/v1/filesystem/upload": "Uploads carry a signed link.",
+	"PUT /api/v1/cloudflare-r2/upload": "Uploads carry a signed link.",
 	"POST /api/v1/deploys/runs/{id}/callback": "Deploy providers sign callbacks.",
 	"POST /api/v1/deploys/{key}/webhook": "Deploy webhooks carry a secret.",
-	"POST /api/v1/content/preview": "Preview links carry a token.",
+	"POST /api/v1/content/previews/resolve": "Preview links carry a token.",
 	"POST /api/v1/share/{token}/authorize":
 		"Share links are public, so a forged request unlocks nothing the sender can't.",
 	"POST /api/v1/share/{token}/download":

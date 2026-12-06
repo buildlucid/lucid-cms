@@ -189,7 +189,7 @@ describe("generating through the toolkit", () => {
 				const admin = await lucid.admin();
 				const sessionId = crypto.randomUUID();
 				const mediaId = await uploadMedia(admin, {
-					title: "Harbour at dusk",
+					title: "Harbor at dusk",
 					file: files.png(),
 				});
 
@@ -202,7 +202,7 @@ describe("generating through the toolkit", () => {
 				const alt = generated.data?.alt as { value: string }[];
 				expect(alt.length).toBeGreaterThan(0);
 				for (const { value } of alt) {
-					expect(value).toContain("Alt text for Harbour at dusk");
+					expect(value).toContain("Alt text for Harbor at dusk");
 				}
 				expect(await usageRecords(admin, "media-alt", sessionId)).toMatchObject(
 					[{ source: TOOLKIT_SOURCE, status: "success" }],

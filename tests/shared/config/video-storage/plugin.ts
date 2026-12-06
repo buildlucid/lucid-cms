@@ -5,7 +5,7 @@ import { filesystemStorageAdapter } from "@lucidcms/filesystem";
 import { files } from "#harness/config";
 import { getUploadDir } from "../fragments/node-media.ts";
 
-/** The test video adapter, upload subdirectory and seed name. */
+/** The test video adapter, upload subdirectory and seed key. */
 export const VIDEO_STORAGE = {
 	adapterKey: "harness-videos",
 	folder: "harness-videos",
@@ -32,7 +32,7 @@ const videoStoragePlugin: LucidPlugin = () =>
 				types: ["video"],
 			});
 			draft.seeds.push({
-				name: VIDEO_STORAGE.seed,
+				key: VIDEO_STORAGE.seed,
 				seed: defineSeed({
 					run: async ({ toolkit }) => {
 						for (const file of [VIDEO_STORAGE.image, VIDEO_STORAGE.video]) {
@@ -42,6 +42,7 @@ const videoStoragePlugin: LucidPlugin = () =>
 									mimeType: file.mimeType,
 									body: file.bytes,
 								},
+								actor: { type: "system" },
 								public: true,
 								title: [{ localeCode: null, value: file.name }],
 							});

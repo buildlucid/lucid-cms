@@ -21,7 +21,7 @@ export type JobStatus =
 	| "running"
 	| "completed"
 	| "failed"
-	| "cancelled";
+	| "canceled";
 
 /** What a test asks the probe route for. See `shared/fragments/jobs.ts`. */
 export type ProbeRequest = ProbeInput & {
@@ -157,7 +157,7 @@ export const cancelJob = async (
 		path: HARNESS_JOB_ROUTES.cancel,
 		body: { jobId },
 	});
-	expectOk(`Cancelling job ${jobId}`, response);
+	expectOk(`Canceling job ${jobId}`, response);
 	return response.body.data;
 };
 

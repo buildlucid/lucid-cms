@@ -73,7 +73,7 @@ describe("running seeds", { concurrent: true, timeout: 120_000 }, () => {
 		{ args: ["missing-seed"], error: 'Unknown seed "missing-seed"' },
 		{
 			args: [SEEDS.inline, "--all"],
-			error: "Specify either a seed name or --all",
+			error: "Specify either a seed key or --all",
 		},
 		//* nothing could answer a prompt, so it has to be told what to run
 		{ args: [], error: "--all" },

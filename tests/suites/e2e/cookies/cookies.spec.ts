@@ -25,7 +25,7 @@ test.describe("cookie consent in the admin", () => {
 		await expect(
 			page.getByRole("button", { name: "Export CSV" }),
 		).toBeVisible();
-		await page.getByTitle(/^Preview/).click();
+		await page.getByRole("tab", { name: /^Preview/ }).click();
 
 		//* the page stands in for the website's own banner, so the builder offers no link to it
 		await expect(page.getByRole("button", { name: "Refresh" })).toHaveCount(0);

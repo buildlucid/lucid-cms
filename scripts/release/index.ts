@@ -131,7 +131,7 @@ try {
 } catch (error) {
 	//* Ctrl+C in a prompt
 	if (error instanceof Error && error.name === "ExitPromptError") {
-		console.log("\nCancelled. Nothing was written.");
+		console.log("\nCanceled. Nothing was written.");
 	} else {
 		console.error(
 			pc.red(error instanceof Error ? error.message : String(error)),

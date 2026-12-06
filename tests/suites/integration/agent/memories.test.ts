@@ -54,7 +54,7 @@ describe("agent memories", () => {
 			admin,
 			chat.id,
 			script(
-				callTool("lucid_memory_save", {
+				callTool("lucid_memories_save", {
 					content: suggested,
 					scope: "personal",
 				}),

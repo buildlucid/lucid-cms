@@ -39,7 +39,7 @@ const runJob = async (options: {
 	live: boolean;
 	slots: Limiter;
 	observer: JobObserver;
-	/** Aborted when the run is cancelled, so jobs that have not started never do. */
+	/** Aborted when the run is canceled, so jobs that have not started never do. */
 	signal: AbortSignal;
 }): Promise<LaneReport> => {
 	const { job, environment, directory, observer, signal } = options;
@@ -118,7 +118,7 @@ const runJob = async (options: {
 			const stoppedBecause = timedOut
 				? `The lane was stopped after ${formatDuration(options.run.jobTimeoutMs)}, its time limit. Raise it with --job-timeout.`
 				: signal.aborted
-					? "The lane was stopped because the run was cancelled."
+					? "The lane was stopped because the run was canceled."
 					: undefined;
 
 			return {

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { KyselyDB, ResolvedLucidConfig } from "@lucidcms/core/types";
+import type { KyselyDb, ResolvedLucidConfig } from "@lucidcms/core/types";
 import { ADMIN, ensureAdmin, login } from "../client/admin.ts";
 import createSession from "../client/create-session.ts";
 import type { HarnessContext } from "../environment/types.ts";
@@ -37,7 +37,7 @@ const createMigrationDatabase = (options: {
 	/** Connects through the setup's own adapter, as the CMS does. */
 	const connect = async <Result>(
 		use: (
-			kysely: KyselyDB,
+			kysely: KyselyDb,
 			adapter: ResolvedLucidConfig["db"],
 		) => Promise<Result>,
 	): Promise<Result> => {

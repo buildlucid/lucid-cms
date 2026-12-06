@@ -1,5 +1,5 @@
 import { cloudflare } from "@lucidcms/cloudflare";
-import { cloudflareKV } from "@lucidcms/cloudflare-kv";
+import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
 import { defineConfig, z } from "@lucidcms/core";
 import { pages } from "@lucidcms/pages";
@@ -30,7 +30,7 @@ export default defineConfig({
 		url: "http://localhost:4321",
 		secrets: {
 			encryption: env.ENCRYPTION_SECRET,
-			cookie: env.COOKIE_SECRET,
+			signing: env.COOKIE_SECRET,
 			refreshToken: env.REFRESH_TOKEN_SECRET,
 			accessToken: env.ACCESS_TOKEN_SECRET,
 		},
@@ -63,7 +63,7 @@ export default defineConfig({
 					},
 				],
 			}),
-			cloudflareKV(),
+			cloudflareKv(),
 			cloudflareR2({
 				bucketName: "lucid-astro-cloudflare-example-media",
 			}),

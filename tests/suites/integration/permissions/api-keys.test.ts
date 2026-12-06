@@ -33,7 +33,7 @@ describe("personal API keys", () => {
 			callContent(
 				lucid,
 				apiKey,
-				`document/${STORY_KEY}?filter[id]=${id}&version=latest`,
+				`documents/${STORY_KEY}/single?filter[id]=${id}&version=latest`,
 			);
 
 		expect((await read()).status).toBe(200);

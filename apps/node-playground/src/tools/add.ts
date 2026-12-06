@@ -1,8 +1,8 @@
 import { defineTool, z } from "@lucidcms/core";
 
 export const addTool = defineTool({
-	name: "playground_add",
-	title: "Add numbers",
+	key: "playground_add",
+	label: "Add numbers",
 	description: "Add two numbers and return their sum.",
 	input: z.object({ a: z.number(), b: z.number() }),
 	output: z.object({ sum: z.number() }),

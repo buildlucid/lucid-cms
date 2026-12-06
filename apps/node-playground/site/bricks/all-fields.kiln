@@ -41,8 +41,8 @@
 			<dd {{ editable(brick, "datetime") }}>{{ fields.datetime ? fields.datetime|formatDate(dateStyle: "medium", timeStyle: "short") : "—" }}</dd>
 		</div>
 		<div>
-			<dt>Colour</dt>
-			<dd class="all-fields__colour" {{ editable(brick, "color") }}>
+			<dt>Color</dt>
+			<dd class="all-fields__color" {{ editable(brick, "color") }}>
 				<span class="all-fields__swatch"{{ attrs({ style: "background: " ~ (fields.color ?: "transparent") }) }}></span>
 				{{ fields.color ?: "—" }}
 			</dd>

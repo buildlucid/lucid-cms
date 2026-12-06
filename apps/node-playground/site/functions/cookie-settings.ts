@@ -16,7 +16,7 @@ const cookieSettings = defineSiteFunction(
 
 		//* so stored pages are drawn again when editors change the settings
 		tagCache(contentCacheTags.collection("cookie-settings"));
-		const read = await toolkit.cookies.get(
+		const read = await toolkit.cookies.getSettings(
 			{ locale, version: version("cookie-settings") ?? undefined },
 			toolkit.documents,
 		);

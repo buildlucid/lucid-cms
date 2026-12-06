@@ -1,4 +1,4 @@
-import { copy } from "@lucidcms/core";
+import { copy, LucidError } from "@lucidcms/core";
 import { inlineQueueAdapter } from "@lucidcms/core/runtime";
 import {
 	action,
@@ -379,15 +379,14 @@ describe("document lifecycle", () => {
 		adapters: (random) => ({
 			queue: withFaults(inlineQueueAdapter(), {
 				methods: ["publish"],
-				fail: () =>
-					random() < 0.3
-						? {
-								error: {
-									message: copy("server:core.queue.inline.consume.failed"),
-								},
-								data: undefined,
-							}
-						: null,
+				fail: () => {
+					if (random() < 0.3) {
+						throw new LucidError({
+							message: copy("server:core.queue.inline.consume.failed"),
+						});
+					}
+					return null;
+				},
 			}),
 		}),
 	});

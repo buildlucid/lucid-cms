@@ -75,7 +75,7 @@ test.describe("job schedules in the admin", () => {
 			.filter({ hasText: "harness:scheduled-probe" });
 		await expect(run.first()).toBeVisible();
 
-		//* its first attempt fails and would retry an hour later, so the run is cancelled
+		//* its first attempt fails and would retry an hour later, so the run is canceled
 		const admin = await lucid.admin();
 		const queued = await admin.request<{ data: Job[] }>({
 			path: "/api/v1/jobs",
