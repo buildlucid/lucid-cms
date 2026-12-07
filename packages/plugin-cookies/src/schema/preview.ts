@@ -1,6 +1,6 @@
 import { previewParams } from "@lucidcms/client/contract";
-import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
+import z from "zod";
 
 /** The preview page's input: the builder's preview token, its theme and the locale to show. */
 export const previewSchema = {

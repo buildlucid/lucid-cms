@@ -1,4 +1,5 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 const BlogCollection = defineCollection({
 	key: "blog",
@@ -25,7 +26,7 @@ const BlogCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2).max(96),
+				schema: z.string().min(2).max(96),
 			},
 			showInList: true,
 			useAsLabel: true,

@@ -9,6 +9,7 @@ import type { RenderedTemplates } from "../email/types.js";
 import type { TranslationBundles } from "../i18n/types.js";
 import type { LoggerOverride } from "../logger/types.js";
 import type { PackageInfo } from "../package-updates/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { LucidAdapterOverrides } from "./create-lucid-adapters.js";
 import type { LucidInvocation } from "./create-lucid-host.js";
 import type RuntimeAdapterSchema from "./schema.js";
@@ -230,8 +231,8 @@ export type DatabaseAdapterValue =
 
 /** Runtime, database and project configuration passed to defineConfig. */
 export type LucidConfigDefinition = {
-	/** Validates and parses environment variables before `config` and `db` receive them. */
-	env?: z.ZodType;
+	/** Parses env with a Standard Schema before passing it to `config` and `db`. */
+	env?: StandardSchemaV1;
 	/** Runtime adapter or factory for the deployment platform. */
 	runtime: RuntimeAdapterValue;
 	/** Database adapter or environment-aware factory. */

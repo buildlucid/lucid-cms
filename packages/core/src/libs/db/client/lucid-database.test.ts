@@ -12,6 +12,7 @@ import createLucidDatabase from "../create-lucid-database.js";
 import type { DatabaseConnection } from "../types.js";
 import type { DatabaseCodec } from "./codecs/types.js";
 import type LucidDatabase from "./lucid-database.js";
+import type { QueryTerminalOptions } from "./query/executor.js";
 import { defineTable } from "./table/definition.js";
 
 type CodecTable = {
@@ -54,19 +55,16 @@ describe("LucidDatabase codecs", () => {
 		connection = await adapter.connect();
 		const codecTable = defineTable<CodecTable>("test_codec", {
 			columns: {
-				id: { schema: z.number(), type: "integer" },
-				value: { schema: z.string(), type: "text", codec },
+				id: { type: "integer" },
+				value: { type: "text", codec },
 			},
 		});
 		const jsonTable = defineTable<JsonTable>("test_json", {
 			columns: {
-				id: { schema: z.number(), type: "integer" },
-				payload: {
-					schema: z.object({ nested: z.array(z.unknown()) }),
-					type: "json",
-				},
-				label: { schema: z.string(), type: "text" },
-				scalar: { schema: z.unknown(), type: "json" },
+				id: { type: "integer" },
+				payload: { type: "json" },
+				label: { type: "text" },
+				scalar: { type: "json" },
 			},
 		});
 		database = createLucidDatabase({
@@ -178,19 +176,23 @@ describe("LucidDatabase codecs", () => {
 	});
 
 	test("returns the validated schema output", async () => {
-		const selected = await database
-			.query("test.codec.validated", (db) =>
-				db
-					.$extendTables<{ test_codec: CodecTable }>()
-					.selectFrom("test_codec")
-					.select(["id", "value"]),
-			)
-			.many({ schema: z.object({ id: z.number() }) });
+		const schema = z.object({ id: z.number() });
+		const query = database.query("test.codec.validated", (db) =>
+			db
+				.$extendTables<{ test_codec: CodecTable }>()
+				.selectFrom("test_codec")
+				.select(["id", "value"]),
+		);
+		const selected = await query.many({ schema });
 
 		expect(selected).toEqual({ error: undefined, data: [{ id: 1 }] });
 		if (!selected.error) {
 			expectTypeOf(selected.data).toEqualTypeOf<Array<{ id: number }>>();
 		}
+
+		const options: QueryTerminalOptions<typeof schema> = {};
+		// @ts-expect-error An optional schema leaves the row type unknown.
+		expectTypeOf(query.many).toBeCallableWith(options);
 	});
 
 	test("returns validation details when a result does not match its schema", async () => {
@@ -205,7 +207,7 @@ describe("LucidDatabase codecs", () => {
 
 		expect(selected.data).toBeUndefined();
 		expect(selected.error?.status).toBe(400);
-		expect(selected.error?.zod).toBeDefined();
+		expect(selected.error?.issues?.[0]?.path).toEqual([0, "id"]);
 	});
 
 	test("returns a not-found error when a required first row is missing", async () => {

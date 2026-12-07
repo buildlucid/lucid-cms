@@ -6,8 +6,8 @@ import type {
 	AgentReferenceInput,
 	AgentScreen,
 } from "../../../types/response.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 const agentInputSourceSchema = z.enum(["person", "parent"]);
 
@@ -19,7 +19,7 @@ const agentInputStatusSchema = z.enum([
 	"canceled",
 ]);
 
-export const agentInputsTable = defineTable("lucid_agent_inputs", () => ({
+export const agentInputsTable = defineCoreTable("lucid_agent_inputs", () => ({
 	columns: {
 		sequence: { schema: z.number().int(), type: "integer" },
 		id: { schema: z.uuid(), type: "text" },

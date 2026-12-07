@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import constants from "../../../constants/constants.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const authStatesTable = defineTable("lucid_auth_states", () => ({
+export const authStatesTable = defineCoreTable("lucid_auth_states", () => ({
 	columns: {
 		id: {
 			schema: z.number(),

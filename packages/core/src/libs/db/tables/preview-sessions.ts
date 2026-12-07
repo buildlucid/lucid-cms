@@ -9,11 +9,11 @@ import {
 	fieldInputSchema,
 } from "../../../schemas/collection-fields.js";
 import type { PreviewMode } from "../../../types/response.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 import type { DocumentVersionType } from "./document-versions.js";
 
-export const previewSessionsTable = defineTable(
+export const previewSessionsTable = defineCoreTable(
 	"lucid_preview_sessions",
 	() => ({
 		columns: {

@@ -1,8 +1,8 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const requestDocumentsTable = defineTable(
+export const requestDocumentsTable = defineCoreTable(
 	"lucid_request_documents",
 	() => ({
 		columns: {

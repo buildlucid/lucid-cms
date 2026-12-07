@@ -1,9 +1,10 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type {
 	RedirectLookup,
 	ResolvedRedirect,
 	ServiceFn,
 } from "@lucidcms/core/types";
+import z from "zod";
 import { PATH_HISTORY_TABLE } from "../../constants.js";
 import type { PathHistoryTables } from "../../types/tables.js";
 import type { RedirectsConfig } from "../../types/types.js";

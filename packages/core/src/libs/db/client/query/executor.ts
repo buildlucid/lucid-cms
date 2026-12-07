@@ -1,9 +1,11 @@
 import type { Executable } from "kysely";
-import type { output as ZodOutput, ZodType } from "zod";
 import constants from "../../../../constants/constants.js";
 import type { LucidErrorData } from "../../../../exports/types.js";
 import { copy } from "../../../i18n/index.js";
 import logger from "../../../logger/index.js";
+import type { StandardSchemaV1 } from "../../../standard-schema/types.js";
+import validateSchemaArray from "../../../standard-schema/validate-schema-array.js";
+import validateSchema from "../../../standard-schema/validate-schema.js";
 import type { KyselyDb } from "../../types.js";
 import logValidationFailure from "./log-validation-failure.js";
 import { captureQueryTableName } from "./metadata.js";
@@ -28,15 +30,19 @@ export type ManagedExecution<T> = {
 	meta: QueryExecutionMeta;
 };
 
-export type QueryTerminalOptions<Schema extends ZodType = ZodType> = {
+export type QueryTerminalOptions<
+	Schema extends StandardSchemaV1 = StandardSchemaV1,
+> = {
+	/** Validates each returned row. Accepts any Standard Schema. */
 	schema?: Schema;
-	defaultError?: Omit<Partial<LucidErrorData>, "zod" | "errors">;
+	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">;
 };
 
-export type FirstQueryTerminalOptions<Schema extends ZodType = ZodType> =
-	QueryTerminalOptions<Schema> & {
-		required?: boolean;
-	};
+export type FirstQueryTerminalOptions<
+	Schema extends StandardSchemaV1 = StandardSchemaV1,
+> = QueryTerminalOptions<Schema> & {
+	required?: boolean;
+};
 
 type ManyResult<Output> = Awaited<ReturnType<Executable<Output>["execute"]>>;
 type FirstResult<Output> = Awaited<
@@ -77,11 +83,11 @@ export class ManagedQuery<Output> {
 	}
 
 	/** Executes the query and optionally validates every returned row. */
-	many<Schema extends ZodType>(
+	many<Schema extends StandardSchemaV1>(
 		options: QueryTerminalOptions<Schema> & { schema: Schema },
-	): Promise<ManagedQueryResult<Array<ZodOutput<Schema>>>>;
+	): Promise<ManagedQueryResult<Array<StandardSchemaV1.InferOutput<Schema>>>>;
 	many(
-		options?: QueryTerminalOptions,
+		options?: QueryTerminalOptions & { schema?: undefined },
 	): Promise<ManagedQueryResult<ManyResult<Output>>>;
 	async many(
 		options: QueryTerminalOptions = {},
@@ -89,14 +95,15 @@ export class ManagedQuery<Output> {
 		const execution = await this.#runQuery((query) => query.execute());
 		if (execution.response.error || !options.schema) return execution.response;
 
-		const result = await options.schema
-			.array()
-			.safeParseAsync(execution.response.data);
-		if (result.success) {
-			return { error: undefined, data: result.data };
+		const result = await validateSchemaArray(
+			options.schema,
+			execution.response.data,
+		);
+		if (!result.issues) {
+			return { error: undefined, data: result.value };
 		}
 
-		logValidationFailure({ meta: execution.meta, error: result.error });
+		logValidationFailure({ meta: execution.meta, issues: result.issues });
 		return {
 			data: undefined,
 			error: {
@@ -106,29 +113,34 @@ export class ManagedQuery<Output> {
 					copy("server:core.errors.validation.name"),
 				type: options.defaultError?.type ?? "validation",
 				status: options.defaultError?.status ?? 400,
-				zod: result.error,
+				issues: result.issues,
 			},
 		};
 	}
 
 	/** Executes the query, optionally requiring and validating its first row. */
-	first<Schema extends ZodType>(
+	first<Schema extends StandardSchemaV1>(
 		options: FirstQueryTerminalOptions<Schema> & {
 			schema: Schema;
 			required: true;
 		},
-	): Promise<ManagedQueryResult<ZodOutput<Schema>>>;
-	first<Schema extends ZodType>(
+	): Promise<ManagedQueryResult<StandardSchemaV1.InferOutput<Schema>>>;
+	first<Schema extends StandardSchemaV1>(
 		options: FirstQueryTerminalOptions<Schema> & {
 			schema: Schema;
-			required?: false;
+			required?: boolean;
 		},
-	): Promise<ManagedQueryResult<ZodOutput<Schema> | undefined>>;
+	): Promise<
+		ManagedQueryResult<StandardSchemaV1.InferOutput<Schema> | undefined>
+	>;
 	first(
-		options: FirstQueryTerminalOptions & { required: true },
+		options: FirstQueryTerminalOptions & {
+			schema?: undefined;
+			required: true;
+		},
 	): Promise<ManagedQueryResult<NonNullable<FirstResult<Output>>>>;
 	first(
-		options?: FirstQueryTerminalOptions,
+		options?: FirstQueryTerminalOptions & { schema?: undefined },
 	): Promise<ManagedQueryResult<FirstResult<Output>>>;
 	async first(
 		options: FirstQueryTerminalOptions = {},
@@ -154,15 +166,18 @@ export class ManagedQuery<Output> {
 			return execution.response;
 		}
 
-		const result = await options.schema.safeParseAsync(execution.response.data);
-		if (result.success) {
+		const result = await validateSchema(
+			options.schema,
+			execution.response.data,
+		);
+		if (!result.issues) {
 			return {
 				error: undefined,
-				data: result.data,
+				data: result.value,
 			};
 		}
 
-		logValidationFailure({ meta: execution.meta, error: result.error });
+		logValidationFailure({ meta: execution.meta, issues: result.issues });
 		return {
 			data: undefined,
 			error: {
@@ -172,7 +187,7 @@ export class ManagedQuery<Output> {
 					copy("server:core.errors.validation.name"),
 				type: options.defaultError?.type ?? "validation",
 				status: options.defaultError?.status ?? 400,
-				zod: result.error,
+				issues: result.issues,
 			},
 		};
 	}

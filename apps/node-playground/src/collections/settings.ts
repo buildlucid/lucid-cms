@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 const SettingsCollection = defineCollection({
 	key: "settings",
@@ -37,7 +38,7 @@ const SettingsCollection = defineCollection({
 						label: copy("admin:collections.settings.fields.social_name.label"),
 					},
 					validation: {
-						zod: z.string(),
+						schema: z.string(),
 						required: true,
 					},
 				}),
@@ -46,7 +47,7 @@ const SettingsCollection = defineCollection({
 						label: copy("admin:collections.settings.fields.social_url.label"),
 					},
 					validation: {
-						zod: z.string().url(),
+						schema: z.string().url(),
 						required: true,
 					},
 				}),

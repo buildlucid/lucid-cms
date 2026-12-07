@@ -7,7 +7,6 @@ import {
 	LucidError,
 	middleware,
 	serviceWrapper,
-	z,
 } from "@lucidcms/core";
 import { consumeJob } from "@lucidcms/core/extension";
 import { setupJobScheduler } from "@lucidcms/core/runtime";
@@ -17,6 +16,7 @@ import type {
 	LucidPluginDefinition,
 	ServiceContext,
 } from "@lucidcms/core/types";
+import z from "zod";
 
 /** The plugin's key, which the harness reads `plugin:harness-jobs` from. */
 export const HARNESS_JOBS_PLUGIN = "harness-jobs";

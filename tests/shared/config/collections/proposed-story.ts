@@ -1,4 +1,5 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 export const PROPOSED_STORY_KEY = "proposed-story";
 
@@ -12,7 +13,7 @@ const ProposedStoryCollection = defineCollection({
 	revisions: true,
 	fields: [
 		field.text("title", {
-			validation: { required: true, zod: z.string().min(1).max(128) },
+			validation: { required: true, schema: z.string().min(1).max(128) },
 			showInList: true,
 			useAsLabel: true,
 		}),

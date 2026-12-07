@@ -33,7 +33,7 @@ const TextCollection = defineCollection({
 		}),
 		field.text("min_length_text", {
 			validation: {
-				zod: z.string().min(5),
+				schema: z.string().min(5),
 			},
 		}),
 	],
@@ -272,7 +272,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.string().min(5),
+			schema: z.string().min(5),
 		},
 	});
 

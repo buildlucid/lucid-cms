@@ -1,6 +1,7 @@
-import { logger, z } from "@lucidcms/core";
+import { logger } from "@lucidcms/core";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import { FORM_LABEL_TOKEN, PLUGIN_KEY } from "../../constants.js";
 import submissionPath from "../../shared/submission-path.js";
 import type { FormSettings, SubmissionFile } from "../../types.js";

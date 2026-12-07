@@ -1,4 +1,4 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import {
 	buildTableName,
 	getCollectionTableNames,
@@ -14,6 +14,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import {
 	REDIRECTS_COLLECTION_KEY,
 	redirectFields,

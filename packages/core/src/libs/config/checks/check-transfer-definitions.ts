@@ -1,3 +1,4 @@
+import isStandardSchema from "../../standard-schema/is-standard-schema.js";
 import type { TransferDefinition } from "../../transfer/types.js";
 
 /** Validates transfer definitions once, when Lucid processes config. */
@@ -13,12 +14,12 @@ const checkTransferDefinitions = (transfers: readonly TransferDefinition[]) => {
 				`Transfer key "${definition.key}" is already registered by Lucid or another definition.`,
 			);
 		}
-		if (definition.import && !definition.entry) {
+		if (definition.import && !isStandardSchema(definition.entry)) {
 			throw new Error(
 				`Transfer "${definition.key}" imports entries, so it needs an entry schema.`,
 			);
 		}
-		if (definition.export && !definition.selection) {
+		if (definition.export && !isStandardSchema(definition.selection)) {
 			throw new Error(
 				`Transfer "${definition.key}" exports entries, so it needs a selection schema.`,
 			);

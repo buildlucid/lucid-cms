@@ -1,8 +1,8 @@
-import type z from "zod";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { LucidPluginTask } from "./types.js";
 
 /**
- * Defines a plugin command's runtime task, validating JSON through `input` and returning `run` results as JSON with access to runtime bindings and services.
+ * Defines a plugin command's runtime task, validating JSON through `input` (any Standard Schema) and returning `run` results as JSON with access to runtime bindings and services.
  *
  * @example
  * ```ts
@@ -21,7 +21,7 @@ import type { LucidPluginTask } from "./types.js";
  * const { total } = await runTask<typeof countTask>("count", { collectionKey: "page" });
  * ```
  */
-const definePluginTask = <Input extends z.ZodType, Result>(
+const definePluginTask = <Input extends StandardSchemaV1, Result>(
 	task: LucidPluginTask<Input, Result>,
 ) => task;
 

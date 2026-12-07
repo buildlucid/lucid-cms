@@ -2,10 +2,10 @@ import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import type { MigrationPlan } from "../../collection/migration/types.js";
 import type { CollectionSchema } from "../../collection/schema/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const collectionMigrationsTable = defineTable(
+export const collectionMigrationsTable = defineCoreTable(
 	"lucid_collection_migrations",
 	() => ({
 		columns: {

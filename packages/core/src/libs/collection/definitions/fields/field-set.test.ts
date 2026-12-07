@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import z from "zod";
 import { copy } from "../../../i18n/index.js";
 import defineBrick from "../../define-brick.js";
 import field from "./field.js";
@@ -450,4 +451,22 @@ test("persisted field snapshots reflect completed repeaters", async () => {
 		expect(repeater.fields.length).toBe(1);
 		expect(repeater.fields[0]?.key).toBe("text_test");
 	}
+});
+
+test("the field tree leaves out validation schemas but keeps values shaped like them", () => {
+	const brick = defineBrick({
+		key: "test",
+		fields: [
+			field.json("settings", {
+				default: { validation: { schema: "v2" } },
+				validation: { schema: z.json() },
+			}),
+		],
+	});
+
+	const [settings] = brick.fieldTree;
+	expect(settings).toMatchObject({
+		default: { validation: { schema: "v2" } },
+	});
+	expect(settings).not.toHaveProperty("validation.schema");
 });

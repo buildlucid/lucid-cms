@@ -1,4 +1,6 @@
 import { copy } from "../../../libs/i18n/index.js";
+import issueCode from "../../../libs/standard-schema/issue-code.js";
+import validateSchema from "../../../libs/standard-schema/validate-schema.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 
 /**
@@ -14,12 +16,14 @@ const checkPasswordRules: ServiceFn<
 	],
 	undefined
 > = async (context, data) => {
-	const result = await context.config.auth.password.schema.safeParseAsync(
+	const result = await validateSchema(
+		context.config.auth.password.schema,
 		data.password,
 	);
-	const issue = result.error?.issues[0];
 
-	if (issue) {
+	if (result.issues) {
+		//* Use a fallback message when the schema gives no issues.
+		const issue = result.issues[0];
 		return {
 			error: {
 				type: "basic",
@@ -27,8 +31,10 @@ const checkPasswordRules: ServiceFn<
 				status: 400,
 				errors: {
 					[data.field]: {
-						code: issue.code,
-						message: copy.literal(issue.message),
+						code: issue ? issueCode(issue) : undefined,
+						message: issue
+							? copy.literal(issue.message)
+							: copy("server:core.input.password.invalid"),
 					},
 				},
 			},

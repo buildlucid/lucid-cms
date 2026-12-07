@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampRequired } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const deployOverridesTable = defineTable(
+export const deployOverridesTable = defineCoreTable(
 	"lucid_deploy_overrides",
 	() => ({
 		columns: {

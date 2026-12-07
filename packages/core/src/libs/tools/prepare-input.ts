@@ -1,4 +1,3 @@
-import type { z } from "zod";
 import constants from "../../constants/constants.js";
 import {
 	isJsonObject,
@@ -7,6 +6,9 @@ import {
 import runHandler from "../../utils/services/run-handler.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import logger from "../logger/index.js";
+import describeIssues from "../standard-schema/describe-issues.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
+import validateSchema from "../standard-schema/validate-schema.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import describeErrorDetails from "./describe-error-details.js";
 import parseWithoutRejectedNulls from "./parse-without-rejected-nulls.js";
@@ -17,6 +19,7 @@ import type {
 	ToolHandler,
 	ToolPreparationResult,
 	ToolRunResult,
+	ToolSchema,
 } from "./types.js";
 
 type ResultCheck<Result, Checked> = (
@@ -26,20 +29,22 @@ type ResultCheck<Result, Checked> = (
 
 /** Checks a handler's result. Only Lucid's own tools may show the reserved widgets listed for their key. */
 export const checkToolResult =
-	(tool: { key: string; output: z.ZodObject; core: boolean }) =>
+	(tool: { key: string; output: ToolSchema; core: boolean }) =>
 	async <Result extends AgentToolResult<unknown> | McpToolResult<unknown>>(
 		result: Result,
 		context: ServiceContext,
 	): Promise<ToolRunResult<Result & { output: Record<string, JsonValue> }>> => {
 		const reservedKeys = tool.core ? (coreToolWidgets.get(tool.key) ?? []) : [];
-		const output = await tool.output.safeParseAsync(result.output);
-		if (!output.success || !isJsonObject(output.data)) {
+		const output = await validateSchema(tool.output, result.output);
+		if (output.issues || !isJsonObject(output.value)) {
 			logger.error({
 				event: "tools.output.invalid",
 				message: `Tool ${tool.key} returned invalid output`,
-				error: output.success
-					? new Error("Output is not lossless JSON")
-					: output.error,
+				error: new Error(
+					output.issues
+						? describeIssues(output.issues)
+						: "Output is not lossless JSON",
+				),
 			});
 
 			return {
@@ -65,18 +70,12 @@ export const checkToolResult =
 			};
 		}
 
-		return { type: "success", data: { ...result, output: output.data } };
+		return { type: "success", data: { ...result, output: output.value } };
 	};
-
-/** Describes invalid tool input so the caller, often a model, can correct it. */
-export const describeInputIssues = (error: z.ZodError) =>
-	error.issues
-		.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`)
-		.join("; ");
 
 /** Validates input, then runs the handler and checks its result, retaining the target's execution and result types. */
 const prepareToolInput = async <
-	Input extends z.ZodObject,
+	Input extends ToolSchema,
 	Execution,
 	Result,
 	Checked,
@@ -86,30 +85,34 @@ const prepareToolInput = async <
 		key: string;
 		input: Input;
 		requirements?: (props: {
-			input: z.output<Input>;
+			input: StandardSchemaV1.InferOutput<Input>;
 		}) => readonly Requirement[];
-		handler: ToolHandler<z.output<Input>, Result, Execution>;
+		handler: ToolHandler<
+			StandardSchemaV1.InferOutput<Input>,
+			Result,
+			Execution
+		>;
 		checkResult: ResultCheck<Result, Checked>;
 	},
 	input: unknown,
 ): Promise<ToolPreparationResult<Execution, Checked, Requirement>> => {
 	const parsedInput = await parseWithoutRejectedNulls(options.input, input);
-	if (!parsedInput.success) {
+	if (parsedInput.issues) {
 		return {
 			type: "invalid-input",
-			message: describeInputIssues(parsedInput.error),
+			message: describeIssues(parsedInput.issues),
 		};
 	}
 
 	return {
 		type: "ready",
 		data: {
-			requirements: options.requirements?.({ input: parsedInput.data }) ?? [],
+			requirements: options.requirements?.({ input: parsedInput.value }) ?? [],
 			run: async ({ context, execution }) => {
 				const result = await runHandler(() =>
 					options.handler({
 						context,
-						input: parsedInput.data,
+						input: parsedInput.value,
 						execution,
 						toolkit: createToolkit(context),
 					}),
@@ -132,8 +135,8 @@ const prepareToolInput = async <
 							? [
 									context.translate(result.error.message) ||
 										context.translate("server:core.tools.failed"),
-									...(result.error.zod
-										? [describeInputIssues(result.error.zod)]
+									...(result.error.issues
+										? [describeIssues(result.error.issues)]
 										: []),
 									...describeErrorDetails(context, result.error),
 								].join("\n")

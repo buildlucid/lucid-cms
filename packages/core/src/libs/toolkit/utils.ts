@@ -149,7 +149,7 @@ export const parseListQuery = async <T extends z.ZodType>(
 	);
 	if (!parsed.success) {
 		return {
-			error: { type: "validation", status: 400, zod: parsed.error },
+			error: { type: "validation", status: 400, issues: parsed.error.issues },
 			data: undefined,
 		};
 	}
@@ -166,7 +166,11 @@ export const runToolkitService = async <T, TInput = never>(
 			const parsed = await options.schema.safeParseAsync(options.input);
 			if (!parsed.success) {
 				return {
-					error: { type: "validation", status: 400, zod: parsed.error },
+					error: {
+						type: "validation",
+						status: 400,
+						issues: parsed.error.issues,
+					},
 					data: undefined,
 				};
 			}

@@ -19,7 +19,7 @@ import {
 	normalizeStoredRelationValues,
 } from "../../utils/normalize-relation-values.js";
 import { validateRelationItemCount } from "../../utils/relation-item-count-validation.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { emailFieldConfig } from "./config.js";
 import type { EmailValidationData } from "./types.js";
 
@@ -68,7 +68,6 @@ class EmailCustomField extends CustomField<"email"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			...super.errors,
@@ -132,7 +131,7 @@ class EmailCustomField extends CustomField<"email"> {
 	uniqueValidation(value: unknown, refData?: EmailValidationData[]) {
 		const valueSchema = z.array(z.number());
 		const candidateValue = clampRelationInputValue(value, this.config.multiple);
-		const valueValidate = zodSafeParse(candidateValue, valueSchema);
+		const valueValidate = validateValueSchema(candidateValue, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const normalizedValue = Array.isArray(candidateValue)

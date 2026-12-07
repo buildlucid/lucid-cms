@@ -10,7 +10,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { numberFieldConfig } from "./config.js";
 
 class NumberCustomField extends CustomField<"number"> {
@@ -73,7 +73,7 @@ class NumberCustomField extends CustomField<"number"> {
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.number();
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		return {

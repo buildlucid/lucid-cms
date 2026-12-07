@@ -29,7 +29,8 @@
 		"@lucidcms/pages": "*",
 		"@lucidcms/sqlite-kv": "*",
 		"@lucidcms/node": "*",
-		"astro": "^7.4.4"
+		"astro": "^7.4.4",
+		"zod": "^4.6.6"
 	},
 	"author": "Build Lucid Ltd",
 	"license": "MIT",

@@ -1,4 +1,3 @@
-import type z from "zod";
 import constants from "../../../constants/constants.js";
 import { copy } from "../../../libs/i18n/index.js";
 import logger from "../../../libs/logger/index.js";
@@ -8,6 +7,7 @@ import {
 	cmsAiActor,
 	isCmsAiGenerateCompletedData,
 } from "../../../libs/lucid-remote/utils.js";
+import type { StandardSchemaV1 } from "../../../libs/standard-schema/types.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
@@ -19,11 +19,6 @@ import generationUsage, {
 	type GenerationUsage,
 } from "../helpers/generation-usage.js";
 import storeGeneration from "../storage/store-generation.js";
-
-/** Parsed output or a validation error. */
-type ParsedOutput<Output> =
-	| { success: true; data: Output }
-	| { success: false; error: z.ZodError };
 
 /**
  * Generates text or data and records usage against `source` without storing the output. Validation
@@ -38,7 +33,10 @@ const customGenerate = async <Output extends { model: string }>(
 		instructions?: string;
 		prompt: string;
 		output: CustomGenerateV1Request["output"];
-		parse: (output: Record<string, unknown>) => Promise<ParsedOutput<Output>>;
+		/** Parses the reply or returns validation issues. */
+		parse: (
+			output: Record<string, unknown>,
+		) => Promise<StandardSchemaV1.Result<Output>>;
 		model?: string;
 		maxOutputTokens?: number;
 		/** Groups calls in AI usage. */
@@ -115,41 +113,41 @@ const customGenerate = async <Output extends { model: string }>(
 		usageOnly: true,
 		response,
 		requestStartedAt,
-		...(parsed.success
-			? {}
-			: {
+		...(parsed.issues
+			? {
 					status: "failed" as const,
 					errorMessage: context.translate(
 						"server:core.ai.custom.output.invalid",
 					),
-				}),
+				}
+			: {}),
 	});
 	if (storeRes.error) return storeRes;
-	if (!parsed.success) {
+	if (parsed.issues) {
 		return {
 			error: {
 				type: "basic",
 				status: 502,
 				key: "ai_output_invalid",
 				message: copy("server:core.ai.custom.output.invalid"),
-				zod: parsed.error,
+				issues: parsed.issues,
 			},
 			data: undefined,
 		};
 	}
 
-	if (props.model && parsed.data.model !== props.model) {
+	if (props.model && parsed.value.model !== props.model) {
 		logger.warn({
-			message: `"${props.source}" asked Lucid AI for the model "${props.model}", which is retired or not available to this organization. "${parsed.data.model}" ran instead.`,
+			message: `"${props.source}" asked Lucid AI for the model "${props.model}", which is retired or not available to this organization. "${parsed.value.model}" ran instead.`,
 			scope: constants.logScopes.ai,
-			dedupeKey: `custom-generation-model:${props.source}:${props.model}:${parsed.data.model}`,
+			dedupeKey: `custom-generation-model:${props.source}:${props.model}:${parsed.value.model}`,
 		});
 	}
 
 	return {
 		error: undefined,
 		data: {
-			output: parsed.data,
+			output: parsed.value,
 			usage: generationUsage(response.usage),
 		},
 	};

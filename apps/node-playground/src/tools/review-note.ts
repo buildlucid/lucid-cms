@@ -1,4 +1,5 @@
-import { defineTool, copy, z } from "@lucidcms/core";
+import { defineTool, copy } from "@lucidcms/core";
+import z from "zod";
 
 const noteData = z.object({
 	title: z.string().trim().min(1).max(100),

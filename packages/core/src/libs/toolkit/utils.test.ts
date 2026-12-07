@@ -46,7 +46,7 @@ describe("runToolkitService", () => {
 			error: {
 				type: "validation",
 				status: 400,
-				zod: { issues: [{ path: ["id"], code: "too_small" }] },
+				issues: [{ path: ["id"], code: "too_small" }],
 			},
 			data: undefined,
 		});

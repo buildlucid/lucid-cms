@@ -15,6 +15,7 @@ import type {
 } from "../../utils/services/types.js";
 import type { CopyInput } from "../i18n/types.js";
 import type { Actor } from "../permission/actor.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { Toolkit } from "../toolkit/types.js";
 
 /** A bundled file for an import: already in storage from a browser upload, or bytes from a script. */
@@ -86,10 +87,10 @@ export type TransferDefinitionInput<
 	readonly key: TKey;
 	/** Labels shown in import rows and messages. */
 	readonly labels: { singular: CopyInput; plural: CopyInput };
-	/** Checks this section's entries before importing them. Required with `import`. */
-	readonly entry?: z.ZodType<TEntry>;
-	/** Checks what callers select to export and turns it into IDs. Required with `export`. */
-	readonly selection?: z.ZodType<string[], TSelection>;
+	/** Schema for imported entries. Required with `import`. */
+	readonly entry?: StandardSchemaV1<unknown, TEntry>;
+	/** Parses export selection into IDs. Required with `export`. */
+	readonly selection?: StandardSchemaV1<TSelection, string[]>;
 	/** When exported entries link to these records, add them to the export always, or only when linked records are asked for. Defaults to never. */
 	readonly include?: "always" | "linked";
 	/** Reuse matching records when importing copies, eg. media files, instead of creating new ones. */

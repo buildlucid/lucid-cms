@@ -24,6 +24,7 @@ abstract class BaseRepository<
 	protected readonly db: KyselyDb;
 	protected readonly dbAdapter;
 	protected readonly config: ResolvedTableDefinition<Table>;
+	protected readonly schema: ZodObject;
 	public readonly tableName: keyof LucidDb;
 
 	constructor(database: LucidDatabase, table: TableDefinition<Table>) {
@@ -40,7 +41,13 @@ abstract class BaseRepository<
 				message: `Table metadata not found: ${String(table.name)}`,
 			});
 		}
+		if (!registered.schema) {
+			throw new LucidError({
+				message: `Repositories need a table defined with defineCoreTable: ${String(table.name)}`,
+			});
+		}
 		this.config = registered;
+		this.schema = registered.schema;
 		this.tableName = table.name;
 	}
 
@@ -62,7 +69,7 @@ abstract class BaseRepository<
 	protected createValidationSchema<V extends boolean = false>(
 		config: ValidationConfigExtend<V>,
 	): ZodType {
-		const baseSchema = config.schema || this.config.schema;
+		const baseSchema = config.schema || this.schema;
 		let selectSchema: ZodType;
 
 		if (config.selectAll) {
@@ -104,8 +111,8 @@ abstract class BaseRepository<
 
 	// oxlint-disable-next-line typescript/no-explicit-any -- repository schemas are heterogeneous
 	protected mergeSchema(schema?: ZodObject<any>) {
-		if (!schema) return this.config.schema;
-		return this.config.schema.extend(schema.shape);
+		if (!schema) return this.schema;
+		return this.schema.extend(schema.shape);
 	}
 
 	/** Validates a successful managed query response when explicitly enabled. */
@@ -140,7 +147,7 @@ abstract class BaseRepository<
 
 		logValidationFailure({
 			meta: executeResponse.meta,
-			error: validationResult.error,
+			issues: validationResult.error.issues,
 		});
 		return {
 			data: undefined,

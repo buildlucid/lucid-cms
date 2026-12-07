@@ -6,14 +6,14 @@ import {
 	requestTypeSchema,
 } from "../../../schemas/requests.js";
 import { richTextJsonSchema } from "../../../schemas/shared/rich-text.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const requestsTable = defineTable("lucid_requests", (adapter) => ({
+export const requestsTable = defineCoreTable("lucid_requests", (adapter) => ({
 	columns: {
 		id: {
 			schema: z.number(),

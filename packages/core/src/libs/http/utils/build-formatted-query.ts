@@ -183,7 +183,7 @@ const buildFormattedQuery = async <T extends ZodType>(
 		throw new LucidError({
 			type: "validation",
 			message: copy("server:core.requests.query.validation.message"),
-			zod: validateResult.error,
+			issues: validateResult.error.issues,
 		});
 	}
 

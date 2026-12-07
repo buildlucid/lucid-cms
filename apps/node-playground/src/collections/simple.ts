@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import SimpleFixedBrick from "../bricks/simple-fixed.js";
 import SimpleBrick from "../bricks/simple.js";
 
@@ -24,7 +25,7 @@ const SimpleCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2).max(128),
+				schema: z.string().min(2).max(128),
 			},
 			showInList: true,
 		}),

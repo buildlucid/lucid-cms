@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
+import z from "zod";
 import type { TypesenseStatus } from "../toolkit/get-status/index.js";
 
 const statusSchema = z.object({

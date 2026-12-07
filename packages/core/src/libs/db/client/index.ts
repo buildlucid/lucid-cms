@@ -20,13 +20,11 @@ export type {
 	ResolvedTableColumn,
 	ResolvedTableDefinition,
 	ResolvedTableQueryConfig,
-	ResolvedTableResult,
 	TableColumnDefinition,
 	TableDefinition,
 	TableDefinitionInput,
 	TableDefinitionOptions,
 	TableQueryDefinition,
-	TableResultDefinition,
 } from "./table/definition.js";
 export { defineRuntimeTable, defineTable } from "./table/definition.js";
 export { default as TableRegistry } from "./table/registry.js";

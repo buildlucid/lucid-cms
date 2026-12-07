@@ -64,7 +64,7 @@ type ConditionScopeLevel = {
 };
 
 type ValidationMeta = {
-	/** Allows unfinished preview content, relaxing required fields, Zod rules and repeater minimums. */
+	/** Relaxes required fields, schemas, and repeater minimums for previews. */
 	allowIncomplete?: boolean;
 	localized: boolean;
 	defaultLocale: string | null;
@@ -269,7 +269,7 @@ const checkValidateBricksFields: ServiceFn<
 			collection: CollectionDefinition;
 			authUser?: LucidActor;
 			existingVersion?: { id: number; documentId: number };
-			/** Allows unfinished preview content, relaxing required fields, Zod rules and repeater minimums. */
+			/** Relaxes required fields, schemas, and repeater minimums for previews. */
 			allowIncomplete?: boolean;
 			/** Only checks these locales' values, with shared fields and the default locale, eg. for a locale-limited request that can't change the others. */
 			locales?: string[] | null;

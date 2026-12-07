@@ -1,4 +1,5 @@
-import { copy, defineNotification, z } from "@lucidcms/core";
+import { copy, defineNotification } from "@lucidcms/core";
+import z from "zod";
 import { SUBMISSIONS_READ_PERMISSION } from "../constants.js";
 import submissionPath from "../shared/submission-path.js";
 

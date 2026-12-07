@@ -1,5 +1,4 @@
 import type { ColumnDataType } from "kysely";
-import type { ZodType } from "zod";
 import type constants from "../../../constants/constants.js";
 import type { ErrorCopy, FieldErrorMeta } from "../../../types/errors.js";
 import type {
@@ -12,6 +11,7 @@ import type { OnDelete, OnUpdate } from "../../db/types.js";
 import type { AdminCopyInput } from "../../i18n/types.js";
 import type { FieldPermissions } from "../../permission/types.js";
 import type { FieldRefResource, RefTarget } from "../../refs/types.js";
+import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 import type { AiInstructionsConfig } from "../ai-instructions.js";
 import type {
 	CollectionSchemaColumn,
@@ -144,12 +144,12 @@ export type FieldUiConfig = {
 	width?: FieldWidth;
 };
 
-/** Required-value and Zod checks. Validation must preserve the input value. */
+/** Required-value and schema checks. */
 export type FieldValidation<Value> = {
 	/** Require a non-empty value. */
 	required?: boolean;
-	/** Validates the existing value. Schemas that change it are rejected. */
-	zod?: ZodType<Value, Value>;
+	/** Validates synchronously with a Standard Schema that preserves the value. */
+	schema?: StandardSchemaV1<Value, Value>;
 };
 
 export type OmitDefault<T> = T extends { default?: unknown }

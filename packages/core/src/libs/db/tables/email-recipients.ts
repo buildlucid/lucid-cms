@@ -8,10 +8,10 @@ import type {
 	EmailDeliveryStatus,
 	EmailRecipientKind,
 } from "../../email/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const emailRecipientsTable = defineTable(
+export const emailRecipientsTable = defineCoreTable(
 	"lucid_email_recipients",
 	() => ({
 		columns: {

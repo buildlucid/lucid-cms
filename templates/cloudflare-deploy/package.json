@@ -26,7 +26,8 @@
 		"@lucidcms/cloudflare-kv": "0.19.0-alpha.0",
 		"@lucidcms/cloudflare-r2": "0.19.0-alpha.0",
 		"@lucidcms/pages": "0.19.0-alpha.0",
-		"@lucidcms/cloudflare": "0.19.0-alpha.0"
+		"@lucidcms/cloudflare": "0.19.0-alpha.0",
+		"zod": "^4.6.6"
 	},
 	"devDependencies": {
 		"cf": "^1.0.0-rc.1",

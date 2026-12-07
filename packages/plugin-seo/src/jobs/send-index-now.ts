@@ -1,5 +1,6 @@
-import { defineJob, LucidError, z } from "@lucidcms/core";
+import { defineJob, LucidError } from "@lucidcms/core";
 import type { JobDefinition } from "@lucidcms/core/types";
+import z from "zod";
 import sendChanges from "../services/index-now/send-changes.js";
 import type { SeoPluginOptionsInternal } from "../services/parse-plugin-options.js";
 

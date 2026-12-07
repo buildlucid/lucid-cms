@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampRequired } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const jobScheduleOverridesTable = defineTable(
+export const jobScheduleOverridesTable = defineCoreTable(
 	"lucid_job_schedule_overrides",
 	() => ({
 		columns: {

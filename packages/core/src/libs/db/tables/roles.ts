@@ -1,13 +1,13 @@
 import type { ColumnType, Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const rolesTable = defineTable("lucid_roles", (adapter) => ({
+export const rolesTable = defineCoreTable("lucid_roles", (adapter) => ({
 	columns: {
 		id: {
 			schema: z.number(),

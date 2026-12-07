@@ -5,10 +5,10 @@ import type {
 	SecurityAuditAction,
 	SecurityAuditRoleSnapshot,
 } from "../../../types/security-audit.js";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const securityAuditLogsTable = defineTable(
+export const securityAuditLogsTable = defineCoreTable(
 	"lucid_security_audit_logs",
 	(adapter) => ({
 		columns: {

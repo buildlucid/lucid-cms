@@ -1,10 +1,10 @@
 import type { JSONColumnType } from "kysely";
 import z from "zod";
 import { contentEventNameSchema } from "../../events/content-events.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampDefaulted, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentRoutinePendingTable = defineTable(
+export const agentRoutinePendingTable = defineCoreTable(
 	"lucid_agent_routine_pending",
 	() => ({
 		columns: {

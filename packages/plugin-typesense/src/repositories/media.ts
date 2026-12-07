@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { ServiceContext, ServiceResponse } from "@lucidcms/core/types";
+import z from "zod";
 
 export default class MediaRepository {
 	constructor(private readonly database: ServiceContext["db"]) {}

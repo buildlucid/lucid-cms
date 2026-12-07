@@ -3,8 +3,8 @@ import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import { requestCommentResolutionSchema } from "../../../schemas/requests.js";
 import { richTextJsonSchema } from "../../../schemas/shared/rich-text.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 const requestEventTypeSchema = z.enum([
 	"comment",
@@ -50,66 +50,69 @@ const requestEventMetadataSchema = z.object({
 	userId: z.number().optional(),
 });
 
-export const requestEventsTable = defineTable("lucid_request_events", () => ({
-	columns: {
-		id: {
-			schema: z.number(),
-			type: "primary",
+export const requestEventsTable = defineCoreTable(
+	"lucid_request_events",
+	() => ({
+		columns: {
+			id: {
+				schema: z.number(),
+				type: "primary",
+			},
+			request_id: {
+				schema: z.number(),
+				type: "integer",
+			},
+			user_id: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
+			agent_run_id: {
+				schema: z.uuid().nullable(),
+				type: "text",
+			},
+			parent_id: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
+			type: {
+				schema: requestEventTypeSchema,
+				type: "text",
+			},
+			body: {
+				schema: richTextJsonSchema.nullable(),
+				type: "json",
+			},
+			metadata: {
+				schema: requestEventMetadataSchema.nullable(),
+				type: "json",
+			},
+			resolution: {
+				schema: requestCommentResolutionSchema.nullable(),
+				type: "text",
+			},
+			resolved_by: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
+			resolved_by_run_id: {
+				schema: z.uuid().nullable(),
+				type: "text",
+			},
+			resolved_at: {
+				schema: z.union([z.string(), z.date()]).nullable(),
+				type: "timestamp",
+			},
+			created_at: {
+				schema: z.union([z.string(), z.date()]),
+				type: "timestamp",
+			},
+			updated_at: {
+				schema: z.union([z.string(), z.date()]).nullable(),
+				type: "timestamp",
+			},
 		},
-		request_id: {
-			schema: z.number(),
-			type: "integer",
-		},
-		user_id: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-		agent_run_id: {
-			schema: z.uuid().nullable(),
-			type: "text",
-		},
-		parent_id: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-		type: {
-			schema: requestEventTypeSchema,
-			type: "text",
-		},
-		body: {
-			schema: richTextJsonSchema.nullable(),
-			type: "json",
-		},
-		metadata: {
-			schema: requestEventMetadataSchema.nullable(),
-			type: "json",
-		},
-		resolution: {
-			schema: requestCommentResolutionSchema.nullable(),
-			type: "text",
-		},
-		resolved_by: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-		resolved_by_run_id: {
-			schema: z.uuid().nullable(),
-			type: "text",
-		},
-		resolved_at: {
-			schema: z.union([z.string(), z.date()]).nullable(),
-			type: "timestamp",
-		},
-		created_at: {
-			schema: z.union([z.string(), z.date()]),
-			type: "timestamp",
-		},
-		updated_at: {
-			schema: z.union([z.string(), z.date()]).nullable(),
-			type: "timestamp",
-		},
-	},
-}));
+	}),
+);
 
 export type RequestEventType = z.infer<typeof requestEventTypeSchema>;
 export type RequestEventMetadata = z.infer<typeof requestEventMetadataSchema>;

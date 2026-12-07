@@ -22,7 +22,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { richTextFieldConfig } from "./config.js";
 import type { RichTextValidationData } from "./types.js";
 import extractRichTextRefTargets from "./utils/extract-ref-targets.js";
@@ -83,7 +83,6 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		const errors = super.errors;
 
@@ -187,7 +186,7 @@ class RichTextCustomField extends CustomField<"rich-text"> {
 			z.unknown(),
 		);
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 		if (!refData) return { valid: true };
 

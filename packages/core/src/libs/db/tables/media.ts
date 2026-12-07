@@ -7,14 +7,14 @@ import type {
 	MediaType,
 } from "../../../types/response.js";
 import mediaAdapterDataSchema from "../../../utils/media/adapter-data.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const mediaTable = defineTable("lucid_media", (adapter) => ({
+export const mediaTable = defineCoreTable("lucid_media", (adapter) => ({
 	columns: {
 		id: {
 			schema: z.number(),

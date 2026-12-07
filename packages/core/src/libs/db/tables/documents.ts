@@ -1,15 +1,15 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import { versionTypesSchema } from "../../../schemas/document-versions.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 import { isDocumentTableName } from "./document-table-name.js";
 
-export const documentsTable = defineTable(
+export const documentsTable = defineCoreTable(
 	"lucid_document__collection-key",
 	(adapter) => ({
 		columns: {
@@ -91,10 +91,6 @@ export const documentsTable = defineTable(
 					}),
 				),
 			},
-			workflow_assignees: {},
-			profile_picture: {},
-			crop: {},
-			translations: {},
 		},
 	}),
 	{

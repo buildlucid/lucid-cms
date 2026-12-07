@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 import { VARIANTS } from "./variants.ts";
 
 /**

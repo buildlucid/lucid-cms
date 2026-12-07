@@ -1,4 +1,5 @@
 import type z from "zod";
+import type { StandardSchemaV1 } from "../libs/standard-schema/types.js";
 
 export type { FieldInputSchema } from "../schemas/collection-fields.js";
 
@@ -13,14 +14,18 @@ export type ControllerSchema = {
 	response: z.ZodType | undefined;
 };
 
-/** Request schemas accepted by route factories. Handler input is inferred from the body, params and query schemas. */
+/**
+ * Request schemas accepted by route factories, from any Standard Schema library. Handler input is
+ * inferred from the body, params and query schemas. The OpenAPI document needs a schema it can
+ * export as JSON Schema, such as Zod 4.2+, ArkType or Valibot wrapped with `toStandardJsonSchema()`.
+ */
 export type RouteSchema = {
 	/** Validate the URL query. Values arrive as strings, so coerce numbers and booleans, eg. `z.coerce.number()`. */
-	query?: z.ZodType | undefined;
+	query?: StandardSchemaV1 | undefined;
 	/** Validate path parameters. */
-	params?: z.ZodType | undefined;
+	params?: StandardSchemaV1 | undefined;
 	/** Validate the JSON request body. */
-	body?: z.ZodType | undefined;
+	body?: StandardSchemaV1 | undefined;
 	/** Response schema available for route documentation. */
-	response?: z.ZodType | undefined;
+	response?: StandardSchemaV1 | undefined;
 };

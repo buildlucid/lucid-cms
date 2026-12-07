@@ -1,6 +1,5 @@
 import { mkdir } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
-import type { ZodType } from "zod";
 import constants from "../../constants/constants.js";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { ensureLucidDirectoryExists } from "../../utils/helpers/lucid-directory.js";
@@ -10,6 +9,7 @@ import generateCollectionTypes from "../collection/type-gen/index.js";
 import type { RenderedTemplates } from "../email/types.js";
 import logger from "../logger/index.js";
 import type { ResourceFile } from "../resources/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import generateAccessTypes from "./access-type.js";
 import generateEmailTemplateTypes from "./email-template-type.js";
 import generateEnvTypes from "./env-type.js";
@@ -105,7 +105,7 @@ const buildCoreTypesFile = (props: {
 };
 
 const generateTypes = async (props: {
-	envSchema?: ZodType;
+	envSchema?: StandardSchemaV1;
 	/** Whether lucid.config exports the schema as `env`. */
 	envExported?: boolean;
 	configPath: string;

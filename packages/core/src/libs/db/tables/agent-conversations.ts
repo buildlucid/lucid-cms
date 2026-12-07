@@ -12,15 +12,15 @@ import {
 import type { AiModelSelection } from "../../../types/response.js";
 import { aiModelSelectionSchema } from "../../agent/model-selection.js";
 import type { ConversationContext } from "../../agent/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampDefaulted,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentConversationsTable = defineTable(
+export const agentConversationsTable = defineCoreTable(
 	"lucid_agent_conversations",
 	(adapter) => ({
 		columns: {

@@ -10,7 +10,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { jsonFieldConfig } from "./config.js";
 
 class JsonCustomField extends CustomField<"json"> {
@@ -86,7 +86,7 @@ class JsonCustomField extends CustomField<"json"> {
 			z.unknown(),
 		);
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		return {

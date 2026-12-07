@@ -1,4 +1,5 @@
-import { defineBrick, defineCollection, field, z } from "@lucidcms/core";
+import { defineBrick, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import everyField from "./every-field.ts";
 
 export const STORY_KEY = "story";
@@ -41,7 +42,7 @@ const StoryCollection = defineCollection({
 	revisions: true,
 	fields: [
 		field.text("title", {
-			validation: { required: true, zod: z.string().min(1).max(128) },
+			validation: { required: true, schema: z.string().min(1).max(128) },
 			showInList: true,
 			useAsLabel: true,
 		}),

@@ -35,7 +35,7 @@ export default class RolesRepository extends StaticRepository<"lucid_roles"> {
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "multiple",
-			schema: this.config.schema.pick({
+			schema: this.schema.pick({
 				id: true,
 			}),
 			select: ["id"],

@@ -34,7 +34,7 @@ const RichTextCollection = defineCollection({
 		}),
 		field.richText("min_length_rich_text", {
 			validation: {
-				zod: z.looseObject({
+				schema: z.looseObject({
 					type: z.literal("doc"),
 				}),
 			},
@@ -740,7 +740,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.looseObject({
+			schema: z.looseObject({
 				type: z.literal("doc"),
 			}),
 		},

@@ -1,10 +1,11 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	LucidBrickTableName,
 	LucidVersionTableName,
 	ServiceFn,
 } from "@lucidcms/core/types";
+import z from "zod";
 import constants from "../constants.js";
 import type { RouteScope } from "../types/types.js";
 import getCollectionDefaultLocale from "../utils/get-collection-default-locale.js";

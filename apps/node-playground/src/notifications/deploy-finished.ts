@@ -1,4 +1,5 @@
-import { defineNotification, z } from "@lucidcms/core";
+import { defineNotification } from "@lucidcms/core";
+import z from "zod";
 
 /** A custom notification type, sent from the playground's test route. */
 export const deployFinishedNotification = defineNotification({

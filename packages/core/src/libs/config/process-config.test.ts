@@ -86,10 +86,7 @@ test("applies plugin transforms during fresh config processing", async () => {
 	}));
 	const pluginTable = defineTable<{ value: string }>("plugin_config", {
 		columns: {
-			value: {
-				schema: z.string(),
-				type: "text",
-			},
+			value: { type: "text" },
 		},
 	});
 	const processed = await processConfig(

@@ -1,9 +1,9 @@
 import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const userAuthProvidersTable = defineTable(
+export const userAuthProvidersTable = defineCoreTable(
 	"lucid_user_auth_providers",
 	(adapter) => ({
 		columns: {

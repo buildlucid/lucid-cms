@@ -1,5 +1,4 @@
 import type { ContentBlock } from "@modelcontextprotocol/server";
-import type { z } from "zod";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { LucidExternalAuth } from "../../types/hono.js";
 import type {
@@ -18,10 +17,23 @@ import type { AdminCopyInput, ResolvedAdminCopy } from "../i18n/types.js";
 import type { Actor } from "../permission/actor.js";
 import type { ExternalScope } from "../permission/external-scopes.js";
 import type { Permission } from "../permission/types.js";
+import type {
+	StandardSchemaV1,
+	StandardSchemaWithJson,
+} from "../standard-schema/types.js";
 import type { Toolkit } from "../toolkit/types.js";
 import type { toolDefinitionInternal } from "./tool-definition-internal.js";
 
 export type McpToolAuthority = Pick<LucidExternalAuth, "principal" | "scopes">;
+
+/**
+ * Object schema with Standard JSON Schema support for tool inputs or outputs. Models and MCP
+ * clients receive its JSON Schema.
+ */
+export type ToolSchema = StandardSchemaWithJson<
+	Record<string, unknown>,
+	Record<string, unknown>
+>;
 
 /** Who an agent run acts for, with their current permissions. Routines defined in code act as the system. */
 export type AgentToolAuthority = {
@@ -161,8 +173,8 @@ export type AgentToolAvailabilityProps = {
 
 export type ToolOptions<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 	Description = string,
 > = {
 	/**
@@ -174,7 +186,9 @@ export type ToolOptions<
 	label?: AdminCopyInput;
 	/** Model-facing guidance: what the tool does, when to use it and its constraints. */
 	description: Description;
+	/** Validates tool input and supplies its JSON Schema to callers. */
 	input: Input;
+	/** Validates handler output as lossless JSON. */
 	output: Output;
 };
 
@@ -194,13 +208,16 @@ export type ToolScopeOptions<Input> =
 
 export type DefineMcpToolOptions<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 > = ToolOptions<Key, Input, Output> &
-	ToolScopeOptions<z.output<Input>> & {
+	ToolScopeOptions<StandardSchemaV1.InferOutput<Input>> & {
 		scopes: readonly ExternalScope[];
 		annotations?: McpToolAnnotations;
-		handler: McpToolHandler<z.output<Input>, z.output<Output>>;
+		handler: McpToolHandler<
+			StandardSchemaV1.InferOutput<Input>,
+			StandardSchemaV1.InferOutput<Output>
+		>;
 	};
 
 /** `parallelSafe` only applies to tools that only read. */
@@ -219,15 +236,15 @@ type AgentToolReadOptions =
 /** Options shared by ordinary and interactive agent tools. */
 export type AgentToolBaseOptions<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 > = ToolOptions<Key, Input, Output, AgentToolDescription> &
 	AgentToolReadOptions & {
 		/** Permissions required to offer the tool, with `[]` allowing every user with agent access. */
 		permissions: readonly Permission[];
 		/** Checked for each call against its validated input, eg. read access to the requested collection. */
 		inputPermissions?: (props: {
-			input: z.output<Input>;
+			input: StandardSchemaV1.InferOutput<Input>;
 		}) => readonly Permission[];
 		/**
 		 * Confirmation policy in tool-defaults mode, as a boolean or validated-input callback, defaulting to false.
@@ -236,7 +253,7 @@ export type AgentToolBaseOptions<
 		requiresConfirmation?:
 			| boolean
 			| ((props: {
-					input: z.output<Input>;
+					input: StandardSchemaV1.InferOutput<Input>;
 					config: ResolvedLucidConfig;
 			  }) => boolean);
 		/** What this tool lets the agent do, shown to people in the chat. */
@@ -244,7 +261,9 @@ export type AgentToolBaseOptions<
 		/** Controls whether the tool is offered, defaulting to always available. */
 		available?: (props: AgentToolAvailabilityProps) => boolean;
 		/** Describes a call before execution or confirmation, defaulting to the label. */
-		describe?: (props: { input: z.output<Input> }) => AdminCopyInput;
+		describe?: (props: {
+			input: StandardSchemaV1.InferOutput<Input>;
+		}) => AdminCopyInput;
 		/**
 		 * Output version saved with each call so the admin can render older results.
 		 * @remarks Increment when the output shape changes.
@@ -254,10 +273,13 @@ export type AgentToolBaseOptions<
 
 export type DefineAgentToolOptions<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 > = AgentToolBaseOptions<Key, Input, Output> & {
-	handler: AgentToolHandler<z.output<Input>, z.output<Output>>;
+	handler: AgentToolHandler<
+		StandardSchemaV1.InferOutput<Input>,
+		StandardSchemaV1.InferOutput<Output>
+	>;
 };
 
 /** Requests a structured response before the tool proceeds. */
@@ -282,19 +304,22 @@ export type AgentToolProceed = { proceed: true };
 
 /** Supplies no answer when a skippable interaction is skipped. */
 export type AgentToolAnswer<
-	Data extends z.ZodType,
-	Response extends z.ZodType,
+	Data extends StandardSchemaV1,
+	Response extends StandardSchemaV1,
 	Skippable extends boolean,
 > =
-	| { data: z.output<Data>; response: z.output<Response> }
+	| {
+			data: StandardSchemaV1.InferOutput<Data>;
+			response: StandardSchemaV1.InferOutput<Response>;
+	  }
 	| (Skippable extends true ? { data: undefined; response: undefined } : never);
 
 export type DefineInteractiveAgentToolOptions<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
-	Data extends z.ZodType<Record<string, unknown>>,
-	Response extends z.ZodType<Record<string, unknown>>,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
+	Data extends StandardSchemaV1<unknown, Record<string, unknown>>,
+	Response extends StandardSchemaV1<unknown, Record<string, unknown>>,
 	Skippable extends boolean = false,
 > = AgentToolBaseOptions<Key, Input, Output> & {
 	interaction: {
@@ -305,7 +330,7 @@ export type DefineInteractiveAgentToolOptions<
 		/** Object or union schema for saved widget data. */
 		data: Data;
 		/** Derive allowed responses from the saved data, rather than trusting the browser. */
-		response: (props: { data: z.output<Data> }) => Response;
+		response: (props: { data: StandardSchemaV1.InferOutput<Data> }) => Response;
 		/**
 		 * Allows `prepare` to return `{ proceed: true }` and skips interaction when nobody can answer.
 		 * @remarks Skipped calls pass undefined data and response to the handler.
@@ -313,22 +338,28 @@ export type DefineInteractiveAgentToolOptions<
 		skippable?: Skippable;
 		/** Read-only and safe to retry. Return an interaction to ask the person, or a result to finish without asking. */
 		prepare: ToolHandler<
-			z.output<Input>,
-			| AgentToolInteraction<z.input<Data>>
-			| AgentToolResult<z.output<Output>>
+			StandardSchemaV1.InferOutput<Input>,
+			| AgentToolInteraction<StandardSchemaV1.InferInput<Data>>
+			| AgentToolResult<StandardSchemaV1.InferOutput<Output>>
 			| (Skippable extends true ? AgentToolProceed : never),
 			AgentToolExecution
 		>;
 	};
 	/** Handles an answer or a skipped interaction, and may ask again before writing anything. */
 	handler: (
-		args: Parameters<AgentToolHandler<z.output<Input>, z.output<Output>>>[0] &
+		args: Parameters<
+			AgentToolHandler<
+				StandardSchemaV1.InferOutput<Input>,
+				StandardSchemaV1.InferOutput<Output>
+			>
+		>[0] &
 			AgentToolAnswer<Data, Response, Skippable>,
 	) =>
-		| AgentToolResult<z.output<Output>>
-		| AgentToolInteraction<z.input<Data>>
+		| AgentToolResult<StandardSchemaV1.InferOutput<Output>>
+		| AgentToolInteraction<StandardSchemaV1.InferInput<Data>>
 		| Promise<
-				AgentToolResult<z.output<Output>> | AgentToolInteraction<z.input<Data>>
+				| AgentToolResult<StandardSchemaV1.InferOutput<Output>>
+				| AgentToolInteraction<StandardSchemaV1.InferInput<Data>>
 		  >;
 };
 
@@ -365,8 +396,8 @@ type Definition<
 	readonly type: "tool-definition";
 	readonly key: Key;
 	readonly description: Description;
-	readonly input: z.ZodObject;
-	readonly output: z.ZodObject;
+	readonly input: ToolSchema;
+	readonly output: ToolSchema;
 	readonly [toolDefinitionInternal]: {
 		/** Set for Lucid's own tools, which alone may use the reserved `lucid_` key prefix and core widgets. */
 		readonly core: boolean;

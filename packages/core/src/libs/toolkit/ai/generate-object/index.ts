@@ -1,27 +1,34 @@
-import z from "zod";
+import type z from "zod";
 import type { ErrorCopy } from "../../../../types/errors.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
 import { copy } from "../../../i18n/index.js";
+import toJsonSchema from "../../../standard-schema/to-json-schema.js";
+import type {
+	StandardSchemaV1,
+	StandardSchemaWithJson,
+} from "../../../standard-schema/types.js";
+import validateSchema from "../../../standard-schema/validate-schema.js";
 import parseWithoutRejectedNulls from "../../../tools/parse-without-rejected-nulls.js";
 import { runToolkitService } from "../../utils.js";
 import type { ToolkitAiUsage } from "../types.js";
 import { inputSchema, outputSchema } from "./schema.js";
 import toStrictSchema, { type StrictSchemaProblem } from "./strict-schema.js";
 
-export type ToolkitAiGenerateObjectInput<Schema extends z.ZodType> = Omit<
-	z.input<typeof inputSchema>,
-	"schema"
-> & {
-	/** Zod schema used to validate the generated value. */
+export type ToolkitAiGenerateObjectInput<
+	Schema extends StandardSchemaWithJson,
+> = Omit<z.input<typeof inputSchema>, "schema"> & {
+	/** Standard Schema that supports JSON Schema export for the generated value. */
 	schema: Schema;
 };
 
-export type ToolkitAiGenerateObjectResult<Schema extends z.ZodType> = {
+export type ToolkitAiGenerateObjectResult<
+	Schema extends StandardSchemaWithJson,
+> = {
 	/** The generated value, parsed by your schema. */
-	object: z.output<Schema>;
+	object: StandardSchemaV1.InferOutput<Schema>;
 	/** Model used for the generation. */
 	model: string;
 	usage: ToolkitAiUsage;
@@ -35,8 +42,8 @@ const schemaProblems = {
 	length: copy("server:core.ai.custom.schema.length"),
 } satisfies Record<StrictSchemaProblem, ErrorCopy>;
 
-/** Generates data from a Zod schema and parses the reply with its validation, defaults and transforms. */
-const generateObject = <Schema extends z.ZodType>(
+/** Generates a value and parses the reply with the supplied schema. */
+const generateObject = <Schema extends StandardSchemaWithJson>(
 	context: ServiceContext,
 	input: ToolkitAiGenerateObjectInput<Schema>,
 ): ServiceResponse<ToolkitAiGenerateObjectResult<Schema>> =>
@@ -53,7 +60,7 @@ const generateObject = <Schema extends z.ZodType>(
 
 			let jsonSchema: Record<string, unknown>;
 			try {
-				jsonSchema = z.toJSONSchema(schema, { io: "input" });
+				jsonSchema = toJsonSchema(schema, "input");
 			} catch {
 				return {
 					error: {
@@ -90,30 +97,23 @@ const generateObject = <Schema extends z.ZodType>(
 				userId: userRes.data.id,
 				output: { type: "object", schema: strict.schema },
 				parse: async (output) => {
-					const reply = outputSchema.safeParse(output);
-					if (!reply.success) return reply;
+					const reply = await validateSchema(outputSchema, output);
+					if (reply.issues) return reply;
 
 					//* Schema transforms can throw while validating the reply.
 					const object = await parseWithoutRejectedNulls(
 						schema,
-						reply.data.object,
+						reply.value.object,
 					).catch((error: unknown) => ({
-						success: false as const,
-						error: new z.ZodError([
+						issues: [
 							{
-								code: "custom",
-								path: [],
 								message: error instanceof Error ? error.message : String(error),
-								input: reply.data.object,
 							},
-						]),
+						],
 					}));
-					return object.success
-						? {
-								success: true,
-								data: { model: reply.data.model, object: object.data },
-							}
-						: object;
+					return object.issues
+						? object
+						: { value: { model: reply.value.model, object: object.value } };
 				},
 			});
 			if (generated.error) return generated;

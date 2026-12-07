@@ -19,7 +19,7 @@ class SectionCustomField extends CustomField<"section"> {
 		return {
 			skipValidation: true,
 			skipRequiredValidation: true,
-			skipZodValidation: true,
+			skipSchemaValidation: true,
 		} as const;
 	}
 	constructor(key: string, props?: FieldOptions<"section">) {

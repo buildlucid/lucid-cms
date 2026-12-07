@@ -20,7 +20,7 @@ class RepeaterCustomField extends CustomField<"repeater"> {
 		return {
 			skipValidation: false,
 			skipRequiredValidation: true,
-			skipZodValidation: true,
+			skipSchemaValidation: true,
 		} as const;
 	}
 	constructor(key: string, props?: FieldOptions<"repeater">) {

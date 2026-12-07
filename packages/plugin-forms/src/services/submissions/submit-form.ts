@@ -58,7 +58,7 @@ const submitForm: ServiceFn<
 		};
 	}
 
-	const checked = validateValues(form, options.fieldTypes, input.values);
+	const checked = await validateValues(form, options.fieldTypes, input.values);
 	const files = validateFiles(
 		form,
 		input.files ?? {},

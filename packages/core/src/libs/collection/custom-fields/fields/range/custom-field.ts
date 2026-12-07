@@ -12,7 +12,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { rangeFieldConfig } from "./config.js";
 import {
 	normalizeRangeInputValue,
@@ -78,7 +78,6 @@ class RangeCustomField extends CustomField<"range"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			...super.errors,
@@ -148,7 +147,7 @@ class RangeCustomField extends CustomField<"range"> {
 				},
 			);
 
-		return zodSafeParse(value, valueSchema);
+		return validateValueSchema(value, valueSchema);
 	}
 }
 

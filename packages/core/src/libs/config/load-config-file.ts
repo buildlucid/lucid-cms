@@ -1,6 +1,5 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { ZodType } from "zod";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import cliLogger from "../cli/logger.js";
 import loadEmailTemplates from "../email/templates/load-email-templates.js";
@@ -17,6 +16,7 @@ import type {
 	LucidConfigDefinitionMeta,
 	RuntimeAdapter,
 } from "../runtime/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import getConfigPath from "./get-config-path.js";
 import { resolveConfigDefinition } from "./resolve-config-definition.js";
 import loadConfigModule from "./utils/load-config-module.js";
@@ -31,7 +31,7 @@ export type LoadConfigResult = {
 	runtimeContext: AdapterRuntimeContext;
 	config: ResolvedLucidConfig;
 	adapter: RuntimeAdapter;
-	envSchema?: ZodType;
+	envSchema?: StandardSchemaV1;
 	/** Whether lucid.config exports the schema as `env`, which generated types read. */
 	envExported: boolean;
 	env: EnvironmentVariables | undefined;
@@ -51,7 +51,7 @@ const loadConfigFile = async (props?: {
 	/** False keeps env values the schema rejects raw, rather than failing, for reading the config in Node. */
 	validateEnvSchema?: boolean;
 	/** Overrides the definition's `env` schema before raw environment values are parsed. */
-	envSchema?: ZodType;
+	envSchema?: StandardSchemaV1;
 	/** Loads environment values once the adapter resolves, instead of the adapter's own `getEnvVars`. */
 	loadEnv?: Parameters<typeof resolveConfigDefinition>[0]["loadEnv"];
 	processConfigOptions?: Parameters<
@@ -69,7 +69,7 @@ const loadConfigFile = async (props?: {
 		const { module: configModule, dependencies: configDependencies } =
 			await loadConfigModule<{
 				default: unknown;
-				env?: ZodType;
+				env?: StandardSchemaV1;
 			}>({
 				loader: jiti,
 				specifier: importPath,

@@ -1,4 +1,5 @@
-import { copy, defineJob, z, LucidError } from "@lucidcms/core";
+import { copy, defineJob, LucidError } from "@lucidcms/core";
+import z from "zod";
 import syncIndex from "../services/sync-index.js";
 import type { ResolvedOptions } from "../types.js";
 import type { SyncJob } from "./types.js";

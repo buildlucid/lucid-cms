@@ -1,14 +1,14 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import type { MediaPosterPropsT } from "../../formatters/media.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const oauthClientsTable = defineTable(
+export const oauthClientsTable = defineCoreTable(
 	"lucid_oauth_clients",
 	(adapter) => ({
 		columns: {
@@ -73,8 +73,6 @@ export const oauthClientsTable = defineTable(
 			logo: {
 				schema: z.array(z.custom<MediaPosterPropsT>()).optional(),
 			},
-			crop: {},
-			translations: {},
 		},
 	}),
 );

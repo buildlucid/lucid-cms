@@ -285,7 +285,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.iso
+			schema: z.iso
 				.datetime()
 				.refine((value) => value >= "2024-06-15T14:14:21.704Z"),
 		},

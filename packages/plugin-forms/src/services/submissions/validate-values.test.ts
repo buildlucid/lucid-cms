@@ -30,8 +30,8 @@ const validate = (input: Record<string, unknown>) =>
 	validateValues(form, options.fieldTypes, input);
 
 describe("validateValues", () => {
-	test("reads a posted form's text as the types its fields ask for", () => {
-		const { values, errors } = validate({
+	test("reads a posted form's text as the types its fields ask for", async () => {
+		const { values, errors } = await validate({
 			name: " Ada ",
 			age: "42",
 			interests: "news",
@@ -52,8 +52,8 @@ describe("validateValues", () => {
 		});
 	});
 
-	test("stores answers left out as null, unless their field is required", () => {
-		const { values, errors } = validate({ name: "", terms: "off" });
+	test("stores answers left out as null, unless their field is required", async () => {
+		const { values, errors } = await validate({ name: "", terms: "off" });
 
 		expect(errors).toEqual({
 			name: { code: "required", message: "This field is required." },
@@ -67,8 +67,8 @@ describe("validateValues", () => {
 		});
 	});
 
-	test("refuses answers outside a field's limits, choices or format", () => {
-		const { errors } = validate({
+	test("refuses answers outside a field's limits, choices or format", async () => {
+		const { errors } = await validate({
 			name: "Too long",
 			age: "17",
 			interests: ["news", "sport"],
@@ -91,7 +91,9 @@ describe("validateValues", () => {
 		});
 		expect(errors.age?.message).toBe("Enter 18 or more.");
 		//* steps count from the minimum, as the browser's own check does
-		expect(validate({ name: "Ada", terms: true, age: 21 }).errors.age).toEqual({
+		expect(
+			(await validate({ name: "Ada", terms: true, age: 21 })).errors.age,
+		).toEqual({
 			code: "step",
 			message: "Enter a number in steps of 2.",
 		});

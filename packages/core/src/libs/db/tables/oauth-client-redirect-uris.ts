@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const oauthClientRedirectUrisTable = defineTable(
+export const oauthClientRedirectUrisTable = defineCoreTable(
 	"lucid_oauth_client_redirect_uris",
 	() => ({
 		columns: {

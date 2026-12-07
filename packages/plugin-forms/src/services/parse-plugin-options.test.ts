@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import { describe, expect, test } from "vitest";
+import z from "zod";
 import { defineForm, defineFormFieldType, formField } from "../index.js";
 import parsePluginOptions from "./parse-plugin-options.js";
 

@@ -24,7 +24,7 @@ import type {
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
 import { validateRelationItemCount } from "../../utils/relation-item-count-validation.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { relationFieldConfig } from "./config.js";
 import type {
 	RelationCustomFieldValue,
@@ -85,7 +85,6 @@ class RelationCustomField extends CustomField<"relation"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			...super.errors,
@@ -226,7 +225,7 @@ class RelationCustomField extends CustomField<"relation"> {
 			}),
 		);
 		const candidateValue = clampRelationFieldInput(value, this.config.multiple);
-		const valueValidate = zodSafeParse(candidateValue, valueSchema);
+		const valueValidate = validateValueSchema(candidateValue, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const normalizedValue = normalizeStoredRelationCustomFieldValues(

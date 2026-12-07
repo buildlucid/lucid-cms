@@ -1,9 +1,9 @@
-import { z } from "@lucidcms/core";
 import type {
 	LucidDocumentTableName,
 	ServiceContext,
 	ServiceResponse,
 } from "@lucidcms/core/types";
+import z from "zod";
 
 /** Keyset scans include trashed documents so active indexes can remove their records. */
 export default class DocumentsRepository {

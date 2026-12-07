@@ -1,7 +1,7 @@
 import { editable } from "@lucidcms/client/preview";
-import { z } from "@lucidcms/core";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import { policyDefaults, SETTINGS_COLLECTION_KEY } from "../../constants.js";
 import type { HtmlAttributes } from "../../shared/write-attributes.js";
 import type {

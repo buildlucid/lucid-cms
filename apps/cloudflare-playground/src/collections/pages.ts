@@ -1,4 +1,5 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import ContentBrick from "../bricks/content.js";
 import SeoBrick from "../bricks/seo.js";
 
@@ -22,7 +23,7 @@ const PageCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2).max(96),
+				schema: z.string().min(2).max(96),
 			},
 			showInList: true,
 		}),

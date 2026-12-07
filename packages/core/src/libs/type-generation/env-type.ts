@@ -1,6 +1,6 @@
-import type z from "zod";
 import constants from "../../constants/constants.js";
 import logger from "../logger/index.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { TypeGenerationContribution } from "./types.js";
 
 /**
@@ -8,7 +8,7 @@ import type { TypeGenerationContribution } from "./types.js";
  * schema edits need no regeneration.
  */
 const generateEnvTypes = async (props: {
-	schema: z.ZodType | undefined;
+	schema: StandardSchemaV1 | undefined;
 	/** Whether lucid.config exports the schema as `env`. */
 	exported: boolean;
 	configRelativePath: string;
@@ -25,7 +25,7 @@ const generateEnvTypes = async (props: {
 		imports: typed
 			? [
 					`import type { env } from "${props.configRelativePath}";`,
-					'import type { z } from "@lucidcms/core";',
+					`import type { StandardSchemaV1 } from "${constants.typeGeneration.modules.coreTypes}";`,
 				]
 			: undefined,
 		moduleAugmentations: [
@@ -33,7 +33,7 @@ const generateEnvTypes = async (props: {
 				module: constants.typeGeneration.modules.coreTypes,
 				declarations: [
 					typed
-						? "interface EnvironmentVariables extends z.infer<typeof env> {}"
+						? "interface EnvironmentVariables extends StandardSchemaV1.InferOutput<typeof env> {}"
 						: "interface EnvironmentVariables extends Record<string, unknown> {}",
 				],
 			},

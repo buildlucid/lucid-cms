@@ -11,7 +11,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { selectFieldConfig } from "./config.js";
 
 class SelectCustomField extends CustomField<"select"> {
@@ -84,7 +84,7 @@ class SelectCustomField extends CustomField<"select"> {
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.string();
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		if (this.config.options) {

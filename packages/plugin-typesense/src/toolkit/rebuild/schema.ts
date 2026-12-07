@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import { actorSchema } from "@lucidcms/core/toolkit";
+import z from "zod";
 
 export const inputSchema = z.object({
 	index: z.string().min(1),

@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const documentWorkflowsTable = defineTable(
+export const documentWorkflowsTable = defineCoreTable(
 	"lucid_document_workflows",
 	() => ({
 		columns: {
@@ -43,12 +43,6 @@ export const documentWorkflowsTable = defineTable(
 				schema: z.union([z.string(), z.date()]).nullable(),
 				type: "timestamp",
 			},
-		},
-		results: {
-			assignees: {},
-			profile_picture: {},
-			crop: {},
-			translations: {},
 		},
 	}),
 );

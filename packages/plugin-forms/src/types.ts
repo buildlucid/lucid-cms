@@ -1,4 +1,3 @@
-import type { z } from "@lucidcms/core";
 import type {
 	AdminCopyInput,
 	CaptchaClientOptions,
@@ -6,6 +5,7 @@ import type {
 	CollectionLocalizationConfig,
 	CollectionPublishingOptions,
 	ContentFieldNode,
+	StandardSchemaV1,
 } from "@lucidcms/core/types";
 import type { fieldWidths, submissionStatuses } from "./constants.js";
 
@@ -276,10 +276,10 @@ export type FormFieldTypeDefinition = FormFieldTypeBase &
 		| {
 				control: Exclude<FormFieldControl, "file">;
 				/**
-				 * Builds the schema an answer must pass, from the field's settings. It only sees answers that
-				 * were given: empty ones are refused or stored as null by `required`. Its output is stored.
+				 * Builds the answer schema from field settings. `required` handles empty answers.
+				 * Stores the parsed output.
 				 */
-				schema: (field: FormField) => z.ZodType<FormValue>;
+				schema: (field: FormField) => StandardSchemaV1<unknown, FormValue>;
 		  }
 		| { control: "file"; schema?: never }
 	);

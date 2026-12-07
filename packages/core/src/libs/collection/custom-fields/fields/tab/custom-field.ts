@@ -19,7 +19,7 @@ class TabCustomField extends CustomField<"tab"> {
 		return {
 			skipValidation: true,
 			skipRequiredValidation: true,
-			skipZodValidation: true,
+			skipSchemaValidation: true,
 		} as const;
 	}
 	constructor(key: string, props?: FieldOptions<"tab">) {

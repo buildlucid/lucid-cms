@@ -1,8 +1,9 @@
-import type z from "zod";
 import constants from "../../constants/constants.js";
 import { normalizeCopy } from "../i18n/copy.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type {
 	DefineNotificationOptions,
+	NotificationDataSchema,
 	NotificationDefinition,
 	NotificationEmailTemplateName,
 } from "./types.js";
@@ -35,8 +36,10 @@ import type {
  */
 const defineNotification = <
 	const Key extends string,
-	Data extends z.ZodObject,
-	const Template extends NotificationEmailTemplateName<z.output<Data>> = never,
+	Data extends NotificationDataSchema,
+	const Template extends NotificationEmailTemplateName<
+		StandardSchemaV1.InferOutput<Data>
+	> = never,
 >(
 	options: DefineNotificationOptions<Key, Data, Template>,
 ): NotificationDefinition<Key, Data> => ({

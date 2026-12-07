@@ -52,7 +52,7 @@ const pages = defineCollection({
 		field.text("title", { localized: true }),
 		field.text("subtitle", {
 			localized: false,
-			validation: { required: true, zod: z.string().min(5) },
+			validation: { required: true, schema: z.string().min(5) },
 		}),
 		field.text("notes", { localized: false, permissions: { read: true } }),
 		field.relation("settings", { collection: "settings", localized: false }),

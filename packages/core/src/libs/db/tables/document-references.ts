@@ -1,8 +1,8 @@
 import z from "zod";
 import type { FieldRefResource } from "../../refs/types.js";
-import { defineTable } from "../client/table/definition.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const documentReferencesTable = defineTable(
+export const documentReferencesTable = defineCoreTable(
 	"lucid_document_references",
 	() => ({
 		columns: {

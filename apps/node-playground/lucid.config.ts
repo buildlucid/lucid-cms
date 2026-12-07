@@ -4,7 +4,7 @@
 // import { redis } from "@lucidcms/redis";
 // import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cookies } from "@lucidcms/cookies";
-import { defineConfig, lucidAgent, mcpTools, z } from "@lucidcms/core";
+import { defineConfig, lucidAgent, mcpTools } from "@lucidcms/core";
 // import { cloudflareTurnstile } from "@lucidcms/cloudflare-turnstile";
 import { filesystem } from "@lucidcms/filesystem";
 import { forms } from "@lucidcms/forms";
@@ -23,6 +23,7 @@ import { sqlite } from "@lucidcms/sqlite";
 import { sqliteKv } from "@lucidcms/sqlite-kv";
 import { typesense } from "@lucidcms/typesense";
 import { workerQueues } from "@lucidcms/worker-queues";
+import z from "zod";
 import siteConfig from "./site/site.config.js";
 import diagnosticsRoute from "./src/admin/containers/DiagnosticsRoute/config.js";
 import publicRoute from "./src/admin/containers/PublicRoute/config.js";

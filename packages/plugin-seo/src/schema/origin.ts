@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 
 /** The site origin a sitemap or robots.txt read is for, checked against the configured site URLs when read. */
 export const originSchema = z.string().trim().min(1).optional().meta({

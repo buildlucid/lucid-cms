@@ -1,4 +1,5 @@
-import { defineTool, z } from "@lucidcms/core";
+import { defineTool } from "@lucidcms/core";
+import z from "zod";
 
 export const echoTool = defineTool({
 	key: "playground_echo",

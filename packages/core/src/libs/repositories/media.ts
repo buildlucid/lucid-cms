@@ -955,7 +955,7 @@ export default class MediaRepository extends StaticRepository<"lucid_media"> {
 		return this.validateResponse(exec, {
 			...props.validation,
 			mode: "multiple",
-			schema: this.config.schema.pick({
+			schema: this.schema.pick({
 				id: true,
 			}),
 			select: ["id"],

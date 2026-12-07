@@ -40,7 +40,9 @@ const RangeCollection = defineCollection({
 			validation: { required: true },
 		}),
 		field.range("zod_range", {
-			validation: { zod: z.array(z.number()).refine(([value]) => value === 5) },
+			validation: {
+				schema: z.array(z.number()).refine(([value]) => value === 5),
+			},
 		}),
 	],
 });
@@ -115,7 +117,7 @@ test("range config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.array(z.number()),
+			schema: z.array(z.number()),
 		},
 	});
 

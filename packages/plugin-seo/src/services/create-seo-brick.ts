@@ -25,12 +25,12 @@ const createSeoBrick = ({
 }) => {
 	const titleOptions: FieldOptions<"text"> = {
 		localized,
-		validation: { zod: nonBlankTextSchema },
+		validation: { schema: nonBlankTextSchema },
 	};
 
 	const descriptionOptions: FieldOptions<"textarea"> = {
 		localized,
-		validation: { zod: nonBlankTextSchema },
+		validation: { schema: nonBlankTextSchema },
 	};
 
 	const imageOptions: FieldOptions<"media"> = {
@@ -211,7 +211,7 @@ const createSeoBrick = ({
 							instructions:
 								"Leave empty unless the person asks for a specific canonical URL.",
 						},
-						validation: { zod: canonicalUrlSchema },
+						validation: { schema: canonicalUrlSchema },
 					}),
 					field.select(fields.indexing, {
 						localized,
@@ -263,7 +263,7 @@ const createSeoBrick = ({
 									label: copy("admin:plugin.seo.field.maxSnippet"),
 									description: copy("admin:plugin.seo.help.maxSnippet"),
 								},
-								validation: { zod: previewLimitSchema },
+								validation: { schema: previewLimitSchema },
 							}),
 							field.select(fields.maxImagePreview, {
 								localized,
@@ -297,7 +297,7 @@ const createSeoBrick = ({
 									label: copy("admin:plugin.seo.field.maxVideoPreview"),
 									description: copy("admin:plugin.seo.help.maxVideoPreview"),
 								},
-								validation: { zod: previewLimitSchema },
+								validation: { schema: previewLimitSchema },
 							}),
 						],
 					}),
@@ -314,7 +314,7 @@ const createSeoBrick = ({
 							label: copy("admin:plugin.seo.field.structuredData"),
 							description: copy("admin:plugin.seo.help.structuredData"),
 						},
-						validation: { zod: structuredDataSchema },
+						validation: { schema: structuredDataSchema },
 					}),
 					field.collapsible("extra", {
 						output: "inline",
@@ -353,7 +353,7 @@ const createSeoBrick = ({
 										details: {
 											label: copy("admin:plugin.seo.field.name"),
 										},
-										validation: { required: true, zod: metadataNameSchema },
+										validation: { required: true, schema: metadataNameSchema },
 										ui: { width: 8 },
 									}),
 									field.text(fields.content, {
@@ -361,7 +361,7 @@ const createSeoBrick = ({
 										details: {
 											label: copy("admin:plugin.seo.field.content"),
 										},
-										validation: { required: true, zod: nonBlankTextSchema },
+										validation: { required: true, schema: nonBlankTextSchema },
 									}),
 								],
 							}),

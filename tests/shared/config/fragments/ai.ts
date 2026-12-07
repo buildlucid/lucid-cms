@@ -9,9 +9,9 @@ import {
 	LucidError,
 	lucidAgent,
 	mcpTools,
-	z,
 } from "@lucidcms/core";
 import type { LucidConfig } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	callTool,
 	encodeScript,
@@ -57,7 +57,7 @@ export const BriefCollection = defineCollection({
 	details: { labels: { singular: "Brief", plural: "Briefs" } },
 	fields: [
 		field.text("title", {
-			validation: { required: true, zod: z.string().min(1).max(128) },
+			validation: { required: true, schema: z.string().min(1).max(128) },
 			useAsLabel: true,
 		}),
 	],

@@ -1,8 +1,8 @@
-import type z from "zod";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../utils/services/types.js";
+import type { StandardSchemaWithJson } from "../../standard-schema/types.js";
 import generateObject, {
 	type ToolkitAiGenerateObjectInput,
 	type ToolkitAiGenerateObjectResult,
@@ -41,8 +41,9 @@ export type ToolkitAi = {
 		input: ToolkitAiGenerateTextInput,
 	) => ServiceResponse<ToolkitAiGenerateTextResult>;
 	/**
-	 * Generates a value that matches a Zod schema, typed from it. Needs `ai.customGeneration` on,
-	 * which it is by default.
+	 * Generates a value that matches a schema, typed from it. Takes any Standard Schema with
+	 * Standard JSON Schema support, such as one from Zod or ArkType. Needs `ai.customGeneration`
+	 * on, which it is by default.
 	 *
 	 * @example
 	 * ```ts
@@ -54,7 +55,7 @@ export type ToolkitAi = {
 	 * });
 	 * ```
 	 */
-	generateObject: <Schema extends z.ZodType>(
+	generateObject: <Schema extends StandardSchemaWithJson>(
 		input: ToolkitAiGenerateObjectInput<Schema>,
 	) => ServiceResponse<ToolkitAiGenerateObjectResult<Schema>>;
 	/** Lists the text, image or audio models the organization allows, in its order, with its default. */

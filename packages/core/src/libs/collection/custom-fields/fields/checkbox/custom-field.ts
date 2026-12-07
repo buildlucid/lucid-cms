@@ -13,7 +13,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { checkboxFieldConfig } from "./config.js";
 
 class CheckboxCustomField extends CustomField<"checkbox"> {
@@ -94,7 +94,7 @@ class CheckboxCustomField extends CustomField<"checkbox"> {
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.union([z.literal(1), z.literal(0), z.boolean()]);
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		return {

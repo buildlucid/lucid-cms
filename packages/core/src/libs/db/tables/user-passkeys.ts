@@ -1,14 +1,14 @@
 import type { ColumnType, Generated, JSONColumnType } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 /** Passkeys users sign in with, one row per credential. */
-export const userPasskeysTable = defineTable(
+export const userPasskeysTable = defineCoreTable(
 	"lucid_user_passkeys",
 	(adapter) => ({
 		columns: {

@@ -39,7 +39,7 @@ const prepareTransferImport: ServiceFn<
 			error: {
 				status: 400,
 				message: copy("server:core.transfer.import.file.invalid"),
-				zod: fileRes.error,
+				issues: fileRes.error.issues,
 			},
 			data: undefined,
 		};

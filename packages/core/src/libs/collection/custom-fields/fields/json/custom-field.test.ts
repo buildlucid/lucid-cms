@@ -33,7 +33,7 @@ const JsonCollection = defineCollection({
 		}),
 		field.json("zod_json", {
 			validation: {
-				zod: z.object({
+				schema: z.object({
 					key: z.string(),
 					value: z.string(),
 				}),
@@ -256,7 +256,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.object({
+			schema: z.object({
 				hello: z.string(),
 			}),
 		},

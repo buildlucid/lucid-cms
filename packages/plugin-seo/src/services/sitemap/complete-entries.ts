@@ -1,5 +1,6 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type { ServiceResponse } from "@lucidcms/core/types";
+import z from "zod";
 import { sitemap } from "../../constants.js";
 import { buildPageUrl, toSitePath } from "../../shared/urls.js";
 import type { SitemapEntry, SitemapEntryInput } from "../../types.js";

@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import constants from "../../../constants/constants.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const emailChangeRequestsTable = defineTable(
+export const emailChangeRequestsTable = defineCoreTable(
 	"lucid_email_change_requests",
 	() => ({
 		columns: {

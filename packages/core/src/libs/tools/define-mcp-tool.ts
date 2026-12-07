@@ -1,10 +1,13 @@
-import type { z } from "zod";
 import prepareToolInput, { checkToolResult } from "./prepare-input.js";
 import {
 	toolDefinitionBase,
 	toolDefinitionInternal,
 } from "./tool-definition-internal.js";
-import type { DefineMcpToolOptions, McpToolDefinition } from "./types.js";
+import type {
+	DefineMcpToolOptions,
+	McpToolDefinition,
+	ToolSchema,
+} from "./types.js";
 
 /**
  * Defines a tool registered in `mcp.tools`. Check caller scopes before returning scoped data. Only
@@ -12,8 +15,8 @@ import type { DefineMcpToolOptions, McpToolDefinition } from "./types.js";
  */
 const defineMcpTool = <
 	const Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 >(
 	options: DefineMcpToolOptions<Key, Input, Output>,
 	core = false,

@@ -1,7 +1,7 @@
 import type { AgentRunnerToolKey } from "@lucidcms/types";
 import type z from "zod";
 import runnerTools from "../../../../libs/agent/runner-tools.js";
-import { describeInputIssues } from "../../../../libs/tools/prepare-input.js";
+import describeIssues from "../../../../libs/standard-schema/describe-issues.js";
 import { toolFailure } from "../tool-outcome.js";
 import ask from "./ask.js";
 import finish from "./finish.js";
@@ -22,7 +22,7 @@ const withInput =
 	): RunnerToolHandler =>
 	async (context, props) => {
 		const input = await tool.input.safeParseAsync(props.call.input);
-		if (!input.success) return toolFailure(describeInputIssues(input.error));
+		if (!input.success) return toolFailure(describeIssues(input.error.issues));
 
 		return handler(context, { ...props, input: input.data });
 	};

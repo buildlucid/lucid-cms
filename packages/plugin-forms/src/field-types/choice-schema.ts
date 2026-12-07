@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 import readOptions from "../shared/read-options.js";
 import type { FormField } from "../types.js";
 

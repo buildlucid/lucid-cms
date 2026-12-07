@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampMutable, TimestampRequired } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const jobSchedulerTable = defineTable("lucid_job_scheduler", () => ({
+export const jobSchedulerTable = defineCoreTable("lucid_job_scheduler", () => ({
 	columns: {
 		id: { schema: z.number(), type: "primary" },
 		scheduler_key: { schema: z.string(), type: "text" },

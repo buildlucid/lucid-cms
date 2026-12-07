@@ -7,7 +7,7 @@ This plugin registers a Lucid media storage adapter using a Cloudflare R2 bindin
 ## Installation
 
 ```bash
-npm install @lucidcms/cloudflare-r2
+npm install @lucidcms/cloudflare-r2 zod
 ```
 
 ## Setup
@@ -15,8 +15,9 @@ npm install @lucidcms/cloudflare-r2
 ```ts
 import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { libsql } from "@lucidcms/libsql";
+import z from "zod";
 
 export const env = z.object({
   LIBSQL_URL: z.string(),

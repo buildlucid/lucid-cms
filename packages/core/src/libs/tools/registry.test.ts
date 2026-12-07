@@ -9,7 +9,7 @@ import defineAgentTool from "./define-agent-tool.js";
 import defineMcpTool from "./define-mcp-tool.js";
 import { agentTools, mcpTools } from "./lucid-tools.js";
 import { getMcpToolRegistry, isToolDefinition } from "./registry.js";
-import type { AgentToolDefinition } from "./types.js";
+import type { AgentToolDefinition, ToolSchema } from "./types.js";
 
 const adapter = {
 	connect: vi.fn(),
@@ -308,4 +308,55 @@ test("recognizes tools from another copy of core, such as one a config loader ev
 	});
 
 	expect(isToolDefinition(tool)).toBe(true);
+});
+
+test("tool schemas can come from any library with Standard JSON Schema support, and must describe objects", async () => {
+	const base = await processConfig(
+		{ url: "http://localhost:6543", secrets: "a".repeat(64) },
+		{ resolvedDb: adapter },
+	);
+	const check = (input: ToolSchema) => () =>
+		checkToolDefinitions({
+			...base,
+			mcp: {
+				...base.mcp,
+				tools: [
+					defineMcpTool({
+						key: "notes",
+						description: "Reads a note",
+						input,
+						output: z.object({}),
+						scopes: [],
+						handler: async () => ({ output: {} }),
+					}),
+				],
+			},
+		});
+	const schema = (jsonSchema: Record<string, unknown>): ToolSchema => ({
+		"~standard": {
+			version: 1,
+			vendor: "example",
+			validate: () => ({ value: {} }),
+			jsonSchema: { input: () => jsonSchema, output: () => jsonSchema },
+		},
+	});
+
+	expect(check(schema({ type: "object", properties: {} }))).not.toThrow();
+	expect(
+		check(z.object({ title: z.string() }).meta({ id: "NoteInput" })),
+	).not.toThrow();
+	expect(check(schema({ type: "string" }))).toThrow(
+		'Tool "notes" needs an object input schema',
+	);
+	expect(
+		check({
+			"~standard": {
+				version: 1,
+				vendor: "example",
+				validate: () => ({ value: {} }),
+			},
+		} as never),
+	).toThrow(
+		'Tool "notes" needs an input schema with Standard JSON Schema support',
+	);
 });

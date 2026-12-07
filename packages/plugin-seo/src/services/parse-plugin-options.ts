@@ -1,4 +1,5 @@
-import { LucidError, z } from "@lucidcms/core";
+import { LucidError } from "@lucidcms/core";
+import z from "zod";
 import { indexNow, PLUGIN_KEY } from "../constants.js";
 import type { SeoPluginOptions } from "../types.js";
 

@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampDefaulted } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const translationGlossaryTable = defineTable(
+export const translationGlossaryTable = defineCoreTable(
 	"lucid_translation_glossary",
 	() => ({
 		columns: {

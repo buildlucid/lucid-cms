@@ -19,7 +19,7 @@ import {
 	normalizeStoredRelationValues,
 } from "../../utils/normalize-relation-values.js";
 import { validateRelationItemCount } from "../../utils/relation-item-count-validation.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { mediaFieldConfig } from "./config.js";
 import type { MediaValidationData } from "./types.js";
 
@@ -71,7 +71,6 @@ class MediaCustomField extends CustomField<"media"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			...super.errors,
@@ -135,7 +134,7 @@ class MediaCustomField extends CustomField<"media"> {
 	uniqueValidation(value: unknown, refData?: MediaValidationData[]) {
 		const valueSchema = z.array(z.number());
 		const candidateValue = clampRelationInputValue(value, this.config.multiple);
-		const valueValidate = zodSafeParse(candidateValue, valueSchema);
+		const valueValidate = validateValueSchema(candidateValue, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const normalizedValue = Array.isArray(candidateValue)

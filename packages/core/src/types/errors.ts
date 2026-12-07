@@ -4,8 +4,8 @@ import type {
 	FieldError as PublicFieldError,
 	GroupError as PublicGroupError,
 } from "@lucidcms/types";
-import type z from "zod";
 import type { LiteralCopy, ServerCopyDescriptor } from "../libs/i18n/types.js";
+import type { StandardSchemaV1 } from "../libs/standard-schema/types.js";
 
 export type {
 	ErrorCode,
@@ -68,8 +68,8 @@ export interface LucidErrorData extends Omit<
 	name?: ErrorCopy;
 	message?: ErrorCopy;
 	errors?: ErrorResult;
-	/** Zod validation failure to format as field errors in an HTTP response. */
-	zod?: z.ZodError;
+	/** Validation issues formatted as HTTP field errors. */
+	issues?: readonly StandardSchemaV1.Issue[];
 	/** Original exception retained for diagnostics. */
 	cause?: unknown;
 }

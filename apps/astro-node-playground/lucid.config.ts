@@ -1,9 +1,10 @@
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { filesystem } from "@lucidcms/filesystem";
 import { node } from "@lucidcms/node";
 import { pages } from "@lucidcms/pages";
 import { sqlite } from "@lucidcms/sqlite";
 import { sqliteKv } from "@lucidcms/sqlite-kv";
+import z from "zod";
 import BlogCollection from "./src/lucid/collections/blogs.js";
 import PageCollection from "./src/lucid/collections/pages.js";
 

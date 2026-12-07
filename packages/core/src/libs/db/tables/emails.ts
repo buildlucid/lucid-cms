@@ -14,12 +14,12 @@ import type {
 	EmailPriority,
 	EmailType,
 } from "../../email/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 const emailStorageRuleSchema = z.union([
 	z.strictObject({
@@ -38,7 +38,7 @@ const emailStorageRuleSchema = z.union([
 	}),
 ]);
 
-export const emailsTable = defineTable("lucid_emails", (adapter) => ({
+export const emailsTable = defineCoreTable("lucid_emails", (adapter) => ({
 	columns: {
 		id: {
 			schema: z.number(),
@@ -146,7 +146,6 @@ export const emailsTable = defineTable("lucid_emails", (adapter) => ({
 				)
 				.optional(),
 		},
-		adapter_data: {},
 	},
 	query: {
 		filters: {

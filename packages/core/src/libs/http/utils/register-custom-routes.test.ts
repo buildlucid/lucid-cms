@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { describe, expect, test, vi } from "vitest";
 import type { LucidHonoGeneric } from "../../../types/hono.js";
 import { LucidError } from "../../../utils/errors/index.js";
+import isPlainObject from "../../../utils/helpers/is-plain-object.js";
+import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 import defineContentApiRoute from "../define-content-api-route.js";
 import defineRoute from "../define-route.js";
 import type { LucidRouteHandler } from "../types.js";
@@ -178,5 +180,45 @@ describe("registerCustomRoutes", () => {
 		expect(
 			await (await app.request("/api/v1/content/e/lookup/pages")).text(),
 		).toBe("slug");
+	});
+
+	test("validates input with schemas from any Standard Schema library", async () => {
+		const body: StandardSchemaV1<unknown, { name: string }> = {
+			"~standard": {
+				version: 1,
+				vendor: "test",
+				validate: (value) =>
+					isPlainObject(value) && typeof value.name === "string"
+						? { value: { name: value.name } }
+						: { issues: [{ message: "Name is required", path: ["name"] }] },
+			},
+		};
+		const app = new Hono<LucidHonoGeneric>();
+		let caughtError: unknown;
+		app.onError((error, hono) => {
+			caughtError = error;
+			return hono.text("invalid", 400);
+		});
+		registerCustomRoutes(app, [
+			defineRoute({
+				method: "post",
+				path: "/greet",
+				schema: { body },
+				handler: ({ hono, input }) => hono.text(`hello ${input.body.name}`),
+			}),
+		]);
+		const post = (json: unknown) =>
+			app.request("/greet", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify(json),
+			});
+
+		expect(await (await post({ name: "Ada" })).text()).toBe("hello Ada");
+		expect((await post({})).status).toBe(400);
+		expect(caughtError).toBeInstanceOf(LucidError);
+		expect(
+			caughtError instanceof LucidError && caughtError.error.issues,
+		).toEqual([{ message: "Name is required", path: ["name"] }]);
 	});
 });

@@ -1,9 +1,10 @@
 import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { pages } from "@lucidcms/pages";
 import { postgres } from "@lucidcms/postgres";
+import z from "zod";
 import BlogCollection from "./src/lucid/collections/blogs.js";
 import PageCollection from "./src/lucid/collections/pages.js";
 

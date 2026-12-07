@@ -1,5 +1,4 @@
 import type { Command } from "commander";
-import type z from "zod";
 import { LucidError } from "../../../utils/errors/index.js";
 import type { LoadConfigResult } from "../../config/load-config-file.js";
 import loadPluginClis from "../../plugins/load-plugin-clis.js";
@@ -9,6 +8,7 @@ import type {
 	LucidPluginTask,
 	LucidPluginTaskResult,
 } from "../../plugins/types.js";
+import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 import assertNoHost from "../../vite/assert-no-host.js";
 import loadProject from "../../vite/load-project.js";
 import cliLogger from "../logger.js";
@@ -63,7 +63,7 @@ const pluginCommand =
 					// Run matching plugin task versions to keep command results compatible.
 					runTask: async <Task extends LucidPluginTask>(
 						taskKey: string,
-						input: z.input<Task["input"]>,
+						input: StandardSchemaV1.InferInput<Task["input"]>,
 					) =>
 						(await run("plugin", {
 							pluginKey: key,

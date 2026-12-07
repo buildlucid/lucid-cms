@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 const RouteGroupCollection = defineCollection({
 	key: "route-group",
@@ -19,7 +20,7 @@ const RouteGroupCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+				schema: z.string().regex(/^[a-zA-Z0-9_-]+$/),
 			},
 			showInList: true,
 			useAsLabel: true,

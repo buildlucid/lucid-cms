@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import {
 	confirmationTypes,
 	FORMS_COLLECTION_KEY,
@@ -110,7 +111,7 @@ const createFormsCollection = (
 						},
 						localized: false,
 						index: true,
-						validation: { required: true, zod: keySchema },
+						validation: { required: true, schema: keySchema },
 						ui: { width: 6 },
 						showInList: true,
 					}),
@@ -159,7 +160,7 @@ const createFormsCollection = (
 							placeholder: "/thank-you",
 						},
 						localized: true,
-						validation: { required: true, zod: redirectSchema },
+						validation: { required: true, schema: redirectSchema },
 						ui: { condition: whenConfirmation("redirect") },
 					}),
 					...(features.captcha
@@ -286,7 +287,7 @@ const createFormsCollection = (
 											"admin:plugin.forms.fields.retention.days.description",
 										),
 									},
-									validation: { zod: z.number().int().positive() },
+									validation: { schema: z.number().int().positive() },
 								}),
 							],
 						}),

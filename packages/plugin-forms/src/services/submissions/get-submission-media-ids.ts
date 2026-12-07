@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import { SUBMISSION_FILES_TABLE } from "../../constants.js";
 import type { SubmissionFilesTables } from "./tables.js";
 

@@ -24,11 +24,11 @@ import type {
 } from "./types.js";
 import {
 	hasRuntimeConfig,
+	hasSchemaValidation,
 	hasValidationConfig,
-	hasZodValidation,
 } from "./utils/helpers.js";
 import { normalizeRelationValues } from "./utils/normalize-relation-values.js";
-import zodSafeParse from "./utils/zod-safe-parse.js";
+import validateFieldSchema from "./utils/validate-field-schema.js";
 
 abstract class CustomField<T extends FieldTypes> {
 	/** Tree-table parent key when this field belongs to a nested tree scope. */
@@ -55,7 +55,7 @@ abstract class CustomField<T extends FieldTypes> {
 		return {
 			skipValidation: false,
 			skipRequiredValidation: false,
-			skipZodValidation: false,
+			skipSchemaValidation: false,
 		};
 	}
 	/** Public field display metadata. */
@@ -84,7 +84,6 @@ abstract class CustomField<T extends FieldTypes> {
 	get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			fieldType: {
@@ -100,9 +99,6 @@ abstract class CustomField<T extends FieldTypes> {
 				condition: (value: unknown) =>
 					value === undefined || value === null || value === "",
 				message: copy("server:core.fields.validation.required"),
-			},
-			zod: {
-				message: copy("server:core.fields.validation.invalid"),
 			},
 		};
 	}
@@ -234,7 +230,7 @@ abstract class CustomField<T extends FieldTypes> {
 		type: FieldTypes;
 		value: unknown;
 		refData?: unknown;
-		/** Allows unfinished preview content, relaxing required fields, Zod rules and repeater minimums. */
+		/** Relaxes required fields, schemas, and repeater minimums for previews. */
 		allowIncomplete?: boolean;
 	}): CustomFieldValidateResponse {
 		if (this.sharedValidationFlags.skipValidation) return { valid: true };
@@ -258,8 +254,8 @@ abstract class CustomField<T extends FieldTypes> {
 		}
 
 		if (!props.allowIncomplete) {
-			const zodRes = this.validateZodConstraint(normalizedValue);
-			if (!zodRes.valid) return zodRes;
+			const schemaRes = this.validateSchemaConstraint(normalizedValue);
+			if (!schemaRes.valid) return schemaRes;
 		}
 
 		return this.uniqueValidation(normalizedValue, props.refData, {
@@ -302,8 +298,10 @@ abstract class CustomField<T extends FieldTypes> {
 		return { valid: true };
 	}
 	/** Validates the existing value; configured schemas cannot transform it. */
-	private validateZodConstraint(value: unknown): CustomFieldValidateResponse {
-		if (this.sharedValidationFlags.skipZodValidation) {
+	private validateSchemaConstraint(
+		value: unknown,
+	): CustomFieldValidateResponse {
+		if (this.sharedValidationFlags.skipSchemaValidation) {
 			return { valid: true };
 		}
 		if (!hasValidationConfig(this.config)) {
@@ -311,15 +309,13 @@ abstract class CustomField<T extends FieldTypes> {
 		}
 
 		if (
-			!hasZodValidation(this.config.validation) ||
-			!this.config.validation.zod
-		)
+			!hasSchemaValidation(this.config.validation) ||
+			!this.config.validation.schema
+		) {
 			return { valid: true };
+		}
 
-		return zodSafeParse(value, this.config.validation.zod, {
-			preserveValue: true,
-			fieldKey: this.key,
-		});
+		return validateFieldSchema(value, this.config.validation.schema, this.key);
 	}
 }
 

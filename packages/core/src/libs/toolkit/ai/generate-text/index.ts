@@ -3,6 +3,7 @@ import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../../../utils/services/types.js";
+import validateSchema from "../../../standard-schema/validate-schema.js";
 import { runToolkitService } from "../../utils.js";
 import type { ToolkitAiUsage } from "../types.js";
 import { inputSchema, outputSchema } from "./schema.js";
@@ -38,7 +39,7 @@ const generateText = (
 				...data,
 				userId: userRes.data.id,
 				output: { type: "text" },
-				parse: (output) => outputSchema.safeParseAsync(output),
+				parse: (output) => validateSchema(outputSchema, output),
 			});
 			if (generated.error) return generated;
 

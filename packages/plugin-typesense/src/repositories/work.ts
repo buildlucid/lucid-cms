@@ -1,6 +1,6 @@
-import { z } from "@lucidcms/core";
 import type { ServiceContext, ServiceResponse } from "@lucidcms/core/types";
 import type { UpdateResult } from "kysely";
+import z from "zod";
 import batches from "../utils/batches.js";
 import type { PendingWork, PluginTables } from "./types.js";
 import { pendingWorkSchema } from "./types.js";

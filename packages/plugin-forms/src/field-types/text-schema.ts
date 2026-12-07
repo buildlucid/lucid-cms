@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 import readNumber from "../shared/read-number.js";
 import type { FormField } from "../types.js";
 

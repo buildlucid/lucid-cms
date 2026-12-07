@@ -1,3 +1,4 @@
+import { validateSchema } from "@lucidcms/core";
 import type {
 	FormSettings,
 	FormFieldTypeDefinition,
@@ -13,11 +14,11 @@ const REQUIRED = "This field is required.";
  * Validates supplied answers with each field's schema. Missing answers fail when required,
  * otherwise become null. Drops unknown fields; validates files separately.
  */
-const validateValues = (
+const validateValues = async (
 	form: FormSettings,
 	fieldTypes: Map<string, FormFieldTypeDefinition>,
 	input: Record<string, unknown>,
-): { values: FormValues; errors: FieldErrors } => {
+): Promise<{ values: FormValues; errors: FieldErrors }> => {
 	const values: FormValues = {};
 	const errors: FieldErrors = {};
 
@@ -35,9 +36,9 @@ const validateValues = (
 			continue;
 		}
 
-		const parsed = type.schema(formField).safeParse(raw);
-		if (!parsed.success) {
-			const issue = parsed.error.issues[0];
+		const parsed = await validateSchema(type.schema(formField), raw);
+		if (parsed.issues) {
+			const issue = parsed.issues[0];
 			errors[formField.key] = {
 				code: issueCode(issue),
 				message: issue?.message ?? "Check this answer.",
@@ -45,12 +46,15 @@ const validateValues = (
 			continue;
 		}
 		//* an unticked box can still be posted, as false
-		if (formField.required && (parsed.data === false || isEmpty(parsed.data))) {
+		if (
+			formField.required &&
+			(parsed.value === false || isEmpty(parsed.value))
+		) {
 			errors[formField.key] = { code: "required", message: REQUIRED };
 			continue;
 		}
 
-		values[formField.key] = parsed.data;
+		values[formField.key] = parsed.value;
 	}
 
 	return { values, errors };

@@ -1,5 +1,6 @@
-import { LucidError, z } from "@lucidcms/core";
+import { LucidError } from "@lucidcms/core";
 import type { CaptchaAdapterInstance } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	ADAPTER_KEY,
 	MAX_TOKEN_LENGTH,

@@ -2,6 +2,8 @@ import z from "zod";
 import constants from "../../../constants/constants.js";
 import { adminCopyInputSchema } from "../../i18n/index.js";
 import { fieldPermissionsSchema } from "../../permission/schema.js";
+import isStandardSchema from "../../standard-schema/is-standard-schema.js";
+import type { StandardSchemaV1 } from "../../standard-schema/types.js";
 import { aiInstructionsSchema } from "../ai-instructions.js";
 import { fieldConditionSchema } from "./conditions/schema.js";
 import { validateRangeConfig } from "./fields/range/schema.js";
@@ -126,7 +128,12 @@ const customFieldSchema = z.object({
 	languages: z.array(z.string()).optional(),
 	validation: z
 		.object({
-			zod: z.instanceof(z.ZodType).optional(),
+			schema: z
+				.custom<StandardSchemaV1>(isStandardSchema, {
+					message:
+						"Provide a Standard Schema, such as one from Zod, Valibot or ArkType",
+				})
+				.optional(),
 			required: z.boolean().optional(),
 			minItems: z.number().optional(),
 			maxItems: z.number().optional(),

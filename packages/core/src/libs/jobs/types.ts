@@ -1,10 +1,10 @@
 import type z from "zod";
-import type { ZodType } from "zod";
 import type { LucidErrorData } from "../../types/errors.js";
 import type {
 	ServiceContext,
 	ServiceResponse,
 } from "../../utils/services/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { Toolkit } from "../toolkit/types.js";
 import type {
 	jobDispatchStatusSchema,
@@ -241,8 +241,8 @@ export type DefineJobOptions<
 	key: Key;
 	/** Increment when the stored payload or handler contract changes. */
 	version: number;
-	/** Validates payloads before they are stored or handled. */
-	input: ZodType<Input>;
+	/** Validates job payloads before storage or handling. */
+	input: StandardSchemaV1<unknown, Input>;
 	/** Defaults to 3 attempts with exponential backoff, a 1-second base, a 5-minute cap and full jitter. */
 	retry?: JobRetryPolicy;
 	/** Commits the handler's database writes and job completion together. Omit to run without starting a transaction. */

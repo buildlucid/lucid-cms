@@ -1,6 +1,6 @@
-import { z } from "@lucidcms/core";
 import { createToolkit } from "@lucidcms/core/toolkit";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	SUBMISSIONS_COLLECTION_KEY,
 	submissionFields,

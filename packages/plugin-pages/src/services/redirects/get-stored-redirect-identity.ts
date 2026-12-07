@@ -1,4 +1,4 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
@@ -6,6 +6,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import { redirectFields, redirectTargetTypes } from "../../constants.js";
 import type { RedirectIdentity } from "../../types/types.js";
 

@@ -12,14 +12,14 @@ import type {
 	JobStatus,
 	JobTrigger,
 } from "../../jobs/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	TimestampImmutable,
 	TimestampMutable,
 	TimestampRequired,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const jobsTable = defineTable("lucid_jobs", () => ({
+export const jobsTable = defineCoreTable("lucid_jobs", () => ({
 	columns: {
 		id: { schema: z.number(), type: "primary" },
 		job_id: { schema: z.string(), type: "text" },

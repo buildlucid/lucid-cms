@@ -1,7 +1,9 @@
-import type z from "zod";
 import constants from "../../constants/constants.js";
 import { copy, normalizeCopy } from "../../libs/i18n/copy.js";
 import { translate } from "../../libs/i18n/translate.js";
+import issueCode from "../../libs/standard-schema/issue-code.js";
+import issuePath from "../../libs/standard-schema/issue-path.js";
+import type { StandardSchemaV1 } from "../../libs/standard-schema/types.js";
 import type {
 	ErrorCopy,
 	ErrorResult,
@@ -70,8 +72,8 @@ class LucidError extends Error {
 			name: normalizeCopy(name),
 			message: normalizeCopy(message),
 		};
-		if (error.zod !== undefined) {
-			error.errors = LucidError.formatZodErrors(error.zod.issues);
+		if (error.issues !== undefined) {
+			error.errors = LucidError.formatIssues(error.issues);
 		}
 
 		const defaults = errorTypeDefaults(error);
@@ -89,12 +91,13 @@ class LucidError extends Error {
 		this.data = data;
 	}
 
-	static formatZodErrors(error: z.core.$ZodIssue[]) {
+	/** Nests issues into field errors by path, keeping a library's issue code where it gives one. */
+	private static formatIssues(issues: readonly StandardSchemaV1.Issue[]) {
 		const result: ErrorResult = {};
 
-		for (const item of error) {
+		for (const item of issues) {
 			let current = result;
-			for (const key of item.path) {
+			for (const key of issuePath(item)) {
 				if (typeof key === "number") {
 					// @ts-expect-error
 					current = current.children || (current.children = []);
@@ -105,7 +108,13 @@ class LucidError extends Error {
 					current = current[key] || (current[key] = {});
 				}
 			}
-			current.code = item.code;
+			//* a later issue on the same path replaces the message, so its code must replace the code too
+			const code = issueCode(item);
+			if (code === undefined) {
+				delete current.code;
+			} else {
+				current.code = code;
+			}
 			current.message = copy.literal(item.message);
 		}
 

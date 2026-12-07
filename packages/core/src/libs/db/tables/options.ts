@@ -1,10 +1,10 @@
 import z from "zod";
 import type { OptionsName } from "../../../schemas/options.js";
 import { optionsNameSchema } from "../../../schemas/options.js";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const optionsTable = defineTable("lucid_options", (adapter) => ({
+export const optionsTable = defineCoreTable("lucid_options", (adapter) => ({
 	columns: {
 		name: {
 			schema: optionsNameSchema,

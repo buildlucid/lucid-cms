@@ -1,4 +1,5 @@
-import { defineTool, z } from "@lucidcms/core";
+import { defineTool } from "@lucidcms/core";
+import z from "zod";
 
 /** A pretend write: runs without input, returns a widget and stores nothing. */
 export const saveNoteTool = defineTool({

@@ -1,5 +1,6 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type { ServiceResponse } from "@lucidcms/core/types";
+import z from "zod";
 import type { IndexRecord, IndexValue } from "../types.js";
 import { ownerId, recordId } from "./identity.js";
 

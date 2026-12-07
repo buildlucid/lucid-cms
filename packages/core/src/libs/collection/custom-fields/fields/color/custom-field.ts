@@ -10,7 +10,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { colorFieldConfig } from "./config.js";
 
 class ColorCustomField extends CustomField<"color"> {
@@ -77,7 +77,7 @@ class ColorCustomField extends CustomField<"color"> {
 		// TODO: down the line, add validation for different color formats - currently accepts any value
 		const valueSchema = z.string();
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		return {

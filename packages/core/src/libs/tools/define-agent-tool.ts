@@ -11,6 +11,10 @@ import type {
 } from "../../utils/services/types.js";
 import { adminCopyInputSchema, copy, normalizeCopy } from "../i18n/index.js";
 import logger from "../logger/index.js";
+import describeIssues from "../standard-schema/describe-issues.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
+import validateSchemaSync from "../standard-schema/validate-schema-sync.js";
+import validateSchema from "../standard-schema/validate-schema.js";
 import prepareToolInput, { checkToolResult } from "./prepare-input.js";
 import {
 	toolDefinitionBase,
@@ -27,6 +31,7 @@ import type {
 	DefineInteractiveAgentToolOptions,
 	ToolHandler,
 	ToolRunResult,
+	ToolSchema,
 } from "./types.js";
 
 //* summaries and interaction titles are checked once translated
@@ -40,10 +45,10 @@ const changesSchema = z.array(agentResourceSchema).optional();
  */
 function defineAgentTool<
 	const Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
-	Data extends z.ZodType<Record<string, unknown>>,
-	Response extends z.ZodType<Record<string, unknown>>,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
+	Data extends StandardSchemaV1<unknown, Record<string, unknown>>,
+	Response extends StandardSchemaV1<unknown, Record<string, unknown>>,
 	Skippable extends boolean = false,
 >(
 	options: DefineInteractiveAgentToolOptions<
@@ -58,18 +63,18 @@ function defineAgentTool<
 ): AgentToolDefinition<Key>;
 function defineAgentTool<
 	const Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 >(
 	options: DefineAgentToolOptions<Key, Input, Output>,
 	core?: boolean,
 ): AgentToolDefinition<Key>;
 function defineAgentTool<
 	const Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
-	Data extends z.ZodType<Record<string, unknown>>,
-	Response extends z.ZodType<Record<string, unknown>>,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
+	Data extends StandardSchemaV1<unknown, Record<string, unknown>>,
+	Response extends StandardSchemaV1<unknown, Record<string, unknown>>,
 >(
 	options:
 		| DefineAgentToolOptions<Key, Input, Output>
@@ -93,10 +98,11 @@ function defineAgentTool<
 		label,
 		describe: (input: Record<string, unknown>) => {
 			if (!describe) return label;
-			const parsed = options.input.safeParse(input);
-			return parsed.success
-				? normalizeCopy(describe({ input: parsed.data }))
-				: label;
+			//* Use the label when validation is async.
+			const parsed = validateSchemaSync(options.input, input);
+			return !parsed || parsed.issues
+				? label
+				: normalizeCopy(describe({ input: parsed.value }));
 		},
 		kind: "agent" as const,
 		permissions: options.permissions,
@@ -112,10 +118,12 @@ function defineAgentTool<
 		config: ResolvedLucidConfig;
 	}) => {
 		if (typeof requiresConfirmation === "boolean") return requiresConfirmation;
-		const parsed = options.input.safeParse(props.input);
+		//* Require confirmation when validation is async.
+		const parsed = validateSchemaSync(options.input, props.input);
 		return (
-			!parsed.success ||
-			requiresConfirmation({ input: parsed.data, config: props.config })
+			!parsed ||
+			parsed.issues !== undefined ||
+			requiresConfirmation({ input: parsed.value, config: props.config })
 		);
 	};
 	const checkOutput = checkToolResult({ ...options, core });
@@ -141,7 +149,7 @@ function defineAgentTool<
 		const titled =
 			parsedTitle.success &&
 			copyTextSchema.safeParse(context.translate(parsedTitle.data)).success;
-		const parsedData = await options.interaction.data.safeParseAsync(data);
+		const parsedData = await validateSchema(options.interaction.data, data);
 		//* Screen calls include document content and bypass the widget data size limit.
 		const bounded =
 			options.interaction.key === constants.agent.widgets.screen ||
@@ -152,7 +160,7 @@ function defineAgentTool<
 			!parsedPlacement.success ||
 			!parsedTitle.success ||
 			!titled ||
-			!parsedData.success ||
+			parsedData.issues ||
 			!isJsonObject(data) ||
 			!bounded
 		) {
@@ -162,7 +170,9 @@ function defineAgentTool<
 				error:
 					parsedPlacement.error ??
 					parsedTitle.error ??
-					parsedData.error ??
+					(parsedData.issues
+						? new Error(describeIssues(parsedData.issues))
+						: undefined) ??
 					new Error(
 						!titled
 							? "Interaction title must be 1 to 2000 characters once translated"
@@ -263,11 +273,11 @@ function defineAgentTool<
 		data: unknown,
 		response: unknown,
 	): ServiceResponse<{
-		data: z.output<Data>;
-		response: z.output<Response>;
+		data: StandardSchemaV1.InferOutput<Data>;
+		response: StandardSchemaV1.InferOutput<Response>;
 	}> => {
-		const parsedData = await interaction.data.safeParseAsync(data);
-		if (!parsedData.success) {
+		const parsedData = await validateSchema(interaction.data, data);
+		if (parsedData.issues) {
 			return {
 				data: undefined,
 				error: {
@@ -278,10 +288,11 @@ function defineAgentTool<
 			};
 		}
 
-		const parsedResponse = await interaction
-			.response({ data: parsedData.data })
-			.safeParseAsync(response);
-		if (!parsedResponse.success) {
+		const parsedResponse = await validateSchema(
+			interaction.response({ data: parsedData.value }),
+			response,
+		);
+		if (parsedResponse.issues) {
 			return {
 				data: undefined,
 				error: {
@@ -294,7 +305,7 @@ function defineAgentTool<
 
 		return {
 			error: undefined,
-			data: { data: parsedData.data, response: parsedResponse.data },
+			data: { data: parsedData.value, response: parsedResponse.value },
 		};
 	};
 
@@ -317,7 +328,11 @@ function defineAgentTool<
 							execution: { answer, ...execution },
 							...args
 						}: Parameters<
-							ToolHandler<z.output<Input>, unknown, AgentToolInvocation>
+							ToolHandler<
+								StandardSchemaV1.InferOutput<Input>,
+								unknown,
+								AgentToolInvocation
+							>
 						>[0]) => {
 							if (!answer && interaction.skippable) {
 								return options.handler({

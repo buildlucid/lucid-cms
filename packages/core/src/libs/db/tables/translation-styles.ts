@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampDefaulted } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const translationStylesTable = defineTable(
+export const translationStylesTable = defineCoreTable(
 	"lucid_translation_styles",
 	() => ({
 		columns: {

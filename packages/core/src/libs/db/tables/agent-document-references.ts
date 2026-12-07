@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import { agentReferenceSourceTypeSchema } from "../../agent/references.js";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentDocumentReferencesTable = defineTable(
+export const agentDocumentReferencesTable = defineCoreTable(
 	"lucid_agent_document_references",
 	(adapter) => ({
 		columns: {

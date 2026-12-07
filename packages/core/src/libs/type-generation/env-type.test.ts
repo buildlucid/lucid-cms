@@ -13,7 +13,7 @@ test("generates environment types from the named env export", async () => {
 	);
 	expect(result.declarations).toBeUndefined();
 	expect(result.moduleAugmentations[0]?.declarations).toContain(
-		"interface EnvironmentVariables extends z.infer<typeof env> {}",
+		"interface EnvironmentVariables extends StandardSchemaV1.InferOutput<typeof env> {}",
 	);
 });
 

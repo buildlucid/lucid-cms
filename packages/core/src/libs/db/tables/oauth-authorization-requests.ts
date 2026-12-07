@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import type { MediaPosterPropsT } from "../../formatters/media.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const oauthAuthorizationRequestsTable = defineTable(
+export const oauthAuthorizationRequestsTable = defineCoreTable(
 	"lucid_oauth_authorization_requests",
 	() => ({
 		columns: {
@@ -70,8 +70,6 @@ export const oauthAuthorizationRequestsTable = defineTable(
 			client_logo: {
 				schema: z.array(z.custom<MediaPosterPropsT>()).optional(),
 			},
-			crop: {},
-			translations: {},
 		},
 	}),
 );

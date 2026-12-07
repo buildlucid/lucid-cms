@@ -33,7 +33,7 @@ const TextareaCollection = defineCollection({
 		}),
 		field.textarea("min_length_textarea", {
 			validation: {
-				zod: z.string().min(5),
+				schema: z.string().min(5),
 			},
 		}),
 	],
@@ -220,7 +220,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.string().min(5),
+			schema: z.string().min(5),
 		},
 	});
 

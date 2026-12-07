@@ -1,9 +1,13 @@
 import { z } from "zod";
 import constants from "../../../constants/constants.js";
 import type { ResolvedLucidConfig } from "../../../types/config.js";
+import isPlainObject from "../../../utils/helpers/is-plain-object.js";
 import { runnerToolKeys } from "../../agent/runner-tools.js";
 import { getExternalCapability } from "../../permission/capabilities.js";
 import { getValidPermissions } from "../../permission/registry.js";
+import isStandardSchemaWithJson from "../../standard-schema/is-standard-schema-with-json.js";
+import jsonSchemaRoot from "../../standard-schema/json-schema-root.js";
+import toJsonSchema from "../../standard-schema/to-json-schema.js";
 import { coreToolWidgets, isToolDefinition } from "../../tools/registry.js";
 import { toolDefinitionInternal } from "../../tools/tool-definition-internal.js";
 import type {
@@ -133,13 +137,31 @@ const checkTool = (
 		}
 	}
 
-	try {
-		z.toJSONSchema(tool.input, { io: "input" });
-		z.toJSONSchema(tool.output, { io: "output" });
-	} catch (error) {
-		throw new Error(`Tool "${tool.key}" has an unsupported schema.`, {
-			cause: error,
-		});
+	for (const [part, schema] of [
+		["input", tool.input],
+		["output", tool.output],
+	] as const) {
+		if (!isStandardSchemaWithJson(schema)) {
+			throw new Error(
+				`Tool "${tool.key}" needs an ${part} schema with Standard JSON Schema support, such as one from Zod 4.2+ or ArkType. Wrap Valibot schemas with toStandardJsonSchema().`,
+			);
+		}
+
+		let jsonSchema: Record<string, unknown>;
+		try {
+			jsonSchema = toJsonSchema(schema, part);
+		} catch (error) {
+			throw new Error(`Tool "${tool.key}" has an unsupported ${part} schema.`, {
+				cause: error,
+			});
+		}
+		//* Named schemas can put the object in `$defs` behind a root `$ref`
+		const root = jsonSchemaRoot(jsonSchema);
+		if (!isPlainObject(root) || root.type !== "object") {
+			throw new Error(
+				`Tool "${tool.key}" needs an object ${part} schema, such as z.object().`,
+			);
+		}
 	}
 };
 

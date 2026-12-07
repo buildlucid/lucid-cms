@@ -1,4 +1,5 @@
-import { defineJob, LucidError, z } from "@lucidcms/core";
+import { defineJob, LucidError } from "@lucidcms/core";
+import z from "zod";
 import { RECORDS_TABLE } from "../constants.js";
 import type { ConsentRecordsTables } from "../services/records/tables.js";
 

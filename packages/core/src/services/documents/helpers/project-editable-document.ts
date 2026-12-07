@@ -53,7 +53,7 @@ const projectEditableDocument = (
 				type: "basic",
 				message: copy("server:core.documents.authoring.structure.invalid"),
 				status: 500,
-				zod: projected.error,
+				issues: projected.error.issues,
 			},
 			data: undefined,
 		};

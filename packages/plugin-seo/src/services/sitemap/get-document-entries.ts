@@ -1,4 +1,4 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import {
 	buildTableName,
 	getCollectionTableNames,
@@ -11,6 +11,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import { fields } from "../../constants.js";
 import type { SiteUrls } from "../resolve-site-urls.js";
 import buildDocumentEntries, {

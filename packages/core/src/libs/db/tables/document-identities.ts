@@ -1,7 +1,7 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const documentIdentitiesTable = defineTable(
+export const documentIdentitiesTable = defineCoreTable(
 	"lucid_document_identities",
 	() => ({
 		columns: {

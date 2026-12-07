@@ -1,5 +1,6 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	EXPORT_PAGE_SIZE,
 	MAX_EXPORT_RECORDS,

@@ -44,7 +44,7 @@ const message = (
 			placeholder: policyDefaults[key],
 		},
 		localized: true,
-		validation: { zod: mediumTextSchema },
+		validation: { schema: mediumTextSchema },
 		ui: { width: 6 },
 	});
 
@@ -96,7 +96,7 @@ const settingsCollection = (
 							placeholder: policyDefaults.bannerTitle,
 						},
 						localized: true,
-						validation: { zod: shortTextSchema },
+						validation: { schema: shortTextSchema },
 					}),
 					field.textarea("bannerDescription", {
 						details: {
@@ -104,7 +104,7 @@ const settingsCollection = (
 							placeholder: policyDefaults.bannerDescription,
 						},
 						localized: true,
-						validation: { zod: longTextSchema },
+						validation: { schema: longTextSchema },
 					}),
 					field.text("policyLabel", {
 						details: {
@@ -112,13 +112,13 @@ const settingsCollection = (
 							placeholder: policyDefaults.policyLabel,
 						},
 						localized: true,
-						validation: { zod: shortTextSchema },
+						validation: { schema: shortTextSchema },
 						ui: { width: 6 },
 					}),
 					field.text("policyUrl", {
 						details: { label: copy("admin:plugin.cookies.fields.policyUrl") },
 						localized: true,
-						validation: { zod: policyUrlSchema },
+						validation: { schema: policyUrlSchema },
 						ui: { width: 6 },
 					}),
 					field.collapsible("bannerButtons", {
@@ -133,7 +133,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.acceptLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 							field.text("rejectLabel", {
@@ -142,7 +142,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.rejectLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 							field.text("detailsLabel", {
@@ -151,7 +151,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.detailsLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 						],
@@ -171,14 +171,14 @@ const settingsCollection = (
 							placeholder: policyDefaults.detailsTitle,
 						},
 						localized: true,
-						validation: { zod: shortTextSchema },
+						validation: { schema: shortTextSchema },
 					}),
 					field.textarea("detailsDescription", {
 						details: {
 							label: copy("admin:plugin.cookies.fields.detailsDescription"),
 						},
 						localized: true,
-						validation: { zod: longTextSchema },
+						validation: { schema: longTextSchema },
 					}),
 					field.collapsible("preferencesButtons", {
 						//* inline, so the labels stay top-level fields; closed, as the placeholders suit most sites
@@ -192,7 +192,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.saveLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 							field.text("closeLabel", {
@@ -201,7 +201,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.closeLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 							field.text("essentialLabel", {
@@ -210,7 +210,7 @@ const settingsCollection = (
 									placeholder: policyDefaults.essentialLabel,
 								},
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 4 },
 							}),
 						],
@@ -231,7 +231,7 @@ const settingsCollection = (
 						},
 						localized: false,
 						default: "1",
-						validation: { zod: consentVersionSchema, required: true },
+						validation: { schema: consentVersionSchema, required: true },
 						ui: { width: 4 },
 					}),
 					field.repeater("categories", {
@@ -244,13 +244,13 @@ const settingsCollection = (
 									description: copy("admin:plugin.cookies.key.description"),
 								},
 								localized: false,
-								validation: { zod: categoryKeySchema, required: true },
+								validation: { schema: categoryKeySchema, required: true },
 								ui: { width: 6 },
 							}),
 							field.text("label", {
 								details: { label: copy("admin:plugin.cookies.fields.label") },
 								localized: true,
-								validation: { zod: shortTextSchema },
+								validation: { schema: shortTextSchema },
 								ui: { width: 6 },
 							}),
 							field.textarea("description", {
@@ -258,7 +258,7 @@ const settingsCollection = (
 									label: copy("admin:plugin.cookies.fields.description"),
 								},
 								localized: true,
-								validation: { zod: mediumTextSchema },
+								validation: { schema: mediumTextSchema },
 							}),
 							field.repeater("cookies", {
 								details: { label: copy("admin:plugin.cookies.fields.cookies") },
@@ -269,7 +269,7 @@ const settingsCollection = (
 											label: copy("admin:plugin.cookies.fields.name"),
 										},
 										localized: false,
-										validation: { zod: shortTextSchema, required: true },
+										validation: { schema: shortTextSchema, required: true },
 										ui: { width: 4 },
 									}),
 									field.text("provider", {
@@ -277,7 +277,7 @@ const settingsCollection = (
 											label: copy("admin:plugin.cookies.fields.provider"),
 										},
 										localized: true,
-										validation: { zod: mediumTextSchema },
+										validation: { schema: mediumTextSchema },
 										ui: { width: 4 },
 									}),
 									field.text("duration", {
@@ -285,7 +285,7 @@ const settingsCollection = (
 											label: copy("admin:plugin.cookies.fields.duration"),
 										},
 										localized: true,
-										validation: { zod: shortTextSchema },
+										validation: { schema: shortTextSchema },
 										ui: { width: 4 },
 									}),
 									field.textarea("purpose", {
@@ -293,7 +293,7 @@ const settingsCollection = (
 											label: copy("admin:plugin.cookies.fields.purpose"),
 										},
 										localized: true,
-										validation: { zod: mediumTextSchema },
+										validation: { schema: mediumTextSchema },
 									}),
 								],
 							}),

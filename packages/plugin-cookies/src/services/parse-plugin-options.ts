@@ -1,9 +1,10 @@
-import { copy, LucidError, z } from "@lucidcms/core";
+import { copy, LucidError } from "@lucidcms/core";
 import type {
 	CollectionGroupOptions,
 	CollectionLocalizationConfig,
 	CollectionPublishingOptions,
 } from "@lucidcms/core/types";
+import z from "zod";
 import { DEFAULT_RETENTION_DAYS, PLUGIN_KEY } from "../constants.js";
 import type { CookiesPluginOptions } from "../types.js";
 

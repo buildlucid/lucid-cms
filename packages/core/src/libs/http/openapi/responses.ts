@@ -1,10 +1,8 @@
 import type { DescribeRouteOptions } from "hono-openapi";
-import z, { type ZodType } from "zod";
 import { translate } from "../../i18n/index.js";
-import {
-	errorResponseSchema,
-	paginationResponseSchema,
-} from "./response-schemas.js";
+import type { StandardSchemaV1 } from "../../standard-schema/types.js";
+import envelopeSchema from "./envelope-schema.js";
+import { errorResponseSchema } from "./response-schemas.js";
 import schema from "./schema.js";
 
 /** Lucid's standard error response, for routes that describe their own responses. */
@@ -22,14 +20,14 @@ export const errorResponse = () => ({
  * @remarks Streaming endpoints may also define a JSON response.
  */
 const responses = (config?: {
-	/** Zod schema for the response's `data`. Omitting it on a non-streaming endpoint describes a 204 response. */
-	dataSchema?: ZodType;
+	/** Schema for the response's `data`. Omitting it on a non-streaming endpoint describes a 204 response. */
+	dataSchema?: StandardSchemaV1;
 	/** Success status, defaulting to 200, with 201 for creation and 202 for accepted asynchronous work. */
 	status?: 200 | 201 | 202;
 	/** Describes a 200 text/event-stream response of JSON encoded events. */
 	stream?: true;
-	/** Zod schema for the sibling refs registry, described as optional as not every response includes it. */
-	refsSchema?: ZodType;
+	/** Schema for the sibling refs registry, described as optional as not every response includes it. */
+	refsSchema?: StandardSchemaV1;
 	/** Include the pagination of a list. */
 	paginated?: boolean;
 }) => {
@@ -51,17 +49,11 @@ const responses = (config?: {
 			description: translate("server:core.openapi.response.200"),
 			content: {
 				"application/json": {
-					schema: schema(
-						z.object({
-							data: config.dataSchema,
-							...(config.refsSchema
-								? { refs: config.refsSchema.optional() }
-								: {}),
-							...(config.paginated
-								? { pagination: paginationResponseSchema }
-								: {}),
-						}),
-					),
+					schema: envelopeSchema({
+						data: config.dataSchema,
+						refs: config.refsSchema,
+						paginated: config.paginated,
+					}),
 				},
 			},
 		};

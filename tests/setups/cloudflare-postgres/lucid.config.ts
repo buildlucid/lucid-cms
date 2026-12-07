@@ -1,8 +1,9 @@
 import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareQueues } from "@lucidcms/cloudflare-queues";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { postgres } from "@lucidcms/postgres";
+import z from "zod";
 import { harnessEnv } from "#harness/config";
 import { harnessConfig } from "../../shared/config/config.ts";
 import seedsPlugin from "../../shared/config/seeds/plugin.ts";

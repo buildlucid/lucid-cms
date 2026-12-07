@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const mediaShareLinksTable = defineTable(
+export const mediaShareLinksTable = defineCoreTable(
 	"lucid_media_share_links",
 	(adapter) => ({
 		columns: {

@@ -1,5 +1,5 @@
 import type { ColumnDataType } from "kysely";
-import z, { type ZodObject, type ZodType, type ZodUnknown } from "zod";
+import type { ZodObject } from "zod";
 import type { FilterOperator } from "../../../../types/query-params.js";
 import { LucidError } from "../../../../utils/errors/index.js";
 import type DatabaseAdapter from "../../adapter-base.js";
@@ -20,8 +20,6 @@ export type TableQueryDefinition = {
 };
 
 export type TableColumnDefinition<Decoded = unknown> = {
-	/** Schema used to validate this column in managed query results. */
-	schema: ZodType<Decoded | null | undefined> | ZodUnknown;
 	/** Portable column type that the active database adapter will resolve. */
 	type: LogicalDataType;
 	/** Arguments for parameterized data types such as varchar and char. */
@@ -30,30 +28,23 @@ export type TableColumnDefinition<Decoded = unknown> = {
 	codec?: DatabaseCodec<Decoded>;
 };
 
-export type TableResultDefinition = {
-	/** Validation schema for a computed, joined or aggregate result. */
-	schema?: ZodType;
-};
-
 type TableColumnsDefinition<Row extends object> = {
 	[Column in Extract<keyof Row, string>]-?: TableColumnDefinition<
 		Select<Row>[Column]
 	>;
 };
 
-/** Columns and optional query/result schemas for a table. */
+/** Columns and optional query mappings for a table. */
 export type TableDefinitionInput<
 	Row extends object,
 	PartialColumns extends boolean = false,
 > = {
-	/** Column schemas and portable data types. */
+	/** Portable data types and codecs for each column. */
 	columns: PartialColumns extends true
 		? Partial<TableColumnsDefinition<Row>>
 		: TableColumnsDefinition<Row>;
 	/** Public filter and sort mappings. */
 	query?: TableQueryDefinition;
-	/** Named schemas for computed or joined results. */
-	results?: Record<string, TableResultDefinition>;
 };
 
 export type TableDefinitionOptions = {
@@ -73,8 +64,6 @@ export type ResolvedTableColumn = Omit<
 	codec: DatabaseCodec;
 };
 
-export type ResolvedTableResult = TableResultDefinition;
-
 export type ResolvedTableQueryConfig = {
 	tableKeys: {
 		/** Public filter keys mapped to column names. */
@@ -89,11 +78,11 @@ export type ResolvedTableQueryConfig = {
 export type ResolvedTableDefinition<Name extends string = string> = {
 	name: Name;
 	columns: Readonly<Record<string, ResolvedTableColumn>>;
-	schema: ZodObject;
+	/** Row schema that core repositories validate responses with. Only `defineCoreTable` sets it. */
+	schema?: ZodObject;
 	/** Public filter and sort mappings. */
 	query?: TableQueryDefinition;
 	queryConfig: ResolvedTableQueryConfig;
-	results: Readonly<Record<string, ResolvedTableResult>>;
 	matches?: (tableName: string) => boolean;
 	order: number;
 };
@@ -128,7 +117,7 @@ const resolveDataType = (
 	column: TableColumnDefinition,
 ): ColumnDataType => adapter.getDataType(column.type, ...(column.args ?? []));
 
-type CoreTableDefinitionInput<Name extends keyof LucidDb> =
+export type CoreTableDefinitionInput<Name extends keyof LucidDb> =
 	TableDefinitionInput<
 		LucidDb[Name],
 		Name extends `lucid_document__${string}` ? true : false
@@ -138,8 +127,6 @@ type AnyTableDefinitionInput = {
 	columns: Readonly<Record<string, TableColumnDefinition | undefined>>;
 	/** Public filter and sort mappings. */
 	query?: TableQueryDefinition;
-	/** Named schemas for computed or joined results. */
-	results?: Record<string, TableResultDefinition>;
 };
 
 type ExplicitTableDefinitionInput<Row extends object> = [Row] extends [never]
@@ -147,8 +134,8 @@ type ExplicitTableDefinitionInput<Row extends object> = [Row] extends [never]
 	: TableDefinitionInput<NoInfer<Row>>;
 
 /**
- * Describes a table so Lucid can format and validate its queries consistently
- * across database adapters. Add it to `config.tables`. This does not create
+ * Describes a table so Lucid can encode, decode and filter its queries
+ * consistently across database adapters. Add it to `config.tables`. This does not create
  * the table.
  *
  * @example
@@ -159,11 +146,8 @@ type ExplicitTableDefinitionInput<Row extends object> = [Row] extends [never]
  *
  * const eventsTable = defineTable<EventRow>("plugin_events", {
  * 	columns: {
- * 		id: { schema: z.number(), type: "primary" },
- * 		payload: {
- * 			schema: z.record(z.string(), z.unknown()),
- * 			type: "json",
- * 		},
+ * 		id: { type: "primary" },
+ * 		payload: { type: "json" },
  * 	},
  * });
  */
@@ -203,8 +187,6 @@ export function defineTable(
 			const input =
 				typeof definition === "function" ? definition(adapter) : definition;
 			const columns: Record<string, ResolvedTableColumn> = {};
-			const results: Record<string, ResolvedTableResult> = {};
-			const schemaShape: Record<string, ZodType> = {};
 
 			for (const [columnName, column] of Object.entries(input.columns) as Array<
 				[string, TableColumnDefinition | undefined]
@@ -216,17 +198,11 @@ export function defineTable(
 					dataType,
 					codec: column.codec ?? resolveCodec(column.type, dataType),
 				};
-				schemaShape[columnName] = column.schema;
-			}
-			for (const [resultName, result] of Object.entries(input.results ?? {})) {
-				if (result.schema) schemaShape[resultName] = result.schema;
-				results[resultName] = result;
 			}
 
 			return {
 				name,
 				columns,
-				schema: z.object(schemaShape),
 				query: input.query,
 				queryConfig: {
 					tableKeys: {
@@ -235,7 +211,6 @@ export function defineTable(
 					},
 					operators: input.query?.operators,
 				},
-				results,
 				matches: options.matches,
 				order: options.order ?? 0,
 			};
@@ -250,32 +225,24 @@ export const defineRuntimeTable = (props: {
 		name: string;
 		type: ColumnDataType;
 		logicalType?: LogicalDataType;
-		schema?: ZodType;
 		codec?: DatabaseCodec;
 	}>;
 }): ResolvedTableDefinition => {
 	const columns: Record<string, ResolvedTableColumn> = {};
-	const schemaShape: Record<string, ZodType> = {};
 
 	for (const column of props.columns) {
 		const codec = column.codec ?? resolveCodec(column.logicalType, column.type);
-		const schema = column.schema ?? z.unknown();
 		columns[column.name] = {
-			schema,
 			...(column.logicalType ? { type: column.logicalType } : {}),
 			dataType: column.type,
 			codec,
 		};
-		schemaShape[column.name] = schema;
 	}
 
-	const schema = z.object(schemaShape);
 	return {
 		name: props.name,
 		columns,
-		schema,
 		queryConfig: { tableKeys: {} },
-		results: {},
 		order: Number.MIN_SAFE_INTEGER,
 	};
 };

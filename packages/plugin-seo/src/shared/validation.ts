@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 
 /** Canonical overrides must be complete web URLs; validation never rewrites input. */
 export const canonicalUrlSchema = z.string().refine((value) => {

@@ -1,4 +1,3 @@
-import { z } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
@@ -6,6 +5,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import { formFields } from "../../constants.js";
 
 const rowSchema = z.object({

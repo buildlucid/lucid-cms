@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 const RoutePageCollection = defineCollection({
 	key: "route-page",
@@ -19,7 +20,7 @@ const RoutePageCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2),
+				schema: z.string().min(2),
 			},
 			showInList: true,
 			useAsLabel: true,

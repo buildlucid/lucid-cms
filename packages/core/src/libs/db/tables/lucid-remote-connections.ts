@@ -1,9 +1,9 @@
 import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const lucidRemoteConnectionsTable = defineTable(
+export const lucidRemoteConnectionsTable = defineCoreTable(
 	"lucid_remote_connections",
 	() => ({
 		columns: {

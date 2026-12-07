@@ -1,6 +1,7 @@
 import type { TransferImportMode, TransferItemResult } from "@lucidcms/types";
 import { copy } from "../../libs/i18n/index.js";
 import type { Actor } from "../../libs/permission/actor.js";
+import validateSchema from "../../libs/standard-schema/validate-schema.js";
 import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type {
@@ -74,8 +75,8 @@ const importEntry: ServiceFn<
 		};
 	}
 
-	const entryRes = definition.entry.safeParse(data.entry);
-	if (!entryRes.success) {
+	const entryRes = await validateSchema(definition.entry, data.entry);
+	if (entryRes.issues) {
 		return {
 			error: undefined,
 			data: {
@@ -83,13 +84,13 @@ const importEntry: ServiceFn<
 				error: formatItemError(context, {
 					status: 400,
 					message: copy("server:core.transfer.import.entry.invalid"),
-					zod: entryRes.error,
+					issues: entryRes.issues,
 				}),
 			},
 		};
 	}
 
-	const entry = entryRes.data;
+	const entry = entryRes.value;
 	row.label = definition.describe?.(entry) ?? entry.uid;
 
 	const instanceIdRes = await getOrCreateConnectionInstanceId(context);

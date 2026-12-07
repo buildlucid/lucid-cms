@@ -4,7 +4,6 @@ import {
 	McpServer,
 	type StandardSchemaWithJSON,
 } from "@modelcontextprotocol/server";
-import type { z } from "zod";
 import packageJson from "../../../package.json" with { type: "json" };
 import type { JsonValue } from "../../utils/helpers/is-json-object.js";
 import type { ServiceContext } from "../../utils/services/types.js";
@@ -13,7 +12,11 @@ import type { ExternalScope } from "../permission/external-scopes.js";
 import { filterExternalScopes } from "../permission/scopes.js";
 import { executeMcpTool } from "../tools/execute-tool.js";
 import { getMcpToolRegistry } from "../tools/registry.js";
-import type { McpToolAuthority, McpToolResult } from "../tools/types.js";
+import type {
+	McpToolAuthority,
+	McpToolResult,
+	ToolSchema,
+} from "../tools/types.js";
 import { toPortableJsonSchema } from "./portable-json-schema.js";
 import { registerSkills } from "./register-skills.js";
 
@@ -24,7 +27,7 @@ const MAX_TEXT_RESULT_BYTES = 64 * 1024;
  * Advertises a portable tool schema to MCP clients without letting the SDK parse
  * values. Tools validate their own input and output, so every transport parses once.
  */
-const advertiseSchema = (schema: z.ZodObject): StandardSchemaWithJSON => {
+const advertiseSchema = (schema: ToolSchema): StandardSchemaWithJSON => {
 	const { jsonSchema } = schema["~standard"];
 
 	return {

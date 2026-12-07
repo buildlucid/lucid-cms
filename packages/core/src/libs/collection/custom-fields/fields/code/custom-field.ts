@@ -11,7 +11,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { codeFieldConfig } from "./config.js";
 import type { CodeValue } from "./types.js";
 
@@ -94,7 +94,7 @@ class CodeCustomField extends CustomField<"code"> {
 		return value;
 	}
 	uniqueValidation(value: unknown) {
-		const valueValidate = zodSafeParse(value, codeValueSchema);
+		const valueValidate = validateValueSchema(value, codeValueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const val = value as CodeValue;

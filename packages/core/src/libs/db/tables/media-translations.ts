@@ -1,8 +1,8 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const mediaTranslationsTable = defineTable(
+export const mediaTranslationsTable = defineCoreTable(
 	"lucid_media_translations",
 	() => ({
 		columns: {

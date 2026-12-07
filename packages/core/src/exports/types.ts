@@ -188,7 +188,6 @@ export type {
 	TableDefinitionInput,
 	TableDefinitionOptions,
 	TableQueryDefinition,
-	TableResultDefinition,
 } from "../libs/db/client/index.js";
 export type {
 	DocumentVersionType,
@@ -589,6 +588,10 @@ export type {
 	DefineSkillOptions,
 	SkillDefinition,
 } from "../libs/skills/types.js";
+export type {
+	StandardSchemaV1,
+	StandardSchemaWithJson,
+} from "../libs/standard-schema/types.js";
 export type { ToolkitDocumentsNotifyChangeInput } from "../libs/toolkit/documents/notify-change/index.js";
 export type * from "../libs/toolkit/documents/types.js";
 export type { ToolkitMediaNotifyChangeInput } from "../libs/toolkit/media/notify-change/index.js";

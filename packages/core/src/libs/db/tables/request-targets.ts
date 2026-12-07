@@ -1,44 +1,47 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const requestTargetsTable = defineTable("lucid_request_targets", () => ({
-	columns: {
-		id: {
-			schema: z.number(),
-			type: "primary",
+export const requestTargetsTable = defineCoreTable(
+	"lucid_request_targets",
+	() => ({
+		columns: {
+			id: {
+				schema: z.number(),
+				type: "primary",
+			},
+			request_document_id: {
+				schema: z.number(),
+				type: "integer",
+			},
+			target: {
+				schema: z.string(),
+				type: "text",
+			},
+			acknowledged_version_id: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
+			acknowledged_by: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
+			acknowledged_by_run_id: {
+				schema: z.uuid().nullable(),
+				type: "text",
+			},
+			acknowledged_at: {
+				schema: z.union([z.string(), z.date()]).nullable(),
+				type: "timestamp",
+			},
+			approved_version_id: {
+				schema: z.number().nullable(),
+				type: "integer",
+			},
 		},
-		request_document_id: {
-			schema: z.number(),
-			type: "integer",
-		},
-		target: {
-			schema: z.string(),
-			type: "text",
-		},
-		acknowledged_version_id: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-		acknowledged_by: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-		acknowledged_by_run_id: {
-			schema: z.uuid().nullable(),
-			type: "text",
-		},
-		acknowledged_at: {
-			schema: z.union([z.string(), z.date()]).nullable(),
-			type: "timestamp",
-		},
-		approved_version_id: {
-			schema: z.number().nullable(),
-			type: "integer",
-		},
-	},
-}));
+	}),
+);
 
 export interface LucidRequestTargets {
 	id: Generated<number>;

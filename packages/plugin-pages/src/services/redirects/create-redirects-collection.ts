@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import {
 	REDIRECTS_COLLECTION_KEY,
 	redirectFields,
@@ -121,7 +122,7 @@ const createRedirectsCollection = (config: RedirectsConfig) => {
 			index: true,
 			validation: {
 				required: true,
-				zod: sourcePathSchema,
+				schema: sourcePathSchema,
 			},
 			ui: { width: 12 },
 			useAsLabel: true,
@@ -232,7 +233,7 @@ const createRedirectsCollection = (config: RedirectsConfig) => {
 			localized: false,
 			validation: {
 				required: true,
-				zod: targetUrlSchema,
+				schema: targetUrlSchema,
 			},
 			ui: {
 				width: 12,

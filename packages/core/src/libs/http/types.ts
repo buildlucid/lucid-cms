@@ -1,6 +1,5 @@
 import type { Hono, MiddlewareHandler, Next, TypedResponse } from "hono";
 import type { DescribeRouteOptions } from "hono-openapi";
-import type z from "zod";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { LucidHonoContext, LucidHonoGeneric } from "../../types/hono.js";
 import type { RouteSchema } from "../../types/schema.js";
@@ -9,6 +8,7 @@ import type {
 	ExternalPrincipalType,
 	ExternalScope,
 } from "../permission/external-scopes.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { Toolkit } from "../toolkit/types.js";
 
 /** Register middleware or routes on the app using resolved config. Async registration is awaited. */
@@ -41,7 +41,9 @@ export type LucidRouteMethod =
 	| "delete"
 	| "options";
 
-type InferSchemaValue<T> = T extends z.ZodType ? z.infer<T> : undefined;
+type InferSchemaValue<T> = T extends StandardSchemaV1
+	? StandardSchemaV1.InferOutput<T>
+	: undefined;
 
 /** Validated body, path parameters and query. Parts without a schema are undefined. */
 export type LucidRouteInput<TSchema> = {

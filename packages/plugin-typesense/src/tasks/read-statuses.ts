@@ -1,4 +1,5 @@
-import { definePluginTask, z } from "@lucidcms/core";
+import { definePluginTask } from "@lucidcms/core";
+import z from "zod";
 import getStatus from "../toolkit/get-status/index.js";
 import type { ResolvedOptions } from "../types.js";
 import indexFailure from "./index-failure.js";

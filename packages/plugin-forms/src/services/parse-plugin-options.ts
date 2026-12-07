@@ -1,9 +1,10 @@
-import { copy, LucidError, z } from "@lucidcms/core";
+import { copy, LucidError } from "@lucidcms/core";
 import type {
 	CollectionGroupOptions,
 	CollectionLocalizationConfig,
 	CollectionPublishingOptions,
 } from "@lucidcms/core/types";
+import z from "zod";
 import { fieldTypeKeyPattern, PLUGIN_KEY, spam } from "../constants.js";
 import builtInFieldTypes from "../field-types/index.js";
 import isRecord from "../shared/is-record.js";

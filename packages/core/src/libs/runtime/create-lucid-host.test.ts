@@ -31,10 +31,7 @@ type PluginMetadataRow = {
 
 const pluginMetadataTable = defineTable<PluginMetadataRow>("plugin_metadata", {
 	columns: {
-		payload: {
-			schema: z.record(z.string(), z.unknown()),
-			type: "json",
-		},
+		payload: { type: "json" },
 	},
 });
 

@@ -59,12 +59,12 @@ test("slug validation returns specific English zod messages", () => {
 		slugField as
 			| {
 					validation?: {
-						zod?: ZodType<unknown>;
+						schema?: ZodType<unknown>;
 					};
 			  }
 			| undefined
-	)?.validation?.zod;
-	if (!schema) throw new Error("Expected slug field zod validation");
+	)?.validation?.schema;
+	if (!schema) throw new Error("Expected a slug field validation schema");
 
 	const slashResult = schema.safeParse("/example");
 	if (slashResult.success) throw new Error("Expected slash validation to fail");

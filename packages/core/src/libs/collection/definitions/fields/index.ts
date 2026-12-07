@@ -298,7 +298,15 @@ class FieldSet {
 		const structuralMap: Map<string, StructuralFieldConfig> = new Map();
 
 		for (const field of fields) {
-			const config = JSON.parse(JSON.stringify(field.config));
+			//* Keep schema functions and internals out of the JSON clone.
+			const source =
+				"validation" in field.config && field.config.validation
+					? {
+							...field.config,
+							validation: { ...field.config.validation, schema: undefined },
+						}
+					: field.config;
+			const config = JSON.parse(JSON.stringify(source));
 
 			if (field.type === "tab") {
 				const tab = config as FieldConfig<"tab">;

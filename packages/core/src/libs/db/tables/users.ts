@@ -1,14 +1,14 @@
 import type { ColumnType, Generated } from "kysely";
 import z from "zod";
 import type { MediaPosterPropsT } from "../../formatters/media.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const usersTable = defineTable("lucid_users", (adapter) => ({
+export const usersTable = defineCoreTable("lucid_users", (adapter) => ({
 	columns: {
 		id: {
 			schema: z.number(),
@@ -282,10 +282,6 @@ export const usersTable = defineTable("lucid_users", (adapter) => ({
 				)
 				.optional(),
 		},
-		permissions: {},
-		crop: {},
-		translations: {},
-		metadata: {},
 	},
 	query: {
 		filters: {

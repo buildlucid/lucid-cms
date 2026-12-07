@@ -1,4 +1,3 @@
-import type z from "zod";
 import type { LucidConfig, ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
 import parseEnv from "../runtime/parse-env.js";
@@ -11,6 +10,7 @@ import type {
 	LucidConfigDefinitionMeta,
 	RuntimeAdapter,
 } from "../runtime/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import parseAvailableEnv from "./parse-available-env.js";
 import processConfig from "./process-config.js";
 
@@ -34,7 +34,7 @@ export type ResolveConfigDefinitionResult = {
 	config: ResolvedLucidConfig;
 	adapter: RuntimeAdapter;
 	runtimeContext: AdapterRuntimeContext;
-	envSchema?: z.ZodType;
+	envSchema?: StandardSchemaV1;
 	env: EnvironmentVariables | undefined;
 	/** Original values for integrations that create another runtime host. */
 	rawEnv: Record<string, unknown> | undefined;
@@ -109,7 +109,7 @@ export const resolveConfigDefinition = async (props: {
 	definition: unknown;
 	/** Build and CLI loaders can collect project files before plugins consume the config. */
 	onRawConfig?: (config: LucidConfig) => Promise<void>;
-	envSchema?: z.ZodType;
+	envSchema?: StandardSchemaV1;
 	meta?: LucidConfigDefinitionMeta;
 	env?: Record<string, unknown>;
 	/** Loads environment values once the adapter resolves, instead of the adapter's own `getEnvVars`. */

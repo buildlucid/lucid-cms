@@ -1,4 +1,5 @@
-import { definePluginTask, LucidError, z } from "@lucidcms/core";
+import { definePluginTask, LucidError } from "@lucidcms/core";
+import z from "zod";
 import { errorPages } from "../../constants.js";
 import hookEvents from "../../hook-events/index.js";
 import createSiteLoader from "../../site/create-site-loader.js";

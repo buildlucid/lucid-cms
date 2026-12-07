@@ -15,7 +15,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { linkFieldConfig } from "./config.js";
 
 class LinkCustomField extends CustomField<"link"> {
@@ -98,7 +98,6 @@ class LinkCustomField extends CustomField<"link"> {
 	override get errors(): {
 		fieldType: CustomFieldErrorItem;
 		required: CustomFieldErrorItem;
-		zod: CustomFieldErrorItem;
 	} {
 		return {
 			...super.errors,
@@ -128,7 +127,7 @@ class LinkCustomField extends CustomField<"link"> {
 			label: z.string().optional().nullable(),
 		});
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const val = value as NonNullable<LinkResValue>;

@@ -1,6 +1,6 @@
-import type { z } from "zod";
 import { normalizeCopy } from "../i18n/index.js";
 import type { AdminCopyInput } from "../i18n/types.js";
+import type { ToolSchema } from "./types.js";
 
 /** Registered symbol recognizing tool definitions across core copies, including copies evaluated by config loaders. */
 export const toolDefinitionInternal = Symbol.for(
@@ -14,8 +14,8 @@ export const toolDefinitionBase = <
 	key: Key;
 	label?: AdminCopyInput;
 	description: Description;
-	input: z.ZodObject;
-	output: z.ZodObject;
+	input: ToolSchema;
+	output: ToolSchema;
 }) => ({
 	type: "tool-definition" as const,
 	key: options.key,

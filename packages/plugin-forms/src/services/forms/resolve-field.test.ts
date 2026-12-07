@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import { expect, test } from "vitest";
+import z from "zod";
 import defineFormFieldType from "../../define-form-field-type.js";
 import builtInFieldTypes from "../../field-types/index.js";
 import resolveField from "./resolve-field.js";

@@ -1,5 +1,6 @@
-import { copy, field, z } from "@lucidcms/core";
+import { copy, field } from "@lucidcms/core";
 import type { CollectionDefinition } from "@lucidcms/core/types";
+import z from "zod";
 import constants from "../constants.js";
 import type { CollectionConfig } from "../types/types.js";
 
@@ -52,7 +53,7 @@ const registerFields = (
 				},
 				validation: {
 					required: true,
-					zod: z.string().superRefine((value, ctx) => {
+					schema: z.string().superRefine((value, ctx) => {
 						if (value === "/") return;
 						if (value.includes("/")) {
 							ctx.addIssue({

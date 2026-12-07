@@ -4,26 +4,35 @@ import {
 	agentMessagePartSchema,
 	type StoredAgentMessagePart,
 } from "../../agent/messages.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampDefaulted, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentMessagesTable = defineTable("lucid_agent_messages", () => ({
-	columns: {
-		id: { schema: z.uuid(), type: "text" },
-		conversation_id: { schema: z.uuid(), type: "text" },
-		run_id: { schema: z.uuid().nullable(), type: "text" },
-		position: { schema: z.number().int().positive(), type: "integer" },
-		execution_version: {
-			schema: z.number().int().nonnegative(),
-			type: "integer",
+export const agentMessagesTable = defineCoreTable(
+	"lucid_agent_messages",
+	() => ({
+		columns: {
+			id: { schema: z.uuid(), type: "text" },
+			conversation_id: { schema: z.uuid(), type: "text" },
+			run_id: { schema: z.uuid().nullable(), type: "text" },
+			position: { schema: z.number().int().positive(), type: "integer" },
+			execution_version: {
+				schema: z.number().int().nonnegative(),
+				type: "integer",
+			},
+			revision: { schema: z.number().int().nonnegative(), type: "integer" },
+			role: { schema: z.enum(["user", "assistant"]), type: "text" },
+			parts: { schema: z.array(agentMessagePartSchema), type: "json" },
+			created_at: {
+				schema: z.union([z.string(), z.date()]),
+				type: "timestamp",
+			},
+			updated_at: {
+				schema: z.union([z.string(), z.date()]),
+				type: "timestamp",
+			},
 		},
-		revision: { schema: z.number().int().nonnegative(), type: "integer" },
-		role: { schema: z.enum(["user", "assistant"]), type: "text" },
-		parts: { schema: z.array(agentMessagePartSchema), type: "json" },
-		created_at: { schema: z.union([z.string(), z.date()]), type: "timestamp" },
-		updated_at: { schema: z.union([z.string(), z.date()]), type: "timestamp" },
-	},
-}));
+	}),
+);
 
 export interface LucidAgentMessages {
 	id: string;

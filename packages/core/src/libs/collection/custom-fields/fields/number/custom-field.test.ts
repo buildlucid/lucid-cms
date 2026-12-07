@@ -33,7 +33,7 @@ const NumberCollection = defineCollection({
 		}),
 		field.number("min_number", {
 			validation: {
-				zod: z.number().min(5),
+				schema: z.number().min(5),
 			},
 		}),
 	],
@@ -214,7 +214,7 @@ test("custom field config passes schema validation", async () => {
 		},
 		validation: {
 			required: true,
-			zod: z.number().min(5),
+			schema: z.number().min(5),
 		},
 	});
 	const res = await CustomFieldSchema.safeParseAsync(field.config);

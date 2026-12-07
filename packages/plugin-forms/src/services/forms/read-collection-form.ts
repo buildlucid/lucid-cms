@@ -1,5 +1,6 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type { ServiceFn, Toolkit } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	confirmationTypes,
 	FORMS_COLLECTION_KEY,

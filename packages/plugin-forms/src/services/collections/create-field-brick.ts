@@ -1,5 +1,6 @@
-import { copy, defineBrick, field, z } from "@lucidcms/core";
+import { copy, defineBrick, field } from "@lucidcms/core";
 import type { ContentFieldNode } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	brickFields,
 	FIELD_BRICK_PREFIX,
@@ -112,7 +113,7 @@ const createFieldBrick = (type: FormFieldTypeDefinition) => {
 					description: copy("admin:plugin.forms.brick.key.description"),
 				},
 				localized: false,
-				validation: { required: true, zod: keySchema },
+				validation: { required: true, schema: keySchema },
 				ui: { width: 6 },
 			}),
 			...layout,

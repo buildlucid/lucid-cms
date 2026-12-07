@@ -1,5 +1,6 @@
 import z from "zod";
 import { ResourceSourcesSchema } from "../resources/schema.js";
+import isStandardSchema from "../standard-schema/is-standard-schema.js";
 import type { LucidPluginDefinition } from "./types.js";
 
 const callback = <Callback>() =>
@@ -64,7 +65,7 @@ export const PluginDefinitionSchema: z.ZodType<LucidPluginDefinition> =
 						!!value &&
 						typeof value === "object" &&
 						"input" in value &&
-						value.input instanceof z.ZodType &&
+						isStandardSchema(value.input) &&
 						"run" in value &&
 						typeof value.run === "function",
 				),

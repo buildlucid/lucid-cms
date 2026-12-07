@@ -26,7 +26,8 @@
 		"@lucidcms/sharp": "*",
 		"@lucidcms/sqlite": "*",
 		"@lucidcms/sqlite-kv": "*",
-		"@lucidcms/worker-queues": "*"
+		"@lucidcms/worker-queues": "*",
+		"zod": "^4.6.6"
 	},
 	"devDependencies": {
 		"@electric-sql/pglite": "^0.5.16",

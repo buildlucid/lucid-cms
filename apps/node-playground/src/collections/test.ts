@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import IntroBrick from "../bricks/intro.js";
 
 const TestCollection = defineCollection({
@@ -29,7 +30,7 @@ const TestCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2).max(128),
+				schema: z.string().min(2).max(128),
 			},
 			showInList: true,
 		}),

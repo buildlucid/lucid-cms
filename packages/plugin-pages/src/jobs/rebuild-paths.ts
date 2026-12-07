@@ -1,5 +1,6 @@
-import { defineJob, z, LucidError } from "@lucidcms/core";
+import { defineJob, LucidError } from "@lucidcms/core";
 import type { JobDefinition } from "@lucidcms/core/types";
+import z from "zod";
 import rebuildPaths from "../services/rebuild-paths.js";
 import type { PluginOptionsInternal } from "../types/types.js";
 

@@ -4,15 +4,15 @@ import { notificationLevelSchema } from "../../../schemas/notifications.js";
 import type { NotificationLevel } from "../../../types/response.js";
 import { translatableCopySchema } from "../../i18n/copy.js";
 import type { TranslatableCopy } from "../../i18n/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampDefaulted,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const notificationsTable = defineTable(
+export const notificationsTable = defineCoreTable(
 	"lucid_notifications",
 	(adapter) => ({
 		columns: {

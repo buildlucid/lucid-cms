@@ -1,4 +1,3 @@
-import { z } from "@lucidcms/core";
 import {
 	getCollectionTableNames,
 	prefixGeneratedColName,
@@ -9,6 +8,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import {
 	DAY_MS,
 	SUBMISSIONS_COLLECTION_KEY,

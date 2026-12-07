@@ -152,7 +152,7 @@ export const normalizeEmailAttachments = (
 				name: copy("server:core.errors.validation.name"),
 				message: copy("server:core.errors.validation.message"),
 				status: 400,
-				zod: result.error,
+				issues: result.error.issues,
 			},
 			data: undefined,
 		};

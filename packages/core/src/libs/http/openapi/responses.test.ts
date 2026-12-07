@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import z from "zod";
+import type { StandardSchemaWithJson } from "../../standard-schema/types.js";
 import responses from "./responses.js";
 
 describe("OpenAPI responses", () => {
@@ -17,6 +18,63 @@ describe("OpenAPI responses", () => {
 			properties: { data: { type: "string" } },
 			required: ["data"],
 		});
+	});
+});
+
+describe("OpenAPI responses from other libraries", () => {
+	it("documents the data from its Standard JSON Schema and moves definitions into named components", async () => {
+		const dataSchema: StandardSchemaWithJson = {
+			"~standard": {
+				version: 1,
+				vendor: "test",
+				validate: (value) => ({ value }),
+				jsonSchema: {
+					input: () => ({}),
+					output: () => ({
+						$schema: "https://json-schema.org/draft/2020-12/schema",
+						type: "object",
+						properties: { author: { $ref: "#/$defs/Author" } },
+						required: ["author"],
+						$defs: {
+							Author: {
+								type: "object",
+								properties: { name: { type: "string" } },
+							},
+						},
+					}),
+				},
+			},
+		};
+		const content = responses({ dataSchema, paginated: true })[200];
+		if (!content || "$ref" in content) throw new Error("Expected a response");
+
+		const schema = content.content?.["application/json"]?.schema;
+		if (!schema || !("toOpenAPISchema" in schema)) {
+			throw new Error("Expected a resolver schema");
+		}
+		const resolved = await schema.toOpenAPISchema(undefined, "output");
+
+		expect(resolved.schema).toMatchObject({
+			properties: {
+				data: {
+					properties: {
+						author: {
+							$ref: expect.stringMatching(
+								/^#\/components\/schemas\/Author_[0-9a-f]{8}$/,
+							),
+						},
+					},
+				},
+				pagination: { $ref: "#/components/schemas/Pagination" },
+			},
+			required: ["data", "pagination"],
+		});
+		expect(Object.keys(resolved.components?.schemas ?? {})).toEqual(
+			expect.arrayContaining([
+				expect.stringMatching(/^Author_[0-9a-f]{8}$/),
+				"Pagination",
+			]),
+		);
 	});
 });
 

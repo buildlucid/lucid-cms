@@ -1,4 +1,5 @@
-import { defineRoute, logger, z } from "@lucidcms/core";
+import { defineRoute, logger } from "@lucidcms/core";
+import z from "zod";
 
 const bodySchema = z.object({
 	data: z.object({ callbackUrl: z.url() }),

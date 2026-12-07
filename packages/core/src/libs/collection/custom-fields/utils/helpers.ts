@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import type { StandardSchemaV1 } from "../../../standard-schema/types.js";
 import type { FieldConfig, FieldTypes } from "../types.js";
 
 /**
@@ -25,7 +25,7 @@ export const hasValidationConfig = (
 ): config is FieldConfig<FieldTypes> & {
 	validation?: {
 		required?: boolean;
-		zod?: ZodType<unknown>;
+		schema?: StandardSchemaV1;
 	};
 } => {
 	return (
@@ -33,15 +33,14 @@ export const hasValidationConfig = (
 	);
 };
 
-/**
- * Checks if the validation config object has a zod validation object.
- */
-export const hasZodValidation = (
+export const hasSchemaValidation = (
 	validation: unknown,
 ): validation is {
-	zod?: ZodType<unknown>;
+	schema?: StandardSchemaV1;
 } => {
 	return (
-		typeof validation === "object" && validation !== null && "zod" in validation
+		typeof validation === "object" &&
+		validation !== null &&
+		"schema" in validation
 	);
 };

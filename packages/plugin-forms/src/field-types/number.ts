@@ -1,4 +1,5 @@
-import { copy, field, z } from "@lucidcms/core";
+import { copy, field } from "@lucidcms/core";
+import z from "zod";
 import defineFormFieldType from "../define-form-field-type.js";
 import readNumber from "../shared/read-number.js";
 

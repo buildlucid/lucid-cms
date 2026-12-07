@@ -103,8 +103,9 @@ export default defineConfig({
 ```typescript
 import { cloudflare } from "@lucidcms/cloudflare";
 // lucid.config.ts
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { postgres } from "@lucidcms/postgres";
+import z from "zod";
 
 export const env = z.object({
   LUCID_DB: z.object({ connectionString: z.string() }),

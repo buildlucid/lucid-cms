@@ -3,6 +3,7 @@ import { isJsonObject } from "../../utils/helpers/is-json-object.js";
 import serviceWrapper from "../../utils/services/service-wrapper.js";
 import type { ServiceFn } from "../../utils/services/types.js";
 import { copy } from "../i18n/index.js";
+import validateSchema from "../standard-schema/validate-schema.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import { jobDefinitionInternal } from "./registry.js";
 import type {
@@ -95,8 +96,8 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 		: execute;
 
 	const parse = async (input: unknown) => {
-		const result = await options.input.safeParseAsync(input);
-		if (!result.success) {
+		const result = await validateSchema(options.input, input);
+		if (result.issues) {
 			return {
 				success: false as const,
 				error: {
@@ -104,11 +105,11 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 					message: copy("server:core.jobs.payload.invalid", {
 						data: { job: options.key },
 					}),
-					zod: result.error,
+					issues: result.issues,
 				},
 			};
 		}
-		if (result.data !== null && !isJsonObject(result.data)) {
+		if (result.value !== null && !isJsonObject(result.value)) {
 			return {
 				success: false as const,
 				error: {
@@ -120,7 +121,7 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 			};
 		}
 
-		return { success: true as const, data: result.data };
+		return { success: true as const, data: result.value };
 	};
 
 	return {
@@ -146,8 +147,8 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 				},
 				describe: async (input) => {
 					if (!options.describe) return { success: true, data: null };
-					const parsed = await options.input.safeParseAsync(input);
-					if (!parsed.success) {
+					const parsed = await validateSchema(options.input, input);
+					if (parsed.issues) {
 						return {
 							success: false,
 							error: {
@@ -155,13 +156,13 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 								message: copy("server:core.jobs.payload.invalid", {
 									data: { job: options.key },
 								}),
-								zod: parsed.error,
+								issues: parsed.issues,
 							},
 						};
 					}
 
 					try {
-						const description = options.describe({ input: parsed.data });
+						const description = options.describe({ input: parsed.value });
 						if (!isJsonObject(description)) {
 							return {
 								success: false,
@@ -189,16 +190,17 @@ const defineJob = <const Key extends string, Input extends JobPayload | null>(
 				...(options.onPermanentFailure
 					? {
 							onPermanentFailure: async (context, failure) => {
-								const parsed = await options.input.safeParseAsync(
+								const parsed = await validateSchema(
+									options.input,
 									failure.input,
 								);
-								if (!parsed.success) return;
+								if (parsed.issues) return;
 
 								await options.onPermanentFailure?.({
 									context,
 									failure: {
 										jobId: failure.jobId,
-										input: parsed.data,
+										input: parsed.value,
 										attempts: failure.attempts,
 										errorMessage: failure.errorMessage,
 										...(failure.error ? { error: failure.error } : {}),

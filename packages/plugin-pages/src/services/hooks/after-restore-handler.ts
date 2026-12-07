@@ -1,5 +1,6 @@
-import { z, LucidError } from "@lucidcms/core";
+import { LucidError } from "@lucidcms/core";
 import type { LucidHookDocuments } from "@lucidcms/core/types";
+import z from "zod";
 import type { PluginOptionsInternal } from "../../types/types.js";
 import getRouteVersionTypes from "../../utils/get-route-version-types.js";
 import getTargetCollection from "../get-target-collection.js";

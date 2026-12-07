@@ -1,11 +1,11 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import { versionTypesSchema } from "../../../schemas/document-versions.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 import { isDocumentTableName } from "./document-table-name.js";
 
-export const documentVersionsTable = defineTable(
+export const documentVersionsTable = defineCoreTable(
 	"lucid_document__collection-key__ver",
 	() => ({
 		columns: {

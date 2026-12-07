@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const userRolesTable = defineTable("lucid_user_roles", () => ({
+export const userRolesTable = defineCoreTable("lucid_user_roles", () => ({
 	columns: {
 		id: {
 			schema: z.number(),

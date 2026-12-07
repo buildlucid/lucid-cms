@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { EmailDeliveryStatus } from "@lucidcms/core/types";
+import z from "zod";
 import normalizeMessageId from "./normalize-message-id.js";
 
 /** Maps Email Sending events to Lucid statuses. */

@@ -2,10 +2,10 @@ import type { JSONColumnType } from "kysely";
 import z from "zod";
 import { userPreferencesSchema } from "../../../schemas/users.js";
 import type { UserPreferences } from "../../../types/response.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampDefaulted } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const userPreferencesTable = defineTable(
+export const userPreferencesTable = defineCoreTable(
 	"lucid_user_preferences",
 	() => ({
 		columns: {

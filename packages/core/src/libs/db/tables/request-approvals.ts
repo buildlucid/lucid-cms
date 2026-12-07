@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 /** An approval counts while its revision matches the request's current revision. */
-export const requestApprovalsTable = defineTable(
+export const requestApprovalsTable = defineCoreTable(
 	"lucid_request_approvals",
 	() => ({
 		columns: {

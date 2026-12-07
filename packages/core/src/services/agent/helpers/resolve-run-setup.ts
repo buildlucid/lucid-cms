@@ -1,4 +1,3 @@
-import z from "zod";
 import {
 	getAvailableTools,
 	getCapabilityProviders,
@@ -15,8 +14,12 @@ import type {
 import { getExternalCapability } from "../../../libs/permission/capabilities.js";
 import { Permissions } from "../../../libs/permission/definitions.js";
 import hasPermission from "../../../libs/permission/has-permission.js";
+import toJsonSchema from "../../../libs/standard-schema/to-json-schema.js";
 import allowOptionalNulls from "../../../libs/tools/allow-optional-nulls.js";
-import type { AgentToolAuthority } from "../../../libs/tools/types.js";
+import type {
+	AgentToolAuthority,
+	ToolSchema,
+} from "../../../libs/tools/types.js";
 import type { AgentScreen, AiAccessFeature } from "../../../types/response.js";
 import type { ServiceContext } from "../../../utils/services/types.js";
 import { deleteMemoryToolKey } from "../tools/memory-delete/constants.js";
@@ -29,12 +32,12 @@ const memoryToolKeys: ReadonlySet<string> = new Set([
 ]);
 
 //* definitions are immutable, so each input schema only needs converting once
-const inputSchemas = new WeakMap<z.ZodObject, Record<string, unknown>>();
-const toInputSchema = (input: z.ZodObject) => {
+const inputSchemas = new WeakMap<ToolSchema, Record<string, unknown>>();
+const toInputSchema = (input: ToolSchema) => {
 	const existing = inputSchemas.get(input);
 	if (existing) return existing;
 
-	const schema = allowOptionalNulls(z.toJSONSchema(input, { io: "input" }));
+	const schema = allowOptionalNulls(toJsonSchema(input, "input"));
 	inputSchemas.set(input, schema);
 	return schema;
 };

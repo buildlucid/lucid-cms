@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
+import z from "zod";
 import { categoryKeySchema } from "./settings.js";
 
 /** Room for the signed policy snapshot each decision carries. */

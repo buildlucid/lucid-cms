@@ -42,6 +42,8 @@ import {
 } from "../resources/schema.js";
 import { isSkillDefinition } from "../skills/registry.js";
 import type { SkillDefinition } from "../skills/types.js";
+import isStandardSchema from "../standard-schema/is-standard-schema.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import { toMcpTools } from "../tools/define-tool.js";
 import { isToolDefinition } from "../tools/registry.js";
 import type { McpToolDefinition } from "../tools/types.js";
@@ -430,13 +432,10 @@ const ConfigSchema: z.ZodType<ResolvedLucidConfig> = z.strictObject({
 			z.strictObject({
 				enabled: z.boolean(),
 				schema: z
-					.custom<z.ZodType<string>>(
-						(value) =>
-							!!value &&
-							typeof value === "object" &&
-							"safeParseAsync" in value &&
-							typeof value.safeParseAsync === "function",
-					)
+					.custom<StandardSchemaV1<unknown, string>>(isStandardSchema, {
+						message:
+							"Provide a Standard Schema, such as one from Zod, Valibot or ArkType",
+					})
 					.default(defaultPasswordSchema),
 			}),
 		),

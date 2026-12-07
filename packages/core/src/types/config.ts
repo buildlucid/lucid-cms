@@ -1,5 +1,4 @@
 import type { AdminConfig } from "@lucidcms/admin/types";
-import type z from "zod";
 import type { AgentDefinition } from "../libs/agent/types.js";
 import type { AuthProvider } from "../libs/auth-providers/types.js";
 import type { CaptchaConfig } from "../libs/captcha/types.js";
@@ -44,6 +43,7 @@ import type {
 } from "../libs/resources/types.js";
 import type { SeedDefinition } from "../libs/seed/types.js";
 import type { SkillDefinition } from "../libs/skills/types.js";
+import type { StandardSchemaV1 } from "../libs/standard-schema/types.js";
 import type {
 	McpToolDefinition,
 	McpToolListItem,
@@ -437,9 +437,10 @@ export interface LucidConfig {
 					/** Allow password login. Defaults to true. */
 					enabled?: boolean;
 					/**
-					 * Validates new passwords without applying transforms. Defaults to 8 to 128 characters.
+					 * Validates new passwords with Standard Schema and keeps the original value.
+					 * Defaults to 8 to 128 characters.
 					 */
-					schema?: z.ZodType<string>;
+					schema?: StandardSchemaV1<unknown, string>;
 			  };
 		/** Emails a login link and code. Requires an email adapter. */
 		magicLink?:
@@ -812,7 +813,7 @@ export interface ResolvedLucidConfig {
 	auth: {
 		password: {
 			enabled: boolean;
-			schema: z.ZodType<string>;
+			schema: StandardSchemaV1<unknown, string>;
 		};
 		magicLink: {
 			enabled: boolean;

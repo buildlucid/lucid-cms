@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const notificationRecipientsTable = defineTable(
+export const notificationRecipientsTable = defineCoreTable(
 	"lucid_notification_recipients",
 	() => ({
 		columns: {

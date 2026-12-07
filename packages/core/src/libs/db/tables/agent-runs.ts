@@ -6,14 +6,14 @@ import {
 	agentRunWaitingForSchema,
 } from "../../../schemas/agent.js";
 import { type Checkpoint, checkpointSchema } from "../../agent/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	TimestampDefaulted,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentRunsTable = defineTable("lucid_agent_runs", () => ({
+export const agentRunsTable = defineCoreTable("lucid_agent_runs", () => ({
 	columns: {
 		id: { schema: z.uuid(), type: "text" },
 		conversation_id: { schema: z.uuid(), type: "text" },

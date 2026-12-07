@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentRoutineToolsTable = defineTable(
+export const agentRoutineToolsTable = defineCoreTable(
 	"lucid_agent_routine_tools",
 	(adapter) => ({
 		columns: {

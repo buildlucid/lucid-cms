@@ -14,7 +14,9 @@ test("collection field responses expose validation metadata and preserve server 
 		fields: [
 			field.repeater("items", {
 				fields: [
-					field.text("title", { validation: { required: true, zod: schema } }),
+					field.text("title", {
+						validation: { required: true, schema },
+					}),
 				],
 			}),
 		],
@@ -38,7 +40,7 @@ test("collection field responses expose validation metadata and preserve server 
 	const source = collection.fields.get("title");
 	if (source?.config.type !== "text")
 		throw new Error("Expected the configured text field");
-	expect(source.config.validation?.zod).toBe(schema);
+	expect(source.config.validation?.schema).toBe(schema);
 });
 
 test("collection responses send the permissions fields and bricks opt in to", () => {

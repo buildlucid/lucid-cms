@@ -1,4 +1,5 @@
-import type { z } from "@lucidcms/core";
+import type { StandardSchemaV1 } from "@lucidcms/core/types";
+import type z from "zod";
 
 /** Shorter names for what a length, count or size limit applies to. */
 const limits = {
@@ -6,14 +7,20 @@ const limits = {
 	too_small: { string: "too_short", array: "too_few", set: "too_few" },
 } as const;
 
+/** Zod issues retain their string `code` through Standard Schema. */
+const isZodIssue = (
+	issue: StandardSchemaV1.Issue | undefined,
+): issue is z.core.$ZodIssue =>
+	issue !== undefined && "code" in issue && typeof issue.code === "string";
+
 /**
- * Says why an answer was refused, for scripts that word errors themselves: `too_long`,
- * `too_short`, `too_large`, `too_small`, `too_many`, `too_few`, `format` for addresses and dates,
- * `not_an_option`, `step`, or `invalid`. A field type's own refinements can name theirs with
- * `params: { code }`.
+ * Maps Zod issues to submission error codes. Refinements can supply `params.code`. Other libraries
+ * fall back to `invalid`.
  */
-const issueCode = (issue: z.core.$ZodIssue | undefined): string => {
-	switch (issue?.code) {
+const issueCode = (issue: StandardSchemaV1.Issue | undefined): string => {
+	if (!isZodIssue(issue)) return "invalid";
+
+	switch (issue.code) {
 		case "too_big":
 		case "too_small": {
 			const sized: Record<string, string> = limits[issue.code];

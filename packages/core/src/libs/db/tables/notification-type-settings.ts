@@ -1,9 +1,9 @@
 import type { JSONColumnType } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt, TimestampDefaulted } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const notificationTypeSettingsTable = defineTable(
+export const notificationTypeSettingsTable = defineCoreTable(
 	"lucid_notification_type_settings",
 	(adapter) => ({
 		columns: {

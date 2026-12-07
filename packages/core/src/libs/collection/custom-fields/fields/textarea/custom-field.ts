@@ -10,7 +10,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { textareaFieldConfig } from "./config.js";
 
 class TextareaCustomField extends CustomField<"textarea"> {
@@ -77,7 +77,7 @@ class TextareaCustomField extends CustomField<"textarea"> {
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.string();
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		return {

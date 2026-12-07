@@ -2,14 +2,14 @@ import type { Generated, JSONColumnType } from "kysely";
 import z from "zod";
 import { emailDeliveryStatusSchema } from "../../../schemas/email.js";
 import type { EmailDeliveryStatus } from "../../email/types.js";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const emailTransactionsTable = defineTable(
+export const emailTransactionsTable = defineCoreTable(
 	"lucid_email_transactions",
 	(adapter) => ({
 		columns: {

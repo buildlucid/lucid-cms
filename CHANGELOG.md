@@ -50,6 +50,7 @@
 - Media now records whether images are HDR, as `meta.hdr`. ([87e3161](https://github.com/buildlucid/lucid-cms/commit/87e3161c005e7ac0a4c847965f63e7409e99face))
 - Photos and videos uploaded in the admin now have their location, camera serial numbers and tagged people removed before they leave the browser, with `media.metadata` to choose what's kept or also remove the date taken. ([f673a29](https://github.com/buildlucid/lucid-cms/commit/f673a2934569f7013c67b3c3a743cf96a6befbb4))
 - Added `toolkit.ai` for plugins and your own code to generate text and typed data with Lucid AI, which `ai.customGeneration: false` turns off, and `toolkit.media` helpers that generate images, audio and alt text. ([620949a](https://github.com/buildlucid/lucid-cms/commit/620949a7672e7eff346bc0504162218edc76098a))
+- Routes, field validation, tools, jobs, `env`, notifications, query results and the other places you pass a schema now take any Standard Schema library, such as Valibot or ArkType, as well as Zod. Plugins can validate with the schemas they're given through `validateSchema`.
 
 ### Breaking Changes:
 
@@ -132,6 +133,10 @@
 - Type names now write acronyms as words, so `KyselyDB`, `LucidDB`, `OIDCAdapter`, `OIDCAuthConfig`, `FieldUIConfig`, `CollectionPreviewURLResolver` and its props, and the global `LucidCMS` namespace are now `KyselyDb`, `LucidDb`, `OidcAdapter`, `OidcAuthConfig`, `FieldUiConfig`, `CollectionPreviewUrlResolver` and `LucidCms`. `SelectReValue` is now `SelectResValue`. ([a80ca26](https://github.com/buildlucid/lucid-cms/commit/a80ca26d96e0b20411050713947310a859d59c7c))
 - Middleware exports such as `authenticateMiddleware` and `validateCSRFMiddleware` are now on `middleware`, such as `middleware.authenticate()` and `middleware.validateCsrf()`. `logRouteMiddleware` and `authorizePrivateMediaMiddleware` were removed. ([ade48d1](https://github.com/buildlucid/lucid-cms/commit/ade48d1a60e822c4382acf9a24342bbd2b7055e1))
 - Arrays in plugin `defaults` now combine across plugins, instead of a later plugin's array replacing an earlier one's. ([a80ca26](https://github.com/buildlucid/lucid-cms/commit/a80ca26d96e0b20411050713947310a859d59c7c))
+- Field `validation.zod` is now `validation.schema`.
+- `@lucidcms/core` no longer exports `z`. Add `zod` to your dependencies and import it from there.
+- `LucidError` and service errors take `issues`, such as `issues: result.error.issues`, instead of `zod`.
+- `defineTable` columns no longer take a `schema`, and the `results` option was removed. To validate rows, pass a schema to `many()` or `first()` on a query.
 
 ### Bug Fixes:
 

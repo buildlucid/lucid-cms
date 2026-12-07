@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const mediaAwaitingSyncTable = defineTable(
+export const mediaAwaitingSyncTable = defineCoreTable(
 	"lucid_media_awaiting_sync",
 	(adapter) => ({
 		columns: {

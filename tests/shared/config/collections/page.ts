@@ -1,4 +1,5 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 /** Plain pages with revisions, which every setup registers so tests can rely on them. */
 const PageCollection = defineCollection({
@@ -10,7 +11,7 @@ const PageCollection = defineCollection({
 	revisions: true,
 	fields: [
 		field.text("title", {
-			validation: { required: true, zod: z.string().min(1).max(128) },
+			validation: { required: true, schema: z.string().min(1).max(128) },
 			showInList: true,
 			useAsLabel: true,
 		}),

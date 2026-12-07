@@ -1,5 +1,6 @@
-import { copy, logger, z } from "@lucidcms/core";
+import { copy, logger } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import { indexNow, PLUGIN_KEY } from "../../constants.js";
 import type { SeoPluginOptionsInternal } from "../parse-plugin-options.js";
 import diffUrls from "./diff-urls.js";

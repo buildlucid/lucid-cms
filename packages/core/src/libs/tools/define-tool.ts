@@ -1,6 +1,6 @@
 import type { ContentBlock } from "@modelcontextprotocol/server";
-import type { z } from "zod";
 import type { AdminCopyInput } from "../i18n/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import defineAgentTool from "./define-agent-tool.js";
 import defineMcpTool from "./define-mcp-tool.js";
 import type {
@@ -19,6 +19,7 @@ import type {
 	Tool,
 	ToolHandler,
 	ToolOptions,
+	ToolSchema,
 	ToolScopeOptions,
 } from "./types.js";
 
@@ -39,8 +40,8 @@ export type ToolResult<Output> = Pick<
 /** What the tool is. Everything about how a surface offers it goes in that surface's block. */
 type ToolBase<
 	Key extends string,
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 	Description = string,
 > = ToolOptions<Key, Input, Output, Description> & {
 	/** The handler changes nothing, defaulting to false. Agents checkpoint writes; MCP clients are told it only reads. */
@@ -48,17 +49,17 @@ type ToolBase<
 };
 
 /** How agents are offered the tool. */
-type ToolAgentBlock<Input extends z.ZodObject> = Omit<
-	AgentToolBaseOptions<string, Input, z.ZodObject>,
-	keyof ToolOptions<string, Input, z.ZodObject> | "readOnly" | "parallelSafe"
+type ToolAgentBlock<Input extends ToolSchema> = Omit<
+	AgentToolBaseOptions<string, Input, ToolSchema>,
+	keyof ToolOptions<string, Input, ToolSchema> | "readOnly" | "parallelSafe"
 > & {
 	/** Allows independent reads to run concurrently. Only applies when the tool is `readOnly`. */
 	parallelSafe?: boolean;
 };
 
 /** How MCP clients are offered the tool. */
-type ToolMcpBlock<Input extends z.ZodObject> = ToolScopeOptions<
-	z.output<Input>
+type ToolMcpBlock<Input extends ToolSchema> = ToolScopeOptions<
+	StandardSchemaV1.InferOutput<Input>
 > & {
 	scopes: McpToolDefinition["scopes"];
 	/** Extra behavior hints. `readOnlyHint` comes from the tool's `readOnly`. */
@@ -66,19 +67,23 @@ type ToolMcpBlock<Input extends z.ZodObject> = ToolScopeOptions<
 };
 
 type Handler<
-	Input extends z.ZodObject,
-	Output extends z.ZodObject,
+	Input extends ToolSchema,
+	Output extends ToolSchema,
 	Execution,
-> = ToolHandler<z.output<Input>, ToolResult<z.output<Output>>, Execution>;
+> = ToolHandler<
+	StandardSchemaV1.InferOutput<Input>,
+	ToolResult<StandardSchemaV1.InferOutput<Output>>,
+	Execution
+>;
 
 /** Builds `defineTool`, with `core` marking the definitions as Lucid's own. */
 const createDefineTool = (core: boolean) => {
 	function defineTool<
 		const Key extends string,
-		Input extends z.ZodObject,
-		Output extends z.ZodObject,
-		Data extends z.ZodType<Record<string, unknown>>,
-		Response extends z.ZodType<Record<string, unknown>>,
+		Input extends ToolSchema,
+		Output extends ToolSchema,
+		Data extends StandardSchemaV1<unknown, Record<string, unknown>>,
+		Response extends StandardSchemaV1<unknown, Record<string, unknown>>,
 		Skippable extends boolean = false,
 	>(
 		options: ToolBase<Key, Input, Output, AgentToolDescription> & {
@@ -100,17 +105,18 @@ const createDefineTool = (core: boolean) => {
 				args: Parameters<Handler<Input, Output, AgentExecution>>[0] &
 					AgentToolAnswer<Data, Response, Skippable>,
 			) =>
-				| ToolResult<z.output<Output>>
-				| AgentToolInteraction<z.input<Data>>
+				| ToolResult<StandardSchemaV1.InferOutput<Output>>
+				| AgentToolInteraction<StandardSchemaV1.InferInput<Data>>
 				| Promise<
-						ToolResult<z.output<Output>> | AgentToolInteraction<z.input<Data>>
+						| ToolResult<StandardSchemaV1.InferOutput<Output>>
+						| AgentToolInteraction<StandardSchemaV1.InferInput<Data>>
 				  >;
 		},
 	): Tool<Key, "agent">;
 	function defineTool<
 		const Key extends string,
-		Input extends z.ZodObject,
-		Output extends z.ZodObject,
+		Input extends ToolSchema,
+		Output extends ToolSchema,
 	>(
 		options: ToolBase<Key, Input, Output> & {
 			agent: ToolAgentBlock<Input>;
@@ -120,8 +126,8 @@ const createDefineTool = (core: boolean) => {
 	): Tool<Key, "agent" | "mcp">;
 	function defineTool<
 		const Key extends string,
-		Input extends z.ZodObject,
-		Output extends z.ZodObject,
+		Input extends ToolSchema,
+		Output extends ToolSchema,
 	>(
 		options: ToolBase<Key, Input, Output, AgentToolDescription> & {
 			agent: ToolAgentBlock<Input>;
@@ -131,8 +137,8 @@ const createDefineTool = (core: boolean) => {
 	): Tool<Key, "agent">;
 	function defineTool<
 		const Key extends string,
-		Input extends z.ZodObject,
-		Output extends z.ZodObject,
+		Input extends ToolSchema,
+		Output extends ToolSchema,
 	>(
 		options: ToolBase<Key, Input, Output> & {
 			agent?: never;
@@ -141,23 +147,18 @@ const createDefineTool = (core: boolean) => {
 		},
 	): Tool<Key, "mcp">;
 	function defineTool(
-		options: ToolBase<
-			string,
-			z.ZodObject,
-			z.ZodObject,
-			AgentToolDescription
-		> & {
-			agent?: ToolAgentBlock<z.ZodObject> & {
+		options: ToolBase<string, ToolSchema, ToolSchema, AgentToolDescription> & {
+			agent?: ToolAgentBlock<ToolSchema> & {
 				interaction?: DefineInteractiveAgentToolOptions<
 					string,
-					z.ZodObject,
-					z.ZodObject,
-					z.ZodType<Record<string, unknown>>,
-					z.ZodType<Record<string, unknown>>,
+					ToolSchema,
+					ToolSchema,
+					StandardSchemaV1<unknown, Record<string, unknown>>,
+					StandardSchemaV1<unknown, Record<string, unknown>>,
 					boolean
 				>["interaction"];
 			};
-			mcp?: ToolMcpBlock<z.ZodObject>;
+			mcp?: ToolMcpBlock<ToolSchema>;
 			// oxlint-disable-next-line typescript/no-explicit-any -- the overloads type each handler; this signature only joins them
 			handler: (args: any) => any;
 		},
@@ -226,7 +227,8 @@ const createDefineTool = (core: boolean) => {
  * Defines a tool once for agents, MCP clients or both.
  * The top level says what the tool is; an `agent` or `mcp` block says how that surface offers it,
  * and the tool is only offered on surfaces it has a block for. List it in an agent's `tools` or in `mcp.tools`.
- * Keys starting with `lucid_` are reserved for Lucid's own tools.
+ * Keys starting with `lucid_` are reserved for Lucid's own tools. `input` and `output` take object
+ * schemas from any Standard Schema library with Standard JSON Schema support, such as Zod or ArkType.
  *
  * @example
  * ```ts

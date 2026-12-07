@@ -8,10 +8,10 @@ import type {
 	DeployRunSource,
 	DeployRunStatus,
 } from "../../../types/response.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const deployRunsTable = defineTable("lucid_deploy_runs", () => ({
+export const deployRunsTable = defineCoreTable("lucid_deploy_runs", () => ({
 	columns: {
 		id: { schema: z.number(), type: "primary" },
 		deploy_key: { schema: z.string(), type: "text" },

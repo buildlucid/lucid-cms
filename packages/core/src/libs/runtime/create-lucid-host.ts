@@ -1,4 +1,3 @@
-import type z from "zod";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import { LucidError } from "../../utils/errors/index.js";
 import createServiceContext from "../../utils/services/create-service-context.js";
@@ -19,6 +18,7 @@ import { setProjectTranslations } from "../i18n/translate.js";
 import type { TranslationBundles, TranslationStore } from "../i18n/types.js";
 import logger from "../logger/index.js";
 import type { LoggerOverride } from "../logger/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import createToolkit from "../toolkit/create-toolkit.js";
 import type { Toolkit } from "../toolkit/types.js";
 import createLucidAdapters, {
@@ -57,7 +57,7 @@ export type CreateLucidHostOptions = CreateLucidHostSharedOptions &
 	(
 		| {
 				definition: LucidConfigDefinition;
-				envSchema?: z.ZodType;
+				envSchema?: StandardSchemaV1;
 				env?: Record<string, unknown>;
 				translationBundles?: TranslationBundles;
 				meta?: LucidConfigDefinitionMeta;

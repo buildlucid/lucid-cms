@@ -1,16 +1,23 @@
 import z from "zod";
+import isPlainObject from "../../utils/helpers/is-plain-object.js";
 import type { EnvironmentVariables } from "../runtime/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
+import validateSchemaSync from "../standard-schema/validate-schema-sync.js";
 
-/** Parses available env values with schema defaults and coercion while preserving rejected values for Node config reads that may lack runtime secrets. */
+/**
+ * Applies env defaults and coercion for Node config reads that may lack runtime secrets.
+ * @remarks Zod objects parse each field independently. Other schemas keep raw values if sync
+ * validation fails or returns a non-object.
+ */
 const parseAvailableEnv = (
 	env: Record<string, unknown> | undefined,
-	schema: z.ZodType | undefined,
+	schema: StandardSchemaV1 | undefined,
 ): EnvironmentVariables | undefined => {
 	if (!schema) return env;
 	if (!(schema instanceof z.ZodObject)) {
-		const parsed = schema.safeParse(env ?? {});
-		return parsed.success && parsed.data && typeof parsed.data === "object"
-			? { ...env, ...parsed.data }
+		const result = validateSchemaSync(schema, env ?? {});
+		return result && !result.issues && isPlainObject(result.value)
+			? { ...env, ...result.value }
 			: env;
 	}
 

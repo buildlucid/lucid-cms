@@ -1,5 +1,6 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
 import type { LucidConfig } from "@lucidcms/core/types";
+import z from "zod";
 
 /** Content in English and French. Spread it into a setup's config as `localization`. */
 export const localization = {
@@ -20,7 +21,7 @@ export const ArticleCollection = defineCollection({
 	localized: true,
 	fields: [
 		field.text("title", {
-			validation: { required: true, zod: z.string().min(1).max(128) },
+			validation: { required: true, schema: z.string().min(1).max(128) },
 			useAsLabel: true,
 		}),
 	],

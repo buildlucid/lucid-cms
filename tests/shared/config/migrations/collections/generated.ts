@@ -1,4 +1,5 @@
-import { defineCollection, field, z } from "@lucidcms/core";
+import { defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 
 export const GENERATED_KEY = "mig-generated";
 

@@ -1,4 +1,4 @@
-import { z } from "@lucidcms/core";
+import z from "zod";
 import {
 	MAX_CATEGORIES,
 	MAX_COOKIES_PER_CATEGORY,

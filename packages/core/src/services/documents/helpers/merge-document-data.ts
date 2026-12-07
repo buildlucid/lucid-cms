@@ -309,7 +309,7 @@ const mergeDocumentData = (
 			error: {
 				status: 400,
 				message: copy("server:core.documents.authoring.structure.invalid"),
-				zod: parsed.error,
+				issues: parsed.error.issues,
 			},
 			data: undefined,
 		};

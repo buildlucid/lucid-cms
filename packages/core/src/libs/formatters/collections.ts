@@ -279,10 +279,10 @@ const formatField = (
 	if (
 		"validation" in field &&
 		field.validation &&
-		"zod" in field.validation &&
+		"schema" in field.validation &&
 		"validation" in formattedField
 	) {
-		const { zod: _schema, ...validation } = field.validation;
+		const { schema: _schema, ...validation } = field.validation;
 		formattedField.validation = validation;
 	}
 

@@ -1,5 +1,7 @@
 import z from "zod";
 import { LucidError } from "../../../utils/errors/index.js";
+import describeIssues from "../../standard-schema/describe-issues.js";
+import validateSchema from "../../standard-schema/validate-schema.js";
 import createToolkit from "../../toolkit/create-toolkit.js";
 import createTaskServiceContext from "./create-task-service-context.js";
 import defineRuntimeTask from "./define-runtime-task.js";
@@ -21,6 +23,15 @@ const pluginTask = defineRuntimeTask({
 			});
 		}
 
+		const taskInput = await validateSchema(task.input, input.input);
+		if (taskInput.issues) {
+			throw new LucidError({
+				status: 400,
+				message: `The "${input.pluginKey}" plugin's "${input.taskKey}" task was given invalid input. ${describeIssues(taskInput.issues)}`,
+				issues: taskInput.issues,
+			});
+		}
+
 		const serviceContext = createTaskServiceContext(
 			context,
 			await context.connect(),
@@ -29,7 +40,7 @@ const pluginTask = defineRuntimeTask({
 		return task.run({
 			context: serviceContext,
 			toolkit: createToolkit(serviceContext),
-			input: task.input.parse(input.input),
+			input: taskInput.value,
 		});
 	},
 });

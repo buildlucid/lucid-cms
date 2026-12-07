@@ -98,7 +98,7 @@ export type ServiceWrapperConfig = {
 	 */
 	isolate?: boolean;
 	/** Fallback error details merged with service errors. */
-	defaultError?: Omit<Partial<LucidErrorData>, "zod" | "errors">;
+	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">;
 	/** Log caught exceptions. Defaults to false. */
 	logError?: boolean;
 };

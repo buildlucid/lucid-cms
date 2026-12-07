@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 /** Single-use codes that stand in for an authenticator app code. */
-export const userRecoveryCodesTable = defineTable(
+export const userRecoveryCodesTable = defineCoreTable(
 	"lucid_user_recovery_codes",
 	() => ({
 		columns: {

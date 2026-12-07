@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { z } from "@lucidcms/core";
 import { pluginDirectory } from "@lucidcms/core/extension";
+import z from "zod";
 import { PLUGIN_KEY } from "../constants.js";
 
 /** What a metadata file holds. Values that aren't text read as null. */

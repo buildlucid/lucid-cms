@@ -26,7 +26,7 @@ export type QueryResult<T, V extends boolean = false> = V extends true
 export type ValidationConfig<V extends boolean = false> = {
 	enabled?: V;
 	schema?: ZodObject;
-	defaultError?: Omit<Partial<LucidErrorData>, "zod" | "errors">;
+	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">;
 };
 
 export interface ValidationConfigExtend<

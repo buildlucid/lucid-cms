@@ -1,9 +1,9 @@
-import { z } from "@lucidcms/core";
 import {
 	buildTableName,
 	prefixGeneratedColName,
 } from "@lucidcms/core/extension";
 import type { LucidBrickTableName, ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import type {
 	CollectionConfig,
 	RouteSegmentSelection,

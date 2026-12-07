@@ -1,10 +1,10 @@
-import type z from "zod";
 import type { ResolvedLucidConfig } from "../../types/config.js";
 import type { NotificationLevel } from "../../types/response.js";
 import type { EmailTemplateInput, EmailTemplateName } from "../email/types.js";
 import type { AdminCopyInput, CopyInput } from "../i18n/types.js";
 import type { PermissionGrant } from "../permission/has-permission.js";
 import type { Permission } from "../permission/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 
 /** Groups types in the settings and inbox. Share one object across the types it covers. */
 export type NotificationCategory = {
@@ -101,10 +101,18 @@ export type NotificationEmail<Data, Template extends string = never> = {
 	template?: Template;
 } & NotificationEmailDataOption<Data, Template>;
 
+/** Standard Schema for a notification data object. */
+export type NotificationDataSchema = StandardSchemaV1<
+	Record<string, unknown>,
+	Record<string, unknown>
+>;
+
 export type DefineNotificationOptions<
 	Key extends string,
-	Data extends z.ZodObject,
-	Template extends NotificationEmailTemplateName<z.output<Data>> = never,
+	Data extends NotificationDataSchema,
+	Template extends NotificationEmailTemplateName<
+		StandardSchemaV1.InferOutput<Data>
+	> = never,
 > = {
 	/** Unique `area:event` key with the event in the past tense, eg. `shop:order-failed`. */
 	key: Key;
@@ -120,7 +128,7 @@ export type DefineNotificationOptions<
 	audience: NotificationAudience;
 	/** Hides the type from the email preferences of people who can't receive it. Defaults to everyone. */
 	receivable?: NotificationReceivable;
-	/** Validates the data passed on send. */
+	/** Validates data when sending the notification. */
 	data: Data;
 	/** Starting settings. Both default to true. */
 	defaults?: {
@@ -128,13 +136,15 @@ export type DefineNotificationOptions<
 		email?: boolean;
 	};
 	/** Builds the stored title, body and link from the data. Runs when the notification is sent. */
-	render: (props: { data: z.output<Data> }) => NotificationRender;
-	email?: NotificationEmail<z.output<Data>, Template>;
+	render: (props: {
+		data: StandardSchemaV1.InferOutput<Data>;
+	}) => NotificationRender;
+	email?: NotificationEmail<StandardSchemaV1.InferOutput<Data>, Template>;
 };
 
 export type NotificationDefinition<
 	Key extends string = string,
-	Data extends z.ZodObject = z.ZodObject,
+	Data extends NotificationDataSchema = NotificationDataSchema,
 > = {
 	type: "notification-definition";
 	key: Key;
@@ -152,23 +162,27 @@ export type NotificationDefinition<
 		email: boolean;
 	};
 	//* method syntax keeps every data schema assignable to AnyNotificationDefinition
-	render(props: { data: z.output<Data> }): NotificationRender;
+	render(props: {
+		data: StandardSchemaV1.InferOutput<Data>;
+	}): NotificationRender;
 	email: {
 		delayMinutes: number;
 		template?: string;
-		data?(props: { data: z.output<Data> }): Record<string, unknown>;
+		data?(props: {
+			data: StandardSchemaV1.InferOutput<Data>;
+		}): Record<string, unknown>;
 	};
 };
 
 /** Any notification definition accepted by Lucid config. */
 export type AnyNotificationDefinition = NotificationDefinition<
 	string,
-	z.ZodObject
+	NotificationDataSchema
 >;
 
 /** The data a definition accepts on send. */
 export type NotificationData<Definition extends AnyNotificationDefinition> =
-	z.input<Definition["data"]>;
+	StandardSchemaV1.InferInput<Definition["data"]>;
 
 export type NotificationReceipt = {
 	/** Null when the type is turned off or nobody is left to tell. */

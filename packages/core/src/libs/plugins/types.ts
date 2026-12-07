@@ -1,5 +1,4 @@
 import type { InlineConfig, PluginOption } from "vite";
-import type z from "zod";
 import type { LucidConfig, ResolvedLucidConfig } from "../../types/config.js";
 import type { ServiceContext } from "../../utils/services/types.js";
 import type { HookEventsDefinition } from "../hooks/types.js";
@@ -13,6 +12,7 @@ import type {
 	LucidConfigDefinition,
 	RuntimeArtifactCustom,
 } from "../runtime/types.js";
+import type { StandardSchemaV1 } from "../standard-schema/types.js";
 import type { Toolkit, ToolkitDefinition } from "../toolkit/types.js";
 
 export type LucidPluginRuntimeHookResult = {
@@ -65,15 +65,16 @@ export type LucidPluginCommandLogger = {
  * route.
  */
 export type LucidPluginTask<
-	Input extends z.ZodType = z.ZodType,
+	Input extends StandardSchemaV1 = StandardSchemaV1,
 	Result = unknown,
 > = {
+	/** Standard Schema for task input. */
 	input: Input;
 	// A method, so tasks with their own input and result still fit `tasks`' record of any task.
 	run(props: {
 		context: ServiceContext;
 		toolkit: Toolkit;
-		input: z.output<Input>;
+		input: StandardSchemaV1.InferOutput<Input>;
 	}): Promise<Result>;
 };
 
@@ -105,7 +106,7 @@ export type LucidPluginCommand = {
 		/** Runs a plugin task in the runtime and returns its result, typed with the task definition as in `runTask<typeof buildTask>("build", input)`. */
 		runTask: <Task extends LucidPluginTask = LucidPluginTask>(
 			key: string,
-			input: z.input<Task["input"]>,
+			input: StandardSchemaV1.InferInput<Task["input"]>,
 		) => Promise<LucidPluginTaskResult<Task>>;
 		logger: LucidPluginCommandLogger;
 	}) => void | Promise<void>;

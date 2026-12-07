@@ -1,6 +1,6 @@
 import { previewParams } from "@lucidcms/client/contract";
-import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
+import z from "zod";
 import { keyPattern } from "../constants.js";
 import type { FormReadInput, FormSubmitInput } from "../types.js";
 

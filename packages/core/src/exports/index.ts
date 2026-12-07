@@ -1,7 +1,3 @@
-export {
-	/** Zod schema builder used for Lucid configuration, fields, routes and job inputs. */
-	default as z,
-} from "zod";
 export { default as defineAdminRoute } from "../libs/admin/define-admin-route.js";
 export { default as defineAdminSlot } from "../libs/admin/define-admin-slot.js";
 export { default as defineAgent } from "../libs/agent/define-agent.js";
@@ -35,6 +31,7 @@ export { default as definePluginTask } from "../libs/plugins/define-plugin-task.
 export { default as defineConfig } from "../libs/runtime/define-config.js";
 export { default as defineSeed } from "../libs/seed/define-seed.js";
 export { default as defineSkill } from "../libs/skills/define-skill.js";
+export { default as validateSchema } from "../libs/standard-schema/validate-schema.js";
 export { default as defineTool } from "../libs/tools/define-tool.js";
 export { default as defineTransfer } from "../libs/transfer/define-transfer.js";
 export { agentTools, mcpTools } from "../libs/tools/lucid-tools.js";

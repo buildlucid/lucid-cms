@@ -4,7 +4,7 @@ import errorTypeDefaults from "../../errors/error-type-defaults.js";
 
 const mergeServiceError = (
 	error: LucidErrorData,
-	defaultError?: Omit<Partial<LucidErrorData>, "zod" | "errors">,
+	defaultError?: Omit<Partial<LucidErrorData>, "issues" | "errors">,
 ): LucidErrorData => {
 	const errorTypeRes = errorTypeDefaults(error);
 	error.status = errorTypeRes.status;
@@ -24,7 +24,7 @@ const mergeServiceError = (
 		status: error.status ?? defaultError?.status ?? 500,
 		code: error.code ?? defaultError?.code ?? undefined,
 		key: error.key ?? defaultError?.key ?? undefined,
-		zod: error.zod ?? undefined,
+		issues: error.issues ?? undefined,
 		errors: error.errors ?? undefined,
 		cause: error.cause ?? defaultError?.cause ?? undefined,
 	};

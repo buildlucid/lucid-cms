@@ -1,10 +1,10 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampRequired } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 /** Wrong passwords counted per account, including accounts that don't exist, for the login limit. */
-export const passwordAttemptsTable = defineTable(
+export const passwordAttemptsTable = defineCoreTable(
 	"lucid_password_attempts",
 	() => ({
 		columns: {

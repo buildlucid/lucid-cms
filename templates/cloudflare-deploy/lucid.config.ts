@@ -2,9 +2,10 @@ import { cloudflare } from "@lucidcms/cloudflare";
 import { cloudflareImages } from "@lucidcms/cloudflare-images";
 import { cloudflareKv } from "@lucidcms/cloudflare-kv";
 import { cloudflareR2 } from "@lucidcms/cloudflare-r2";
-import { defineConfig, z } from "@lucidcms/core";
+import { defineConfig } from "@lucidcms/core";
 import { pages } from "@lucidcms/pages";
 import { postgres } from "@lucidcms/postgres";
+import z from "zod";
 import PageCollection from "./src/collections/pages.js";
 
 export const env = z.object({

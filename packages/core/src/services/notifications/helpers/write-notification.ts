@@ -16,6 +16,7 @@ import {
 	NotificationRecipientsRepository,
 	NotificationsRepository,
 } from "../../../libs/repositories/index.js";
+import validateSchema from "../../../libs/standard-schema/validate-schema.js";
 import type { ServiceFn } from "../../../utils/services/types.js";
 import getTypeSettings from "./get-type-settings.js";
 import resolveRecipients from "./resolve-recipients.js";
@@ -59,21 +60,21 @@ const writeNotification: ServiceFn<
 		};
 	}
 
-	const parsed = await definition.data.safeParseAsync(input.data);
-	if (!parsed.success) {
+	const parsed = await validateSchema(definition.data, input.data);
+	if (parsed.issues) {
 		return {
 			error: {
 				type: "validation",
 				message: copy("server:core.notifications.data.invalid", {
 					data: { type: definition.key },
 				}),
-				zod: parsed.error,
+				issues: parsed.issues,
 				status: 400,
 			},
 			data: undefined,
 		};
 	}
-	const data: Record<string, unknown> = parsed.data;
+	const data: Record<string, unknown> = parsed.value;
 	const actorUserId = input.actorUserId ?? null;
 	const actor = getActor({ userId: actorUserId, agentRunId: input.actorRunId });
 	const key = input.key ?? null;

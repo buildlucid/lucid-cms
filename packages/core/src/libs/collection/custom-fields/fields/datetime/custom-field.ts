@@ -11,7 +11,7 @@ import type {
 	SchemaDefinition,
 } from "../../types.js";
 import keyToTitle from "../../utils/key-to-title.js";
-import zodSafeParse from "../../utils/zod-safe-parse.js";
+import validateValueSchema from "../../utils/validate-value-schema.js";
 import { datetimeFieldConfig } from "./config.js";
 
 class DatetimeCustomField extends CustomField<"datetime"> {
@@ -83,7 +83,7 @@ class DatetimeCustomField extends CustomField<"datetime"> {
 	uniqueValidation(value: unknown) {
 		const valueSchema = z.union([z.string(), z.number(), z.date()]);
 
-		const valueValidate = zodSafeParse(value, valueSchema);
+		const valueValidate = validateValueSchema(value, valueSchema);
 		if (!valueValidate.valid) return valueValidate;
 
 		const date = new Date(value as string | number | Date);

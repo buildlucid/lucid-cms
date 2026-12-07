@@ -1,10 +1,11 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import { prefixGeneratedColName } from "@lucidcms/core/extension";
 import type {
 	CollectionTableNames,
 	FieldInputSchema,
 	ServiceFn,
 } from "@lucidcms/core/types";
+import z from "zod";
 import constants from "../../constants.js";
 import type { RouteScope } from "../../types/types.js";
 import getParentPageId from "../../utils/get-parent-page-id.js";

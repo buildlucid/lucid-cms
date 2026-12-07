@@ -1,5 +1,6 @@
-import { defineJob, definePlugin, defineSeed, z } from "@lucidcms/core";
+import { defineJob, definePlugin, defineSeed } from "@lucidcms/core";
 import type { LucidPlugin } from "@lucidcms/core/types";
+import z from "zod";
 import {
 	recordRun,
 	SEED_RECORDS_MIGRATION,

@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const notificationPreferencesTable = defineTable(
+export const notificationPreferencesTable = defineCoreTable(
 	"lucid_notification_preferences",
 	(adapter) => ({
 		columns: {

@@ -77,7 +77,7 @@ const toDocumentInput = (
 							message: copy("server:core.documents.authoring.items.invalid", {
 								data: { key: field.key },
 							}),
-							zod: parsed.error,
+							issues: parsed.error.issues,
 						},
 						data: undefined,
 					};

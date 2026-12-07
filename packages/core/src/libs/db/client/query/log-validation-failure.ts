@@ -1,12 +1,13 @@
-import z, { type ZodError } from "zod";
 import constants from "../../../../constants/constants.js";
 import logger from "../../../logger/index.js";
+import issuePath from "../../../standard-schema/issue-path.js";
+import type { StandardSchemaV1 } from "../../../standard-schema/types.js";
 import type { QueryExecutionMeta } from "./executor.js";
 
 /** Logs query response validation failures with field paths. */
 const logValidationFailure = (props: {
 	meta: QueryExecutionMeta;
-	error: ZodError;
+	issues: readonly StandardSchemaV1.Issue[];
 }) => {
 	logger.error({
 		event: "query.response.validation.failed",
@@ -16,8 +17,8 @@ const logValidationFailure = (props: {
 			table: props.meta.tableName,
 			method: props.meta.method,
 			executionTime: props.meta.executionTime,
-			issues: props.error.issues.map((issue) => ({
-				path: z.core.toDotPath(issue.path),
+			issues: props.issues.map((issue) => ({
+				path: issuePath(issue).map(String).join("."),
 				message: issue.message,
 			})),
 		},

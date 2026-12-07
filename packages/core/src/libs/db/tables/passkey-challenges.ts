@@ -1,11 +1,11 @@
 import type { Generated } from "kysely";
 import z from "zod";
 import constants from "../../../constants/constants.js";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable, TimestampMutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
 /** Challenges handed to the browser for a passkey sign-in or setup. Each one works once. */
-export const passkeyChallengesTable = defineTable(
+export const passkeyChallengesTable = defineCoreTable(
 	"lucid_passkey_challenges",
 	() => ({
 		columns: {

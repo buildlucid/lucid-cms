@@ -1,4 +1,5 @@
-import { defineTool, copy, z, LucidError } from "@lucidcms/core";
+import { defineTool, copy, LucidError } from "@lucidcms/core";
+import z from "zod";
 
 export const documentPickerData = z.object({
 	documents: z.array(z.object({ id: z.number().int(), label: z.string() })),

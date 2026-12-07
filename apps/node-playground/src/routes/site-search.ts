@@ -3,8 +3,8 @@ import {
 	defineContentApiRoute,
 	formatApiResponse,
 	LucidError,
-	z,
 } from "@lucidcms/core";
+import z from "zod";
 
 const querySchema = z.object({
 	query: z.string().trim().min(1).max(200),

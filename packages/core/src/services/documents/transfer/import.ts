@@ -199,7 +199,7 @@ const importDocument: ServiceFn<
 			error: {
 				status: 400,
 				message: copy("server:core.documents.authoring.structure.invalid"),
-				zod: dataRes.error,
+				issues: dataRes.error.issues,
 			},
 			data: undefined,
 		};

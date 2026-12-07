@@ -1,5 +1,6 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import type { ServiceFn } from "@lucidcms/core/types";
+import z from "zod";
 import { indexNow } from "../../constants.js";
 import type { IndexNowTables } from "./tables.js";
 

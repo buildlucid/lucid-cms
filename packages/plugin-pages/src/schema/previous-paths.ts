@@ -1,5 +1,5 @@
-import { z } from "@lucidcms/core";
 import type { RouteSchema } from "@lucidcms/core/types";
+import z from "zod";
 
 const documentIdSchema = z.coerce.number().int().positive().meta({
 	description: "The page's document ID",

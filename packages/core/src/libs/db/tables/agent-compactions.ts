@@ -1,8 +1,8 @@
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentCompactionsTable = defineTable(
+export const agentCompactionsTable = defineCoreTable(
 	"lucid_agent_compactions",
 	() => ({
 		columns: {

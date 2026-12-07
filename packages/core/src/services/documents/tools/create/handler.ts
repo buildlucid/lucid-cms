@@ -111,7 +111,7 @@ const createDocument: ServiceFn<
 				type: "basic",
 				message: copy("server:core.documents.authoring.structure.invalid"),
 				status: 400,
-				zod: data.error,
+				issues: data.error.issues,
 			},
 			data: undefined,
 		};

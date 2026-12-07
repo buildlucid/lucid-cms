@@ -1,4 +1,5 @@
-import { copy, defineCollection, field, z } from "@lucidcms/core";
+import { copy, defineCollection, field } from "@lucidcms/core";
+import z from "zod";
 import AllFieldsBrick from "../bricks/all-fields.js";
 import BannerBrick from "../bricks/banner.js";
 import IntroBrick from "../bricks/intro.js";
@@ -102,7 +103,7 @@ const PageCollection = defineCollection({
 			},
 			validation: {
 				required: true,
-				zod: z.string().min(2).max(128),
+				schema: z.string().min(2).max(128),
 			},
 			showInList: true,
 			useAsLabel: true,

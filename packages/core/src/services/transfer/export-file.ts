@@ -3,6 +3,7 @@ import packageJson from "../../../package.json" with { type: "json" };
 import constants from "../../constants/constants.js";
 import { copy } from "../../libs/i18n/index.js";
 import type { Actor } from "../../libs/permission/actor.js";
+import validateSchema from "../../libs/standard-schema/validate-schema.js";
 import createToolkit from "../../libs/toolkit/create-toolkit.js";
 import { getTransferRegistry } from "../../libs/transfer/registry.js";
 import type { TransferExportFile } from "../../libs/transfer/types.js";
@@ -46,18 +47,18 @@ const exportFile: ServiceFn<
 			};
 		}
 
-		const selectionRes = definition.selection.safeParse(selection);
-		if (!selectionRes.success) {
+		const selectionRes = await validateSchema(definition.selection, selection);
+		if (selectionRes.issues) {
 			return {
 				error: {
 					status: 400,
 					message: copy("server:core.transfer.export.selection.invalid"),
-					zod: selectionRes.error,
+					issues: selectionRes.issues,
 				},
 				data: undefined,
 			};
 		}
-		queue.push({ resource, ids: selectionRes.data, depth: 0 });
+		queue.push({ resource, ids: selectionRes.value, depth: 0 });
 	}
 
 	//* identities found or missing, by resource, so linked records are only looked up once

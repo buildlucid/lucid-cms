@@ -1,7 +1,6 @@
 import { SqliteAdapter } from "@lucidcms/sqlite";
 import { sql } from "kysely";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { z } from "zod";
 import createLucidDatabase from "../../../create-lucid-database.js";
 import type { DatabaseConnection } from "../../../types.js";
 import type { DatabaseCodec } from "../../codecs/types.js";
@@ -37,8 +36,8 @@ describe("query input codecs", () => {
 			tables: [
 				defineTable<InputTable>("input_values", {
 					columns: {
-						id: { schema: z.number(), type: "integer" },
-						value: { schema: z.string(), type: "text", codec },
+						id: { type: "integer" },
+						value: { type: "text", codec },
 					},
 				}),
 			],

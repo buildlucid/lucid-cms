@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const requestReviewersTable = defineTable(
+export const requestReviewersTable = defineCoreTable(
 	"lucid_request_reviewers",
 	() => ({
 		columns: {

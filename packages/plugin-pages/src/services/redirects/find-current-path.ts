@@ -1,4 +1,4 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
 import {
 	getCollectionTableNames,
 	prefixGeneratedColName,
@@ -9,6 +9,7 @@ import type {
 	ServiceFn,
 } from "@lucidcms/core/types";
 import { sql } from "kysely";
+import z from "zod";
 import constants from "../../constants.js";
 import getCollectionDefaultLocale from "../../utils/get-collection-default-locale.js";
 import getPublishedVersion from "../../utils/get-published-version.js";

@@ -1,4 +1,5 @@
-import { copy, z } from "@lucidcms/core";
+import { copy } from "@lucidcms/core";
+import z from "zod";
 import defineFormFieldType from "../define-form-field-type.js";
 
 /** A web address beginning with http:// or https://. */

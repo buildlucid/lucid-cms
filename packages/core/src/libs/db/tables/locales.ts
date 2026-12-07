@@ -1,13 +1,13 @@
 import type { ColumnType } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const localesTable = defineTable("lucid_locales", (adapter) => ({
+export const localesTable = defineCoreTable("lucid_locales", (adapter) => ({
 	columns: {
 		code: {
 			schema: z.string(),

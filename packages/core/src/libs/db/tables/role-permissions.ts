@@ -1,13 +1,13 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type {
 	BooleanInt,
 	TimestampImmutable,
 	TimestampMutable,
 } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const rolePermissionsTable = defineTable(
+export const rolePermissionsTable = defineCoreTable(
 	"lucid_role_permissions",
 	(adapter) => ({
 		columns: {

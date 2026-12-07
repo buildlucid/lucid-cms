@@ -1,9 +1,9 @@
 import type { Generated } from "kysely";
 import z from "zod";
-import { defineTable } from "../client/table/definition.js";
 import type { BooleanInt, TimestampImmutable } from "../types.js";
+import defineCoreTable from "./define-core-table.js";
 
-export const agentAttributionsTable = defineTable(
+export const agentAttributionsTable = defineCoreTable(
 	"lucid_agent_attributions",
 	(adapter) => ({
 		columns: {
