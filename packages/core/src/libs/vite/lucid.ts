@@ -59,6 +59,11 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 			message: `The "${project.adapter.key}" runtime can't run inside the "${host}" host.`,
 		});
 	}
+	if (options?.tunnel && !integration.tunnelUrl) {
+		throw new LucidError({
+			message: `The "${project.adapter.key}" runtime can't share the dev server through a tunnel.`,
+		});
+	}
 	const props = { project, token, host };
 
 	/** The admin's plugins. `content` role deployments don't serve the admin, so get only the preview script sites they serve load, with an empty client entry for their own builds. */
@@ -109,6 +114,8 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 			...props,
 			ready: ready.promise,
 			startMessage: integration.startMessage ?? "Starting the server",
+			devLinks: integration.devLinks,
+			tunnelUrl: integration.tunnelUrl,
 			listen: integration.listen?.(project.adapter),
 		}),
 		...(options?.prepare === false
@@ -140,6 +147,7 @@ const lucid = async (options?: LucidViteOptions): Promise<PluginOption[]> => {
 					integration.plugins(project, {
 						remote: options?.remote,
 						preview: options?.preview,
+						tunnel: options?.tunnel,
 					}),
 				]),
 	];

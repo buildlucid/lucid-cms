@@ -29,6 +29,10 @@ program
 		"Also restart the server when files under this path change",
 	)
 	.option("--remote", remoteOptionDescription)
+	.option(
+		"--tunnel",
+		"Share the development server at a temporary public URL where supported, such as a Cloudflare Quick Tunnel",
+	)
 	.action(lazy(async () => (await import("./commands/dev.js")).default));
 
 program

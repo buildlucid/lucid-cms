@@ -12,23 +12,35 @@ afterEach(async () => {
 describe("Cloudflare Send Email local binding", () => {
 	test("accepts the message the adapter builds", async () => {
 		const miniflare = new Miniflare({
-			compatibilityDate: "2026-06-30",
-			modules: true,
-			email: {
-				send_email: [
-					{
-						name: "LUCID_EMAIL",
-						allowed_sender_addresses: ["sender@example.com"],
+			workers: [
+				{
+					config: {
+						name: "email",
+						compatibilityDate: "2026-12-08",
+						env: {
+							LUCID_EMAIL: {
+								type: "send-email",
+								allowedSenderAddresses: ["sender@example.com"],
+							},
+						},
+						manifest: {
+							mainModule: "index.mjs",
+							modules: {
+								"index.mjs": {
+									type: "esm",
+									contents: `
+										export default {
+											async fetch(request, env) {
+												return Response.json(await env.LUCID_EMAIL.send(await request.json()));
+											},
+										};
+									`,
+								},
+							},
+						},
 					},
-				],
-			},
-			script: `
-				export default {
-					async fetch(request, env) {
-						return Response.json(await env.LUCID_EMAIL.send(await request.json()));
-					},
-				};
-			`,
+				},
+			],
 		});
 		instances.push(miniflare);
 

@@ -9,6 +9,7 @@ import createCommandTelemetryReporter, {
 	type CommandTelemetryReporter,
 } from "../../telemetry/command-reporter.js";
 import findLucidViteApi from "../../vite/find-lucid-vite-api.js";
+import type { LucidViteApi } from "../../vite/types.js";
 import cliLogger from "../logger.js";
 import createViteConfig from "../services/create-vite-config.js";
 import {
@@ -32,6 +33,7 @@ const devCommand = async (options?: {
 	watch?: string;
 	clearScreen?: boolean;
 	remote?: boolean;
+	tunnel?: boolean;
 }) => {
 	const commandStartedAt = Date.now();
 	const watchPaths = options?.watch ? [path.resolve(options.watch)] : [];
@@ -42,6 +44,10 @@ const devCommand = async (options?: {
 	let restartReason: string | undefined;
 	let restarting: Promise<void> | undefined;
 	let closing = false;
+	/** Startup restarts share the initial banner until the server is ready. */
+	let started = false;
+	/** Latest restart the startup banner needs to await. */
+	let startupRestart: Promise<void> | undefined;
 
 	// A save can emit several events, so restarts wait briefly for them to settle, and edits made during a restart lead
 	// to one more restart with the latest files.
@@ -115,11 +121,32 @@ const devCommand = async (options?: {
 			});
 
 			const restart = created.restart.bind(created);
+			/** Refreshes Lucid plugins in the shared config for the next restart. */
+			const replacePlugins = () => {
+				// Reuse the original tunnel across restarts.
+				const { plugins = [] } = createViteConfig({
+					configPath: api.project.configPath,
+					mode: "development",
+					remote: options?.remote,
+				});
+				// Observe plugin rejections until Vite reads the plugins.
+				void Promise.allSettled(plugins);
+				created.config.inlineConfig.plugins = [...plugins, cliPlugin];
+			};
+
 			created.restart = async (forceOptimize) => {
-				const elapsed = cliLogger.startTimer();
 				const reason = restartReason;
 				restartReason = undefined;
 
+				if (!started) {
+					replacePlugins();
+					startupRestart = restart(forceOptimize);
+					await startupRestart;
+					ownShutdownSignals();
+					return;
+				}
+
+				const elapsed = cliLogger.startTimer();
 				cliSpinner.start(
 					reason ? `${reason}, restarting` : "Restarting the server",
 				);
@@ -127,15 +154,7 @@ const devCommand = async (options?: {
 				// The new server's logs follow the restart line, as the first server's follow the banner.
 				startLoggerBuffering();
 				try {
-					// Vite restarts from the config's inline config, the object every server shares.
-					created.config.inlineConfig.plugins = [
-						...(createViteConfig({
-							configPath: api.project.configPath,
-							mode: "development",
-							remote: options?.remote,
-						}).plugins ?? []),
-						cliPlugin,
-					];
+					replacePlugins();
 					await restart(forceOptimize);
 				} catch (error) {
 					cliSpinner.stop();
@@ -179,6 +198,7 @@ const devCommand = async (options?: {
 			configPath: getConfigPath(process.cwd()),
 			mode: "development",
 			remote: options?.remote,
+			tunnel: options?.tunnel,
 		});
 		inlineConfig.plugins = [...(inlineConfig.plugins ?? []), cliPlugin];
 
@@ -188,7 +208,7 @@ const devCommand = async (options?: {
 		server = await createServer(inlineConfig);
 		ownShutdownSignals();
 
-		const { project, ready } = findLucidViteApi(server.config.plugins);
+		const { project } = findLucidViteApi(server.config.plugins);
 		const packageUpdates = updateAvailable({
 			config: project.config,
 			runtimeContext: project.runtimeContext,
@@ -204,22 +224,35 @@ const devCommand = async (options?: {
 
 		await server.listen();
 		cliSpinner.start("Running migrations");
-		const migrated = await ready;
-		// Closing settles `ready` early, so skip shutdown output and wait for any replacement, which reports its own migration result.
+		// Await the active server's migrations. A replaced server settles `ready` when it closes.
+		let api: LucidViteApi;
+		let migrated: boolean;
+		let awaited: Promise<void> | undefined;
+		do {
+			awaited = startupRestart;
+			await Promise.allSettled([restarting, awaited]);
+			api = findLucidViteApi(server.config.plugins);
+			migrated = await api.ready;
+		} while (!closing && (restarting || startupRestart !== awaited));
 		if (closing) return;
-		const restartedDuringStartup = restarting !== undefined;
-		await restarting;
+		if (!server.httpServer?.listening) {
+			throw new Error("The server stopped listening while it started.");
+		}
+		started = true;
 
+		const url = getServerUrl(server.resolvedUrls, server.httpServer.address());
 		logServerReady({
-			url: getServerUrl(server.resolvedUrls, server.httpServer?.address()),
-			config: project.config,
-			apiDocs: project.config.http.docs.enabled,
+			url,
+			config: api.project.config,
+			apiDocs: api.project.config.http.docs.enabled,
+			tunnelUrl: options?.tunnel ? api.tunnelUrl?.(server) : undefined,
+			links: api.devLinks?.(url),
 			heading: "Development server ready",
 			elapsed: elapsed(),
 		});
 
 		await stopLoggerBuffering();
-		if (!migrated && !restartedDuringStartup) warnMigrationsIncomplete();
+		if (!migrated) warnMigrationsIncomplete();
 
 		void telemetryReporter.report({
 			outcome: "succeeded",

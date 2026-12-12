@@ -22,7 +22,7 @@ export const AGENT_RUNS_BINDING = "LUCID_AGENT_RUNS";
 /** The Worker entry's export name for the agent run Durable Object class. */
 export const AGENT_RUNS_EXPORT = "LucidAgentRuns";
 /** Latest Cloudflare compatibility date validated against this runtime. */
-export const DEFAULT_COMPATIBILITY_DATE = "2026-06-30";
+export const DEFAULT_COMPATIBILITY_DATE = "2026-12-08";
 /** The compatibility date from which a request's signal aborts when its client disconnects. Earlier dates need `enable_request_signal`. */
 export const REQUEST_SIGNAL_DEFAULT_DATE = "2026-11-17";
 
@@ -41,4 +41,10 @@ export default {
 	JOB_SCHEDULER_CRON: "* * * * *",
 	/** The Worker entry `withLucid` names, which the hosted plugins serve around the host's Worker, or a custom one in its `entry` query. */
 	HOSTED_WORKER_ENTRY: "virtual:lucid/hosted-worker",
+	/** Local Explorer path for browsing dev bindings. */
+	LOCAL_EXPLORER_PATH: "/cdn-cgi/local/explorer",
+	/** Local Explorer hosts in addition to `*.localhost`. */
+	LOCALHOST_HOSTNAMES: new Set<string>(["localhost", "127.0.0.1", "[::1]"]),
+	/** Public hostname suffix for Quick Tunnels. */
+	QUICK_TUNNEL_DOMAIN: "trycloudflare.com",
 } as const;

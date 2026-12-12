@@ -11,26 +11,40 @@ afterEach(async () => {
 describe("Cloudflare Images local binding", () => {
 	it("resizes, rotates, and converts through Miniflare", async () => {
 		const miniflare = new Miniflare({
-			compatibilityDate: "2026-06-30",
-			modules: true,
-			images: { binding: "LUCID_IMAGES" },
-			script: `
-				export default {
-					async fetch(request, env) {
-						const output = await env.LUCID_IMAGES
-							.input(request.body)
-							.transform({ rotate: 90 })
-							.transform({ width: 1 })
-							.output({ format: "image/webp" });
-						const info = await env.LUCID_IMAGES.info(output.image());
-						return Response.json({
-							contentType: output.contentType(),
-							width: info.width,
-							height: info.height,
-						});
+			workers: [
+				{
+					config: {
+						name: "images",
+						compatibilityDate: "2026-12-08",
+						env: { LUCID_IMAGES: { type: "images" } },
+						manifest: {
+							mainModule: "index.mjs",
+							modules: {
+								"index.mjs": {
+									type: "esm",
+									contents: `
+										export default {
+											async fetch(request, env) {
+												const output = await env.LUCID_IMAGES
+													.input(request.body)
+													.transform({ rotate: 90 })
+													.transform({ width: 1 })
+													.output({ format: "image/webp" });
+												const info = await env.LUCID_IMAGES.info(output.image());
+												return Response.json({
+													contentType: output.contentType(),
+													width: info.width,
+													height: info.height,
+												});
+											},
+										};
+									`,
+								},
+							},
+						},
 					},
-				};
-			`,
+				},
+			],
 		});
 		instances.push(miniflare);
 

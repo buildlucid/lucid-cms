@@ -4,7 +4,8 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
 	worker: withLucid({
 		name: "lucidcms-astro-cloudflare-playground",
-		compatibilityDate: "2026-06-30",
+		compatibilityDate: "2026-12-08",
+		observability: { enabled: true },
 		env: {
 			BUILDLUCID_CMS_DB: bindings.hyperdrive({
 				id: "HYPERDRIVE_ID",

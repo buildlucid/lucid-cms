@@ -9,6 +9,7 @@ import {
 	formatTimestamp,
 	shouldUseConsoleColors,
 } from "../../logger/console-transport/formatters.js";
+import type { ServerLink } from "../../vite/types.js";
 import cliLogger from "../logger.js";
 
 /** Returns the URL a server listens on, preferring the local URL Vite resolved, such as `http://localhost:6543`. */
@@ -37,6 +38,10 @@ export const logServerReady = (props: {
 	config: Pick<ResolvedLucidConfig, "siteUrl" | "localization">;
 	/** Whether the server serves the OpenAPI documentation, from `http.docs.enabled`. */
 	apiDocs: boolean;
+	/** Public URL from `lucidcms dev --tunnel`. */
+	tunnelUrl?: string;
+	/** Runtime-specific dev links, shown before Lucid Docs. */
+	links?: ServerLink[];
 	heading: string;
 	/** Milliseconds the server took to become ready. */
 	elapsed?: number;
@@ -62,31 +67,35 @@ export const logServerReady = (props: {
 };
 
 /**
- * Logs the admin and Lucid documentation URLs, with the default locale's website resolved against
- * the server URL and OpenAPI when enabled.
+ * Logs server links, resolving the website URL for the default locale.
  */
 const logServerUrls = (props: {
 	url: string;
 	config: Pick<ResolvedLucidConfig, "siteUrl" | "localization">;
 	apiDocs: boolean;
+	tunnelUrl?: string;
+	links?: ServerLink[];
 }) => {
 	const { url } = props;
 	const site = getSiteUrl({ ...props.config, url });
-	const links = [
-		site && { label: "🌐 Website", href: site },
+	const links: ServerLink[] = [
+		...(site ? [{ label: "🌐 Website", href: site }] : []),
 		{ label: "🔐 Admin", href: `${url}/admin` },
-		props.apiDocs && {
-			label: "📚 API Docs",
-			href: `${url}${constants.openApiDocsRoute}`,
-		},
+		...(props.apiDocs
+			? [{ label: "📚 API Docs", href: `${url}${constants.openApiDocsRoute}` }]
+			: []),
+		...(props.tunnelUrl ? [{ label: "🚇 Tunnel", href: props.tunnelUrl }] : []),
+		...(props.links ?? []),
 		{ label: "📖 Lucid Docs", href: constants.documentation },
 	];
+	const labelWidth = Math.max(...links.map((link) => link.label.length)) + 3;
 
 	for (const link of links) {
-		if (!link) continue;
-		cliLogger.log(link.label.padEnd(16), cliLogger.color.blue(link.href), {
-			symbol: "line",
-		});
+		cliLogger.log(
+			link.label.padEnd(labelWidth),
+			cliLogger.color.blue(link.href),
+			{ symbol: "line" },
+		);
 	}
 };
 

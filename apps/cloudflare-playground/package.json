@@ -33,7 +33,7 @@
 	"author": "Build Lucid Ltd",
 	"license": "MIT",
 	"devDependencies": {
-		"cf": "^1.0.0-rc.1",
+		"cf": "^1.1.0",
 		"typescript": "7.1.0-beta"
 	},
 	"volta": {

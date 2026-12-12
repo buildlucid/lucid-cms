@@ -4,7 +4,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "lucid-harness-cloudflare-postgres",
-		compatibilityDate: "2026-06-30",
+		compatibilityDate: "2026-12-08",
 		env: {
 			LUCID_DB: bindings.hyperdrive({
 				id: "HARNESS_HYPERDRIVE",

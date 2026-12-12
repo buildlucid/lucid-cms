@@ -31,7 +31,33 @@ const cloudflareVite: RuntimeViteIntegration<CloudflareRuntimeAdapter> = {
 	loadEnv: ({ projectRoot, mode }) => loadDevEnv(projectRoot, mode),
 	startMessage: "Starting the Worker",
 	listen: (adapter) => adapter.getOptions()?.server,
-	plugins: (project, { remote, preview }) => {
+	// Local Explorer is limited to localhost and can be disabled with `X_LOCAL_EXPLORER`.
+	devLinks: (url) => {
+		const { hostname } = new URL(url);
+		const local =
+			constants.LOCALHOST_HOSTNAMES.has(hostname) ||
+			hostname.endsWith(".localhost");
+		if (!local || process.env.X_LOCAL_EXPLORER?.toLowerCase() === "false") {
+			return [];
+		}
+
+		return [
+			{
+				label: "🧭 Local Explorer",
+				href: `${url}${constants.LOCAL_EXPLORER_PATH}`,
+			},
+		];
+	},
+	// Read the tunnel hostname the plugin adds to Vite's allowlist.
+	tunnelUrl: (server) => {
+		const { allowedHosts } = server.config.server;
+		if (allowedHosts === true) return undefined;
+		const hostname = allowedHosts.find((host) =>
+			host.endsWith(`.${constants.QUICK_TUNNEL_DOMAIN}`),
+		);
+		return hostname && `https://${hostname}`;
+	},
+	plugins: (project, { remote, preview, tunnel }) => {
 		const options = project.adapter.getOptions();
 		// A project's own `cloudflare.config.ts` names its Worker and sets the compatibility date.
 		const ownsWorker = existsSync(
@@ -93,6 +119,7 @@ export const ${AGENT_RUNS_EXPORT} = createAgentRuns(build, ${workerOptions});
 			inspectorPortLogsPlugin(),
 			cloudflare({
 				viteEnvironment: { name: "ssr" },
+				tunnel,
 				// Receives `cloudflare.config.ts`, or the plugin's defaults, and returns it with Lucid's settings added.
 				config: (loaded) => ({
 					...loaded,

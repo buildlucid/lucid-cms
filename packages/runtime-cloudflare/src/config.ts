@@ -12,7 +12,7 @@ import type { WorkerConfig } from "@cloudflare/config";
  * export default defineConfig({
  *   worker: withLucid({
  *     name: "my-site",
- *     compatibilityDate: "2026-06-30",
+ *     compatibilityDate: "2026-12-08",
  *     env: {
  *       LUCID_DB: bindings.hyperdrive({ id: "HYPERDRIVE_ID" }),
  *     },

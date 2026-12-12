@@ -1,4 +1,4 @@
-import type { InlineConfig, PluginOption } from "vite";
+import type { InlineConfig, PluginOption, ViteDevServer } from "vite";
 import type { LoadConfigResult } from "../config/load-config-file.js";
 import type { TranslationStore } from "../i18n/types.js";
 import type {
@@ -20,6 +20,8 @@ export type LucidViteOptions = {
 	workerEntry?: string;
 	/** Connects the runtime's bindings to their deployed resources, where the runtime supports it, for `--remote`. */
 	remote?: boolean;
+	/** Enables `lucidcms dev --tunnel` on runtimes that provide `tunnelUrl`. */
+	tunnel?: boolean;
 	/** Builds only for previewing locally, as `lucidcms preview` does, so runtimes may add settings deploys must not have. */
 	preview?: boolean;
 	/** Vite mode for project env loading, such as `production` builds, defaulting to `production` when `NODE_ENV` is `production`, otherwise `development`. */
@@ -51,14 +53,18 @@ export type LucidViteApi = {
 	project: LucidViteProject;
 	/** Authenticates runtime task requests to this server, for tools that run Lucid's commands through it. */
 	token: string;
-	/** Development-only promise resolving whether startup migrations completed. */
+	/** Resolves to the active server's startup migration result after any in-place restart. */
 	ready: Promise<boolean>;
 	/** What Lucid's dev command shows while the server starts, from the runtime's Vite integration. */
 	startMessage: string;
+	/** Runtime links for the dev banner. */
+	devLinks?: RuntimeViteIntegration["devLinks"];
+	/** Reads the public URL of an open dev tunnel. */
+	tunnelUrl?: RuntimeViteIntegration["tunnelUrl"];
 };
 
 /** What `lucid()` gives each of its plugins. */
-export type LucidPluginProps = Omit<LucidViteApi, "ready" | "startMessage"> & {
+export type LucidPluginProps = Pick<LucidViteApi, "project" | "token"> & {
 	/** Hosting framework such as `astro`, or undefined when Lucid serves itself. */
 	host?: string;
 };
@@ -77,6 +83,9 @@ export type HostCliIntegration = {
 	}) => Promise<InlineConfig>;
 };
 
+/** A labeled link in the server-ready banner. */
+export type ServerLink = { label: string; href: string };
+
 /** Default runtime `vite` export that runs and builds entries importing `lucid:build`, while Lucid supplies admin/public files and `handleDevTask` handles development `LucidBuild.dev` tasks. */
 export type RuntimeViteIntegration<
 	Adapter extends RuntimeAdapter = RuntimeAdapter,
@@ -93,10 +102,14 @@ export type RuntimeViteIntegration<
 	listen?: (
 		adapter: Adapter,
 	) => { port?: number; hostname?: string } | undefined;
+	/** Builds runtime links from the dev server URL. */
+	devLinks?: (url: string) => ServerLink[];
+	/** Reads the public URL after `plugins` opens a tunnel with the `tunnel` option. */
+	tunnelUrl?: (server: ViteDevServer) => string | undefined;
 	/** Plugins that run the server entry during development and build it for production. */
 	plugins: (
 		project: LucidViteProject<Adapter>,
-		options: Pick<LucidViteOptions, "remote" | "preview">,
+		options: Pick<LucidViteOptions, "remote" | "preview" | "tunnel">,
 	) => PluginOption[] | Promise<PluginOption[]>;
 	/** Support for running inside a framework's server, declared with `defineConfig({ host })`. */
 	hosted?: {

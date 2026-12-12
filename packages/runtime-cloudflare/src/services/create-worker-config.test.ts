@@ -5,6 +5,9 @@ import constants, {
 } from "../constants.js";
 import createWorkerConfig from "./create-worker-config.js";
 
+/** A compatibility date that needs the request signal flag. */
+const earlierDate = "2026-06-30";
+
 test("declares the entry, secrets, bindings, exports and triggers Lucid needs", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
@@ -31,7 +34,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 	expect(config).toEqual({
 		name: "my-site",
 		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
-		compatibilityFlags: ["nodejs_compat", "enable_request_signal"],
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		env: {
 			COOKIE_SECRET: { type: "secret" },
@@ -67,7 +70,7 @@ test("declares the entry, secrets, bindings, exports and triggers Lucid needs", 
 test("leaves out the Worker's own bindings and flags, and binds its queue to the consumer", () => {
 	const config = createWorkerConfig({
 		name: "my-site",
-		compatibilityDate: DEFAULT_COMPATIBILITY_DATE,
+		compatibilityDate: earlierDate,
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		role: "primary",
 		options: {
@@ -106,7 +109,7 @@ test.each([
 	{ when: "it's on by default", date: REQUEST_SIGNAL_DEFAULT_DATE, flags: [] },
 	{
 		when: "the Worker turns it off",
-		date: DEFAULT_COMPATIBILITY_DATE,
+		date: earlierDate,
 		flags: ["disable_request_signal"],
 	},
 ])("leaves out the request signal flag when $when", ({ date, flags }) => {

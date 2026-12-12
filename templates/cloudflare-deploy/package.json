@@ -30,7 +30,7 @@
 		"zod": "^4.6.6"
 	},
 	"devDependencies": {
-		"cf": "^1.0.0-rc.1",
+		"cf": "^1.1.0",
 		"typescript": "^6.0.3"
 	},
 	"cloudflare": {

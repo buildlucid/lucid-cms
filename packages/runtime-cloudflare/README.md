@@ -46,7 +46,7 @@ The `cloudflare` function accepts a single parameter, `options`, which is either
 | `server`   | `{ port?: number; hostname?: string }`                                         | Listen options for `lucidcms dev` and `lucidcms preview`. A deployed Worker ignores them                                                                                                                                              |
 | `bindings` | `object`                                                                       | Explicit Cloudflare bindings to generate or override. Passing `true` for a binding uses Lucid's default binding name                                                                                                                  |
 | `cache`    | `boolean`                                                                      | Serves public media from [Workers Cache](https://developers.cloudflare.com/workers/cache/). See [Media Caching](#media-caching)                                                                                                       |
-| `worker`   | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-06-30`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
+| `worker`   | `{ name?: string; compatibilityDate?: string; compatibilityFlags?: string[] }` | The Worker's name, compatibility date and flags. The name defaults to the package name and the compatibility date to Lucid's tested `2026-12-08`. With a `cloudflare.config.ts`, its own name and compatibility date are used instead |
 
 ```typescript
 export default defineConfig({
@@ -65,13 +65,17 @@ export default defineConfig({
 
 ## Development, Builds and Deploys
 
-Lucid runs on Vite. The runtime's Vite integration uses the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so `lucidcms dev` runs Lucid's Worker in workerd with local bindings. Local state, such as KV and R2 data, lives in `.cloudflare/state`.
+Lucid runs on Vite. The runtime's Vite integration uses the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so `lucidcms dev` runs Lucid's Worker in workerd with local bindings. Local state, such as KV and R2 data, lives in `.cloudflare/state`, and the dev server links to Cloudflare's Local Explorer for browsing it.
+
+To open the dev server on another device, such as a phone, run `lucidcms dev --tunnel`. Anyone with its public Quick Tunnel URL can reach it for an hour, or longer if you press `a` and Enter. Links built from your config's `url`, such as media URLs, still point at `url`, and agent chats don't stream, as Quick Tunnels don't support server-sent events.
 
 `lucidcms build` writes the Worker and the admin to `.cloudflare/output`. Deploy that output with Cloudflare's [`cf` CLI](https://developers.cloudflare.com/cf/):
 
 ```bash
 lucidcms build && cf deploy --prebuilt
 ```
+
+With `observability` enabled in `cloudflare.config.ts`, the build emits the Worker's source maps and `cf deploy` uploads them, so deployed errors point at your source.
 
 Use `lucidcms dev` and `lucidcms build` rather than `cf dev` and `cf build`. `cf` doesn't recognize Lucid projects, so it would run Vite without Lucid.
 
@@ -155,7 +159,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
   worker: withLucid({
     name: "my-site",
-    compatibilityDate: "2026-06-30",
+    compatibilityDate: "2026-12-08",
     env: {
       LUCID_DB: bindings.hyperdrive({ id: "HYPERDRIVE_ID" }),
     },

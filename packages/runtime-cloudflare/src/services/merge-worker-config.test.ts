@@ -34,11 +34,7 @@ test("keeps the Worker's own settings and connects its Lucid bindings for --remo
 	expect(config).toMatchObject({
 		entrypoint: "virtual:lucid/cloudflare-worker",
 		observability: { enabled: true },
-		compatibilityFlags: [
-			"nodejs_compat",
-			"enable_request_signal",
-			"nodejs_als",
-		],
+		compatibilityFlags: ["nodejs_compat", "nodejs_als"],
 		exports: lucid.exports,
 		triggers: [...(lucid.triggers ?? []), ...(worker.triggers ?? [])],
 	});

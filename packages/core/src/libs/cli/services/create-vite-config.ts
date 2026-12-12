@@ -8,7 +8,7 @@ import createViteLogger from "./create-vite-logger.js";
 const createViteConfig = (
 	options: Pick<
 		LucidViteOptions,
-		"remote" | "prepare" | "preview" | "admin"
+		"remote" | "tunnel" | "prepare" | "preview" | "admin"
 	> & {
 		configPath: string;
 		/** Vite's mode, which the project's env loads for too, such as `production` for builds. */
@@ -27,6 +27,7 @@ const createViteConfig = (
 		lucid({
 			configPath: options.configPath,
 			remote: options.remote,
+			tunnel: options.tunnel,
 			prepare: options.prepare,
 			preview: options.preview,
 			admin: options.admin,

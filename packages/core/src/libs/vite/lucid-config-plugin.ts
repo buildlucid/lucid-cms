@@ -32,11 +32,10 @@ const lucidConfigPluginName = "lucid:config";
 
 /** Configures Lucid builds, client output and development/preview addresses without SPA fallback, while framework hosts receive only watch exclusions and filesystem deny rules. */
 const lucidConfigPlugin = (
-	props: LucidPluginProps & {
-		ready: Promise<boolean>;
-		startMessage: string;
-		listen?: { port?: number; hostname?: string };
-	},
+	props: LucidPluginProps &
+		LucidViteApi & {
+			listen?: { port?: number; hostname?: string };
+		},
 ): Plugin<LucidViteApi> & { api: LucidViteApi } => ({
 	name: lucidConfigPluginName,
 	api: {
@@ -44,6 +43,8 @@ const lucidConfigPlugin = (
 		token: props.token,
 		ready: props.ready,
 		startMessage: props.startMessage,
+		devLinks: props.devLinks,
+		tunnelUrl: props.tunnelUrl,
 	},
 	// Lucid's toolkit imports its services on demand, so builds that bundle Lucid's core, such as Astro's, would warn that
 	// some of those imports can't split into their own chunks. Projects can't act on that, so it's left out.
